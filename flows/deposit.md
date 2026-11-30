@@ -20,7 +20,7 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit · 
 | `deposit-12` | Add bank account | — | `deposit-09`, `deposit-13` | From the bank row or "Pay from" — the ₹ and the US add money both come here. Verify account → the ₹1 name check. Opened from US Stocks (US add money, activation, the USD wallet) it is deposit-16; from the ₹ side any bank can be added, no check. |
 | `deposit-16` | Add bank account · for US Stocks | — | `us-stocks-21`, `deposit-13` | Not in Figma: opened from US Stocks (US add money\ |
 | `deposit-17` | Add bank account · US · bank not supported | — | `us-stocks-21`, `deposit-13` | Not in Figma: from US Stocks, an IFSC of a bank that can\ |
-| `deposit-13` | Add bank account · verifying | — | — | Not in Figma: ₹1 goes to the account and the bank returns the name on it. Moves on by itself to Bank account added. |
+| `deposit-13` | Add bank account · verifying | — | — | Not in Figma: ₹1 goes to the account and the bank returns the name on it. Moves on by itself to Bank account added (deposit-14), or to not added (deposit-15) with the setting ₹1 name check → Name doesn’t match. |
 | `deposit-14` | Add bank account · added | — | — | Not in Figma: the name matched PAN. The account joins the linked banks; Continue goes back to the add money (₹ or US) that opened Add bank account, with the new bank picked. |
 | `deposit-15` | Add bank account · not added | — | `deposit-12` | Not in Figma: the name on the account isn’t the user’s (₹1 check). Try another account → Add bank account; Back to Add money → the add money that opened it. |
 | `deposit-02` | Payment · approve in UPI app (external) | [5436:7954](https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7954) | `deposit-05` | Handoff placeholder: the UPI app’s own payment sheet is not built by Lemonn. |
@@ -146,6 +146,8 @@ From `src/shared/data/user.ts` (fictional sample user) and `data.ts`:
 
 ### Changelog
 
+- 2026-11-28 · Screens reached only inside another screen (a tab, filter, sheet or setting) are marked `stateOf` that screen, so `npm run where -- --unlinked` lists only screens no tap reaches.
+- 2026-11-28 — Setting "₹1 name check" (Add bank account): Name doesn’t match makes verifying (deposit-13) go on to Bank account not added (deposit-15), which no tap reached before. Floats beside deposit-12, 13 and 16.
 - 2026-10-16 — first version (5 screens).
 - 2026-10-21 — layout moved from CSS-module classes to the L3 layout blocks (Section, Stack, Grid); nothing moved (measured at 392).
 - 2026-11-03 — Add money rebuilt on the shared AmountEntry (Groww-clean, in-app keypad, "+" chips, limits line); states deposit-06 / 07 / 08; deposit-09 opened from the INR wallet, receipt returns there.
@@ -346,7 +348,7 @@ import type { Flow, Go } from '../types'
 import { AddBank } from './screens/AddBank'
 import { AddMoney } from './screens/AddMoney'
 import { BankAdded, BankFailed, VerifyingBank } from './screens/BankVerify'
-import { usePreview } from '../../shared/prototype'
+import { useFlowOption, usePreview } from '../../shared/prototype'
 import { addBankForUs, addBankReturnScreen, startAddBank } from '../../shared/userStatus'
 import { Failed, Pending, Processing, Success, UpiHandoff } from './screens/Payment'
 import { defaultAmount, firstBalance, newBank, setBankBeingAdded, walletBalance } from './data'
@@ -372,12 +374,31 @@ const addMoney = (go: Go, from: 'first' | 'wallet', initial?: string, state: { b
   />
 )
 
+/** The ₹1 name check's outcome (prototype setting): matched → Bank account added, didn't match → not added (deposit-15). */
+const NAME_CHECK = { id: 'nameCheck', default: 'match' } as const
+function VerifyingStep() {
+  const check = useFlowOption('deposit', NAME_CHECK.id, NAME_CHECK.default)
+  return <VerifyingBank next={check === 'mismatch' ? 'deposit-15' : 'deposit-14'} />
+}
+
 /** First deposit — after Account setup: add money over UPI, confirm, receipt → the app. Also the "Add money" flow (from the INR wallet). */
 export const deposit: Flow = {
   id: 'deposit',
   title: 'First deposit',
   description: 'Add money over UPI after account setup: amount, UPI app, confirmation, receipt or failure.',
   figmaFile: 'sG24GPizTdwbMBxLm0IpTA',
+  options: [
+    // 28 Nov: Add bank account's ₹1 name check — so "not added" (deposit-15) can be reached in the prototype, not only
+    // from the screen list.
+    {
+      id: NAME_CHECK.id,
+      group: 'Add bank account',
+      label: '₹1 name check',
+      values: [{ value: 'match', label: 'Name matches' }, { value: 'mismatch', label: 'Name doesn’t match' }],
+      default: NAME_CHECK.default,
+      floatOn: ['deposit-12', 'deposit-13', 'deposit-16'],
+    },
+  ],
   screens: [
     { id: 'deposit-01', name: 'Add money', figma: '5436:7952', note: 'First deposit, ₹1,000 typed. One big amount on the app keypad (L3 has none, drawn locally); "+" chips add to it. Perks only on the first deposit. Groww-style layout, not the busy live screen.', render: (go) => addMoney(go, 'first', String(defaultAmount)) },
     { id: 'deposit-06', name: 'Add money · empty', figma: '', note: 'Nothing typed: amount in grey, limits under it, the button is off.', render: (go) => addMoney(go, 'first') },
@@ -385,11 +406,11 @@ export const deposit: Flow = {
     { id: 'deposit-08', name: 'Add money · above maximum', figma: '', note: '₹6,00,000: red "Maximum ₹5,00,000 via UPI. Use net banking for more", the button is off.', render: (go) => addMoney(go, 'first', '600000') },
     { id: 'deposit-09', name: 'Add money · from the wallet', figma: '', note: 'Opened by Deposit on the INR wallet: no first-deposit perks, ₹1,100.00 available; after the receipt, Done goes back to the wallet.', render: (go) => addMoney(go, 'wallet', String(defaultAmount)) },
     { id: 'deposit-10', name: 'Add money · no bank account', figma: '', note: 'No bank linked (User status → Bank accounts: None): the bank row and the button ask to add one first → Add bank account.', render: (go) => addMoney(go, 'wallet', '', { noBank: true }) },
-    { id: 'deposit-11', name: 'Add money · change bank', figma: '', note: 'The bank row (chevron) opens "Pay from": the linked banks as radio rows, picking one closes it; "Add another bank account" → Add bank account.', render: (go) => addMoney(go, 'wallet', String(defaultAmount), { banksOpen: true }) },
+    { id: 'deposit-11', stateOf: 'deposit-01', name: 'Add money · change bank', figma: '', note: 'The bank row (chevron) opens "Pay from": the linked banks as radio rows, picking one closes it; "Add another bank account" → Add bank account.', render: (go) => addMoney(go, 'wallet', String(defaultAmount), { banksOpen: true }) },
     { id: 'deposit-12', name: 'Add bank account', figma: '', note: 'From the bank row or "Pay from" — the ₹ and the US add money both come here. Verify account → the ₹1 name check. Opened from US Stocks (US add money, activation, the USD wallet) it is deposit-16; from the ₹ side any bank can be added, no check.', render: (go) => <AddBankBack usStocks={addBankForUs()} fallback={() => go('deposit-09')} onVerify={() => go('deposit-13')} /> },
     { id: 'deposit-16', name: 'Add bank account · for US Stocks', figma: '', note: 'Not in Figma: opened from US Stocks (US add money\'s "Add another bank account", activation\'s Add bank). A card on top shows the five banks that can send money abroad (ICICI, HDFC, Kotak, IDFC FIRST, Axis); only their IFSCs are taken (e.g. KKBK0000958). Verify account → the ₹1 name check, then back to where it was opened.', render: (go) => <AddBankBack usStocks fallback={() => go('us-stocks-21')} onVerify={() => go('deposit-13')} /> },
-    { id: 'deposit-17', name: 'Add bank account · US · bank not supported', figma: '', note: 'Not in Figma: from US Stocks, an IFSC of a bank that can\'t send money abroad (State Bank of India here). The IFSC is found but the field turns red: "State Bank of India can\'t send money abroad for US Stocks. Use an account at ICICI, HDFC, Kotak, IDFC FIRST or Axis Bank." Verify account stays off.', render: (go) => <AddBankBack usStocks initial={{ account: newBank.accountNumber, ifsc: newBank.ifsc }} fallback={() => go('us-stocks-21')} onVerify={() => go('deposit-13')} /> },
-    { id: 'deposit-13', name: 'Add bank account · verifying', figma: '', note: 'Not in Figma: ₹1 goes to the account and the bank returns the name on it. Moves on by itself to Bank account added.', render: () => <VerifyingBank next="deposit-14" /> },
+    { id: 'deposit-17', stateOf: 'deposit-16', name: 'Add bank account · US · bank not supported', figma: '', note: 'Not in Figma: from US Stocks, an IFSC of a bank that can\'t send money abroad (State Bank of India here). The IFSC is found but the field turns red: "State Bank of India can\'t send money abroad for US Stocks. Use an account at ICICI, HDFC, Kotak, IDFC FIRST or Axis Bank." Verify account stays off.', render: (go) => <AddBankBack usStocks initial={{ account: newBank.accountNumber, ifsc: newBank.ifsc }} fallback={() => go('us-stocks-21')} onVerify={() => go('deposit-13')} /> },
+    { id: 'deposit-13', name: 'Add bank account · verifying', figma: '', note: 'Not in Figma: ₹1 goes to the account and the bank returns the name on it. Moves on by itself to Bank account added (deposit-14), or to not added (deposit-15) with the setting ₹1 name check → Name doesn’t match.', render: () => <VerifyingStep /> },
     { id: 'deposit-14', name: 'Add bank account · added', figma: '', note: 'Not in Figma: the name matched PAN. The account joins the linked banks; Continue goes back to the add money (₹ or US) that opened Add bank account, with the new bank picked.', render: (go) => <BankAdded onContinue={() => finishAddBank(go)} /> },
     { id: 'deposit-15', name: 'Add bank account · not added', figma: '', note: 'Not in Figma: the name on the account isn’t the user’s (₹1 check). Try another account → Add bank account; Back to Add money → the add money that opened it.', render: (go) => <BankFailed onRetry={() => go('deposit-12')} onBack={() => finishAddBank(go)} /> },
     { id: 'deposit-02', name: 'Payment · approve in UPI app (external)', figma: '5436:7954', note: 'Handoff placeholder: the UPI app’s own payment sheet is not built by Lemonn.', render: (go) => <UpiHandoff amount={paying} next="deposit-03" onCancel={() => go('deposit-05')} /> },
@@ -398,7 +419,7 @@ export const deposit: Flow = {
       <Success amount={paying} cta={origin === 'wallet' ? t('success.done') : undefined} onStart={() => go(origin === 'wallet' ? WALLET : 'stocks-01')} />
     ) },
     { id: 'deposit-05', name: 'Payment · failed', figma: '', note: 'Not in the live screenshots — the failure state the flow needs. Change payment method returns to the Add money screen it came from.', render: (go) => <Failed onRetry={() => go('deposit-02')} onChange={() => go(origin === 'wallet' ? 'deposit-09' : 'deposit-01')} /> },
-    { id: 'deposit-18', name: 'Payment · pending', figma: '', note: 'Not in Figma: approved in the UPI app, but the bank hasn’t confirmed yet. Up to 30 minutes; if money left the bank and never arrives it comes back in 3–5 working days. Done → from the wallet: the INR wallet with its "payment pending" bar (us-stocks-118); first deposit: the Stocks home.', render: (go) => <Pending amount={paying} onDone={() => go(origin === 'wallet' ? 'us-stocks-118' : 'stocks-01')} /> },
+    { id: 'deposit-18', stateOf: 'deposit-03', name: 'Payment · pending', figma: '', note: 'Not in Figma: approved in the UPI app, but the bank hasn’t confirmed yet. Up to 30 minutes; if money left the bank and never arrives it comes back in 3–5 working days. Done → from the wallet: the INR wallet with its "payment pending" bar (us-stocks-118); first deposit: the Stocks home.', render: (go) => <Pending amount={paying} onDone={() => go(origin === 'wallet' ? 'us-stocks-118' : 'stocks-01')} /> },
   ],
 }
 
@@ -16446,10 +16467,18 @@ const linkOptions = new Map((linkParams.get('o') ?? '').split(',').filter(Boolea
   const [key, value = ''] = pair.split(':')
   return [key, value] as const
 }))
+/**
+ * A screen's state link (the preview's Link chip): `?exact&o=…#/<screen-id>`. `exact` = the settings not in `o=` are at
+ * their default, whatever this browser picked before — so the link opens the screen exactly as it was copied.
+ */
+export const EXACT = linkParams.has('exact')
 const picked = (flow: string, option: string, fallback: string) => {
   const key = optionKey(flow, option, fallback)
-  return linkOptions.get(`${flow}.${option}`) ?? memory.get(key) ?? readOption(key)
+  return linkOptions.get(`${flow}.${option}`) ?? memory.get(key) ?? (EXACT ? null : readOption(key))
 }
+
+/** An option's value right now, outside React (the preview's state link). */
+export const optionValue = (flow: string, option: string, fallback: string) => picked(flow, option, fallback) ?? fallback
 
 /** A flow's prototype option: the picked value, or `fallback` (the option's default) when none is picked. */
 export function useFlowOption(flow: string, option: string, fallback: string) {

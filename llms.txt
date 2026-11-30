@@ -4,6 +4,14 @@
 
 Start with [CONVERT.md](https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md) (how to convert a flow), then open the flow you were given.
 
+## Find a flow or screen by its code
+
+Every flow and screen has a code. A flow's code is its id (`stocks`, `login`); a screen's code is `<flow>-<number>` (`stocks-50`), unique in the app and never reused. The flow is everything before the last `-<number>`.
+
+- Look a code up in [screens.json](https://lemonnade-design.github.io/lemonn-app-prototype/screens.json): its flow, name, source file, component, Figma frame and links.
+- Open it in the prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/<code> (a screen) or https://lemonnade-design.github.io/lemonn-app-prototype/#/<flow> (a flow). A link copied from the preview's Link chip (`?exact&o=…#/<code>`) also sets the prototype settings it was copied with.
+- Its spec and source: the flow's file below (the Screens table lists every code).
+
 ## Flows
 
 - [DASH Ai · Trading rules](https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md): Describe a trading habit; DASH builds it into a rule, backtests it, saves it. Your active rules, on / off, delete. — 27 screens · [json](https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.json) · [prototype](https://lemonnade-design.github.io/lemonn-app-prototype/#/dash)

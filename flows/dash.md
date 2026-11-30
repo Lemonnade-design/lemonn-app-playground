@@ -12110,10 +12110,18 @@ const linkOptions = new Map((linkParams.get('o') ?? '').split(',').filter(Boolea
   const [key, value = ''] = pair.split(':')
   return [key, value] as const
 }))
+/**
+ * A screen's state link (the preview's Link chip): `?exact&o=…#/<screen-id>`. `exact` = the settings not in `o=` are at
+ * their default, whatever this browser picked before — so the link opens the screen exactly as it was copied.
+ */
+export const EXACT = linkParams.has('exact')
 const picked = (flow: string, option: string, fallback: string) => {
   const key = optionKey(flow, option, fallback)
-  return linkOptions.get(`${flow}.${option}`) ?? memory.get(key) ?? readOption(key)
+  return linkOptions.get(`${flow}.${option}`) ?? memory.get(key) ?? (EXACT ? null : readOption(key))
 }
+
+/** An option's value right now, outside React (the preview's state link). */
+export const optionValue = (flow: string, option: string, fallback: string) => picked(flow, option, fallback) ?? fallback
 
 /** A flow's prototype option: the picked value, or `fallback` (the option's default) when none is picked. */
 export function useFlowOption(flow: string, option: string, fallback: string) {

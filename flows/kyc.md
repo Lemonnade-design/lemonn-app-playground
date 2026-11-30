@@ -169,6 +169,7 @@ From `src/shared/data/user.ts` (fictional sample user — never real customer da
 
 ### Changelog
 
+- 2026-11-28 · Screens reached only inside another screen (a tab, filter, sheet or setting) are marked `stateOf` that screen, so `npm run where -- --unlinked` lists only screens no tap reaches.
 - 2026-10-16 — first version (20 screens).
 - 2026-10-19 — the step lists use L3 `Steps` (1.0.0); the local `shared/ui/Steps` is gone. Current is now a green dot
   with a light halo, to do a 16 ring, and done / current / loading rows have 24 below them.
@@ -494,7 +495,7 @@ export const kyc: Flow = {
     },
     { id: 'kyc-03', section: 'identity', name: 'PAN · typed', figma: '5436:7922', render: (go) => <Pan value={user.pan} onBack={() => go('kyc-01')} onSubmit={() => go('kyc-04')} /> },
     { id: 'kyc-04', section: 'identity', name: 'Getting your details', figma: '5436:7923', note: 'Moves on by itself when the three come back.', render: () => <Fetching done={1} next="kyc-06" /> },
-    { id: 'kyc-05', section: 'identity', name: 'Getting your details · slow network', figma: '5436:7924', render: () => <Fetching done={3} slow next="kyc-06" /> },
+    { id: 'kyc-05', stateOf: 'kyc-04', section: 'identity', name: 'Getting your details · slow network', figma: '5436:7924', render: () => <Fetching done={3} slow next="kyc-06" /> },
 
     { id: 'kyc-06', section: 'details', name: 'Confirm details', figma: '5436:7925', note: 'Confirm turns on when the declarations are agreed.', render: (go) => <Details onBack={() => go('kyc-03')} onFno={() => go('kyc-07')} onAddNominee={() => go('kyc-08')} onConfirm={() => go('kyc-13')} /> },
     { id: 'kyc-07', section: 'details', name: 'F&O risk disclosure', figma: '5436:7932', note: 'Shown when F&O is ticked.', render: (go) => <Details sheet={<RiskSheet onAccept={() => go('kyc-06')} onClose={() => go('kyc-06')} />} /> },
@@ -1523,10 +1524,18 @@ const linkOptions = new Map((linkParams.get('o') ?? '').split(',').filter(Boolea
   const [key, value = ''] = pair.split(':')
   return [key, value] as const
 }))
+/**
+ * A screen's state link (the preview's Link chip): `?exact&o=…#/<screen-id>`. `exact` = the settings not in `o=` are at
+ * their default, whatever this browser picked before — so the link opens the screen exactly as it was copied.
+ */
+export const EXACT = linkParams.has('exact')
 const picked = (flow: string, option: string, fallback: string) => {
   const key = optionKey(flow, option, fallback)
-  return linkOptions.get(`${flow}.${option}`) ?? memory.get(key) ?? readOption(key)
+  return linkOptions.get(`${flow}.${option}`) ?? memory.get(key) ?? (EXACT ? null : readOption(key))
 }
+
+/** An option's value right now, outside React (the preview's state link). */
+export const optionValue = (flow: string, option: string, fallback: string) => picked(flow, option, fallback) ?? fallback
 
 /** A flow's prototype option: the picked value, or `fallback` (the option's default) when none is picked. */
 export function useFlowOption(flow: string, option: string, fallback: string) {

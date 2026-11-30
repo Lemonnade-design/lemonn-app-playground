@@ -557,6 +557,8 @@ Screen and Rail are shared app composition helpers. The F&O header matches Stock
 
 ### Differences and prototype limits
 
+- **F&O home V2 (testing)** — setting "F&O home" → V2 replaces the grey Header, Overview and sticky ribbon tabs with the Stocks home's top (`components/HomeTopV2.tsx`); no hero on Strategies (it only lists strategies). The shortcuts take the Stocks Home's look (`ShortcutCircles look="mini"`, `assets/shortcuts-v2`). The Zing chip and ticker items open the placeholder sheet. FLAG (L3 gap): no motion token for the ticker's 30 s marquee pace.
+
 Scalper vs the live screenshot: L3 sizes win where they differ — the order buttons are L3 Medium (40, the live app's
 are 35) with radius 16; the sheet's top corners are L3's 24; type is Manrope (L3), a little wider than the live app's,
 so the tool row reaches the Active chip slightly later. The Zing glyph on Active and the Zing tile is Material
@@ -666,6 +668,11 @@ The source uses old D2 controls alongside L3; their code equivalents are L3 comp
 - Shared `Sheet` gained a `utility` slot (the keypad under the footer).
 
 ### Changelog
+- 2026-11-30 · F&O home V2: 8 above the product tabs, so they don't crowd the top bar.
+- 2026-11-30 · F&O home V2: no P&L hero on the Strategies tab (it only lists strategies) — its shortcuts start under the tabs, in the Stocks look too. The hero is Equity and Commodities only.
+- 2026-11-30 · F&O home V2: the shortcuts take the Stocks Home's look — its 40 disc with a green edge fading out and a soft green shadow (shared ShortcutCircles `look="mini"`), and two-tone green line art in Stocks' style (`assets/shortcuts-v2`; IPO is Stocks' rocket). The product tabs have their icons back (they fit at 360). Ticker items have no card border.
+- 2026-11-30 · **F&O home V2** (setting "F&O home", default V1; floating switch on the home screens): the top matches the Stocks home — profile · DASH · search · wallet, Equity / Commodities / Strategies as text-only underline tabs (always in view), and a P&L hero: "EQUITY F&O • TOTAL P&L ⇕" (tap: Total ⇄ Today), the P&L with ↗ (→ Positions), a rounded change tag, the product's wash (green / honey), and a Zing chip beside a running index ticker (MCX futures on Commodities). Below the hero nothing changes. `components/HomeTopV2.tsx`, `data.ts` heroPnl / heroTicker.
+- 2026-11-28 · Screens reached only inside another screen (a tab, filter, sheet or setting) are marked `stateOf` that screen, so `npm run where -- --unlinked` lists only screens no tap reaches.
 - 2026-11-27 — Avg position cards matched to the Figma cards: type, colours, spacing and Figma's icons (L3 tokens).
 - 2026-11-27 — **Avg position**: Figma's 4 options for a position bought more than once, on the Positions page (fno-54 … 66) — only the card changes.
 - 2026-11-27 — US Markets banner follows the prototype's Market setting (US market): Live (green pulsing dot, as before) · Closed / Holiday (CLOSED, when it opens) · Coming soon (light-blue COMING SOON tag, "US Stocks, coming soon").
@@ -1832,6 +1839,91 @@ function useWidth(ref: React.RefObject<HTMLElement | null>, fallback: number) {
 <path id="Vector" d="M4.09507 17.5C3.64934 17.5 3.27206 17.3456 2.96324 17.0368C2.65441 16.7279 2.5 16.3507 2.5 15.9049V4.09507C2.5 3.64934 2.65441 3.27206 2.96324 2.96324C3.27206 2.65441 3.64934 2.5 4.09507 2.5H15.9049C16.3507 2.5 16.7279 2.65441 17.0368 2.96324C17.3456 3.27206 17.5 3.64934 17.5 4.09507V15.9049C17.5 16.3507 17.3456 16.7279 17.0368 17.0368C16.7279 17.3456 16.3507 17.5 15.9049 17.5H4.09507ZM10.8824 14.3101L16.1765 9.01596V4.09507C16.1765 4.02713 16.1482 3.96493 16.0915 3.90846C16.0351 3.85184 15.9729 3.82353 15.9049 3.82353H4.09507C4.02713 3.82353 3.96493 3.85184 3.90846 3.90846C3.85184 3.96493 3.82353 4.02713 3.82353 4.09507V14.3101L6.79463 11.3387C6.95419 11.1793 7.14029 11.0996 7.35294 11.0996C7.56559 11.0996 7.75169 11.1793 7.91125 11.3387L10.8824 14.3101ZM7.35294 12.4774L3.82353 16.0068C3.82912 16.0351 3.85596 16.0704 3.90404 16.1129C3.95213 16.1553 4.01581 16.1765 4.09507 16.1765H15.9049C15.9729 16.1765 16.0351 16.1482 16.0915 16.0915C16.1482 16.0351 16.1765 15.9729 16.1765 15.9049V10.7127L11.4407 15.4485C11.2811 15.6081 11.095 15.6879 10.8824 15.6879C10.6697 15.6879 10.4836 15.6081 10.324 15.4485L7.35294 12.4774ZM3.82353 15.9049V16.1765V3.82353V15.9049Z" fill="white" style="fill:white;fill-opacity:1;"/>
 <path id="Vector_2" d="M9.03272 8.62368L7.79858 8.56247C7.66228 8.55572 7.56538 8.49097 7.50789 8.36825C7.45033 8.24559 7.46385 8.13082 7.54845 8.02394L10.3947 4.35662C10.4531 4.28357 10.5253 4.2352 10.6115 4.21154C10.6976 4.18794 10.7856 4.19466 10.8756 4.23169C10.9655 4.26865 11.0297 4.32747 11.0682 4.40816C11.1067 4.48884 11.1182 4.57426 11.1028 4.66443L10.6766 7.09345L12.19 7.1685C12.3346 7.17567 12.4333 7.2449 12.4863 7.3762C12.5392 7.50743 12.5159 7.62611 12.4163 7.73225L9.30455 11.0741C9.24237 11.1403 9.16839 11.1814 9.08259 11.1976C8.9968 11.2137 8.91452 11.2014 8.83574 11.1609C8.75696 11.1203 8.69719 11.0613 8.65643 10.9839C8.61568 10.9064 8.60302 10.8226 8.61848 10.7325L9.03272 8.62368Z" fill="white" style="fill:white;fill-opacity:1;"/>
 </g>
+</svg>
+```
+
+### `src/flows/fno/assets/shortcuts-v2/analysis.svg`
+
+```tsx
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="3.5" y="5.5" width="15" height="15" rx="3" fill="url(#fill_analysis)" stroke="url(#line_analysis)" stroke-width="1.4"/>
+<path d="M6.8 16.2L9.8 12.8L12.2 14.6L15.2 10.8" stroke="url(#line_analysis)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18.6 2.6L19.3 4.3L21 5L19.3 5.7L18.6 7.4L17.9 5.7L16.2 5L17.9 4.3L18.6 2.6Z" fill="url(#line_analysis)" stroke="url(#line_analysis)" stroke-width="0.8" stroke-linejoin="round"/>
+<defs>
+<linearGradient id="fill_analysis" x1="6" y1="6" x2="18" y2="20" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0C8A4F" stop-opacity="0.07"/>
+<stop offset="1" stop-color="#0C8A4F" stop-opacity="0.2"/>
+</linearGradient>
+<linearGradient id="line_analysis" x1="5" y1="5" x2="19" y2="19" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6FCB9F"/>
+<stop offset="1" stop-color="#0C8A4F"/>
+</linearGradient>
+</defs>
+</svg>
+```
+
+### `src/flows/fno/assets/shortcuts-v2/ipo.svg`
+
+```tsx
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 2.6C14.9 4.7 16.4 7.9 16.4 11.2V15.8H7.6V11.2C7.6 7.9 9.1 4.7 12 2.6Z" fill="url(#fill_ipo)" stroke="url(#line_ipo)" stroke-width="1.4" stroke-linejoin="round"/>
+<circle cx="12" cy="9.8" r="1.7" fill="url(#line_ipo)"/>
+<path d="M7.6 12.2L4.9 15V18L7.6 16.6V12.2Z" fill="url(#line_ipo)" stroke="url(#line_ipo)" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M16.4 12.2L19.1 15V18L16.4 16.6V12.2Z" fill="url(#line_ipo)" stroke="url(#line_ipo)" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M10.2 17.8H13.8L12 21.6L10.2 17.8Z" fill="url(#line_ipo)" stroke="url(#line_ipo)" stroke-width="1.2" stroke-linejoin="round"/>
+<defs>
+<linearGradient id="fill_ipo" x1="6" y1="6" x2="18" y2="20" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0C8A4F" stop-opacity="0.07"/>
+<stop offset="1" stop-color="#0C8A4F" stop-opacity="0.2"/>
+</linearGradient>
+<linearGradient id="line_ipo" x1="5" y1="5" x2="19" y2="19" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6FCB9F"/>
+<stop offset="1" stop-color="#0C8A4F"/>
+</linearGradient>
+</defs>
+</svg>
+```
+
+### `src/flows/fno/assets/shortcuts-v2/referral.svg`
+
+```tsx
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="4.6" y="11.2" width="14.8" height="9.4" rx="1.6" fill="url(#fill_referral)" stroke="url(#line_referral)" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="3.4" y="7.6" width="17.2" height="3.6" rx="1.2" fill="url(#line_referral)"/>
+<path d="M12 7.6V20.6" stroke="url(#line_referral)" stroke-width="1.4"/>
+<path d="M12 7.4C10.4 4.2 7.4 3.8 7.2 5.8C7 7.4 9.8 7.6 12 7.4ZM12 7.4C13.6 4.2 16.6 3.8 16.8 5.8C17 7.4 14.2 7.6 12 7.4Z" stroke="url(#line_referral)" stroke-width="1.4" stroke-linejoin="round"/>
+<defs>
+<linearGradient id="fill_referral" x1="6" y1="6" x2="18" y2="20" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0C8A4F" stop-opacity="0.07"/>
+<stop offset="1" stop-color="#0C8A4F" stop-opacity="0.2"/>
+</linearGradient>
+<linearGradient id="line_referral" x1="5" y1="5" x2="19" y2="19" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6FCB9F"/>
+<stop offset="1" stop-color="#0C8A4F"/>
+</linearGradient>
+</defs>
+</svg>
+```
+
+### `src/flows/fno/assets/shortcuts-v2/watchlist.svg`
+
+```tsx
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M6.6 3.4H15.4L19 7V19.2C19 19.97 18.37 20.6 17.6 20.6H6.6C5.83 20.6 5.2 19.97 5.2 19.2V4.8C5.2 4.03 5.83 3.4 6.6 3.4Z" fill="url(#fill_watchlist)" stroke="url(#line_watchlist)" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M8.4 9.2L9.4 10.2L11.2 8.4" stroke="url(#line_watchlist)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M8.4 14.6L9.4 15.6L11.2 13.8" stroke="url(#line_watchlist)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="13" y="8.6" width="3.4" height="1.4" rx="0.7" fill="url(#line_watchlist)"/>
+<rect x="13" y="14" width="3.4" height="1.4" rx="0.7" fill="url(#line_watchlist)"/>
+<defs>
+<linearGradient id="fill_watchlist" x1="6" y1="6" x2="18" y2="20" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0C8A4F" stop-opacity="0.07"/>
+<stop offset="1" stop-color="#0C8A4F" stop-opacity="0.2"/>
+</linearGradient>
+<linearGradient id="line_watchlist" x1="5" y1="5" x2="19" y2="19" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6FCB9F"/>
+<stop offset="1" stop-color="#0C8A4F"/>
+</linearGradient>
+</defs>
 </svg>
 ```
 
@@ -7086,6 +7178,10 @@ import analysisIcon from '../assets/shortcuts/analysis.svg'
 import ipoIcon from '../assets/shortcuts/ipo.svg'
 import watchlistIcon from '../assets/shortcuts/watchlist.svg'
 import referralIcon from '../assets/shortcuts/referral.svg'
+import analysisArt from '../assets/shortcuts-v2/analysis.svg'
+import ipoArt from '../assets/shortcuts-v2/ipo.svg'
+import watchlistArt from '../assets/shortcuts-v2/watchlist.svg'
+import referralArt from '../assets/shortcuts-v2/referral.svg'
 import { t } from '../copy'
 import type { Watchlist } from '../data'
 import styles from './HomeParts.module.css'
@@ -7093,17 +7189,17 @@ import styles from './HomeParts.module.css'
 /** F&O Home's shortcuts, Figma 6754:62886 (24 Nov, the user's call: "copy this exact design"): Analysis · IPO ·
  *  Watchlist · Referral, each a 40 disc with Figma's two-tone green Streamline icon (assets/shortcuts) and its name under it.
  *  Drawn with the shared ShortcutCircles. */
-export function Shortcuts({ onWatchlist, onDestination }: { onWatchlist: () => void; onDestination: (label: string) => void }) {
-  const art = (src: string) => <img src={src} alt="" />
+export function Shortcuts({ onWatchlist, onDestination, stocksLook = false }: { onWatchlist: () => void; onDestination: (label: string) => void; /** F&O home V2: the Stocks Home's look — its disc ('mini') and its two-tone line art (assets/shortcuts-v2, drawn in the style of Stocks' assets/in/instruments; IPO is Stocks' own). */ stocksLook?: boolean }) {
+  const art = (src: string) => <img src={src} alt="" width={stocksLook ? 24 : undefined} height={stocksLook ? 24 : undefined} />
   const items = [
-    { id: 'analysis', label: t('shortcut.analysis'), icon: art(analysisIcon) },
-    { id: 'ipo', label: t('shortcut.ipo'), icon: art(ipoIcon) },
-    { id: 'watchlist', label: t('shortcut.watchlist'), icon: art(watchlistIcon) },
-    { id: 'referral', label: t('shortcut.referral'), icon: art(referralIcon) },
+    { id: 'analysis', label: t('shortcut.analysis'), icon: art(stocksLook ? analysisArt : analysisIcon) },
+    { id: 'ipo', label: t('shortcut.ipo'), icon: art(stocksLook ? ipoArt : ipoIcon) },
+    { id: 'watchlist', label: t('shortcut.watchlist'), icon: art(stocksLook ? watchlistArt : watchlistIcon) },
+    { id: 'referral', label: t('shortcut.referral'), icon: art(stocksLook ? referralArt : referralIcon) },
   ]
   return (
     <div className={styles.shortcuts}>
-      <ShortcutCircles items={items} tone="in" label={t('shortcut.label')} onOpen={(id) => (id === 'watchlist' ? onWatchlist() : onDestination(items.find((i) => i.id === id)!.label))} />
+      <ShortcutCircles items={items} tone="in" look={stocksLook ? 'mini' : 'plain'} label={t('shortcut.label')} onOpen={(id) => (id === 'watchlist' ? onWatchlist() : onDestination(items.find((i) => i.id === id)!.label))} />
     </div>
   )
 }
@@ -7307,6 +7403,425 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
 .trendButton { position: relative; display: inline-flex; align-items: center; gap: var(--l3-spacing-04); cursor: pointer; border-radius: var(--l3-radius-08); }
 .trendButton::before { content: ''; position: absolute; inset: calc(-1 * var(--l3-spacing-12)); }
 .trendButton:focus-visible { outline: var(--l3-spacing-02) solid var(--l3-border-dark); outline-offset: var(--l3-spacing-04); }
+```
+
+### `src/flows/fno/components/HomeTopV2.module.css`
+
+```css
+/* F&O home V2's top (HomeTopV2.tsx): the Stocks home's top bar, underline tabs and holdings hero, for F&O. One white
+   block from the status bar to the hero's rounded foot, as on Stocks. */
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  height: var(--app-topbar-height);
+  padding-inline: var(--l3-spacing-16);
+  background: var(--l3-surface-primary);
+}
+
+.profile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--app-stocks-topbar-avatar);
+  height: var(--app-stocks-topbar-avatar);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-accent-indigo-light);
+  box-shadow: inset 0 0 0 1px var(--l3-border-accent-indigo-default); /* 1px ring, as on Stocks */
+  color: var(--l3-content-accent-indigo-default);
+  font: var(--l3-text-label-14);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
+}
+.profile:active {
+  transform: scale(var(--l3-motion-scale-press-default));
+}
+.profile:focus-visible {
+  outline: 2px solid var(--l3-content-primary);
+  outline-offset: 2px;
+}
+
+.gap {
+  flex: 1;
+}
+
+/* The product tabs: Stocks' IN / US underline tabs, a hairline under the row. */
+.tabs {
+  padding-block-start: var(--l3-spacing-08); /* 8 between the top bar and the tabs (user, 30 Nov: too tight without) */
+  background: var(--l3-surface-primary);
+}
+.tabs [role='tablist'] > [role='tab'] {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.tabIcon {
+  display: inline-flex;
+  flex: none;
+  width: var(--l3-size-16);
+  height: var(--l3-size-16);
+}
+
+/* The hero: surface/primary, 24 under the tabs, 16 elsewhere, bottom corners 16 (Stocks' HoldingsHero). The product's
+   light accent rises from the middle to the foot: Equity green, Commodities honey. */
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-24);
+  overflow: hidden;
+  padding: var(--l3-spacing-24) var(--l3-spacing-16) var(--l3-spacing-20);
+  border-radius: 0 0 var(--l3-radius-16) var(--l3-radius-16);
+  background: var(--l3-surface-primary);
+  --wash: var(--l3-surface-accent-indicator-up-light);
+}
+.hero[data-product='commodities'] {
+  --wash: var(--l3-surface-accent-zing-light);
+}
+
+.wash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 40%, var(--wash));
+  pointer-events: none;
+}
+
+.value,
+.row {
+  position: relative;
+}
+
+/* "EQUITY F&O • TOTAL P&L ⇕": a button — a tap switches Total ⇄ Today. */
+.overline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-label-12);
+  letter-spacing: 0.1em; /* as Stocks' hero overline (Figma: 1.2 on 12) */
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.overline > :last-child {
+  margin-inline-start: calc(-1 * var(--l3-spacing-04));
+}
+.overline:focus-visible {
+  outline: 2px solid var(--l3-content-primary);
+  outline-offset: var(--l3-spacing-04);
+  border-radius: var(--l3-radius-04);
+}
+
+.dot {
+  width: var(--l3-size-04);
+  height: var(--l3-size-04);
+  border-radius: var(--l3-radius-full);
+  background: currentColor;
+}
+
+/* The P&L and its tag: one tap target (→ Positions), L3's press scale. */
+.pressable {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
+}
+.pressable:active {
+  transform: scale(var(--l3-motion-scale-press-default));
+}
+.pressable:focus-visible {
+  outline: 2px solid var(--l3-border-dark);
+  outline-offset: var(--l3-spacing-04);
+  border-radius: var(--l3-radius-08);
+}
+
+.amount {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--l3-spacing-06);
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-24);
+}
+
+/* The change tag fully rounded, the ▴ / ▾ close to the % (as Stocks' hero). */
+.pill.pill {
+  border-radius: var(--l3-radius-full);
+}
+.pill.pill > :first-child {
+  margin-inline-end: calc(-1 * var(--l3-spacing-04));
+}
+.pill.pill > :last-child {
+  padding-inline-start: 0;
+}
+
+/* The last row: the Zing chip, then the ticker capsule taking the rest. */
+.row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--l3-spacing-08);
+}
+
+.row.row .zing.zing[data-interactive] { /* outranks F&O's flatCards border */
+  flex: none;
+  width: auto; /* L3 Card fills its row by default */
+  border-radius: var(--l3-radius-full);
+  background: linear-gradient(180deg, var(--l3-surface-accent-zing-light), var(--l3-surface-primary));
+  box-shadow: inset 0 0 0 1px var(--l3-border-accent-zing-default); /* 1px outline */
+}
+.zingFace {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-06);
+  height: 100%;
+  padding-inline: var(--l3-spacing-12) var(--l3-spacing-08);
+}
+.zingFace img {
+  display: block;
+  width: auto;
+}
+
+/* Stocks' index pill: an outlined capsule, the items running left. */
+.capsule {
+  flex: 1;
+  min-width: 0;
+  padding-block: var(--l3-spacing-08);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light); /* 1px outline */
+}
+
+.view {
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, transparent, #000 var(--l3-spacing-16), #000 calc(100% - var(--l3-spacing-16)), transparent);
+}
+.view::-webkit-scrollbar {
+  display: none;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  padding-inline-start: var(--l3-spacing-12);
+  animation: fno-ticker 30s linear infinite; /* FLAG: no L3 motion token for a marquee's pace */
+}
+.capsule:hover .track,
+.capsule:active .track,
+.capsule:focus-within .track {
+  animation-play-state: paused;
+}
+@keyframes fno-ticker {
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track { animation: none; }
+  .view { mask-image: none; }
+}
+
+.tickerRow {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--l3-spacing-12);
+  padding-inline-end: var(--l3-spacing-12);
+}
+.tickerItem {
+  flex: none;
+}
+
+.tick {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  white-space: nowrap;
+}
+.tickName {
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-label-12);
+}
+.tickValue {
+  font: var(--l3-text-label-12);
+}
+
+.divider {
+  flex: none;
+  align-self: stretch;
+  border-left: 1px solid var(--l3-border-light); /* 1px hairline */
+}
+
+/* Ticker items sit bare in the capsule (as on Stocks): no card border. F&O's flatCards rule gives every clickable card
+   one, so this outranks it (repeated classes). */
+.capsule.capsule .tickCard.tickCard[data-interactive] {
+  box-shadow: none;
+}
+```
+
+### `src/flows/fno/components/HomeTopV2.tsx`
+
+```tsx
+// F&O home V2 (30 Nov, the user's brief): the top of the page redone to match the Stocks home (V18), so moving between
+// the two homes feels like one app. Below the hero nothing changes (shortcuts, chart, feeds, the F&O navbar).
+//
+// - TopBarV2: as Stocks' top bar — profile on the left; DASH, search and wallet as round actions on the right.
+// - ProductTabsV2: Equity / Commodities / Strategies as L3 underline tabs with their icons, filling the width (Stocks' IN / US tabs);
+//   they sit in the Screen's top, so they stay put while the page scrolls.
+// - PnlHero: Stocks' holdings hero for F&O — "<PRODUCT> • TOTAL P&L" (tap: Total ⇄ Today), the P&L with ↗ (opens
+//   Positions), the change as a rounded tag, the product's wash rising to the rounded foot, and its last row the Zing
+//   signals chip beside the index (or commodity) ticker capsule.
+import { useState, type KeyboardEvent } from 'react'
+import { Card } from '@l3/components/Card'
+import { Icon } from '@l3/components/Icon'
+import { MaskIcon } from '@l3/components/MaskIcon'
+import { PriceChange } from '@l3/components/PriceChange'
+import { Stack } from '@l3/components/Stack'
+import { Tabs } from '@l3/components/Tabs'
+import { Tag } from '@l3/components/Tag'
+import { msArrowDropDown, msArrowDropUp, msArrowOutward } from '@l3/icons/material'
+import { lmSwitchArrowVertical } from '@l3/icons/lemonnade'
+import { DashEntry } from '../../../shared/ui/dash/DashEntry'
+import { SearchWalletActions } from '../../../shared/ui/TopBarAction'
+import { liveQuote, useLiveTick } from '../../../shared/data/live'
+import { heroPnl, heroTicker, type TickerItem } from '../data'
+import { t } from '../copy'
+import zing from '../assets/zing.svg'
+import equity from '../assets/equity.svg'
+import commodities from '../assets/commodities.svg'
+import strategies from '../assets/strategies.svg'
+import type { Product } from '../screens/Home'
+import styles from './HomeTopV2.module.css'
+
+type TopBarProps = { initials: string; onProfile: () => void; onSearch: () => void; onWallet: () => void; onDash: () => void }
+
+/** Stocks' top bar for F&O: profile · (space) · DASH · search · wallet. DASH stays: it's entered from the F&O home. */
+export function TopBarV2({ initials, onProfile, onSearch, onWallet, onDash }: TopBarProps) {
+  return (
+    <header className={styles.bar}>
+      <button type="button" className={styles.profile} aria-label={t('top.profile')} onClick={onProfile}>{initials}</button>
+      <span className={styles.gap} aria-hidden="true" />
+      <DashEntry label={t('top.dash')} ariaLabel={t('top.dash')} onClick={onDash} />
+      <SearchWalletActions searchLabel={t('top.search')} walletLabel={t('top.wallet')} onSearch={onSearch} onWallet={onWallet} />
+    </header>
+  )
+}
+
+/** Equity / Commodities / Strategies as underline tabs in equal thirds, each with its product icon (V1's), under the top
+ * bar (Stocks' IN / US tabs). */
+const productIcon: Record<Product, string> = { equity, commodities, strategies }
+export function ProductTabsV2({ value, onChange }: { value: Product; onChange: (product: Product) => void }) {
+  return (
+    <div className={styles.tabs}>
+      <Tabs
+        appearance="underline"
+        size="md"
+        width="fill"
+        aria-label={t('v2.tabs')}
+        value={value}
+        onChange={(next) => onChange(next as Product)}
+        items={(['equity', 'commodities', 'strategies'] as const).map((product) => ({
+          value: product,
+          label: t(product),
+          iconLeft: <span className={styles.tabIcon}><MaskIcon src={productIcon[product]} /></span>,
+        }))}
+      />
+    </div>
+  )
+}
+
+type HeroProps = {
+  /** Equity or Commodities: the Strategies tab has no hero (it lists strategies only). */
+  product: Exclude<Product, 'strategies'>
+  /** The P&L block (amount and tag) → F&O Positions. */
+  onPositions: () => void
+  /** The Zing chip → the signals. */
+  onSignals: () => void
+  /** A ticker item → its page (a placeholder sheet in the prototype). */
+  onTicker: (name: string) => void
+}
+
+export function PnlHero({ product, onPositions, onSignals, onTicker }: HeroProps) {
+  const [today, setToday] = useState(false)
+  const pnl = heroPnl[product][today ? 'today' : 'total']
+  const up = pnl.pct >= 0
+  const pct = `${Math.abs(pnl.pct).toFixed(2)}%`
+  const name = t(`v2.hero.${product}`)
+  const period = t(today ? 'v2.hero.today' : 'v2.hero.total')
+  const open = (e: KeyboardEvent<HTMLElement>) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPositions() }
+  }
+  return (
+    <section className={styles.hero} data-product={product} aria-label={`${name} ${period}`}>
+      <span className={styles.wash} aria-hidden="true" />
+      <Stack gap="12" align="center" className={styles.value}>
+        <button type="button" className={styles.overline} aria-label={t('v2.hero.switch', { period: t(today ? 'v2.hero.total' : 'v2.hero.today') })} onClick={() => setToday(!today)}>
+          {name}
+          <span className={styles.dot} aria-hidden="true" />
+          {period}
+          <Icon icon={lmSwitchArrowVertical} size={16} />
+        </button>
+        <Stack gap="08" align="center" className={styles.pressable} role="button" tabIndex={0} aria-label={t('v2.hero.open', { value: pnl.value, pct: `${up ? '+' : '−'}${pct}` })} onClick={onPositions} onKeyDown={open}>
+          <span className={styles.amount}>
+            {pnl.value}
+            <Icon icon={msArrowOutward} size={16} />
+          </span>
+          <Tag variant="secondary" color={up ? 'profit' : 'loss'} size="md" className={styles.pill} iconLeft={<Icon icon={up ? msArrowDropUp : msArrowDropDown} size={16} />}>{pct}</Tag>
+        </Stack>
+      </Stack>
+      <div className={styles.row}>
+        <Card variant="flat" padding="none" className={styles.zing} onClick={onSignals} aria-label={t('v2.zing')}>
+          <span className={styles.zingFace}>
+            <img src={zing} alt="" height={16} />
+            <Tag color="zing" variant="secondary" size="sm">{t('v2.zingCount')}</Tag>
+          </span>
+        </Card>
+        <TickerCapsule key={product} items={heroTicker[product]} onItem={onTicker} label={t(product === 'commodities' ? 'v2.ticker.commodities' : 'v2.ticker.equity')} />
+      </div>
+    </section>
+  )
+}
+
+/**
+ * The ticker capsule (Stocks' index pill): one outlined capsule, the items running slowly to the left, each with its
+ * level and change (ticking like the Stocks home). Stops while a finger or the pointer is on
+ * it; with reduced motion it stands still and scrolls by hand.
+ */
+function TickerCapsule({ items, label, onItem }: { items: TickerItem[]; label: string; onItem: (name: string) => void }) {
+  const at = useLiveTick()
+  const row = (copy: boolean) => (
+    <div className={styles.tickerRow} aria-hidden={copy || undefined}>
+      {items.map((item) => {
+        const live = liveQuote(`fno-${item.id}`, item.value, item.changePct, at)
+        return (
+          <Stack key={item.id} direction="horizontal" align="center" gap="12" className={styles.tickerItem}>
+            <Card variant="flat" padding="none" className={styles.tickCard} onClick={() => onItem(item.name)}>
+              <span className={styles.tick}>
+                <span className={styles.tickName}>{item.name}</span>
+                <span className={styles.tickValue}>{Math.round(live.price).toLocaleString('en-IN')}</span>
+                <PriceChange value={live.changePct} size="sm" />
+              </span>
+            </Card>
+            <span className={styles.divider} aria-hidden="true" />
+          </Stack>
+        )
+      })}
+    </div>
+  )
+  return (
+    <div className={styles.capsule} role="region" aria-label={label}>
+      <div className={styles.view}>
+        <div className={styles.track}>
+          {row(false)}
+          {row(true)}
+        </div>
+      </div>
+    </div>
+  )
+}
 ```
 
 ### `src/flows/fno/components/Overview.tsx`
@@ -8930,7 +9445,18 @@ function addMinutes(start: string, add: number) {
   "order.offsetOf": "{label}: distance from the market price",
   "order.add": "Add to the quantity",
   "order.lotsN": "{lots} lots",
-  "order.lot1": "1 lot"
+  "order.lot1": "1 lot",
+  "v2.tabs": "F&O products",
+  "v2.hero.equity": "Equity F&O",
+  "v2.hero.commodities": "Commodities",
+  "v2.hero.total": "Total P&L",
+  "v2.hero.today": "Today's P&L",
+  "v2.hero.switch": "Show {period}",
+  "v2.hero.open": "{value}, {pct}. View positions",
+  "v2.zing": "Zing signals: 2 new",
+  "v2.zingCount": "2",
+  "v2.ticker.equity": "Indices",
+  "v2.ticker.commodities": "Commodities"
 }
 ```
 
@@ -9224,6 +9750,31 @@ export function filterCount(filter: SignalFilter) {
 
 /** The filter the Figma frames pick (Nifty 50 + Sensex, two strategies): the prototype's "Your filter" screens. */
 export const sampleSignalFilter: SignalFilter = { markets: ['nifty', 'sensex'], winRate: 'all', direction: 'all', strategies: ['booming-bulls', 'inside-candle'] }
+
+/** F&O home V2's hero (components/HomeTopV2.tsx): the P&L per product tab, total and today. Strategies has no hero. */
+export type HeroPnl = { value: string; pct: number }
+export const heroPnl: Record<'equity' | 'commodities', { total: HeroPnl; today: HeroPnl }> = {
+  equity: { total: { value: '₹1,500.25', pct: 12.4 }, today: { value: '₹520.75', pct: 4.2 } },
+  commodities: { total: { value: '₹2,340.60', pct: 6.82 }, today: { value: '−₹185.40', pct: -1.36 } },
+}
+
+/** The hero's ticker capsule: the F&O indices (Equity, Strategies) or the MCX near-month futures (Commodities). */
+export type TickerItem = { id: string; name: string; value: number; changePct: number }
+export const heroTicker: Record<'equity' | 'commodities', TickerItem[]> = {
+  equity: [
+    { id: 'nifty', name: 'NIFTY 50', value: 25133.4, changePct: 0.42 },
+    { id: 'sensex', name: 'SENSEX', value: 82364.8, changePct: 0.38 },
+    { id: 'banknifty', name: 'BANK NIFTY', value: 55418.2, changePct: -0.21 },
+    { id: 'finnifty', name: 'FIN NIFTY', value: 26402.65, changePct: 0.17 },
+    { id: 'midcpnifty', name: 'MIDCAP NIFTY', value: 12890.3, changePct: -0.64 },
+  ],
+  commodities: [
+    { id: 'gold', name: 'GOLD', value: 76840, changePct: -5.17 },
+    { id: 'silver', name: 'SILVER', value: 91250, changePct: 1.58 },
+    { id: 'crude', name: 'CRUDE OIL', value: 5912, changePct: 4.12 },
+    { id: 'gas', name: 'NATURAL GAS', value: 268.4, changePct: 2.43 },
+  ],
+}
 ```
 
 ### `src/flows/fno/flatCards.module.css`
@@ -9285,6 +9836,9 @@ export const fno: Flow = {
   description: 'Equity F&O home: P&L, indices, chart metrics, watchlists, Smart Options, Futures Heatmap and Smart Futures.',
   figmaFile: 'nLs24dTJdPz9A5pu3AWMbe',
   options: [
+    // F&O home V2 (30 Nov, for testing): the Stocks home's top — profile · DASH · search · wallet, the products as
+    // underline tabs, and the P&L hero (Total ⇄ Today, Zing chip, index ticker). Below the hero: unchanged.
+    { id: 'homeVersion', group: 'Home', label: 'F&O home', values: [{ value: 'v1', label: 'V1' }, { value: 'v2', label: 'V2 · Stocks-style top' }], default: 'v1', floatOn: ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'fno-08', 'fno-09', 'fno-10', 'fno-11', 'fno-15', 'fno-16'] },
     // The breakeven sheet (fno-36): Version 2 (default) = What is breakeven line? + the charges table,
     // no info lines; Version 1 = the sheet as it first shipped (How breakeven works, two info lines, no table).
     { id: 'breakevenSheet', group: 'Scalper', label: 'Breakeven sheet', values: [{ value: 'v1', label: 'Version 1' }, { value: 'v2', label: 'Version 2' }], default: 'v2', floatOn: ['fno-36'] },
@@ -9328,19 +9882,19 @@ export const fno: Flow = {
     { id: 'fno-52', section: 'positions', group: 'tpsl', name: 'Order pad · TPSL sheet (Set)', figma: '', badge: 'new', note: 'Set TPSL on an open position (GOLDM FEB FUT) lands on the F&O order pad — the position’s contract, Sell to exit it — with the TPSL sheet open (live app, 27 Nov; no Figma frame). F&O TP/SL is set per quantity, in whole lots: Order (Avg. Buy) with Quantity ⇕ (lot hint, stepper of one lot), Take Profit at Mkt ⇄ Lmt and Stop Loss (price typed or a % from the average buy, Est. Profit / Est. Loss), + Add new TP/SL for another order on part of the position (Remove from Order 2), “Combined qty exceeds total qty” when the orders cover more than is held, TP above / SL below the LTP, Trailing stop loss. Laid out like the stocks TP/SL sheet (header, one price card per leg with its Switch, prices typed from the keypad). Footer: Apply (needs a valid qty and a TP or SL on every order). Closing the sheet leaves the pad; Set TPSL reopens it.', render: (go) => <OrderPad side="sell" position={tpslGoldm} tpslOpen onBack={() => backOr(go, 'fno-48')} /> },
     { id: 'fno-53', section: 'positions', group: 'tpsl', name: 'Order pad · TPSL sheet (Manage)', figma: '', badge: 'new', note: 'Manage TPSL (or the green strip’s Qty ›) on NIFTY 25600 Put, 2 lots: the sheet prefilled with what’s set — TP ₹138.50, SL ₹124.00, trailing on. Add a second order to split the 2 lots between two TP/SL pairs.', render: (go) => <OrderPad side="sell" product="intraday" position={tpslPositionSet} tpslOpen onBack={() => backOr(go, 'fno-48')} /> },
     { id: 'fno-51', section: 'positions', group: 'positions', name: 'Orders · Open', figma: '', badge: 'new', tab: true, note: 'Orders waiting to go through, with their limit price; none → the L3 empty state.', render: (go) => positionsPage(go, 'orders', { ordersView: 'open' }) },
-    { id: 'fno-54', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 1 · 3 Positions + TPSL nudge', figma: '6980:11985', note: "Option 1: “3 Positions” (layers) replaces Set TPSL and opens the orders sheet; with no TP / TSL a light-blue strip “Protect this position with TPSL · Add ›”. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '1', avgTpsl: false }) },
-    { id: 'fno-55', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 1 · TPSL set (green strip)', figma: '6980:12730', note: "Option 1 with TP / TSL set: the page’s green strip. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '1' }) },
-    { id: 'fno-56', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 1 · orders sheet (list)', figma: '6980:12777', note: "“3 Positions” → sheet: the position and Qty, its P&L over LTP; a card per order (Order 1 · time · P&L · 50 Qty @ ₹133.10 · Exit); Exit All in the dock. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '1', avgSheet: true }) },
-    { id: 'fno-57', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 1 · orders sheet (timeline)', figma: '6980:16681', note: "The sheet with the orders on a green timeline; Exit All beside the P&L, Okay in the dock. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '1-timeline', avgSheet: true }) },
-    { id: 'fno-58', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 1 · TPSL inside card (+ Add)', figma: '6994:20194', note: "“TP/SL inside card”: no strip; P&L and % top right; figures Avg. price · LTP · TPSL with “+ Add”. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '1-inside', avgTpsl: false }) },
-    { id: 'fno-59', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 1 · TPSL inside card (set)', figma: '7012:20238', note: "TP / TSL set: the column shows how far each sits from the average (8.9% • 2.5%) with ✎. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '1-inside' }) },
-    { id: 'fno-60', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 2 · 3 suborders (closed)', figma: '6980:14707', note: "Option 2: Avg. price · Qty · Returns; a grey “3 suborders ⌄” box in the card; Set TPSL (TPSL: 150/150 ✎ once set) · Exit Now. Drawn like Figma’s open frame (NSE / Intraday, Returns) so the card keeps its shape when it opens. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '2', avgTpsl: false }) },
-    { id: 'fno-61', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 2 · 3 suborders (open)', figma: '6980:16096', note: "Open: the box lists the orders split by hairlines, each with an exit icon; Exit Now reads Exit All. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '2', avgExpanded: true }) },
-    { id: 'fno-62', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 3 · orders bar (closed)', figma: '7012:22662', note: "Option 3: no logo; a grey “3 orders in this position ⌄” bar along the card’s foot; Set TPSL / TPSL: 150/150 ✎ · Exit All ⇥. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '3', avgTpsl: false }) },
-    { id: 'fno-63', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 3 · orders bar (open)', figma: '6994:18730', note: "Open: white order cards under the bar, each with an exit icon. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '3', avgExpanded: true }) },
-    { id: 'fno-64', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 3 · orders bar (open, timeline)', figma: '6994:19335', note: "The same on a green timeline. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '3-timeline', avgExpanded: true }) },
-    { id: 'fno-65', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 4 · orders bar (closed)', figma: '6994:18235', note: "Option 4: the bar is light blue; Set TPSL (Edit TPSL once set) · Exit Now. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '4', avgTpsl: false }) },
-    { id: 'fno-66', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 4 · orders open (timeline)', figma: '7012:22060', note: "Open: the orders sit between the buttons and the bar on a timeline, each with P&L and %, Qty @ price and an outlined Exit. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '4', avgExpanded: true }) },
+    { id: 'fno-54', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 1 · 3 Positions + TPSL nudge', figma: '6980:11985', note: "Option 1: “3 Positions” (layers) replaces Set TPSL and opens the orders sheet; with no TP / TSL a light-blue strip “Protect this position with TPSL · Add ›”. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '1', avgTpsl: false }) },
+    { id: 'fno-55', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 1 · TPSL set (green strip)', figma: '6980:12730', note: "Option 1 with TP / TSL set: the page’s green strip. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '1' }) },
+    { id: 'fno-56', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 1 · orders sheet (list)', figma: '6980:12777', note: "“3 Positions” → sheet: the position and Qty, its P&L over LTP; a card per order (Order 1 · time · P&L · 50 Qty @ ₹133.10 · Exit); Exit All in the dock. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '1', avgSheet: true }) },
+    { id: 'fno-57', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 1 · orders sheet (timeline)', figma: '6980:16681', note: "The sheet with the orders on a green timeline; Exit All beside the P&L, Okay in the dock. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '1-timeline', avgSheet: true }) },
+    { id: 'fno-58', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 1 · TPSL inside card (+ Add)', figma: '6994:20194', note: "“TP/SL inside card”: no strip; P&L and % top right; figures Avg. price · LTP · TPSL with “+ Add”. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '1-inside', avgTpsl: false }) },
+    { id: 'fno-59', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 1 · TPSL inside card (set)', figma: '7012:20238', note: "TP / TSL set: the column shows how far each sits from the average (8.9% • 2.5%) with ✎. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '1-inside' }) },
+    { id: 'fno-60', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 2 · 3 suborders (closed)', figma: '6980:14707', note: "Option 2: Avg. price · Qty · Returns; a grey “3 suborders ⌄” box in the card; Set TPSL (TPSL: 150/150 ✎ once set) · Exit Now. Drawn like Figma’s open frame (NSE / Intraday, Returns) so the card keeps its shape when it opens. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '2', avgTpsl: false }) },
+    { id: 'fno-61', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 2 · 3 suborders (open)', figma: '6980:16096', note: "Open: the box lists the orders split by hairlines, each with an exit icon; Exit Now reads Exit All. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '2', avgExpanded: true }) },
+    { id: 'fno-62', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 3 · orders bar (closed)', figma: '7012:22662', note: "Option 3: no logo; a grey “3 orders in this position ⌄” bar along the card’s foot; Set TPSL / TPSL: 150/150 ✎ · Exit All ⇥. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '3', avgTpsl: false }) },
+    { id: 'fno-63', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 3 · orders bar (open)', figma: '6994:18730', note: "Open: white order cards under the bar, each with an exit icon. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '3', avgExpanded: true }) },
+    { id: 'fno-64', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 3 · orders bar (open, timeline)', figma: '6994:19335', note: "The same on a green timeline. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '3-timeline', avgExpanded: true }) },
+    { id: 'fno-65', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 4 · orders bar (closed)', figma: '6994:18235', note: "Option 4: the bar is light blue; Set TPSL (Edit TPSL once set) · Exit Now. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '4', avgTpsl: false }) },
+    { id: 'fno-66', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 4 · orders open (timeline)', figma: '7012:22060', note: "Open: the orders sit between the buttons and the bar on a timeline, each with P&L and %, Qty @ price and an outlined Exit. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '4', avgExpanded: true }) },
     { id: 'fno-08', section: 'home', group: 'home', name: 'Commodities home', figma: '6754:63637', tab: true, note: 'The Commodities product tab. Gold / Silver / Crude Oil / Natural Gas shortcuts open the Lot summary (Gold Summary). The chart’s instrument selector (“Gold”) opens the contract picker. Popular commodities: Options ⇕ Futures switch; Futures Heatmap: Bullion / Energy / Metals.', render: (go) => home(go, undefined, { product: 'commodities' }) },
     { id: 'fno-09', section: 'home', group: 'home', name: 'Commodities home · heatmap & Smart Futures', figma: '6754:63637', tab: true, note: 'The same long screen, scrolled to the Futures Heatmap.', render: (go) => home(go, 'heatmap', { product: 'commodities' }) },
     { id: 'fno-10', section: 'home', group: 'home', name: 'Contract picker · Commodities', figma: '6754:65111', tab: true, note: 'From the chart’s “Gold ⇕”. Equity / Commodities tabs in the sheet header’s bottom slot, commodity chips (All, Gold, Silver …) under them; contracts grouped by commodity as radio rows (Gold Mini tagged “Lowest Margin”). Picking one updates the chart and closes the sheet.', render: (go) => home(go, undefined, { product: 'commodities', picker: 'commodities' }) },
@@ -12761,6 +13315,7 @@ import { MaskIcon } from '@l3/components/MaskIcon'
 import { Stack } from '@l3/components/Stack'
 import { Tabs } from '@l3/components/Tabs'
 import { Screen } from '../../../shared/ui/Screen'
+import { useFlowOption } from '../../../shared/prototype'
 import { user } from '../../../shared/data/user'
 import { ContractSection, type Choose } from '../components/ContractSection'
 import { Shortcuts, Watchlists } from '../components/Discovery'
@@ -12769,6 +13324,7 @@ import { Header } from '../components/Header'
 import { Heatmap } from '../components/Heatmap'
 import { UsBanner } from '../components/UsBanner'
 import { Overview } from '../components/Overview'
+import { PnlHero, ProductTabsV2, TopBarV2 } from '../components/HomeTopV2'
 import { TradingChart } from '../components/TradingChart'
 import { ChoiceSheet, CreateWatchlistSheet, DetailSheet } from '../sheets/HomeSheets'
 import { CommoditiesFeed } from '../commodities/components/CommoditiesFeed'
@@ -12858,13 +13414,21 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
     if (body && target && scrollTo !== 'top') body.scrollTop += target.getBoundingClientRect().top - body.getBoundingClientRect().top
   }, [scrollTo])
   const sheet = modal?.kind === 'detail' ? <DetailSheet title={modal.title} contract={modal.contract} onClose={close} /> : modal?.kind === 'choice' ? <ChoiceSheet {...modal} onClose={close} /> : modal?.kind === 'picker' ? <ContractPickerSheet segment={modal.segment} value={instrument} onPick={setInstrument} onClose={close} /> : modal?.kind === 'trend' ? <TrendInfoSheet contract={modal.contract} onClose={close} /> : modal?.kind === 'create' ? <CreateWatchlistSheet onClose={close} onCreate={(name) => { setLists((ls) => [...ls, { id: `custom-${ls.length}`, name, count: 0 }]); close(); setCreated(true) }} /> : undefined
-  return <Screen className={flat.flatCards} top={<Header scrolled={scrolled} initials={user.name.split(' ').map((name) => name[0]).join('')} onSearch={onSearch} onProfile={onProfile} onWallet={onWallet} onDash={onDash} />} bottom={<FnoNav onHome={onHome} onPositions={onPositions} onChain={onChain} onScalper={onScalper} />} sheet={sheet} toast={created ? <Aerobar floating type="success" heading={t('watchlists.created')} onDismiss={() => setCreated(false)} /> : undefined}>
+  // Setting "F&O home": V2 = the Stocks home's top (top bar, underline product tabs, P&L hero with the ticker); below it all the same.
+  const v2 = useFlowOption('fno', 'homeVersion', 'v1') === 'v2'
+  const initials = user.name.split(' ').map((name) => name[0]).join('')
+  const top = v2
+    ? <><TopBarV2 initials={initials} onSearch={onSearch} onProfile={onProfile} onWallet={onWallet} onDash={onDash} /><ProductTabsV2 value={product} onChange={(p) => onProduct(p)} /></>
+    : <Header scrolled={scrolled} initials={initials} onSearch={onSearch} onProfile={onProfile} onWallet={onWallet} onDash={onDash} />
+  return <Screen className={flat.flatCards} top={top} bottom={<FnoNav onHome={onHome} onPositions={onPositions} onChain={onChain} onScalper={onScalper} />} sheet={sheet} toast={created ? <Aerobar floating type="success" heading={t('watchlists.created')} onDismiss={() => setCreated(false)} /> : undefined}>
     <Stack ref={root}>
+      {v2 ? product !== 'strategies' && <div data-fno="top"><PnlHero key={product} product={product} onPositions={onPositions} onSignals={() => open(t('v2.zing'))} onTicker={open} /></div> : <>
       <div data-fno="top"><Overview onDestination={open} onPositions={onPositions} /></div>
       <div data-fno="tabs" className={styles.stickyTabs} data-stuck={tabsStuck || undefined}><Tabs aria-label="F&O products" appearance="ribbon" size="md" width="fill" className={styles.productTabs} value={product} onChange={(v) => onProduct(v)} items={[{ value: 'equity', label: t('equity'), iconLeft: <span className={styles.ribbonIcon}><MaskIcon src={equity} /></span> }, { value: 'commodities', label: t('commodities'), iconLeft: <span className={styles.ribbonIcon}><MaskIcon src={commodities} /></span> }, { value: 'strategies', label: t('strategies'), iconLeft: <span className={styles.ribbonIcon}><MaskIcon src={strategies} /></span> }]} /></div>
+      </>}
       <div key={product} data-fno="content" className={styles.productContent} data-slide={slide ?? undefined}>
       {product === 'equity' && <Stack gap="32" className={styles.feed}>
-        <Shortcuts onWatchlist={() => scroll('watchlists')} onDestination={open} />
+        <Shortcuts stocksLook={v2} onWatchlist={() => scroll('watchlists')} onDestination={open} />
         {onUsStocks && <UsBanner onOpen={onUsStocks} />}
         <TradingChart onChoose={choose} onDestination={open} onChain={onChain} onScalper={onScalper} />
         <div className={styles.divider} />
@@ -12874,7 +13438,7 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
         <div data-fno="futures"><ContractSection kind="futures" onChoose={choose} onContract={(contract) => setModal({ kind: 'detail', title: contract.name, contract })} onViewAll={onFutures} /></div>
       </Stack>}
       {product === 'commodities' && <CommoditiesFeed instrument={instrument} lists={lists} onCommodity={onCommodity} onAsset={onAsset} onPicker={() => setModal({ kind: 'picker', segment: 'commodities' })} onChoose={choose} onContract={(contract) => setModal({ kind: 'detail', title: contract.name, contract })} onDestination={open} onAddWatchlist={() => setModal({ kind: 'create' })} onChain={onChain} onScalper={onScalper} onExpiries={onExpiries} onTrendInfo={(contract) => setModal({ kind: 'trend', contract })} />}
-      {product === 'strategies' && <StrategiesFeed segment={segment} onSegment={(next) => onProduct('strategies', next)} onChoose={choose} onDestination={open} onWatchlist={() => open(t('shortcut.watchlist'))} />}
+      {product === 'strategies' && <StrategiesFeed stocksLook={v2} segment={segment} onSegment={(next) => onProduct('strategies', next)} onChoose={choose} onDestination={open} onWatchlist={() => open(t('shortcut.watchlist'))} />}
       </div>
     </Stack>
   </Screen>
@@ -15390,6 +15954,8 @@ import parts from '../../components/HomeParts.module.css'
 import styles from './Strategies.module.css'
 
 type Props = {
+  /** F&O home V2: the shortcuts in the Stocks Home's look. */
+  stocksLook?: boolean
   /** Equity or Commodities (the pill group under the shortcuts). */
   segment: Segment
   onSegment: (segment: Segment) => void
@@ -15399,14 +15965,14 @@ type Props = {
 }
 
 /** The Strategies tab of F&O home (Figma 6754:64178 Equity, 6754:64607 Commodities). */
-export function StrategiesFeed({ segment, onSegment, onChoose, onDestination, onWatchlist }: Props) {
+export function StrategiesFeed({ stocksLook = false, segment, onSegment, onChoose, onDestination, onWatchlist }: Props) {
   const [underlying, setUnderlying] = useState(underlyings[segment][0])
   const [quick, setQuick] = useState(underlyings[segment][0])
   const [view, setView] = useState<View>('bullish')
   const switchSegment = (next: Segment) => { onSegment(next); setUnderlying(underlyings[next][0]); setQuick(underlyings[next][0]) }
   const views = (['bullish', 'bearish', 'neutral', 'volatile'] as const).map((value) => ({ value, label: t(`strategies.${value}`) }))
   return <Stack gap="32" className={parts.feed}>
-    <Shortcuts onWatchlist={onWatchlist} onDestination={onDestination} />
+    <Shortcuts stocksLook={stocksLook} onWatchlist={onWatchlist} onDestination={onDestination} />
     <div className={parts.inset}><Tabs aria-label={t('strategies.segment')} appearance="pill-group" width="fill" value={segment} onChange={switchSegment} items={[{ value: 'equity', label: t('equity') }, { value: 'commodities', label: t('commodities') }]} /></div>
 
     <section className={styles.section} aria-label={t('strategies.zing')}>
@@ -40431,10 +40997,18 @@ const linkOptions = new Map((linkParams.get('o') ?? '').split(',').filter(Boolea
   const [key, value = ''] = pair.split(':')
   return [key, value] as const
 }))
+/**
+ * A screen's state link (the preview's Link chip): `?exact&o=…#/<screen-id>`. `exact` = the settings not in `o=` are at
+ * their default, whatever this browser picked before — so the link opens the screen exactly as it was copied.
+ */
+export const EXACT = linkParams.has('exact')
 const picked = (flow: string, option: string, fallback: string) => {
   const key = optionKey(flow, option, fallback)
-  return linkOptions.get(`${flow}.${option}`) ?? memory.get(key) ?? readOption(key)
+  return linkOptions.get(`${flow}.${option}`) ?? memory.get(key) ?? (EXACT ? null : readOption(key))
 }
+
+/** An option's value right now, outside React (the preview's state link). */
+export const optionValue = (flow: string, option: string, fallback: string) => picked(flow, option, fallback) ?? fallback
 
 /** A flow's prototype option: the picked value, or `fallback` (the option's default) when none is picked. */
 export function useFlowOption(flow: string, option: string, fallback: string) {
@@ -41435,6 +42009,34 @@ export function SheetHost({ container, children }: { container: HTMLElement | nu
   color: var(--l3-content-secondary);
   white-space: nowrap;
 }
+
+/* look 'mini' — the Stocks Home's V6 disc (flows/stocks/components/Home.module.css, [data-look='mini']), copied so F&O
+   home V2's shortcuts match it. FLAG: raw mix / shadow values, as there (L3 Avatar has no tinted edge or coloured elevation). */
+.cell[data-look='mini'] .circle {
+  position: relative;
+  isolation: isolate;
+}
+/* The 1px edge outside the disc: the market's colour at 30% at the top, fading to the surface at the foot. */
+.cell[data-look='mini'] .circle::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -1px; /* 1px edge */
+  border-radius: var(--l3-radius-full);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--ring) 30%, var(--l3-surface-primary)), var(--l3-surface-primary));
+}
+.cell[data-look='mini'] .disc.disc {
+  background:
+    linear-gradient(to bottom, transparent, color-mix(in srgb, var(--l3-border-light) 20%, transparent)),
+    var(--l3-surface-primary);
+  box-shadow: 0 4px 4px color-mix(in srgb, var(--ring) 4%, transparent);
+}
+/* The 24 art centred in the 40 disc (L3 gap: Avatar's icon slot is 20 for a 40 avatar). */
+.cell[data-look='mini'] .disc.disc > *,
+.cell[data-look='mini'] .icon {
+  width: var(--l3-icon-size-24);
+  height: var(--l3-icon-size-24);
+}
 ```
 
 ### `src/shared/ui/ShortcutCircles.tsx`
@@ -41456,13 +42058,16 @@ import styles from './ShortcutCircles.module.css'
 
 export type ShortcutCircle = { id: string; label: string; /** A 24 icon (L3 Icon); it takes the market's colour. */ icon: ReactNode }
 
-/** `tone`: the market's colour for the icons and the disc's edge — `in` green (Indian markets), `us` blue (US Stocks). */
-export function ShortcutCircles({ items, tone, label, onOpen }: { items: ShortcutCircle[]; tone: 'in' | 'us'; label: string; onOpen?: (id: string) => void }) {
+/** `tone`: the market's colour for the icons and the disc's edge — `in` green (Indian markets), `us` blue (US Stocks).
+ *  `look`: 'plain' (default, Figma 6754:62886: a grey hairline edge) or 'mini' — the Stocks Home's V6 disc exactly
+ *  (flows/stocks/components/Home.module.css, [data-look='mini']): a 1px edge in the market's colour fading to the
+ *  surface, a faint wash and a soft shadow of that colour, a 24 icon (the two-tone art). */
+export function ShortcutCircles({ items, tone, label, onOpen, look = 'plain' }: { items: ShortcutCircle[]; tone: 'in' | 'us'; label: string; onOpen?: (id: string) => void; look?: 'plain' | 'mini' }) {
   return (
     <Inset paddingInline="16" paddingBlock="00">
       <Grid columns={4} gap="08" role="list" aria-label={label}>
         {items.map((item) => (
-          <div key={item.id} role="listitem" className={styles.cell} data-tone={tone}>
+          <div key={item.id} role="listitem" className={styles.cell} data-tone={tone} data-look={look}>
             <Card variant="flat" padding="none" className={styles.tap} onClick={() => onOpen?.(item.id)}>
               <span className={styles.body}>
                 <span className={styles.circle}>

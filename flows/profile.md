@@ -124,6 +124,7 @@ platform's string table (Flutter ARB, iOS Localizable.strings).
   (`components/SettingCard`).
 
 ### Changelog
+- 2026-11-28 · Screens reached only inside another screen (a tab, filter, sheet or setting) are marked `stateOf` that screen, so `npm run where -- --unlinked` lists only screens no tap reaches.
 - 23 Nov 2026 — INSTANT_BALANCE (₹149) moved to src/shared/data/user.ts so the INR wallet's instant-balance card shows the same offer; profile/data.ts re-exports it.
 
 - 2026-10-22 — first version (6 screens): Profile and Settings replicated from the live app with L3 parts;
@@ -411,12 +412,12 @@ export const profile: Flow = {
       render: (go) => <Settings onBack={() => go('profile-01')} />,
     },
     {
-      id: 'profile-03', section: 'settings', name: 'Settings · accessibility on', figma: '',
+      id: 'profile-03', stateOf: 'profile-02', section: 'settings', name: 'Settings · accessibility on', figma: '',
       note: 'Accessibility on: darker colours (♿ Accessible theme) and a bigger font together; the illustration shows it.',
       render: (go) => <Settings lowVision onBack={() => go('profile-01')} />,
     },
     {
-      id: 'profile-04', section: 'settings', name: 'Settings · couldn’t save', figma: '',
+      id: 'profile-04', stateOf: 'profile-02', section: 'settings', name: 'Settings · couldn’t save', figma: '',
       note: 'A change didn’t save: error toast with Retry at the bottom; the controls show what’s stored.',
       render: (go) => <Settings saveFailed onBack={() => go('profile-01')} />,
     },
@@ -1122,10 +1123,18 @@ const linkOptions = new Map((linkParams.get('o') ?? '').split(',').filter(Boolea
   const [key, value = ''] = pair.split(':')
   return [key, value] as const
 }))
+/**
+ * A screen's state link (the preview's Link chip): `?exact&o=…#/<screen-id>`. `exact` = the settings not in `o=` are at
+ * their default, whatever this browser picked before — so the link opens the screen exactly as it was copied.
+ */
+export const EXACT = linkParams.has('exact')
 const picked = (flow: string, option: string, fallback: string) => {
   const key = optionKey(flow, option, fallback)
-  return linkOptions.get(`${flow}.${option}`) ?? memory.get(key) ?? readOption(key)
+  return linkOptions.get(`${flow}.${option}`) ?? memory.get(key) ?? (EXACT ? null : readOption(key))
 }
+
+/** An option's value right now, outside React (the preview's state link). */
+export const optionValue = (flow: string, option: string, fallback: string) => picked(flow, option, fallback) ?? fallback
 
 /** A flow's prototype option: the picked value, or `fallback` (the option's default) when none is picked. */
 export function useFlowOption(flow: string, option: string, fallback: string) {

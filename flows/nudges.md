@@ -179,6 +179,7 @@ provide, per nudge: case id, data state, the headline numbers, ratio, own last l
 - No static (non-tappable) pill: Layout 1’s Chip header is drawn in the flow (NudgeSheet .chip) in the pill-tab shape with error-light tokens. A Tag with `radius-full` and a larger size would cover it.
 
 ### Changelog
+- 2026-11-28 · Screens reached only inside another screen (a tab, filter, sheet or setting) are marked `stateOf` that screen, so `npm run where -- --unlinked` lists only screens no tap reaches.
 - 2026-11-24 · Risk meter: only the speedometer · Low–High is kept. 4f Soft dial (every fill), 4g Blocks, 4h Speedometer 0–100, the meter layouts and the Meter / Meter layout / Meter fill settings are archived in `archive/nudges-risk-meter-versions/`.
 
 - 2026-10-30 · first build on the `playground` branch.
@@ -2167,21 +2168,21 @@ export const nudges: Flow = {
   ],
   screens: [
     { id: 'nudges-01', section: 'meter', name: 'Order pad · silent help', figma: '8671:18433', note: 'The default — no interruption. The F&O commodity order pad (fno-25) as it is, plus silent help: “Set TPSL” becomes a TP/SL row, pre-filled and on (Target +20% · Stop-loss −10%); “Set a loss limit for today” is the first line of the dock. Buy fires the nudge picked in the settings (Case, Data state), once: the shared cap is 1 per session.', render: (go) => <OrderPad nudge="options" onBack={back(go)} /> },
-    { id: 'nudges-02', section: 'meter', name: 'Nudge · from settings', figma: '', note: 'The one nudge sheet — the risk meter, the speedometer · Low–High — filled by the case and data state picked in the settings. Pills on the floating switcher: Risk level, Case, State.', render: (go) => <OrderPad nudge="options" initialSheet="nudge" onBack={back(go)} /> },
-    { id: 'nudges-03', section: 'meter', name: 'Nudge · generic', figma: '', note: 'Fires on Positions with the revenge flag when no single behaviour stands out, or the trader is too new to compare (state D). The meter and its own fact under it. Dismiss says just “Not now” (no order in hand).', render: (go) => <OrderPad nudge={{ caseId: 'generic', state: 'B' }} initialSheet="nudge" onBack={back(go)} /> },
-    { id: 'nudges-04', section: 'meter', name: 'Nudge · size-up · A (own loss)', figma: '', note: 'Size-up after a loss, own history and last loss (A): the meter at high risk, “You are placing a bigger order right after a loss”.', render: (go) => <OrderPad nudge={{ caseId: 'sizeUp', state: 'A' }} initialSheet="nudge" onBack={back(go)} /> },
-    { id: 'nudges-05', section: 'meter', name: 'Nudge · orders today · B', figma: '', note: 'Orders today, own history (B): the meter, and the fact “3X more orders than usual today” under it.', render: (go) => <OrderPad nudge={{ caseId: 'orders', state: 'B' }} initialSheet="nudge" onBack={back(go)} /> },
-    { id: 'nudges-06', section: 'meter', name: 'Nudge · orders today · C (thin history)', figma: '', note: 'Too few past sessions for “your usual”: the fact under the meter is today’s raw fact (“14 orders today”), no multiple.', render: (go) => <OrderPad nudge={{ caseId: 'orders', state: 'C' }} initialSheet="nudge" onBack={back(go)} /> },
-    { id: 'nudges-07', section: 'meter', name: 'Nudge · averaging down (TP/SL first)', figma: '', note: 'Averaging down: the main button is TP/SL; the fact under the meter is the case\'s own (no multiple).', render: (go) => <OrderPad nudge={{ caseId: 'avgDown', state: 'B' }} initialSheet="nudge" onBack={back(go)} /> },
-    { id: 'nudges-08', section: 'meter', name: 'Set today’s loss limit', figma: '', note: 'From the nudge’s “Set a loss limit for today” or the order pad dock. Pre-filled ₹25,000, quick amounts as pill tabs. Set limit → back to the pad with the limit shown.', render: (go) => <OrderPad nudge={{ caseId: 'sizeUp', state: 'A' }} initialSheet="pnl" onBack={back(go)} /> },
-    { id: 'nudges-09', section: 'meter', name: 'TP/SL for this order', figma: '', note: 'From the nudge’s “Add TP/SL to this order” or the TP/SL row. Target and stop-loss in %, the exit price under each.', render: (go) => <OrderPad nudge={{ caseId: 'avgDown', state: 'B' }} initialSheet="tpsl" onBack={back(go)} /> },
-    { id: 'nudges-10', section: 'meter', name: 'Order pad · limit set', figma: '', note: 'Silent help once a limit exists: “₹25,000 left of today’s loss limit” with a bar in the dock (tap to change it).', render: (go) => <OrderPad limit={25000} onBack={back(go)} /> },
-    { id: 'nudges-11', section: 'meter', name: 'Order pad · close to the limit', figma: '', note: '₹21,000 of ₹25,000 used: the bar and the line turn warning. Still no interruption.', render: (go) => <OrderPad limit={25000} loss={lossNearLimit} onBack={back(go)} /> },
+    { id: 'nudges-02', stateOf: 'nudges-01', section: 'meter', name: 'Nudge · from settings', figma: '', note: 'The one nudge sheet — the risk meter, the speedometer · Low–High — filled by the case and data state picked in the settings. Pills on the floating switcher: Risk level, Case, State.', render: (go) => <OrderPad nudge="options" initialSheet="nudge" onBack={back(go)} /> },
+    { id: 'nudges-03', stateOf: 'nudges-01', section: 'meter', name: 'Nudge · generic', figma: '', note: 'Fires on Positions with the revenge flag when no single behaviour stands out, or the trader is too new to compare (state D). The meter and its own fact under it. Dismiss says just “Not now” (no order in hand).', render: (go) => <OrderPad nudge={{ caseId: 'generic', state: 'B' }} initialSheet="nudge" onBack={back(go)} /> },
+    { id: 'nudges-04', stateOf: 'nudges-01', section: 'meter', name: 'Nudge · size-up · A (own loss)', figma: '', note: 'Size-up after a loss, own history and last loss (A): the meter at high risk, “You are placing a bigger order right after a loss”.', render: (go) => <OrderPad nudge={{ caseId: 'sizeUp', state: 'A' }} initialSheet="nudge" onBack={back(go)} /> },
+    { id: 'nudges-05', stateOf: 'nudges-01', section: 'meter', name: 'Nudge · orders today · B', figma: '', note: 'Orders today, own history (B): the meter, and the fact “3X more orders than usual today” under it.', render: (go) => <OrderPad nudge={{ caseId: 'orders', state: 'B' }} initialSheet="nudge" onBack={back(go)} /> },
+    { id: 'nudges-06', stateOf: 'nudges-01', section: 'meter', name: 'Nudge · orders today · C (thin history)', figma: '', note: 'Too few past sessions for “your usual”: the fact under the meter is today’s raw fact (“14 orders today”), no multiple.', render: (go) => <OrderPad nudge={{ caseId: 'orders', state: 'C' }} initialSheet="nudge" onBack={back(go)} /> },
+    { id: 'nudges-07', stateOf: 'nudges-01', section: 'meter', name: 'Nudge · averaging down (TP/SL first)', figma: '', note: 'Averaging down: the main button is TP/SL; the fact under the meter is the case\'s own (no multiple).', render: (go) => <OrderPad nudge={{ caseId: 'avgDown', state: 'B' }} initialSheet="nudge" onBack={back(go)} /> },
+    { id: 'nudges-08', stateOf: 'nudges-01', section: 'meter', name: 'Set today’s loss limit', figma: '', note: 'From the nudge’s “Set a loss limit for today” or the order pad dock. Pre-filled ₹25,000, quick amounts as pill tabs. Set limit → back to the pad with the limit shown.', render: (go) => <OrderPad nudge={{ caseId: 'sizeUp', state: 'A' }} initialSheet="pnl" onBack={back(go)} /> },
+    { id: 'nudges-09', stateOf: 'nudges-01', section: 'meter', name: 'TP/SL for this order', figma: '', note: 'From the nudge’s “Add TP/SL to this order” or the TP/SL row. Target and stop-loss in %, the exit price under each.', render: (go) => <OrderPad nudge={{ caseId: 'avgDown', state: 'B' }} initialSheet="tpsl" onBack={back(go)} /> },
+    { id: 'nudges-10', stateOf: 'nudges-01', section: 'meter', name: 'Order pad · limit set', figma: '', note: 'Silent help once a limit exists: “₹25,000 left of today’s loss limit” with a bar in the dock (tap to change it).', render: (go) => <OrderPad limit={25000} onBack={back(go)} /> },
+    { id: 'nudges-11', stateOf: 'nudges-01', section: 'meter', name: 'Order pad · close to the limit', figma: '', note: '₹21,000 of ₹25,000 used: the bar and the line turn warning. Still no interruption.', render: (go) => <OrderPad limit={25000} loss={lossNearLimit} onBack={back(go)} /> },
     // Trade protect (Figma "Nudges" 6928:31781, 23 Nov): one sheet per use case, over the order pad (as Figma draws it).
     ...protectUseCases.map((p, i) => {
       const say = (k: string) => t(k as Parameters<typeof t>[0], p.values)
       return {
-        id: protectScreenIds[i], section: p.group, badge: 'new' as const, badgeNote: 'Trade protect sheet (Figma Nudges, 23 Nov)', figma: p.figma ?? '',
+        id: protectScreenIds[i], stateOf: 'nudges-01', section: p.group, badge: 'new' as const, badgeNote: 'Trade protect sheet (Figma Nudges, 23 Nov)', figma: p.figma ?? '',
         name: `${p.code ? `${p.code} · ` : ''}${say(`protect.${p.id}.name`)}`,
         note: `Trade protect${p.code ? `, ${p.code}` : ''}: ${say(`protect.${p.id}.name`)}. "${say(`protect.${p.id}.heading`)}". ${p.figma ? 'Drawn in Figma (Nudges).' : 'Not drawn in Figma: laid out like the Figma designs.'} Main button "${say(`protect.${p.id}.cta`)}" opens ${p.tool === 'pnl' ? "PnL Protect (today's loss limit)" : 'TP/SL for this order'}; "${say(`protect.dismiss.${p.dismiss}`)}" ${p.dismiss === 'placeOrder' ? 'places the order' : 'closes the sheet'}. Setting Trade protect · version: V1 / V2.`,
         render: (go: Go) => <OrderPad protect={p.id} initialSheet="protect" onBack={back(go)} />,
@@ -3309,10 +3310,18 @@ const linkOptions = new Map((linkParams.get('o') ?? '').split(',').filter(Boolea
   const [key, value = ''] = pair.split(':')
   return [key, value] as const
 }))
+/**
+ * A screen's state link (the preview's Link chip): `?exact&o=…#/<screen-id>`. `exact` = the settings not in `o=` are at
+ * their default, whatever this browser picked before — so the link opens the screen exactly as it was copied.
+ */
+export const EXACT = linkParams.has('exact')
 const picked = (flow: string, option: string, fallback: string) => {
   const key = optionKey(flow, option, fallback)
-  return linkOptions.get(`${flow}.${option}`) ?? memory.get(key) ?? readOption(key)
+  return linkOptions.get(`${flow}.${option}`) ?? memory.get(key) ?? (EXACT ? null : readOption(key))
 }
+
+/** An option's value right now, outside React (the preview's state link). */
+export const optionValue = (flow: string, option: string, fallback: string) => picked(flow, option, fallback) ?? fallback
 
 /** A flow's prototype option: the picked value, or `fallback` (the option's default) when none is picked. */
 export function useFlowOption(flow: string, option: string, fallback: string) {

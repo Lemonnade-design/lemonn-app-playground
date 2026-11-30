@@ -105,7 +105,7 @@
       "id": "deposit-13",
       "name": "Add bank account · verifying",
       "figma": "",
-      "note": "Not in Figma: ₹1 goes to the account and the bank returns the name on it. Moves on by itself to Bank account added.",
+      "note": "Not in Figma: ₹1 goes to the account and the bank returns the name on it. Moves on by itself to Bank account added (deposit-14), or to not added (deposit-15) with the setting ₹1 name check → Name doesn’t match.",
       "goesTo": [],
       "figmaUrl": ""
     },

@@ -1,0 +1,4232 @@
+{
+ "about": "Every flow and screen of the app by its code. Flow code = folder (src/flows/<flow>); screen code = \"<flow>-<number>\", unique, never reused. The prototype opens a screen at #/<screen-code>; its flow doc is flows/<flow>.md.",
+ "flows": [
+  {
+   "id": "dash",
+   "title": "DASH Ai · Trading rules",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash",
+   "screens": 27
+  },
+  {
+   "id": "deposit",
+   "title": "First deposit",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit",
+   "screens": 18
+  },
+  {
+   "id": "fno",
+   "title": "F&O",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno",
+   "screens": 66
+  },
+  {
+   "id": "kyc",
+   "title": "Account setup",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc",
+   "screens": 20
+  },
+  {
+   "id": "login",
+   "title": "Login",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login.md",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login",
+   "screens": 9
+  },
+  {
+   "id": "market",
+   "title": "Market",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/market.md",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/market",
+   "screens": 17
+  },
+  {
+   "id": "profile",
+   "title": "Profile & settings",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/profile.md",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/profile",
+   "screens": 6
+  },
+  {
+   "id": "search",
+   "title": "Search",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search",
+   "screens": 31
+  },
+  {
+   "id": "stocks",
+   "title": "Stocks",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks",
+   "screens": 42
+  },
+  {
+   "id": "nudges",
+   "title": "Overtrading nudges (playground)",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges",
+   "screens": 29
+  },
+  {
+   "id": "us-stocks",
+   "title": "US Stocks",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks",
+   "screens": 107
+  }
+ ],
+ "screens": {
+  "dash-02": {
+   "flow": "dash",
+   "name": "DASH home",
+   "defined": "src/flows/dash/index.tsx:49",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=5612-81961",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-02",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-03",
+    "fno-01",
+    "dash-14",
+    "dash-24",
+    "dash-06",
+    "dash-20",
+    "fno-07"
+   ]
+  },
+  "dash-28": {
+   "flow": "dash",
+   "name": "DASH home · returning user",
+   "defined": "src/flows/dash/index.tsx:50",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-28",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-03",
+    "fno-01",
+    "dash-14",
+    "dash-24",
+    "dash-06",
+    "dash-20",
+    "fno-07"
+   ]
+  },
+  "dash-03": {
+   "flow": "dash",
+   "name": "Rules · what to set",
+   "defined": "src/flows/dash/index.tsx:52",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=5612-40261",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-03",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-20",
+    "dash-03",
+    "dash-02",
+    "dash-14",
+    "dash-24",
+    "dash-06",
+    "dash-04"
+   ]
+  },
+  "dash-26": {
+   "flow": "dash",
+   "name": "Rules · typing",
+   "defined": "src/flows/dash/index.tsx:53",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6494-30768",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-26",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-02",
+    "dash-14",
+    "dash-24",
+    "dash-06",
+    "dash-04"
+   ]
+  },
+  "dash-04": {
+   "flow": "dash",
+   "name": "Thinking",
+   "defined": "src/flows/dash/index.tsx:54",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=5612-40517",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-04",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-02",
+    "dash-14",
+    "dash-24",
+    "dash-06",
+    "dash-05"
+   ]
+  },
+  "dash-05": {
+   "flow": "dash",
+   "name": "DASH asks the limit",
+   "defined": "src/flows/dash/index.tsx:55",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=5612-40650",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-05",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-02",
+    "dash-14",
+    "dash-24",
+    "dash-06"
+   ]
+  },
+  "dash-06": {
+   "flow": "dash",
+   "name": "Rule preview",
+   "defined": "src/flows/dash/index.tsx:56",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=5612-40816",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-06",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-02",
+    "dash-14",
+    "dash-24",
+    "dash-06",
+    "dash-05",
+    "dash-07"
+   ]
+  },
+  "dash-07": {
+   "flow": "dash",
+   "name": "Ready · would have saved",
+   "defined": "src/flows/dash/index.tsx:58",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=5612-40971",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-07",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-02",
+    "dash-14",
+    "dash-24",
+    "dash-06",
+    "dash-10",
+    "dash-05",
+    "dash-13"
+   ]
+  },
+  "dash-08": {
+   "flow": "dash",
+   "name": "Ready · weak · would have cost profit",
+   "defined": "src/flows/dash/index.tsx:59",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=5612-41698",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-08",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-02",
+    "dash-14",
+    "dash-24",
+    "dash-06",
+    "dash-11",
+    "dash-13",
+    "dash-05"
+   ]
+  },
+  "dash-09": {
+   "flow": "dash",
+   "name": "Ready · no backtest data",
+   "defined": "src/flows/dash/index.tsx:60",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=5612-41530",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-09",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-02",
+    "dash-14",
+    "dash-24",
+    "dash-06",
+    "dash-12",
+    "dash-05",
+    "dash-13"
+   ]
+  },
+  "dash-10": {
+   "flow": "dash",
+   "name": "Read more · saved",
+   "defined": "src/flows/dash/index.tsx:61",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=5612-41133",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-10",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-07"
+   ]
+  },
+  "dash-11": {
+   "flow": "dash",
+   "name": "Read more · cost",
+   "defined": "src/flows/dash/index.tsx:62",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=5612-41268",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-11",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-08"
+   ]
+  },
+  "dash-12": {
+   "flow": "dash",
+   "name": "Read more · no data",
+   "defined": "src/flows/dash/index.tsx:63",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=5612-41402",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-12",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-09"
+   ]
+  },
+  "dash-13": {
+   "flow": "dash",
+   "name": "Rule created",
+   "defined": "src/flows/dash/index.tsx:64",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=5612-41875",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-13",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-29",
+    "dash-14"
+   ]
+  },
+  "dash-29": {
+   "flow": "dash",
+   "name": "Rule saved · chat",
+   "defined": "src/flows/dash/index.tsx:65",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-29",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-02",
+    "dash-14",
+    "dash-24",
+    "dash-06",
+    "dash-10"
+   ]
+  },
+  "dash-14": {
+   "flow": "dash",
+   "name": "Active rules",
+   "defined": "src/flows/dash/index.tsx:67",
+   "component": "ActiveRules",
+   "file": "src/flows/dash/screens/ActiveRules.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=5612-42076",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-14",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-02",
+    "dash-15",
+    "dash-03",
+    "dash-20",
+    "fno-07",
+    "dash-24",
+    "dash-06"
+   ]
+  },
+  "dash-15": {
+   "flow": "dash",
+   "name": "Delete rule?",
+   "defined": "src/flows/dash/index.tsx:68",
+   "component": "ActiveRules",
+   "file": "src/flows/dash/screens/ActiveRules.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=5612-42250",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-15",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-02",
+    "dash-14",
+    "dash-16"
+   ]
+  },
+  "dash-16": {
+   "flow": "dash",
+   "name": "Rule deleted",
+   "defined": "src/flows/dash/index.tsx:69",
+   "component": "ActiveRules",
+   "file": "src/flows/dash/screens/ActiveRules.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=5612-42455",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-16",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-02",
+    "dash-17"
+   ]
+  },
+  "dash-17": {
+   "flow": "dash",
+   "name": "Active rules · after delete",
+   "defined": "src/flows/dash/index.tsx:70",
+   "component": "ActiveRules",
+   "file": "src/flows/dash/screens/ActiveRules.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=5612-42076",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-17",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-02",
+    "dash-15",
+    "dash-03",
+    "dash-20",
+    "fno-07",
+    "dash-24",
+    "dash-06"
+   ]
+  },
+  "dash-30": {
+   "flow": "dash",
+   "name": "Past chats",
+   "defined": "src/flows/dash/index.tsx:72",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-30",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-03",
+    "fno-01",
+    "dash-14",
+    "dash-24",
+    "dash-06",
+    "dash-20",
+    "fno-07"
+   ]
+  },
+  "dash-20": {
+   "flow": "dash",
+   "name": "Indicator · what to show",
+   "defined": "src/flows/dash/index.tsx:73",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-20",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-20",
+    "dash-03",
+    "dash-14",
+    "dash-24",
+    "dash-06",
+    "dash-02",
+    "dash-21",
+    "dash-22",
+    "dash-23",
+    "dash-25",
+    "dash-27"
+   ]
+  },
+  "dash-21": {
+   "flow": "dash",
+   "name": "Indicator · which chart",
+   "defined": "src/flows/dash/index.tsx:74",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-21",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-14",
+    "dash-24",
+    "dash-06",
+    "dash-02",
+    "dash-21",
+    "dash-22",
+    "dash-23",
+    "dash-25",
+    "dash-27"
+   ]
+  },
+  "dash-22": {
+   "flow": "dash",
+   "name": "Indicator · which timeframe",
+   "defined": "src/flows/dash/index.tsx:75",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-22",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-14",
+    "dash-24",
+    "dash-06",
+    "dash-02",
+    "dash-21",
+    "dash-22",
+    "dash-23",
+    "dash-25",
+    "dash-27"
+   ]
+  },
+  "dash-23": {
+   "flow": "dash",
+   "name": "Indicator · building",
+   "defined": "src/flows/dash/index.tsx:76",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-23",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-14",
+    "dash-24",
+    "dash-06",
+    "dash-02",
+    "dash-21",
+    "dash-22",
+    "dash-23",
+    "dash-25",
+    "dash-27"
+   ]
+  },
+  "dash-24": {
+   "flow": "dash",
+   "name": "Indicator · ready",
+   "defined": "src/flows/dash/index.tsx:77",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-24",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-14",
+    "dash-24",
+    "dash-06",
+    "dash-02",
+    "dash-21",
+    "dash-22",
+    "dash-23",
+    "dash-25",
+    "dash-27"
+   ]
+  },
+  "dash-25": {
+   "flow": "dash",
+   "name": "Indicator · saved",
+   "defined": "src/flows/dash/index.tsx:78",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-25",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-14",
+    "dash-24",
+    "dash-06",
+    "dash-02",
+    "fno-06"
+   ]
+  },
+  "dash-27": {
+   "flow": "dash",
+   "name": "Indicator · saved sheet",
+   "defined": "src/flows/dash/index.tsx:79",
+   "component": "DashAI",
+   "file": "src/flows/dash/screens/DashAI.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/dash-27",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
+   "goesTo": [
+    "dash-14",
+    "dash-24",
+    "dash-06",
+    "dash-02",
+    "fno-06",
+    "dash-25"
+   ]
+  },
+  "deposit-01": {
+   "flow": "deposit",
+   "name": "Add money",
+   "defined": "src/flows/deposit/index.tsx:57",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7952",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-01",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
+  },
+  "deposit-06": {
+   "flow": "deposit",
+   "name": "Add money · empty",
+   "defined": "src/flows/deposit/index.tsx:58",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-06",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
+  },
+  "deposit-07": {
+   "flow": "deposit",
+   "name": "Add money · below minimum",
+   "defined": "src/flows/deposit/index.tsx:59",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-07",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
+  },
+  "deposit-08": {
+   "flow": "deposit",
+   "name": "Add money · above maximum",
+   "defined": "src/flows/deposit/index.tsx:60",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-08",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
+  },
+  "deposit-09": {
+   "flow": "deposit",
+   "name": "Add money · from the wallet",
+   "defined": "src/flows/deposit/index.tsx:61",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-09",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
+  },
+  "deposit-10": {
+   "flow": "deposit",
+   "name": "Add money · no bank account",
+   "defined": "src/flows/deposit/index.tsx:62",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-10",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
+  },
+  "deposit-11": {
+   "flow": "deposit",
+   "name": "Add money · change bank",
+   "defined": "src/flows/deposit/index.tsx:63",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-11",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
+   "stateOf": "deposit-01"
+  },
+  "deposit-12": {
+   "flow": "deposit",
+   "name": "Add bank account",
+   "defined": "src/flows/deposit/index.tsx:64",
+   "component": "AddBankBack",
+   "file": "src/flows/deposit/index.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-12",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
+   "goesTo": [
+    "deposit-09",
+    "deposit-13"
+   ]
+  },
+  "deposit-16": {
+   "flow": "deposit",
+   "name": "Add bank account · for US Stocks",
+   "defined": "src/flows/deposit/index.tsx:65",
+   "component": "AddBankBack",
+   "file": "src/flows/deposit/index.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-16",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
+   "goesTo": [
+    "us-stocks-21",
+    "deposit-13"
+   ]
+  },
+  "deposit-17": {
+   "flow": "deposit",
+   "name": "Add bank account · US · bank not supported",
+   "defined": "src/flows/deposit/index.tsx:66",
+   "component": "AddBankBack",
+   "file": "src/flows/deposit/index.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-17",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
+   "goesTo": [
+    "us-stocks-21",
+    "deposit-13"
+   ],
+   "stateOf": "deposit-16"
+  },
+  "deposit-13": {
+   "flow": "deposit",
+   "name": "Add bank account · verifying",
+   "defined": "src/flows/deposit/index.tsx:67",
+   "component": "VerifyingStep",
+   "file": "src/flows/deposit/index.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-13",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
+  },
+  "deposit-14": {
+   "flow": "deposit",
+   "name": "Add bank account · added",
+   "defined": "src/flows/deposit/index.tsx:68",
+   "component": "BankAdded",
+   "file": "src/flows/deposit/screens/BankVerify.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-14",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
+  },
+  "deposit-15": {
+   "flow": "deposit",
+   "name": "Add bank account · not added",
+   "defined": "src/flows/deposit/index.tsx:69",
+   "component": "BankFailed",
+   "file": "src/flows/deposit/screens/BankVerify.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-15",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
+   "goesTo": [
+    "deposit-12"
+   ]
+  },
+  "deposit-02": {
+   "flow": "deposit",
+   "name": "Payment · approve in UPI app (external)",
+   "defined": "src/flows/deposit/index.tsx:70",
+   "component": "UpiHandoff",
+   "file": "src/flows/deposit/screens/Payment.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7954",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-02",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
+   "goesTo": [
+    "deposit-03",
+    "deposit-05"
+   ]
+  },
+  "deposit-03": {
+   "flow": "deposit",
+   "name": "Payment · confirming",
+   "defined": "src/flows/deposit/index.tsx:71",
+   "component": "Processing",
+   "file": "src/flows/deposit/screens/Payment.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7953",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-03",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
+   "goesTo": [
+    "deposit-04"
+   ]
+  },
+  "deposit-04": {
+   "flow": "deposit",
+   "name": "Payment · money added",
+   "defined": "src/flows/deposit/index.tsx:72",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7955",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-04",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
+   "goesTo": [
+    "stocks-01"
+   ]
+  },
+  "deposit-05": {
+   "flow": "deposit",
+   "name": "Payment · failed",
+   "defined": "src/flows/deposit/index.tsx:75",
+   "component": "Failed",
+   "file": "src/flows/deposit/screens/Payment.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-05",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
+   "goesTo": [
+    "deposit-02",
+    "deposit-09",
+    "deposit-01"
+   ]
+  },
+  "deposit-18": {
+   "flow": "deposit",
+   "name": "Payment · pending",
+   "defined": "src/flows/deposit/index.tsx:76",
+   "component": "Pending",
+   "file": "src/flows/deposit/screens/Payment.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-18",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
+   "goesTo": [
+    "us-stocks-118",
+    "stocks-01"
+   ],
+   "stateOf": "deposit-03"
+  },
+  "fno-34": {
+   "flow": "fno",
+   "name": "Splash",
+   "defined": "src/flows/fno/index.tsx:64",
+   "component": "SplashScreen",
+   "file": "src/shared/ui/Splash.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-34",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-01"
+   ]
+  },
+  "fno-01": {
+   "flow": "fno",
+   "name": "Equity home",
+   "defined": "src/flows/fno/index.tsx:65",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11569-41100",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-01",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
+  },
+  "fno-02": {
+   "flow": "fno",
+   "name": "Equity home · watchlists & Smart Options",
+   "defined": "src/flows/fno/index.tsx:66",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11569-41100",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-02",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
+  },
+  "fno-03": {
+   "flow": "fno",
+   "name": "Equity home · Futures Heatmap",
+   "defined": "src/flows/fno/index.tsx:67",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11569-41100",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-03",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
+  },
+  "fno-04": {
+   "flow": "fno",
+   "name": "Equity home · Smart Futures",
+   "defined": "src/flows/fno/index.tsx:68",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11569-41100",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-04",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
+  },
+  "fno-05": {
+   "flow": "fno",
+   "name": "Scalper",
+   "defined": "src/flows/fno/index.tsx:69",
+   "component": "Scalper",
+   "file": "src/flows/fno/screens/Scalper.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-05",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-01",
+    "dash-20"
+   ]
+  },
+  "fno-06": {
+   "flow": "fno",
+   "name": "Scalper · DASH indicator",
+   "defined": "src/flows/fno/index.tsx:70",
+   "component": "Scalper",
+   "file": "src/flows/fno/screens/Scalper.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-06",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-01",
+    "dash-20"
+   ]
+  },
+  "fno-07": {
+   "flow": "fno",
+   "name": "Scalper · indicator applied",
+   "defined": "src/flows/fno/index.tsx:71",
+   "component": "Scalper",
+   "file": "src/flows/fno/screens/Scalper.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-07",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-01",
+    "dash-20"
+   ]
+  },
+  "fno-35": {
+   "flow": "fno",
+   "name": "Break Even · position + breakeven line",
+   "defined": "src/flows/fno/index.tsx:72",
+   "component": "Scalper",
+   "file": "src/flows/fno/screens/Scalper.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11756-78739",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-35",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-01",
+    "dash-20"
+   ]
+  },
+  "fno-36": {
+   "flow": "fno",
+   "name": "Break Even · How breakeven works (sheet)",
+   "defined": "src/flows/fno/index.tsx:73",
+   "component": "Scalper",
+   "file": "src/flows/fno/screens/Scalper.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11783-5569",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-36",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-01",
+    "dash-20"
+   ]
+  },
+  "fno-37": {
+   "flow": "fno",
+   "name": "Break Even · chart settings (breakeven line)",
+   "defined": "src/flows/fno/index.tsx:74",
+   "component": "Scalper",
+   "file": "src/flows/fno/screens/Scalper.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11754-69563",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-37",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-01",
+    "dash-20"
+   ]
+  },
+  "fno-39": {
+   "flow": "fno",
+   "name": "Zing signals · All signals",
+   "defined": "src/flows/fno/index.tsx:75",
+   "component": "Scalper",
+   "file": "src/flows/fno/screens/Scalper.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-23855",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-39",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-01",
+    "dash-20"
+   ]
+  },
+  "fno-40": {
+   "flow": "fno",
+   "name": "Zing signals · Filter · Indices",
+   "defined": "src/flows/fno/index.tsx:76",
+   "component": "Scalper",
+   "file": "src/flows/fno/screens/Scalper.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-26203",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-40",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-01",
+    "dash-20"
+   ]
+  },
+  "fno-41": {
+   "flow": "fno",
+   "name": "Zing signals · Filter · Indices picked",
+   "defined": "src/flows/fno/index.tsx:77",
+   "component": "Scalper",
+   "file": "src/flows/fno/screens/Scalper.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-29666",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-41",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-01",
+    "dash-20"
+   ]
+  },
+  "fno-42": {
+   "flow": "fno",
+   "name": "Zing signals · Filter · Win rate",
+   "defined": "src/flows/fno/index.tsx:78",
+   "component": "Scalper",
+   "file": "src/flows/fno/screens/Scalper.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-27042",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-42",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-01",
+    "dash-20"
+   ]
+  },
+  "fno-43": {
+   "flow": "fno",
+   "name": "Zing signals · Filter · Call/Put",
+   "defined": "src/flows/fno/index.tsx:79",
+   "component": "Scalper",
+   "file": "src/flows/fno/screens/Scalper.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-27889",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-43",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-01",
+    "dash-20"
+   ]
+  },
+  "fno-44": {
+   "flow": "fno",
+   "name": "Zing signals · Filter · Strategies",
+   "defined": "src/flows/fno/index.tsx:80",
+   "component": "Scalper",
+   "file": "src/flows/fno/screens/Scalper.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-28736",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-44",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-01",
+    "dash-20"
+   ]
+  },
+  "fno-45": {
+   "flow": "fno",
+   "name": "Zing signals · Your filter saved (tip)",
+   "defined": "src/flows/fno/index.tsx:81",
+   "component": "Scalper",
+   "file": "src/flows/fno/screens/Scalper.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-30528",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-45",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-01",
+    "dash-20"
+   ]
+  },
+  "fno-46": {
+   "flow": "fno",
+   "name": "Zing signals · Your filter saved",
+   "defined": "src/flows/fno/index.tsx:82",
+   "component": "Scalper",
+   "file": "src/flows/fno/screens/Scalper.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-24637",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-46",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-01",
+    "dash-20"
+   ]
+  },
+  "fno-47": {
+   "flow": "fno",
+   "name": "Zing signals · All Signals (plain)",
+   "defined": "src/flows/fno/index.tsx:83",
+   "component": "Scalper",
+   "file": "src/flows/fno/screens/Scalper.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-25420",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-47",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-01",
+    "dash-20"
+   ]
+  },
+  "fno-48": {
+   "flow": "fno",
+   "name": "Positions",
+   "defined": "src/flows/fno/index.tsx:84",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-48",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
+  },
+  "fno-49": {
+   "flow": "fno",
+   "name": "Positions · scrolled (Total Returns collapsed)",
+   "defined": "src/flows/fno/index.tsx:85",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-49",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
+  },
+  "fno-50": {
+   "flow": "fno",
+   "name": "Orders · History",
+   "defined": "src/flows/fno/index.tsx:86",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-50",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
+  },
+  "fno-52": {
+   "flow": "fno",
+   "name": "Order pad · TPSL sheet (Set)",
+   "defined": "src/flows/fno/index.tsx:87",
+   "component": "OrderPad",
+   "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-52",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-48"
+   ]
+  },
+  "fno-53": {
+   "flow": "fno",
+   "name": "Order pad · TPSL sheet (Manage)",
+   "defined": "src/flows/fno/index.tsx:88",
+   "component": "OrderPad",
+   "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-53",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-48"
+   ]
+  },
+  "fno-51": {
+   "flow": "fno",
+   "name": "Orders · Open",
+   "defined": "src/flows/fno/index.tsx:89",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-51",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
+  },
+  "fno-54": {
+   "flow": "fno",
+   "name": "Avg position · Option 1 · 3 Positions + TPSL nudge",
+   "defined": "src/flows/fno/index.tsx:90",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6980-11985",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-54",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "stateOf": "fno-48"
+  },
+  "fno-55": {
+   "flow": "fno",
+   "name": "Avg position · Option 1 · TPSL set (green strip)",
+   "defined": "src/flows/fno/index.tsx:91",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6980-12730",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-55",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "stateOf": "fno-48"
+  },
+  "fno-56": {
+   "flow": "fno",
+   "name": "Avg position · Option 1 · orders sheet (list)",
+   "defined": "src/flows/fno/index.tsx:92",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6980-12777",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-56",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "stateOf": "fno-48"
+  },
+  "fno-57": {
+   "flow": "fno",
+   "name": "Avg position · Option 1 · orders sheet (timeline)",
+   "defined": "src/flows/fno/index.tsx:93",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6980-16681",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-57",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "stateOf": "fno-48"
+  },
+  "fno-58": {
+   "flow": "fno",
+   "name": "Avg position · Option 1 · TPSL inside card (+ Add)",
+   "defined": "src/flows/fno/index.tsx:94",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6994-20194",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-58",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "stateOf": "fno-48"
+  },
+  "fno-59": {
+   "flow": "fno",
+   "name": "Avg position · Option 1 · TPSL inside card (set)",
+   "defined": "src/flows/fno/index.tsx:95",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7012-20238",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-59",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "stateOf": "fno-48"
+  },
+  "fno-60": {
+   "flow": "fno",
+   "name": "Avg position · Option 2 · 3 suborders (closed)",
+   "defined": "src/flows/fno/index.tsx:96",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6980-14707",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-60",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "stateOf": "fno-48"
+  },
+  "fno-61": {
+   "flow": "fno",
+   "name": "Avg position · Option 2 · 3 suborders (open)",
+   "defined": "src/flows/fno/index.tsx:97",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6980-16096",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-61",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "stateOf": "fno-48"
+  },
+  "fno-62": {
+   "flow": "fno",
+   "name": "Avg position · Option 3 · orders bar (closed)",
+   "defined": "src/flows/fno/index.tsx:98",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7012-22662",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-62",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "stateOf": "fno-48"
+  },
+  "fno-63": {
+   "flow": "fno",
+   "name": "Avg position · Option 3 · orders bar (open)",
+   "defined": "src/flows/fno/index.tsx:99",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6994-18730",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-63",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "stateOf": "fno-48"
+  },
+  "fno-64": {
+   "flow": "fno",
+   "name": "Avg position · Option 3 · orders bar (open, timeline)",
+   "defined": "src/flows/fno/index.tsx:100",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6994-19335",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-64",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "stateOf": "fno-48"
+  },
+  "fno-65": {
+   "flow": "fno",
+   "name": "Avg position · Option 4 · orders bar (closed)",
+   "defined": "src/flows/fno/index.tsx:101",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6994-18235",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-65",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "stateOf": "fno-48"
+  },
+  "fno-66": {
+   "flow": "fno",
+   "name": "Avg position · Option 4 · orders open (timeline)",
+   "defined": "src/flows/fno/index.tsx:102",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7012-22060",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-66",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "stateOf": "fno-48"
+  },
+  "fno-08": {
+   "flow": "fno",
+   "name": "Commodities home",
+   "defined": "src/flows/fno/index.tsx:103",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-63637",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-08",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
+  },
+  "fno-09": {
+   "flow": "fno",
+   "name": "Commodities home · heatmap & Smart Futures",
+   "defined": "src/flows/fno/index.tsx:104",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-63637",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-09",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
+  },
+  "fno-10": {
+   "flow": "fno",
+   "name": "Contract picker · Commodities",
+   "defined": "src/flows/fno/index.tsx:105",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-65111",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-10",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
+  },
+  "fno-11": {
+   "flow": "fno",
+   "name": "Contract picker · Equity",
+   "defined": "src/flows/fno/index.tsx:106",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-65054",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-11",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
+  },
+  "fno-38": {
+   "flow": "fno",
+   "name": "Commodity calendar (View all)",
+   "defined": "src/flows/fno/index.tsx:107",
+   "component": "CommodityCalendar",
+   "file": "src/flows/fno/commodities/screens/CommodityCalendar.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-38",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-08",
+    "fno-21",
+    "fno-17"
+   ]
+  },
+  "fno-12": {
+   "flow": "fno",
+   "name": "Gold Summary · by price",
+   "defined": "src/flows/fno/index.tsx:108",
+   "component": "LotSummary",
+   "file": "src/flows/fno/commodities/screens/LotSummary.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-65113",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-12",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-08",
+    "fno-17",
+    "fno-22",
+    "fno-21",
+    "fno-25",
+    "fno-29"
+   ]
+  },
+  "fno-13": {
+   "flow": "fno",
+   "name": "Gold Summary · by volume",
+   "defined": "src/flows/fno/index.tsx:109",
+   "component": "LotSummary",
+   "file": "src/flows/fno/commodities/screens/LotSummary.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-65288",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-13",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-08",
+    "fno-17",
+    "fno-22",
+    "fno-21",
+    "fno-25",
+    "fno-29"
+   ]
+  },
+  "fno-14": {
+   "flow": "fno",
+   "name": "Gold Summary · margin per lot",
+   "defined": "src/flows/fno/index.tsx:110",
+   "component": "LotSummary",
+   "file": "src/flows/fno/commodities/screens/LotSummary.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-65444",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-14",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-08",
+    "fno-17",
+    "fno-22",
+    "fno-21",
+    "fno-25",
+    "fno-29"
+   ]
+  },
+  "fno-15": {
+   "flow": "fno",
+   "name": "Strategies · Equity",
+   "defined": "src/flows/fno/index.tsx:111",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-64178",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-15",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
+  },
+  "fno-16": {
+   "flow": "fno",
+   "name": "Strategies · Commodities",
+   "defined": "src/flows/fno/index.tsx:112",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-64607",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-16",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
+  },
+  "fno-17": {
+   "flow": "fno",
+   "name": "Option chain",
+   "defined": "src/flows/fno/index.tsx:113",
+   "component": "OptionChain",
+   "file": "src/flows/fno/option-chain/screens/OptionChain.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11630-16785",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-17",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-01",
+    "fno-21"
+   ]
+  },
+  "fno-18": {
+   "flow": "fno",
+   "name": "Option chain · Buy selected",
+   "defined": "src/flows/fno/index.tsx:114",
+   "component": "OptionChain",
+   "file": "src/flows/fno/option-chain/screens/OptionChain.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11630-16184",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-18",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-01",
+    "fno-21"
+   ]
+  },
+  "fno-19": {
+   "flow": "fno",
+   "name": "Option chain · Sell selected",
+   "defined": "src/flows/fno/index.tsx:115",
+   "component": "OptionChain",
+   "file": "src/flows/fno/option-chain/screens/OptionChain.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11695-26269",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-19",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-01",
+    "fno-21"
+   ]
+  },
+  "fno-20": {
+   "flow": "fno",
+   "name": "Option chain · illiquid contract",
+   "defined": "src/flows/fno/index.tsx:116",
+   "component": "OptionChain",
+   "file": "src/flows/fno/option-chain/screens/OptionChain.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-20",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-01",
+    "fno-21"
+   ]
+  },
+  "fno-21": {
+   "flow": "fno",
+   "name": "Asset page · Gold MINI",
+   "defined": "src/flows/fno/index.tsx:117",
+   "component": "AssetPage",
+   "file": "src/flows/fno/commodities/screens/AssetPage.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-61613",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-21",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-18",
+    "fno-17",
+    "fno-25",
+    "fno-29"
+   ]
+  },
+  "fno-22": {
+   "flow": "fno",
+   "name": "Asset page · illiquid",
+   "defined": "src/flows/fno/index.tsx:118",
+   "component": "AssetPage",
+   "file": "src/flows/fno/commodities/screens/AssetPage.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-61613",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-22",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-17",
+    "fno-25",
+    "fno-29"
+   ]
+  },
+  "fno-23": {
+   "flow": "fno",
+   "name": "Gold Summary · Buy / Sell sheet",
+   "defined": "src/flows/fno/index.tsx:119",
+   "component": "LotSummary",
+   "file": "src/flows/fno/commodities/screens/LotSummary.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-23",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "lo-0",
+    "fno-08",
+    "fno-17",
+    "fno-22",
+    "fno-21",
+    "fno-25",
+    "fno-29"
+   ]
+  },
+  "fno-24": {
+   "flow": "fno",
+   "name": "Gold Summary · illiquid sheet",
+   "defined": "src/flows/fno/index.tsx:120",
+   "component": "LotSummary",
+   "file": "src/flows/fno/commodities/screens/LotSummary.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-24",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "lo-5",
+    "fno-08",
+    "fno-17",
+    "fno-22",
+    "fno-21",
+    "fno-25",
+    "fno-29"
+   ]
+  },
+  "fno-25": {
+   "flow": "fno",
+   "name": "Order pad · Buy · Market",
+   "defined": "src/flows/fno/index.tsx:121",
+   "component": "OrderPad",
+   "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-25",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-21"
+   ]
+  },
+  "fno-26": {
+   "flow": "fno",
+   "name": "Order pad · Buy · Limit",
+   "defined": "src/flows/fno/index.tsx:122",
+   "component": "OrderPad",
+   "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-26",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-21"
+   ]
+  },
+  "fno-27": {
+   "flow": "fno",
+   "name": "Order pad · Buy · SL",
+   "defined": "src/flows/fno/index.tsx:123",
+   "component": "OrderPad",
+   "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-27",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-21"
+   ]
+  },
+  "fno-28": {
+   "flow": "fno",
+   "name": "Order pad · Buy · Intraday",
+   "defined": "src/flows/fno/index.tsx:124",
+   "component": "OrderPad",
+   "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-28",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-21"
+   ]
+  },
+  "fno-29": {
+   "flow": "fno",
+   "name": "Order pad · Sell · Market",
+   "defined": "src/flows/fno/index.tsx:125",
+   "component": "OrderPad",
+   "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-29",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-21"
+   ]
+  },
+  "fno-30": {
+   "flow": "fno",
+   "name": "Order pad · Sell · SL",
+   "defined": "src/flows/fno/index.tsx:126",
+   "component": "OrderPad",
+   "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-30",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-21"
+   ]
+  },
+  "fno-31": {
+   "flow": "fno",
+   "name": "Order pad · Sell · Intraday",
+   "defined": "src/flows/fno/index.tsx:127",
+   "component": "OrderPad",
+   "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-31",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-21"
+   ]
+  },
+  "fno-32": {
+   "flow": "fno",
+   "name": "Order pad · Buy · ILLIQUID (edge case)",
+   "defined": "src/flows/fno/index.tsx:128",
+   "component": "OrderPad",
+   "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433 + product rule",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-32",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-21"
+   ]
+  },
+  "fno-33": {
+   "flow": "fno",
+   "name": "Order pad · Sell · ILLIQUID (edge case)",
+   "defined": "src/flows/fno/index.tsx:129",
+   "component": "OrderPad",
+   "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
+   "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433 + product rule",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-33",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "goesTo": [
+    "fno-21"
+   ]
+  },
+  "kyc-01": {
+   "flow": "kyc",
+   "name": "Start",
+   "defined": "src/flows/kyc/index.tsx:40",
+   "component": "Start",
+   "file": "src/flows/kyc/screens/Start.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7920",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-01",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "kyc-02"
+   ]
+  },
+  "kyc-02": {
+   "flow": "kyc",
+   "name": "PAN found",
+   "defined": "src/flows/kyc/index.tsx:42",
+   "component": "Pan",
+   "file": "src/flows/kyc/screens/Pan.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7921",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-02",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "kyc-04",
+    "kyc-03",
+    "kyc-01"
+   ]
+  },
+  "kyc-03": {
+   "flow": "kyc",
+   "name": "PAN · typed",
+   "defined": "src/flows/kyc/index.tsx:46",
+   "component": "Pan",
+   "file": "src/flows/kyc/screens/Pan.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7922",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-03",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "kyc-01",
+    "kyc-04"
+   ]
+  },
+  "kyc-04": {
+   "flow": "kyc",
+   "name": "Getting your details",
+   "defined": "src/flows/kyc/index.tsx:47",
+   "component": "Fetching",
+   "file": "src/flows/kyc/screens/Fetching.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7923",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-04",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "kyc-06"
+   ]
+  },
+  "kyc-05": {
+   "flow": "kyc",
+   "name": "Getting your details · slow network",
+   "defined": "src/flows/kyc/index.tsx:48",
+   "component": "Fetching",
+   "file": "src/flows/kyc/screens/Fetching.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7924",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-05",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "kyc-06"
+   ],
+   "stateOf": "kyc-04"
+  },
+  "kyc-06": {
+   "flow": "kyc",
+   "name": "Confirm details",
+   "defined": "src/flows/kyc/index.tsx:50",
+   "component": "Details",
+   "file": "src/flows/kyc/screens/Details.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7925",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-06",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "kyc-03",
+    "kyc-07",
+    "kyc-08",
+    "kyc-13"
+   ]
+  },
+  "kyc-07": {
+   "flow": "kyc",
+   "name": "F&O risk disclosure",
+   "defined": "src/flows/kyc/index.tsx:51",
+   "component": "Details",
+   "file": "src/flows/kyc/screens/Details.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7932",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-07",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "kyc-06"
+   ]
+  },
+  "kyc-08": {
+   "flow": "kyc",
+   "name": "Add a nominee",
+   "defined": "src/flows/kyc/index.tsx:52",
+   "component": "NomineeForm",
+   "file": "src/flows/kyc/screens/Nominee.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7926",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-08",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "kyc-06",
+    "kyc-09"
+   ]
+  },
+  "kyc-09": {
+   "flow": "kyc",
+   "name": "Nominee · date of birth",
+   "defined": "src/flows/kyc/index.tsx:53",
+   "component": "NomineeForm",
+   "file": "src/flows/kyc/screens/Nominee.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7927",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-09",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "kyc-10",
+    "kyc-08"
+   ]
+  },
+  "kyc-10": {
+   "flow": "kyc",
+   "name": "Nominees",
+   "defined": "src/flows/kyc/index.tsx:54",
+   "component": "NomineeList",
+   "file": "src/flows/kyc/screens/Nominee.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7928",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-10",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "kyc-08",
+    "kyc-11"
+   ]
+  },
+  "kyc-11": {
+   "flow": "kyc",
+   "name": "Confirm details · nominee added",
+   "defined": "src/flows/kyc/index.tsx:55",
+   "component": "Details",
+   "file": "src/flows/kyc/screens/Details.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7933",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-11",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "kyc-03",
+    "kyc-07",
+    "kyc-12",
+    "kyc-13"
+   ]
+  },
+  "kyc-12": {
+   "flow": "kyc",
+   "name": "Nominee details",
+   "defined": "src/flows/kyc/index.tsx:56",
+   "component": "Details",
+   "file": "src/flows/kyc/screens/Details.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7931",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-12",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "kyc-11",
+    "kyc-08"
+   ]
+  },
+  "kyc-13": {
+   "flow": "kyc",
+   "name": "Bank account found",
+   "defined": "src/flows/kyc/index.tsx:58",
+   "component": "Bank",
+   "file": "src/flows/kyc/screens/Bank.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7934",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-13",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "kyc-15",
+    "kyc-14"
+   ]
+  },
+  "kyc-14": {
+   "flow": "kyc",
+   "name": "Bank account · typed",
+   "defined": "src/flows/kyc/index.tsx:59",
+   "component": "Bank",
+   "file": "src/flows/kyc/screens/Bank.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7934",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-14",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "kyc-11",
+    "kyc-15"
+   ]
+  },
+  "kyc-15": {
+   "flow": "kyc",
+   "name": "Verifying bank (₹1)",
+   "defined": "src/flows/kyc/index.tsx:60",
+   "component": "Bank",
+   "file": "src/flows/kyc/screens/Bank.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7935",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-15",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "kyc-16"
+   ]
+  },
+  "kyc-16": {
+   "flow": "kyc",
+   "name": "Bank verified",
+   "defined": "src/flows/kyc/index.tsx:61",
+   "component": "Bank",
+   "file": "src/flows/kyc/screens/Bank.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7936",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-16",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "kyc-17",
+    "kyc-20"
+   ]
+  },
+  "kyc-17": {
+   "flow": "kyc",
+   "name": "Share bank statement",
+   "defined": "src/flows/kyc/index.tsx:63",
+   "component": "FnoConsent",
+   "file": "src/flows/kyc/screens/Fno.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7937",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-17",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "kyc-16",
+    "kyc-18",
+    "kyc-20"
+   ]
+  },
+  "kyc-18": {
+   "flow": "kyc",
+   "name": "CAMSfinserv (external)",
+   "defined": "src/flows/kyc/index.tsx:64",
+   "component": "FnoHandoff",
+   "file": "src/flows/kyc/screens/Fno.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7938",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-18",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "kyc-19",
+    "kyc-17"
+   ]
+  },
+  "kyc-19": {
+   "flow": "kyc",
+   "name": "Statement received",
+   "defined": "src/flows/kyc/index.tsx:65",
+   "component": "FnoReceived",
+   "file": "src/flows/kyc/screens/Fno.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7941",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-19",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "kyc-20"
+   ]
+  },
+  "kyc-20": {
+   "flow": "kyc",
+   "name": "You’re all set",
+   "defined": "src/flows/kyc/index.tsx:67",
+   "component": "Done",
+   "file": "src/flows/kyc/screens/Done.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7951",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-20",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "deposit-01",
+    "stocks-01"
+   ]
+  },
+  "login-01": {
+   "flow": "login",
+   "name": "Welcome",
+   "defined": "src/flows/login/index.tsx:20",
+   "component": "Welcome",
+   "file": "src/flows/login/screens/Welcome.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7914",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-01",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login.md",
+   "goesTo": [
+    "login-03",
+    "login-06"
+   ]
+  },
+  "login-02": {
+   "flow": "login",
+   "name": "Mobile number",
+   "defined": "src/flows/login/index.tsx:25",
+   "component": "Phone",
+   "file": "src/flows/login/screens/Phone.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7915",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-02",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login.md",
+   "goesTo": [
+    "login-01",
+    "login-04"
+   ]
+  },
+  "login-03": {
+   "flow": "login",
+   "name": "Mobile number · typed",
+   "defined": "src/flows/login/index.tsx:30",
+   "component": "Phone",
+   "file": "src/flows/login/screens/Phone.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7915",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-03",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login.md",
+   "goesTo": [
+    "login-01",
+    "login-04"
+   ]
+  },
+  "login-04": {
+   "flow": "login",
+   "name": "OTP",
+   "defined": "src/flows/login/index.tsx:34",
+   "component": "Otp",
+   "file": "src/flows/login/screens/Otp.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7916",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-04",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login.md",
+   "goesTo": [
+    "login-03",
+    "login-06",
+    "login-05"
+   ]
+  },
+  "login-05": {
+   "flow": "login",
+   "name": "OTP · incorrect",
+   "defined": "src/flows/login/index.tsx:39",
+   "component": "Otp",
+   "file": "src/flows/login/screens/Otp.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7916",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-05",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login.md",
+   "goesTo": [
+    "login-03",
+    "login-06",
+    "login-05"
+   ]
+  },
+  "login-06": {
+   "flow": "login",
+   "name": "Fingerprint unlock",
+   "defined": "src/flows/login/index.tsx:44",
+   "component": "Biometrics",
+   "file": "src/flows/login/screens/Biometrics.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7917",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-06",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login.md",
+   "goesTo": [
+    "login-07"
+   ]
+  },
+  "login-07": {
+   "flow": "login",
+   "name": "Set PIN",
+   "defined": "src/flows/login/index.tsx:48",
+   "component": "CreatePin",
+   "file": "src/flows/login/screens/Pin.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7918",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-07",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login.md",
+   "goesTo": [
+    "login-09"
+   ]
+  },
+  "login-08": {
+   "flow": "login",
+   "name": "Enter PIN · returning user",
+   "defined": "src/flows/login/index.tsx:53",
+   "component": "EnterPin",
+   "file": "src/flows/login/screens/Pin.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7918",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-08",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login.md",
+   "goesTo": [
+    "stocks-01",
+    "login-04"
+   ]
+  },
+  "login-09": {
+   "flow": "login",
+   "name": "Add email",
+   "defined": "src/flows/login/index.tsx:58",
+   "component": "Email",
+   "file": "src/flows/login/screens/Email.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7919",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-09",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login.md",
+   "goesTo": [
+    "kyc-01"
+   ]
+  },
+  "market-01": {
+   "flow": "market",
+   "name": "Market · All",
+   "defined": "src/flows/market/index.tsx:36",
+   "component": "Market",
+   "file": "src/flows/market/screens/Market.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/market-01",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/market.md",
+   "goesTo": [
+    "search-24",
+    "us-stocks-13",
+    "stocks-32"
+   ]
+  },
+  "market-02": {
+   "flow": "market",
+   "name": "Market · Top gainers",
+   "defined": "src/flows/market/index.tsx:37",
+   "component": "Market",
+   "file": "src/flows/market/screens/Market.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/market-02",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/market.md",
+   "goesTo": [
+    "search-24",
+    "us-stocks-13",
+    "stocks-32"
+   ],
+   "stateOf": "market-01"
+  },
+  "market-03": {
+   "flow": "market",
+   "name": "Market · Top losers",
+   "defined": "src/flows/market/index.tsx:38",
+   "component": "Market",
+   "file": "src/flows/market/screens/Market.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/market-03",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/market.md",
+   "goesTo": [
+    "search-24",
+    "us-stocks-13",
+    "stocks-32"
+   ],
+   "stateOf": "market-01"
+  },
+  "market-04": {
+   "flow": "market",
+   "name": "Market · Under ₹100",
+   "defined": "src/flows/market/index.tsx:39",
+   "component": "Market",
+   "file": "src/flows/market/screens/Market.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/market-04",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/market.md",
+   "goesTo": [
+    "under-100",
+    "search-24",
+    "us-stocks-13",
+    "stocks-32"
+   ],
+   "stateOf": "market-01"
+  },
+  "market-05": {
+   "flow": "market",
+   "name": "Filters",
+   "defined": "src/flows/market/index.tsx:40",
+   "component": "Market",
+   "file": "src/flows/market/screens/Market.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/market-05",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/market.md",
+   "goesTo": [
+    "search-24",
+    "us-stocks-13",
+    "stocks-32"
+   ],
+   "stateOf": "market-01"
+  },
+  "market-06": {
+   "flow": "market",
+   "name": "Filters · indices",
+   "defined": "src/flows/market/index.tsx:41",
+   "component": "Market",
+   "file": "src/flows/market/screens/Market.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/market-06",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/market.md",
+   "goesTo": [
+    "nifty-500",
+    "search-24",
+    "us-stocks-13",
+    "stocks-32"
+   ],
+   "stateOf": "market-01"
+  },
+  "market-07": {
+   "flow": "market",
+   "name": "Filters · sectors (several)",
+   "defined": "src/flows/market/index.tsx:42",
+   "component": "Market",
+   "file": "src/flows/market/screens/Market.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/market-07",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/market.md",
+   "goesTo": [
+    "nifty-500",
+    "search-24",
+    "us-stocks-13",
+    "stocks-32"
+   ],
+   "stateOf": "market-01"
+  },
+  "market-08": {
+   "flow": "market",
+   "name": "Filters · applied",
+   "defined": "src/flows/market/index.tsx:43",
+   "component": "Market",
+   "file": "src/flows/market/screens/Market.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/market-08",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/market.md",
+   "goesTo": [
+    "nifty-500",
+    "search-24",
+    "us-stocks-13",
+    "stocks-32"
+   ],
+   "stateOf": "market-01"
+  },
+  "market-09": {
+   "flow": "market",
+   "name": "Market · US stocks",
+   "defined": "src/flows/market/index.tsx:44",
+   "component": "Market",
+   "file": "src/flows/market/screens/Market.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/market-09",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/market.md",
+   "goesTo": [
+    "search-24",
+    "us-stocks-13",
+    "stocks-32"
+   ]
+  },
+  "market-10": {
+   "flow": "market",
+   "name": "Market · US · S&P 500 filter",
+   "defined": "src/flows/market/index.tsx:45",
+   "component": "Market",
+   "file": "src/flows/market/screens/Market.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/market-10",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/market.md",
+   "goesTo": [
+    "sp-500",
+    "search-24",
+    "us-stocks-13",
+    "stocks-32"
+   ]
+  },
+  "market-11": {
+   "flow": "market",
+   "name": "Watchlist",
+   "defined": "src/flows/market/index.tsx:47",
+   "component": "WatchlistPage",
+   "file": "src/flows/market/index.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/market-11",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/market.md"
+  },
+  "market-12": {
+   "flow": "market",
+   "name": "Watchlist · US",
+   "defined": "src/flows/market/index.tsx:48",
+   "component": "WatchlistPage",
+   "file": "src/flows/market/index.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/market-12",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/market.md",
+   "stateOf": "market-11"
+  },
+  "market-13": {
+   "flow": "market",
+   "name": "Watchlist · another list",
+   "defined": "src/flows/market/index.tsx:49",
+   "component": "WatchlistPage",
+   "file": "src/flows/market/index.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/market-13",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/market.md",
+   "stateOf": "market-11"
+  },
+  "market-14": {
+   "flow": "market",
+   "name": "Watchlist · create",
+   "defined": "src/flows/market/index.tsx:50",
+   "component": "WatchlistPage",
+   "file": "src/flows/market/index.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/market-14",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/market.md",
+   "stateOf": "market-11"
+  },
+  "market-15": {
+   "flow": "market",
+   "name": "Watchlist · sort by",
+   "defined": "src/flows/market/index.tsx:51",
+   "component": "WatchlistPage",
+   "file": "src/flows/market/index.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/market-15",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/market.md",
+   "stateOf": "market-11"
+  },
+  "market-16": {
+   "flow": "market",
+   "name": "Watchlist · edit",
+   "defined": "src/flows/market/index.tsx:52",
+   "component": "EditWatchlist",
+   "file": "src/flows/market/screens/EditWatchlist.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/market-16",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/market.md",
+   "goesTo": [
+    "market-11"
+   ]
+  },
+  "market-17": {
+   "flow": "market",
+   "name": "Watchlist · edit · delete watchlist",
+   "defined": "src/flows/market/index.tsx:53",
+   "component": "EditWatchlist",
+   "file": "src/flows/market/screens/EditWatchlist.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/market-17",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/market.md",
+   "goesTo": [
+    "market-11"
+   ],
+   "stateOf": "market-16"
+  },
+  "profile-01": {
+   "flow": "profile",
+   "name": "Profile",
+   "defined": "src/flows/profile/index.tsx:21",
+   "component": "Profile",
+   "file": "src/flows/profile/screens/Profile.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/profile-01",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/profile.md",
+   "goesTo": [
+    "stocks-01",
+    "profile-02",
+    "login-01"
+   ]
+  },
+  "profile-02": {
+   "flow": "profile",
+   "name": "Settings",
+   "defined": "src/flows/profile/index.tsx:26",
+   "component": "Settings",
+   "file": "src/flows/profile/screens/Settings.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/profile-02",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/profile.md",
+   "goesTo": [
+    "profile-01"
+   ]
+  },
+  "profile-03": {
+   "flow": "profile",
+   "name": "Settings · accessibility on",
+   "defined": "src/flows/profile/index.tsx:31",
+   "component": "Settings",
+   "file": "src/flows/profile/screens/Settings.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/profile-03",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/profile.md",
+   "goesTo": [
+    "profile-01"
+   ],
+   "stateOf": "profile-02"
+  },
+  "profile-04": {
+   "flow": "profile",
+   "name": "Settings · couldn’t save",
+   "defined": "src/flows/profile/index.tsx:36",
+   "component": "Settings",
+   "file": "src/flows/profile/screens/Settings.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/profile-04",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/profile.md",
+   "goesTo": [
+    "profile-01"
+   ],
+   "stateOf": "profile-02"
+  },
+  "profile-05": {
+   "flow": "profile",
+   "name": "Settings B · Appearance row",
+   "defined": "src/flows/profile/index.tsx:41",
+   "component": "Settings",
+   "file": "src/flows/profile/screens/Settings.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/profile-05",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/profile.md",
+   "goesTo": [
+    "profile-06",
+    "profile-01"
+   ]
+  },
+  "profile-06": {
+   "flow": "profile",
+   "name": "Settings B · Appearance sheet",
+   "defined": "src/flows/profile/index.tsx:46",
+   "component": "Settings",
+   "file": "src/flows/profile/screens/Settings.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/profile-06",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/profile.md",
+   "goesTo": [
+    "profile-05",
+    "profile-01"
+   ]
+  },
+  "search-01": {
+   "flow": "search",
+   "name": "Stocks · before typing",
+   "defined": "src/flows/search/index.tsx:45",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-13308",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-01",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01",
+    "search-18"
+   ]
+  },
+  "search-24": {
+   "flow": "search",
+   "name": "Stocks · before typing (from Market)",
+   "defined": "src/flows/search/index.tsx:46",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-13308",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-24",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "market-01",
+    "search-18"
+   ]
+  },
+  "search-02": {
+   "flow": "search",
+   "name": "Stocks · results",
+   "defined": "src/flows/search/index.tsx:47",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-13483",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-02",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01",
+    "search-18"
+   ]
+  },
+  "search-03": {
+   "flow": "search",
+   "name": "Stocks · only a watchlist matches",
+   "defined": "src/flows/search/index.tsx:48",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-13671",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-03",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01"
+   ],
+   "stateOf": "search-01"
+  },
+  "search-04": {
+   "flow": "search",
+   "name": "Stocks · no matching watchlist",
+   "defined": "src/flows/search/index.tsx:49",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-13587",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-04",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01",
+    "search-18"
+   ],
+   "stateOf": "search-01"
+  },
+  "search-05": {
+   "flow": "search",
+   "name": "Stocks · nothing found",
+   "defined": "src/flows/search/index.tsx:50",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-13703",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-05",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01"
+   ],
+   "stateOf": "search-01"
+  },
+  "search-29": {
+   "flow": "search",
+   "name": "US · before typing",
+   "defined": "src/flows/search/index.tsx:52",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5796-89230",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-29",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01"
+   ]
+  },
+  "search-30": {
+   "flow": "search",
+   "name": "US · results",
+   "defined": "src/flows/search/index.tsx:53",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-30",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01"
+   ],
+   "stateOf": "search-29"
+  },
+  "search-31": {
+   "flow": "search",
+   "name": "US · nothing found",
+   "defined": "src/flows/search/index.tsx:54",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-31",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01"
+   ],
+   "stateOf": "search-29"
+  },
+  "search-25": {
+   "flow": "search",
+   "name": "F&O · search from home",
+   "defined": "src/flows/search/index.tsx:57",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-13728",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-25",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "fno-01",
+    "search-26"
+   ]
+  },
+  "search-28": {
+   "flow": "search",
+   "name": "F&O · “Gold” results (illiquid)",
+   "defined": "src/flows/search/index.tsx:58",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-28",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "fno-01",
+    "search-26"
+   ],
+   "stateOf": "search-06"
+  },
+  "search-26": {
+   "flow": "search",
+   "name": "F&O home · all Smart Options",
+   "defined": "src/flows/search/index.tsx:59",
+   "component": "Signals",
+   "file": "src/flows/search/screens/Signals.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-13925",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-26",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "fno-01"
+   ]
+  },
+  "search-27": {
+   "flow": "search",
+   "name": "F&O home · all Smart Futures",
+   "defined": "src/flows/search/index.tsx:60",
+   "component": "Signals",
+   "file": "src/flows/search/screens/Signals.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-14019",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-27",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "fno-01"
+   ]
+  },
+  "search-06": {
+   "flow": "search",
+   "name": "F&O · before typing",
+   "defined": "src/flows/search/index.tsx:61",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-13728",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-06",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01",
+    "search-09"
+   ]
+  },
+  "search-07": {
+   "flow": "search",
+   "name": "F&O · results",
+   "defined": "src/flows/search/index.tsx:62",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-14199",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-07",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01"
+   ],
+   "stateOf": "search-06"
+  },
+  "search-08": {
+   "flow": "search",
+   "name": "F&O · nothing found",
+   "defined": "src/flows/search/index.tsx:63",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-13902",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-08",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01"
+   ],
+   "stateOf": "search-06"
+  },
+  "search-09": {
+   "flow": "search",
+   "name": "Smart Options & Futures · indices",
+   "defined": "src/flows/search/index.tsx:64",
+   "component": "Signals",
+   "file": "src/flows/search/screens/Signals.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-13925",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-09",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "search-06"
+   ]
+  },
+  "search-10": {
+   "flow": "search",
+   "name": "Smart Options & Futures · stocks",
+   "defined": "src/flows/search/index.tsx:65",
+   "component": "Signals",
+   "file": "src/flows/search/screens/Signals.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-14019",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-10",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "search-06"
+   ]
+  },
+  "search-11": {
+   "flow": "search",
+   "name": "Smart Options & Futures · by volume",
+   "defined": "src/flows/search/index.tsx:66",
+   "component": "Signals",
+   "file": "src/flows/search/screens/Signals.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-14113",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-11",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "search-06"
+   ],
+   "stateOf": "search-09"
+  },
+  "search-12": {
+   "flow": "search",
+   "name": "MF · before typing",
+   "defined": "src/flows/search/index.tsx:68",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-13035",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-12",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01"
+   ],
+   "stateOf": "search-01"
+  },
+  "search-13": {
+   "flow": "search",
+   "name": "MF · results",
+   "defined": "src/flows/search/index.tsx:69",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-12952",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-13",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01"
+   ],
+   "stateOf": "search-01"
+  },
+  "search-14": {
+   "flow": "search",
+   "name": "MF · no fund matches",
+   "defined": "src/flows/search/index.tsx:70",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-13010",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-14",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01"
+   ],
+   "stateOf": "search-01"
+  },
+  "search-15": {
+   "flow": "search",
+   "name": "IPO · before typing",
+   "defined": "src/flows/search/index.tsx:72",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-13116",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-15",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01"
+   ],
+   "stateOf": "search-01"
+  },
+  "search-16": {
+   "flow": "search",
+   "name": "IPO · results",
+   "defined": "src/flows/search/index.tsx:73",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-13240",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-16",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01"
+   ],
+   "stateOf": "search-01"
+  },
+  "search-17": {
+   "flow": "search",
+   "name": "IPO · nothing found",
+   "defined": "src/flows/search/index.tsx:74",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-13274",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-17",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01"
+   ],
+   "stateOf": "search-01"
+  },
+  "search-18": {
+   "flow": "search",
+   "name": "Add to watchlist",
+   "defined": "src/flows/search/index.tsx:76",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-14274",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-18",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01",
+    "search-18",
+    "search-20",
+    "search-22",
+    "search-02"
+   ]
+  },
+  "search-19": {
+   "flow": "search",
+   "name": "Add to watchlist · 2 ticked",
+   "defined": "src/flows/search/index.tsx:77",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-14811",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-19",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01",
+    "search-18",
+    "search-20",
+    "search-22",
+    "search-02"
+   ],
+   "stateOf": "search-18"
+  },
+  "search-20": {
+   "flow": "search",
+   "name": "Added · toast",
+   "defined": "src/flows/search/index.tsx:78",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-15015",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-20",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01",
+    "search-18",
+    "search-21"
+   ]
+  },
+  "search-21": {
+   "flow": "search",
+   "name": "Added · bookmark filled",
+   "defined": "src/flows/search/index.tsx:79",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-15123",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-21",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01",
+    "search-18"
+   ]
+  },
+  "search-22": {
+   "flow": "search",
+   "name": "Create watchlist",
+   "defined": "src/flows/search/index.tsx:80",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-14650",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-22",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01",
+    "search-18",
+    "search-20"
+   ]
+  },
+  "search-23": {
+   "flow": "search",
+   "name": "Add to watchlist · few lists",
+   "defined": "src/flows/search/index.tsx:81",
+   "component": "Search",
+   "file": "src/flows/search/screens/Search.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4912-14477",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/search-23",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
+   "goesTo": [
+    "stocks-01",
+    "search-18",
+    "search-20",
+    "search-22",
+    "search-02"
+   ],
+   "stateOf": "search-18"
+  },
+  "stocks-01": {
+   "flow": "stocks",
+   "name": "Home",
+   "defined": "src/flows/stocks/index.tsx:153",
+   "component": "HomeInState",
+   "file": "src/flows/stocks/index.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-01",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md"
+  },
+  "stocks-02": {
+   "flow": "stocks",
+   "name": "Home · top movers & watchlists",
+   "defined": "src/flows/stocks/index.tsx:154",
+   "component": "Home",
+   "file": "src/flows/stocks/screens/Home.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-02",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "profile-01"
+   ]
+  },
+  "stocks-03": {
+   "flow": "stocks",
+   "name": "Home · top losers",
+   "defined": "src/flows/stocks/index.tsx:155",
+   "component": "Home",
+   "file": "src/flows/stocks/screens/Home.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-03",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "profile-01"
+   ]
+  },
+  "stocks-04": {
+   "flow": "stocks",
+   "name": "Home · Smart Invest",
+   "defined": "src/flows/stocks/index.tsx:156",
+   "component": "Home",
+   "file": "src/flows/stocks/screens/Home.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-04",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "profile-01"
+   ]
+  },
+  "stocks-05": {
+   "flow": "stocks",
+   "name": "Home · sectors & highlights",
+   "defined": "src/flows/stocks/index.tsx:157",
+   "component": "Home",
+   "file": "src/flows/stocks/screens/Home.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-05",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "profile-01"
+   ]
+  },
+  "stocks-06": {
+   "flow": "stocks",
+   "name": "Home · highlights & idea baskets",
+   "defined": "src/flows/stocks/index.tsx:158",
+   "component": "Home",
+   "file": "src/flows/stocks/screens/Home.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-06",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "profile-01"
+   ]
+  },
+  "stocks-07": {
+   "flow": "stocks",
+   "name": "Home · idea baskets & disclosure",
+   "defined": "src/flows/stocks/index.tsx:159",
+   "component": "Home",
+   "file": "src/flows/stocks/screens/Home.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-07",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "profile-01"
+   ]
+  },
+  "stocks-21": {
+   "flow": "stocks",
+   "name": "Home · US tab · KYC not done",
+   "defined": "src/flows/stocks/index.tsx:160",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-21",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "kyc-01",
+    "us-stocks-74"
+   ]
+  },
+  "stocks-09": {
+   "flow": "stocks",
+   "name": "Home · US Stocks tab",
+   "defined": "src/flows/stocks/index.tsx:161",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-09",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md"
+  },
+  "stocks-10": {
+   "flow": "stocks",
+   "name": "Home · US Stocks tab · scrolled",
+   "defined": "src/flows/stocks/index.tsx:162",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-10",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md"
+  },
+  "stocks-11": {
+   "flow": "stocks",
+   "name": "Home · US Stocks intro (FTUX) sheet",
+   "defined": "src/flows/stocks/index.tsx:163",
+   "component": "Home",
+   "file": "src/flows/stocks/screens/Home.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-11",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "us-stocks-94",
+    "stocks-01"
+   ]
+  },
+  "stocks-13": {
+   "flow": "stocks",
+   "name": "Home · US tab · activation under review",
+   "defined": "src/flows/stocks/index.tsx:164",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-13",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "stocks-22"
+   ]
+  },
+  "stocks-22": {
+   "flow": "stocks",
+   "name": "Home · US tab · activation approved sheet",
+   "defined": "src/flows/stocks/index.tsx:165",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-22",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "us-stocks-20",
+    "stocks-15"
+   ]
+  },
+  "stocks-14": {
+   "flow": "stocks",
+   "name": "Home · US tab · activation failed",
+   "defined": "src/flows/stocks/index.tsx:166",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-14",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md"
+  },
+  "stocks-15": {
+   "flow": "stocks",
+   "name": "Home · US tab · activated · add money",
+   "defined": "src/flows/stocks/index.tsx:167",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-15",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "us-stocks-20"
+   ]
+  },
+  "stocks-16": {
+   "flow": "stocks",
+   "name": "Home · US tab · money ready",
+   "defined": "src/flows/stocks/index.tsx:168",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-16",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "market-09"
+   ]
+  },
+  "stocks-17": {
+   "flow": "stocks",
+   "name": "Home · US tab · activated · holding",
+   "defined": "src/flows/stocks/index.tsx:169",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-17",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "us-stocks-32",
+    "us-stocks-31"
+   ]
+  },
+  "stocks-19": {
+   "flow": "stocks",
+   "name": "Home · US tab · under review · Contact Support",
+   "defined": "src/flows/stocks/index.tsx:170",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-19",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md"
+  },
+  "stocks-20": {
+   "flow": "stocks",
+   "name": "Home · US tab · money on the way",
+   "defined": "src/flows/stocks/index.tsx:171",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-20",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "us-stocks-28",
+    "stocks-16"
+   ]
+  },
+  "stocks-18": {
+   "flow": "stocks",
+   "name": "Home · activation submitted sheet",
+   "defined": "src/flows/stocks/index.tsx:172",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-18",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "stocks-13"
+   ]
+  },
+  "stocks-29": {
+   "flow": "stocks",
+   "name": "Top analyst picks · Stocks",
+   "defined": "src/flows/stocks/index.tsx:173",
+   "component": "AnalystPicksPage",
+   "file": "src/flows/stocks/screens/AnalystPicksPage.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-29",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "us-stocks-13"
+   ]
+  },
+  "stocks-30": {
+   "flow": "stocks",
+   "name": "Top analyst picks · History",
+   "defined": "src/flows/stocks/index.tsx:174",
+   "component": "AnalystPicksPage",
+   "file": "src/flows/stocks/screens/AnalystPicksPage.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-30",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "us-stocks-13"
+   ]
+  },
+  "stocks-31": {
+   "flow": "stocks",
+   "name": "Brands You Know · View all",
+   "defined": "src/flows/stocks/index.tsx:175",
+   "component": "BrandsPage",
+   "file": "src/flows/stocks/screens/BrandsPage.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-31",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "us-stocks-13"
+   ]
+  },
+  "stocks-23": {
+   "flow": "stocks",
+   "name": "Themes · AI & chips",
+   "defined": "src/flows/stocks/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-23",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md"
+  },
+  "stocks-24": {
+   "flow": "stocks",
+   "name": "Themes · Big Tech",
+   "defined": "src/flows/stocks/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-24",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md"
+  },
+  "stocks-25": {
+   "flow": "stocks",
+   "name": "Themes · Dividend payers",
+   "defined": "src/flows/stocks/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-25",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md"
+  },
+  "stocks-26": {
+   "flow": "stocks",
+   "name": "Themes · EV & clean energy",
+   "defined": "src/flows/stocks/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-26",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md"
+  },
+  "stocks-27": {
+   "flow": "stocks",
+   "name": "Themes · Healthcare leaders",
+   "defined": "src/flows/stocks/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-27",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md"
+  },
+  "stocks-28": {
+   "flow": "stocks",
+   "name": "Themes · Dollar parking",
+   "defined": "src/flows/stocks/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-28",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md"
+  },
+  "stocks-32": {
+   "flow": "stocks",
+   "name": "Stock · Overview",
+   "defined": "src/flows/stocks/index.tsx:190",
+   "component": "StockPageFromAnywhere",
+   "file": "src/flows/stocks/index.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-32",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "stocks-01",
+    "stocks-38",
+    "stocks-39"
+   ]
+  },
+  "stocks-33": {
+   "flow": "stocks",
+   "name": "Stock · depth & about",
+   "defined": "src/flows/stocks/index.tsx:191",
+   "component": "StockPage",
+   "file": "src/flows/stocks/screens/StockPage.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-33",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "stocks-01",
+    "stocks-38",
+    "stocks-39"
+   ]
+  },
+  "stocks-34": {
+   "flow": "stocks",
+   "name": "Stock · shareholding & financials",
+   "defined": "src/flows/stocks/index.tsx:192",
+   "component": "StockPage",
+   "file": "src/flows/stocks/screens/StockPage.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-34",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "stocks-01",
+    "stocks-38",
+    "stocks-39"
+   ]
+  },
+  "stocks-35": {
+   "flow": "stocks",
+   "name": "Stock · Events",
+   "defined": "src/flows/stocks/index.tsx:193",
+   "component": "StockPage",
+   "file": "src/flows/stocks/screens/StockPage.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-35",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "stocks-01",
+    "stocks-38",
+    "stocks-39"
+   ],
+   "stateOf": "stocks-32"
+  },
+  "stocks-36": {
+   "flow": "stocks",
+   "name": "Stock · event details",
+   "defined": "src/flows/stocks/index.tsx:194",
+   "component": "StockPage",
+   "file": "src/flows/stocks/screens/StockPage.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-36",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "stocks-01",
+    "stocks-38",
+    "stocks-39"
+   ],
+   "stateOf": "stocks-32"
+  },
+  "stocks-37": {
+   "flow": "stocks",
+   "name": "Stock · event filters",
+   "defined": "src/flows/stocks/index.tsx:195",
+   "component": "StockPage",
+   "file": "src/flows/stocks/screens/StockPage.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-37",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "stocks-01",
+    "stocks-38",
+    "stocks-39"
+   ],
+   "stateOf": "stocks-32"
+  },
+  "stocks-50": {
+   "flow": "stocks",
+   "name": "Stock · F&O",
+   "defined": "src/flows/stocks/index.tsx:196",
+   "component": "StockPage",
+   "file": "src/flows/stocks/screens/StockPage.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-50",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "stocks-01",
+    "stocks-38",
+    "stocks-39"
+   ],
+   "stateOf": "stocks-32"
+  },
+  "stocks-51": {
+   "flow": "stocks",
+   "name": "Stock · no F&O",
+   "defined": "src/flows/stocks/index.tsx:197",
+   "component": "StockPage",
+   "file": "src/flows/stocks/screens/StockPage.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-51",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "stocks-01",
+    "stocks-38",
+    "stocks-39"
+   ],
+   "stateOf": "stocks-32"
+  },
+  "stocks-38": {
+   "flow": "stocks",
+   "name": "Stock · Performance (ⓘ)",
+   "defined": "src/flows/stocks/index.tsx:198",
+   "component": "Glossary",
+   "file": "src/flows/stocks/screens/Glossary.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-38",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "stocks-32"
+   ]
+  },
+  "stocks-39": {
+   "flow": "stocks",
+   "name": "Stock · Glossary · Fundamentals (ⓘ)",
+   "defined": "src/flows/stocks/index.tsx:199",
+   "component": "Glossary",
+   "file": "src/flows/stocks/screens/Glossary.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-39",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "stocks-32"
+   ]
+  },
+  "stocks-40": {
+   "flow": "stocks",
+   "name": "Splash",
+   "defined": "src/flows/stocks/index.tsx:201",
+   "component": "SplashScreen",
+   "file": "src/shared/ui/Splash.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-40",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "goesTo": [
+    "stocks-01",
+    "stocks-32"
+   ],
+   "stateOf": "stocks-01"
+  },
+  "stocks-41": {
+   "flow": "stocks",
+   "name": "Invest in Ideas · Oil Price Dependents",
+   "defined": "src/flows/stocks/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-41",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md"
+  },
+  "stocks-42": {
+   "flow": "stocks",
+   "name": "Invest in Ideas · High Growth Media",
+   "defined": "src/flows/stocks/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-42",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md"
+  },
+  "nudges-01": {
+   "flow": "nudges",
+   "name": "Order pad · silent help",
+   "defined": "src/flows/nudges/index.tsx:30",
+   "component": "OrderPad",
+   "file": "src/flows/nudges/screens/OrderPad.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-01",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md"
+  },
+  "nudges-02": {
+   "flow": "nudges",
+   "name": "Nudge · from settings",
+   "defined": "src/flows/nudges/index.tsx:31",
+   "component": "OrderPad",
+   "file": "src/flows/nudges/screens/OrderPad.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-02",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-03": {
+   "flow": "nudges",
+   "name": "Nudge · generic",
+   "defined": "src/flows/nudges/index.tsx:32",
+   "component": "OrderPad",
+   "file": "src/flows/nudges/screens/OrderPad.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-03",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-04": {
+   "flow": "nudges",
+   "name": "Nudge · size-up · A (own loss)",
+   "defined": "src/flows/nudges/index.tsx:33",
+   "component": "OrderPad",
+   "file": "src/flows/nudges/screens/OrderPad.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-04",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-05": {
+   "flow": "nudges",
+   "name": "Nudge · orders today · B",
+   "defined": "src/flows/nudges/index.tsx:34",
+   "component": "OrderPad",
+   "file": "src/flows/nudges/screens/OrderPad.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-05",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-06": {
+   "flow": "nudges",
+   "name": "Nudge · orders today · C (thin history)",
+   "defined": "src/flows/nudges/index.tsx:35",
+   "component": "OrderPad",
+   "file": "src/flows/nudges/screens/OrderPad.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-06",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-07": {
+   "flow": "nudges",
+   "name": "Nudge · averaging down (TP/SL first)",
+   "defined": "src/flows/nudges/index.tsx:36",
+   "component": "OrderPad",
+   "file": "src/flows/nudges/screens/OrderPad.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-07",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-08": {
+   "flow": "nudges",
+   "name": "Set today’s loss limit",
+   "defined": "src/flows/nudges/index.tsx:37",
+   "component": "OrderPad",
+   "file": "src/flows/nudges/screens/OrderPad.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-08",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-09": {
+   "flow": "nudges",
+   "name": "TP/SL for this order",
+   "defined": "src/flows/nudges/index.tsx:38",
+   "component": "OrderPad",
+   "file": "src/flows/nudges/screens/OrderPad.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-09",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-10": {
+   "flow": "nudges",
+   "name": "Order pad · limit set",
+   "defined": "src/flows/nudges/index.tsx:39",
+   "component": "OrderPad",
+   "file": "src/flows/nudges/screens/OrderPad.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-10",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-11": {
+   "flow": "nudges",
+   "name": "Order pad · close to the limit",
+   "defined": "src/flows/nudges/index.tsx:40",
+   "component": "OrderPad",
+   "file": "src/flows/nudges/screens/OrderPad.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-11",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "goesTo": [
+    "nudges-01"
+   ],
+   "stateOf": "nudges-01"
+  },
+  "nudges-12": {
+   "flow": "nudges",
+   "name": "High risk today",
+   "defined": "src/flows/nudges/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-12",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-13": {
+   "flow": "nudges",
+   "name": "Size-up after a loss",
+   "defined": "src/flows/nudges/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-13",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-14": {
+   "flow": "nudges",
+   "name": "Trading more aggressively today",
+   "defined": "src/flows/nudges/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-14",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-15": {
+   "flow": "nudges",
+   "name": "M1 · Deposits, loses it, deposits again the same day",
+   "defined": "src/flows/nudges/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-15",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-16": {
+   "flow": "nudges",
+   "name": "M2 · Deposits while already down today",
+   "defined": "src/flows/nudges/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-16",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-17": {
+   "flow": "nudges",
+   "name": "M11 · Lost all the money he added today",
+   "defined": "src/flows/nudges/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-17",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-18": {
+   "flow": "nudges",
+   "name": "M7 · Today's loss passes his worst day",
+   "defined": "src/flows/nudges/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-18",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-19": {
+   "flow": "nudges",
+   "name": "M8 · The day turns from green to red",
+   "defined": "src/flows/nudges/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-19",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-20": {
+   "flow": "nudges",
+   "name": "M17 · Given back half of today's peak",
+   "defined": "src/flows/nudges/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-20",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-21": {
+   "flow": "nudges",
+   "name": "M9 · Third losing trade in a row today",
+   "defined": "src/flows/nudges/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-21",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-22": {
+   "flow": "nudges",
+   "name": "M13 · A trade closed at half its value or worse",
+   "defined": "src/flows/nudges/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-22",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-23": {
+   "flow": "nudges",
+   "name": "M14 · An option he held expired worthless",
+   "defined": "src/flows/nudges/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-23",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-24": {
+   "flow": "nudges",
+   "name": "M15 · His biggest single-trade loss",
+   "defined": "src/flows/nudges/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-24",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-25": {
+   "flow": "nudges",
+   "name": "M10 · First order after his worst day",
+   "defined": "src/flows/nudges/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-25",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-26": {
+   "flow": "nudges",
+   "name": "M18 · First order after his best day",
+   "defined": "src/flows/nudges/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-26",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-27": {
+   "flow": "nudges",
+   "name": "M19 · His third red day in a row",
+   "defined": "src/flows/nudges/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-27",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-28": {
+   "flow": "nudges",
+   "name": "N3 · A second position, neither with an exit",
+   "defined": "src/flows/nudges/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-28",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "nudges-29": {
+   "flow": "nudges",
+   "name": "N12 · His target filled",
+   "defined": "src/flows/nudges/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/nudges-29",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/nudges.md",
+   "stateOf": "nudges-01"
+  },
+  "us-stocks-02": {
+   "flow": "us-stocks",
+   "name": "E1a · S&P 500 index · market open",
+   "defined": "src/flows/us-stocks/registry.ts:17",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5796-89422",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-02",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-05": {
+   "flow": "us-stocks",
+   "name": "E4 · Portfolio · US market banner",
+   "defined": "src/flows/us-stocks/registry.ts:18",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5796-88668",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-05",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-06": {
+   "flow": "us-stocks",
+   "name": "E4 · Portfolio · US market banner · live",
+   "defined": "src/flows/us-stocks/registry.ts:19",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5796-92301",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-06",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-77": {
+   "flow": "us-stocks",
+   "name": "Portfolio · Holdings · US",
+   "defined": "src/flows/us-stocks/registry.ts:20",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-30",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-77",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-91": {
+   "flow": "us-stocks",
+   "name": "Portfolio · Orders · US",
+   "defined": "src/flows/us-stocks/registry.ts:21",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-31",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-91",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-92": {
+   "flow": "us-stocks",
+   "name": "Portfolio · Positions",
+   "defined": "src/flows/us-stocks/registry.ts:22",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-32",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-92",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-07": {
+   "flow": "us-stocks",
+   "name": "E5 · Mutual Fund home · US banner",
+   "defined": "src/flows/us-stocks/registry.ts:23",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5796-88163",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-07",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-13": {
+   "flow": "us-stocks",
+   "name": "S03 · Stock page",
+   "defined": "src/flows/us-stocks/registry.ts:24",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5826-93627",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-13",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-74": {
+   "flow": "us-stocks",
+   "name": "Stock page · KYC not done",
+   "defined": "src/flows/us-stocks/registry.ts:25",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-10",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-74",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-94": {
+   "flow": "us-stocks",
+   "name": "Activate · Declarations",
+   "defined": "src/flows/us-stocks/registry.ts:26",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-60",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-94",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-95": {
+   "flow": "us-stocks",
+   "name": "Activate · Bank",
+   "defined": "src/flows/us-stocks/registry.ts:27",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-61",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-95",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-96": {
+   "flow": "us-stocks",
+   "name": "Activate · Bank · no supported bank",
+   "defined": "src/flows/us-stocks/registry.ts:28",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-62",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-96",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-97": {
+   "flow": "us-stocks",
+   "name": "Activate · Bank · verifying",
+   "defined": "src/flows/us-stocks/registry.ts:29",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-63",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-97",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-15": {
+   "flow": "us-stocks",
+   "name": "Confirm details",
+   "defined": "src/flows/us-stocks/registry.ts:30",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5756-72486",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-15",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-20": {
+   "flow": "us-stocks",
+   "name": "W1 · Wallet · US tab · $0 balance",
+   "defined": "src/flows/us-stocks/registry.ts:31",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5776-83524",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-20",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-21": {
+   "flow": "us-stocks",
+   "name": "M01 · Add money · enter $",
+   "defined": "src/flows/us-stocks/registry.ts:32",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5776-84630",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-21",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-22": {
+   "flow": "us-stocks",
+   "name": "M02 · Add money · charges breakdown",
+   "defined": "src/flows/us-stocks/registry.ts:33",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5776-85779",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-22",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-23": {
+   "flow": "us-stocks",
+   "name": "M03 · Add money · below minimum",
+   "defined": "src/flows/us-stocks/registry.ts:34",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5776-84513",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-23",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-24": {
+   "flow": "us-stocks",
+   "name": "M07 · Add money · above LRS limit",
+   "defined": "src/flows/us-stocks/registry.ts:35",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5796-86175",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-24",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-25": {
+   "flow": "us-stocks",
+   "name": "M05 · Add money · bank name mismatch",
+   "defined": "src/flows/us-stocks/registry.ts:36",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5796-86009",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-25",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-75": {
+   "flow": "us-stocks",
+   "name": "Add money · no bank account",
+   "defined": "src/flows/us-stocks/registry.ts:37",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-20",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-75",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-76": {
+   "flow": "us-stocks",
+   "name": "Add money · change bank",
+   "defined": "src/flows/us-stocks/registry.ts:38",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-21",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-76",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-27": {
+   "flow": "us-stocks",
+   "name": "Add money · bank app (placeholder)",
+   "defined": "src/flows/us-stocks/registry.ts:39",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5796-86336",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-27",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-93": {
+   "flow": "us-stocks",
+   "name": "Wallet · back from the bank · money sent",
+   "defined": "src/flows/us-stocks/registry.ts:40",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-22",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-93",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-28": {
+   "flow": "us-stocks",
+   "name": "Wallet · US tab · Add money transfer in progress",
+   "defined": "src/flows/us-stocks/registry.ts:41",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5776-84195",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-28",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-31": {
+   "flow": "us-stocks",
+   "name": "S03b · Stock page · activated · no holdings",
+   "defined": "src/flows/us-stocks/registry.ts:42",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5826-94125",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-31",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-32": {
+   "flow": "us-stocks",
+   "name": "S03c · Stock page · holding",
+   "defined": "src/flows/us-stocks/registry.ts:43",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5837-94648",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-32",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-33": {
+   "flow": "us-stocks",
+   "name": "T01 · Buy · Amount (default)",
+   "defined": "src/flows/us-stocks/registry.ts:44",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5837-95201",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-33",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-34": {
+   "flow": "us-stocks",
+   "name": "T02 · Buy · Shares",
+   "defined": "src/flows/us-stocks/registry.ts:45",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5837-96215",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-34",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-35": {
+   "flow": "us-stocks",
+   "name": "T03 · Buy · Empty US wallet",
+   "defined": "src/flows/us-stocks/registry.ts:46",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5837-96155",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-35",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-36": {
+   "flow": "us-stocks",
+   "name": "T04 · Buy · Short of money",
+   "defined": "src/flows/us-stocks/registry.ts:47",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5837-96097",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-36",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-37": {
+   "flow": "us-stocks",
+   "name": "T09 · Buy · US market closed (AMO)",
+   "defined": "src/flows/us-stocks/registry.ts:48",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-97854",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-37",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-38": {
+   "flow": "us-stocks",
+   "name": "T10 · Buy · US market holiday",
+   "defined": "src/flows/us-stocks/registry.ts:49",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-98013",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-38",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-39": {
+   "flow": "us-stocks",
+   "name": "T06 · Buy · Whole shares only",
+   "defined": "src/flows/us-stocks/registry.ts:50",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5837-96042",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-39",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-40": {
+   "flow": "us-stocks",
+   "name": "T07 · Buy · Limit",
+   "defined": "src/flows/us-stocks/registry.ts:51",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5837-95972",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-40",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-41": {
+   "flow": "us-stocks",
+   "name": "T08 · Buy · SL",
+   "defined": "src/flows/us-stocks/registry.ts:52",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5837-95888",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-41",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-42": {
+   "flow": "us-stocks",
+   "name": "T11 · Buy · Fee breakdown",
+   "defined": "src/flows/us-stocks/registry.ts:53",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-98171",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-42",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-43": {
+   "flow": "us-stocks",
+   "name": "T12 · Order result · Processing",
+   "defined": "src/flows/us-stocks/registry.ts:54",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5837-95677",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-43",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-44": {
+   "flow": "us-stocks",
+   "name": "T13 · Order result · Created (US market closed)",
+   "defined": "src/flows/us-stocks/registry.ts:55",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5837-95657",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-44",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-45": {
+   "flow": "us-stocks",
+   "name": "T14 · Order result · Executed",
+   "defined": "src/flows/us-stocks/registry.ts:56",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5837-95638",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-45",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-46": {
+   "flow": "us-stocks",
+   "name": "T15 · Order result · Rejected",
+   "defined": "src/flows/us-stocks/registry.ts:57",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5837-95619",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-46",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-47": {
+   "flow": "us-stocks",
+   "name": "H03 · Sell · Holding",
+   "defined": "src/flows/us-stocks/registry.ts:58",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5837-95560",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-47",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-48": {
+   "flow": "us-stocks",
+   "name": "H04 · Sell · no shares",
+   "defined": "src/flows/us-stocks/registry.ts:59",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5837-95507",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-48",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-49": {
+   "flow": "us-stocks",
+   "name": "H05 · Sell · more than you hold",
+   "defined": "src/flows/us-stocks/registry.ts:60",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5837-95447",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-49",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-50": {
+   "flow": "us-stocks",
+   "name": "H11 · Sell · Open buy order",
+   "defined": "src/flows/us-stocks/registry.ts:61",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5837-95391",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-50",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-106": {
+   "flow": "us-stocks",
+   "name": "H12 · Sell · Limit",
+   "defined": "src/flows/us-stocks/registry.ts:62",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-70",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-106",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-107": {
+   "flow": "us-stocks",
+   "name": "H13 · Sell · SL",
+   "defined": "src/flows/us-stocks/registry.ts:63",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-71",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-107",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-51": {
+   "flow": "us-stocks",
+   "name": "H06 · Sell result · executed",
+   "defined": "src/flows/us-stocks/registry.ts:64",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5837-95371",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-51",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-52": {
+   "flow": "us-stocks",
+   "name": "H07 · Sell result · rejected",
+   "defined": "src/flows/us-stocks/registry.ts:65",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5837-95352",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-52",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-54": {
+   "flow": "us-stocks",
+   "name": "W0 · Wallet · US tab",
+   "defined": "src/flows/us-stocks/registry.ts:66",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-99057",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-54",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-55": {
+   "flow": "us-stocks",
+   "name": "W0 · Wallet · US tab · Activation under review",
+   "defined": "src/flows/us-stocks/registry.ts:67",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-99028",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-55",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-56": {
+   "flow": "us-stocks",
+   "name": "W0 · Wallet · US tab · Activation failed",
+   "defined": "src/flows/us-stocks/registry.ts:68",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-98999",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-56",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-57": {
+   "flow": "us-stocks",
+   "name": "W0 · Wallet · US tab · Under review · Contact Support",
+   "defined": "src/flows/us-stocks/registry.ts:69",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-98970",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-57",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-58": {
+   "flow": "us-stocks",
+   "name": "W1 · Wallet · US tab · $0 balance",
+   "defined": "src/flows/us-stocks/registry.ts:70",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-98939",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-58",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-59": {
+   "flow": "us-stocks",
+   "name": "W2 · Wallet · US tab · Funded",
+   "defined": "src/flows/us-stocks/registry.ts:71",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-98908",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-59",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-60": {
+   "flow": "us-stocks",
+   "name": "W2d · Balance Details · US wallet (USD)",
+   "defined": "src/flows/us-stocks/registry.ts:72",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-98888",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-60",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-61": {
+   "flow": "us-stocks",
+   "name": "W2d-x · Balance Details · US wallet (USD) · expanded",
+   "defined": "src/flows/us-stocks/registry.ts:73",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-98862",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-61",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-104": {
+   "flow": "us-stocks",
+   "name": "Help",
+   "defined": "src/flows/us-stocks/registry.ts:74",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-68",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-104",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-108": {
+   "flow": "us-stocks",
+   "name": "Help · Search",
+   "defined": "src/flows/us-stocks/registry.ts:75",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-72",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-108",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-62": {
+   "flow": "us-stocks",
+   "name": "H08 · Withdraw · enter amount",
+   "defined": "src/flows/us-stocks/registry.ts:76",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-100550",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-62",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-63": {
+   "flow": "us-stocks",
+   "name": "H09 · Withdraw · more than withdrawable",
+   "defined": "src/flows/us-stocks/registry.ts:77",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-100492",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-63",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-64": {
+   "flow": "us-stocks",
+   "name": "H10 · Withdraw · request placed",
+   "defined": "src/flows/us-stocks/registry.ts:78",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-100472",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-64",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-111": {
+   "flow": "us-stocks",
+   "name": "H08 · Withdraw · retry after a failed withdrawal",
+   "defined": "src/flows/us-stocks/registry.ts:79",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-75",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-111",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-65": {
+   "flow": "us-stocks",
+   "name": "W3 · Wallet · US tab · Withdrawal · in progress",
+   "defined": "src/flows/us-stocks/registry.ts:80",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-98799",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-65",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-66": {
+   "flow": "us-stocks",
+   "name": "W3 · Wallet · US tab · Withdrawal · sent to bank",
+   "defined": "src/flows/us-stocks/registry.ts:81",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-98736",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-66",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-67": {
+   "flow": "us-stocks",
+   "name": "W3 · Wallet · US tab · Withdrawal · credited",
+   "defined": "src/flows/us-stocks/registry.ts:82",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-98677",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-67",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-68": {
+   "flow": "us-stocks",
+   "name": "W3b · Wallet · US tab · Withdrawal · 2 pending",
+   "defined": "src/flows/us-stocks/registry.ts:83",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-98614",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-68",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-69": {
+   "flow": "us-stocks",
+   "name": "W3c · Wallet · US tab · Withdrawal · requests sheet",
+   "defined": "src/flows/us-stocks/registry.ts:84",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-98522",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-69",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-70": {
+   "flow": "us-stocks",
+   "name": "W3d · Wallet · US tab · Withdrawal · taking longer",
+   "defined": "src/flows/us-stocks/registry.ts:85",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-98459",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-70",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-109": {
+   "flow": "us-stocks",
+   "name": "Wallet · US tab · Withdrawal · failed · used for trades",
+   "defined": "src/flows/us-stocks/registry.ts:86",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-73",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-109",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-110": {
+   "flow": "us-stocks",
+   "name": "Wallet · US tab · Withdrawal · failed · used for trades · sheet",
+   "defined": "src/flows/us-stocks/registry.ts:87",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-74",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-110",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-114": {
+   "flow": "us-stocks",
+   "name": "Wallet · US tab · Withdrawal · failed · sent back by bank",
+   "defined": "src/flows/us-stocks/registry.ts:88",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-78",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-114",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-115": {
+   "flow": "us-stocks",
+   "name": "Wallet · US tab · Withdrawal · failed · sent back by bank · sheet",
+   "defined": "src/flows/us-stocks/registry.ts:89",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-79",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-115",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-101": {
+   "flow": "us-stocks",
+   "name": "All transactions · US wallet (USD)",
+   "defined": "src/flows/us-stocks/registry.ts:90",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-65",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-101",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-53": {
+   "flow": "us-stocks",
+   "name": "W0 · Wallet · Indian tab (INR)",
+   "defined": "src/flows/us-stocks/registry.ts:91",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=5852-99084",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-53",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-118": {
+   "flow": "us-stocks",
+   "name": "Wallet · Indian tab (INR) · Add money · payment pending",
+   "defined": "src/flows/us-stocks/registry.ts:92",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-82",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-118",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-121": {
+   "flow": "us-stocks",
+   "name": "Wallet · Indian tab (INR) · Withdrawal · in progress",
+   "defined": "src/flows/us-stocks/registry.ts:93",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-85",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-121",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-116": {
+   "flow": "us-stocks",
+   "name": "Wallet · Indian tab (INR) · Withdrawal · failed · sent back by bank",
+   "defined": "src/flows/us-stocks/registry.ts:94",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-80",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-116",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-117": {
+   "flow": "us-stocks",
+   "name": "Wallet · Indian tab (INR) · Withdrawal · failed · sent back by bank · sheet",
+   "defined": "src/flows/us-stocks/registry.ts:95",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-81",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-117",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-119": {
+   "flow": "us-stocks",
+   "name": "Wallet · Indian tab (INR) · Withdrawal · failed · used for trades",
+   "defined": "src/flows/us-stocks/registry.ts:96",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-83",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-119",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-120": {
+   "flow": "us-stocks",
+   "name": "Wallet · Indian tab (INR) · Withdrawal · failed · used for trades · sheet",
+   "defined": "src/flows/us-stocks/registry.ts:97",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-84",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-120",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-112": {
+   "flow": "us-stocks",
+   "name": "Withdraw · Indian wallet (INR) · enter amount",
+   "defined": "src/flows/us-stocks/registry.ts:98",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-76",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-112",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-113": {
+   "flow": "us-stocks",
+   "name": "Withdraw · Indian wallet (INR) · request placed",
+   "defined": "src/flows/us-stocks/registry.ts:99",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-77",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-113",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-102": {
+   "flow": "us-stocks",
+   "name": "Balance Details · Indian wallet (INR)",
+   "defined": "src/flows/us-stocks/registry.ts:100",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-66",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-102",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-103": {
+   "flow": "us-stocks",
+   "name": "Balance Details · Indian wallet (INR) · expanded",
+   "defined": "src/flows/us-stocks/registry.ts:101",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-67",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-103",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-100": {
+   "flow": "us-stocks",
+   "name": "All transactions · Indian wallet (INR)",
+   "defined": "src/flows/us-stocks/registry.ts:102",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-64",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-100",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-71": {
+   "flow": "us-stocks",
+   "name": "ETFs · Regular & Boosted",
+   "defined": "src/flows/us-stocks/registry.ts:103",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-1",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-71",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-72": {
+   "flow": "us-stocks",
+   "name": "ETF page",
+   "defined": "src/flows/us-stocks/registry.ts:104",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-2",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-72",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-73": {
+   "flow": "us-stocks",
+   "name": "ETF page · previous",
+   "defined": "src/flows/us-stocks/registry.ts:105",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-6",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-73",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-78": {
+   "flow": "us-stocks",
+   "name": "ETF page · Top holdings",
+   "defined": "src/flows/us-stocks/registry.ts:106",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-12",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-78",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-98": {
+   "flow": "us-stocks",
+   "name": "Stock · ETFs with the stock",
+   "defined": "src/flows/us-stocks/registry.ts:107",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-13",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-98",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-99": {
+   "flow": "us-stocks",
+   "name": "Fractional shares",
+   "defined": "src/flows/us-stocks/registry.ts:108",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-14",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-99",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-79": {
+   "flow": "us-stocks",
+   "name": "Order Details",
+   "defined": "src/flows/us-stocks/registry.ts:109",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-40",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-79",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-80": {
+   "flow": "us-stocks",
+   "name": "Position Details",
+   "defined": "src/flows/us-stocks/registry.ts:110",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-41",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-80",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-81": {
+   "flow": "us-stocks",
+   "name": "Order Details · Open · Limit buy",
+   "defined": "src/flows/us-stocks/registry.ts:111",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-42",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-81",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-82": {
+   "flow": "us-stocks",
+   "name": "Order Details · Queued · ETF market buy",
+   "defined": "src/flows/us-stocks/registry.ts:112",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-43",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-82",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-83": {
+   "flow": "us-stocks",
+   "name": "Order Details · Partly filled · Limit sell",
+   "defined": "src/flows/us-stocks/registry.ts:113",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-44",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-83",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-84": {
+   "flow": "us-stocks",
+   "name": "Order Details · Open · Stop-loss sell",
+   "defined": "src/flows/us-stocks/registry.ts:114",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-45",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-84",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-85": {
+   "flow": "us-stocks",
+   "name": "Order Details · Executed · Market buy",
+   "defined": "src/flows/us-stocks/registry.ts:115",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-46",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-85",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-86": {
+   "flow": "us-stocks",
+   "name": "Order Details · Executed · ETF limit buy",
+   "defined": "src/flows/us-stocks/registry.ts:116",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-47",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-86",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-87": {
+   "flow": "us-stocks",
+   "name": "Order Details · Partly executed · Limit buy",
+   "defined": "src/flows/us-stocks/registry.ts:117",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-48",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-87",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-88": {
+   "flow": "us-stocks",
+   "name": "Order Details · Failed",
+   "defined": "src/flows/us-stocks/registry.ts:118",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-49",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-88",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-89": {
+   "flow": "us-stocks",
+   "name": "Order Details · Cancelled · Limit sell",
+   "defined": "src/flows/us-stocks/registry.ts:119",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-50",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-89",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-105": {
+   "flow": "us-stocks",
+   "name": "Order Details · Indian",
+   "defined": "src/flows/us-stocks/registry.ts:120",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-69",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-105",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-122": {
+   "flow": "us-stocks",
+   "name": "Order Details · Indian · Cancelled · Limit sell",
+   "defined": "src/flows/us-stocks/registry.ts:121",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-86",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-122",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-123": {
+   "flow": "us-stocks",
+   "name": "Order Details · Indian · Rejected · Intraday market buy",
+   "defined": "src/flows/us-stocks/registry.ts:122",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-87",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-123",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-90": {
+   "flow": "us-stocks",
+   "name": "Order Details · Expired",
+   "defined": "src/flows/us-stocks/registry.ts:123",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-51",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-90",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  }
+ }
+}
