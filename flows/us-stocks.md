@@ -29948,6 +29948,11 @@ function BracketPct({ pct }: { pct: number }) {
   bottom: -1px;
   border-radius: var(--l3-radius-12) 0 var(--l3-radius-16) 0;
 }
+/* 30 Nov, user: "use border light" — the tab's edge matches the card's. [data-variant] outranks L3's tertiary rule.
+   FLAG (L3 gap): Button has no border override; tertiary's own border token is swapped locally. */
+.details[data-variant] {
+  --btn-border: var(--l3-border-light);
+}
 
 .factsSwitch { /* the top row as one full-width button: no button look of its own */
   width: 100%;
