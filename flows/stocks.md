@@ -30399,6 +30399,7 @@ export function useLiveHeatmap(symbols: string[] = heatSymbols): HeatValue[] {
   "stock.trade": "Trade {symbol}",
   "stock.boostTitle": "Boost your SIP by 2.5x",
   "stock.sipStart": "Automate investment with SIP",
+  "home.kycPrices": "Prices will be live after KYC is completed",
   "stock.boostBody": "Start your Boost SIP",
   "stock.daily": "Daily Performance",
   "stock.dailyInfo": "What these numbers mean",
@@ -32448,6 +32449,11 @@ export function Glossary({ kind, onBack }: { kind: keyof typeof TERMS; onBack: (
 .marquee[data-docked] .band {
   box-shadow: none;
 }
+
+/* Under the index marquee while KYC isn't done (30 Nov, user): a Ghost Small link to KYC, centred. */
+.tickerBetween .kycPricesNote { padding-top: var(--l3-spacing-16); }
+/* Secondary text, not the ghost's primary (30 Nov, user). FLAG (L3 gap): Button has no secondary-content ghost. */
+.kycPricesNote > button[data-variant] { --btn-content: var(--l3-content-secondary); }
 ```
 
 ### `src/flows/stocks/screens/Home.tsx`
@@ -32455,11 +32461,12 @@ export function Glossary({ kind, onBack }: { kind: keyof typeof TERMS; onBack: (
 ```tsx
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Aerobar } from '@l3/components/Aerobar'
+import { Button } from '@l3/components/Button'
 import { Icon } from '@l3/components/Icon'
 import { Inset } from '@l3/components/Inset'
 import { Section } from '@l3/components/Section'
 import { Stack } from '@l3/components/Stack'
-import { msAnalyticsFill, msOilBarrelFill, msBoltFill, msBookmarkFill, msCandlestickChartFill, msCategoryFill, msCheckCircle, msCurrencyRupee, msDonutSmallFill, msGridViewFill, msInterestsFill, msLightbulbFill, msPieChartFill, msRedeem, msRocketLaunchFill, msScheduleFill, msShoppingBasketFill, msSmartToyFill, msStorefrontFill } from '@l3/icons/material'
+import { msAnalyticsFill, msOilBarrelFill, msBoltFill, msBookmarkFill, msCandlestickChartFill, msCategoryFill, msCheckCircle, msChevronRight, msCurrencyRupee, msDonutSmallFill, msGridViewFill, msInterestsFill, msLightbulbFill, msPieChartFill, msRedeem, msRocketLaunchFill, msScheduleFill, msShoppingBasketFill, msSmartToyFill, msStorefrontFill } from '@l3/icons/material'
 import { useAutoAdvance, useFlowOption, usePreview } from '../../../shared/prototype'
 import { user } from '../../../shared/data/user'
 import { useTheme } from '@l3/theme'
@@ -32989,6 +32996,13 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   // user holds a US stock. Header card on: the holdings sit inside the card — on IND always, on US once activated (with
   // the state's next step, e.g. Add money, below them).
   const inCard = (node: ReactNode) => <Inset paddingInline="16" paddingBlock="00">{node}</Inset>
+  // KYC not done (User status "Not active · KYC pending"): the index prices aren't live yet, said under the marquee (30 Nov,
+  // user), with a chevron because it opens KYC. L3 Ghost Small button (an inline link, not a dock action).
+  const kycPricesNote = (
+    <Stack align="center" className={styles.kycPricesNote}>
+      <Button variant="ghost" size="sm" iconRight={<Icon icon={msChevronRight} />} onClick={onActivateUs}>{t('home.kycPrices')}</Button>
+    </Stack>
+  )
   // A version without the IND / US switch: only the IND summary.
   const inSummaryTop = () => {
     return headerCard ? inCard(<UsActivationCard holdings={<HoldingsSummary onOpen={onInHoldings} />} />) : <HoldingsSummary onOpen={onInHoldings} />
@@ -33251,7 +33265,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
         ) : usComingSoon && tab === 'us' ? null : (
           <Stack key="summary" gap="24" className={styles.summary} data-hero={heroTop || undefined}>
             {usState === 'kyc'
-              ? (f1 ? <HeroShell market={tab} subtle>{tickerInHero ? <Stack gap="16">{inCard(<UsActivationCard spec={inKycCard} onCta={onActivateUs} />)}{inCard(heroTicker(tab))}</Stack> : inCard(<UsActivationCard spec={inKycCard} onCta={onActivateUs} />)}</HeroShell> : inCard(<UsActivationCard spec={inKycCard} onCta={onActivateUs} />))
+              ? (f1 ? <HeroShell market={tab} subtle>{tickerInHero ? <Stack gap="16">{inCard(<UsActivationCard spec={inKycCard} onCta={onActivateUs} />)}{inCard(<Stack gap="16">{heroTicker(tab)}{kycPricesNote}</Stack>)}</Stack> : inCard(<UsActivationCard spec={inKycCard} onCta={onActivateUs} />)}</HeroShell> : inCard(<UsActivationCard spec={inKycCard} onCta={onActivateUs} />))
               : hasSwitch ? topCards : inSummaryTop()}
             {/* The US tab has no tiles here (every version): its quick access is the shortcuts in the white body. No empty
                 box either, or the summary's gap would leave 24 of extra grey under the card. */}
@@ -33263,7 +33277,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
           </Stack>
         )}
         {/* V19: the index marquee between the hero (the header) and the feed (the body), scrolling with the page. */}
-        {tickerBetween && <div ref={betweenStrip} className={styles.tickerBetween} data-hero={heroTop || undefined}>{indexStrip}</div>}
+        {tickerBetween && <div ref={betweenStrip} className={styles.tickerBetween} data-hero={heroTop || undefined}>{indexStrip}{usState === 'kyc' && kycPricesNote}</div>}
         {version.place === 'mid' && !hub && <MarketSwitchFor version={version} value={tab} onChange={(next) => switchTo(next)} />}
         {/* The white sheet stays; only what's on it changes (with the tiles above, in one movement). */}
         <div className={hub ? `${styles.feed} ${styles.hubFeed}` : feedClass} data-hero={heroTop || undefined} data-feed>
