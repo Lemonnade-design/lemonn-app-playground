@@ -1,7 +1,7 @@
 {
   "id": "deposit",
   "title": "First deposit",
-  "description": "Add money over UPI after account setup: amount, UPI app, confirmation, receipt or failure.",
+  "description": "Add money after account setup: amount, payment options (UPI, net banking, bank transfer), confirmation, receipt, pending or failure.",
   "designSystem": {
     "name": "Lemonnade V3 (L3)",
     "commit": "c56598f",
@@ -40,7 +40,7 @@
       "id": "deposit-08",
       "name": "Add money · above maximum",
       "figma": "",
-      "note": "₹6,00,000: red \"Maximum ₹5,00,000 via UPI. Use net banking for more\", the button is off.",
+      "note": "₹60,00,000: red \"Maximum ₹50,00,000 per deposit\", the button is off. (Between ₹1,00,000 and ₹50,00,000 the line reads \"Above ₹1,00,000: you’ll pay by net banking\" and Add goes to deposit-22.)",
       "goesTo": [],
       "figmaUrl": ""
     },
@@ -164,6 +164,66 @@
       "figmaUrl": ""
     },
     {
+      "id": "deposit-19",
+      "name": "Payment options",
+      "figma": "",
+      "note": "Not in Figma (live app “Payment Options”): after Add ₹X. “Adding ₹1,000”, the refund notice, UPI options (Google Pay, PhonePe, Paytm + More UPI apps), Net banking (the linked banks), Bank transfer card. Tapping a UPI app → the approval (deposit-02); a bank → net banking (deposit-23); Bank transfer → deposit-21. The live app selects first and pays from a Select button; here a tap pays.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "deposit-20",
+      "name": "Payment options · more UPI apps",
+      "figma": "",
+      "note": "Not in Figma: “More UPI apps” opened — the other UPI apps on the phone as rows; tapping one → the approval (deposit-02).",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "deposit-22",
+      "name": "Payment options · above ₹1 lakh",
+      "figma": "",
+      "note": "Not in Figma: UPI is capped at ₹1,00,000, so for ₹2,00,000 the UPI section is gone and the page says to pay by net banking: pick a bank → deposit-23; Bank transfer also works.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "deposit-21",
+      "name": "Bank transfer",
+      "figma": "",
+      "note": "Not in Figma (live app “Bank Details”): Lemonn’s own accounts to send money to — notes (add Lemonn as a beneficiary; no UPI apps), Primary (IMPS only) and Alternate (IMPS, NEFT, RTGS) accounts, every detail copyable. The live app collapses the alternate one; here both show. Return home leaves the flow.",
+      "goesTo": [
+        "deposit-19"
+      ],
+      "figmaUrl": ""
+    },
+    {
+      "id": "deposit-23",
+      "name": "Payment · net banking (external)",
+      "figma": "",
+      "note": "Handoff placeholder: the bank’s net banking page is not built by Lemonn. Moves on by itself to Confirming (deposit-03) → Money added (deposit-04).",
+      "goesTo": [
+        "deposit-05"
+      ],
+      "figmaUrl": ""
+    },
+    {
+      "id": "deposit-24",
+      "name": "Deposit pending",
+      "figma": "",
+      "note": "Not in Figma (live app status page): “We’ll notify you when this is done.” View transaction details → the INR wallet with its “payment pending” bar (us-stocks-118); first deposit: the Stocks home (no transactions screen of its own in this flow). deposit-18 is the longer version of the same state.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "deposit-25",
+      "name": "Deposit error",
+      "figma": "",
+      "note": "Not in Figma (live app status page): “Something went wrong — Please try again after sometime.” Try again → back to Payment options (above ₹1 lakh: the net banking version).",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
       "id": "deposit-18",
       "name": "Payment · pending",
       "figma": "",
@@ -180,9 +240,11 @@
     "src/flows/deposit/index.tsx",
     "src/flows/deposit/screens/AddBank.tsx",
     "src/flows/deposit/screens/AddMoney.tsx",
+    "src/flows/deposit/screens/BankTransfer.tsx",
     "src/flows/deposit/screens/BankVerify.tsx",
     "src/flows/deposit/screens/Deposit.module.css",
-    "src/flows/deposit/screens/Payment.tsx"
+    "src/flows/deposit/screens/Payment.tsx",
+    "src/flows/deposit/screens/PaymentOptions.tsx"
   ],
   "shared": [
     "src/shared/copy.ts",

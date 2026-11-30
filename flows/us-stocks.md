@@ -191,6 +191,26 @@ bar and sheet through WalletScreen's `inrPending` / `inrSheet`.
   here. Bar "₹10.00 withdrawal pending · Reaches your bank today by 6 PM" with Cancel → CancelWithdrawalSheet with `inr`.
 - Copy: `inrWallet.*` (us-stocks), `pending.*` (deposit).
 
+#### INR wallet: gating, loading, error and transaction states (`us-stocks-124`-`133`; not in Figma, 30 Nov)
+
+Built from the production Flutter app (wallet, withdraw, transaction history). INR tab only; USD is untouched.
+
+- Withdraw request failed (`money` ids `9001:88`, `WithdrawRequestFailedScreen`): error Spot, title and message from
+  `copy.json`; Try again (brand) -> INR Withdraw, Continue -> INR wallet. Success footnote now "Requests before 1 PM IST
+  are credited the same day, others within the next working day."
+- Gate sheets (`WalletGateSheet`, `WalletInrGateScreen`): "Wallet under maintenance" (no footer) and the KYC sheet
+  (Resume Account Opening -> `kyc-01`, Not now). Open on arrival; Add money and Withdraw both reopen them.
+- Withdraw blocked on settlement day: looks disabled, tap shows a toast (Aerobar floating over the dock).
+  Withdraw at 0.00 withdrawable: disabled Button.
+- Wallet loading (`BalanceCardState` Skeleton) and error ("Unable to fetch data" + Retry -> loading -> ready).
+- Transactions: status chips kept (production has three Tabs). Empty ("Build your wealth", Explore stocks -> Stocks home),
+  error ("Data not found" + Retry), loading skeleton rows. New trade rows: credit (sold), debit (bought), debit
+  (charges, with narration); the sheet shows "View contract note" which reveals the "Use PAN as password" note.
+- Differences from production: KYC copy follows production's in-progress "Almost There"; maintenance copy is ours;
+  no contract-note PDF screen; failed-withdraw message is ours (production repeats the success text).
+- L3 gaps: no toast host (Aerobar placed by hand); no disabled-but-tappable Button state (role=button wrapper); no
+  Tabs-with-count for the history filters.
+
 ### Portfolio (`us-stocks-05`, `06`, `77`, `screens/entry/PortfolioScreen.tsx`)
 
 - `PortfolioScreen` is the frame only: Actionbar (search, wallet) with the Positions · Holdings · Orders tabs in its
@@ -285,6 +305,7 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 2026-11-30 — INR wallet states from production: withdraw failed, gate sheets, blocked / zero Withdraw, wallet loading and error, transaction empty / error / trade rows (`us-stocks-124`-`133`).
 - 2026-11-30 — Setting "Orders by day" archived (the user's call): B · one card per day is how Portfolio → Orders groups orders; A · rows between hairlines is archived (its styles stay in OrderCard.module.css).
 - 2026-11-30 — Indian orders: the DASH strip is a rounded grey box (radius 12, padding 12) inset 16 from the card's left, right and bottom, not edge to edge (FLAG L3 gap: Card footer is full-bleed only); the three DASH cases (RELIANCE, HDFCBANK, TATASTEEL) move to the bottom of 24 Nov; the SIP tab starts 16 under the tabs (no heading-row gap); tags are tertiary (SIP status, order details side / status tags).
 - 2026-11-30 — Indian orders: every card case now also sits under 24 Nov (the user: "all different states on the 24th November"). Open adds AMO (BEL), GTT (ADANIPORTS), SL-M trigger pending (EICHERMOT), a NIFTY future; History adds Failed with "1 rule violated" (ADANIENT), Cancelled by a strategy (GRASIM), Partially executed IOC (NESTLEIND), a NIFTY 25900 PE, a cancelled SL leg ("TP/SL order"), MTF 4x (ULTRACEMCO), Boosted MTF (BAJAJ-AUTO), Regular SIP (SHRIRAMFIN), Boosted SIP (DIVISLAB) and an expired GTT (BEL). Older days keep their orders.
@@ -22898,7 +22919,35 @@ export function UsMainNav({ value }: { value: Section }) {
   "portfolio.mtf.breakup.interest": "Interest ({rate})",
   "portfolio.mtf.breakup.netGain": "Net gain",
   "portfolio.mtf.breakup.netGainCaption": "P&L − interest",
-  "portfolio.mtf.breakup.netGainValue": "{amount} ({pct})"
+  "portfolio.mtf.breakup.netGainValue": "{amount} ({pct})",
+  "withdrawFailedResult.title": "Withdraw Request Failed",
+  "withdrawFailedResult.message": "We couldn't place your withdrawal. Your money is still in your wallet. Please try again in a little while.",
+  "withdrawFailedResult.retry": "Try again",
+  "withdrawFailedResult.continue": "Continue",
+  "walletGate.maintenance.title": "Wallet is under maintenance",
+  "walletGate.maintenance.message": "Adding and withdrawing money will be back at 8:30 AM. Your balance is safe.",
+  "walletGate.kyc.title": "Almost There",
+  "walletGate.kyc.message": "Take the final steps to start trading in India's top stocks.",
+  "walletGate.kyc.action": "Resume Account Opening",
+  "walletGate.kyc.close": "Not now",
+  "wallet.withdrawBlocked": "Withdrawals are paused today while your trades settle. You can withdraw again from tomorrow, 9 AM.",
+  "wallet.loading": "Loading INR balance",
+  "wallet.error.title": "Unable to fetch data",
+  "wallet.error.description": "Sorry for that, but you can always retry.",
+  "wallet.error.retry": "Retry",
+  "transactions.empty.inrTitle": "Build your wealth",
+  "transactions.empty.inrDescription": "You don't have any transactions yet. Check out top stocks to transact and build wealth.",
+  "transactions.empty.inrAction": "Explore stocks",
+  "transactions.error.title": "Data not found",
+  "transactions.error.description": "This usually doesn't happen. Give us some time and try again.",
+  "transactions.error.retry": "Retry",
+  "transactions.loading": "Loading transactions",
+  "transactions.kind.credit": "Credit",
+  "transactions.kind.debit": "Debit",
+  "transactions.details.segment": "Segment",
+  "transactions.details.narration": "Narration",
+  "transactions.details.contractNote": "View contract note",
+  "transactions.details.panPassword": "Use your PAN (in caps) as the password to open your contract note."
 }
 ```
 
@@ -23454,15 +23503,25 @@ export const registry: UsScreenEntry[] = [
   { figma: '5852:99084', id: 'us-stocks-53', group: 'wallet', section: 'inr-wallet', name: "W0 · Wallet · Indian tab (INR)", note: "Wallet opens on the INR tab; tapping USD Wallet flips the body in place (same page) to the US state the user status picks. USD Wallet is tagged NEW." },
   { figma: '9001:82', id: 'us-stocks-118', badge: 'new', badgeNote: "Not in Figma: an INR add money the bank hasn't confirmed", section: 'inr-wallet', name: "Wallet · Indian tab (INR) · Add money · payment pending", note: "The wallet on its INR tab after deposit-18 (approved in the UPI app, bank not confirmed yet): warning bar \"₹1,000.00 payment pending · Waiting for your bank · usually up to 30 min\"." },
   { figma: '9001:85', id: 'us-stocks-121', badge: 'new', badgeNote: "Not in Figma: an INR withdrawal on its way", section: 'inr-wallet', name: 'Wallet · Indian tab (INR) · Withdrawal · in progress', note: "After the INR request (us-stocks-113 → Continue): warning bar \"₹10.00 withdrawal pending · Reaches your bank today by 6 PM\" with Cancel → the confirm sheet in ₹; Yes, Cancel removes the bar." },
+  { figma: '9001:89', id: 'us-stocks-125', badge: 'new', badgeNote: "Not in Figma: from the production Flutter app", section: 'inr-wallet', name: "Wallet · Indian tab (INR) · Wallet under maintenance", note: "The wallet's INR tab with the \"Wallet is under maintenance\" sheet open (production MaintenanceBottomSheet: title and message come from the backend; it closes by the scrim or a swipe, no button). Add money and Withdraw both bring it back." },
+  { figma: '9001:90', id: 'us-stocks-126', badge: 'new', badgeNote: "Not in Figma: from the production Flutter app", section: 'inr-wallet', name: "Wallet · Indian tab (INR) · KYC not finished · sheet", note: "Add money / Withdraw for a user who hasn't finished KYC: the sheet \"Almost There\" with Resume Account Opening (→ the KYC flow) and Not now (production NonKycBottomSheet, in-progress copy). Both wallet buttons bring it back." },
+  { figma: '9001:91', id: 'us-stocks-127', badge: 'new', badgeNote: "Not in Figma: from the production Flutter app", section: 'inr-wallet', name: "Wallet · Indian tab (INR) · Withdraw blocked today", note: "Settlement day (production withdrawalBlocked): Withdraw looks off but a tap answers with the backend's message in a floating Aerobar over the dock, which leaves by itself. Add money works as usual." },
+  { figma: '9001:92', id: 'us-stocks-128', badge: 'new', badgeNote: "Not in Figma: from the production Flutter app", section: 'inr-wallet', name: "Wallet · Indian tab (INR) · Nothing withdrawable", note: "Withdrawable ₹0.00 (production isWithdrawableBalanceZero): Withdraw is off, no message. Add money works." },
+  { figma: '9001:93', id: 'us-stocks-129', badge: 'new', badgeNote: "Not in Figma: from the production Flutter app", section: 'inr-wallet', name: "Wallet · Indian tab (INR) · Loading", note: "The balance card as an L3 Skeleton (label, amount, withdrawable line, View details); Add money and Withdraw are off. Production shows a full-page loader." },
+  { figma: '9001:94', id: 'us-stocks-130', badge: 'new', badgeNote: "Not in Figma: from the production Flutter app", section: 'inr-wallet', name: "Wallet · Indian tab (INR) · Couldn't load", note: "The balance card says \"Unable to fetch data\" with Retry; the buttons are off. Retry shows the skeleton for a moment, then the wallet." },
   { figma: '9001:80', id: 'us-stocks-116', badge: 'new', badgeNote: "Not in Figma: an INR withdrawal that failed", section: 'inr-wallet', name: 'Wallet · Indian tab (INR) · Withdrawal · failed · sent back by bank', note: "The wallet on its INR tab: the ₹10 withdrawal came back from the bank. Red bar \"₹10.00 withdrawal didn't go through · Your bank sent it back · it's in your wallet\"; tap → the sheet (us-stocks-117). The USD tab is the plain funded wallet." },
   { figma: '9001:81', id: 'us-stocks-117', badge: 'new', badgeNote: "Not in Figma", section: 'inr-wallet', name: 'Wallet · Indian tab (INR) · Withdrawal · failed · sent back by bank · sheet', note: "The same sheet in ₹: Amount ₹10.00 · Sent to · Back in your INR wallet, brand Withdraw again (→ the INR Withdraw, us-stocks-112) and Contact support (email)." },
   { figma: '9001:83', id: 'us-stocks-119', badge: 'new', badgeNote: "Not in Figma: an INR withdrawal the trades cut short", section: 'inr-wallet', name: 'Wallet · Indian tab (INR) · Withdrawal · failed · used for trades', note: "The INR version of us-stocks-109: ₹500 asked for, shares bought before it was processed, ₹10 left. Red bar \"₹500.00 withdrawal didn't go through · You used it for trades · nothing left your wallet\"; tap → the sheet (us-stocks-120)." },
   { figma: '9001:84', id: 'us-stocks-120', badge: 'new', badgeNote: "Not in Figma", section: 'inr-wallet', name: 'Wallet · Indian tab (INR) · Withdrawal · failed · used for trades · sheet', note: "The same sheet as us-stocks-110 in ₹: You asked to withdraw ₹500.00 · Withdrawable now ₹10.00, brand \"Withdraw ₹10.00\" (→ the INR Withdraw, us-stocks-112) and Not now." },
   { figma: '9001:76', id: 'us-stocks-112', badge: 'new', badgeNote: "Not in Figma: the INR wallet's Withdraw", section: 'inr-wallet', name: 'Withdraw · Indian wallet (INR) · enter amount', note: "The INR wallet's Withdraw: the US Withdraw in ₹. \"₹10.00 withdrawable\" with the ⓘ (₹1,100.00 − ₹1,090.00 settling), ₹10 typed, Min ₹1 / 25% / 50% / 75% / Max ₹10.00 chips, no ≈ ₹ line, any linked bank (\"same day if before 1 PM\"), brand Withdraw ₹10 → us-stocks-113." },
   { figma: '9001:77', id: 'us-stocks-113', badge: 'new', badgeNote: "Not in Figma", section: 'inr-wallet', name: "Withdraw · Indian wallet (INR) · request placed", note: "₹10 on its way to the bank: Amount, To, Credited today by 6 PM. Continue → the wallet's INR tab." },
+  { figma: '9001:88', id: 'us-stocks-124', badge: 'new', badgeNote: "Not in Figma: from the production Flutter app", section: 'inr-wallet', name: "Withdraw · Indian wallet (INR) · request failed", note: "Production WithdrawFeedbackPage (failed): \"Withdraw Request Failed\", the money is still in the wallet. Try again (brand → the INR Withdraw) or Continue (→ the wallet's INR tab). Production's failed message repeats the success text; this one says what happened." },
   { figma: '9001:66', id: 'us-stocks-102', badge: 'new', badgeNote: "From the live app's Balance details", section: 'inr-wallet', name: "Balance Details · Indian wallet (INR)", note: "The INR wallet's View details: Available balance (opening balance, Credits, Debits) and Withdrawable balance (Settlement pending), as in the live app. Groups open in place." },
   { figma: '9001:67', id: 'us-stocks-103', badge: 'new', badgeNote: "From the live app's Balance details", section: 'inr-wallet', name: "Balance Details · Indian wallet (INR) · expanded", note: "Every group open: Deposits, Stocks Sell, Stocks Pledge, Equity / Commodity Options Cfs; Withdrawals, Stocks, F&O, MTF, Stocks & MTF PnL, MTM PnL; Deposit and Net Credit." },
   { figma: '9001:64', id: 'us-stocks-100', badge: 'new', badgeNote: "Design from Kuber Spot → V2 (5219:109907), rows as the Market list", section: 'inr-wallet', name: "All transactions · Indian wallet (INR)", note: "The wallet's All Transactions link, from the INR tab. Deposits and withdrawals newest first under month headings, in every state (completed, in progress, failed, refunded); rows drawn as the Market page's stock rows. A row opens its details sheet (amount, bank, date, transaction ID, a note for anything not done, Got it + Contact support). The INR / USD switch stays under the top bar." },
+  { figma: '9001:95', id: 'us-stocks-131', badge: 'new', badgeNote: "Not in Figma: from the production Flutter app", section: 'inr-wallet', name: "All transactions · Indian wallet (INR) · none yet", note: "\"Build your wealth\" with Explore stocks (→ Home) when the INR wallet has no transactions (production: Explore Analyst Picks; the app has no analyst page yet)." },
+  { figma: '9001:96', id: 'us-stocks-132', badge: 'new', badgeNote: "Not in Figma: from the production Flutter app", section: 'inr-wallet', name: "All transactions · Indian wallet (INR) · couldn't load", note: "\"Data not found\" with Retry (production TransactionDataNotFoundWidget). Retry shows loading rows, then the list." },
+  { figma: '9001:97', id: 'us-stocks-133', badge: 'new', badgeNote: "Not in Figma: from the production Flutter app", section: 'inr-wallet', name: "All transactions · Indian wallet (INR) · trade details", note: "A trade's debit opened from the list: Amount, Segment, Transaction ID and View contract note, which shows \"Use your PAN (in caps) as the password\" (production TransactionDetailsCreditDebitCard). Credits and debits sit in the list with the deposits and withdrawals." },
   { figma: '9001:1', id: 'us-stocks-71', badge: 'new', badgeNote: "ETF list: Regular / Boosted tabs", section: 'activated', name: "ETFs · Regular & Boosted", note: "The ETF list from the ETFs quick action. Regular: the Country / Sector filter under the tabs and fund cards named in plain words. Boosted (leveraged): a line on what 3x means that opens How Boosted ETFs work, then the long and short funds with their leverage (eight looks in the prototype settings)." },
   { figma: '9001:2', id: 'us-stocks-72', badge: 'new', badgeNote: "ETF page: price, chart, Overview / Events, Buy / Sell", section: 'activated', name: "ETF page", note: "An ETF in the stock page layout: price and chart, Overview (1D and 52W range, fund details) and Events. Leveraged ETFs trade long or short." },
   { figma: '9001:6', id: 'us-stocks-73', badge: 'new', badgeNote: "Jojo's first ETF page, kept to compare", section: 'activated', name: "ETF page · previous", note: "The first ETF page (31 Oct): price line, about, opposite side and holdings, kept to compare." },
@@ -30785,6 +30844,8 @@ function UsOrders({
         key={`${list}${kind}`}
         orders={shown}
         label={list === 'open' ? 'Open US orders' : 'US order history'}
+        more={list === 'open' ? 'scroll' : 'button'}
+        pageSize={3}
         renderCard={(order) => <OrderCard order={order} onOpen={() => openOrder(go, order)} />}
       />
     )
@@ -30870,6 +30931,8 @@ function InOrders({
         key={`${list}${product}`}
         orders={shown}
         label={list === 'open' ? 'Open Indian orders' : 'Indian order history'}
+        more={list === 'open' ? 'scroll' : 'button'}
+        pageSize={8}
         renderCard={(order) => <InOrderCard order={order} onOpen={() => openInOrder(go, order)} />}
       />
     )
@@ -37281,6 +37344,9 @@ import { Phone } from '../../components/Phone'
 import { useUsNav } from '../../nav'
 import { Usd, formatInr, useUsd, useUsdInrRate } from '../../../../shared/money'
 import { withdrawRate } from './amounts'
+import { msErrorFill } from '@l3/icons/material'
+import { Spot } from '../../../../shared/ui/Spot'
+import { t } from './copy'
 import { MaskImage } from './components/MaskImage'
 import { takeHandoff } from './handoff'
 import { moneyIds } from './ids'
@@ -37317,7 +37383,36 @@ export function WithdrawPlacedScreen({ initial, wallet = 'usd' }: { initial: num
           <KeyValueRow label="To" value="HDFC Bank XX4321" />
           <KeyValueRow label="Credited" value={inr ? 'Today, by 6 PM' : 'Usually 1–2 working days'} />
         </KeyValueList>
-        <p className={styles.resultFoot}>{inr ? 'Requests before 1 PM IST are credited the same day.' : 'Requests before 1 PM IST are reviewed the same day. Your bank sets the final rupee amount.'}</p>
+        <p className={styles.resultFoot}>{inr ? 'Requests before 1 PM IST are credited the same day, others within the next working day.' : 'Requests before 1 PM IST are reviewed the same day. Your bank sets the final rupee amount.'}</p>
+      </div>
+    </Phone>
+  )
+}
+
+/**
+ * INR withdraw request failed (not in Figma, 30 Nov; production WithdrawFeedbackPage, success = false): the request
+ * didn't go through, nothing left the wallet. Try again (brand, → the INR Withdraw) or Continue (→ the wallet's INR tab).
+ * Production has Continue only, and its failed message is the success text by mistake; this one says what happened.
+ */
+export function WithdrawRequestFailedScreen() {
+  const { go } = useUsNav()
+  return (
+    <Phone
+      label="Withdraw request failed"
+      gesture="none"
+      footer={
+        <ButtonGroup aria-label="Withdraw request failed">
+          <Button variant="brand" size="lg" fullWidth onClick={() => go(moneyIds.inr)}>{t('withdrawFailedResult.retry')}</Button>
+          <Button variant="secondary" size="lg" fullWidth onClick={() => go(FIGMA.walletInr)}>{t('withdrawFailedResult.continue')}</Button>
+        </ButtonGroup>
+      }
+    >
+      <div className={styles.result}>
+        <Spot icon={msErrorFill} tone="error" />
+        <div className={styles.resultTitle}>
+          <h1 className={styles.resultHeading}>{t('withdrawFailedResult.title')}</h1>
+          <p className={styles.resultSub}>{t('withdrawFailedResult.message')}</p>
+        </div>
       </div>
     </Phone>
   )
@@ -37756,6 +37851,8 @@ export const moneyIds = {
   inr: '9001:76',
   /** INR withdraw request placed (not in Figma) */
   inrPlaced: '9001:77',
+  /** INR withdraw request failed (not in Figma) */
+  inrFailed: '9001:88',
   /** H10 · Withdraw request placed */
   h10: '5852:100472',
   /** Wallet · US tab · active (screen of the wallet part) */
@@ -37775,7 +37872,7 @@ import type { UsScreenMap } from '../types'
 import { AddMoneyScreen } from './AddMoneyScreen'
 import { BankAppScreen } from './BankAppScreen'
 import { moneyIds } from './ids'
-import { WithdrawPlacedScreen } from './WithdrawPlacedScreen'
+import { WithdrawPlacedScreen, WithdrawRequestFailedScreen } from './WithdrawPlacedScreen'
 import { WithdrawScreen } from './WithdrawScreen'
 import { AFTER_TRADES_USD } from './amounts'
 
@@ -37818,6 +37915,7 @@ export const screens: UsScreenMap = {
   [moneyIds.retry]: WithdrawRetry,
   [moneyIds.inr]: WithdrawInr,
   [moneyIds.inrPlaced]: WithdrawInrPlaced,
+  [moneyIds.inrFailed]: WithdrawRequestFailedScreen,
 }
 ```
 
@@ -38879,6 +38977,11 @@ function Cancelled({ order, fromLoader, onDone }: { order: CancelledOrder; fromL
   padding-bottom: var(--l3-spacing-16);
 }
 
+/* Open orders: where the next page loads (a loader while it does), as tall as the loader so it can come into view. */
+.moreEnd {
+  min-height: var(--l3-size-24);
+}
+
 .dayList {
   list-style: none;
   margin: 0;
@@ -39089,9 +39192,11 @@ export function OrderCard({ order, onOpen }: { order: UsOrder; onOpen: () => voi
 // its cards; the newest day starts open, the rest closed. A calendar icon leads the date (30 Nov, the user). Every day is a plain row between hairlines (30 Nov, the user: a separator above and below each date, not a card). Used by both the Indian and the US lists (Open and History).
 // FLAG (L3 gap): L3 has no accordion / disclosure row — a tappable ListCell renders a button with aria-pressed and takes
 // no aria-label / aria-expanded, so a screen reader hears the date but not whether it's open.
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Button } from '@l3/components/Button'
 import { Icon } from '@l3/components/Icon'
 import { ListCell } from '@l3/components/ListCell'
+import { Loader } from '@l3/components/Loader'
 import { Stack } from '@l3/components/Stack'
 import { msCalendarToday, msKeyboardArrowDown } from '@l3/icons/material'
 import styles from './OrderCard.module.css'
@@ -39105,17 +39210,33 @@ export function orderDay(placedAt: string): string {
   return /\d{4}$/.test(day) ? day : `${day} ${SAMPLE_YEAR}`
 }
 
+/** How long the next page "loads" in the prototype. */
+const LOAD_MS = 800
+
 export function OrderDateGroups<T extends { id: string; placedAt: string }>({
-  orders,
+  orders: allOrders,
   label,
   renderCard,
+  more,
+  pageSize = 8,
 }: {
   /** Newest first (the lists already are); groups keep that order. */
   orders: T[]
   /** The list's accessible name ("Indian order history"). */
   label: string
   renderCard: (order: T) => ReactNode
+  /** Paging, as production's Orders (orders_list.dart; 30 Nov, the user: "this also use to have load more"). History:
+   * a "Load more" button under the days; Open: the next page loads by itself when the end of the list scrolls into view,
+   * with a loader under it. Left out: every order shows at once. */
+  more?: 'button' | 'scroll'
+  /** Orders per page. Production loads 100 (ORDER_HISTORY_LIMIT); the prototype pages smaller so it shows with the
+   * sample orders. */
+  pageSize?: number
 }) {
+  const [count, setCount] = useState(pageSize)
+  const [loading, setLoading] = useState(false)
+  const orders = more ? allOrders.slice(0, count) : allOrders
+  const hasMore = !!more && count < allOrders.length
   const groups: { day: string; orders: T[] }[] = []
   for (const order of orders) {
     const day = orderDay(order.placedAt)
@@ -39133,6 +39254,36 @@ export function OrderDateGroups<T extends { id: string; placedAt: string }>({
     else next.add(day)
     setOpen(next)
   }
+
+  // The next page. As production: if everything it brought belongs to the last day (closed), that day opens.
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const loadMore = () => {
+    if (loading || !hasMore) return
+    setLoading(true)
+    timer.current = setTimeout(() => {
+      const added = allOrders.slice(count, count + pageSize)
+      const lastDay = groups[groups.length - 1]?.day
+      if (lastDay && added.length && added.every((o) => orderDay(o.placedAt) === lastDay)) {
+        setOpen((now) => new Set(now).add(lastDay))
+      }
+      setCount(count + pageSize)
+      setLoading(false)
+    }, LOAD_MS)
+  }
+
+  // Open orders: load when the end of the list comes into view.
+  const end = useRef<HTMLElement>(null)
+  const loadRef = useRef(loadMore)
+  loadRef.current = loadMore
+  useEffect(() => {
+    if (more !== 'scroll' || !hasMore || !end.current) return
+    const watch = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) loadRef.current()
+    })
+    watch.observe(end.current)
+    return () => watch.disconnect()
+  }, [more, hasMore, count])
 
   return (
     <Stack gap={look === 'card' ? '12' : '00'} className={styles.dayGroups} data-look={look} aria-label={label}>
@@ -39161,6 +39312,16 @@ export function OrderDateGroups<T extends { id: string; placedAt: string }>({
           </section>
         )
       })}
+      {hasMore && more === 'button' && (
+        <Stack align="center">
+          <Button variant="secondary" size="lg" loading={loading} onClick={loadMore}>Load more</Button>
+        </Stack>
+      )}
+      {hasMore && more === 'scroll' && (
+        <Stack align="center" ref={end} className={styles.moreEnd}>
+          {loading && <Loader size="sm" label="Loading more orders" />}
+        </Stack>
+      )}
     </Stack>
   )
 }
@@ -47223,17 +47384,19 @@ export type UsScreenMap = Record<string, ComponentType<{ backdrop?: boolean }>>
 // drawn as the Market page's stock rows (TransactionListCard). A row opens its details sheet; a US deposit still on its
 // way opens the deposit progress sheet, as the wallet's bar does. The USD list follows the user status: empty until money
 // was added (with Add money once US Stocks is active), the deposits on the way while they are, then the history.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Actionbar } from '@l3/components/Actionbar'
 import { Button } from '@l3/components/Button'
 import { EmptyState } from '@l3/components/EmptyState'
 import { Icon } from '@l3/components/Icon'
+import { SkeletonListRow } from '@l3/components/Skeleton'
 import { Inset } from '@l3/components/Inset'
 import { Section } from '@l3/components/Section'
 import { Stack } from '@l3/components/Stack'
 import { SectionHeader } from '@l3/components/SectionHeader'
 import { Tabs } from '@l3/components/Tabs'
 import { lmSwitchArrowVertical } from '@l3/icons/lemonnade'
+import { msErrorFill } from '@l3/icons/material'
 import { Phone } from '../../components/Phone'
 import { useUsNav } from '../../nav'
 import { useUsJourney } from '../../../../shared/userStatus'
@@ -47242,6 +47405,7 @@ import { Usd, formatInr } from '../../../../shared/money'
 import { TransactionListCard } from '../../../../shared/ui/TransactionListCard'
 import { CenteredTabs } from '../../../../shared/ui/CenteredTabs'
 import { Flag } from '../../../../shared/ui/Flag'
+import { Spot } from '../../../../shared/ui/Spot'
 import { t } from '../money/copy'
 import { FIGMA } from './data'
 import { DepositProgressSheet } from './sheets/DepositProgressSheet'
@@ -47256,15 +47420,30 @@ type StatusFilter = 'all' | Exclude<TransactionStatus, 'delayed'>
 const STATUS_FILTERS: StatusFilter[] = ['all', 'inProgress', 'completed', 'failed', 'refunded']
 const filterOf = (status: TransactionStatus): StatusFilter => (status === 'delayed' ? 'inProgress' : status)
 
-export function AllTransactionsScreen({ tab = 'usd', backdrop = false }: { tab?: WalletTab; backdrop?: boolean }) {
-  const { open, back } = useUsNav()
+/** The INR list's page states: the list, none yet (production "Build your wealth"), couldn't load ("Data not found" · Retry), loading. */
+type ListView = 'list' | 'empty' | 'error' | 'loading'
+
+/**
+ * `view`: the INR wallet's list state it opens in (30 Nov). `openId`: a transaction whose details sheet is open on arrival.
+ * Retry on the error state shows the loading rows for a moment, then the list.
+ */
+export function AllTransactionsScreen({ tab = 'usd', backdrop = false, view: initialView = 'list', openId }: { tab?: WalletTab; backdrop?: boolean; view?: ListView; openId?: string }) {
+  const { go, open, back } = useUsNav()
   const journey = useUsJourney()
   const onTheWay = useDepositsOnTheWay()
   const [active, setActive] = useState<WalletTab>(tab)
-  const [opened, setOpened] = useState<Transaction | null>(null)
+  const [opened, setOpened] = useState<Transaction | null>(() => (!backdrop && openId ? INR_TRANSACTIONS.find((tx) => tx.id === openId) ?? null : null))
+  const [view, setView] = useState<ListView>(initialView)
+  useEffect(() => {
+    if (view !== 'loading') return
+    const timer = window.setTimeout(() => setView('list'), 1200)
+    return () => window.clearTimeout(timer)
+  }, [view])
+  // The page states are the INR wallet's; flipping to the USD wallet shows its own list.
+  const state: ListView = active === 'inr' ? view : 'list'
   const [filter, setFilter] = useState<StatusFilter>('all')
 
-  const all = active === 'inr' ? INR_TRANSACTIONS : usdTransactions(journey, onTheWay)
+  const all = active === 'inr' ? (state === 'list' ? INR_TRANSACTIONS : []) : usdTransactions(journey, onTheWay)
   const list = filter === 'all' ? all : all.filter((tx) => filterOf(tx.status) === filter)
   const other: WalletTab = active === 'inr' ? 'usd' : 'inr'
   const walletLabel = (w: WalletTab) => t(w === 'inr' ? 'transactions.tabInr' : 'transactions.tabUsd')
@@ -47327,13 +47506,19 @@ export function AllTransactionsScreen({ tab = 'usd', backdrop = false }: { tab?:
   )
 
   // Empty: nothing has moved in the USD wallet yet. Once US Stocks is active, Add money starts the first deposit.
-  const empty = all.length === 0 && (
+  // The INR wallet's own empty state (production: "Build your wealth" · Explore): the way in is the stocks.
+  const inrEmpty = active === 'inr' && state === 'empty'
+  const empty = all.length === 0 && state !== 'error' && state !== 'loading' && (
     <div className={styles.empty}>
       <EmptyState
-        title={t('transactions.empty.title')}
-        description={journey === 'activated' ? t('transactions.empty.activated') : t('transactions.empty.inactive')}
+        title={inrEmpty ? t('transactions.empty.inrTitle') : t('transactions.empty.title')}
+        description={inrEmpty ? t('transactions.empty.inrDescription') : journey === 'activated' ? t('transactions.empty.activated') : t('transactions.empty.inactive')}
         action={
-          journey === 'activated' ? (
+          inrEmpty ? (
+            <Button variant="primary" size="sm" onClick={() => { if (!backdrop) go(FIGMA.homeInd) }}>
+              {t('transactions.empty.inrAction')}
+            </Button>
+          ) : journey === 'activated' ? (
             <Button variant="brand" size="sm" onClick={() => { if (!backdrop) open(FIGMA.addMoney) }}>
               {t('transactions.empty.action')}
             </Button>
@@ -47343,9 +47528,31 @@ export function AllTransactionsScreen({ tab = 'usd', backdrop = false }: { tab?:
     </div>
   )
 
+  // Couldn't load (production TransactionDataNotFoundWidget): the L3 empty state with an error spot and Retry.
+  const failed = state === 'error' && (
+    <div className={styles.empty}>
+      <EmptyState
+        illustration={<Spot icon={msErrorFill} tone="error" />}
+        title={t('transactions.error.title')}
+        description={t('transactions.error.description')}
+        action={
+          <Button variant="primary" size="sm" onClick={() => { if (!backdrop) setView('loading') }}>
+            {t('transactions.error.retry')}
+          </Button>
+        }
+      />
+    </div>
+  )
+
+  const loading = state === 'loading' && (
+    <Section paddingBlock="16" gap="00" aria-busy="true" aria-label={t('transactions.loading')}>
+      {Array.from({ length: 7 }, (_, i) => <SkeletonListRow key={i} />)}
+    </Section>
+  )
+
   return (
     <Phone label={t('transactions.title')} header={header} gesture="none" overlay={overlay}>
-      {empty || filteredEmpty || (
+      {failed || loading || empty || filteredEmpty || (
         <Section paddingInline="16" paddingBlock="16" gap="24" key={`${active}-${filter}`}>
           {byMonth(list).map(({ month, items }) => (
             <Section key={month} gap="04">
@@ -47355,14 +47562,14 @@ export function AllTransactionsScreen({ tab = 'usd', backdrop = false }: { tab?:
                 {items.map((tx) => (
                   <li key={tx.id}>
                     <TransactionListCard
-                      title={kindLabel(tx.kind)}
+                      title={tx.title ?? kindLabel(tx.kind)}
                       icon={KIND_ICON[tx.kind]}
                       status={<StatusTag status={tx.status} />}
                       amount={amountOf(tx)}
                       when={tx.when}
                       onOpen={backdrop ? undefined : () => setOpened(tx)}
                       aria-label={t('transactions.rowLabel', {
-                        kind: kindLabel(tx.kind),
+                        kind: tx.title ?? kindLabel(tx.kind),
                         amount: amountText(tx),
                         status: statusLabel(tx.status),
                         when: tx.when,
@@ -48198,6 +48405,75 @@ export function BalanceCard({ total, facts = [], onDetails, still, look = 'dashe
 }
 ```
 
+### `src/flows/us-stocks/screens/wallet/BalanceCardState.module.css`
+
+```css
+/* The balance card's loading / error frame: the `dashed` look's hairline ring and radius (BalanceCard.module.css). Tokens only. */
+.frame {
+  border-radius: var(--l3-radius-16);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light); /* 1px hairline */
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font: var(--l3-text-heading-16);
+  color: var(--l3-content-primary);
+}
+
+.description {
+  margin: 0;
+  font: var(--l3-text-description-14);
+  color: var(--l3-content-secondary);
+}
+```
+
+### `src/flows/us-stocks/screens/wallet/BalanceCardState.tsx`
+
+```tsx
+// The INR balance card while it loads (L3 Skeleton, laid out like the card: label, amount, withdrawable line, View
+// details) and when it couldn't load ("Unable to fetch data" + Retry). Production: wallet_page.dart shows a full-page
+// loader, wallet_card_widget.dart has no retry of its own; here both stay inside the card's frame, the page keeps its
+// Actionbar and dock. Same frame as BalanceCard's `dashed` look (hairline ring, radius 16, centred).
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { Inset } from '@l3/components/Inset'
+import { Skeleton } from '@l3/components/Skeleton'
+import { Stack } from '@l3/components/Stack'
+import { msRefresh } from '@l3/icons/material'
+import { t } from '../money/copy'
+import styles from './BalanceCardState.module.css'
+
+export function BalanceCardState({ state, onRetry }: { state: 'loading' | 'error'; onRetry?: () => void }) {
+  return (
+    <Inset paddingInline="16" paddingBlock="00">
+      <section className={styles.frame} aria-busy={state === 'loading' || undefined} aria-label={state === 'loading' ? t('wallet.loading') : t('wallet.error.title')}>
+        <Inset paddingInline="16" paddingBlock="32">
+          {state === 'loading' ? (
+            <Stack align="center" gap="12">
+              <Skeleton width="var(--l3-size-96)" />
+              <Skeleton shape="box" width="var(--l3-size-128)" height="var(--l3-size-40)" />
+              <Skeleton width="var(--l3-size-128)" height="var(--l3-size-12)" />
+              <Skeleton width="var(--l3-size-80)" height="var(--l3-size-12)" />
+            </Stack>
+          ) : (
+            <Stack align="center" gap="08">
+              <h2 className={styles.title}>{t('wallet.error.title')}</h2>
+              <p className={styles.description}>{t('wallet.error.description')}</p>
+              <Inset paddingInline="00" paddingBlock="08">
+                <Button variant="secondary" size="lg" iconLeft={<Icon icon={msRefresh} />} onClick={onRetry}>
+                  {t('wallet.error.retry')}
+                </Button>
+              </Inset>
+            </Stack>
+          )}
+        </Inset>
+      </section>
+    </Inset>
+  )
+}
+```
+
 ### `src/flows/us-stocks/screens/wallet/BalanceDetails.module.css`
 
 ```css
@@ -48825,10 +49101,12 @@ export function StatusTag({ status }: { status: TransactionStatus }) {
 export const statusLabel = (status: TransactionStatus) => t(`transactions.status.${status}` as 'transactions.status.completed')
 export const kindLabel = (kind: TransactionKind) => t(`transactions.kind.${kind}` as 'transactions.kind.deposit')
 
-/** Deposit ↙ (money in), withdrawal ↗ (money out), as in the Figma. */
+/** Deposit / credit ↙ (money in), withdrawal / debit ↗ (money out), as in the Figma. */
 export const KIND_ICON: Record<TransactionKind, IconSource> = {
   deposit: msSouthWest,
   withdrawal: msNorthEast,
+  credit: msSouthWest,
+  debit: msNorthEast,
 }
 ```
 
@@ -48936,16 +49214,6 @@ export const KIND_ICON: Record<TransactionKind, IconSource> = {
   margin-top:0;
 }
 
-.foot {
-  justify-content:center;
-  align-items:center;
-  gap:var(--l3-spacing-04);
-  font:var(--l3-text-description-12);
-  color:var(--l3-content-secondary);
-  margin:auto 0 0;
-  display:flex;
-}
-
 .link1 .switch {
   /* FLAG: ?link=1|2|3 are experiment looks for the Tabs-attached-to-card idea; not part of the design system */
   padding-bottom:var(--l3-spacing-08);
@@ -48979,6 +49247,24 @@ export const KIND_ICON: Record<TransactionKind, IconSource> = {
   color: var(--l3-content-primary);
   font-variant-numeric: tabular-nums;
 }
+
+/* A toast floating 12 above the dock (the INR Withdraw's settlement-day reason). FLAG (L3 gap): L3 has no toast host;
+   this places the Aerobar over the page's foot, as the order details do. */
+.toast {
+  position: absolute;
+  inset-inline: var(--l3-spacing-16);
+  bottom: calc(100% + var(--l3-spacing-12));
+  z-index: 1;
+}
+
+/* Withdraw when blocked: the disabled button inside takes no taps; the wrapper does. */
+.blocked {
+  display: flex;
+  cursor: pointer;
+}
+.blocked > button {
+  pointer-events: none;
+}
 ```
 
 ### `src/flows/us-stocks/screens/wallet/WalletScreen.tsx`
@@ -49009,11 +49295,12 @@ import { INSTANT_BALANCE } from '../../../../shared/data/user'
 import { moneyIds } from '../money/ids'
 import { formatInr, parseUsd, useMoneyDisplay, useUsd } from '../../../../shared/money'
 import { BalanceCard } from './BalanceCard'
+import { BalanceCardState } from './BalanceCardState'
 import { t } from '../money/copy'
 import { FIGMA } from './data'
 import { GrowNudge } from './GrowNudge'
 import { bigAmount, useBigAmounts } from './lib/bigAmounts'
-import { chevronRightIcon, infoIcon } from './lib/icons'
+import { chevronRightIcon } from './lib/icons'
 import { neighbour, useSwipeTabs } from './lib/swipeTabs'
 import { PendingBanner, type PendingBannerProps } from './PendingBanner'
 import styles from './WalletScreen.module.css'
@@ -49034,6 +49321,13 @@ export type WalletDock = {
   withdraw?: boolean
   withdrawDisabled?: boolean
   withdrawTo?: string
+  /** The primary button is off (the balance hasn't loaded). */
+  primaryDisabled?: boolean
+  /** Replaces where the primary / Withdraw button goes (a sheet over the wallet, a toast …). */
+  onPrimary?: () => void
+  onWithdraw?: () => void
+  /** Withdraw looks off but a tap still answers (settlement day: onWithdraw shows the backend's reason as a toast). */
+  withdrawBlocked?: boolean
 }
 
 export type WalletScreenProps = {
@@ -49066,6 +49360,14 @@ export type WalletScreenProps = {
   /** The INR tab's own status bar and sheet (an INR withdrawal that failed); otherwise the INR tab has none. */
   inrPending?: PendingBannerProps
   inrSheet?: ReactNode
+  /** The INR tab's balance card while it loads, or after it couldn't load (Retry → `onRetry`). 30 Nov. */
+  inrBalance?: 'loading' | 'error'
+  onRetry?: () => void
+  /** Overrides of the INR view: its withdrawable balance, its dock's buttons. */
+  inrView?: { withdrawable?: string }
+  inrDock?: Partial<WalletDock>
+  /** A toast floating over the INR tab's dock (settlement-day Withdraw). */
+  inrToast?: { text: string; onDismiss: () => void }
 }
 
 /** The INR view's data: what every wallet screen shows on its INR tab. */
@@ -49083,7 +49385,21 @@ export function WalletScreen(props: WalletScreenProps) {
   const { tab = 'usd', backdrop } = props
   const [active, setActive] = useState<WalletTab>(tab)
   const { label, total, withdrawable, children, dock, backTo, sheet, noteFlow, inr, nudge, pending } =
-    active === 'usd' ? props : { ...props, ...INR_VIEW, nudge: false, sheet: props.inrSheet, noteFlow: false, pending: props.inrPending }
+    active === 'usd'
+      ? props
+      : {
+          ...props,
+          ...INR_VIEW,
+          dock: { ...INR_VIEW.dock, ...props.inrDock },
+          withdrawable: props.inrView?.withdrawable ?? INR_VIEW.withdrawable,
+          nudge: false,
+          sheet: props.inrSheet,
+          noteFlow: false,
+          pending: props.inrPending,
+        }
+  // The INR balance isn't there yet (loading) or couldn't be fetched: both buttons are off.
+  const balanceState = active === 'inr' ? props.inrBalance : undefined
+  const toast = active === 'inr' ? props.inrToast : undefined
 
   const bigAmounts = useBigAmounts()
   const rawTotal = bigAmounts ? bigAmount(total, 'total') : total
@@ -49171,6 +49487,11 @@ export function WalletScreen(props: WalletScreenProps) {
 
   const footer = dock && (
     <>
+      {toast && !backdrop && (
+        <div className={styles.toast}>
+          <Aerobar floating type="primary" emphasis="primary" paragraph={toast.text} onDismiss={toast.onDismiss} />
+        </div>
+      )}
       {pending && <PendingBanner {...pending} />}
       {noBank && (
         <Aerobar
@@ -49184,14 +49505,33 @@ export function WalletScreen(props: WalletScreenProps) {
       )}
       <ButtonGroup direction="horizontal" aria-label="Wallet actions" className={styles.dock}>
         {/* Deposit is the brand button; other first actions (Activate US Stocks) stay primary. */}
-        <Button variant={dock.primary === 'Deposit' ? 'brand' : 'primary'} size="lg" onClick={goTo(depositTo)}>
+        <Button
+          variant={dock.primary === 'Deposit' ? 'brand' : 'primary'}
+          size="lg"
+          disabled={dock.primaryDisabled || !!balanceState}
+          onClick={() => (dock.onPrimary && !backdrop ? dock.onPrimary() : goTo(depositTo)())}
+        >
           {dock.primary}
         </Button>
-        {dock.withdraw !== false && (
-          <Button variant="secondary" size="lg" disabled={dock.withdrawDisabled || noBank} onClick={goTo(dock.withdrawTo)}>
-            Withdraw
-          </Button>
-        )}
+        {dock.withdraw !== false &&
+          (dock.withdrawBlocked ? (
+            // Disabled look, still tappable (production: a GestureDetector over the disabled button): the tap only
+            // surfaces the reason. The disabled button inside takes no taps itself (pointer-events: none).
+            <div role="button" tabIndex={0} aria-disabled="true" className={styles.blocked} onClick={() => !backdrop && dock.onWithdraw?.()} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!backdrop) dock.onWithdraw?.() } }}>
+              <Button variant="secondary" size="lg" fullWidth disabled tabIndex={-1}>
+                Withdraw
+              </Button>
+            </div>
+          ) : (
+            <Button
+              variant="secondary"
+              size="lg"
+              disabled={dock.withdrawDisabled || noBank || !!balanceState}
+              onClick={() => (dock.onWithdraw && !backdrop ? dock.onWithdraw() : goTo(dock.withdrawTo)())}
+            >
+              Withdraw
+            </Button>
+          ))}
       </ButtonGroup>
     </>
   )
@@ -49213,6 +49553,9 @@ export function WalletScreen(props: WalletScreenProps) {
         {/* The balance card: the amount, then the withdrawable balance as a line of text under it (23 Nov, user: no card of
             its own, as in the live wallet), then View details. The Indian wallet adds the instant-balance offer under it. */}
         <Stack gap="12">
+          {balanceState ? (
+            <BalanceCardState state={balanceState} onRetry={props.onRetry} />
+          ) : (
           <BalanceCard
             look="dashed"
             link={linkLook}
@@ -49228,8 +49571,9 @@ export function WalletScreen(props: WalletScreenProps) {
             detailsLabel={t('wallet.viewDetails')}
             onDetails={goTo(detailsTo)}
           />
+          )}
           {/* The instant-balance entry point (23 Nov, user: as on Profile), Indian wallet only. Prototype: no screen yet. */}
-          {inr && (
+          {inr && !balanceState && (
             <Inset paddingInline="16" paddingBlock="00">
               <ListCell
                 variant="card"
@@ -49248,12 +49592,6 @@ export function WalletScreen(props: WalletScreenProps) {
           {children}
           {nudge && !inr && <GrowNudge />}
           {!inr && <p className={styles.custodian}>US Stocks wallet · held at ViewTrade IFSC</p>}
-          {inr && (
-            <p className={styles.foot}>
-              <Icon icon={infoIcon} size={14} />
-              Deposits after 11 pm reflect after 3 am
-            </p>
-          )}
         </div>
       </div>
     </Phone>
@@ -49265,7 +49603,7 @@ export function WalletScreen(props: WalletScreenProps) {
 
 ```tsx
 // The wallet's Figma frames. Each one is the shared WalletScreen with different data.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useUsNav } from '../../nav'
 import { Usd, formatInr, formatUsd } from '../../../../shared/money'
 import { FIGMA, WITHDRAWAL_REQUESTS } from './data'
@@ -49276,6 +49614,7 @@ import { CancelWithdrawalSheet } from './sheets/CancelWithdrawalSheet'
 import { WithdrawalRequestsSheet } from './sheets/WithdrawalRequestsSheet'
 import { WithdrawFailedSheet } from './sheets/WithdrawFailedSheet'
 import { WithdrawReturnedSheet } from './sheets/WithdrawReturnedSheet'
+import { WalletGateSheet } from './sheets/WalletGateSheet'
 import { useLinkedBanks } from '../../../../shared/userStatus'
 import { bankLine } from '../../../../shared/ui/BankPicker'
 import { isUsSupported } from '../../../../shared/data/usBanks'
@@ -49664,6 +50003,88 @@ export function WalletInrWithdrawalPendingScreen({ backdrop }: ScreenProps) {
     />
   )
 }
+
+/**
+ * INR wallet: Add money / Withdraw met by a sheet instead of their page (not in Figma, 30 Nov; production
+ * BalanceDepositWithdrawalWidget). `maintenance`: "Wallet is under maintenance" (the wallet is down: both buttons).
+ * `kyc`: the KYC isn't finished ("Almost There" · Resume Account Opening → the KYC flow, Not now closes). The sheet is
+ * open on arrival; closing it leaves the wallet, and either button brings it back.
+ */
+export function WalletInrGateScreen({ backdrop, kind }: ScreenProps & { kind: 'maintenance' | 'kyc' }) {
+  const { open: openPage } = useUsNav()
+  const [showing, setShowing] = useState(!backdrop)
+  const show = () => setShowing(true)
+  return (
+    <WalletScreen
+      label={kind === 'maintenance' ? 'Wallet, INR, under maintenance' : 'Wallet, INR, KYC not finished'}
+      backdrop={backdrop}
+      tab="inr"
+      {...WITH_BALANCE}
+      inrDock={{ onPrimary: show, onWithdraw: show }}
+      inrSheet={showing && <WalletGateSheet kind={kind} onClose={() => setShowing(false)} onResume={() => { setShowing(false); openPage('kyc-01') }} />}
+    />
+  )
+}
+
+/**
+ * INR wallet: Withdraw blocked today (not in Figma, 30 Nov; production withdrawalBlocked / withdrawalBlockedMsg, the
+ * settlement-day block). Withdraw looks off but a tap answers: the backend's message as a floating Aerobar over the dock.
+ */
+export function WalletInrWithdrawBlockedScreen({ backdrop }: ScreenProps) {
+  const [toast, setToast] = useState(false)
+  return (
+    <WalletScreen
+      label="Wallet, INR, withdraw blocked today"
+      backdrop={backdrop}
+      tab="inr"
+      {...WITH_BALANCE}
+      inrDock={{ withdrawBlocked: true, onWithdraw: () => setToast(true) }}
+      inrToast={toast ? { text: t('wallet.withdrawBlocked'), onDismiss: () => setToast(false) } : undefined}
+    />
+  )
+}
+
+/** INR wallet: nothing withdrawable (₹0.00): Withdraw is off, no message (production isWithdrawableBalanceZero). */
+export function WalletInrWithdrawZeroScreen({ backdrop }: ScreenProps) {
+  return (
+    <WalletScreen
+      label="Wallet, INR, nothing to withdraw"
+      backdrop={backdrop}
+      tab="inr"
+      {...WITH_BALANCE}
+      inrView={{ withdrawable: formatInr(0, { decimals: 2 }) }}
+      inrDock={{ withdrawDisabled: true }}
+    />
+  )
+}
+
+/** INR wallet: the balance is loading (L3 Skeleton in the balance card; the buttons are off). 30 Nov. */
+export function WalletInrLoadingScreen({ backdrop }: ScreenProps) {
+  return <WalletScreen label="Wallet, INR, loading" backdrop={backdrop} tab="inr" {...WITH_BALANCE} inrBalance="loading" />
+}
+
+/**
+ * INR wallet: the balance couldn't load ("Unable to fetch data" + Retry in the card). Retry shows the skeleton for a
+ * moment, then the wallet. 30 Nov (production wallet_page.dart / wallet_card_widget.dart).
+ */
+export function WalletInrErrorScreen({ backdrop }: ScreenProps) {
+  const [state, setState] = useState<'error' | 'loading' | 'ready'>('error')
+  useEffect(() => {
+    if (state !== 'loading') return
+    const timer = window.setTimeout(() => setState('ready'), 1200)
+    return () => window.clearTimeout(timer)
+  }, [state])
+  return (
+    <WalletScreen
+      label="Wallet, INR, couldn't load"
+      backdrop={backdrop}
+      tab="inr"
+      {...WITH_BALANCE}
+      inrBalance={state === 'ready' ? undefined : state}
+      onRetry={() => !backdrop && setState('loading')}
+    />
+  )
+}
 ```
 
 ### `src/flows/us-stocks/screens/wallet/data.ts`
@@ -49673,6 +50094,8 @@ export function WalletInrWithdrawalPendingScreen({ backdrop }: ScreenProps) {
 
 /** Figma node ids the wallet screens jump to. */
 export const FIGMA = {
+  /** Home · IND tab (the Stocks tab's start; where an empty transaction list sends to explore stocks). */
+  homeInd: '5714:64982',
   /** A00 · Home · Money ready (where "back" from the wallet lands by default). */
   homeMoneyReady: '5796:87332',
   /** A00 · Home · Money on the way (back from the transfer-in-progress wallet, as in his prototype). */
@@ -49726,6 +50149,24 @@ export const FIGMA = {
   inrWithdrawalUsedSheet: '9001:84',
   /** INR wallet: withdrawal in progress, after the request is placed (not in Figma, 27 Nov). */
   inrWithdrawalPending: '9001:85',
+  /** INR wallet: Add money / Withdraw met by "Wallet under maintenance" (not in Figma, 30 Nov). */
+  inrMaintenance: '9001:89',
+  /** INR wallet: Add money / Withdraw met by the KYC sheet, KYC not finished (not in Figma, 30 Nov). */
+  inrKycGate: '9001:90',
+  /** INR wallet: Withdraw blocked today (settlement day); a tap shows the reason as a toast (30 Nov). */
+  inrWithdrawBlocked: '9001:91',
+  /** INR wallet: Withdraw off, nothing withdrawable (30 Nov). */
+  inrWithdrawZero: '9001:92',
+  /** INR wallet: balance loading (30 Nov). */
+  inrLoading: '9001:93',
+  /** INR wallet: balance couldn't load, Retry (30 Nov). */
+  inrError: '9001:94',
+  /** INR transactions: none yet (30 Nov). */
+  transactionsInrEmpty: '9001:95',
+  /** INR transactions: couldn't load, Retry (30 Nov). */
+  transactionsInrError: '9001:96',
+  /** INR transactions: a trade's credit / debit details open, with the contract note (30 Nov). */
+  transactionsInrTrade: '9001:97',
   /** All transactions, opened on the INR tab (no Figma frame of ours; design: Kuber Spot → V2, 5219:109907). */
   transactionsInr: '9001:64',
   /** All transactions, opened on the USD tab. */
@@ -49890,6 +50331,11 @@ import {
   WalletInrPaymentPendingScreen,
   WalletInrWithdrawalUsedScreen,
   WalletInrWithdrawalPendingScreen,
+  WalletInrGateScreen,
+  WalletInrWithdrawBlockedScreen,
+  WalletInrWithdrawZeroScreen,
+  WalletInrLoadingScreen,
+  WalletInrErrorScreen,
   WalletWithdrawalInProgressScreen,
   WalletWithdrawalRequestsScreen,
   WalletWithdrawalSentScreen,
@@ -49949,7 +50395,16 @@ export const screens: UsScreenMap = {
   [FIGMA.inrWithdrawalUsed]: WalletInrWithdrawalUsedScreen,
   [FIGMA.inrWithdrawalUsedSheet]: (props) => <WalletInrWithdrawalUsedScreen {...props} open />,
   [FIGMA.inrWithdrawalPending]: WalletInrWithdrawalPendingScreen,
+  [FIGMA.inrMaintenance]: (props) => <WalletInrGateScreen {...props} kind="maintenance" />,
+  [FIGMA.inrKycGate]: (props) => <WalletInrGateScreen {...props} kind="kyc" />,
+  [FIGMA.inrWithdrawBlocked]: WalletInrWithdrawBlockedScreen,
+  [FIGMA.inrWithdrawZero]: WalletInrWithdrawZeroScreen,
+  [FIGMA.inrLoading]: WalletInrLoadingScreen,
+  [FIGMA.inrError]: WalletInrErrorScreen,
   [FIGMA.transactionsInr]: (props) => <AllTransactionsScreen {...props} tab="inr" />,
+  [FIGMA.transactionsInrEmpty]: (props) => <AllTransactionsScreen {...props} tab="inr" view="empty" />,
+  [FIGMA.transactionsInrError]: (props) => <AllTransactionsScreen {...props} tab="inr" view="error" />,
+  [FIGMA.transactionsInrTrade]: (props) => <AllTransactionsScreen {...props} tab="inr" openId="i4" />,
   [FIGMA.transactionsUsd]: (props) => <AllTransactionsScreen {...props} tab="usd" />,
 }
 ```
@@ -50417,7 +50872,11 @@ export function DepositProgressSheet({ deposits, onClose, onRetry }: { deposits:
 ```tsx
 // One transaction's details, opened from a row of All transactions: what moved, where from / to, when, its reference, and
 // a note for anything not simply done (on its way, taking longer, failed, refunded). A US deposit still on its way opens
-// the deposit progress sheet instead (AllTransactions), so this never shows one.
+// the deposit progress sheet instead (AllTransactions), so this never shows one. A credit / debit (the INR wallet's
+// trades and charges, production TransactionDetailsCreditDebitCard) shows the segment and, where there is one, the
+// contract note: View contract note → the "Use your PAN as the password" note (production: a toast, then the PDF);
+// without a contract note the ledger's narration shows instead.
+import { useState } from 'react'
 import { Aerobar } from '@l3/components/Aerobar'
 import { BottomSheet, BottomSheetHeader } from '@l3/components/BottomSheet'
 import { Button } from '@l3/components/Button'
@@ -50453,7 +50912,8 @@ function note(tx: Transaction): { type: 'discover' | 'warning' | 'danger' | 'pri
 
 export function TransactionSheet({ transaction: tx, onClose }: { transaction: Transaction; onClose: () => void }) {
   const layer = useSheetLayer()
-  const kind = kindLabel(tx.kind)
+  const kind = tx.title ?? kindLabel(tx.kind)
+  const [panNote, setPanNote] = useState(false)
   const message = note(tx)
   const amount = tx.wallet === 'usd' ? <Usd value={tx.amount} align="end" /> : formatInr(tx.amount)
   return (
@@ -50465,9 +50925,15 @@ export function TransactionSheet({ transaction: tx, onClose }: { transaction: Tr
       header={<BottomSheetHeader heading={kind} headingId={HEADING_ID} description={tx.when} trailing={<StatusTag status={tx.status} />} />}
       footer={
         <ButtonGroup aria-label={kind}>
-          <Button variant="primary" size="lg" fullWidth onClick={onClose}>
-            {t('transactions.details.gotIt')}
-          </Button>
+          {tx.contractNote ? (
+            <Button variant="primary" size="lg" fullWidth onClick={() => setPanNote(true)}>
+              {t('transactions.details.contractNote')}
+            </Button>
+          ) : (
+            <Button variant="primary" size="lg" fullWidth onClick={onClose}>
+              {t('transactions.details.gotIt')}
+            </Button>
+          )}
           <Button
             variant="secondary"
             size="lg"
@@ -50490,12 +50956,66 @@ export function TransactionSheet({ transaction: tx, onClose }: { transaction: Tr
               value={tx.inr}
             />
           )}
+          {tx.segment && <KeyValueRow label={t('transactions.details.segment')} value={tx.segment} />}
+          {tx.narration && <KeyValueRow label={t('transactions.details.narration')} value={tx.narration} />}
           {tx.bank && <KeyValueRow label={tx.kind === 'deposit' ? t('transactions.details.from') : t('transactions.details.to')} value={tx.bank} />}
           <KeyValueRow label={t('transactions.details.ref')} value={tx.ref} copy />
         </KeyValueList>
         {message && <Aerobar floating placement="inline" type={message.type} paragraph={message.text} />}
+        {panNote && <Aerobar floating placement="inline" type="discover" paragraph={t('transactions.details.panPassword')} />}
       </Section>
     </BottomSheet>
+  )
+}
+```
+
+### `src/flows/us-stocks/screens/wallet/sheets/WalletGateSheet.tsx`
+
+```tsx
+// What Add money / Withdraw answer with when the wallet can't be used (production wallet_deposit_withdrawal_widget.dart),
+// shown over the INR wallet:
+//  · maintenance — "Wallet under maintenance" (MaintenanceBottomSheet; title and message come from the backend, the
+//    fallback is the market-sleeping text). Information only: it closes by its ✕, the scrim or a swipe, as in production.
+//  · kyc — the KYC status sheet for a user who hasn't finished account opening (NonKycBottomSheet, IN_PROGRESS copy
+//    "Almost There" / "Resume Account Opening"); its button goes to the KYC flow, Not now closes.
+import { BottomSheet, BottomSheetHeader } from '@l3/components/BottomSheet'
+import { Button } from '@l3/components/Button'
+import { ButtonGroup } from '@l3/components/ButtonGroup'
+import { msBadgeFill, msBuildCircleFill } from '@l3/icons/material'
+import { useSheetLayer } from '../../../components/Phone'
+import { Spot } from '../../../../../shared/ui/Spot'
+import { t } from '../../money/copy'
+
+const HEADING_ID = 'wallet-gate-title'
+
+export function WalletGateSheet({ kind, onClose, onResume }: { kind: 'maintenance' | 'kyc'; onClose: () => void; onResume?: () => void }) {
+  const layer = useSheetLayer()
+  const maintenance = kind === 'maintenance'
+  const title = t(maintenance ? 'walletGate.maintenance.title' : 'walletGate.kyc.title')
+  return (
+    <BottomSheet
+      open
+      onClose={onClose}
+      container={layer}
+      aria-labelledby={HEADING_ID}
+      header={
+        <BottomSheetHeader
+          size="lg"
+          headingId={HEADING_ID}
+          icon={<Spot icon={maintenance ? msBuildCircleFill : msBadgeFill} tone={maintenance ? 'warning' : 'discover'} size="md" />}
+          heading={title}
+          description={t(maintenance ? 'walletGate.maintenance.message' : 'walletGate.kyc.message')}
+        />
+      }
+      footer={
+        maintenance ? undefined : (
+          <ButtonGroup aria-label={title}>
+            <Button variant="primary" size="lg" fullWidth onClick={onResume}>{t('walletGate.kyc.action')}</Button>
+            <Button variant="secondary" size="lg" fullWidth onClick={onClose}>{t('walletGate.kyc.close')}</Button>
+          </ButtonGroup>
+        )
+      }
+    />
   )
 }
 ```
@@ -50713,7 +51233,8 @@ export function WithdrawalRequestsSheet() {
 import type { SentDeposit } from '../../../../shared/data/usDeposit'
 import type { UsJourney } from '../../../../shared/userStatus'
 
-export type TransactionKind = 'deposit' | 'withdrawal'
+/** deposit / withdrawal: money in / out through the bank. credit / debit: money in / out of a trade or a charge (INR wallet). */
+export type TransactionKind = 'deposit' | 'withdrawal' | 'credit' | 'debit'
 /**
  * completed · done. inProgress · on its way (a deposit to the US bank, a withdrawal to the user's bank). delayed · past
  * its day, still on its way. failed · didn't go through (a deposit's ₹ goes back to the bank; a withdrawal's money stays
@@ -50743,6 +51264,14 @@ export type Transaction = {
   eta?: string
   /** A US deposit still on its way: the row opens the deposit progress sheet instead of the details. */
   onTheWay?: SentDeposit
+  /** Credit / debit: what the row says ("Bought RELIANCE · 10 shares"); a deposit or withdrawal has no title (its kind is). */
+  title?: string
+  /** Credit / debit from a trade: the segment ("Equity delivery"). */
+  segment?: string
+  /** Credit / debit: the exchange's contract note exists (the sheet's "View contract note"); without it the narration shows. */
+  contractNote?: boolean
+  /** Credit / debit without a contract note: the ledger's narration. */
+  narration?: string
 }
 
 const NOV = 'November 2026'
@@ -50750,10 +51279,13 @@ const OCT = 'October 2026'
 
 /** The INR wallet's history, newest first (₹). */
 export const INR_TRANSACTIONS: Transaction[] = [
+  { id: 'i9', wallet: 'inr', kind: 'credit', status: 'completed', amount: 8312.5, title: 'Sold TCS · 2 shares', segment: 'Equity delivery', when: 'Today, 10:05 AM', month: NOV, ref: 'ORD 2611300518', contractNote: true },
   { id: 'i1', wallet: 'inr', kind: 'deposit', status: 'completed', amount: 25000, bank: 'HDFC Bank ••7821', when: 'Today, 9:42 AM', month: NOV, ref: 'UPI 432918765021' },
   { id: 'i2', wallet: 'inr', kind: 'withdrawal', status: 'inProgress', amount: 5232, bank: 'HDFC Bank ••7821', when: 'Yesterday, 4:10 PM', month: NOV, ref: 'WD 2611190042', eta: 'by today, 6 PM' },
+  { id: 'i4', wallet: 'inr', kind: 'debit', status: 'completed', amount: 14250, title: 'Bought RELIANCE · 10 shares', segment: 'Equity delivery', when: '19 Nov, 10:12 AM', month: NOV, ref: 'ORD 2611190204', contractNote: true },
   { id: 'i3', wallet: 'inr', kind: 'withdrawal', status: 'failed', amount: 583, bank: 'HDFC Bank ••7821', when: '18 Nov, 3:01 PM', month: NOV, ref: 'WD 2611180117' },
   { id: 'i5', wallet: 'inr', kind: 'deposit', status: 'failed', amount: 2000, bank: 'ICICI Bank ••4410', when: '15 Nov, 9:16 AM', month: NOV, ref: 'UPI 431987600213' },
+  { id: 'i10', wallet: 'inr', kind: 'debit', status: 'completed', amount: 295, title: 'Account maintenance charges', when: '3 Nov, 8:00 AM', month: NOV, ref: 'LED 2611030011', narration: 'AMC for October 2026, including GST' },
   { id: 'i6', wallet: 'inr', kind: 'deposit', status: 'completed', amount: 10000, bank: 'HDFC Bank ••7821', when: '28 Oct, 11:05 AM', month: OCT, ref: 'UPI 430112874560' },
   { id: 'i7', wallet: 'inr', kind: 'withdrawal', status: 'completed', amount: 1500, bank: 'HDFC Bank ••7821', when: '21 Oct, 6:20 PM', month: OCT, ref: 'WD 2610210311' },
   { id: 'i8', wallet: 'inr', kind: 'deposit', status: 'refunded', amount: 3000, bank: 'ICICI Bank ••4410', when: '12 Oct, 10:48 AM', month: OCT, ref: 'UPI 428870015532' },

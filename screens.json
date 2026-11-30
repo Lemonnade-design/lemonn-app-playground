@@ -13,7 +13,7 @@
    "title": "First deposit",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit",
-   "screens": 18
+   "screens": 25
   },
   {
    "id": "fno",
@@ -76,7 +76,7 @@
    "title": "US Stocks",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks",
-   "screens": 107
+   "screens": 117
   }
  ],
  "screens": {
@@ -553,7 +553,7 @@
   "deposit-01": {
    "flow": "deposit",
    "name": "Add money",
-   "defined": "src/flows/deposit/index.tsx:57",
+   "defined": "src/flows/deposit/index.tsx:74",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7952",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-01",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
@@ -561,42 +561,42 @@
   "deposit-06": {
    "flow": "deposit",
    "name": "Add money · empty",
-   "defined": "src/flows/deposit/index.tsx:58",
+   "defined": "src/flows/deposit/index.tsx:75",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-06",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
   },
   "deposit-07": {
    "flow": "deposit",
    "name": "Add money · below minimum",
-   "defined": "src/flows/deposit/index.tsx:59",
+   "defined": "src/flows/deposit/index.tsx:76",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-07",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
   },
   "deposit-08": {
    "flow": "deposit",
    "name": "Add money · above maximum",
-   "defined": "src/flows/deposit/index.tsx:60",
+   "defined": "src/flows/deposit/index.tsx:77",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-08",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
   },
   "deposit-09": {
    "flow": "deposit",
    "name": "Add money · from the wallet",
-   "defined": "src/flows/deposit/index.tsx:61",
+   "defined": "src/flows/deposit/index.tsx:78",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-09",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
   },
   "deposit-10": {
    "flow": "deposit",
    "name": "Add money · no bank account",
-   "defined": "src/flows/deposit/index.tsx:62",
+   "defined": "src/flows/deposit/index.tsx:79",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-10",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
   },
   "deposit-11": {
    "flow": "deposit",
    "name": "Add money · change bank",
-   "defined": "src/flows/deposit/index.tsx:63",
+   "defined": "src/flows/deposit/index.tsx:80",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-11",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
    "stateOf": "deposit-01"
@@ -604,7 +604,7 @@
   "deposit-12": {
    "flow": "deposit",
    "name": "Add bank account",
-   "defined": "src/flows/deposit/index.tsx:64",
+   "defined": "src/flows/deposit/index.tsx:81",
    "component": "AddBankBack",
    "file": "src/flows/deposit/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-12",
@@ -617,7 +617,7 @@
   "deposit-16": {
    "flow": "deposit",
    "name": "Add bank account · for US Stocks",
-   "defined": "src/flows/deposit/index.tsx:65",
+   "defined": "src/flows/deposit/index.tsx:82",
    "component": "AddBankBack",
    "file": "src/flows/deposit/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-16",
@@ -630,7 +630,7 @@
   "deposit-17": {
    "flow": "deposit",
    "name": "Add bank account · US · bank not supported",
-   "defined": "src/flows/deposit/index.tsx:66",
+   "defined": "src/flows/deposit/index.tsx:83",
    "component": "AddBankBack",
    "file": "src/flows/deposit/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-17",
@@ -644,7 +644,7 @@
   "deposit-13": {
    "flow": "deposit",
    "name": "Add bank account · verifying",
-   "defined": "src/flows/deposit/index.tsx:67",
+   "defined": "src/flows/deposit/index.tsx:84",
    "component": "VerifyingStep",
    "file": "src/flows/deposit/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-13",
@@ -653,7 +653,7 @@
   "deposit-14": {
    "flow": "deposit",
    "name": "Add bank account · added",
-   "defined": "src/flows/deposit/index.tsx:68",
+   "defined": "src/flows/deposit/index.tsx:85",
    "component": "BankAdded",
    "file": "src/flows/deposit/screens/BankVerify.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-14",
@@ -662,7 +662,7 @@
   "deposit-15": {
    "flow": "deposit",
    "name": "Add bank account · not added",
-   "defined": "src/flows/deposit/index.tsx:69",
+   "defined": "src/flows/deposit/index.tsx:86",
    "component": "BankFailed",
    "file": "src/flows/deposit/screens/BankVerify.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-15",
@@ -674,7 +674,7 @@
   "deposit-02": {
    "flow": "deposit",
    "name": "Payment · approve in UPI app (external)",
-   "defined": "src/flows/deposit/index.tsx:70",
+   "defined": "src/flows/deposit/index.tsx:87",
    "component": "UpiHandoff",
    "file": "src/flows/deposit/screens/Payment.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7954",
@@ -688,7 +688,7 @@
   "deposit-03": {
    "flow": "deposit",
    "name": "Payment · confirming",
-   "defined": "src/flows/deposit/index.tsx:71",
+   "defined": "src/flows/deposit/index.tsx:88",
    "component": "Processing",
    "file": "src/flows/deposit/screens/Payment.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7953",
@@ -701,7 +701,7 @@
   "deposit-04": {
    "flow": "deposit",
    "name": "Payment · money added",
-   "defined": "src/flows/deposit/index.tsx:72",
+   "defined": "src/flows/deposit/index.tsx:89",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7955",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-04",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
@@ -712,7 +712,7 @@
   "deposit-05": {
    "flow": "deposit",
    "name": "Payment · failed",
-   "defined": "src/flows/deposit/index.tsx:75",
+   "defined": "src/flows/deposit/index.tsx:92",
    "component": "Failed",
    "file": "src/flows/deposit/screens/Payment.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-05",
@@ -723,10 +723,83 @@
     "deposit-01"
    ]
   },
+  "deposit-19": {
+   "flow": "deposit",
+   "name": "Payment options",
+   "defined": "src/flows/deposit/index.tsx:93",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-19",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
+  },
+  "deposit-20": {
+   "flow": "deposit",
+   "name": "Payment options · more UPI apps",
+   "defined": "src/flows/deposit/index.tsx:94",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-20",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
+   "stateOf": "deposit-19"
+  },
+  "deposit-22": {
+   "flow": "deposit",
+   "name": "Payment options · above ₹1 lakh",
+   "defined": "src/flows/deposit/index.tsx:95",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-22",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
+  },
+  "deposit-21": {
+   "flow": "deposit",
+   "name": "Bank transfer",
+   "defined": "src/flows/deposit/index.tsx:96",
+   "component": "BankTransfer",
+   "file": "src/flows/deposit/screens/BankTransfer.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-21",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
+   "goesTo": [
+    "deposit-19"
+   ]
+  },
+  "deposit-23": {
+   "flow": "deposit",
+   "name": "Payment · net banking (external)",
+   "defined": "src/flows/deposit/index.tsx:97",
+   "component": "NetBankingHandoff",
+   "file": "src/flows/deposit/screens/Payment.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-23",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
+   "goesTo": [
+    "deposit-03",
+    "deposit-05"
+   ]
+  },
+  "deposit-24": {
+   "flow": "deposit",
+   "name": "Deposit pending",
+   "defined": "src/flows/deposit/index.tsx:98",
+   "component": "DepositPending",
+   "file": "src/flows/deposit/screens/Payment.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-24",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
+   "goesTo": [
+    "us-stocks-118",
+    "stocks-01"
+   ]
+  },
+  "deposit-25": {
+   "flow": "deposit",
+   "name": "Deposit error",
+   "defined": "src/flows/deposit/index.tsx:99",
+   "component": "DepositError",
+   "file": "src/flows/deposit/screens/Payment.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-25",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
+   "goesTo": [
+    "deposit-22",
+    "deposit-19"
+   ]
+  },
   "deposit-18": {
    "flow": "deposit",
    "name": "Payment · pending",
-   "defined": "src/flows/deposit/index.tsx:76",
+   "defined": "src/flows/deposit/index.tsx:100",
    "component": "Pending",
    "file": "src/flows/deposit/screens/Payment.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-18",
@@ -4097,10 +4170,58 @@
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-121",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
   },
+  "us-stocks-125": {
+   "flow": "us-stocks",
+   "name": "Wallet · Indian tab (INR) · Wallet under maintenance",
+   "defined": "src/flows/us-stocks/registry.ts:94",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-89",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-125",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-126": {
+   "flow": "us-stocks",
+   "name": "Wallet · Indian tab (INR) · KYC not finished · sheet",
+   "defined": "src/flows/us-stocks/registry.ts:95",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-90",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-126",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-127": {
+   "flow": "us-stocks",
+   "name": "Wallet · Indian tab (INR) · Withdraw blocked today",
+   "defined": "src/flows/us-stocks/registry.ts:96",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-91",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-127",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-128": {
+   "flow": "us-stocks",
+   "name": "Wallet · Indian tab (INR) · Nothing withdrawable",
+   "defined": "src/flows/us-stocks/registry.ts:97",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-92",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-128",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-129": {
+   "flow": "us-stocks",
+   "name": "Wallet · Indian tab (INR) · Loading",
+   "defined": "src/flows/us-stocks/registry.ts:98",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-93",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-129",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-130": {
+   "flow": "us-stocks",
+   "name": "Wallet · Indian tab (INR) · Couldn't load",
+   "defined": "src/flows/us-stocks/registry.ts:99",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-94",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-130",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
   "us-stocks-116": {
    "flow": "us-stocks",
    "name": "Wallet · Indian tab (INR) · Withdrawal · failed · sent back by bank",
-   "defined": "src/flows/us-stocks/registry.ts:94",
+   "defined": "src/flows/us-stocks/registry.ts:100",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-80",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-116",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4108,7 +4229,7 @@
   "us-stocks-117": {
    "flow": "us-stocks",
    "name": "Wallet · Indian tab (INR) · Withdrawal · failed · sent back by bank · sheet",
-   "defined": "src/flows/us-stocks/registry.ts:95",
+   "defined": "src/flows/us-stocks/registry.ts:101",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-81",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-117",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4116,7 +4237,7 @@
   "us-stocks-119": {
    "flow": "us-stocks",
    "name": "Wallet · Indian tab (INR) · Withdrawal · failed · used for trades",
-   "defined": "src/flows/us-stocks/registry.ts:96",
+   "defined": "src/flows/us-stocks/registry.ts:102",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-83",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-119",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4124,7 +4245,7 @@
   "us-stocks-120": {
    "flow": "us-stocks",
    "name": "Wallet · Indian tab (INR) · Withdrawal · failed · used for trades · sheet",
-   "defined": "src/flows/us-stocks/registry.ts:97",
+   "defined": "src/flows/us-stocks/registry.ts:103",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-84",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-120",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4132,7 +4253,7 @@
   "us-stocks-112": {
    "flow": "us-stocks",
    "name": "Withdraw · Indian wallet (INR) · enter amount",
-   "defined": "src/flows/us-stocks/registry.ts:98",
+   "defined": "src/flows/us-stocks/registry.ts:104",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-76",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-112",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4140,15 +4261,23 @@
   "us-stocks-113": {
    "flow": "us-stocks",
    "name": "Withdraw · Indian wallet (INR) · request placed",
-   "defined": "src/flows/us-stocks/registry.ts:99",
+   "defined": "src/flows/us-stocks/registry.ts:105",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-77",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-113",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-124": {
+   "flow": "us-stocks",
+   "name": "Withdraw · Indian wallet (INR) · request failed",
+   "defined": "src/flows/us-stocks/registry.ts:106",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-88",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-124",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
   },
   "us-stocks-102": {
    "flow": "us-stocks",
    "name": "Balance Details · Indian wallet (INR)",
-   "defined": "src/flows/us-stocks/registry.ts:100",
+   "defined": "src/flows/us-stocks/registry.ts:107",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-66",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-102",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4156,7 +4285,7 @@
   "us-stocks-103": {
    "flow": "us-stocks",
    "name": "Balance Details · Indian wallet (INR) · expanded",
-   "defined": "src/flows/us-stocks/registry.ts:101",
+   "defined": "src/flows/us-stocks/registry.ts:108",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-67",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-103",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4164,15 +4293,39 @@
   "us-stocks-100": {
    "flow": "us-stocks",
    "name": "All transactions · Indian wallet (INR)",
-   "defined": "src/flows/us-stocks/registry.ts:102",
+   "defined": "src/flows/us-stocks/registry.ts:109",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-64",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-100",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-131": {
+   "flow": "us-stocks",
+   "name": "All transactions · Indian wallet (INR) · none yet",
+   "defined": "src/flows/us-stocks/registry.ts:110",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-95",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-131",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-132": {
+   "flow": "us-stocks",
+   "name": "All transactions · Indian wallet (INR) · couldn't load",
+   "defined": "src/flows/us-stocks/registry.ts:111",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-96",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-132",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
+  },
+  "us-stocks-133": {
+   "flow": "us-stocks",
+   "name": "All transactions · Indian wallet (INR) · trade details",
+   "defined": "src/flows/us-stocks/registry.ts:112",
+   "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-97",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-133",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
   },
   "us-stocks-71": {
    "flow": "us-stocks",
    "name": "ETFs · Regular & Boosted",
-   "defined": "src/flows/us-stocks/registry.ts:103",
+   "defined": "src/flows/us-stocks/registry.ts:113",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-1",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-71",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4180,7 +4333,7 @@
   "us-stocks-72": {
    "flow": "us-stocks",
    "name": "ETF page",
-   "defined": "src/flows/us-stocks/registry.ts:104",
+   "defined": "src/flows/us-stocks/registry.ts:114",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-2",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-72",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4188,7 +4341,7 @@
   "us-stocks-73": {
    "flow": "us-stocks",
    "name": "ETF page · previous",
-   "defined": "src/flows/us-stocks/registry.ts:105",
+   "defined": "src/flows/us-stocks/registry.ts:115",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-6",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-73",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4196,7 +4349,7 @@
   "us-stocks-78": {
    "flow": "us-stocks",
    "name": "ETF page · Top holdings",
-   "defined": "src/flows/us-stocks/registry.ts:106",
+   "defined": "src/flows/us-stocks/registry.ts:116",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-12",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-78",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4204,7 +4357,7 @@
   "us-stocks-98": {
    "flow": "us-stocks",
    "name": "Stock · ETFs with the stock",
-   "defined": "src/flows/us-stocks/registry.ts:107",
+   "defined": "src/flows/us-stocks/registry.ts:117",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-13",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-98",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4212,7 +4365,7 @@
   "us-stocks-99": {
    "flow": "us-stocks",
    "name": "Fractional shares",
-   "defined": "src/flows/us-stocks/registry.ts:108",
+   "defined": "src/flows/us-stocks/registry.ts:118",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-14",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-99",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4220,7 +4373,7 @@
   "us-stocks-79": {
    "flow": "us-stocks",
    "name": "Order Details",
-   "defined": "src/flows/us-stocks/registry.ts:109",
+   "defined": "src/flows/us-stocks/registry.ts:119",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-40",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-79",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4228,7 +4381,7 @@
   "us-stocks-80": {
    "flow": "us-stocks",
    "name": "Position Details",
-   "defined": "src/flows/us-stocks/registry.ts:110",
+   "defined": "src/flows/us-stocks/registry.ts:120",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-41",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-80",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4236,7 +4389,7 @@
   "us-stocks-81": {
    "flow": "us-stocks",
    "name": "Order Details · Open · Limit buy",
-   "defined": "src/flows/us-stocks/registry.ts:111",
+   "defined": "src/flows/us-stocks/registry.ts:121",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-42",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-81",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4244,7 +4397,7 @@
   "us-stocks-82": {
    "flow": "us-stocks",
    "name": "Order Details · Queued · ETF market buy",
-   "defined": "src/flows/us-stocks/registry.ts:112",
+   "defined": "src/flows/us-stocks/registry.ts:122",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-43",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-82",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4252,7 +4405,7 @@
   "us-stocks-83": {
    "flow": "us-stocks",
    "name": "Order Details · Partly filled · Limit sell",
-   "defined": "src/flows/us-stocks/registry.ts:113",
+   "defined": "src/flows/us-stocks/registry.ts:123",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-44",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-83",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4260,7 +4413,7 @@
   "us-stocks-84": {
    "flow": "us-stocks",
    "name": "Order Details · Open · Stop-loss sell",
-   "defined": "src/flows/us-stocks/registry.ts:114",
+   "defined": "src/flows/us-stocks/registry.ts:124",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-45",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-84",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4268,7 +4421,7 @@
   "us-stocks-85": {
    "flow": "us-stocks",
    "name": "Order Details · Executed · Market buy",
-   "defined": "src/flows/us-stocks/registry.ts:115",
+   "defined": "src/flows/us-stocks/registry.ts:125",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-46",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-85",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4276,7 +4429,7 @@
   "us-stocks-86": {
    "flow": "us-stocks",
    "name": "Order Details · Executed · ETF limit buy",
-   "defined": "src/flows/us-stocks/registry.ts:116",
+   "defined": "src/flows/us-stocks/registry.ts:126",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-47",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-86",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4284,7 +4437,7 @@
   "us-stocks-87": {
    "flow": "us-stocks",
    "name": "Order Details · Partly executed · Limit buy",
-   "defined": "src/flows/us-stocks/registry.ts:117",
+   "defined": "src/flows/us-stocks/registry.ts:127",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-48",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-87",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4292,7 +4445,7 @@
   "us-stocks-88": {
    "flow": "us-stocks",
    "name": "Order Details · Failed",
-   "defined": "src/flows/us-stocks/registry.ts:118",
+   "defined": "src/flows/us-stocks/registry.ts:128",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-49",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-88",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4300,7 +4453,7 @@
   "us-stocks-89": {
    "flow": "us-stocks",
    "name": "Order Details · Cancelled · Limit sell",
-   "defined": "src/flows/us-stocks/registry.ts:119",
+   "defined": "src/flows/us-stocks/registry.ts:129",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-50",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-89",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4308,7 +4461,7 @@
   "us-stocks-105": {
    "flow": "us-stocks",
    "name": "Order Details · Indian",
-   "defined": "src/flows/us-stocks/registry.ts:120",
+   "defined": "src/flows/us-stocks/registry.ts:130",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-69",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-105",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4316,7 +4469,7 @@
   "us-stocks-122": {
    "flow": "us-stocks",
    "name": "Order Details · Indian · Cancelled · Limit sell",
-   "defined": "src/flows/us-stocks/registry.ts:121",
+   "defined": "src/flows/us-stocks/registry.ts:131",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-86",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-122",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4324,7 +4477,7 @@
   "us-stocks-123": {
    "flow": "us-stocks",
    "name": "Order Details · Indian · Rejected · Intraday market buy",
-   "defined": "src/flows/us-stocks/registry.ts:122",
+   "defined": "src/flows/us-stocks/registry.ts:132",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-87",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-123",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
@@ -4332,7 +4485,7 @@
   "us-stocks-90": {
    "flow": "us-stocks",
    "name": "Order Details · Expired",
-   "defined": "src/flows/us-stocks/registry.ts:123",
+   "defined": "src/flows/us-stocks/registry.ts:133",
    "figma": "https://www.figma.com/design/8HEY699cTPiWiQeAVX3122/?node-id=9001-51",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/us-stocks-90",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/us-stocks.md"
