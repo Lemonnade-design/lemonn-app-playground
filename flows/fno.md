@@ -1762,6 +1762,17 @@ function useWidth(ref: React.RefObject<HTMLElement | null>, fallback: number) {
 </svg>
 ```
 
+### `src/flows/fno/assets/commodities-tab.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="commodities">
+<path id="Vector" d="M7.99977 2.00024C9.24085 2.00024 10.382 2.12556 11.2276 2.33693C11.6464 2.44163 12.022 2.57458 12.3051 2.74191C12.5537 2.88887 12.9028 3.16594 12.9029 3.61133C12.9029 4.02792 12.5971 4.29675 12.3541 4.45022V6.95002C12.66 7.21206 12.9029 7.56141 12.9029 8.00024C12.9028 8.42724 12.6699 8.77266 12.3847 9.02556C12.3749 9.03423 12.3641 9.0419 12.3541 9.05047V10.7901C12.6599 11.0521 12.9029 11.4016 12.9029 11.8403C12.9027 12.2672 12.6698 12.6128 12.3847 12.8657C12.0988 13.119 11.7144 13.3237 11.2838 13.4852C10.4184 13.8097 9.2568 14.0002 7.99977 14.0002C6.74284 14.0002 5.58187 13.8096 4.71652 13.4852C4.28591 13.3237 3.90154 13.119 3.61568 12.8657C3.33049 12.6128 3.0976 12.2672 3.0974 11.8403C3.0974 11.4015 3.34038 11.0522 3.64621 10.7901V9.05047C3.63619 9.0419 3.62547 9.03423 3.61568 9.02556C3.33042 8.77266 3.09749 8.42724 3.0974 8.00024C3.0974 7.56134 3.34031 7.21207 3.64621 6.95002V4.45022C3.40325 4.29675 3.0974 4.02792 3.0974 3.61133C3.09754 3.16594 3.44659 2.88887 3.69523 2.74191C3.97825 2.57468 4.35335 2.4416 4.77196 2.33693C5.61752 2.12554 6.75867 2.00026 7.99977 2.00024ZM11.2838 9.64508C10.4184 9.9696 9.25684 10.1601 7.99977 10.1601C6.74279 10.1601 5.58189 9.96957 4.71652 9.64508C4.70234 9.63976 4.68882 9.63282 4.67474 9.6274V11.0432C4.67457 11.2139 4.58951 11.3736 4.44814 11.4691C4.15334 11.6681 4.12592 11.8057 4.12592 11.8403C4.1261 11.8683 4.14013 11.956 4.29788 12.0959C4.45612 12.2361 4.71424 12.3864 5.07731 12.5225C5.80014 12.7936 6.83353 12.9717 7.99977 12.9717C9.16595 12.9717 10.1994 12.7935 10.9222 12.5225C11.2855 12.3863 11.5442 12.2361 11.7025 12.0959C11.8602 11.956 11.8742 11.8683 11.8744 11.8403C11.8744 11.8057 11.847 11.6681 11.5522 11.4691C11.4107 11.3736 11.3258 11.2139 11.3256 11.0432V9.6274C11.3115 9.63282 11.298 9.63976 11.2838 9.64508ZM11.2276 4.88654C10.382 5.0979 9.24082 5.22323 7.99977 5.22323C6.75867 5.22321 5.61752 5.09793 4.77196 4.88654C4.73909 4.87832 4.70705 4.8678 4.67474 4.85922V7.20314C4.67467 7.37387 4.5896 7.53342 4.44814 7.62901C4.15321 7.8281 4.12592 7.96556 4.12592 8.00024C4.12601 8.02789 4.13955 8.1154 4.29788 8.25577C4.45611 8.39601 4.71413 8.54625 5.07731 8.68245C5.50233 8.84182 6.03495 8.96704 6.63858 9.04484C6.65612 9.06394 6.6724 9.08427 6.69081 9.10269C7.03793 9.44982 7.50887 9.645 7.99977 9.64508C8.49076 9.64507 8.96154 9.44988 9.30873 9.10269C9.32701 9.0844 9.34271 9.0638 9.36015 9.04484C9.96408 8.96704 10.497 8.84186 10.9222 8.68245C11.2856 8.5462 11.5442 8.39606 11.7025 8.25577C11.8607 8.11543 11.8743 8.02789 11.8744 8.00024C11.8744 7.96556 11.8471 7.8281 11.5522 7.62901C11.4106 7.53343 11.3257 7.37394 11.3256 7.20314V4.85922C11.293 4.86786 11.2607 4.87826 11.2276 4.88654ZM7.99977 3.02877C6.8175 3.02879 5.76446 3.14928 5.02186 3.33492C4.66856 3.42324 4.41136 3.52087 4.24806 3.61133C4.41135 3.70183 4.6684 3.80019 5.02186 3.88855C5.76446 4.07418 6.81753 4.19468 7.99977 4.1947C9.1822 4.1947 10.2358 4.07422 10.9785 3.88855C11.3316 3.80027 11.5882 3.70176 11.7515 3.61133C11.5882 3.52095 11.3314 3.42316 10.9785 3.33492C10.2358 3.14925 9.1822 3.02877 7.99977 3.02877Z" fill-rule="evenodd" clip-rule="evenodd" fill="#161616" style="fill:#161616;fill:color(display-p3 0.0863 0.0863 0.0863);"/>
+<path id="Vector_2" d="M8.72732 8.5215C8.53444 8.71439 8.27283 8.82275 8.00006 8.82275C7.72728 8.82275 7.46568 8.71439 7.2728 8.5215C7.07992 8.32862 6.97156 8.06702 6.97156 7.79425C6.97156 7.10858 8.00006 6.08008 8.00006 6.08008C8.00006 6.08008 9.02856 7.10858 9.02856 7.79425C9.02856 8.06702 8.9202 8.32862 8.72732 8.5215Z" fill="#161616" style="fill:#161616;fill:color(display-p3 0.0863 0.0863 0.0863);"/>
+</g>
+</svg>
+```
+
 ### `src/flows/fno/assets/commodities.svg`
 
 ```tsx
@@ -1780,6 +1791,14 @@ function useWidth(ref: React.RefObject<HTMLElement | null>, fallback: number) {
 <g id="keyboard_double_arrow_down_24dp_E3E3E3_FILL1_wght400_GRAD0_opsz24 7">
 <path id="Vector" d="M10.0004 13.477L13.2504 10.2478C13.4032 10.095 13.5942 10.0152 13.8233 10.0082C14.0525 10.0013 14.2504 10.0811 14.4171 10.2478C14.5699 10.4006 14.6462 10.595 14.6462 10.8311C14.6462 11.0673 14.5699 11.2617 14.4171 11.4145L10.5838 15.2478C10.5004 15.3311 10.4101 15.3902 10.3129 15.4249C10.2157 15.4596 10.1115 15.477 10.0004 15.477C9.88931 15.477 9.78514 15.4596 9.68792 15.4249C9.59069 15.3902 9.50042 15.3311 9.41708 15.2478L5.58375 11.4145C5.43097 11.2617 5.35111 11.0707 5.34417 10.8416C5.33722 10.6124 5.41708 10.4145 5.58375 10.2478C5.73653 10.095 5.93097 10.0186 6.16708 10.0186C6.40319 10.0186 6.59764 10.095 6.75042 10.2478L10.0004 13.477ZM10.0004 8.47698L13.2504 5.24781C13.4032 5.09503 13.5942 5.01517 13.8233 5.00823C14.0525 5.00128 14.2504 5.08115 14.4171 5.24781C14.5699 5.40059 14.6462 5.59503 14.6462 5.83115C14.6462 6.06726 14.5699 6.2617 14.4171 6.41448L10.5838 10.2478C10.5004 10.3311 10.4101 10.3902 10.3129 10.4249C10.2157 10.4596 10.1115 10.477 10.0004 10.477C9.88931 10.477 9.78514 10.4596 9.68792 10.4249C9.59069 10.3902 9.50042 10.3311 9.41708 10.2478L5.58375 6.41448C5.43097 6.2617 5.35111 6.07073 5.34417 5.84156C5.33722 5.6124 5.41708 5.41448 5.58375 5.24781C5.73653 5.09503 5.93097 5.01865 6.16708 5.01865C6.40319 5.01865 6.59764 5.09503 6.75042 5.24781L10.0004 8.47698Z" fill="#E5505F" style="fill:#E5505F;fill:color(display-p3 0.8980 0.3137 0.3725);fill-opacity:1;"/>
 </g>
+</svg>
+```
+
+### `src/flows/fno/assets/equity-tab.svg`
+
+```tsx
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M6.46154 20.1V18.6H5.11262C4.79733 18.6 4.53313 18.496 4.32 18.288C4.10667 18.0802 4 17.8226 4 17.5152V6.4893C4 6.1769 4.10667 5.9173 4.32 5.7105C4.53313 5.5035 4.79733 5.4 5.11262 5.4H6.46154V3.9C6.46154 3.645 6.55005 3.4313 6.72708 3.2589C6.9041 3.0863 7.12338 3 7.38492 3C7.64667 3 7.86585 3.0863 8.04246 3.2589C8.21928 3.4313 8.30769 3.645 8.30769 3.9V5.4H9.65692C9.972 5.4 10.2362 5.504 10.4495 5.712C10.6627 5.9198 10.7692 6.1774 10.7692 6.4848V17.5107C10.7692 17.8231 10.6627 18.0827 10.4495 18.2895C10.2362 18.4965 9.972 18.6 9.65692 18.6H8.30769V20.1C8.30769 20.355 8.21918 20.5687 8.04215 20.7411C7.86513 20.9137 7.64585 21 7.38431 21C7.12256 21 6.90338 20.9137 6.72677 20.7411C6.54995 20.5687 6.46154 20.355 6.46154 20.1ZM5.84615 16.8H8.92308V7.2H5.84615V16.8ZM15.6923 20.1V15.2307H14.3431C14.028 15.2307 13.7638 15.1268 13.5505 14.919C13.3373 14.711 13.2308 14.4534 13.2308 14.1462V8.7693C13.2308 8.4619 13.3373 8.2043 13.5505 7.9965C13.7638 7.7887 14.028 7.6848 14.3431 7.6848H15.6923V3.9C15.6923 3.645 15.7808 3.4313 15.9578 3.2589C16.1349 3.0863 16.3542 3 16.6157 3C16.8774 3 17.0966 3.0863 17.2732 3.2589C17.4501 3.4313 17.5385 3.645 17.5385 3.9V7.6848H18.8874C19.2027 7.6848 19.4669 7.7887 19.68 7.9965C19.8933 8.2043 20 8.4619 20 8.7693V14.1462C20 14.4534 19.8933 14.711 19.68 14.919C19.4669 15.1268 19.2027 15.2307 18.8874 15.2307H17.5385V20.1C17.5385 20.355 17.4499 20.5687 17.2729 20.7411C17.0959 20.9137 16.8766 21 16.6151 21C16.3533 21 16.1342 20.9137 15.9575 20.7411C15.7807 20.5687 15.6923 20.355 15.6923 20.1ZM15.0769 13.4307H18.1538V9.4845H15.0769V13.4307Z" fill="#000"/>
 </svg>
 ```
 
@@ -2184,6 +2203,16 @@ $n��Ǔ�������LR9Z$2KN��G�k�*�]�g�3c;p��#
 <path id="Vector 6276" d="M7.71493 13.2857L9.42921 10.2857H14.5721L16.2864 13.7143L14.1435 15L12.0006 14.1428L9.85779 15L7.71493 13.2857Z" fill="#E8E8E8" style="fill:#E8E8E8;fill:color(display-p3 0.9098 0.9098 0.9098);fill-opacity:1;stroke:black;stroke-opacity:1;" stroke-width="0.857143" stroke="black"/>
 <path id="Vector 6275" d="M3.85547 20.5714L7.71261 13.7143L9.85547 15L11.9983 14.1428L13.7126 15L16.284 13.2857L19.7126 20.5714H3.85547Z" fill="#E8E8E8" style="fill:#E8E8E8;fill:color(display-p3 0.9098 0.9098 0.9098);fill-opacity:1;stroke:black;stroke-opacity:1;" stroke-width="0.857143" stroke="black"/>
 <path id="Vector" d="M8.5936 13.1557L10.0551 14.1384L11.5878 13.3597C11.7083 13.289 11.8439 13.2537 11.9946 13.2537C12.1453 13.2537 12.2808 13.289 12.4013 13.3597L13.9436 14.1384L15.3743 13.1864L14.3648 11.1729C14.3392 11.1217 14.3007 11.0801 14.2493 11.0479C14.198 11.0159 14.1435 10.9999 14.0858 10.9999H9.8416C9.78393 10.9999 9.7311 11.0159 9.6831 11.0479C9.63493 11.0801 9.59801 11.1217 9.57235 11.1729L8.5936 13.1557ZM5.22435 19.9999H18.7493L16.0436 14.5442L14.4821 15.5902C14.3449 15.6838 14.1984 15.7348 14.0426 15.7432C13.8868 15.7515 13.7319 15.7172 13.5781 15.6402L11.9993 14.8462L10.4206 15.6307C10.2668 15.7077 10.1119 15.7394 9.9561 15.7259C9.80026 15.7124 9.65376 15.6588 9.5166 15.5652L7.91485 14.5192L5.22435 19.9999ZM4.25335 21.4999C3.90835 21.4999 3.6481 21.3576 3.4726 21.0729C3.29693 20.7882 3.28601 20.4953 3.43985 20.1942L8.21485 10.5097C8.36868 10.2083 8.59201 9.96474 8.88485 9.7789C9.17785 9.5929 9.49676 9.4999 9.8416 9.4999H11.2493V3.4039C11.2493 3.14607 11.3356 2.93098 11.5081 2.75865C11.6804 2.58615 11.8954 2.4999 12.1531 2.4999H16.8723C17.0365 2.4999 17.1638 2.57107 17.2541 2.7134C17.3444 2.85574 17.3512 3.00382 17.2743 3.15765L16.8108 4.04415C16.7775 4.11465 16.7608 4.18324 16.7608 4.2499C16.7608 4.31657 16.7775 4.38515 16.8108 4.45565L17.2743 5.34215C17.3512 5.49599 17.3444 5.64407 17.2541 5.7864C17.1638 5.92874 17.0365 5.9999 16.8723 5.9999H12.7493V9.4999H14.0666C14.4114 9.4999 14.7262 9.59032 15.0108 9.77115C15.2955 9.95182 15.5198 10.1928 15.6838 10.4942L20.5338 20.1942C20.6877 20.4953 20.6768 20.7882 20.5011 21.0729C20.3256 21.3576 20.0653 21.4999 19.7203 21.4999H4.25335Z" fill="#161616" style="fill:#161616;fill:color(display-p3 0.0863 0.0863 0.0863);fill-opacity:1;"/>
+</g>
+</svg>
+```
+
+### `src/flows/fno/assets/strategies-tab.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icon">
+<path id="vectro" d="M13.3938 2.72266C13.692 2.72267 13.9336 2.9643 13.9336 3.2625C13.9335 3.56068 13.6919 3.80233 13.3938 3.80234H10.2812C10.0788 3.80243 9.90025 3.93516 9.84141 4.12891L8.90234 7.22422L12.1945 7.225C12.4926 7.22512 12.7342 7.46681 12.7344 7.76484C12.7343 8.06294 12.4926 8.30535 12.1945 8.30547L8.59453 8.30469L7.42031 12.1844C7.22345 12.8335 6.62447 13.2773 5.94609 13.2773H2.60625C2.30806 13.2773 2.06648 13.0357 2.06641 12.7375C2.06641 12.4393 2.30802 12.1977 2.60625 12.1977H5.94609C6.14866 12.1976 6.32787 12.0649 6.38672 11.8711L7.46641 8.30391H3.80625C3.50814 8.30379 3.26646 8.06217 3.26641 7.76406C3.26644 7.4659 3.50811 7.2243 3.80625 7.22422H7.77422L8.80781 3.81563C9.00467 3.16653 9.60295 2.72274 10.2812 2.72266H13.3938Z" fill="#161616" style="fill:#161616;fill:color(display-p3 0.0863 0.0863 0.0863);"/>
 </g>
 </svg>
 ```
@@ -7469,6 +7498,17 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
   flex: 1 1 0;
   min-width: 0;
 }
+/* Text and icon: content/secondary, content/primary on the chosen tab (30 Nov, the user). Both at 100% opacity (30 Nov,
+   the user): L3's content/secondary is primary at 60% alpha, so overlapping icon parts showed darker; here it is the same
+   grey made solid (primary mixed 60% into the surface). L3 gap: no opaque content/secondary. */
+.tabs [role='tablist'] > [role='tab'],
+.tabs [role='tablist'] > [role='tab'] .tabIcon {
+  color: color-mix(in srgb, var(--l3-content-primary) 60%, var(--l3-surface-primary));
+}
+.tabs [role='tablist'] > [role='tab'][aria-selected='true'],
+.tabs [role='tablist'] > [role='tab'][aria-selected='true'] .tabIcon {
+  color: var(--l3-content-primary);
+}
 .tabIcon {
   display: inline-flex;
   flex: none;
@@ -7694,6 +7734,9 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
 .capsule.capsule .tickCard.tickCard[data-interactive] {
   box-shadow: none;
 }
+
+/* The Zing chip's count (30 Nov, the user): L3's default (primary) zing Tag, fully rounded. */
+.zingCount { border-radius: var(--l3-radius-full); }
 ```
 
 ### `src/flows/fno/components/HomeTopV2.tsx`
@@ -7723,12 +7766,13 @@ import { useFlowOption } from '../../../shared/prototype'
 import { MarketIndices } from './Overview'
 import { SearchWalletActions } from '../../../shared/ui/TopBarAction'
 import { liveQuote, useLiveTick } from '../../../shared/data/live'
-import { heroPnl, heroTicker, type TickerItem } from '../data'
+import { heroIndices, heroPnl, heroTicker, type TickerItem } from '../data'
 import { t } from '../copy'
 import zing from '../assets/zing.svg'
-import equity from '../assets/equity.svg'
-import commodities from '../assets/commodities.svg'
-import strategies from '../assets/strategies.svg'
+// The Equity tab's icon: the bottom navbar's inactive F&O icon (30 Nov, the user), copied from shared/ui/assets/floating-nav/fno.svg.
+import equity from '../assets/equity-tab.svg'
+import commodities from '../assets/commodities-tab.svg'
+import strategies from '../assets/strategies-tab.svg'
 import type { Product } from '../screens/Home'
 import styles from './HomeTopV2.module.css'
 
@@ -7820,11 +7864,11 @@ export function PnlHero({ product, onPositions, onSignals, onTicker }: HeroProps
       </Stack>
       {/* Setting "Hero cards" (30 Nov, the user): V2 = F&O home V1's big cards as they are — the Zing card from the
           left edge, then the index cards in a sideways rail — in place of the Zing chip + ticker capsule. */}
-      {bigCards ? <div ref={underZing} className={styles.bigCards}><MarketIndices onDestination={onTicker} /></div> : <div className={styles.row}>
+      {bigCards ? <div ref={underZing} className={styles.bigCards}><MarketIndices key={product} onDestination={onTicker} items={heroIndices[product]} /></div> : <div className={styles.row}>
         <Card variant="flat" padding="none" className={styles.zing} onClick={onSignals} aria-label={t('v2.zing')}>
           <span className={styles.zingFace}>
             <img src={zing} alt="" height={16} />
-            <Tag color="zing" variant="secondary" size="sm">{t('v2.zingCount')}</Tag>
+            <Tag color="zing" size="sm" className={styles.zingCount}>{t('v2.zingCount')}</Tag>
           </span>
         </Card>
         <TickerCapsule key={product} items={heroTicker[product]} onItem={onTicker} label={t(product === 'commodities' ? 'v2.ticker.commodities' : 'v2.ticker.equity')} />
@@ -7905,13 +7949,14 @@ export function Overview({ onDestination, onPositions }: { onDestination: (name:
 }
 
 /** The Zing signals card, then the index cards (NIFTY 50, SENSEX …) in a sideways row. F&O home and Positions. */
-export function MarketIndices({ onDestination }: { onDestination: (name: string) => void }) {
+/** `items`: which cards (default: V1's mixed list; the V2 hero passes the product's own). */
+export function MarketIndices({ onDestination, items = indices }: { onDestination: (name: string) => void; items?: typeof indices }) {
   return <div className={styles.indices}>
     <Card onClick={() => onDestination(t('signals'))} className={styles.zing}><img src={zing} alt="Zing" /><Tag color="zing" variant="secondary" size="sm">{t('signals')}</Tag></Card>
     <div className={styles.indexRail}>
-      {indices.map((index) => <Card key={index.name} onClick={() => onDestination(index.name)} className={styles.indexCard}>
+      {items.map((index) => <Card key={index.name} onClick={() => onDestination(index.name)} className={styles.indexCard}>
         <Stack direction="horizontal" gap="04" align="center" justify="between"><p className={styles.secondaryLabel}>{index.name}</p><Tag color="discover" variant="secondary" size="sm">{index.expiry}</Tag></Stack>
-        <Stack direction="horizontal" gap="04" align="center"><span className={styles.label}>{index.price}</span><PriceChange value={index.change} unit="number" size="sm" /><span className={styles.up}>({index.percent})</span></Stack>
+        <Stack direction="horizontal" gap="04" align="center"><span className={styles.label}>{index.price}</span><PriceChange value={index.change} unit="number" size="sm" /><span className={index.change < 0 ? styles.down : styles.up}>({index.percent})</span></Stack>
       </Card>)}
     </div>
   </div>
@@ -9528,6 +9573,23 @@ export const indices = [
   { name: 'SENSEX', expiry: 'Expires 25 Aug', price: '51,663.15', change: 252.89, percent: '0.05%' },
   { name: 'GOLD MINI', expiry: 'Expires 25 Aug', price: '51,663.15', change: 252.89, percent: '0.05%' },
 ]
+
+// F&O home V2's hero, "Hero cards" V2 (30 Nov, the user): V1's big index cards, split by product — Equity shows only
+// indices, Commodities only commodities (the products are separate tabs in V2).
+export const heroIndices: Record<'equity' | 'commodities', typeof indices> = {
+  equity: [
+    { name: 'NIFTY 50', expiry: 'Expires Tue', price: '25,133.40', change: 105.12, percent: '0.42%' },
+    { name: 'SENSEX', expiry: 'Expires Thu', price: '82,364.80', change: 311.69, percent: '0.38%' },
+    { name: 'BANK NIFTY', expiry: 'Expires 30 Dec', price: '55,418.20', change: -116.62, percent: '0.21%' },
+    { name: 'FIN NIFTY', expiry: 'Expires 30 Dec', price: '26,402.65', change: 44.81, percent: '0.17%' },
+  ],
+  commodities: [
+    { name: 'GOLD MINI', expiry: 'Expires 5 Dec', price: '76,840.00', change: -4189.42, percent: '5.17%' },
+    { name: 'SILVER MINI', expiry: 'Expires 28 Feb', price: '91,250.00', change: 1419.82, percent: '1.58%' },
+    { name: 'CRUDE OIL', expiry: 'Expires 18 Dec', price: '5,912.00', change: 233.92, percent: '4.12%' },
+    { name: 'NATURAL GAS', expiry: 'Expires 24 Dec', price: '268.40', change: 6.37, percent: '2.43%' },
+  ],
+}
 
 export type Contract = { id: string; name: string; description: string; price: number; change: number; volume: number; side?: 'call' | 'put' }
 export const options: Contract[] = Array.from({ length: 4 }, (_, i) => ({ id: `option-${i}`, name: 'NIFTY 19400 CE', description: 'Call | 14 Jan 26', price: 417, change: 0.1, volume: 12400 + i * 1200, side: 'call' }))
