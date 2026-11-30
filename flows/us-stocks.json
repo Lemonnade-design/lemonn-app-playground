@@ -238,6 +238,7 @@
     "src/flows/us-stocks/screens/money/index.tsx",
     "src/flows/us-stocks/screens/money/useSheetClose.ts",
     "src/flows/us-stocks/screens/orders/CancelOrderSheet.tsx",
+    "src/flows/us-stocks/screens/orders/InOrderCard.module.css",
     "src/flows/us-stocks/screens/orders/InOrderCard.tsx",
     "src/flows/us-stocks/screens/orders/InOrderDetailsScreen.tsx",
     "src/flows/us-stocks/screens/orders/OrderCancelled.tsx",
@@ -401,6 +402,12 @@
     "src/shared/ui/assets/floating-nav/portfolio.svg",
     "src/shared/ui/assets/floating-nav/stocks.svg",
     "src/shared/ui/assets/top-bar/wallet.svg",
+    "src/shared/ui/dash/DashOrb.module.css",
+    "src/shared/ui/dash/DashOrb.tsx",
+    "src/shared/ui/dash/assets/leaf-back.svg",
+    "src/shared/ui/dash/assets/leaf-front.svg",
+    "src/shared/ui/dash/assets/orb-fill.svg",
+    "src/shared/ui/dash/assets/orb-ring.svg",
     "src/shared/ui/scrollReveal.ts",
     "src/shared/userStatus.ts"
   ]

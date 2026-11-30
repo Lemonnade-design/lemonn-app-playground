@@ -285,6 +285,9 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 2026-11-30 — Indian orders: the DASH strip is a rounded grey box (radius 12, padding 12) inset 16 from the card's left, right and bottom, not edge to edge (FLAG L3 gap: Card footer is full-bleed only); the three DASH cases (RELIANCE, HDFCBANK, TATASTEEL) move to the bottom of 24 Nov; the SIP tab starts 16 under the tabs (no heading-row gap); tags are tertiary (SIP status, order details side / status tags).
+- 2026-11-30 — Indian orders: every card case now also sits under 24 Nov (the user: "all different states on the 24th November"). Open adds AMO (BEL), GTT (ADANIPORTS), SL-M trigger pending (EICHERMOT), a NIFTY future; History adds Failed with "1 rule violated" (ADANIENT), Cancelled by a strategy (GRASIM), Partially executed IOC (NESTLEIND), a NIFTY 25900 PE, a cancelled SL leg ("TP/SL order"), MTF 4x (ULTRACEMCO), Boosted MTF (BAJAJ-AUTO), Regular SIP (SHRIRAMFIN), Boosted SIP (DIVISLAB) and an expired GTT (BEL). Older days keep their orders.
+- 2026-11-30 — Indian order card follows the prod card in every case (InOrderCard.tsx, the user: "covered all cases"): tags on top ("2 rules violated", the strategy's name); prod's subtext ("TP/SL order", "Regular SIP" / "Boosted SIP 4x", the GTT line, "MTF 4x" / "Boosted MTF 4x", else the product; History adds " • time") in place of type · product · validity; prod's statuses (Open for every open state, Partially executed, Executed in blue, Cancelled / Failed in red); filled/total quantity ("0/5"); F&O titles ("NIFTY 30 Dec - 26000 CE", a future without strike); History footer "Avg. ₹x" / "At ₹x" / "At Market" with no LTP; the TP/SL summary on the right ("TP (Lmt) 4% • TSL 2%" open, ₹ once closed); DASH's note as the card's grey footer strip with "Place at market" (→ the Indian market pad). SIP cards say "Regular SIP" / "Boosted SIP 4x". New samples: a NIFTY option, a BANKNIFTY future, a TP leg, TP/SL on LT and ITC, MTF on TITAN / BHARTIARTL, DASH notes on RELIANCE / HDFCBANK / TATASTEEL. FLAG (L3 gap): prod's DASH strip is a lime gradient; L3's Card footer strip is grey only. The GTT subtext is ours (prod's text wasn't in the code shared).
 - 30 Nov: Indian order details, Trade history sheet: no trade times and no avg. price (prod's trade has price, shares and total only); Total row = total price + shares.
 - 30 Nov: Indian order details: a failed TP/SL leg's reason moves from the red "Failure reason" row to the header Aerobar (danger), as other statuses; Order status steps lose their times (prod's stepper gets labels only).
 - 30 Nov: Indian order details: the last Order status step follows the status: check (executed, partly executed), red cross (rejected), grey cross (cancelled, expired; FLAG L3 gap: no neutral ended step). App-wide: grey Aerobars on surface/secondary, not tertiary (src/local-tokens.css; FLAG L3 gap).
@@ -30721,7 +30724,7 @@ export function useOrdersTab(initialMarket: OrderMarket = 'in'): { controls: Rea
       ) : tab !== 'sip' ? (
         <InOrders part="list" {...inProps} />
       ) : sips.length ? (
-        <Stack as="ul" gap="16" className={styles.list} aria-label="Indian SIPs">
+        <Stack as="ul" gap="16" className={styles.list} aria-label="Indian SIPs" data-sip-list="">
           {sips.map((sip) => <li key={sip.id}><InSipCard sip={sip} /></li>)}
         </Stack>
       ) : (
@@ -31901,6 +31904,12 @@ export function HoldingsTab({ market, onMarket, sort, onSort, sheetRef }: { mark
 /* Room for the heading row that hangs over the list (OrdersTab.module.css .headingRow): 12 + a 32 button + 12. */
 .ordersPage.ordersPage {
   padding-top: calc(var(--l3-spacing-12) * 2 + var(--l3-size-32));
+}
+
+/* SIP has no heading row hanging over its list (30 Nov, the user: "a lot of extra spacing on top"): its cards start 16
+   under the tab row. */
+.ordersPage.ordersPage:has([data-sip-list]) {
+  padding-top: var(--l3-spacing-16);
 }
 ```
 
@@ -37898,81 +37907,194 @@ export function CancelOrderSheet({ open, order, onKeep, onCancel }: { open: bool
 }
 ```
 
+### `src/flows/us-stocks/screens/orders/InOrderCard.module.css`
+
+```css
+/* Indian order card: the DASH strip in the card's grey footer (prod's DashOrderCard). Layout is L3 Stack. */
+
+/* The DASH orb at the size of the top bar's DASH pill (local token, no L3 size). FLAG (L3 gap): prod's strip has a
+   lime DASH gradient; L3's Card footer strip is surface/secondary only. */
+.orb {
+  display: inline-flex;
+  flex: none;
+  --orb-box: var(--app-dash-orb-pill);
+}
+
+.dashNote {
+  flex: 1;
+  min-width: 0;
+  font: var(--l3-text-description-12);
+  color: var(--l3-content-primary);
+}
+```
+
 ### `src/flows/us-stocks/screens/orders/InOrderCard.tsx`
 
 ```tsx
-// One Indian order (or stock SIP) in Portfolio → Orders: the US OrderCard's layout in ₹ — type · product · validity,
-// status and side tags; the symbol (no logo, 30 Nov) and quantity; the live LTP and the order's own price. An order card is an L3
-// clickable Card (its raised shadow, as the US cards) that opens Indian Order Details (24 Nov); a SIP card stays a static
-// Card: SIPs have no page yet. Data: indianOrders.ts.
+// One Indian order (or stock SIP) in Portfolio → Orders. Since 30 Nov (the user: "check the Dev code … covered all
+// cases") it follows the prod order card (order_card_new.dart + orders_ui_state.dart) case by case:
+// - Tags on top, only when there are any: "N rules violated" (Proceed anyway on the pad) and the strategy that placed it.
+// - Subtext, one of (prod's order): "TP/SL order" (a TP / SL leg) → "Regular SIP" / "Boosted SIP 4x" → the GTT line →
+//   "MTF 4x" / "Boosted MTF 4x" → the product. A History card adds " • time". No order type or validity.
+// - Status as prod: Open (every open status, AMO / GTT / trigger pending included), Partially executed, Executed (blue),
+//   Cancelled (expired too) and Failed (rejected) in red; then Buy / Sell.
+// - Title: the symbol, or an F&O contract "NIFTY 30 Dec - 26000 CE" (no strike for a future). Right: filled/total
+//   ("0/5"); with TP/SL on an open order, "0/10 • At ₹3,664".
+// - Footer: Open → LTP, then the order's price ("At ₹x" / "At Market"). History → "Avg. ₹x" (or the price). The TP/SL
+//   summary takes the right side when the order has one: "TP (Lmt) 4% • TSL 2%" open, in ₹ once closed or for F&O.
+// - DASH's note on an open order as a grey footer strip, with "Place at market" (→ the Indian market order pad).
+// An order card is a clickable Card that opens Indian Order Details; a SIP card stays static (SIPs have no page yet).
+import { Button } from '@l3/components/Button'
 import { Card } from '@l3/components/Card'
+import { Icon } from '@l3/components/Icon'
 import { Stack } from '@l3/components/Stack'
 import { Tag, type TagColor } from '@l3/components/Tag'
+import { msWarning } from '@l3/icons/material'
 import { getCompany, useMarketSnapshot } from '../../../../shared/data/companies'
 import { formatInr } from '../../../../shared/money'
-import { IN_OPEN_STATUSES, IN_STATUS_TAG, IN_TYPE_LABEL, type InOrder, type InSip } from './indianOrders'
+import { setPadMarket } from '../../../../shared/padMarket'
+import { DashOrb } from '../../../../shared/ui/dash/DashOrb'
+import { useUsNav } from '../../nav'
+import { BUY_PAD, SELL_PAD_HOLDING } from '../activation/ids'
+import { IN_OPEN_STATUSES, IN_TYPE_LABEL, type InOrder, type InOrderStatus, type InSip } from './indianOrders'
 import styles from './OrderCard.module.css'
+import own from './InOrderCard.module.css'
 
-const TONE_COLOR: Record<'warning' | 'positive' | 'negative' | 'neutral', TagColor> = {
-  warning: 'processing',
-  positive: 'success',
-  negative: 'error',
-  neutral: 'neutral',
+/** Prod's card statuses (getOrderStatusText) and pill colours: open → tangerine, executed → blue, ended → red. */
+const CARD_STATUS: Record<InOrderStatus, { label: string; color: TagColor }> = {
+  open: { label: 'Open', color: 'processing' },
+  amo: { label: 'Open', color: 'processing' },
+  partial: { label: 'Open', color: 'processing' },
+  'trigger-pending': { label: 'Open', color: 'processing' },
+  gtt: { label: 'Open', color: 'processing' },
+  'partial-executed': { label: 'Partially executed', color: 'processing' },
+  executed: { label: 'Executed', color: 'discover' },
+  cancelled: { label: 'Cancelled', color: 'error' },
+  expired: { label: 'Cancelled', color: 'error' },
+  rejected: { label: 'Failed', color: 'error' },
 }
 
-/** Quantity: "11/25" while some (not all) shares went through, otherwise the shares asked for. */
-const quantity = (o: InOrder) => (o.filled > 0 && o.filled < o.qty ? `${o.filled}/${o.qty}` : `${o.qty}`)
+/** Prod's getOrderSubText. The GTT line is ours: prod's ordersCardGtdMsg text wasn't in the code shared. */
+function subtext(o: InOrder): string {
+  if (o.leg) return 'TP/SL order'
+  if (o.sip) return o.sip === 'boosted' && o.mtf ? `Boosted SIP ${o.mtf.x}x` : 'Regular SIP'
+  if (o.validity === 'GTT') return 'GTT · valid for a year'
+  if (o.mtf) return `${o.mtf.boosted ? 'Boosted MTF' : 'MTF'} ${o.mtf.x}x`
+  return o.product
+}
 
-/** The order's own price: Avg once shares went through (History), else its trigger / limit / Mkt. */
-function orderPrice(o: InOrder): { label: string; value?: number } {
-  if (!IN_OPEN_STATUSES.includes(o.status) && o.filled > 0 && o.avgPrice !== undefined) return { label: 'Avg', value: o.avgPrice }
-  if ((o.type === 'sl' || o.type === 'sl-m' || o.status === 'gtt') && o.triggerPrice !== undefined) return { label: 'Trigger', value: o.triggerPrice }
-  if (o.limitPrice !== undefined) return { label: 'At limit', value: o.limitPrice }
-  return { label: 'Mkt' }
+/** "NIFTY 30 Dec - 26000 CE", "BANKNIFTY 30 Dec - FUT"; a stock is its symbol (prod's ordersCardTitleText). */
+function title(o: InOrder): string {
+  if (!o.contract) return o.sym
+  const { expiry, strike, kind } = o.contract
+  return `${o.sym} ${expiry} -${strike === undefined ? '' : ` ${strike}`} ${kind}`
+}
+
+/** ₹ without trailing zeros, lakh / crore when large (prod's nFormatterforLakhAndCrore, removeTrailingZeros). */
+const inrShort = (n: number) => formatInr(n, { compact: true }).replace(/(\.\d*?)0+(\D*)$/, '$1$2').replace(/\.(\D*)$/, '$1')
+const pctShort = (n: number) => `${Number(n.toFixed(2))}%`
+
+/** The order's own price (prod's priceValueTextNew): Avg. once closed with fills, At Market, or At ₹ its price. */
+function priceText(o: InOrder, open: boolean): { label: string; value?: string } {
+  if (!open && o.filled > 0 && o.avgPrice !== undefined) return { label: 'Avg.', value: formatInr(o.avgPrice) }
+  if (o.type === 'market' || o.type === 'sl-m') return { label: 'At Market' }
+  return { label: 'At', value: o.limitPrice === undefined ? undefined : formatInr(o.limitPrice) }
+}
+
+/** Prod's TP/SL card summary: % from the order's price while open (equity), ₹ once closed or for F&O. */
+function tpslText(o: InOrder, open: boolean): string {
+  if (!o.tpsl) return ''
+  const inPct = open && !o.contract
+  const part = (name: string, leg: { pct: number; price: number; type: 'market' | 'limit' }) =>
+    `${name}${leg.type === 'limit' ? ' (Lmt)' : ''} ${inPct ? pctShort(leg.pct) : inrShort(leg.price)}`
+  return [o.tpsl.tp && part('TP', o.tpsl.tp), o.tpsl.sl && part(o.tpsl.sl.trailing ? 'TSL' : 'SL', o.tpsl.sl)].filter(Boolean).join(' • ')
+}
+
+/** "Avg. ₹258.65": the secondary word, then the primary value. */
+function Figure({ label, value }: { label: string; value?: string }) {
+  return (
+    <span className={styles.figure}>
+      <span className={styles.label}>{label}{value === undefined ? '' : ' '}</span>
+      {value}
+    </span>
+  )
 }
 
 export function InOrderCard({ order, onOpen }: { order: InOrder; onOpen: () => void }) {
   useMarketSnapshot() // re-render when prices tick (the LTP)
-  const status = IN_STATUS_TAG[order.status]
-  const price = orderPrice(order)
-  const ltp = getCompany(order.sym)?.market?.price ?? 0
+  const { go } = useUsNav()
+  const open = IN_OPEN_STATUSES.includes(order.status)
+  const status = CARD_STATUS[order.status]
+  const price = priceText(order, open)
+  const tpsl = tpslText(order, open)
+  const ltp = order.ltp ?? getCompany(order.sym)?.market?.price ?? 0
   const side = order.side === 'buy' ? 'Buy' : 'Sell'
+  const qty = `${order.filled}/${order.qty}`
+  const time = (order.doneAt ?? order.placedAt).split(', ').pop()
+  // With TP/SL on an open order the price moves up beside the quantity (prod's tradeQuantityWithPriceValueText).
+  const qtyLine = order.tpsl && open ? `${qty} • ${price.label}${price.value ? ` ${price.value}` : ''}` : qty
+  const hasTags = Boolean(order.violations || order.strategyName)
+  const placeAtMarket = () => {
+    setPadMarket('india')
+    go(order.side === 'buy' ? BUY_PAD : SELL_PAD_HOLDING)
+  }
+  const dash = open && order.dash ? (
+    <Stack direction="horizontal" align="center" gap="08">
+      <span className={own.orb} aria-hidden="true"><DashOrb size="sm" halo={false} /></span>
+      <span className={own.dashNote}>{order.dash.message}</span>
+      {order.dash.placeAtMarket && <Button variant="tertiary" size="sm" onClick={placeAtMarket}>Place at market</Button>}
+    </Stack>
+  ) : undefined
   return (
-    <Card className={styles.noShadow} onClick={onOpen} aria-label={`${side} ${order.sym}, ${IN_TYPE_LABEL[order.type]} order, ${status.label}. Open order details`}>
+    <Card
+      className={styles.noShadow}
+      onClick={onOpen}
+      footer={dash}
+      footerFilled={Boolean(dash)}
+      aria-label={`${side} ${title(order)}, ${IN_TYPE_LABEL[order.type]} order, ${status.label}. Open order details`}
+    >
       <Stack gap="08">
-        <Stack direction="horizontal" align="center" justify="between" gap="08">
-          <span className={styles.meta}>{IN_TYPE_LABEL[order.type]} · {order.product} · {order.validity}</span>
+        {hasTags && (
           <Stack direction="horizontal" align="center" gap="04">
-            <Tag variant="tertiary" size="sm" color={TONE_COLOR[status.tone]}>{status.label}</Tag>
+            {order.violations ? (
+              <Tag variant="tertiary" size="sm" color="warning" iconLeft={<Icon icon={msWarning} size={12} />}>
+                {order.violations} {order.violations === 1 ? 'rule' : 'rules'} violated
+              </Tag>
+            ) : null}
+            {order.strategyName && <Tag variant="tertiary" size="sm" color="indigo">{order.strategyName}</Tag>}
+          </Stack>
+        )}
+        <Stack direction="horizontal" align="center" justify="between" gap="08">
+          <span className={styles.meta}>{open ? subtext(order) : `${subtext(order)} • ${time}`}</span>
+          <Stack direction="horizontal" align="center" gap="04">
+            <Tag variant="tertiary" size="sm" color={status.color}>{status.label}</Tag>
             <Tag variant="tertiary" size="sm" color={order.side === 'buy' ? 'profit' : 'loss'}>{side}</Tag>
           </Stack>
         </Stack>
         <Stack direction="horizontal" align="center" justify="between" gap="08">
-          {/* No company logo (30 Nov, the user): the symbol alone. */}
-          <span className={[styles.name, styles.sym].join(' ')}>{order.sym}</span>
-          <span className={styles.figure}><span className={styles.label}>Qty </span>{quantity(order)}</span>
+          <span className={[styles.name, styles.sym].join(' ')}>{title(order)}</span>
+          <span className={styles.figure}>{qtyLine}</span>
         </Stack>
         <Stack direction="horizontal" align="center" justify="between" gap="08">
-          <span className={styles.figure}><span className={styles.label}>LTP </span>{formatInr(ltp)}</span>
-          <span className={styles.figure}>
-            <span className={styles.label}>{price.label}{price.value === undefined ? '' : ' '}</span>
-            {price.value === undefined ? null : formatInr(price.value)}
-          </span>
+          {open ? <Figure label="LTP" value={formatInr(ltp)} /> : <Figure {...price} />}
+          {order.leg || tpsl ? <span className={styles.figure}>{tpsl}</span> : open ? <Figure {...price} /> : null}
         </Stack>
       </Stack>
     </Card>
   )
 }
 
-/** A stock SIP: frequency, status tag; logo, symbol and amount; instalments done and the next date. */
+/** A stock SIP: "Regular SIP" / "Boosted SIP 4x" (prod's subtext) · frequency, status; symbol and amount; instalments
+ *  done and the next date. */
 export function InSipCard({ sip }: { sip: InSip }) {
   const active = sip.status === 'active'
+  const kind = sip.boosted ? `Boosted SIP ${sip.boosted}x` : 'Regular SIP'
   return (
-    <Card className={styles.noShadow} aria-label={`${sip.sym} SIP, ${formatInr(sip.amount, { decimals: 0 })} ${sip.frequency.toLowerCase()}, ${active ? 'active' : 'paused'}`}>
+    <Card className={styles.noShadow} aria-label={`${sip.sym} ${kind}, ${formatInr(sip.amount, { decimals: 0 })} ${sip.frequency.toLowerCase()}, ${active ? 'active' : 'paused'}`}>
       <Stack gap="08">
         <Stack direction="horizontal" align="center" justify="between" gap="08">
-          <span className={styles.meta}>SIP · {sip.frequency}</span>
-          <Tag variant="secondary" size="sm" color={active ? 'success' : 'neutral'}>{active ? 'Active' : 'Paused'}</Tag>
+          <span className={styles.meta}>{kind} · {sip.frequency}</span>
+          <Tag variant="tertiary" size="sm" color={active ? 'success' : 'neutral'}>{active ? 'Active' : 'Paused'}</Tag>
         </Stack>
         <Stack direction="horizontal" align="center" justify="between" gap="08">
           <span className={[styles.name, styles.sym].join(' ')}>{sip.sym}</span>
@@ -38244,7 +38366,7 @@ function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order
             iconLeft={<Avatar src={company?.logoUrl} initials={company?.initials ?? order.sym.slice(0, 2)} size={40} />}
             label={company?.name ?? order.sym}
             description={`${order.sym} · NSE`}
-            trailing={<Tag variant="secondary" color={order.side === 'buy' ? 'profit' : 'loss'} size="sm">{sideLabel}</Tag>}
+            trailing={<Tag variant="tertiary" color={order.side === 'buy' ? 'profit' : 'loss'} size="sm">{sideLabel}</Tag>}
           />
           <Section paddingInline="16" paddingBlock="08" gap="12">
             <Stack direction="horizontal" justify="between" align="center" gap="12">
@@ -38378,7 +38500,7 @@ function TpslRows({ leg, name, short, sign }: { leg: InTpslLeg; name: string; sh
       <KeyValueRow
         label={name}
         value={`${inr(leg.price)} (${sign}${leg.pct}%)`}
-        valueEnd={tag && <Tag variant="secondary" color={tag.color} size="sm">{tag.label}</Tag>}
+        valueEnd={tag && <Tag variant="tertiary" color={tag.color} size="sm">{tag.label}</Tag>}
       />
       <KeyValueRow label={`${short} order type`} value={leg.type === 'limit' ? 'Limit' : 'Market'} />
     </>
@@ -38856,6 +38978,20 @@ function Cancelled({ order, fromLoader, onDone }: { order: CancelledOrder; fromL
   box-shadow: none;
   background: none;
   padding: var(--l3-spacing-16); /* 30 Nov, the user: 16 inside, the date row lines up */
+}
+/* A card with a footer strip (the Indian card's DASH note, 30 Nov, the user): the body keeps its 16; the grey strip is a
+   rounded box (radius 12) inset 16 from the left, right and bottom, like the rest of the card's content — not edge to
+   edge. FLAG (L3 gap): L3's Card footer strip is full-bleed only; no inset / rounded option. */
+.dayGroups[data-look='card'] .dayList > li > [data-interactive][data-variant][data-footer] {
+  padding: 0;
+}
+.dayGroups[data-look='card'] .dayList > li > [data-footer] > :first-child {
+  padding: var(--l3-spacing-16);
+}
+.dayGroups[data-look='card'] .dayList > li > [data-footer] > :last-child {
+  margin: 0 var(--l3-spacing-16) var(--l3-spacing-16);
+  padding: var(--l3-spacing-12);
+  border-radius: var(--l3-radius-12);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -39341,7 +39477,7 @@ export function OrderDetailsScreen({ backdrop, order: given }: { backdrop?: bool
             iconLeft={logo}
             label={asset.name}
             description={`${order.sym} · ${asset.exchange}`}
-            trailing={<Tag variant="secondary" color={order.side === 'buy' ? 'profit' : 'loss'} size="sm">{sideLabel}</Tag>}
+            trailing={<Tag variant="tertiary" color={order.side === 'buy' ? 'profit' : 'loss'} size="sm">{sideLabel}</Tag>}
             iconRight={<Icon icon={msChevronRight} />}
           />
           <Section paddingInline="16" paddingBlock="08" gap="12">
@@ -40837,6 +40973,17 @@ export type InOrder = {
   leg?: { of: 'tp' | 'sl'; parent: string }
   /** Prototype: the exchange refuses the cancel (the "cancellation failed" toast). */
   cancelFails?: boolean
+  // ── For the orders list card (30 Nov, the user's call: every case of the developer's prod card) ──
+  /** Pre-trade rules the user went past with "Proceed anyway" on this order: the card's "N rule violated" tag. */
+  violations?: number
+  /** The strategy that placed it (source 'strategy'): the card's strategy tag. */
+  strategyName?: string
+  /** DASH's note on an open order, and whether it offers "Place at market" (the strip under the card). */
+  dash?: { message: string; placeAtMarket?: boolean }
+  /** An F&O contract: the card title reads "NIFTY 30 Dec - 26000 CE" (no strike for a future); `sym` is the underlying. */
+  contract?: { expiry: string; strike?: number; kind: 'CE' | 'PE' | 'FUT' }
+  /** The last price when `sym` isn't a listed company (an F&O contract). */
+  ltp?: number
 }
 
 /** One trade: shares filled at a price, at a time. */
@@ -40848,21 +40995,18 @@ export type InTpsl = { tp?: InTpslLeg; sl?: InTpslLeg & { trailing?: boolean } }
 
 /** Orders still working — the Open list (today is Mon 24 Nov). */
 export const inOpenOrders: InOrder[] = [
-  { id: 'in-o1', sym: 'RELIANCE', side: 'buy', type: 'limit', product: 'Delivery', qty: 10, filled: 0, limitPrice: 1172, status: 'open', validity: 'Day', placedAt: '24 Nov, 10:42 AM' },
-  { id: 'in-o2', sym: 'HDFCBANK', side: 'buy', type: 'limit', product: 'Delivery', qty: 25, filled: 11, limitPrice: 692.5, avgPrice: 692.35, status: 'partial', validity: 'Day', placedAt: '24 Nov, 9:31 AM' },
-  { id: 'in-o3', sym: 'TATASTEEL', side: 'sell', type: 'sl', product: 'Intraday', qty: 100, filled: 0, triggerPrice: 168, limitPrice: 167.5, status: 'trigger-pending', validity: 'Day', placedAt: '24 Nov, 11:05 AM' },
   // A busy day (30 Nov, the user: "20–30 orders in one day, to test an open day with many"): 22 more on 24 Nov.
-  { id: 'in-o6', sym: 'ITC', side: 'sell', type: 'limit', product: 'Delivery', qty: 40, filled: 0, limitPrice: 262.5, status: 'open', validity: 'Day', placedAt: '24 Nov, 3:12 PM' },
-  { id: 'in-o7', sym: 'SBIN', side: 'buy', type: 'limit', product: 'Intraday', qty: 15, filled: 0, limitPrice: 960.5, status: 'open', validity: 'Day', placedAt: '24 Nov, 2:58 PM' },
+  { id: 'in-o6', sym: 'ITC', side: 'sell', type: 'limit', product: 'Delivery', qty: 40, filled: 0, limitPrice: 262.5, status: 'open', validity: 'Day', placedAt: '24 Nov, 3:12 PM', violations: 2 },
+  { id: 'in-o7', sym: 'SBIN', side: 'buy', type: 'limit', product: 'Intraday', qty: 15, filled: 0, limitPrice: 960.5, status: 'open', validity: 'Day', placedAt: '24 Nov, 2:58 PM', source: 'strategy', strategyName: 'Momentum breakout' },
   { id: 'in-o8', sym: 'ICICIBANK', side: 'buy', type: 'sl', product: 'Delivery', qty: 50, filled: 0, triggerPrice: 1427, limitPrice: 1431, status: 'trigger-pending', validity: 'Day', placedAt: '24 Nov, 2:41 PM' },
   { id: 'in-o9', sym: 'AXISBANK', side: 'sell', type: 'limit', product: 'Delivery', qty: 5, filled: 0, limitPrice: 1243, status: 'open', validity: 'Day', placedAt: '24 Nov, 2:27 PM' },
   { id: 'in-o10', sym: 'WIPRO', side: 'buy', type: 'limit', product: 'Delivery', qty: 10, filled: 5, limitPrice: 245.0, avgPrice: 245.0, status: 'partial', validity: 'Day', placedAt: '24 Nov, 2:05 PM' },
-  { id: 'in-o11', sym: 'LT', side: 'buy', type: 'limit', product: 'Intraday', qty: 10, filled: 0, limitPrice: 3664, status: 'open', validity: 'Day', placedAt: '24 Nov, 1:49 PM' },
+  { id: 'in-o11', sym: 'LT', side: 'buy', type: 'limit', product: 'Intraday', qty: 10, filled: 0, limitPrice: 3664, status: 'open', validity: 'Day', placedAt: '24 Nov, 1:49 PM', tpsl: { tp: { pct: 4, price: 3810.55, type: 'limit', status: 'pending' }, sl: { pct: 2, price: 3590.7, type: 'market', status: 'pending', trailing: true } } },
   { id: 'in-o12', sym: 'MARUTI', side: 'sell', type: 'limit', product: 'Delivery', qty: 40, filled: 0, limitPrice: 11327, status: 'open', validity: 'Day', placedAt: '24 Nov, 1:32 PM' },
   { id: 'in-o13', sym: 'NTPC', side: 'buy', type: 'sl', product: 'Delivery', qty: 5, filled: 0, triggerPrice: 311.5, limitPrice: 312.5, status: 'trigger-pending', validity: 'Day', placedAt: '24 Nov, 1:10 PM' },
-  { id: 'in-o14', sym: 'TITAN', side: 'buy', type: 'limit', product: 'Delivery', qty: 20, filled: 0, limitPrice: 4283, status: 'open', validity: 'Day', placedAt: '24 Nov, 12:54 PM' },
+  { id: 'in-o14', sym: 'TITAN', side: 'buy', type: 'limit', product: 'Delivery', qty: 20, filled: 0, limitPrice: 4283, status: 'open', validity: 'Day', placedAt: '24 Nov, 12:54 PM', mtf: { x: 4 } },
   { id: 'in-o15', sym: 'SUNPHARMA', side: 'sell', type: 'limit', product: 'Intraday', qty: 5, filled: 0, limitPrice: 1771, status: 'open', validity: 'Day', placedAt: '24 Nov, 12:31 PM' },
-  { id: 'in-o16', sym: 'BHARTIARTL', side: 'buy', type: 'limit', product: 'Delivery', qty: 10, filled: 5, limitPrice: 1852, avgPrice: 1852, status: 'partial', validity: 'Day', placedAt: '24 Nov, 12:08 PM' },
+  { id: 'in-o16', sym: 'BHARTIARTL', side: 'buy', type: 'limit', product: 'Delivery', qty: 10, filled: 5, limitPrice: 1852, avgPrice: 1852, status: 'partial', validity: 'Day', placedAt: '24 Nov, 12:08 PM', mtf: { x: 4, boosted: true } },
   { id: 'in-o17', sym: 'KOTAKBANK', side: 'buy', type: 'limit', product: 'Delivery', qty: 50, filled: 0, limitPrice: 2108, status: 'open', validity: 'Day', placedAt: '24 Nov, 11:52 AM' },
   { id: 'in-o18', sym: 'ASIANPAINT', side: 'sell', type: 'sl', product: 'Delivery', qty: 50, filled: 0, triggerPrice: 2241, limitPrice: 2234, status: 'trigger-pending', validity: 'Day', placedAt: '24 Nov, 11:38 AM' },
   { id: 'in-o19', sym: 'ONGC', side: 'buy', type: 'limit', product: 'Intraday', qty: 10, filled: 0, limitPrice: 238.5, status: 'open', validity: 'Day', placedAt: '24 Nov, 11:21 AM' },
@@ -40874,14 +41018,41 @@ export const inOpenOrders: InOrder[] = [
   { id: 'in-o25', sym: 'HINDALCO', side: 'buy', type: 'limit', product: 'Delivery', qty: 20, filled: 0, limitPrice: 695.0, status: 'open', validity: 'Day', placedAt: '24 Nov, 9:47 AM' },
   { id: 'in-o26', sym: 'TATASTEEL', side: 'buy', type: 'limit', product: 'Delivery', qty: 5, filled: 0, limitPrice: 166.0, status: 'open', validity: 'Day', placedAt: '24 Nov, 9:36 AM' },
   { id: 'in-o27', sym: 'IRFC', side: 'sell', type: 'limit', product: 'Intraday', qty: 50, filled: 0, limitPrice: 123.5, status: 'open', validity: 'Day', placedAt: '24 Nov, 9:24 AM' },
+  // Every open case on today's card group too (30 Nov, the user: "all different states on the 24th November"):
+  // AMO, GTT, an SL-M waiting for its trigger, an F&O future.
+  { id: 'in-o29', sym: 'BEL', side: 'buy', type: 'limit', product: 'Delivery', qty: 25, filled: 0, limitPrice: 360, status: 'amo', validity: 'Day', placedAt: '24 Nov, 8:05 AM' },
+  { id: 'in-o30', sym: 'ADANIPORTS', side: 'buy', type: 'limit', product: 'Delivery', qty: 6, filled: 0, triggerPrice: 1700, limitPrice: 1705, status: 'gtt', validity: 'GTT', placedAt: '24 Nov, 9:35 AM' },
+  { id: 'in-o31', sym: 'EICHERMOT', side: 'sell', type: 'sl-m', product: 'Intraday', qty: 3, filled: 0, triggerPrice: 7010, status: 'trigger-pending', validity: 'Day', placedAt: '24 Nov, 10:48 AM' },
+  { id: 'in-o32', sym: 'NIFTY', side: 'sell', type: 'limit', product: 'Intraday', qty: 75, filled: 0, limitPrice: 26150, ltp: 26085.4, status: 'open', validity: 'Day', placedAt: '24 Nov, 11:02 AM', contract: { expiry: '30 Dec', kind: 'FUT' } },
+  // F&O (30 Nov, the prod card's contract title): a NIFTY option.
+  { id: 'in-o28', sym: 'NIFTY', side: 'buy', type: 'limit', product: 'Intraday', qty: 75, filled: 0, limitPrice: 142.5, ltp: 148.35, status: 'open', validity: 'Day', placedAt: '24 Nov, 10:20 AM', contract: { expiry: '30 Dec', strike: 26000, kind: 'CE' } },
+  // DASH notes (30 Nov, the user): at the bottom of the day.
+  { id: 'in-o1', sym: 'RELIANCE', side: 'buy', type: 'limit', product: 'Delivery', qty: 10, filled: 0, limitPrice: 1172, status: 'open', validity: 'Day', placedAt: '24 Nov, 10:42 AM', dash: { message: 'The price is moving away: this may not fill today.', placeAtMarket: true } },
+  { id: 'in-o2', sym: 'HDFCBANK', side: 'buy', type: 'limit', product: 'Delivery', qty: 25, filled: 11, limitPrice: 692.5, avgPrice: 692.35, status: 'partial', validity: 'Day', placedAt: '24 Nov, 9:31 AM', dash: { message: 'Few sellers near ₹692.50: the rest may fill slowly.', placeAtMarket: true } },
+  { id: 'in-o3', sym: 'TATASTEEL', side: 'sell', type: 'sl', product: 'Intraday', qty: 100, filled: 0, triggerPrice: 168, limitPrice: 167.5, status: 'trigger-pending', validity: 'Day', placedAt: '24 Nov, 11:05 AM', dash: { message: 'TATASTEEL is close to your trigger.' } },
   { id: 'in-o4', sym: 'INFY', side: 'buy', type: 'limit', product: 'Delivery', qty: 8, filled: 0, limitPrice: 1140, status: 'amo', validity: 'Day', placedAt: '23 Nov, 8:14 PM' },
   { id: 'in-o5', sym: 'TCS', side: 'buy', type: 'limit', product: 'Delivery', qty: 4, filled: 0, triggerPrice: 2420, limitPrice: 2425, status: 'gtt', validity: 'GTT', placedAt: '18 Nov, 2:20 PM' },
 ]
 
 /** Finished orders — the History list, newest first. */
 export const inHistoryOrders: InOrder[] = [
-  { id: 'in-h1', sym: 'ITC', side: 'buy', type: 'market', product: 'Delivery', qty: 50, filled: 50, avgPrice: 258.65, status: 'executed', validity: 'Day', placedAt: '24 Nov, 9:16 AM', doneAt: '24 Nov, 9:16 AM', fills: [{ qty: 30, price: 258.6 }, { qty: 20, price: 258.72 }] },
+  // A TP leg as its own order: the card says "TP/SL order" (30 Nov, the prod card's cases).
+  { id: 'in-h7', sym: 'HDFCBANK', side: 'sell', type: 'limit', product: 'Intraday', qty: 30, filled: 30, limitPrice: 694.8, avgPrice: 694.85, status: 'executed', validity: 'Day', placedAt: '24 Nov, 9:18 AM', doneAt: '24 Nov, 1:42 PM', leg: { of: 'tp', parent: 'in-t3' } },
+  { id: 'in-h13', sym: 'HDFCBANK', side: 'sell', type: 'sl-m', product: 'Intraday', qty: 30, filled: 0, triggerPrice: 670.95, status: 'cancelled', validity: 'Day', placedAt: '24 Nov, 9:18 AM', doneAt: '24 Nov, 1:42 PM', leg: { of: 'sl', parent: 'in-t3' }, reason: 'Your target was hit first, so this stop loss was cancelled.' },
+  // Every History case on 24 Nov too (30 Nov, the user: "all different states on the 24th November"), newest first.
+  { id: 'in-h9', sym: 'ADANIENT', side: 'buy', type: 'limit', product: 'Intraday', qty: 20, filled: 0, limitPrice: 2540, status: 'rejected', validity: 'Day', placedAt: '24 Nov, 12:10 PM', doneAt: '24 Nov, 12:10 PM', violations: 1, reason: 'Not enough margin: ₹50,800.00 needed, ₹32,410.55 available.' },
+  { id: 'in-h10', sym: 'GRASIM', side: 'sell', type: 'limit', product: 'Delivery', qty: 4, filled: 0, limitPrice: 2930, status: 'cancelled', validity: 'Day', placedAt: '24 Nov, 11:48 AM', doneAt: '24 Nov, 12:02 PM', source: 'strategy', strategyName: 'Momentum breakout' },
+  { id: 'in-h11', sym: 'NESTLEIND', side: 'buy', type: 'limit', product: 'Delivery', qty: 15, filled: 9, limitPrice: 1188, avgPrice: 1187.6, status: 'partial-executed', validity: 'IOC', placedAt: '24 Nov, 11:20 AM', doneAt: '24 Nov, 11:20 AM', reason: 'An IOC order: 9 of 15 shares filled at once, the rest was cancelled.', fills: [{ qty: 9, price: 1187.6 }] },
+  { id: 'in-h12', sym: 'NIFTY', side: 'buy', type: 'market', product: 'Intraday', qty: 75, filled: 75, avgPrice: 96.4, ltp: 101.2, status: 'executed', validity: 'Day', placedAt: '24 Nov, 10:55 AM', doneAt: '24 Nov, 10:55 AM', contract: { expiry: '2 Dec', strike: 25900, kind: 'PE' }, fills: [{ qty: 75, price: 96.4 }] },
+  { id: 'in-h14', sym: 'ULTRACEMCO', side: 'buy', type: 'market', product: 'Delivery', qty: 2, filled: 2, avgPrice: 10962.5, status: 'executed', validity: 'Day', placedAt: '24 Nov, 10:20 AM', doneAt: '24 Nov, 10:20 AM', mtf: { x: 4 }, fills: [{ qty: 2, price: 10962.5 }] },
+  { id: 'in-h15', sym: 'BAJAJ-AUTO', side: 'buy', type: 'market', product: 'Delivery', qty: 2, filled: 2, avgPrice: 10148, status: 'executed', validity: 'Day', placedAt: '24 Nov, 10:02 AM', doneAt: '24 Nov, 10:02 AM', mtf: { x: 4, boosted: true }, fills: [{ qty: 2, price: 10148 }] },
+  { id: 'in-h1', sym: 'ITC', side: 'buy', type: 'market', product: 'Delivery', qty: 50, filled: 50, avgPrice: 258.65, status: 'executed', validity: 'Day', placedAt: '24 Nov, 9:16 AM', doneAt: '24 Nov, 9:16 AM', fills: [{ qty: 30, price: 258.6 }, { qty: 20, price: 258.72 }], tpsl: { tp: { pct: 5, price: 271.6, type: 'limit', status: 'pending' }, sl: { pct: 3, price: 250.9, type: 'market', status: 'pending', trailing: true } } },
+  { id: 'in-h16', sym: 'SHRIRAMFIN', side: 'buy', type: 'market', product: 'Delivery', qty: 5, filled: 5, avgPrice: 899.8, status: 'executed', validity: 'Day', placedAt: '24 Nov, 9:15 AM', doneAt: '24 Nov, 9:15 AM', sip: 'regular', fills: [{ qty: 5, price: 899.8 }] },
+  { id: 'in-h17', sym: 'DIVISLAB', side: 'buy', type: 'market', product: 'Delivery', qty: 2, filled: 2, avgPrice: 9158.5, status: 'executed', validity: 'Day', placedAt: '24 Nov, 9:15 AM', doneAt: '24 Nov, 9:15 AM', sip: 'boosted', mtf: { x: 4, boosted: true }, fills: [{ qty: 2, price: 9158.5 }] },
+  { id: 'in-h18', sym: 'BEL', side: 'buy', type: 'limit', product: 'Delivery', qty: 40, filled: 0, limitPrice: 355, status: 'expired', validity: 'GTT', placedAt: '24 Nov, 9:15 AM', doneAt: '24 Nov, 9:15 AM', reason: 'This GTT reached its end date without its trigger being hit.' },
   { id: 'in-h2', sym: 'SBIN', side: 'sell', type: 'limit', product: 'Intraday', qty: 20, filled: 20, limitPrice: 975, avgPrice: 975.2, status: 'executed', validity: 'Day', placedAt: '21 Nov, 10:02 AM', doneAt: '21 Nov, 10:04 AM' },
+  // An F&O future (30 Nov): the card title has no strike.
+  { id: 'in-h8', sym: 'BANKNIFTY', side: 'sell', type: 'market', product: 'Intraday', qty: 35, filled: 35, avgPrice: 59210.4, ltp: 59150, status: 'executed', validity: 'Day', placedAt: '21 Nov, 9:20 AM', doneAt: '21 Nov, 9:20 AM', contract: { expiry: '30 Dec', kind: 'FUT' } },
   { id: 'in-h3', sym: 'BHARTIARTL', side: 'buy', type: 'limit', product: 'Delivery', qty: 12, filled: 7, limitPrice: 1880, avgPrice: 1879.4, status: 'partial-executed', validity: 'Day', placedAt: '20 Nov, 1:48 PM', reason: '5 shares didn’t reach ₹1,880.00 before the market closed, so that part was cancelled.' },
   { id: 'in-h4', sym: 'ETERNAL', side: 'buy', type: 'market', product: 'Intraday', qty: 200, filled: 0, status: 'rejected', validity: 'Day', placedAt: '19 Nov, 3:22 PM', reason: 'Intraday orders close at 3:20 PM.' },
   { id: 'in-h5', sym: 'LT', side: 'sell', type: 'limit', product: 'Delivery', qty: 3, filled: 0, limitPrice: 3720, status: 'cancelled', validity: 'Day', placedAt: '18 Nov, 11:40 AM', reason: 'You cancelled this order.', doneAt: '18 Nov, 12:05 PM' },
@@ -40900,11 +41071,13 @@ export type InSip = {
   status: 'active' | 'paused'
   /** Instalments done so far. */
   done: number
+  /** Boosted SIP (bought with MTF): its leverage. Prod's SIP subtext: "Regular SIP" or "Boosted SIP 4x". */
+  boosted?: number
 }
 
 export const inSips: InSip[] = [
   { id: 'in-s1', sym: 'RELIANCE', amount: 5000, frequency: 'Monthly', nextOn: '5 Dec', status: 'active', done: 7 },
-  { id: 'in-s2', sym: 'IRFC', amount: 1000, frequency: 'Weekly', nextOn: '1 Dec', status: 'active', done: 22 },
+  { id: 'in-s2', sym: 'IRFC', amount: 1000, frequency: 'Weekly', nextOn: '1 Dec', status: 'active', done: 22, boosted: 4 },
   { id: 'in-s3', sym: 'INFY', amount: 2500, frequency: 'Monthly', status: 'paused', done: 4 },
 ]
 
@@ -40950,7 +41123,7 @@ export function inTimeline(o: InOrder): InStep[] {
 }
 
 // The order Order Details shows (set by the card that opens it). Portfolio comes back on the Indian side, same list.
-let currentInOrder: InOrder = inOpenOrders[0]
+let currentInOrder: InOrder = inOpenOrders.find((o) => o.id === 'in-o1') ?? inOpenOrders[0]
 export const getCurrentInOrder = () => currentInOrder
 /** Back on Portfolio → Orders after Indian Order Details: the IND side and the list the user was on. */
 export const inOrdersReturn: { pending: boolean; list: 'open' | 'history' } = { pending: false, list: 'open' }
@@ -78270,6 +78443,290 @@ export function TransactionListCard({ title, icon, status, amount, when, onOpen,
 ```tsx
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M18.0006 13.5C18.0006 13.7967 17.9127 14.0867 17.7478 14.3334C17.583 14.58 17.3487 14.7723 17.0747 14.8858C16.8006 14.9994 16.499 15.0291 16.208 14.9712C15.917 14.9133 15.6497 14.7704 15.44 14.5607C15.2302 14.3509 15.0873 14.0836 15.0295 13.7926C14.9716 13.5017 15.0013 13.2001 15.1148 12.926C15.2283 12.6519 15.4206 12.4176 15.6673 12.2528C15.9139 12.088 16.204 12 16.5006 12C16.8985 12 17.28 12.158 17.5613 12.4393C17.8426 12.7206 18.0006 13.1022 18.0006 13.5ZM21.7506 10.125V17.625C21.7506 18.4206 21.4346 19.1837 20.872 19.7463C20.3093 20.3089 19.5463 20.625 18.7506 20.625H5.25063C4.45498 20.625 3.69192 20.3089 3.12931 19.7463C2.5667 19.1837 2.25063 18.4206 2.25063 17.625V6.46125C2.23909 6.06009 2.30816 5.66069 2.45375 5.2867C2.59934 4.9127 2.81849 4.57173 3.09822 4.28395C3.37796 3.99618 3.71259 3.76745 4.0823 3.61132C4.45202 3.45519 4.8493 3.37483 5.25063 3.375H17.6256C17.924 3.375 18.2101 3.49353 18.4211 3.70451C18.6321 3.91548 18.7506 4.20163 18.7506 4.5C18.7506 4.79837 18.6321 5.08452 18.4211 5.2955C18.2101 5.50647 17.924 5.625 17.6256 5.625H5.25063C5.15005 5.62495 5.05049 5.64512 4.95787 5.68433C4.86525 5.72354 4.78146 5.78097 4.71149 5.85322C4.64152 5.92546 4.58679 6.01104 4.55057 6.10487C4.51434 6.1987 4.49736 6.29885 4.50063 6.39938V6.40688C4.51638 6.60546 4.60752 6.79048 4.75534 6.92401C4.90316 7.05754 5.09648 7.12946 5.29563 7.125H18.7506C19.5463 7.125 20.3093 7.44107 20.872 8.00368C21.4346 8.56629 21.7506 9.32935 21.7506 10.125ZM19.5006 10.125C19.5006 9.92609 19.4216 9.73532 19.281 9.59467C19.1403 9.45402 18.9495 9.375 18.7506 9.375H5.29563C5.02741 9.37511 4.76026 9.34109 4.50063 9.27375V17.625C4.50063 17.8239 4.57965 18.0147 4.7203 18.1553C4.86095 18.296 5.05172 18.375 5.25063 18.375H18.7506C18.9495 18.375 19.1403 18.296 19.281 18.1553C19.4216 18.0147 19.5006 17.8239 19.5006 17.625V10.125Z" fill="black"/>
+</svg>
+```
+
+### `src/shared/ui/dash/DashOrb.module.css`
+
+```css
+/*
+ * The orb artwork is the Figma vector component: every part keeps the exact Figma box (px inside a 100 × 100 frame —
+ * artwork geometry, not layout), and the whole thing scales to the slot. Sizes come from L3 size tokens.
+ */
+.orb {
+  --orb-box: var(--l3-size-96);
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--orb-box);
+  height: var(--orb-box);
+}
+
+.orb[data-size='lg'] { --orb-box: var(--l3-size-96); }
+.orb[data-size='md'] { --orb-box: var(--l3-size-64); }
+.orb[data-size='compact'] { --orb-box: var(--l3-size-40); }
+.orb[data-size='sm'] { --orb-box: var(--l3-size-32); }
+
+/* The art is drawn at 100 and scaled to the box. */
+.scale {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100px;
+  height: 100px;
+  transform: scale(calc(var(--orb-box) / 100px));
+  transform-origin: 0 0;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+}
+
+/* Figma: the halo copy sits 8 right / 10 down, layer blur 23.35. */
+.halo {
+  transform: translate(8px, 10px);
+  filter: blur(var(--app-dash-orb-halo-blur));
+}
+
+.art img {
+  display: block;
+  max-width: none;
+}
+
+/* "Group 1000006113" (back leaf, blurred glow): box 55.5 × 57.8, bottom 49.7, centre +17.2. */
+.leafBackBox,
+.leafFrontBox {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(-50%);
+}
+
+.leafBackBox {
+  bottom: 49.71px;
+  left: calc(50% + 17.24px);
+  width: 55.526px;
+  height: 57.791px;
+}
+
+.leafBack,
+.leafFront {
+  position: relative;
+  flex: none;
+  /* Figma's order: rotate, then skew, then the vertical flip (Tailwind -scale-y-100 rotate-[-108.93deg] skew-x-1) */
+  transform: rotate(-108.93deg) skewX(1deg) scaleY(-1);
+}
+
+.leafBack {
+  width: 45.469px;
+  height: 43.372px;
+}
+
+.leafBackImg {
+  position: absolute;
+  inset: -14.91% -14.25% -14.71% -13.92%;
+  width: auto;
+  height: auto;
+}
+
+/* "Group 1000006112" (front leaves). */
+.leafFrontBox {
+  bottom: 50.97px;
+  left: calc(50% + 17.61px);
+  width: 50.159px;
+  height: 51.373px;
+}
+
+.leafFront {
+  width: 40.069px;
+  height: 39.526px;
+}
+
+.leafFront img {
+  width: 100%;
+  height: 100%;
+}
+
+/* "Ellipse 8": the ring's soft inner fill. */
+.fill {
+  position: absolute;
+  top: 30.85px;
+  left: 10.38px;
+  width: 57.662px;
+  height: 59.282px;
+}
+
+/* "circleGroup": the angular-gradient ring. */
+.ringBox {
+  position: absolute;
+  top: 27.88px;
+  left: 7.5px;
+  width: 62.852px;
+  height: 64.618px;
+}
+
+.ring {
+  position: absolute;
+  inset: -7.11% -7.31%;
+  width: auto;
+  height: auto;
+}
+
+/*
+ * Idle motion (live app, 2026-10-23): the ring's yellow highlight goes round clockwise once a second, at a steady
+ * speed — the ring and its soft fill turn on their own centres; the leaves stay still. Off for reduced motion.
+ */
+.ringBox,
+.fill {
+  animation: dash-orb-spin var(--app-dash-orb-spin) linear infinite;
+}
+
+@keyframes dash-orb-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ringBox,
+  .fill {
+    animation: none;
+  }
+}
+```
+
+### `src/shared/ui/dash/DashOrb.tsx`
+
+```tsx
+import leafBack from './assets/leaf-back.svg'
+import leafFront from './assets/leaf-front.svg'
+import orbFill from './assets/orb-fill.svg'
+import orbRing from './assets/orb-ring.svg'
+import styles from './DashOrb.module.css'
+
+export type DashOrbSize = 'sm' | 'compact' | 'md' | 'lg' // 32 · 40 · 64 · 96
+
+/**
+ * DASH's mascot — the lime ring with two leaves (Figma "Logo" / "BotIcon", the 100 × 100 vector component), drawn from
+ * its own vector parts in the Figma positions, with the soft halo behind it (a blurred copy).
+ * Sizes: lg 96 (landing pages), md 64 (sheet headers, on a soft disc), sm 32 (the rule card's icon). The DASH pill sets its own
+ * box (21.8). Shared: DASH flows and the home's entry pill use the same artwork.
+ * Decorative: screen readers skip it — the text next to it says what it is.
+ */
+export function DashOrb({ size = 'lg', halo = true }: { size?: DashOrbSize; halo?: boolean }) {
+  return (
+    <span className={styles.orb} data-size={size} aria-hidden="true">
+      <span className={styles.scale}>
+        {halo && <OrbArt className={styles.halo} />}
+        <OrbArt />
+      </span>
+    </span>
+  )
+}
+
+/** The artwork at its Figma size (100 × 100); the parent scales it. */
+function OrbArt({ className }: { className?: string }) {
+  return (
+    <span className={[styles.art, className].filter(Boolean).join(' ')}>
+      <span className={styles.leafBackBox}>
+        <span className={styles.leafBack}>
+          <img src={leafBack} alt="" className={styles.leafBackImg} />
+        </span>
+      </span>
+      <span className={styles.leafFrontBox}>
+        <span className={styles.leafFront}>
+          <img src={leafFront} alt="" />
+        </span>
+      </span>
+      <img src={orbFill} alt="" className={styles.fill} />
+      <span className={styles.ringBox}>
+        <img src={orbRing} alt="" className={styles.ring} />
+      </span>
+    </span>
+  )
+}
+```
+
+### `src/shared/ui/dash/assets/leaf-back.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="58.2771" height="56.2179" viewBox="0 0 58.2771 56.2179" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 1000006113" filter="url(#filter0_f_0_282)">
+<path id="Big_leaf_00000052817416241482779350000003325489541389591972_" d="M11.1805 6.4948L10.2325 8.23984C7.21698 13.7241 6.07176 19.8031 6.63218 25.5588C7.5941 35.2352 13.3302 44.2732 22.6694 49.2476L23.6172 47.5025C27.4934 40.6061 28.2232 32.8573 26.4785 25.7606C24.3978 17.9116 19.1614 10.7108 11.1805 6.4948Z" fill="#8EF087" style="fill:#8EF087;fill:color(display-p3 0.5578 0.9428 0.5275);fill-opacity:1;"/>
+<path id="Small_leaf_00000086657169406454258550000009755690847739837326_" d="M51.7823 38.3919C48.9397 43.4603 44.4029 47.018 39.1965 48.6543C33.6484 50.4553 27.3477 50.0009 21.8287 47.1335C24.6713 42.065 29.2933 38.5078 34.4997 36.8715C39.9626 35.07 46.2638 35.4411 51.7823 38.3919Z" fill="#8EF087" style="fill:#8EF087;fill:color(display-p3 0.5578 0.9428 0.5275);fill-opacity:1;"/>
+</g>
+<defs>
+<filter id="filter0_f_0_282" x="-7.45058e-08" y="2.2538e-07" width="58.2771" height="56.2179" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="3.2474" result="effect1_foregroundBlur_0_282"/>
+</filter>
+</defs>
+</svg>
+```
+
+### `src/shared/ui/dash/assets/leaf-front.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40.0692" height="39.5257" viewBox="0 0 40.0692 39.5257" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 1000006112">
+<path id="Small_leaf_00000086657169406454258550000009755690847739837326_" d="M40.0554 29.6165C37.5947 34.0042 33.6673 37.084 29.1603 38.5005C24.3574 40.0595 18.9031 39.6661 14.1254 37.1839C16.5862 32.7963 20.5873 29.7169 25.0943 28.3004C29.8234 26.7409 35.2782 27.0621 40.0554 29.6165Z" fill="url(#paint0_linear_0_409)"/>
+<path id="Big_leaf_00000052817416241482779350000003325489541389591972_" d="M4.19434 0.0243672L3.37396 1.5349C0.764101 6.28215 -0.226587 11.5445 0.259219 16.5271C1.09303 24.9038 6.05968 32.7283 14.1449 37.0356L14.9652 35.525C18.3199 29.5554 18.9507 22.8476 17.4396 16.704C15.6376 9.90912 11.1037 3.67494 4.19434 0.0243672Z" fill="url(#paint1_linear_0_409)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_409" x1="21.3968" y1="29.3938" x2="22.0238" y2="39.1604" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7CE883" style="stop-color:#7CE883;stop-color:color(display-p3 0.4863 0.9098 0.5137);stop-opacity:1;"/>
+<stop offset="1" stop-color="#3EBF47" style="stop-color:#3EBF47;stop-color:color(display-p3 0.2433 0.7503 0.2802);stop-opacity:1;"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_409" x1="5.24577" y1="6.42552" x2="13.4379" y2="33.8372" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7CE883" style="stop-color:#7CE883;stop-color:color(display-p3 0.4863 0.9098 0.5137);stop-opacity:1;"/>
+<stop offset="1" stop-color="#3EBF47" style="stop-color:#3EBF47;stop-color:color(display-p3 0.2433 0.7503 0.2802);stop-opacity:1;"/>
+</linearGradient>
+</defs>
+</svg>
+```
+
+### `src/shared/ui/dash/assets/orb-fill.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="57.6624" height="59.2824" viewBox="0 0 57.6624 59.2824" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="stroke0_0_416" fill="white">
+<path d="M57.6624 29.6412C57.6624 46.0116 44.7543 59.2824 28.8312 59.2824C12.9082 59.2824 0 46.0116 0 29.6412C0 13.2708 12.9082 0 28.8312 0C44.7543 0 57.6624 13.2708 57.6624 29.6412Z"/>
+</mask>
+<path id="Ellipse 8" d="M57.6624 29.6412C57.6624 46.0116 44.7543 59.2824 28.8312 59.2824C12.9082 59.2824 0 46.0116 0 29.6412C0 13.2708 12.9082 0 28.8312 0C44.7543 0 57.6624 13.2708 57.6624 29.6412Z" stroke-width="16.8671" stroke="url(#paint0_linear_0_416)" mask="url(#stroke0_0_416)"/>
+<defs>
+<linearGradient id="paint0_linear_0_416" x1="17.0104" y1="56.2094" x2="43.5226" y2="4.92706" gradientUnits="userSpaceOnUse">
+<stop stop-color="#72E780" style="stop-color:#72E780;stop-color:color(display-p3 0.4476 0.9047 0.5009);stop-opacity:1;"/>
+<stop offset="1" stop-color="#FDFFB5" style="stop-color:#FDFFB5;stop-color:color(display-p3 0.9903 1.0000 0.7091);stop-opacity:1;"/>
+</linearGradient>
+</defs>
+</svg>
+```
+
+### `src/shared/ui/dash/assets/orb-ring.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="72.0446" height="73.8103" viewBox="0 0 72.0446 73.8103" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="circleGroup">
+<g id="Ellipse 9" filter="url(#filter0_f_0_407)">
+<mask id="stroke0_0_407" fill="white">
+<path d="M67.4483 36.9052C67.4483 54.7489 53.3784 69.2141 36.0223 69.2141C18.6662 69.2141 4.59628 54.7489 4.59628 36.9052C4.59628 19.0615 18.6662 4.59628 36.0223 4.59628C53.3784 4.59628 67.4483 19.0615 67.4483 36.9052Z"/>
+</mask>
+<mask id="stroke1_0_407">
+<path d="M67.4483 36.9052C67.4483 54.7489 53.3784 69.2141 36.0223 69.2141C18.6662 69.2141 4.59628 54.7489 4.59628 36.9052C4.59628 19.0615 18.6662 4.59628 36.0223 4.59628C53.3784 4.59628 67.4483 19.0615 67.4483 36.9052Z" stroke-width="18.3851" stroke="white" mask="url(#stroke0_0_407)"/>
+</mask>
+<g clip-path="url(#paint0_angular_0_407_clip_path)" data-figma-skip-parse="true" mask="url(#stroke1_0_407)"><g transform="matrix(0.01625 -0.02375 0.0230642 0.0166474 37.0963 36.713)"><foreignObject x="-3827.82" y="-3827.82" width="7655.64" height="7655.64"><div xmlns="http://www.w3.org/1999/xhtml" style="background:conic-gradient(from 90deg,rgba(121, 234, 105, 1) 0deg,rgba(246, 253, 38, 1) 124.615deg,rgba(52, 177, 33, 1) 238.846deg,rgba(122, 235, 105, 1) 360deg);height:100%;width:100%;opacity:1"></div></foreignObject></g></g><path d="M67.4483 36.9052C67.4483 54.7489 53.3784 69.2141 36.0223 69.2141C18.6662 69.2141 4.59628 54.7489 4.59628 36.9052C4.59628 19.0615 18.6662 4.59628 36.0223 4.59628C53.3784 4.59628 67.4483 19.0615 67.4483 36.9052Z" stroke-width="18.3851" stroke="black" stroke-opacity="0" data-figma-gradient-stroke="{&#34;type&#34;:&#34;GRADIENT_ANGULAR&#34;,&#34;stops&#34;:[{&#34;color&#34;:{&#34;r&#34;:0.47711750864982605,&#34;g&#34;:0.92151820659637451,&#34;b&#34;:0.41342675685882568,&#34;a&#34;:1.0},&#34;position&#34;:0.0},{&#34;color&#34;:{&#34;r&#34;:0.96524602174758911,&#34;g&#34;:0.99325793981552124,&#34;b&#34;:0.15290218591690063,&#34;a&#34;:1.0},&#34;position&#34;:0.34615385532379150},{&#34;color&#34;:{&#34;r&#34;:0.20681096613407135,&#34;g&#34;:0.69540637731552124,&#34;b&#34;:0.13164243102073669,&#34;a&#34;:1.0},&#34;position&#34;:0.66346156597137451},{&#34;color&#34;:{&#34;r&#34;:0.47843137383460999,&#34;g&#34;:0.92156863212585449,&#34;b&#34;:0.41176471114158630,&#34;a&#34;:1.0},&#34;position&#34;:1.0}],&#34;transform&#34;:{&#34;m00&#34;:32.500003814697266,&#34;m01&#34;:46.128456115722656,&#34;m02&#34;:-2.2179441452026367,&#34;m10&#34;:-47.500007629394531,&#34;m11&#34;:33.294700622558594,&#34;m12&#34;:43.815639495849609},&#34;opacity&#34;:1.0,&#34;blendMode&#34;:&#34;NORMAL&#34;,&#34;stopsVar&#34;:[{&#34;color&#34;:{&#34;r&#34;:0.47711750864982605,&#34;g&#34;:0.92151820659637451,&#34;b&#34;:0.41342675685882568,&#34;a&#34;:1.0},&#34;position&#34;:0.0},{&#34;color&#34;:{&#34;r&#34;:0.96524602174758911,&#34;g&#34;:0.99325793981552124,&#34;b&#34;:0.15290218591690063,&#34;a&#34;:1.0},&#34;position&#34;:0.34615385532379150},{&#34;color&#34;:{&#34;r&#34;:0.20681096613407135,&#34;g&#34;:0.69540637731552124,&#34;b&#34;:0.13164243102073669,&#34;a&#34;:1.0},&#34;position&#34;:0.66346156597137451},{&#34;color&#34;:{&#34;r&#34;:0.47843137383460999,&#34;g&#34;:0.92156863212585449,&#34;b&#34;:0.41176471114158630,&#34;a&#34;:1.0},&#34;position&#34;:1.0}],&#34;visible&#34;:true}" mask="url(#stroke0_0_407)"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_0_407" x="0" y="0" width="72.0446" height="73.8103" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="2.29814" result="effect1_foregroundBlur_0_407"/>
+</filter>
+<clipPath id="paint0_angular_0_407_clip_path"><rect x="-41.3666" y="-41.3666" width="154.778" height="156.543"/></clipPath></defs>
 </svg>
 ```
 
