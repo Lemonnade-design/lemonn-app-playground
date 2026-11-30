@@ -682,6 +682,7 @@ The source uses old D2 controls alongside L3; their code equivalents are L3 comp
 - Shared `Sheet` gained a `utility` slot (the keypad under the footer).
 
 ### Changelog
+- 30 Nov: Commodity calendar, All events (fno-38): a pre-release event's bulb note is two lines taking turns every 2 s (e.g. "Higher US inflation expected" → "Historically brings volatility to GoldM"; sample copy in data.ts eventNoteLines); after the release it stays the move since.
 - 2026-11-30 · **F&O Order Details** (fno-67 … 77, `positions/screens/OrderDetails.tsx`): every order card in Orders opens it. Lots × lot size (qty in units, MCX in the contract's unit), contract titles, facts by status, TP / TSL read only, trade history sheet for multi-fill orders, cancel confirmation → Order cancelled (back to Orders · Open) / Cancel failed, expired contracts without logo or dock. Order sample data extended (`FnoOrder`, o9 expired, o10 partly filled).
 - 2026-11-30 · F&O home V2: 8 above the product tabs, so they don't crowd the top bar.
 - 2026-11-30 · F&O home V2: no P&L hero on the Strategies tab (it only lists strategies) — its shortcuts start under the tabs, in the Stocks look too. The hero is Equity and Commodities only.
@@ -4279,6 +4280,12 @@ h�Ҝÿ}�`l��&0:s9Ї�Guw�,�H&��Z�qؒ~�y�Jot��
 .noteLine { display: inline-flex; align-items: center; min-width: 0; font: var(--l3-text-label-10); color: var(--l3-content-primary); white-space: nowrap; }
 .move { display: inline-flex; align-items: center; font: var(--l3-text-heading-10); color: var(--l3-content-accent-error-default); }
 .move[data-up='true'] { color: var(--l3-content-accent-success-default); }
+/* The rolling note (NoteLines): one line in view, the next rises in from below. */
+.noteRoll { position: relative; display: block; flex: 1; min-width: 0; overflow: hidden; }
+.noteText { display: block; padding-block: var(--l3-spacing-02); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--l3-text-label-10); color: var(--l3-content-primary); animation: note-in var(--l3-motion-duration-medium) var(--l3-motion-easing-standard); }
+@keyframes note-in { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .noteText { animation: none; } }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* The View all page: months under a grey band (Heading 14, spaced 4; 8 above and below the text, 16 above on the first), the days 20 below, 16 in. */
 .page { display: flex; flex-direction: column; gap: var(--l3-spacing-24); padding-inline: var(--l3-spacing-16); }
@@ -4388,10 +4395,10 @@ import { SectionHeader } from '@l3/components/SectionHeader'
 import { Tag } from '@l3/components/Tag'
 import { Tabs } from '@l3/components/Tabs'
 import { msApps, msArrowDropDown, msArrowDropUp, msCandlestickChart, msEvent, msSchedule, msTrendingDown, msTrendingUp, msWbIncandescentFill } from '@l3/icons/material'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Screen } from '../../../../shared/ui/Screen'
 import { t } from '../../copy'
-import { timelineEventsSample, type AllEventsDay, type AllEventsItem } from '../data'
+import { eventNoteLines, timelineEventsSample, type AllEventsDay, type AllEventsItem } from '../data'
 import { RowActions, dayFrom } from './CalendarDay'
 import parts from '../../components/HomeParts.module.css'
 import styles from './AllEvents.module.css'
@@ -4539,6 +4546,22 @@ function TimelineCard({ item, onAsset, onOptionChain, onScalper }: Actions & { i
   </Card>
 }
 
+/** The note's two lines, one at a time: every 2 s the next rises in as the last one leaves (with reduced motion it
+ * just swaps). Screen readers get both lines at once. */
+function NoteLines({ lines }: { lines: readonly string[] }) {
+  const [at, setAt] = useState(0)
+  useEffect(() => {
+    const tick = window.setInterval(() => setAt((i) => (i + 1) % lines.length), 2000)
+    return () => window.clearInterval(tick)
+  }, [lines.length])
+  return (
+    <span className={styles.noteRoll}>
+      <span className={styles.srOnly}>{lines.join('. ')}</span>
+      <span key={at} className={styles.noteText} aria-hidden="true">{lines[at]}</span>
+    </span>
+  )
+}
+
 /**
  * An event on View all: art 20, the name (Label 12) over “Event” (grey) and its Forecast tag (“Forecast: Bearish”, the
  * trend arrow), 6 apart; option chain + ScalpPro (24 × 24) on the right. Under a hairline the bulb note (“Last time,
@@ -4568,13 +4591,15 @@ function EventCard({ item, onOptionChain, onScalper }: Actions & { item: AllEven
         <span className={styles.rule} />
         <div className={styles.note}>
           <Icon icon={msWbIncandescentFill} size={16} className={styles.bulb} />
-          <span className={styles.noteLine}>
-            <span>{t(`allEvents.note.${item.note.kind}`, { name: item.note.name })}</span>
-            <span className={styles.move} data-up={item.note.change >= 0}>
-              <Icon icon={item.note.change >= 0 ? msArrowDropUp : msArrowDropDown} size={12} />
-              {Math.abs(item.note.change).toFixed(1)}%
+          {item.note.kind !== 'since' && eventNoteLines[item.note.name] ? <NoteLines lines={eventNoteLines[item.note.name]} /> : (
+            <span className={styles.noteLine}>
+              <span>{t(`allEvents.note.${item.note.kind}`, { name: item.note.name })}</span>
+              <span className={styles.move} data-up={item.note.change >= 0}>
+                <Icon icon={item.note.change >= 0 ? msArrowDropUp : msArrowDropDown} size={12} />
+                {Math.abs(item.note.change).toFixed(1)}%
+              </span>
             </span>
-          </span>
+          )}
         </div>
       </div>}
     </div>
@@ -5527,6 +5552,16 @@ export type AllEventsItem = {
   startsIn?: number
 }
 export type AllEventsDay = { inDays: number; items: AllEventsItem[] }
+
+/**
+ * Before a release, an event's note is two short lines shown one at a time, taking turns every 2 s (30 Nov, the
+ * user): what's expected, then what it has meant before. By the commodity the note is about. Sample copy (the API
+ * would send it per event). After the release ("since") the note stays the move since.
+ */
+export const eventNoteLines: Record<string, [string, string]> = {
+  Gold: ['Higher US inflation expected', 'Historically brings volatility to GoldM'],
+  'Crude oil': ['US crude stocks expected to rise', 'Historically pulls CrudeOilM lower'],
+}
 
 const ae = (id: string, name: string, image: string, rest: Partial<AllEventsItem> = {}): AllEventsItem =>
   ({ id, name, image, kind: 'event', actions: true, ...rest })
