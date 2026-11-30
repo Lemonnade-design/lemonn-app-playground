@@ -24878,6 +24878,8 @@ type Props = {
   onSetTpsl?: () => void
   /** The holding has a TP/SL: the strip turns green with its prices. */
   tpslSet?: boolean
+  /** The SIP card: no SIP yet → "Automate investment with SIP"; one running → "Boost your SIP by 2.5x" (30 Nov, user). */
+  hasSip?: boolean
 }
 
 /**
@@ -24885,15 +24887,16 @@ type Props = {
  * over value), top to bottom: Boost SIP, Daily Performance, Fundamentals, Market Depth, About Company, Key Holders,
  * Company financials, then the data source line. Boost SIP and Market Depth are Indian-only.
  */
-export function StockOverview({ page, price, aboutOpen = false, onGlossary, holding = false, tpslSet = false, onSetTpsl }: Props) {
+export function StockOverview({ page, price, aboutOpen = false, onGlossary, holding = false, tpslSet = false, hasSip = false, onSetTpsl }: Props) {
   // No SIP flow in the prototype yet: the card doesn't go anywhere.
   const boostSip = (
     <ListCell
       variant="card"
       as="button"
       iconLeft={<span className={styles.boostIcon}><Icon icon={msEventRepeat} size={24} /></span>}
-      label={t('stock.boostTitle')}
-      description={t('stock.boostBody')}
+      label={t(hasSip ? 'stock.boostTitle' : 'stock.sipStart')}
+      labelSize="14" // L3 Label/14 (30 Nov, user: "use label text")
+      // No description (30 Nov, user: "hide description"); stock.boostBody stays in copy.json.
       iconRight={<Icon icon={msChevronRight} size={24} />}
       onClick={() => {}}
     />
@@ -24996,7 +24999,7 @@ function YourHoldings({ page, price, tpslSet, onSetTpsl }: { page: StockPageData
           </Inset>
         </Card>
         {/* No Indian order history screen in the prototype yet: the row doesn't go anywhere. */}
-        <ListCell variant="card" as="button" iconLeft={<Icon icon={msHistory} size={24} />} label={t('stock.orderHistory')}
+        <ListCell variant="card" as="button" iconLeft={<Icon icon={msHistory} size={24} />} label={t('stock.orderHistory')} labelSize="14"
           iconRight={<Icon icon={msChevronRight} size={24} />} onClick={() => {}} />
     </Stack>
   )
@@ -30395,6 +30398,7 @@ export function useLiveHeatmap(symbols: string[] = heatSymbols): HeatValue[] {
   "stock.sell": "Sell",
   "stock.trade": "Trade {symbol}",
   "stock.boostTitle": "Boost your SIP by 2.5x",
+  "stock.sipStart": "Automate investment with SIP",
   "stock.boostBody": "Start your Boost SIP",
   "stock.daily": "Daily Performance",
   "stock.dailyInfo": "What these numbers mean",
@@ -31401,6 +31405,7 @@ export const stocks: Flow = {
     { id: 'stockHolding', group: 'Stock page', label: 'Holds this stock', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'on', floatOn: ['stocks-32', 'stocks-33', 'stocks-34'] },
     // The holding's TP/SL: off = the grey "Protect your order" strip, on = the green applied strip (28 Nov, user).
     { id: 'stockTpsl', group: 'Stock page', label: 'TP/SL set on holding', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off', floatOn: ['stocks-32', 'stocks-33', 'stocks-34'] },
+    { id: 'stockSip', group: 'Stock page', label: 'Has a SIP', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off', floatOn: ['stocks-32', 'stocks-33', 'stocks-34'] },
     // Jojo's homepage versions (designs/lemonn-us-stocks-design.html "Homepage version"): applies to every Home screen.
     {
       id: 'homeVersion',
@@ -33707,6 +33712,7 @@ export function StockPage({ tab: initialTab = 'overview', scrollTo = 'top', rang
   // "Holds this stock" (Stock page setting): the Overview starts with Your Holdings.
   const holds = useFlowOption('stocks', 'stockHolding', 'on') === 'on'
   const tpslSet = useFlowOption('stocks', 'stockTpsl', 'off') === 'on'
+  const hasSip = useFlowOption('stocks', 'stockSip', 'off') === 'on' // the SIP card: start one, or boost yours
   const fno = stockFno(page.symbol, page.price.NSE)
   // A stock opened on F&O that has none (another stock tapped since) falls back to Overview.
   const shownTab: StockTab = tab === 'fno' && !fno ? 'overview' : tab
@@ -33835,7 +33841,7 @@ export function StockPage({ tab: initialTab = 'overview', scrollTo = 'top', rang
             {shownTab === 'fno' && fno
               ? <StockFno symbol={page.symbol} fno={fno} onOption={() => onOptionChain?.()} onFuture={() => onOptionChain?.()} />
               : shownTab === 'overview'
-              ? <StockOverview page={page} price={price} aboutOpen={aboutOpen} onGlossary={onGlossary} holding={holds} tpslSet={tpslSet} onSetTpsl={onSell} />
+              ? <StockOverview page={page} price={price} aboutOpen={aboutOpen} onGlossary={onGlossary} holding={holds} tpslSet={tpslSet} hasSip={hasSip} onSetTpsl={onSell} />
               : <StockEvents events={page.events} shown={shown} expanded={eventsExpanded} onFilters={() => setSheet({ kind: 'filter' })} onEvent={(event) => setSheet({ kind: 'event', event })} />}
           </Inset>
         </Stack>
