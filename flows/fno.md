@@ -7398,6 +7398,16 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
 @keyframes fno-in-from-end { from { transform: translateX(100%); } to { transform: none; } }
 @keyframes fno-in-from-start { from { transform: translateX(-100%); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .productContent > * { animation: none !important; } }
+/* The swipeable page under the product tabs (hero + feed): the pager clips sideways; the pane slides in on a tab tap and
+   carries the neighbouring products' pages (peeks) beside it, as tall as it, so a swipe shows them coming in. */
+.pager { overflow-x: clip; }
+.pane { position: relative; }
+.pane[data-slide='from-end'] { animation: fno-in-from-end var(--l3-motion-duration-long) var(--l3-motion-easing-standard) both; }
+.pane[data-slide='from-start'] { animation: fno-in-from-start var(--l3-motion-duration-long) var(--l3-motion-easing-standard) both; }
+.peek { position: absolute; top: 0; bottom: 0; width: 100%; overflow: hidden; pointer-events: none; }
+.peek[data-side='start'] { right: 100%; }
+.peek[data-side='end'] { left: 100%; }
+@media (prefers-reduced-motion: reduce) { .pane { animation: none !important; } }
 /* The trend read-out as one tap target (opens the trend info sheet): label, since, i and arrow, with the hit area
    grown 12 around it (top right of the Expiring card) so it's easy to hit. */
 .trendButton { position: relative; display: inline-flex; align-items: center; gap: var(--l3-spacing-04); cursor: pointer; border-radius: var(--l3-radius-08); }
@@ -7560,6 +7570,30 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
   padding-inline-start: 0;
 }
 
+/* "Hero cards" V2: V1's Zing + index cards, edge to edge (out of the hero's 16 side inset). */
+.bigCards {
+  position: relative;
+  margin-inline: calc(-1 * var(--l3-spacing-16));
+}
+/* The cards run the full width and scroll under the Zing card (on top), fading out as they reach it (30 Nov, the
+   user: "they should go below the zing card … faded, like gradient"). At rest the first card sits 16 after it, as on V1. */
+.bigCards > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0;
+}
+.bigCards > div > :first-child {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+}
+.bigCards > div > :last-child {
+  grid-area: 1 / 1 / 2 / -1;
+  padding-inline-start: calc(var(--zing-w, 0px) + var(--l3-spacing-16));
+  -webkit-mask-image: linear-gradient(to right, transparent calc(var(--zing-w, 0px) - var(--l3-spacing-08)), var(--l3-content-primary) calc(var(--zing-w, 0px) + var(--l3-spacing-16)));
+  mask-image: linear-gradient(to right, transparent calc(var(--zing-w, 0px) - var(--l3-spacing-08)), var(--l3-content-primary) calc(var(--zing-w, 0px) + var(--l3-spacing-16)));
+}
+
 /* The last row: the Zing chip, then the ticker capsule taking the rest. */
 .row {
   display: flex;
@@ -7674,7 +7708,7 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
 // - PnlHero: Stocks' holdings hero for F&O — "<PRODUCT> • TOTAL P&L" (tap: Total ⇄ Today), the P&L with ↗ (opens
 //   Positions), the change as a rounded tag, the product's wash rising to the rounded foot, and its last row the Zing
 //   signals chip beside the index (or commodity) ticker capsule.
-import { useState, type KeyboardEvent } from 'react'
+import { useCallback, useState, type KeyboardEvent } from 'react'
 import { Card } from '@l3/components/Card'
 import { Icon } from '@l3/components/Icon'
 import { MaskIcon } from '@l3/components/MaskIcon'
@@ -7685,6 +7719,8 @@ import { Tag } from '@l3/components/Tag'
 import { msArrowDropDown, msArrowDropUp, msArrowOutward } from '@l3/icons/material'
 import { lmSwitchArrowVertical } from '@l3/icons/lemonnade'
 import { DashEntry } from '../../../shared/ui/dash/DashEntry'
+import { useFlowOption } from '../../../shared/prototype'
+import { MarketIndices } from './Overview'
 import { SearchWalletActions } from '../../../shared/ui/TopBarAction'
 import { liveQuote, useLiveTick } from '../../../shared/data/live'
 import { heroPnl, heroTicker, type TickerItem } from '../data'
@@ -7746,6 +7782,16 @@ type HeroProps = {
 
 export function PnlHero({ product, onPositions, onSignals, onTicker }: HeroProps) {
   const [today, setToday] = useState(false)
+  const bigCards = useFlowOption('fno', 'heroCards', 'v1') === 'v2'
+  // Big cards: the index cards scroll under the Zing card (not cut off beside it). The rail starts where the Zing card
+  // ends; its width (--zing-w) is measured, as it hugs its content.
+  const underZing = useCallback((box: HTMLDivElement | null) => {
+    const zingCard = box?.firstElementChild?.firstElementChild as HTMLElement | null | undefined
+    if (!box || !zingCard) return
+    const watch = new ResizeObserver(() => box.style.setProperty('--zing-w', `${zingCard.offsetWidth}px`))
+    watch.observe(zingCard)
+    return () => watch.disconnect()
+  }, [])
   const pnl = heroPnl[product][today ? 'today' : 'total']
   const up = pnl.pct >= 0
   const pct = `${Math.abs(pnl.pct).toFixed(2)}%`
@@ -7772,7 +7818,9 @@ export function PnlHero({ product, onPositions, onSignals, onTicker }: HeroProps
           <Tag variant="secondary" color={up ? 'profit' : 'loss'} size="md" className={styles.pill} iconLeft={<Icon icon={up ? msArrowDropUp : msArrowDropDown} size={16} />}>{pct}</Tag>
         </Stack>
       </Stack>
-      <div className={styles.row}>
+      {/* Setting "Hero cards" (30 Nov, the user): V2 = F&O home V1's big cards as they are — the Zing card from the
+          left edge, then the index cards in a sideways rail — in place of the Zing chip + ticker capsule. */}
+      {bigCards ? <div ref={underZing} className={styles.bigCards}><MarketIndices onDestination={onTicker} /></div> : <div className={styles.row}>
         <Card variant="flat" padding="none" className={styles.zing} onClick={onSignals} aria-label={t('v2.zing')}>
           <span className={styles.zingFace}>
             <img src={zing} alt="" height={16} />
@@ -7780,7 +7828,7 @@ export function PnlHero({ product, onPositions, onSignals, onTicker }: HeroProps
           </span>
         </Card>
         <TickerCapsule key={product} items={heroTicker[product]} onItem={onTicker} label={t(product === 'commodities' ? 'v2.ticker.commodities' : 'v2.ticker.equity')} />
-      </div>
+      </div>}
     </section>
   )
 }
@@ -9839,6 +9887,9 @@ export const fno: Flow = {
     // F&O home V2 (30 Nov, for testing): the Stocks home's top — profile · DASH · search · wallet, the products as
     // underline tabs, and the P&L hero (Total ⇄ Today, Zing chip, index ticker). Below the hero: unchanged.
     { id: 'homeVersion', group: 'Home', label: 'F&O home', values: [{ value: 'v1', label: 'V1' }, { value: 'v2', label: 'V2 · Stocks-style top' }], default: 'v1', floatOn: ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'fno-08', 'fno-09', 'fno-10', 'fno-11', 'fno-15', 'fno-16'] },
+    // The hero's last row on F&O home V2 (30 Nov, the user): V1 = the Zing chip + index ticker capsule; V2 = F&O home
+    // V1's big cards as they are (Zing card + index cards rail).
+    { id: 'heroCards', group: 'Home', label: 'Hero cards (home V2)', values: [{ value: 'v1', label: 'V1 · Ticker' }, { value: 'v2', label: 'V2 · Big cards' }], default: 'v1', floatOn: ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'fno-08', 'fno-09', 'fno-10', 'fno-11'] },
     // The breakeven sheet (fno-36): Version 2 (default) = What is breakeven line? + the charges table,
     // no info lines; Version 1 = the sheet as it first shipped (How breakeven works, two info lines, no table).
     { id: 'breakevenSheet', group: 'Scalper', label: 'Breakeven sheet', values: [{ value: 'v1', label: 'Version 1' }, { value: 'v2', label: 'Version 2' }], default: 'v2', floatOn: ['fno-36'] },
@@ -13315,6 +13366,7 @@ import { MaskIcon } from '@l3/components/MaskIcon'
 import { Stack } from '@l3/components/Stack'
 import { Tabs } from '@l3/components/Tabs'
 import { Screen } from '../../../shared/ui/Screen'
+import { neighbour, useSwipeBetween } from '../../../shared/ui/useSwipeBetween'
 import { useFlowOption } from '../../../shared/prototype'
 import { user } from '../../../shared/data/user'
 import { ContractSection, type Choose } from '../components/ContractSection'
@@ -13394,8 +13446,11 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
   const order: Product[] = ['equity', 'commodities', 'strategies']
   const shownProduct = useRef(product)
   const [slide, setSlide] = useState<'from-end' | 'from-start' | null>(null)
+  // After a swipe the next page is already in place (it came in beside the old one): no slide-in on top of it.
+  const swiped = useRef(false)
   if (shownProduct.current !== product) {
-    setSlide(order.indexOf(product) > order.indexOf(shownProduct.current) ? 'from-end' : 'from-start')
+    setSlide(swiped.current ? null : order.indexOf(product) > order.indexOf(shownProduct.current) ? 'from-end' : 'from-start')
+    swiped.current = false
     shownProduct.current = product
   }
   useLayoutEffect(() => {
@@ -13407,6 +13462,30 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
     const offset = content.getBoundingClientRect().top - tabs.getBoundingClientRect().bottom
     if (offset < 0) body.scrollTop += offset
   }, [product])
+  // Swipe the page left / right to the next / previous product (Equity ↔ Commodities ↔ Strategies), as a tab tap
+  // does (30 Nov, the user). The content under the tabs follows the finger, slides out, and the next product's slides in.
+  // Card rails, the ticker and sheets keep their own gestures (the hook skips side-scrolling parts and dialogs).
+  // FLAG (L3 gap): hand-made swipe (shared useSwipeBetween) — L3 has no swipeable pages.
+  const swipe = useSwipeBetween({
+    canGo: (direction) => neighbour(order, product, direction) !== null,
+    onSwitch: (direction) => { swiped.current = true; onProduct(neighbour(order, product, direction)!) },
+    page: product,
+    // The whole page under the tabs moves — the V2 hero too (30 Nov, the user: "this should also be left right
+    // swipable") — with the neighbouring products' pages beside it ("when swiping the left/right screen should be visible").
+    slides: () => [...(root.current?.querySelectorAll<HTMLElement>('[data-fno="pane"]') ?? [])],
+    fades: () => [],
+  })
+  // The pages either side are drawn from the first touch on (not before: three feeds is a lot to keep up for nothing).
+  const [peek, setPeek] = useState(false)
+  const prevProduct = neighbour(order, product, -1)
+  const nextProduct = neighbour(order, product, 1)
+  useEffect(() => {
+    const body = root.current?.parentElement ?? null
+    swipe.bind(body)
+    const wake = () => setPeek(true)
+    body?.addEventListener('pointerdown', wake, { once: true })
+    return () => { swipe.bind(null); body?.removeEventListener('pointerdown', wake) }
+  }, [])
   useEffect(() => { if (picker) setModal({ kind: 'picker', segment: picker }) }, [picker])
   useLayoutEffect(() => {
     const body = root.current?.parentElement
@@ -13420,14 +13499,12 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
   const top = v2
     ? <><TopBarV2 initials={initials} onSearch={onSearch} onProfile={onProfile} onWallet={onWallet} onDash={onDash} /><ProductTabsV2 value={product} onChange={(p) => onProduct(p)} /></>
     : <Header scrolled={scrolled} initials={initials} onSearch={onSearch} onProfile={onProfile} onWallet={onWallet} onDash={onDash} />
-  return <Screen className={flat.flatCards} top={top} bottom={<FnoNav onHome={onHome} onPositions={onPositions} onChain={onChain} onScalper={onScalper} />} sheet={sheet} toast={created ? <Aerobar floating type="success" heading={t('watchlists.created')} onDismiss={() => setCreated(false)} /> : undefined}>
-    <Stack ref={root}>
-      {v2 ? product !== 'strategies' && <div data-fno="top"><PnlHero key={product} product={product} onPositions={onPositions} onSignals={() => open(t('v2.zing'))} onTicker={open} /></div> : <>
-      <div data-fno="top"><Overview onDestination={open} onPositions={onPositions} /></div>
-      <div data-fno="tabs" className={styles.stickyTabs} data-stuck={tabsStuck || undefined}><Tabs aria-label="F&O products" appearance="ribbon" size="md" width="fill" className={styles.productTabs} value={product} onChange={(v) => onProduct(v)} items={[{ value: 'equity', label: t('equity'), iconLeft: <span className={styles.ribbonIcon}><MaskIcon src={equity} /></span> }, { value: 'commodities', label: t('commodities'), iconLeft: <span className={styles.ribbonIcon}><MaskIcon src={commodities} /></span> }, { value: 'strategies', label: t('strategies'), iconLeft: <span className={styles.ribbonIcon}><MaskIcon src={strategies} /></span> }]} /></div>
-      </>}
-      <div key={product} data-fno="content" className={styles.productContent} data-slide={slide ?? undefined}>
-      {product === 'equity' && <Stack gap="32" className={styles.feed}>
+  // One product's page: the V2 hero (not on Strategies), then its feed. `peek`: a copy beside the page during a swipe,
+  // without the data-fno marks (scrolling and measuring find the shown page only).
+  const pageFor = (p: Product, peek = false) => <>
+    {v2 && p !== 'strategies' && <div data-fno={peek ? undefined : 'top'}><PnlHero product={p} onPositions={onPositions} onSignals={() => open(t('v2.zing'))} onTicker={open} /></div>}
+    <div data-fno={peek ? undefined : 'content'}>
+      {p === 'equity' && <Stack gap="32" className={styles.feed}>
         <Shortcuts stocksLook={v2} onWatchlist={() => scroll('watchlists')} onDestination={open} />
         {onUsStocks && <UsBanner onOpen={onUsStocks} />}
         <TradingChart onChoose={choose} onDestination={open} onChain={onChain} onScalper={onScalper} />
@@ -13437,8 +13514,24 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
         <div data-fno="heatmap"><Heatmap onOpen={open} onViewAll={() => open(t('heatmap.title'))} /></div>
         <div data-fno="futures"><ContractSection kind="futures" onChoose={choose} onContract={(contract) => setModal({ kind: 'detail', title: contract.name, contract })} onViewAll={onFutures} /></div>
       </Stack>}
-      {product === 'commodities' && <CommoditiesFeed instrument={instrument} lists={lists} onCommodity={onCommodity} onAsset={onAsset} onPicker={() => setModal({ kind: 'picker', segment: 'commodities' })} onChoose={choose} onContract={(contract) => setModal({ kind: 'detail', title: contract.name, contract })} onDestination={open} onAddWatchlist={() => setModal({ kind: 'create' })} onChain={onChain} onScalper={onScalper} onExpiries={onExpiries} onTrendInfo={(contract) => setModal({ kind: 'trend', contract })} />}
-      {product === 'strategies' && <StrategiesFeed stocksLook={v2} segment={segment} onSegment={(next) => onProduct('strategies', next)} onChoose={choose} onDestination={open} onWatchlist={() => open(t('shortcut.watchlist'))} />}
+      {p === 'commodities' && <CommoditiesFeed instrument={instrument} lists={lists} onCommodity={onCommodity} onAsset={onAsset} onPicker={() => setModal({ kind: 'picker', segment: 'commodities' })} onChoose={choose} onContract={(contract) => setModal({ kind: 'detail', title: contract.name, contract })} onDestination={open} onAddWatchlist={() => setModal({ kind: 'create' })} onChain={onChain} onScalper={onScalper} onExpiries={onExpiries} onTrendInfo={(contract) => setModal({ kind: 'trend', contract })} />}
+      {p === 'strategies' && <StrategiesFeed stocksLook={v2} segment={segment} onSegment={(next) => onProduct('strategies', next)} onChoose={choose} onDestination={open} onWatchlist={() => open(t('shortcut.watchlist'))} />}
+    </div>
+  </>
+  return <Screen className={flat.flatCards} top={top} bottom={<FnoNav onHome={onHome} onPositions={onPositions} onChain={onChain} onScalper={onScalper} />} sheet={sheet} toast={created ? <Aerobar floating type="success" heading={t('watchlists.created')} onDismiss={() => setCreated(false)} /> : undefined}>
+    <Stack ref={root}>
+      {!v2 && <>
+      <div data-fno="top"><Overview onDestination={open} onPositions={onPositions} /></div>
+      <div data-fno="tabs" className={styles.stickyTabs} data-stuck={tabsStuck || undefined}><Tabs aria-label="F&O products" appearance="ribbon" size="md" width="fill" className={styles.productTabs} value={product} onChange={(v) => onProduct(v)} items={[{ value: 'equity', label: t('equity'), iconLeft: <span className={styles.ribbonIcon}><MaskIcon src={equity} /></span> }, { value: 'commodities', label: t('commodities'), iconLeft: <span className={styles.ribbonIcon}><MaskIcon src={commodities} /></span> }, { value: 'strategies', label: t('strategies'), iconLeft: <span className={styles.ribbonIcon}><MaskIcon src={strategies} /></span> }]} /></div>
+      </>}
+      {/* The page under the tabs: the product's hero (V2) and feed. While a swipe is under way the products either side
+          sit beside it (peeks), so dragging shows the next page coming in, like a carousel. */}
+      <div className={styles.pager}>
+        <div key={product} data-fno="pane" className={styles.pane} data-slide={slide ?? undefined}>
+          {pageFor(product)}
+          {peek && prevProduct && <div className={styles.peek} data-side="start" inert aria-hidden="true">{pageFor(prevProduct, true)}</div>}
+          {peek && nextProduct && <div className={styles.peek} data-side="end" inert aria-hidden="true">{pageFor(nextProduct, true)}</div>}
+        </div>
       </div>
     </Stack>
   </Screen>
@@ -15965,6 +16058,8 @@ type Props = {
 }
 
 /** The Strategies tab of F&O home (Figma 6754:64178 Equity, 6754:64607 Commodities). */
+const SHOW_SHORTCUTS = false as boolean
+
 export function StrategiesFeed({ stocksLook = false, segment, onSegment, onChoose, onDestination, onWatchlist }: Props) {
   const [underlying, setUnderlying] = useState(underlyings[segment][0])
   const [quick, setQuick] = useState(underlyings[segment][0])
@@ -15972,7 +16067,8 @@ export function StrategiesFeed({ stocksLook = false, segment, onSegment, onChoos
   const switchSegment = (next: Segment) => { onSegment(next); setUnderlying(underlyings[next][0]); setQuick(underlyings[next][0]) }
   const views = (['bullish', 'bearish', 'neutral', 'volatile'] as const).map((value) => ({ value, label: t(`strategies.${value}`) }))
   return <Stack gap="32" className={parts.feed}>
-    <Shortcuts stocksLook={stocksLook} onWatchlist={onWatchlist} onDestination={onDestination} />
+    {/* 30 Nov, the user: no shortcuts on Strategies ("hide in strategies"); set SHOW_SHORTCUTS to bring them back. */}
+    {SHOW_SHORTCUTS && <Shortcuts stocksLook={stocksLook} onWatchlist={onWatchlist} onDestination={onDestination} />}
     <div className={parts.inset}><Tabs aria-label={t('strategies.segment')} appearance="pill-group" width="fill" value={segment} onChange={switchSegment} items={[{ value: 'equity', label: t('equity') }, { value: 'commodities', label: t('commodities') }]} /></div>
 
     <section className={styles.section} aria-label={t('strategies.zing')}>

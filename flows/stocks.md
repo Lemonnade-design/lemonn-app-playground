@@ -32079,6 +32079,7 @@ export function Glossary({ kind, onBack }: { kind: keyof typeof TERMS; onBack: (
 .stickySwitch {
   position: relative;
   margin-bottom: var(--l3-spacing-12);
+  padding-top: var(--l3-spacing-08); /* 8 between the top bar and the IN / US tabs, as F&O home V2 (30 Nov, the user) */
 }
 
 /* Ticker above the tabs (18 Nov): 12 between the strip and the tabs. The 12 under the tabs stays as plain space down to
