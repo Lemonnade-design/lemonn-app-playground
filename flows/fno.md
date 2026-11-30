@@ -7223,7 +7223,7 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
 
 ```css
 /* F&O home composition and custom heatmap. */
-.overview { padding: 0 0 var(--l3-spacing-24); background: var(--l3-surface-secondary); }
+.overview { padding: var(--l3-spacing-08) 0 var(--l3-spacing-24); /* 30 Nov, user: 8 more above Total P&L */ background: var(--l3-surface-secondary); }
 .inset { padding-inline: var(--l3-spacing-16); }
 .amount { font: var(--l3-text-heading-24); white-space: nowrap; }
 .indices { display: flex; gap: var(--l3-spacing-16); overflow: hidden; }
@@ -7284,6 +7284,14 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
 /* The product tabs stay put under the top bar once the page scrolls past them (they sit mid-page, so not in the
    Actionbar's bottom slot). */
 .stickyTabs { position: sticky; top: 0; z-index: 2; }
+/* Scrolled (stuck), 8 more above the tabs (30 Nov, user). The 8 is always there, pulled up over the overview's bottom
+   padding (so nothing moves when the row sticks), and only filled once stuck. */
+.stickyTabs {
+  padding-top: var(--l3-spacing-08);
+  margin-top: calc(-1 * var(--l3-spacing-08));
+  transition: background-color var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
+}
+.stickyTabs[data-stuck] { background-color: var(--l3-surface-primary); }
 /* Once stuck, the row (what the inactive tabs sit on) takes the scrolled top bar's colour (Header .bar[data-scrolled]);
    the active tab keeps its own gradient. */
 .stickyTabs .productTabs.productTabs { transition: background-color var(--l3-motion-duration-short) var(--l3-motion-easing-standard); }
