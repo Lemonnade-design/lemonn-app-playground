@@ -49,6 +49,17 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/fno · mach
 | `fno-64` | Avg position · Option 3 · orders bar (open, timeline) | [6994:19335](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6994-19335) | — |  |
 | `fno-65` | Avg position · Option 4 · orders bar (closed) | [6994:18235](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6994-18235) | — |  |
 | `fno-66` | Avg position · Option 4 · orders open (timeline) | [7012:22060](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7012-22060) | — |  |
+| `fno-67` | Order details | — | — | The page every order card opens, whatever its status (here the open NIFTY 25500 Put limit order, until a card sets another). Actionbar (back · Order details) → contract ("NIFTY 25500 Put", "Intraday | 02 Dec 26", Buy / Sell tag, logo) → status line (dot + Open, filled/qty in units, 0/75) → facts (Order type, Product, Lots "1 lot · 75 qty", Limit price, Avg. price "–", LTP moving, Validity, Placed at, Exchange, Order ID and Exchange order ID with copy) → Order status timeline → dock Cancel order + Modify. Back returns to Orders on the list the card was in. |
+| `fno-68` | Order details · Partly filled | — | — | BANKNIFTY 53400 Call, 35 of 70 filled: status Partly filled (warning), 35/70, Avg. price of the fills so far, LTP. Dock Cancel order + Modify. Cancelling it fails the first time in this prototype (fno-76), Try again works. |
+| `fno-69` | Order details · Executed (trade history) | — | — | NIFTY 25600 Put sell, Market, IOC, filled 300 of 300 in three fills: Avg. price, Take profit and Trailing stop loss rows (read only), Executed at, "View trade history · 3 fills" row (→ fno-77). Dock: Repeat order. |
+| `fno-70` | Order details · Executed (MCX commodity) | — | — | GOLDM 05 Feb 27 FUT on MCX: contract title "GOLDM 05 Feb 27 FUT" (no strike), quantity in the contract’s unit: 100/100 g, Lots 1 and "Qty (g)" 100 (never shares), Validity GTD · valid 1 year. Dock: Repeat order. |
+| `fno-71` | Order details · Cancelled | — | — | CRUDEOILM 7700 Put, 0/10 bbl: status Cancelled (neutral), reason bar "You cancelled this order.", Cancelled at, a neutral timeline. Dock: Place again. |
+| `fno-72` | Order details · Rejected | — | — | SENSEX 84500 Put on BSE: status Rejected (error), reason bar "Insufficient margin. Add ₹4,820 to place this order." (the live app says Failed). Timeline ends in Order rejected. Dock: Retry. |
+| `fno-73` | Order details · Expired contract | — | — | An order on a contract past its expiry (NIFTY 25400 Call, expired 25 Nov): no logo, a bar saying the contract has expired, the contract can’t be opened, and no dock at all. |
+| `fno-74` | Order details · Cancel order sheet | — | — | Cancel order opens the L3 confirmation sheet: "Cancel this order?", the order in one line (Buy 75 NIFTY 25500 Put at ₹98.50 limit), Status and Qty to cancel (a partly filled order also shows what is already filled and stays), Keep order + Cancel order. Confirming shows the button loading, then Order cancelled (fno-75). |
+| `fno-75` | Order details · Order cancelled | — | — | After a successful cancel: a check badge, "Order cancelled", one line, the order’s facts in an L3 card list (type, qty, limit price, order ID) and Done. Done (and back) return to F&O → Positions → Orders → Open, as the live app. |
+| `fno-76` | Order details · Cancel failed | — | — | The cancel didn’t go through: error badge, "Couldn’t cancel this order", "Please try again in a moment." Try again reopens the confirmation, Close returns to the order. |
+| `fno-77` | Order details · Trade history sheet | — | — | "View trade history" on an executed order with several fills: L3 bottom sheet, columns Price/qty · Qty · Total (MCX: Price · Qty (g) · Total) and a Total row. Sample: NIFTY 25600 Put sold in 3 fills (75 @ ₹127.80, 150 @ ₹127.40, 75 @ ₹126.35). |
 | `fno-08` | Commodities home | [6754:63637](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-63637) | — | The Commodities product tab. Gold / Silver / Crude Oil / Natural Gas shortcuts open the Lot summary (Gold Summary). The chart’s instrument selector (“Gold”) opens the contract picker. Popular commodities: Options ⇕ Futures switch; Futures Heatmap: Bullion / Energy / Metals. |
 | `fno-09` | Commodities home · heatmap & Smart Futures | [6754:63637](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-63637) | — | The same long screen, scrolled to the Futures Heatmap. |
 | `fno-10` | Contract picker · Commodities | [6754:65111](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-65111) | — | From the chart’s “Gold ⇕”. Equity / Commodities tabs in the sheet header’s bottom slot, commodity chips (All, Gold, Silver …) under them; contracts grouped by commodity as radio rows (Gold Mini tagged “Lowest Margin”). Picking one updates the chart and closes the sheet. |
@@ -116,6 +127,9 @@ The F&O tab, implemented with Lemonnade V3 components from Figma [F&O Home → E
 | fno-49 | The same, scrolled: Total Returns collapsed under the tabs | Live app screenshots 2026-11-27 |
 | fno-50 | Orders · History (orders by day) | Live app screenshots 2026-11-27 |
 | fno-51 | Orders · Open | Live app screenshots 2026-11-27 |
+| fno-67 | Order details: what every order card in Orders opens (default: the open NIFTY 25500 Put limit order). Contract title (`NIFTY 25,500 Put`, futures `GOLDM 05 Feb 27 FUT`) over `Intraday \| 02 Dec 26`, Buy / Sell tag, status line (dot + status, filled/qty in units), reason bar, facts (Order type, Product, Lots, Trigger / Limit, Avg. price, LTP on open orders, TP / TSL, Validity, Placed / Executed / Cancelled at, Exchange, Order ID, Exchange order ID with copy), Order status timeline, dock by status (open / partly filled Cancel order + Modify · executed Repeat order · rejected Retry · cancelled Place again · expired none) | Live app behaviour, L3 look (no Figma) |
+| fno-68 … 73 | The same page per state: partly filled (BANKNIFTY 35/70) · executed with 3 fills (NIFTY 25600 Put) · executed MCX in grams (GOLDM FUT, "Qty (g)") · cancelled · rejected with its reason · expired contract (no logo, no dock) | — |
+| fno-74 … 77 | Cancel order confirmation sheet · Order cancelled (Done → Orders · Open) · Cancel failed (Try again / Close; the partly filled order fails once in the prototype) · Trade history sheet (Price/qty · Qty · Total + Total row; MCX Price · Qty (g)) | — |
 | fno-08 | Commodities home | 6754:63637 |
 | fno-09 | Commodities home, at Futures Heatmap | 6754:63637 |
 | fno-10 | Contract picker sheet, Commodities tab | 6754:65111 |
@@ -668,6 +682,7 @@ The source uses old D2 controls alongside L3; their code equivalents are L3 comp
 - Shared `Sheet` gained a `utility` slot (the keypad under the footer).
 
 ### Changelog
+- 2026-11-30 · **F&O Order Details** (fno-67 … 77, `positions/screens/OrderDetails.tsx`): every order card in Orders opens it. Lots × lot size (qty in units, MCX in the contract's unit), contract titles, facts by status, TP / TSL read only, trade history sheet for multi-fill orders, cancel confirmation → Order cancelled (back to Orders · Open) / Cancel failed, expired contracts without logo or dock. Order sample data extended (`FnoOrder`, o9 expired, o10 partly filled).
 - 2026-11-30 · F&O home V2: 8 above the product tabs, so they don't crowd the top bar.
 - 2026-11-30 · F&O home V2: no P&L hero on the Strategies tab (it only lists strategies) — its shortcuts start under the tabs, in the Stocks look too. The hero is Equity and Commodities only.
 - 2026-11-30 · F&O home V2: the shortcuts take the Stocks Home's look — its 40 disc with a green edge fading out and a soft green shadow (shared ShortcutCircles `look="mini"`), and two-tone green line art in Stocks' style (`assets/shortcuts-v2`; IPO is Stocks' rocket). The product tabs have their icons back (they fit at 360). Ticker items have no card border.
@@ -804,6 +819,13 @@ The source uses old D2 controls alongside L3; their code equivalents are L3 comp
 - 2026-11-19 — Breakeven sheet Version 2: the description under "What is breakeven price?" is gone (heading only). Copy `breakeven.descriptionV2` is kept, unused.
 - 2026-11-19 — Breakeven sheet Version 2 heading: "What is breakeven line?" (was "What is breakeven price?").
 - 2026-11-20 · Zing signals version 6 · Commodity picture now also carries version 2's amber "MCX · Gold" tag (was the commodity name in grey): the commodity's picture and the MCX tag together.
+
+#### L3 gaps (Order Details, fno-67 …)
+- No status dot component: the dot beside the status is a local 8 disc in the status colour (as the stocks Order Details).
+- L3 Steps has no tone: the current step's dot is recoloured by the order's status (warning while open / partly filled, error when rejected, neutral when cancelled).
+- No table component: Trade history is three grid columns in the sheet.
+- No result badge: the Order cancelled / Cancel failed disc is a tinted L3 circle around an L3 icon (Icon's largest size is 24, drawn at 40 by a local rule).
+- FLAG: Modify / Repeat / Retry / Place again open the order pad with its own sample contract; the contract name doesn't open the contract page.
 
 
 ## Source — this flow
@@ -9549,7 +9571,93 @@ function addMinutes(start: string, add: number) {
   "v2.zing": "Zing signals: 2 new",
   "v2.zingCount": "2",
   "v2.ticker.equity": "Indices",
-  "v2.ticker.commodities": "Commodities"
+  "v2.ticker.commodities": "Commodities",
+  "od.title": "Order details",
+  "od.back": "Back",
+  "od.buy": "Buy",
+  "od.sell": "Sell",
+  "od.status.open": "Open",
+  "od.status.partial": "Partly filled",
+  "od.status.executed": "Executed",
+  "od.status.cancelled": "Cancelled",
+  "od.status.rejected": "Rejected",
+  "od.filled": "{filled}/{qty}",
+  "od.filledUnit": "{filled}/{qty} {unit}",
+  "od.sub": "{product} | {expiry}",
+  "od.title.option": "{underlying} {strike} {kind}",
+  "od.title.future": "{underlying} {expiry} FUT",
+  "od.facts": "Order details",
+  "od.type": "Order type",
+  "od.type.market": "Market",
+  "od.type.limit": "Limit",
+  "od.type.sl": "Stop loss",
+  "od.type.sl-m": "Stop loss market",
+  "od.product": "Product",
+  "od.trigger": "Trigger price",
+  "od.limit": "Limit price",
+  "od.avg": "Avg. price",
+  "od.ltp": "LTP",
+  "od.lots": "Lots",
+  "od.lotsValue": "{lots} {lotWord} · {qty} qty",
+  "od.lot.one": "lot",
+  "od.lot.many": "lots",
+  "od.qty": "Qty",
+  "od.qtyUnit": "Qty ({unit})",
+  "od.tp": "Take profit",
+  "od.tsl": "Trailing stop loss",
+  "od.validity": "Validity",
+  "od.validity.Day": "Day",
+  "od.validity.IOC": "IOC",
+  "od.validity.GTD": "GTD · valid 1 year",
+  "od.placed": "Placed at",
+  "od.executed": "Executed at",
+  "od.cancelledAt": "Cancelled at",
+  "od.exchange": "Exchange",
+  "od.orderId": "Order ID",
+  "od.exchangeOrderId": "Exchange order ID",
+  "od.history": "View trade history",
+  "od.historyHint": "{count} fills",
+  "od.timeline": "Order status",
+  "od.step.placed": "Order placed",
+  "od.step.pending": "Waiting at the exchange",
+  "od.step.partial": "Partly filled",
+  "od.step.partialNote": "{filled} of {qty} filled",
+  "od.step.executed": "Order executed",
+  "od.step.cancelled": "Order cancelled",
+  "od.step.rejected": "Order rejected",
+  "od.expired": "This contract has expired.",
+  "od.dock": "Order actions",
+  "od.cancel": "Cancel order",
+  "od.modify": "Modify",
+  "od.repeat": "Repeat order",
+  "od.retry": "Retry",
+  "od.again": "Place again",
+  "od.cancelSheet.title": "Cancel this order?",
+  "od.cancelSheet.keep": "Keep order",
+  "od.cancelSheet.confirm": "Cancel order",
+  "od.cancelSheet.status": "Status",
+  "od.cancelSheet.left": "Qty to cancel",
+  "od.cancelSheet.kept": "Filled",
+  "od.cancelSheet.keptNote": "These stay, only the rest is cancelled",
+  "od.summary": "{side} {qty} {name} {price}",
+  "od.summary.limit": "at {price} limit",
+  "od.summary.market": "at market price",
+  "od.summary.sl": "with stop loss at {price}",
+  "od.result.cancelled": "Order cancelled",
+  "od.result.cancelledText": "Your {side} order for {name} is cancelled.",
+  "od.result.failed": "Couldn't cancel this order",
+  "od.result.failedText": "Please try again in a moment.",
+  "od.result.done": "Close",
+  "od.result.retry": "Try again",
+  "od.result.ok": "Done",
+  "od.history.title": "Trade history",
+  "od.history.price": "Price",
+  "od.history.qty": "Qty",
+  "od.history.qtyUnit": "Qty ({unit})",
+  "od.history.total": "Total",
+  "od.history.rowTotal": "Total",
+  "od.history.close": "Close",
+  "od.history.priceQty": "Price/qty"
 }
 ```
 
@@ -9917,6 +10025,8 @@ import { noSignalFilter, sampleSignalFilter, scalperPosition } from './data'
 import { Scalper } from './screens/Scalper'
 import { Positions, type OrdersView, type PositionsTab } from './positions/screens/Positions'
 import type { AvgOption } from './positions/components/AvgPositionCard'
+import { OrderDetails, OrderDetailsFor } from './positions/screens/OrderDetails'
+import { openOrder } from './positions/data'
 import { SplashScreen } from '../../shared/ui/Splash'
 import { markMove } from '../../shared/prototype'
 
@@ -9939,7 +10049,7 @@ type HomeOptions = { scrollTo?: HomePart; product?: Product; segment?: Segment; 
 const home = (go: Go, scrollTo?: HomePart, options: HomeOptions = {}) => <Home scrollTo={scrollTo} product={options.product} segment={options.segment} picker={options.picker} onProduct={(product, segment) => go(tabScreen(product, segment))} onCommodity={() => go('fno-12')} onAsset={() => go('fno-21')} onExpiries={() => go('fno-38')} onHome={() => go('stocks-01')} onSearch={() => go('search-25')} onProfile={() => go('profile-01')} onWallet={() => go('deposit-01')} onDash={() => go('dash-02')} onUsStocks={() => go('stocks-09')} onOptions={() => go('search-26')} onFutures={() => go('search-27')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onPositions={() => go('fno-48')} />
 
 /** F&O Positions: the navbar's Positions tab — Positions or Orders, one page. */
-const positionsPage = (go: Go, tab: PositionsTab = 'positions', options: { ordersView?: OrdersView; scrolled?: boolean; avg?: AvgOption; avgTpsl?: boolean; avgExpanded?: boolean; avgSheet?: boolean } = {}) => <Positions tab={tab} ordersView={options.ordersView} scrolled={options.scrolled} avg={options.avg} avgTpsl={options.avgTpsl} avgExpanded={options.avgExpanded} avgSheet={options.avgSheet} onHome={() => go('stocks-01')} onFno={() => go('fno-01')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onSearch={() => go('search-25')} onWallet={() => go('deposit-01')} onWatchlist={() => { markMove('market-11', 'forward'); go('market-11') }} onTpsl={(p) => go(p.tp === undefined ? 'fno-52' : 'fno-53')} />
+const positionsPage = (go: Go, tab: PositionsTab = 'positions', options: { ordersView?: OrdersView; scrolled?: boolean; avg?: AvgOption; avgTpsl?: boolean; avgExpanded?: boolean; avgSheet?: boolean } = {}) => <Positions tab={tab} ordersView={options.ordersView} scrolled={options.scrolled} avg={options.avg} avgTpsl={options.avgTpsl} avgExpanded={options.avgExpanded} avgSheet={options.avgSheet} onHome={() => go('stocks-01')} onFno={() => go('fno-01')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onSearch={() => go('search-25')} onWallet={() => go('deposit-01')} onWatchlist={() => { markMove('market-11', 'forward'); go('market-11') }} onTpsl={(p) => go(p.tp === undefined ? 'fno-52' : 'fno-53')} onOrder={(o) => { openOrder(o); go('fno-67') }} />
 
 export const fno: Flow = {
   id: 'fno', title: 'F&O',
@@ -10008,6 +10118,17 @@ export const fno: Flow = {
     { id: 'fno-64', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 3 · orders bar (open, timeline)', figma: '6994:19335', note: "The same on a green timeline. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '3-timeline', avgExpanded: true }) },
     { id: 'fno-65', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 4 · orders bar (closed)', figma: '6994:18235', note: "Option 4: the bar is light blue; Set TPSL (Edit TPSL once set) · Exit Now. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '4', avgTpsl: false }) },
     { id: 'fno-66', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · Option 4 · orders open (timeline)', figma: '7012:22060', note: "Open: the orders sit between the buttons and the bar on a timeline, each with P&L and %, Qty @ price and an outlined Exit. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put was bought three times (50 each at ₹133.10, ₹127.20, ₹121.30), averaged to ₹127.20, Qty 150. TP / TSL always cover the whole position. Exiting one order drops it, works Qty and Avg out again from what’s left (one left → today’s card) and shows a toast. Exit Now / Exit All and Set / Manage TPSL go where they go on fno-48.", render: (go) => positionsPage(go, 'positions', { avg: '4', avgExpanded: true }) },
+    { id: 'fno-67', section: 'positions', name: 'Order details', figma: '', badge: 'new', badgeNote: 'F&O order details', note: 'The page every order card opens, whatever its status (here the open NIFTY 25500 Put limit order, until a card sets another). Actionbar (back · Order details) → contract ("NIFTY 25500 Put", "Intraday | 02 Dec 26", Buy / Sell tag, logo) → status line (dot + Open, filled/qty in units, 0/75) → facts (Order type, Product, Lots "1 lot · 75 qty", Limit price, Avg. price "–", LTP moving, Validity, Placed at, Exchange, Order ID and Exchange order ID with copy) → Order status timeline → dock Cancel order + Modify. Back returns to Orders on the list the card was in.', render: (go) => <OrderDetails go={go} /> },
+    { id: 'fno-68', stateOf: 'fno-67', section: 'positions', name: 'Order details · Partly filled', figma: '', badge: 'new', badgeNote: 'Partly filled order', note: 'BANKNIFTY 53400 Call, 35 of 70 filled: status Partly filled (warning), 35/70, Avg. price of the fills so far, LTP. Dock Cancel order + Modify. Cancelling it fails the first time in this prototype (fno-76), Try again works.', render: (go) => <OrderDetailsFor go={go} id="o10" /> },
+    { id: 'fno-69', stateOf: 'fno-67', section: 'positions', name: 'Order details · Executed (trade history)', figma: '', badge: 'new', badgeNote: 'Executed, 3 fills', note: 'NIFTY 25600 Put sell, Market, IOC, filled 300 of 300 in three fills: Avg. price, Take profit and Trailing stop loss rows (read only), Executed at, "View trade history · 3 fills" row (→ fno-77). Dock: Repeat order.', render: (go) => <OrderDetailsFor go={go} id="o2" /> },
+    { id: 'fno-70', stateOf: 'fno-67', section: 'positions', name: 'Order details · Executed (MCX commodity)', figma: '', badge: 'new', badgeNote: 'MCX: qty in grams', note: 'GOLDM 05 Feb 27 FUT on MCX: contract title "GOLDM 05 Feb 27 FUT" (no strike), quantity in the contract’s unit: 100/100 g, Lots 1 and "Qty (g)" 100 (never shares), Validity GTD · valid 1 year. Dock: Repeat order.', render: (go) => <OrderDetailsFor go={go} id="o7" /> },
+    { id: 'fno-71', stateOf: 'fno-67', section: 'positions', name: 'Order details · Cancelled', figma: '', badge: 'new', badgeNote: 'Cancelled order', note: 'CRUDEOILM 7700 Put, 0/10 bbl: status Cancelled (neutral), reason bar "You cancelled this order.", Cancelled at, a neutral timeline. Dock: Place again.', render: (go) => <OrderDetailsFor go={go} id="o3" /> },
+    { id: 'fno-72', stateOf: 'fno-67', section: 'positions', name: 'Order details · Rejected', figma: '', badge: 'new', badgeNote: 'Rejected + reason', note: 'SENSEX 84500 Put on BSE: status Rejected (error), reason bar "Insufficient margin. Add ₹4,820 to place this order." (the live app says Failed). Timeline ends in Order rejected. Dock: Retry.', render: (go) => <OrderDetailsFor go={go} id="o5" /> },
+    { id: 'fno-73', stateOf: 'fno-67', section: 'positions', name: 'Order details · Expired contract', figma: '', badge: 'new', badgeNote: 'Expired: no logo, no dock', note: 'An order on a contract past its expiry (NIFTY 25400 Call, expired 25 Nov): no logo, a bar saying the contract has expired, the contract can’t be opened, and no dock at all.', render: (go) => <OrderDetailsFor go={go} id="o9" /> },
+    { id: 'fno-74', stateOf: 'fno-67', section: 'positions', name: 'Order details · Cancel order sheet', figma: '', badge: 'new', badgeNote: 'Cancel asks first', note: 'Cancel order opens the L3 confirmation sheet: "Cancel this order?", the order in one line (Buy 75 NIFTY 25500 Put at ₹98.50 limit), Status and Qty to cancel (a partly filled order also shows what is already filled and stays), Keep order + Cancel order. Confirming shows the button loading, then Order cancelled (fno-75).', render: (go) => <OrderDetailsFor go={go} id="o1" sheet="cancel" /> },
+    { id: 'fno-75', stateOf: 'fno-67', section: 'positions', name: 'Order details · Order cancelled', figma: '', badge: 'new', badgeNote: 'Cancel result', note: 'After a successful cancel: a check badge, "Order cancelled", one line, the order’s facts in an L3 card list (type, qty, limit price, order ID) and Done. Done (and back) return to F&O → Positions → Orders → Open, as the live app.', render: (go) => <OrderDetailsFor go={go} id="o1" stage="cancelled" /> },
+    { id: 'fno-76', stateOf: 'fno-68', section: 'positions', name: 'Order details · Cancel failed', figma: '', badge: 'new', badgeNote: 'Cancel failed', note: 'The cancel didn’t go through: error badge, "Couldn’t cancel this order", "Please try again in a moment." Try again reopens the confirmation, Close returns to the order.', render: (go) => <OrderDetailsFor go={go} id="o10" stage="failed" /> },
+    { id: 'fno-77', stateOf: 'fno-69', section: 'positions', name: 'Order details · Trade history sheet', figma: '', badge: 'new', badgeNote: 'Fills of an order', note: '"View trade history" on an executed order with several fills: L3 bottom sheet, columns Price/qty · Qty · Total (MCX: Price · Qty (g) · Total) and a Total row. Sample: NIFTY 25600 Put sold in 3 fills (75 @ ₹127.80, 150 @ ₹127.40, 75 @ ₹126.35).', render: (go) => <OrderDetailsFor go={go} id="o2" sheet="history" /> },
     { id: 'fno-08', section: 'home', group: 'home', name: 'Commodities home', figma: '6754:63637', tab: true, note: 'The Commodities product tab. Gold / Silver / Crude Oil / Natural Gas shortcuts open the Lot summary (Gold Summary). The chart’s instrument selector (“Gold”) opens the contract picker. Popular commodities: Options ⇕ Futures switch; Futures Heatmap: Bullion / Energy / Metals.', render: (go) => home(go, undefined, { product: 'commodities' }) },
     { id: 'fno-09', section: 'home', group: 'home', name: 'Commodities home · heatmap & Smart Futures', figma: '6754:63637', tab: true, note: 'The same long screen, scrolled to the Futures Heatmap.', render: (go) => home(go, 'heatmap', { product: 'commodities' }) },
     { id: 'fno-10', section: 'home', group: 'home', name: 'Contract picker · Commodities', figma: '6754:65111', tab: true, note: 'From the chart’s “Gold ⇕”. Equity / Commodities tabs in the sheet header’s bottom slot, commodity chips (All, Gold, Silver …) under them; contracts grouped by commodity as radio rows (Gold Mini tagged “Lowest Margin”). Picking one updates the chart and closes the sheet.', render: (go) => home(go, undefined, { product: 'commodities', picker: 'commodities' }) },
@@ -12986,6 +13107,13 @@ export const weekDays: { day: string; label: string; pnl?: number }[] = [
 // ---- Orders ----
 
 export type OrderStatus = 'open' | 'executed' | 'cancelled' | 'rejected'
+export type OrderType = 'market' | 'limit' | 'sl' | 'sl-m'
+export type Validity = 'Day' | 'IOC' | 'GTD'
+/** What the order is on: an option has a strike and Call / Put, a future "FUT", a plain stock neither. */
+export type OrderContract = { underlying: string; strike?: number; kind?: 'Call' | 'Put' | 'FUT'; expiry: string }
+/** One fill of an order (trade history): its price and the quantity (units) filled at it. */
+export type OrderFill = { price: number; qty: number }
+
 export type FnoOrder = {
   id: string
   /** The day group it sits in ("Today", "Yesterday", "24 Nov"). */
@@ -12998,6 +13126,7 @@ export type FnoOrder = {
   name: string
   symbol?: string
   image?: string
+  /** Units filled / ordered (lots × lot size; MCX: in the contract's unit). */
   filled: number
   qty: number
   /** Executed: the average fill price; open: its limit price; neither = at market. */
@@ -13005,19 +13134,530 @@ export type FnoOrder = {
   /** Take profit and trailing stop loss set with the order. */
   tp?: number
   tsl?: number
+
+  // ---- Order details (F&O Order Details, fno-67 …) ----
+  contract?: OrderContract
+  exchange: Exchange
+  /** Units in one lot (NIFTY 75, GOLDM 100 g). 1 for a plain stock: no Lots row. */
+  lotSize: number
+  /** MCX: the contract's unit ("g", "kg", "bbl"): quantity reads "Qty (g)", never "shares". */
+  unit?: string
+  orderType: OrderType
+  triggerPrice?: number
+  limitPrice?: number
+  /** Average fill price so far (partly filled or executed). */
+  avgPrice?: number
+  validity: Validity
+  /** The last traded price of the contract: shown on open orders only. */
+  ltp?: number
+  /** "30 Nov 26, 01:42 PM" */
+  placedAt: string
+  executedAt?: string
+  cancelledAt?: string
+  orderId: string
+  exchangeOrderId?: string
+  /** Rejected / cancelled: why, in the reason bar. */
+  reason?: string
+  /** An order on a contract past its expiry: no logo, the name doesn't open the contract, no dock. */
+  expired?: boolean
+  /** Price is quoted per this many units (GOLDM: per 10 g), so a fill's total = price × qty / priceQty. Default 1. */
+  priceQty?: number
+  /** Executed in several fills: "View trade history" lists them. */
+  fills?: OrderFill[]
 }
 
 export const orders: FnoOrder[] = [
-  { id: 'o1', day: 'Today', time: '01:42 PM', product: 'Intraday', side: 'buy', status: 'open', name: 'NIFTY 02 Dec 26 - 25500 Put', filled: 0, qty: 75, price: 98.5 },
-  { id: 'o2', day: 'Today', time: '01:38 PM', product: 'Delivery', side: 'sell', status: 'executed', name: 'NIFTY 02 Dec 26 - 25600 Put', filled: 325, qty: 325, price: 127.2, tp: 130.9, tsl: 118.7 },
-  { id: 'o3', day: 'Today', time: '01:21 PM', product: 'Delivery', side: 'buy', status: 'cancelled', name: 'CRUDEOILM 16 Dec 26 - 7700 Put', image: crudeOil, filled: 0, qty: 10 },
-  { id: 'o4', day: 'Today', time: '12:56 PM', product: 'Intraday', side: 'buy', status: 'executed', name: 'RELIANCE', symbol: 'RELIANCE', filled: 1, qty: 1, price: 1393.8 },
-  { id: 'o5', day: 'Today', time: '11:04 AM', product: 'Delivery', side: 'buy', status: 'rejected', name: 'SENSEX 04 Dec 26 - 84500 Put', filled: 0, qty: 40, price: 205 },
-  { id: 'o6', day: 'Yesterday', time: '03:12 PM', product: 'Intraday', side: 'sell', status: 'executed', name: 'NIFTY 02 Dec 26 - 25700 Call', filled: 150, qty: 150, price: 82.1, tp: 90.5, tsl: 79.2 },
-  { id: 'o7', day: 'Yesterday', time: '10:18 AM', product: 'Delivery', side: 'buy', status: 'executed', name: 'GOLDM 05 Feb 27 - FUT', image: goldMini, filled: 1, qty: 1, price: 1_28_540 },
-  { id: 'o8', day: '24 Nov', time: '02:47 PM', product: 'Delivery', side: 'buy', status: 'cancelled', name: 'SILVERM 26 Feb 27 - 92000 Call', image: silver, filled: 0, qty: 5, price: 1_790 },
+  { id: 'o10', day: 'Today', time: '02:05 PM', product: 'Intraday', side: 'buy', status: 'open', name: 'BANKNIFTY 02 Dec 26 - 53400 Call', filled: 35, qty: 70, price: 412.5,
+    contract: { underlying: 'BANKNIFTY', strike: 53400, kind: 'Call', expiry: '02 Dec 26' }, exchange: 'NSE', lotSize: 35, orderType: 'limit', limitPrice: 412.5, avgPrice: 411.8, validity: 'Day', ltp: 413.2,
+    placedAt: '30 Nov 26, 02:05 PM', orderId: '2611300046281', exchangeOrderId: '1300000045120934' },
+  { id: 'o1', day: 'Today', time: '01:42 PM', product: 'Intraday', side: 'buy', status: 'open', name: 'NIFTY 02 Dec 26 - 25500 Put', filled: 0, qty: 75, price: 98.5,
+    contract: { underlying: 'NIFTY', strike: 25500, kind: 'Put', expiry: '02 Dec 26' }, exchange: 'NSE', lotSize: 75, orderType: 'limit', limitPrice: 98.5, validity: 'Day', ltp: 101.35,
+    placedAt: '30 Nov 26, 01:42 PM', orderId: '2611300041733', exchangeOrderId: '1300000038812207' },
+  { id: 'o2', day: 'Today', time: '01:38 PM', product: 'Delivery', side: 'sell', status: 'executed', name: 'NIFTY 02 Dec 26 - 25600 Put', filled: 300, qty: 300, price: 127.2, tp: 130.9, tsl: 118.7,
+    contract: { underlying: 'NIFTY', strike: 25600, kind: 'Put', expiry: '02 Dec 26' }, exchange: 'NSE', lotSize: 75, orderType: 'market', avgPrice: 127.2, validity: 'IOC',
+    placedAt: '30 Nov 26, 01:38 PM', executedAt: '30 Nov 26, 01:38 PM', orderId: '2611300040915', exchangeOrderId: '1300000038601442',
+    fills: [{ price: 127.8, qty: 75 }, { price: 127.4, qty: 150 }, { price: 126.35, qty: 75 }] },
+  { id: 'o3', day: 'Today', time: '01:21 PM', product: 'Delivery', side: 'buy', status: 'cancelled', name: 'CRUDEOILM 16 Dec 26 - 7700 Put', image: crudeOil, filled: 0, qty: 10, price: 305,
+    contract: { underlying: 'CRUDEOILM', strike: 7700, kind: 'Put', expiry: '16 Dec 26' }, exchange: 'MCX', lotSize: 10, unit: 'bbl', orderType: 'limit', limitPrice: 305, validity: 'Day',
+    placedAt: '30 Nov 26, 01:21 PM', cancelledAt: '30 Nov 26, 01:29 PM', orderId: '2611300039207', exchangeOrderId: '1300000037450018', reason: 'You cancelled this order.' },
+  { id: 'o4', day: 'Today', time: '12:56 PM', product: 'Intraday', side: 'buy', status: 'executed', name: 'RELIANCE', symbol: 'RELIANCE', filled: 1, qty: 1, price: 1393.8,
+    exchange: 'NSE', lotSize: 1, orderType: 'market', avgPrice: 1393.8, validity: 'Day',
+    placedAt: '30 Nov 26, 12:56 PM', executedAt: '30 Nov 26, 12:56 PM', orderId: '2611300037764', exchangeOrderId: '1300000036120553' },
+  { id: 'o5', day: 'Today', time: '11:04 AM', product: 'Delivery', side: 'buy', status: 'rejected', name: 'SENSEX 04 Dec 26 - 84500 Put', filled: 0, qty: 40, price: 205,
+    contract: { underlying: 'SENSEX', strike: 84500, kind: 'Put', expiry: '04 Dec 26' }, exchange: 'BSE', lotSize: 20, orderType: 'limit', limitPrice: 205, validity: 'Day',
+    placedAt: '30 Nov 26, 11:04 AM', orderId: '2611300031058', reason: 'Insufficient margin. Add ₹4,820 to place this order.' },
+  { id: 'o6', day: 'Yesterday', time: '03:12 PM', product: 'Intraday', side: 'sell', status: 'executed', name: 'NIFTY 02 Dec 26 - 25700 Call', filled: 150, qty: 150, price: 82.1, tp: 90.5, tsl: 79.2,
+    contract: { underlying: 'NIFTY', strike: 25700, kind: 'Call', expiry: '02 Dec 26' }, exchange: 'NSE', lotSize: 75, orderType: 'sl', triggerPrice: 83, limitPrice: 82, avgPrice: 82.1, validity: 'Day',
+    placedAt: '29 Nov 26, 02:51 PM', executedAt: '29 Nov 26, 03:12 PM', orderId: '2611290048890', exchangeOrderId: '1300000051774309' },
+  { id: 'o7', day: 'Yesterday', time: '10:18 AM', product: 'Delivery', side: 'buy', status: 'executed', name: 'GOLDM 05 Feb 27 - FUT', image: goldMini, filled: 100, qty: 100, price: 1_28_540,
+    contract: { underlying: 'GOLDM', kind: 'FUT', expiry: '05 Feb 27' }, exchange: 'MCX', lotSize: 100, unit: 'g', priceQty: 10, orderType: 'market', avgPrice: 1_28_540, validity: 'GTD',
+    placedAt: '29 Nov 26, 10:18 AM', executedAt: '29 Nov 26, 10:18 AM', orderId: '2611290012045', exchangeOrderId: '1300000012877731',
+    fills: [{ price: 1_28_520, qty: 60 }, { price: 1_28_570, qty: 40 }] },
+  { id: 'o9', day: '24 Nov', time: '03:05 PM', product: 'Intraday', side: 'buy', status: 'executed', name: 'NIFTY 25 Nov 26 - 25400 Call', filled: 75, qty: 75, price: 64.3,
+    contract: { underlying: 'NIFTY', strike: 25400, kind: 'Call', expiry: '25 Nov 26' }, exchange: 'NSE', lotSize: 75, orderType: 'market', avgPrice: 64.3, validity: 'Day', expired: true,
+    placedAt: '24 Nov 26, 03:05 PM', executedAt: '24 Nov 26, 03:05 PM', orderId: '2611240049912', exchangeOrderId: '1300000049033618' },
+  { id: 'o8', day: '24 Nov', time: '02:47 PM', product: 'Delivery', side: 'buy', status: 'cancelled', name: 'SILVERM 26 Feb 27 - 92000 Call', image: silver, filled: 0, qty: 5, price: 1_790,
+    contract: { underlying: 'SILVERM', strike: 92000, kind: 'Call', expiry: '26 Feb 27' }, exchange: 'MCX', lotSize: 5, unit: 'kg', orderType: 'limit', limitPrice: 1_790, validity: 'Day',
+    placedAt: '24 Nov 26, 02:47 PM', cancelledAt: '24 Nov 26, 03:20 PM', orderId: '2611240047310', exchangeOrderId: '1300000047902251', reason: 'You cancelled this order.' },
 ]
 export const isOpenOrder = (o: FnoOrder) => o.status === 'open'
+export const orderById = (id: string) => orders.find((o) => o.id === id)!
+
+// The order Order Details shows (set by the card that opens it). Back lands on Orders, on the list the card was in.
+let currentOrder: FnoOrder = orders[1]
+export const getCurrentOrder = () => currentOrder
+export const ordersReturn: { list: 'open' | 'history' } = { list: 'open' }
+export function openOrder(order: FnoOrder) {
+  currentOrder = order
+  ordersReturn.list = isOpenOrder(order) ? 'open' : 'history'
+}
+```
+
+### `src/flows/fno/positions/screens/OrderDetails.module.css`
+
+```css
+/* F&O Order Details (fno-67 …). Copied from the stocks Order Details look. Every value is an --l3-* token (1px
+   hairlines are the accepted literal). */
+
+/* Status line: a dot + the status in its colour (Label/14), "0/75" on the right. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  font: var(--l3-text-label-14);
+  color: var(--l3-content-secondary);
+}
+
+.status[data-tone='warning'] { color: var(--l3-content-accent-warning-default); }
+.status[data-tone='positive'] { color: var(--l3-content-accent-success-default); }
+.status[data-tone='negative'] { color: var(--l3-content-accent-error-default); }
+
+/* FLAG / L3 gap: hand-made status dot (L3 has no status dot); it takes the status text colour. */
+.statusDot {
+  width: var(--l3-size-08);
+  height: var(--l3-size-08);
+  border-radius: var(--l3-radius-full);
+  background: currentColor;
+}
+
+.filled {
+  font: var(--l3-text-label-14);
+  color: var(--l3-content-primary);
+  white-space: nowrap;
+}
+
+/* Full-width hairline between the blocks. */
+.rule {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--l3-border-light);
+}
+
+/*
+ * FLAG / L3 gap: L3 Steps' current step is always success green. Its dot (li > marker > dot) takes the order's status
+ * colour here: warning while it's working, error when it failed, neutral when it ended without filling.
+ */
+.timeline {
+  --order-now: var(--l3-border-accent-success-default);
+  --order-now-halo: var(--l3-surface-accent-success-light);
+}
+
+.timeline[data-tone='warning'] {
+  --order-now: var(--l3-border-accent-warning-default);
+  --order-now-halo: var(--l3-surface-accent-warning-light);
+}
+
+.timeline[data-tone='error'] {
+  --order-now: var(--l3-border-accent-error-default);
+  --order-now-halo: var(--l3-surface-accent-error-light);
+}
+
+.timeline[data-tone='neutral'] {
+  --order-now: var(--l3-content-secondary);
+  --order-now-halo: var(--l3-surface-secondary);
+}
+
+.timeline :global(li[data-state='current']) > span:first-child > span {
+  background: var(--order-now);
+  box-shadow: 0 0 0 var(--l3-spacing-04) var(--order-now-halo);
+}
+
+/* FLAG / L3 gap: L3 has no table. Trade history = three columns (Price · Qty · Total) with the numbers right-aligned. */
+.fills {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fillRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--l3-spacing-08);
+  padding-block: var(--l3-spacing-12);
+  font: var(--l3-text-label-14);
+  color: var(--l3-content-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.fillRow > :nth-child(n + 2) { text-align: right; }
+
+.fillHead {
+  font: var(--l3-text-description-12);
+  color: var(--l3-content-secondary);
+  border-bottom: 1px solid var(--l3-border-light);
+}
+
+.fillTotal {
+  border-top: 1px solid var(--l3-border-light);
+}
+
+/* The result's badge (cancelled ✓ / failed !): L3 has no result badge, so a tinted disc carries the L3 icon. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--l3-size-64);
+  height: var(--l3-size-64);
+  border-radius: var(--l3-radius-full);
+}
+
+.badge[data-tone='success'] { background: var(--l3-surface-accent-success-light); color: var(--l3-content-accent-success-default); }
+.badge[data-tone='error'] { background: var(--l3-surface-accent-error-light); color: var(--l3-content-accent-error-default); }
+
+/* L3 Icon's largest size is 24; the badge's icon is drawn at 40 (L3 gap). */
+.badge svg {
+  width: var(--l3-size-40);
+  height: var(--l3-size-40);
+}
+```
+
+### `src/flows/fno/positions/screens/OrderDetails.tsx`
+
+```tsx
+// F&O Order Details (30 Nov, fno-67 …): opened by tapping an order card in Positions → Orders. The live app's behaviour
+// drawn with L3, in the look of the stocks Order Details (us-stocks InOrderDetailsScreen — a flow can't import another's):
+// Actionbar (back · "Order details") → the contract (logo, "NIFTY 25500 Put", "Intraday | 02 Dec 26", Buy / Sell tag) →
+// status line (dot + status, "filled/qty" in units) → reason (L3 Aerobar) → the facts (L3 KeyValueList) → "View trade
+// history" (executed in several fills) → "Order status" (L3 Steps) → the dock, by status:
+//   open / partly filled → Cancel order + Modify · executed → Repeat order · rejected → Retry · cancelled → Place again
+//   · expired contract → no dock (and no logo).
+// Cancel order asks first (L3 confirmation sheet), then Cancelling (the button loads) → Order cancelled; Done goes back to
+// F&O → Positions → Orders (Open), as the live app. Cancel failed has its own result: Try again / Close.
+// FLAG: Modify / Repeat / Retry / Place again open the F&O order pad, which shows its own sample contract (no per-contract
+// prefill yet). The contract name doesn't open the contract page.
+// FLAG / L3 gaps: no status dot component; Steps has no tone (the current dot is recoloured); no table (trade history);
+// no result badge (a tinted disc with an L3 icon). Prototype: cancelling the partly filled order fails the first time
+// (so "Cancel failed" can be reached by tapping); Try again then works.
+import { useEffect, useState, type ReactNode } from 'react'
+import { Actionbar } from '@l3/components/Actionbar'
+import { Aerobar, type AerobarType } from '@l3/components/Aerobar'
+import { Button } from '@l3/components/Button'
+import { ButtonGroup } from '@l3/components/ButtonGroup'
+import { EmptyState } from '@l3/components/EmptyState'
+import { Icon } from '@l3/components/Icon'
+import { KeyValueList, KeyValueRow } from '@l3/components/KeyValueList'
+import { ListCell } from '@l3/components/ListCell'
+import { BottomSheetHeader } from '@l3/components/BottomSheet'
+import { Section } from '@l3/components/Section'
+import { SectionHeader } from '@l3/components/SectionHeader'
+import { Stack } from '@l3/components/Stack'
+import { Steps, type StepItem } from '@l3/components/Steps'
+import { Tag } from '@l3/components/Tag'
+import { msCheckCircleFill, msChevronRight, msErrorFill } from '@l3/icons/material'
+import { markMove } from '../../../../shared/prototype'
+import { formatInr } from '../../../../shared/money'
+import { Screen } from '../../../../shared/ui/Screen'
+import { Sheet } from '../../../../shared/ui/Sheet'
+import { t } from '../../copy'
+import { getCurrentOrder, ordersReturn, orderById, type FnoOrder } from '../data'
+import { Logo } from '../components/Cards'
+import styles from './OrderDetails.module.css'
+
+type Go = (id: string) => void
+export type OrderStage = 'details' | 'cancelled' | 'failed'
+export type OrderSheet = 'cancel' | 'history'
+/** What the status line, the reason bar and the timeline show: an open order with something filled is "partial". */
+type View = 'open' | 'partial' | 'executed' | 'cancelled' | 'rejected'
+
+const viewOf = (o: FnoOrder): View => (o.status === 'open' && o.filled > 0 ? 'partial' : o.status)
+const TONE: Record<View, 'warning' | 'positive' | 'negative' | undefined> = { open: 'warning', partial: 'warning', executed: 'positive', cancelled: undefined, rejected: 'negative' }
+const STEPS_TONE: Record<View, string> = { open: 'warning', partial: 'warning', executed: 'success', cancelled: 'neutral', rejected: 'error' }
+const REASON_BAR: Partial<Record<View, AerobarType>> = { rejected: 'danger', cancelled: 'primary' }
+const ORDERS_OPEN = 'fno-51'
+const ORDERS_HISTORY = 'fno-50'
+/** The order pad the dock's buttons open (prototype: its own sample contract). */
+const PAD = { buy: 'fno-25', sell: 'fno-29' } as const
+
+const qtyText = (n: number) => n.toLocaleString('en-IN')
+const price = (n: number) => formatInr(n)
+export const orderTitle = (o: FnoOrder) =>
+  !o.contract ? o.name
+  : o.contract.kind === 'FUT' ? t('od.title.future', { underlying: o.contract.underlying, expiry: o.contract.expiry })
+  : t('od.title.option', { underlying: o.contract.underlying, strike: qtyText(o.contract.strike ?? 0), kind: o.contract.kind ?? '' })
+const orderSub = (o: FnoOrder) => t('od.sub', { product: o.product, expiry: o.contract?.expiry ?? o.exchange })
+const lotsOf = (o: FnoOrder) => Math.round(o.qty / o.lotSize)
+
+/** LTP that moves a little, like a live price. */
+function useTicking(base: number | undefined) {
+  const [ltp, setLtp] = useState(base)
+  useEffect(() => {
+    if (base === undefined) return
+    const timer = setInterval(() => setLtp((v) => Math.max(0.05, Math.round(((v ?? base) + (Math.random() - 0.5) * base * 0.004) * 20) / 20)), 2200)
+    return () => clearInterval(timer)
+  }, [base])
+  return ltp
+}
+
+function steps(o: FnoOrder, view: View): StepItem[] {
+  const placed: StepItem = { label: t('od.step.placed'), description: o.placedAt, state: 'done' }
+  switch (view) {
+    case 'open': return [placed, { label: t('od.step.pending'), state: 'current', live: true }]
+    case 'partial': return [placed, { label: t('od.step.partial'), description: t('od.step.partialNote', { filled: qtyText(o.filled), qty: qtyText(o.qty) }), state: 'current', live: true }]
+    case 'executed': return [placed, { label: t('od.step.executed'), description: o.executedAt, state: 'done' }]
+    case 'cancelled': return [placed, { label: t('od.step.cancelled'), description: o.cancelledAt, state: 'current' }]
+    case 'rejected': return [placed, { label: t('od.step.rejected'), description: o.placedAt, state: 'current' }]
+  }
+}
+
+/** "Buy 75 NIFTY 25500 Put at ₹98.50 limit". */
+function summary(o: FnoOrder) {
+  const what = `${t(o.side === 'buy' ? 'od.buy' : 'od.sell')} ${qtyText(o.qty - o.filled)} ${orderTitle(o)}`
+  if (o.orderType === 'market') return `${what} ${t('od.summary.market')}`
+  if (o.orderType === 'limit') return `${what} ${t('od.summary.limit', { price: price(o.limitPrice ?? 0) })}`
+  return `${what} ${t('od.summary.sl', { price: price(o.triggerPrice ?? 0) })}`
+}
+
+export function OrderDetails({ go, order: given, stage: initialStage = 'details', sheet: initialSheet }: { go: Go; order?: FnoOrder; stage?: OrderStage; sheet?: OrderSheet }) {
+  const order = given ?? getCurrentOrder()
+  const view = viewOf(order)
+  const [stage, setStage] = useState<OrderStage>(initialStage)
+  const [sheet, setSheet] = useState<OrderSheet | undefined>(initialSheet)
+  const [cancelling, setCancelling] = useState(false)
+  const [attempts, setAttempts] = useState(initialStage === 'failed' ? 1 : 0)
+  const ltp = useTicking(view === 'open' || view === 'partial' ? order.ltp : undefined)
+
+  const leave = (id: string) => { markMove(id, 'back'); go(id) }
+  const toOrders = () => leave(ordersReturn.list === 'open' ? ORDERS_OPEN : ORDERS_HISTORY)
+  const doneToOpen = () => { ordersReturn.list = 'open'; leave(ORDERS_OPEN) }
+  const toPad = () => { markMove(PAD[order.side], 'forward'); go(PAD[order.side]) }
+
+  const confirmCancel = () => {
+    setCancelling(true)
+    // Prototype: the partly filled order can't be cancelled the first time (it filled while cancelling).
+    setTimeout(() => {
+      setCancelling(false)
+      setSheet(undefined)
+      setAttempts((n) => n + 1)
+      setStage(view === 'partial' && attempts === 0 ? 'failed' : 'cancelled')
+    }, 1400)
+  }
+
+  if (stage !== 'details') {
+    const ok = stage === 'cancelled'
+    const left = order.qty - order.filled
+    return (
+      <Screen
+        top={<Actionbar onBack={ok ? doneToOpen : () => setStage('details')} />}
+        bottom={
+          <ButtonGroup aria-label={t('od.dock')} direction={ok ? undefined : 'horizontal'}>
+            {ok ? (
+              <Button variant="primary" size="lg" fullWidth onClick={doneToOpen}>{t('od.result.ok')}</Button>
+            ) : (
+              <>
+                <Button variant="secondary" size="lg" onClick={() => setStage('details')}>{t('od.result.done')}</Button>
+                <Button variant="primary" size="lg" onClick={() => { setSheet('cancel'); setStage('details') }}>{t('od.result.retry')}</Button>
+              </>
+            )}
+          </ButtonGroup>
+        }
+      >
+        <Section paddingInline="16" paddingBlock="24" gap="24">
+          <EmptyState
+            illustration={
+              <span className={styles.badge} data-tone={ok ? 'success' : 'error'}>
+                <Icon icon={ok ? msCheckCircleFill : msErrorFill} size={24} />
+              </span>
+            }
+            title={t(ok ? 'od.result.cancelled' : 'od.result.failed')}
+            description={ok ? t('od.result.cancelledText', { side: t(order.side === 'buy' ? 'od.buy' : 'od.sell').toLowerCase(), name: orderTitle(order) }) : t('od.result.failedText')}
+          />
+          {ok && (
+            <KeyValueList variant="card" aria-label={t('od.result.cancelled')}>
+              <KeyValueRow label={t('od.type')} value={t(`od.type.${order.orderType}`)} />
+              <KeyValueRow label={order.unit ? t('od.qtyUnit', { unit: order.unit }) : t('od.qty')} value={qtyText(left)} />
+              {(order.limitPrice ?? order.triggerPrice) !== undefined && <KeyValueRow label={t(order.limitPrice !== undefined ? 'od.limit' : 'od.trigger')} value={price((order.limitPrice ?? order.triggerPrice)!)} />}
+              <KeyValueRow label={t('od.orderId')} value={order.orderId} />
+            </KeyValueList>
+          )}
+        </Section>
+      </Screen>
+    )
+  }
+
+  const open = view === 'open' || view === 'partial'
+  const side = t(order.side === 'buy' ? 'od.buy' : 'od.sell')
+  const status = t(`od.status.${view}`)
+  const avg = order.avgPrice !== undefined && order.filled > 0 ? price(order.avgPrice) : '–'
+  const lots = lotsOf(order)
+
+  let dock: ReactNode
+  if (order.expired) dock = undefined
+  else dock = open ? (
+    <ButtonGroup aria-label={t('od.dock')} direction="horizontal">
+      <Button variant="secondary" size="lg" onClick={() => setSheet('cancel')}>{t('od.cancel')}</Button>
+      <Button variant="primary" size="lg" onClick={toPad}>{t('od.modify')}</Button>
+    </ButtonGroup>
+  ) : (
+    <ButtonGroup aria-label={t('od.dock')}>
+      <Button variant="primary" size="lg" fullWidth onClick={toPad}>
+        {t(view === 'executed' ? 'od.repeat' : view === 'rejected' ? 'od.retry' : 'od.again')}
+      </Button>
+    </ButtonGroup>
+  )
+
+  const fills = order.fills ?? []
+  const fillTotal = (f: { price: number; qty: number }) => (f.price * f.qty) / (order.priceQty ?? 1)
+
+  return (
+    <Screen
+      top={<Actionbar onBack={toOrders} title={t('od.title')} />}
+      bottom={dock}
+      sheet={
+        sheet === 'cancel' ? (
+          <Sheet
+            labelledBy="fno-cancel-title"
+            onClose={() => !cancelling && setSheet(undefined)}
+            header={<BottomSheetHeader size="sm" heading={t('od.cancelSheet.title')} headingId="fno-cancel-title" description={summary(order)} />}
+            footer={
+              <ButtonGroup aria-label={t('od.cancel')} direction="horizontal">
+                <Button variant="secondary" size="lg" disabled={cancelling} onClick={() => setSheet(undefined)}>{t('od.cancelSheet.keep')}</Button>
+                <Button variant="primary" size="lg" loading={cancelling} onClick={confirmCancel}>{t('od.cancelSheet.confirm')}</Button>
+              </ButtonGroup>
+            }
+          >
+            <KeyValueList variant="card" aria-label={t('od.facts')}>
+              <KeyValueRow label={t('od.cancelSheet.status')} value={status} />
+              {order.filled > 0 && <KeyValueRow label={t('od.cancelSheet.kept')} value={qtyText(order.filled)} caption={t('od.cancelSheet.keptNote')} />}
+              <KeyValueRow label={t('od.cancelSheet.left')} value={qtyText(order.qty - order.filled)} />
+            </KeyValueList>
+          </Sheet>
+        ) : sheet === 'history' ? (
+          <Sheet
+            labelledBy="fno-history-title"
+            onClose={() => setSheet(undefined)}
+            header={<BottomSheetHeader size="sm" heading={t('od.history.title')} headingId="fno-history-title" description={`${orderTitle(order)} · ${orderSub(order)}`} />}
+            footer={
+              <ButtonGroup aria-label={t('od.history.title')}>
+                <Button variant="secondary" size="lg" fullWidth onClick={() => setSheet(undefined)}>{t('od.history.close')}</Button>
+              </ButtonGroup>
+            }
+          >
+            <Section paddingInline="16" paddingBlock="00">
+              <ul className={styles.fills} aria-label={t('od.history.title')}>
+                <li className={[styles.fillRow, styles.fillHead].join(' ')}>
+                  <span>{t(order.unit ? 'od.history.price' : 'od.history.priceQty')}</span>
+                  <span>{order.unit ? t('od.history.qtyUnit', { unit: order.unit }) : t('od.history.qty')}</span>
+                  <span>{t('od.history.total')}</span>
+                </li>
+                {fills.map((f, i) => (
+                  <li key={i} className={styles.fillRow}>
+                    <span>{price(f.price)}</span>
+                    <span>{qtyText(f.qty)}</span>
+                    <span>{price(fillTotal(f))}</span>
+                  </li>
+                ))}
+                <li className={[styles.fillRow, styles.fillTotal].join(' ')}>
+                  <span>{t('od.history.rowTotal')}</span>
+                  <span>{qtyText(fills.reduce((n, f) => n + f.qty, 0))}</span>
+                  <span>{price(fills.reduce((n, f) => n + fillTotal(f), 0))}</span>
+                </li>
+              </ul>
+            </Section>
+          </Sheet>
+        ) : undefined
+      }
+    >
+      <Section paddingBlock="08" gap="04">
+        <ListCell
+          density="breathable"
+          iconLeft={order.expired ? undefined : <Logo name={orderTitle(order)} symbol={order.symbol} image={order.image} size={40} />}
+          label={orderTitle(order)}
+          description={orderSub(order)}
+          trailing={<Tag variant="secondary" size="sm" color={order.side === 'buy' ? 'profit' : 'loss'}>{side}</Tag>}
+        />
+        <Section paddingInline="16" paddingBlock="08" gap="12">
+          <StatusLine tone={TONE[view]} status={status} figure={t(order.unit ? 'od.filledUnit' : 'od.filled', { filled: qtyText(order.filled), qty: qtyText(order.qty), unit: order.unit ?? '' })} />
+          {order.expired && <Aerobar type="primary" floating placement="inline" heading={t('od.expired')} />}
+          {order.reason && <Aerobar type={REASON_BAR[view] ?? 'primary'} floating placement="inline" heading={order.reason} />}
+        </Section>
+      </Section>
+
+      <hr className={styles.rule} />
+
+      <Section paddingInline="16" paddingBlock="24">
+        <KeyValueList aria-label={t('od.facts')}>
+          <KeyValueRow label={t('od.type')} value={t(`od.type.${order.orderType}`)} />
+          <KeyValueRow label={t('od.product')} value={order.product} />
+          {order.lotSize > 1 && <KeyValueRow label={t('od.lots')} value={order.unit ? `${lots}` : t('od.lotsValue', { lots, lotWord: t(lots === 1 ? 'od.lot.one' : 'od.lot.many'), qty: qtyText(order.qty) })} />}
+          {order.unit && <KeyValueRow label={t('od.qtyUnit', { unit: order.unit })} value={qtyText(order.qty)} />}
+          {order.triggerPrice !== undefined && <KeyValueRow label={t('od.trigger')} value={price(order.triggerPrice)} />}
+          {order.limitPrice !== undefined && <KeyValueRow label={t('od.limit')} value={price(order.limitPrice)} />}
+          <KeyValueRow label={t('od.avg')} value={avg} />
+          {ltp !== undefined && <KeyValueRow label={t('od.ltp')} value={price(ltp)} />}
+          {order.tp !== undefined && <KeyValueRow label={t('od.tp')} value={price(order.tp)} />}
+          {order.tsl !== undefined && <KeyValueRow label={t('od.tsl')} value={price(order.tsl)} />}
+          <KeyValueRow label={t('od.validity')} value={t(`od.validity.${order.validity}`)} />
+          <KeyValueRow label={t('od.placed')} value={order.placedAt} />
+          {order.executedAt && <KeyValueRow label={t('od.executed')} value={order.executedAt} />}
+          {order.cancelledAt && <KeyValueRow label={t('od.cancelledAt')} value={order.cancelledAt} />}
+          <KeyValueRow label={t('od.exchange')} value={order.exchange} />
+          <KeyValueRow label={t('od.orderId')} value={order.orderId} copy />
+          {order.exchangeOrderId && <KeyValueRow label={t('od.exchangeOrderId')} value={order.exchangeOrderId} copy />}
+        </KeyValueList>
+      </Section>
+
+      {fills.length > 1 && (
+        <>
+          <hr className={styles.rule} />
+          <ListCell
+            density="breathable"
+            label={t('od.history')}
+            trailing={<span className={styles.filled}>{t('od.historyHint', { count: fills.length })}</span>}
+            iconRight={<Icon icon={msChevronRight} size={20} />}
+            as="button"
+            onClick={() => setSheet('history')}
+          />
+        </>
+      )}
+
+      <hr className={styles.rule} />
+
+      <Section paddingInline="16" paddingBlock="24" gap="16" data-page-end>
+        <SectionHeader title={t('od.timeline')} />
+        <div className={styles.timeline} data-tone={STEPS_TONE[view]}>
+          <Steps label={t('od.timeline')} steps={steps(order, view)} />
+        </div>
+      </Section>
+    </Screen>
+  )
+}
+
+function StatusLine({ tone, status, figure }: { tone?: string; status: string; figure: string }) {
+  return (
+    <Stack direction="horizontal" justify="between" align="center" gap="12">
+      <span className={styles.status} data-tone={tone}>
+        <span className={styles.statusDot} aria-hidden="true" />
+        {status}
+      </span>
+      <span className={styles.filled}>{figure}</span>
+    </Stack>
+  )
+}
+
+/** The screen for one sample order (the preview's per-state entries). */
+export const OrderDetailsFor = ({ go, id, stage, sheet }: { go: Go; id: string; stage?: OrderStage; sheet?: OrderSheet }) => (
+  <OrderDetails go={go} order={orderById(id)} stage={stage} sheet={sheet} />
+)
 ```
 
 ### `src/flows/fno/positions/screens/Positions.tsx`
@@ -13085,12 +13725,14 @@ type Props = {
   avgExpanded?: boolean
   /** Option 1: start with its orders sheet up. */
   avgSheet?: boolean
+  /** An order card was tapped: open its details (fno-67). */
+  onOrder?: (order: FnoOrder) => void
 }
 
 /** The page's positions for an Avg position screen: the averaged one with or without its TP / TSL. */
 const avgList = (withTpsl: boolean) => positions.map((p) => (p.orders && !withTpsl ? { ...p, tp: undefined, tsl: undefined } : p))
 
-export function Positions({ tab: initialTab = 'positions', ordersView: initialView = 'history', scrolled, onHome, onFno, onChain, onScalper, onSearch, onWallet, onWatchlist, onTpsl, avg, avgTpsl = true, avgExpanded = false, avgSheet = false }: Props) {
+export function Positions({ tab: initialTab = 'positions', ordersView: initialView = 'history', scrolled, onHome, onFno, onChain, onScalper, onSearch, onWallet, onWatchlist, onTpsl, avg, avgTpsl = true, avgExpanded = false, avgSheet = false, onOrder }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
   const [tab, setTab] = useState<PositionsTab>(initialTab)
@@ -13263,7 +13905,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
         ) : (
           <Section paddingInline="16" paddingBlock="00">
             {shownOrders.length ? (
-              <OrderGroups key={view} orders={shownOrders} onOpen={(o) => setDetail(o.name)} />
+              <OrderGroups key={view} orders={shownOrders} onOpen={(o) => (onOrder ? onOrder(o) : setDetail(o.name))} />
             ) : (
               <EmptyState title={t('orders.empty.title')} description={t('orders.empty.text')} />
             )}

@@ -286,6 +286,8 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 
 ### Changelog
 
+- 30 Nov 2026 · Indian Order Details: every case from the developer's prod code — Help (Contact support), live Last price on open orders, Executed / Cancelled at, Exchange order ID, MTF / Boosted MTF, Placed via (SIP, Boosted SIP, strategy, chart), intraday GTT validity, trade history sheet, Cancel / Modify disabled with the reason, loading Cancel order and "Order cancellation failed", a TP/SL section (Edit → the pad's TP/SL sheet; placed / modified / cancelled / failed toasts), TP / SL legs as orders (TP executed, SL cancelled, SL failed + Failure reason), page loading and couldn't load. New prototype setting Orders → "Order details state" opens us-stocks-105 on any of them (new samples in `inStateOrders`).
+
 - 28 Nov 2026 · Created (T13) and Rejected (T15) are one page with Processing (group order-status): the loader turns into them, no slide.
 - 28 Nov 2026 · Order result setting (Trade: Executed / Rejected): on Rejected, processing ends on the alert badge and goes to Buy order not placed (T15).
 - 27 Nov 2026 · Indian sell pad: Advance options (and the applied Disclosed quantity card) moved to the far bottom of the pad, under the prices, 12 below the card above.
@@ -23009,6 +23011,7 @@ import { UsNavProvider } from './nav'
 import { registry } from './registry'
 import { allScreens } from './screens'
 import { orderPads } from './screens/trade/orderPads'
+import { IN_DETAILS_STATES } from './screens/orders/indianOrders'
 
 /** The preview screens that are order pads (Buy / Sell, every type and state): where the pad switch floats. */
 const ORDER_PAD_SCREEN_IDS = registry.filter((s) => s.figma in orderPads).map((s) => s.id)
@@ -23129,6 +23132,19 @@ export const usStocks: Flow = {
       ],
       default: 'ok',
       floatOn: ['us-stocks-43', ...ORDER_PAD_SCREEN_IDS],
+    },
+    // Indian Order Details in any state (30 Nov, the user's call: "add a prototype setting to view all different states
+    // that we have"): the order the user tapped (default), the page loading / couldn't load, or any sample order — every
+    // status, locked Cancel / Modify, MTF, SIP, TP/SL and its legs, a cancel or TP/SL save that fails.
+    {
+      id: 'inOrderState',
+      group: 'Orders',
+      label: 'Order details state',
+      picker: 'dropdown',
+      values: IN_DETAILS_STATES,
+      default: 'tapped',
+      floatOn: ['us-stocks-105'],
+      floatPicker: 'dropdown',
     },
     // The processing screen's loader (19 Nov, from Minted): glass ring (default) or Minted's other processing animations.
     {
@@ -37947,29 +37963,58 @@ export function InSipCard({ sip }: { sip: InSip }) {
 // order pad's processing → result); Done goes back to Portfolio → Orders, IND side.
 // FLAG: Modify / Repeat / Retry / Place again open the Indian order pad, which shows its own sample stock (no per-stock
 // Indian pad in this flow yet). The stock row doesn't open a stock page: Indian stock pages live in another flow.
+// 30 Nov (the user's call, from the developer's prod code): every case the prod page handles —
+//   · Help (Actionbar) → a help sheet with Contact support (email).
+//   · Last price (live) on open orders; Executed at / Cancelled at; Exchange order ID beside Order ID; MTF ("MTF · 4x",
+//     Boosted MTF) in Product; "Placed via" Regular SIP / Boosted SIP / Strategy / Chart.
+//   · Trade history: a row on filled orders opens a sheet with each trade (shares × price, time) and the total.
+//   · Cancel / Modify disabled when the order can't take them (on its way to NSE, a strategy's order, a chart order),
+//     the reason as an Aerobar on the page. Cancel shows loading on "Cancel order"; a refused cancel closes the sheet
+//     and shows "Order cancellation failed" (danger Aerobar, as the toast).
+//   · TP/SL attached: a "TP/SL" section ("TP 5% • SL 3%", TSL when trailing) with Target / Stop loss, each leg's order
+//     type and its status (Executed / Cancelled / Failed); Edit (while a leg is pending) opens the pad's TP/SL sheet;
+//     saving shows "TP/SL placed / modified / cancelled", or "Couldn't modify TP/SL" (the failing state).
+//   · A TP or SL leg as an order: "TP executed", "SL cancelled" (the other leg filled first), "SL failed" with a
+//     Failure reason row in red; a failed SL offers Set stop loss again.
+//   · Page loading (L3 Skeleton) and couldn't load (L3 Empty state + Retry).
+// Prototype setting "Order details state" (Orders group, also beside the phone on this screen) opens it on any state.
 // FLAG: copy not in copy.json yet (hard-coded, as the rest of the US Stocks flow).
 // FLAG / L3 gap: as on the US page — no status dot component, and Steps has no tone (the last dot is recoloured).
-import { useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Actionbar } from '@l3/components/Actionbar'
 import { Aerobar, type AerobarType } from '@l3/components/Aerobar'
 import { Avatar } from '@l3/components/Avatar'
 import { BottomSheet, BottomSheetHeader } from '@l3/components/BottomSheet'
 import { Button } from '@l3/components/Button'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
+import { EmptyState } from '@l3/components/EmptyState'
+import { Icon } from '@l3/components/Icon'
 import { KeyValueList, KeyValueRow } from '@l3/components/KeyValueList'
 import { ListCell } from '@l3/components/ListCell'
+import { PriceChange } from '@l3/components/PriceChange'
 import { Section } from '@l3/components/Section'
 import { SectionHeader } from '@l3/components/SectionHeader'
+import { Skeleton, SkeletonListRow } from '@l3/components/Skeleton'
 import { Stack } from '@l3/components/Stack'
 import { Steps, type StepItem } from '@l3/components/Steps'
-import { Tag } from '@l3/components/Tag'
+import { Tag, type TagColor } from '@l3/components/Tag'
+import { msChevronRight } from '@l3/icons/material'
 import { getCompany } from '../../../../shared/data/companies'
+import { useLiveQuote } from '../../../../shared/data/live'
 import { formatInr } from '../../../../shared/money'
 import { setPadMarket } from '../../../../shared/padMarket'
+import { useFlowOption } from '../../../../shared/prototype'
+import { emailSupport } from '../../../../shared/support'
 import { Phone, useSheetLayer } from '../../components/Phone'
 import { useUsNav } from '../../nav'
 import { BUY_PAD, SELL_PAD_HOLDING } from '../activation/ids'
-import { IN_OPEN_STATUSES, IN_STATUS_TAG, IN_TYPE_LABEL, getCurrentInOrder, inOrderById, inOrderId, inTimeline, type InOrder, type InOrderStatus } from './indianOrders'
+import { PadCurrencyProvider } from '../trade/padMoney'
+import { TPSL_INDIA, type Tpsl, type TpslLeg } from '../trade/Tpsl'
+import { TpslSheetB } from '../trade/TpslSheetB'
+import {
+  IN_OPEN_STATUSES, IN_STATUS_TAG, IN_TYPE_LABEL, getCurrentInOrder, inOrderById, inOrderId, inStatusLabel, inTimeline,
+  inTpslLine, type InOrder, type InOrderStatus, type InTpsl, type InTpslLeg,
+} from './indianOrders'
 import { OrderCancelled } from './OrderCancelled'
 import styles from './OrderDetails.module.css'
 
@@ -37986,23 +38031,63 @@ const REASON_BAR: Partial<Record<InOrderStatus, AerobarType>> = {
   'partial-executed': 'success',
 }
 
+/** Statuses at which the order has reached NSE (it has an exchange order number). */
+const AT_EXCHANGE: InOrderStatus[] = ['open', 'partial', 'trigger-pending', 'executed', 'partial-executed', 'cancelled']
+
 function tone(o: InOrder): string {
   const t = IN_STATUS_TAG[o.status].tone
   return t === 'positive' ? 'success' : t === 'negative' ? 'error' : t
 }
 
 const inr = (n: number) => formatInr(n)
+/** The exchange's own number (NSE), apart from Lemonn's order ID. */
+const exchOrderId = (o: InOrder) => `1100000${inOrderId(o).slice(-9)}`
 
+type Toast = { type: AerobarType; heading: string; paragraph?: string }
+
+/**
+ * Order Details for an Indian order. With no order given (the screen in the list), the prototype setting
+ * "Order details state" picks what it shows: the order the user tapped, a page state, or any sample order.
+ */
 export function InOrderDetailsScreen({ backdrop, order: given }: { backdrop?: boolean; order?: InOrder }) {
+  const pick = useFlowOption('us-stocks', 'inOrderState', 'tapped')
+  const state = given ? 'tapped' : pick
+  const [retried, setRetried] = useState(false)
+  if (state === 'loading') return <InOrderLoading backdrop={backdrop} />
+  if (state === 'error' && !retried) return <InOrderError backdrop={backdrop} onRetry={() => setRetried(true)} />
+  const [id, mode] = state.split(':')
+  const order = given ?? inOrderById(id) ?? getCurrentInOrder()
+  const page = <InOrderPage key={`${order.id}:${mode ?? ''}`} backdrop={backdrop} order={order} tpslFails={mode === 'tpsl-fails'} />
+  return state === 'error' ? <AfterRetry key={pick}>{page}</AfterRetry> : page
+}
+
+/** Retry on "Couldn't load": the skeleton for a beat, then the page. */
+function AfterRetry({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setReady(true), 1200)
+    return () => clearTimeout(timer)
+  }, [])
+  return ready ? <>{children}</> : <InOrderLoading />
+}
+
+function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order: InOrder; tpslFails: boolean }) {
   const { go, back } = useUsNav()
-  const order = given ?? getCurrentInOrder()
   const [cancelOpen, setCancelOpen] = useState(false)
   const [cancelled, setCancelled] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
+  const [tradesOpen, setTradesOpen] = useState(false)
+  const [tpslOpen, setTpslOpen] = useState(false)
+  const [tpsl, setTpsl] = useState<InTpsl | undefined>(order.tpsl)
+  const [toast, setToast] = useState<Toast | null>(null)
   const company = getCompany(order.sym)
-  const status = IN_STATUS_TAG[order.status]
+  const market = company?.market
+  const statusTone = IN_STATUS_TAG[order.status].tone
+  const statusLabel = inStatusLabel(order)
   const sideLabel = order.side === 'buy' ? 'Buy' : 'Sell'
   const open = IN_OPEN_STATUSES.includes(order.status)
   const filledAny = order.filled > 0 && order.avgPrice !== undefined
+  const leg = order.leg?.of
   const steps: StepItem[] = inTimeline(order).map((s, i, all) => ({
     label: s.label,
     description: s.time,
@@ -38014,17 +38099,41 @@ export function InOrderDetailsScreen({ backdrop, order: given }: { backdrop?: bo
     setPadMarket('india')
     go(order.side === 'buy' ? BUY_PAD_FOR[order.type] : SELL_PAD_HOLDING)
   })
+  const openTpsl = act(() => setTpslOpen(true))
   const againLabel = order.status === 'rejected' ? 'Retry' : order.status === 'cancelled' || order.status === 'expired' ? 'Place again' : 'Repeat order'
 
-  const dock = open ? (
-    <ButtonGroup aria-label="Order actions" direction="horizontal">
-      <Button variant="secondary" size="lg" onClick={act(() => setCancelOpen(true))}>Cancel order</Button>
-      <Button variant="primary" size="lg" onClick={openPad}>Modify</Button>
-    </ButtonGroup>
-  ) : (
-    <ButtonGroup aria-label="Order actions">
-      <Button variant="primary" size="lg" fullWidth onClick={openPad}>{againLabel}</Button>
-    </ButtonGroup>
+  let dock: ReactNode
+  if (open) {
+    dock = (
+      <ButtonGroup aria-label="Order actions" direction="horizontal">
+        <Button variant="secondary" size="lg" disabled={order.locked?.cancel} onClick={act(() => setCancelOpen(true))}>Cancel order</Button>
+        <Button variant="primary" size="lg" disabled={order.locked?.modify} onClick={openPad}>Modify</Button>
+      </ButtonGroup>
+    )
+  } else if (leg) {
+    // A TP / SL leg: only a failed one has a next step — set it again on the order it belongs to.
+    dock = order.status === 'rejected' ? (
+      <ButtonGroup aria-label="Order actions">
+        <Button variant="primary" size="lg" fullWidth onClick={openTpsl}>{leg === 'sl' ? 'Set stop loss again' : 'Set target again'}</Button>
+      </ButtonGroup>
+    ) : undefined
+  } else {
+    dock = (
+      <ButtonGroup aria-label="Order actions">
+        <Button variant="primary" size="lg" fullWidth onClick={openPad}>{againLabel}</Button>
+      </ButtonGroup>
+    )
+  }
+
+  const footer = (dock || toast) && (
+    <div className={styles.dockWrap}>
+      {toast && (
+        <div className={styles.toast}>
+          <Aerobar type={toast.type} emphasis="primary" floating heading={toast.heading} paragraph={toast.paragraph} duration={3000} onDismiss={() => setToast(null)} />
+        </div>
+      )}
+      {dock}
+    </div>
   )
 
   if (cancelled) {
@@ -38051,11 +38160,30 @@ export function InOrderDetailsScreen({ backdrop, order: given }: { backdrop?: bo
     )
   }
 
+  const doneLabel = order.status === 'executed' || order.status === 'partial-executed' ? 'Executed at'
+    : order.status === 'cancelled' ? 'Cancelled at' : order.status === 'rejected' ? (leg ? 'Failed at' : 'Rejected at') : 'Expired on'
+  const product = order.mtf ? `${order.mtf.boosted ? 'Boosted MTF' : 'MTF'} · ${order.mtf.x}x` : order.product
+  const via = order.sip === 'boosted' ? `Boosted SIP${order.mtf ? ` · ${order.mtf.x}x` : ''}` : order.sip === 'regular' ? 'Regular SIP'
+    : order.source === 'strategy' ? 'Strategy' : order.source === 'chart' ? 'Chart' : undefined
+  const validity = order.validity === 'GTT' ? (order.product === 'Intraday' ? 'GTT · till 3:20 PM today' : 'GTT · 1 year') : order.validity
+  const typeLabel = leg ? `${leg.toUpperCase()} order type` : 'Order type'
+  const tpslEditable = !!tpsl && [tpsl.tp, tpsl.sl].some((l) => l?.status === 'pending')
+  // The banner: why it ended, or why Cancel / Modify can't be used (a failed leg's reason is a red row instead).
+  const banner = leg && order.status === 'rejected' ? undefined : order.reason
+    ? <Aerobar type={REASON_BAR[order.status] ?? 'primary'} floating placement="inline" heading={order.reason} />
+    : order.locked && <Aerobar type="primary" floating placement="inline" heading={order.locked.why} />
+
   return (
     <Phone
-      label={`Order details: ${sideLabel} ${order.sym}, ${status.label}`}
-      header={<Actionbar onBack={act(() => back(PORTFOLIO_ORDERS))} title="Order details" />}
-      footer={dock}
+      label={`Order details: ${sideLabel} ${order.sym}, ${statusLabel}`}
+      header={
+        <Actionbar
+          onBack={act(() => back(PORTFOLIO_ORDERS))}
+          title="Order details"
+          actions={<Button variant="tertiary" size="sm" onClick={act(() => setHelpOpen(true))}>Help</Button>}
+        />
+      }
+      footer={footer || undefined}
       gesture="none"
       topLine
     >
@@ -38070,31 +38198,62 @@ export function InOrderDetailsScreen({ backdrop, order: given }: { backdrop?: bo
           />
           <Section paddingInline="16" paddingBlock="08" gap="12">
             <Stack direction="horizontal" justify="between" align="center" gap="12">
-              <span className={styles.status} data-tone={status.tone}>
+              <span className={styles.status} data-tone={statusTone}>
                 <span className={styles.statusDot} aria-hidden="true" />
-                {status.label}
+                {statusLabel}
               </span>
               <span className={styles.filled}>{order.filled}/{order.qty} shares</span>
             </Stack>
-            {order.reason && <Aerobar type={REASON_BAR[order.status] ?? 'primary'} floating placement="inline" heading={order.reason} />}
+            {banner}
           </Section>
         </Section>
 
         <hr className={styles.rule} />
 
-        <Section paddingInline="16" paddingBlock="24">
+        <Section paddingInline="16" paddingBlock="24" gap="16">
           <KeyValueList aria-label="Order details">
-            <KeyValueRow label="Order type" value={IN_TYPE_LABEL[order.type]} />
-            <KeyValueRow label="Product" value={order.product} />
+            {open && market && <LastPrice sym={order.sym} price={market.price} changePct={market.changePct} />}
+            <KeyValueRow label={typeLabel} value={IN_TYPE_LABEL[order.type]} />
+            <KeyValueRow label="Product" value={product} />
+            {via && <KeyValueRow label="Placed via" value={via} />}
             {order.triggerPrice !== undefined && <KeyValueRow label="Trigger price" value={inr(order.triggerPrice)} />}
             {order.limitPrice !== undefined && <KeyValueRow label="Limit price" value={inr(order.limitPrice)} />}
             <KeyValueRow label="Avg. price" value={filledAny ? inr(order.avgPrice!) : '–'} />
-            <KeyValueRow label="Validity" value={order.validity === 'GTT' ? 'GTT · 1 year' : order.validity} />
+            <KeyValueRow label="Validity" value={validity} />
             <KeyValueRow label="Placed on" value={order.placedAt} />
+            {order.doneAt && !open && <KeyValueRow label={doneLabel} value={order.doneAt} />}
+            {leg && order.status === 'rejected' && order.reason && <KeyValueRow label="Failure reason" value={order.reason} layout="stacked" tone="down" />}
             <KeyValueRow label="Exchange" value="NSE" />
             <KeyValueRow label="Order ID" value={inOrderId(order)} copy />
+            {AT_EXCHANGE.includes(order.status) && <KeyValueRow label="Exchange order ID" value={exchOrderId(order)} copy />}
           </KeyValueList>
+          {order.fills && order.fills.length > 0 && (
+            <ListCell
+              variant="card"
+              label="Trade history"
+              description={`${order.fills.length} ${order.fills.length === 1 ? 'trade' : 'trades'} on NSE`}
+              iconRight={<Icon icon={msChevronRight} size={20} />}
+              onClick={act(() => setTradesOpen(true))}
+            />
+          )}
         </Section>
+
+        {tpsl && (
+          <>
+            <hr className={styles.rule} />
+            <Section paddingInline="16" paddingBlock="24" gap="16">
+              <SectionHeader
+                title="TP/SL"
+                description={inTpslLine(tpsl)}
+                action={tpslEditable && !backdrop ? { type: 'view-all', label: 'Edit', onClick: openTpsl } : undefined}
+              />
+              <KeyValueList aria-label="Target and stop loss">
+                {tpsl.tp && <TpslRows leg={tpsl.tp} name="Target" short="TP" sign="+" />}
+                {tpsl.sl && <TpslRows leg={tpsl.sl} name={tpsl.sl.trailing ? 'Trailing stop loss' : 'Stop loss'} short="SL" sign="−" />}
+              </KeyValueList>
+            </Section>
+          </>
+        )}
 
         <hr className={styles.rule} />
 
@@ -38113,30 +38272,111 @@ export function InOrderDetailsScreen({ backdrop, order: given }: { backdrop?: bo
           onKeep={() => setCancelOpen(false)}
           onCancel={() => {
             setCancelOpen(false)
-            setCancelled(true)
+            if (order.cancelFails) setToast({ type: 'danger', heading: 'Order cancellation failed', paragraph: 'Please try again in a while.' })
+            else setCancelled(true)
           }}
         />
+      )}
+      <InHelpSheet open={helpOpen} order={order} onClose={() => setHelpOpen(false)} />
+      {order.fills && <TradesSheet open={tradesOpen} order={order} onClose={() => setTradesOpen(false)} />}
+      {tpslOpen && (
+        <PadCurrencyProvider value="inr">
+          <TpslSheetB
+            open
+            order={{ symbol: order.sym, ltp: market?.price ?? order.avgPrice ?? order.limitPrice ?? 0, change: market?.changePct ?? 0, qty: order.qty, entry: order.avgPrice ?? order.limitPrice ?? market?.price ?? 0 }}
+            features={TPSL_INDIA}
+            start={toPad(tpsl)}
+            onClose={() => setTpslOpen(false)}
+            onSave={(saved) => {
+              setTpslOpen(false)
+              const had = !!tpsl
+              if (tpslFails) {
+                setToast({ type: 'danger', heading: `Failed to ${had ? 'modify' : 'place'} TP/SL`, paragraph: 'Please try again in a while.' })
+                return
+              }
+              const next = fromPad(saved, tpsl, order.avgPrice ?? order.limitPrice ?? market?.price ?? 0)
+              setTpsl(next)
+              setToast({ type: 'success', heading: !next ? 'TP/SL cancelled' : had ? 'TP/SL modified' : 'TP/SL placed' })
+            }}
+          />
+        </PadCurrencyProvider>
       )}
     </Phone>
   )
 }
 
-/** "Cancel this order?" — the US confirmation sheet, for an Indian order. */
+/** Last price on an open order, live (as the order card). */
+function LastPrice({ sym, price, changePct }: { sym: string; price: number; changePct: number }) {
+  const q = useLiveQuote(`in-${sym}`, price, changePct)
+  return <KeyValueRow label="Last price" value={inr(q.price)} valueEnd={<PriceChange value={q.changePct} size="sm" />} />
+}
+
+const LEG_TAG: Record<Exclude<InTpslLeg['status'], 'pending'>, { label: string; color: TagColor }> = {
+  executed: { label: 'Executed', color: 'success' },
+  cancelled: { label: 'Cancelled', color: 'neutral' },
+  failed: { label: 'Failed', color: 'error' },
+}
+
+/** One TP/SL leg: its trigger (price and %) with its status once it's done, then its order type. */
+function TpslRows({ leg, name, short, sign }: { leg: InTpslLeg; name: string; short: string; sign: string }) {
+  const tag = leg.status === 'pending' ? undefined : LEG_TAG[leg.status]
+  return (
+    <>
+      <KeyValueRow
+        label={name}
+        value={`${inr(leg.price)} (${sign}${leg.pct}%)`}
+        valueEnd={tag && <Tag variant="secondary" color={tag.color} size="sm">{tag.label}</Tag>}
+      />
+      <KeyValueRow label={`${short} order type`} value={leg.type === 'limit' ? 'Limit' : 'Market'} />
+    </>
+  )
+}
+
+/** The order's TP/SL as the pad's sheet holds it (both in %). */
+function toPad(t?: InTpsl): Tpsl {
+  const leg = (l?: InTpslLeg, trailing?: boolean): TpslLeg => ({
+    on: !!l && l.status === 'pending', limit: l?.type === 'limit', unit: 'percent', trigger: l?.pct ?? null,
+    limitAt: l ? l.pct + 0.5 : null, trail: trailing ? 1 : null, trailUnit: 'percent',
+  })
+  return { tp: leg(t?.tp), sl: leg(t?.sl, t?.sl?.trailing) }
+}
+
+/** What the sheet saved, back on the order (legs that are already done stay as they were). */
+function fromPad(saved: Tpsl, was: InTpsl | undefined, entry: number): InTpsl | undefined {
+  const pct = (l: TpslLeg) => (l.unit === 'percent' ? l.trigger ?? 0 : +(((l.trigger ?? 0) / entry) * 100).toFixed(2))
+  const leg = (side: 'tp' | 'sl', l: TpslLeg, old?: InTpslLeg): InTpslLeg | undefined => {
+    if (old && old.status !== 'pending') return old
+    if (!l.on) return undefined
+    const p = pct(l)
+    return { pct: p, price: +(entry * (1 + (side === 'tp' ? p : -p) / 100)).toFixed(2), type: l.limit ? 'limit' : 'market', status: 'pending' }
+  }
+  const tp = leg('tp', saved.tp, was?.tp)
+  const sl = leg('sl', saved.sl, was?.sl)
+  if (!tp && !sl) return undefined
+  return { tp, sl: sl && { ...sl, trailing: saved.sl.on ? saved.sl.trail !== null : was?.sl?.trailing } }
+}
+
+/** "Cancel this order?" — the US confirmation sheet, for an Indian order. "Cancel order" loads while NSE answers. */
 function InCancelSheet({ open, order, onKeep, onCancel }: { open: boolean; order: InOrder; onKeep: () => void; onCancel: () => void }) {
   const layer = useSheetLayer()
+  const [busy, setBusy] = useState(false)
   const price = order.limitPrice ?? order.triggerPrice
   const summary = `${order.side === 'buy' ? 'Buy' : 'Sell'} ${order.qty} ${order.sym}${price !== undefined ? ` at ${inr(price)}` : ' at market price'}`
+  const confirm = () => {
+    setBusy(true)
+    setTimeout(() => { setBusy(false); onCancel() }, 900)
+  }
   return (
     <BottomSheet
       open={open}
-      onClose={onKeep}
+      onClose={busy ? () => {} : onKeep}
       container={layer}
       aria-labelledby="in-cancel-order-title"
       header={<BottomSheetHeader size="sm" heading="Cancel this order?" headingId="in-cancel-order-title" description={summary} />}
       footer={
         <ButtonGroup aria-label="Cancel order" direction="horizontal">
-          <Button variant="secondary" size="lg" onClick={onKeep}>Keep order</Button>
-          <Button variant="primary" size="lg" onClick={onCancel}>Cancel order</Button>
+          <Button variant="secondary" size="lg" disabled={busy} onClick={onKeep}>Keep order</Button>
+          <Button variant="primary" size="lg" loading={busy} onClick={confirm}>Cancel order</Button>
         </ButtonGroup>
       }
     >
@@ -38145,6 +38385,107 @@ function InCancelSheet({ open, order, onKeep, onCancel }: { open: boolean; order
         <KeyValueRow label="Shares left" value={`${order.qty - order.filled}`} />
       </KeyValueList>
     </BottomSheet>
+  )
+}
+
+/** Trade history: each trade NSE filled the order in, and the total. */
+function TradesSheet({ open, order, onClose }: { open: boolean; order: InOrder; onClose: () => void }) {
+  const layer = useSheetLayer()
+  const fills = order.fills ?? []
+  const shares = fills.reduce((n, f) => n + f.qty, 0)
+  const total = fills.reduce((n, f) => n + f.qty * f.price, 0)
+  return (
+    <BottomSheet
+      open={open}
+      onClose={onClose}
+      container={layer}
+      aria-labelledby="in-trades-title"
+      header={<BottomSheetHeader size="sm" heading="Trade history" headingId="in-trades-title" description={`${order.side === 'buy' ? 'Bought' : 'Sold'} ${shares} ${order.sym} in ${fills.length} ${fills.length === 1 ? 'trade' : 'trades'}`} />}
+    >
+      <KeyValueList
+        aria-label="Trades"
+        total={{ label: 'Total', value: inr(total), caption: `${shares} shares · avg. ${inr(total / shares)}` }}
+      >
+        {fills.map((f, i) => (
+          <KeyValueRow key={i} label={`${f.qty} × ${inr(f.price)}`} caption={f.at} value={inr(f.qty * f.price)} />
+        ))}
+      </KeyValueList>
+    </BottomSheet>
+  )
+}
+
+/** Help: about Indian orders, and Contact support (email) for this order. */
+function InHelpSheet({ open, order, onClose }: { open: boolean; order: InOrder; onClose: () => void }) {
+  const layer = useSheetLayer()
+  return (
+    <BottomSheet
+      open={open}
+      onClose={onClose}
+      container={layer}
+      aria-labelledby="in-help-title"
+      header={<BottomSheetHeader size="sm" heading="Help with this order" headingId="in-help-title" />}
+      footer={
+        <ButtonGroup aria-label="Help">
+          <Button variant="secondary" size="lg" fullWidth onClick={() => emailSupport(`Order ${inOrderId(order)}`)}>Contact support</Button>
+        </ButtonGroup>
+      }
+    >
+      <Stack gap="12" className={styles.sheetText}>
+        <p>Open orders can be cancelled or modified until they fill. Day orders still open at 3:30 PM are cancelled by NSE.</p>
+        <p>Intraday orders are squared off from 3:20 PM. AMO orders go to NSE when the market opens at 9:15 AM.</p>
+        <p>A TP/SL places its target and stop loss once your order executes. When one fills, the other is cancelled.</p>
+      </Stack>
+    </BottomSheet>
+  )
+}
+
+function InOrderFrame({ backdrop, children }: { backdrop?: boolean; children: ReactNode }) {
+  const { back } = useUsNav()
+  return (
+    <Phone
+      label="Order details"
+      header={<Actionbar onBack={() => { if (!backdrop) back(PORTFOLIO_ORDERS) }} title="Order details" />}
+      gesture="none"
+      topLine
+    >
+      {children}
+    </Phone>
+  )
+}
+
+/** Loading: the page's shape in L3 Skeleton. */
+function InOrderLoading({ backdrop }: { backdrop?: boolean }) {
+  return (
+    <InOrderFrame backdrop={backdrop}>
+      <div role="status" aria-label="Loading the order">
+        <Section paddingBlock="08">
+          <SkeletonListRow />
+        </Section>
+        <Section paddingInline="16" paddingBlock="24" gap="24">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <Stack key={i} direction="horizontal" justify="between" gap="16">
+              <Skeleton width="var(--l3-size-96)" />
+              <Skeleton width="var(--l3-size-80)" />
+            </Stack>
+          ))}
+        </Section>
+      </div>
+    </InOrderFrame>
+  )
+}
+
+/** Couldn't load the order: L3 Empty state + Retry. */
+function InOrderError({ backdrop, onRetry }: { backdrop?: boolean; onRetry: () => void }) {
+  return (
+    <InOrderFrame backdrop={backdrop}>
+      <Section paddingInline="16" paddingBlock="48" data-page-end>
+        <EmptyState
+          title="Couldn’t load this order"
+          description="Check your internet connection and try again."
+          action={<Button variant="secondary" size="sm" onClick={() => { if (!backdrop) onRetry() }}>Retry</Button>}
+        />
+      </Section>
+    </InOrderFrame>
   )
 }
 
@@ -38686,6 +39027,18 @@ export function OrderDateGroups<T extends { id: string; placedAt: string }>({
   margin: 0;
   font: var(--l3-text-description-14);
   color: var(--l3-content-secondary);
+}
+
+/* The dock, with room for a toast (L3 floating Aerobar) floating 12 above it: "Order cancellation failed",
+   "TP/SL modified". FLAG (L3 gap): L3 has no toast host; this places the Aerobar over the page's foot. */
+.dockWrap {
+  position: relative;
+}
+.toast {
+  position: absolute;
+  inset-inline: var(--l3-spacing-16);
+  bottom: calc(100% + var(--l3-spacing-12));
+  z-index: 1;
 }
 ```
 
@@ -40307,7 +40660,7 @@ export const screens: UsScreenMap = {
 // developer sees each card (24 Nov, the user's call: "add orders in both Indian and US, Open and History, all
 // categories"). Prices sit near the bundled NSE snapshot (src/shared/data/market-snapshot.json); the card's LTP is live.
 // This file is the API contract for the Indian lists: an order has one status, and the list it sits in follows from it.
-// FLAG: hard-coded sample orders (the API would send them). Indian orders have no Order Details page in the prototype yet.
+// FLAG: hard-coded sample orders (the API would send them).
 
 export type InOrderStatus =
   // Open list
@@ -40364,7 +40717,33 @@ export type InOrder = {
   placedAt: string
   /** Why it was rejected / cancelled / expired / only partly executed. */
   reason?: string
+  // ── From the prod app's order model (30 Nov, the developer's code review) ──
+  /** When it executed, or was cancelled / expired / rejected: "24 Nov, 9:16 AM" (the "Executed at" / "Cancelled at" row). */
+  doneAt?: string
+  /** Each trade the exchange filled it in (the trade history sheet). */
+  fills?: InFill[]
+  /** Why Cancel / Modify can't be used right now: the button is disabled and this shows on the page. */
+  locked?: { cancel?: boolean; modify?: boolean; why: string }
+  /** Where it was placed from, when not the order pad. */
+  source?: 'strategy' | 'chart'
+  /** Margin trading (MTF): the leverage, and Boosted MTF. */
+  mtf?: { x: number; boosted?: boolean }
+  /** Placed by a stock SIP instalment. */
+  sip?: 'regular' | 'boosted'
+  /** TP/SL attached to this order on the pad. */
+  tpsl?: InTpsl
+  /** This order is the TP or SL leg of another order (placed when that one executed). */
+  leg?: { of: 'tp' | 'sl'; parent: string }
+  /** Prototype: the exchange refuses the cancel (the "cancellation failed" toast). */
+  cancelFails?: boolean
 }
+
+/** One trade: shares filled at a price, at a time. */
+export type InFill = { qty: number; price: number; at: string }
+
+/** A TP/SL leg on an order: its trigger as % from the entry and as a price, its order type, and where it is. */
+export type InTpslLeg = { pct: number; price: number; type: 'market' | 'limit'; status: 'pending' | 'executed' | 'cancelled' | 'failed' }
+export type InTpsl = { tp?: InTpslLeg; sl?: InTpslLeg & { trailing?: boolean } }
 
 /** Orders still working — the Open list (today is Mon 24 Nov). */
 export const inOpenOrders: InOrder[] = [
@@ -40377,11 +40756,11 @@ export const inOpenOrders: InOrder[] = [
 
 /** Finished orders — the History list, newest first. */
 export const inHistoryOrders: InOrder[] = [
-  { id: 'in-h1', sym: 'ITC', side: 'buy', type: 'market', product: 'Delivery', qty: 50, filled: 50, avgPrice: 258.65, status: 'executed', validity: 'Day', placedAt: '24 Nov, 9:16 AM' },
-  { id: 'in-h2', sym: 'SBIN', side: 'sell', type: 'limit', product: 'Intraday', qty: 20, filled: 20, limitPrice: 975, avgPrice: 975.2, status: 'executed', validity: 'Day', placedAt: '21 Nov, 10:02 AM' },
+  { id: 'in-h1', sym: 'ITC', side: 'buy', type: 'market', product: 'Delivery', qty: 50, filled: 50, avgPrice: 258.65, status: 'executed', validity: 'Day', placedAt: '24 Nov, 9:16 AM', doneAt: '24 Nov, 9:16 AM', fills: [{ qty: 30, price: 258.6, at: '9:16:02 AM' }, { qty: 20, price: 258.72, at: '9:16:05 AM' }] },
+  { id: 'in-h2', sym: 'SBIN', side: 'sell', type: 'limit', product: 'Intraday', qty: 20, filled: 20, limitPrice: 975, avgPrice: 975.2, status: 'executed', validity: 'Day', placedAt: '21 Nov, 10:02 AM', doneAt: '21 Nov, 10:04 AM' },
   { id: 'in-h3', sym: 'BHARTIARTL', side: 'buy', type: 'limit', product: 'Delivery', qty: 12, filled: 7, limitPrice: 1880, avgPrice: 1879.4, status: 'partial-executed', validity: 'Day', placedAt: '20 Nov, 1:48 PM', reason: '5 shares didn’t reach ₹1,880.00 before the market closed, so that part was cancelled.' },
   { id: 'in-h4', sym: 'ETERNAL', side: 'buy', type: 'market', product: 'Intraday', qty: 200, filled: 0, status: 'rejected', validity: 'Day', placedAt: '19 Nov, 3:22 PM', reason: 'Intraday orders close at 3:20 PM.' },
-  { id: 'in-h5', sym: 'LT', side: 'sell', type: 'limit', product: 'Delivery', qty: 3, filled: 0, limitPrice: 3720, status: 'cancelled', validity: 'Day', placedAt: '18 Nov, 11:40 AM', reason: 'You cancelled this order.' },
+  { id: 'in-h5', sym: 'LT', side: 'sell', type: 'limit', product: 'Delivery', qty: 3, filled: 0, limitPrice: 3720, status: 'cancelled', validity: 'Day', placedAt: '18 Nov, 11:40 AM', reason: 'You cancelled this order.', doneAt: '18 Nov, 12:05 PM' },
   { id: 'in-h6', sym: 'SUZLON', side: 'buy', type: 'sl-m', product: 'Delivery', qty: 500, filled: 0, triggerPrice: 42, status: 'expired', validity: 'GTT', placedAt: '24 Nov 2025, 10:10 AM', reason: 'The GTT didn’t trigger within a year.' },
 ]
 
@@ -40441,7 +40820,7 @@ export function inTimeline(o: InOrder): InStep[] {
     case 'executed': return [received, placed, { label: 'Executed', time, done: true }]
     case 'partial-executed': return [received, placed, { label: `${o.filled} of ${o.qty} shares executed, the rest cancelled at 3:30 PM`, done: false }]
     case 'rejected': return [received, { label: 'Rejected', time, done: false }]
-    case 'cancelled': return [received, placed, { label: 'Cancelled by you', done: false }]
+    case 'cancelled': return [received, placed, { label: o.leg ? 'Cancelled: the other leg executed first' : 'Cancelled by you', time: o.doneAt?.split(', ').pop(), done: false }]
     case 'expired': return [received, { label: 'Expired after a year', done: false }]
   }
 }
@@ -40457,7 +40836,61 @@ export function openInOrder(go: (figma: string) => void, order: InOrder) {
   inOrdersReturn.list = IN_OPEN_STATUSES.includes(order.status) ? 'open' : 'history'
   go(IN_ORDER_DETAILS)
 }
-export const inOrderById = (id: string) => [...inOpenOrders, ...inHistoryOrders].find((o) => o.id === id)
+export const inOrderById = (id: string) => inAllOrders.find((o) => o.id === id)
+
+// ── Every state Order Details can show (30 Nov, the user's call, from the developer's prod code) ─────────────────────
+// Not in the Orders lists: the prototype setting "Order details state" opens Order Details on any of these (and on
+// every list order), so a developer sees each case. Today is Mon 24 Nov.
+const LOCK_SENDING = 'This order is on its way to NSE. You can cancel or modify it once NSE has it, in a few seconds.'
+export const inStateOrders: InOrder[] = [
+  // Cancel / Modify that can't be used
+  { id: 'in-x1', sym: 'ICICIBANK', side: 'buy', type: 'limit', product: 'Delivery', qty: 15, filled: 0, limitPrice: 1385, status: 'open', validity: 'Day', placedAt: '24 Nov, 10:12 AM', source: 'strategy', locked: { modify: true, why: 'A strategy placed this order, so it can only be changed from the strategy. You can still cancel it.' } },
+  { id: 'in-x2', sym: 'AXISBANK', side: 'sell', type: 'limit', product: 'Intraday', qty: 40, filled: 0, limitPrice: 1225, status: 'open', validity: 'Day', placedAt: '24 Nov, 11:20 AM', source: 'chart', locked: { modify: true, why: 'You placed this order from the chart. Drag its line on the chart to modify it.' } },
+  { id: 'in-x3', sym: 'WIPRO', side: 'buy', type: 'market', product: 'Delivery', qty: 60, filled: 0, status: 'open', validity: 'Day', placedAt: '24 Nov, 11:31 AM', locked: { cancel: true, modify: true, why: LOCK_SENDING } },
+  { id: 'in-x4', sym: 'HINDUNILVR', side: 'buy', type: 'limit', product: 'Delivery', qty: 5, filled: 0, limitPrice: 1815, status: 'open', validity: 'Day', placedAt: '24 Nov, 9:48 AM', cancelFails: true },
+  // MTF, SIP, intraday GTT
+  { id: 'in-x5', sym: 'MARUTI', side: 'buy', type: 'market', product: 'Delivery', qty: 4, filled: 4, avgPrice: 11168.25, status: 'executed', validity: 'Day', placedAt: '24 Nov, 9:22 AM', doneAt: '24 Nov, 9:22 AM', mtf: { x: 4 }, fills: [{ qty: 3, price: 11167.5, at: '9:22:11 AM' }, { qty: 1, price: 11170.5, at: '9:22:12 AM' }] },
+  { id: 'in-x6', sym: 'NTPC', side: 'buy', type: 'market', product: 'Delivery', qty: 16, filled: 16, avgPrice: 302.45, status: 'executed', validity: 'Day', placedAt: '20 Nov, 9:15 AM', doneAt: '20 Nov, 9:15 AM', sip: 'regular' },
+  { id: 'in-x7', sym: 'TITAN', side: 'buy', type: 'market', product: 'Delivery', qty: 4, filled: 4, avgPrice: 4348.6, status: 'executed', validity: 'Day', placedAt: '15 Nov, 9:15 AM', doneAt: '15 Nov, 9:15 AM', sip: 'boosted', mtf: { x: 4, boosted: true } },
+  { id: 'in-x8', sym: 'SUNPHARMA', side: 'buy', type: 'limit', product: 'Intraday', qty: 10, filled: 0, triggerPrice: 1745, limitPrice: 1748, status: 'gtt', validity: 'GTT', placedAt: '24 Nov, 9:40 AM' },
+  // TP/SL attached to the order
+  { id: 'in-t1', sym: 'RELIANCE', side: 'buy', type: 'limit', product: 'Delivery', qty: 10, filled: 0, limitPrice: 1180, status: 'open', validity: 'Day', placedAt: '24 Nov, 10:05 AM', tpsl: { tp: { pct: 5, price: 1239, type: 'limit', status: 'pending' }, sl: { pct: 3, price: 1144.6, type: 'market', status: 'pending' } } },
+  { id: 'in-t2', sym: 'INFY', side: 'buy', type: 'market', product: 'Delivery', qty: 12, filled: 12, avgPrice: 1151.8, status: 'executed', validity: 'Day', placedAt: '24 Nov, 9:30 AM', doneAt: '24 Nov, 9:30 AM', tpsl: { tp: { pct: 6, price: 1220.9, type: 'limit', status: 'pending' }, sl: { pct: 2, price: 1128.75, type: 'market', status: 'failed', trailing: true } } },
+  { id: 'in-t3', sym: 'HDFCBANK', side: 'buy', type: 'market', product: 'Intraday', qty: 30, filled: 30, avgPrice: 681.2, status: 'executed', validity: 'Day', placedAt: '24 Nov, 9:18 AM', doneAt: '24 Nov, 9:18 AM', tpsl: { tp: { pct: 2, price: 694.8, type: 'limit', status: 'executed' }, sl: { pct: 1.5, price: 670.95, type: 'market', status: 'cancelled' } } },
+  // TP / SL legs as orders of their own
+  { id: 'in-l1', sym: 'HDFCBANK', side: 'sell', type: 'limit', product: 'Intraday', qty: 30, filled: 30, limitPrice: 694.8, avgPrice: 694.85, status: 'executed', validity: 'Day', placedAt: '24 Nov, 9:18 AM', doneAt: '24 Nov, 1:42 PM', leg: { of: 'tp', parent: 'in-t3' } },
+  { id: 'in-l2', sym: 'HDFCBANK', side: 'sell', type: 'market', product: 'Intraday', qty: 30, filled: 0, triggerPrice: 670.95, status: 'cancelled', validity: 'Day', placedAt: '24 Nov, 9:18 AM', doneAt: '24 Nov, 1:42 PM', leg: { of: 'sl', parent: 'in-t3' }, reason: 'Your target was hit first, so this stop loss was cancelled.' },
+  { id: 'in-l3', sym: 'INFY', side: 'sell', type: 'market', product: 'Delivery', qty: 12, filled: 0, triggerPrice: 1160, status: 'rejected', validity: 'Day', placedAt: '24 Nov, 10:30 AM', doneAt: '24 Nov, 10:30 AM', leg: { of: 'sl', parent: 'in-t2' }, reason: 'Stop loss trigger ₹1,160.00 is above the last price ₹1,153.35. A sell stop loss must be below it.' },
+]
+
+export const inAllOrders: InOrder[] = [...inOpenOrders, ...inHistoryOrders, ...inStateOrders]
+
+/** The status as Order Details shows it: a TP / SL leg says which ("TP executed", "SL cancelled", "SL failed"). */
+export function inStatusLabel(o: InOrder): string {
+  if (!o.leg) return IN_STATUS_TAG[o.status].label
+  const leg = o.leg.of.toUpperCase()
+  if (o.status === 'executed') return `${leg} executed`
+  if (o.status === 'cancelled') return `${leg} cancelled`
+  if (o.status === 'rejected') return `${leg} failed`
+  return `${leg} pending`
+}
+
+/** "TP 5% • SL 3%" (TSL when the stop loss trails). */
+export function inTpslLine(t: InTpsl): string {
+  return [t.tp && `TP ${t.tp.pct}%`, t.sl && `${t.sl.trailing ? 'TSL' : 'SL'} ${t.sl.pct}%`].filter(Boolean).join(' • ')
+}
+
+/** The prototype setting "Order details state": the tapped order, page states, then every sample order. */
+export const IN_DETAILS_STATES: { value: string; label: string }[] = [
+  { value: 'tapped', label: 'The order you tapped' },
+  { value: 'loading', label: 'Page · Loading' },
+  { value: 'error', label: 'Page · Couldn’t load' },
+  ...inAllOrders.map((o) => ({
+    value: o.id,
+    label: `${inStatusLabel(o)} · ${o.sym}${o.leg ? '' : o.tpsl ? ` · ${inTpslLine(o.tpsl)}` : o.mtf ? ` · MTF ${o.mtf.x}x` : o.sip ? ` · ${o.sip === 'boosted' ? 'Boosted SIP' : 'SIP'}` : o.source ? ` · from ${o.source}` : o.locked ? ' · locked' : o.cancelFails ? ' · cancel fails' : ` · ${IN_TYPE_LABEL[o.type]}`}`,
+  })),
+  { value: 'in-t1:tpsl-fails', label: 'TP/SL · saving fails · RELIANCE' },
+]
 ```
 
 ### `src/flows/us-stocks/screens/trade/DisclosedQty.module.css`

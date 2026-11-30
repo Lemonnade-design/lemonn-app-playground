@@ -357,6 +357,94 @@
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7012-22060"
     },
     {
+      "id": "fno-67",
+      "name": "Order details",
+      "figma": "",
+      "note": "The page every order card opens, whatever its status (here the open NIFTY 25500 Put limit order, until a card sets another). Actionbar (back · Order details) → contract (\"NIFTY 25500 Put\", \"Intraday | 02 Dec 26\", Buy / Sell tag, logo) → status line (dot + Open, filled/qty in units, 0/75) → facts (Order type, Product, Lots \"1 lot · 75 qty\", Limit price, Avg. price \"–\", LTP moving, Validity, Placed at, Exchange, Order ID and Exchange order ID with copy) → Order status timeline → dock Cancel order + Modify. Back returns to Orders on the list the card was in.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-68",
+      "name": "Order details · Partly filled",
+      "figma": "",
+      "note": "BANKNIFTY 53400 Call, 35 of 70 filled: status Partly filled (warning), 35/70, Avg. price of the fills so far, LTP. Dock Cancel order + Modify. Cancelling it fails the first time in this prototype (fno-76), Try again works.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-69",
+      "name": "Order details · Executed (trade history)",
+      "figma": "",
+      "note": "NIFTY 25600 Put sell, Market, IOC, filled 300 of 300 in three fills: Avg. price, Take profit and Trailing stop loss rows (read only), Executed at, \"View trade history · 3 fills\" row (→ fno-77). Dock: Repeat order.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-70",
+      "name": "Order details · Executed (MCX commodity)",
+      "figma": "",
+      "note": "GOLDM 05 Feb 27 FUT on MCX: contract title \"GOLDM 05 Feb 27 FUT\" (no strike), quantity in the contract’s unit: 100/100 g, Lots 1 and \"Qty (g)\" 100 (never shares), Validity GTD · valid 1 year. Dock: Repeat order.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-71",
+      "name": "Order details · Cancelled",
+      "figma": "",
+      "note": "CRUDEOILM 7700 Put, 0/10 bbl: status Cancelled (neutral), reason bar \"You cancelled this order.\", Cancelled at, a neutral timeline. Dock: Place again.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-72",
+      "name": "Order details · Rejected",
+      "figma": "",
+      "note": "SENSEX 84500 Put on BSE: status Rejected (error), reason bar \"Insufficient margin. Add ₹4,820 to place this order.\" (the live app says Failed). Timeline ends in Order rejected. Dock: Retry.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-73",
+      "name": "Order details · Expired contract",
+      "figma": "",
+      "note": "An order on a contract past its expiry (NIFTY 25400 Call, expired 25 Nov): no logo, a bar saying the contract has expired, the contract can’t be opened, and no dock at all.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-74",
+      "name": "Order details · Cancel order sheet",
+      "figma": "",
+      "note": "Cancel order opens the L3 confirmation sheet: \"Cancel this order?\", the order in one line (Buy 75 NIFTY 25500 Put at ₹98.50 limit), Status and Qty to cancel (a partly filled order also shows what is already filled and stays), Keep order + Cancel order. Confirming shows the button loading, then Order cancelled (fno-75).",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-75",
+      "name": "Order details · Order cancelled",
+      "figma": "",
+      "note": "After a successful cancel: a check badge, \"Order cancelled\", one line, the order’s facts in an L3 card list (type, qty, limit price, order ID) and Done. Done (and back) return to F&O → Positions → Orders → Open, as the live app.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-76",
+      "name": "Order details · Cancel failed",
+      "figma": "",
+      "note": "The cancel didn’t go through: error badge, \"Couldn’t cancel this order\", \"Please try again in a moment.\" Try again reopens the confirmation, Close returns to the order.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-77",
+      "name": "Order details · Trade history sheet",
+      "figma": "",
+      "note": "\"View trade history\" on an executed order with several fills: L3 bottom sheet, columns Price/qty · Qty · Total (MCX: Price · Qty (g) · Total) and a Total row. Sample: NIFTY 25600 Put sold in 3 fills (75 @ ₹127.80, 150 @ ₹127.40, 75 @ ₹126.35).",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
       "id": "fno-08",
       "name": "Commodities home",
       "figma": "6754:63637",
@@ -738,6 +826,8 @@
     "src/flows/fno/positions/components/Cards.tsx",
     "src/flows/fno/positions/components/TotalReturns.tsx",
     "src/flows/fno/positions/data.ts",
+    "src/flows/fno/positions/screens/OrderDetails.module.css",
+    "src/flows/fno/positions/screens/OrderDetails.tsx",
     "src/flows/fno/positions/screens/Positions.tsx",
     "src/flows/fno/positions/sheets/OrdersSheet.module.css",
     "src/flows/fno/positions/sheets/OrdersSheet.tsx",
