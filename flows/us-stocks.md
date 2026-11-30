@@ -29189,6 +29189,7 @@ export function PortfolioScreen({ tab: initialTab = 'holdings', market: initialM
       label={t('portfolio.title')}
       header={
         <Actionbar
+          className={tab === 'orders' ? styles.ordersBar : undefined}
           title={t('portfolio.title')}
           actions={<SearchWalletActions searchLabel={t('portfolio.search')} walletLabel={t('portfolio.wallet')} onSearch={() => go(SEARCH)} onWallet={() => go(usActive ? WALLET_US : WALLET)} />}
           bottom={
@@ -29233,10 +29234,11 @@ export function PortfolioScreen({ tab: initialTab = 'holdings', market: initialM
   )
 }
 
-/** Orders' list (its control rows are in the Actionbar): no top padding (26 Nov, user), 16 from the sides. */
+/** Orders' list (its control rows are in the Actionbar): 16 from the sides; it starts the hanging heading row's height
+ * lower (30 Nov), so nothing is hidden under it at rest. */
 function OrdersPage({ children }: { children: ReactNode }) {
   return (
-    <Section paddingInline="16" paddingBlock="00" className={styles.grow}>
+    <Section paddingInline="16" paddingBlock="00" className={[styles.grow, styles.ordersPage].join(' ')}>
       {children}
     </Section>
   )
@@ -30527,6 +30529,22 @@ export function MaskImg({ src, w, h = w, className }: { src: string; w: number; 
 .filterButton button[data-size] {
   --btn-radius: var(--l3-radius-full);
 }
+
+/* The heading row hangs just under the top bar, over the list, on Market's fade (30 Nov, the user; market/screens/
+   Market.module.css .filterRow): the page colour 100% at the top, 80% just under the heading, clear at the foot — the
+   cards scroll up under it. Its height (12 + a 32 button + 12) is the list's top padding (Portfolio.module.css). */
+.headingRow {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  min-height: calc(var(--l3-spacing-12) * 2 + var(--l3-size-32));
+  background: linear-gradient(
+    to bottom,
+    var(--l3-surface-default) 0%,
+    color-mix(in srgb, var(--l3-surface-default) 80%, transparent) calc(100% - var(--l3-spacing-16)),
+    transparent 100%
+  );
+}
 ```
 
 ### `src/flows/us-stocks/screens/entry/components/OrdersTab.tsx`
@@ -30917,7 +30935,10 @@ function InOrders({
  * FLAG (L3 gap): L3 has no heading-with-switch; it's an L3 ghost Button set in Heading/14 (OrdersTab.module.css).
  */
 function HeadingRow({ label, next, onNext, activeFilters, onFilters }: { label: string; next: string; onNext: () => void; activeFilters: number; onFilters: () => void }) {
+  // Hangs under the top bar, over the list, on Market's fade (30 Nov, the user: "this same gradient" as Market's
+  // "All (20)" row): the cards scroll up under it. The list starts the row's height lower (PortfolioScreen OrdersPage).
   return (
+    <div className={styles.headingRow}>
     <Inset paddingInline="16" paddingBlock="12">
       <Stack direction="horizontal" align="center" gap="00">
         <span className={styles.heading}>
@@ -30939,6 +30960,7 @@ function HeadingRow({ label, next, onNext, activeFilters, onFilters }: { label: 
         </span>
       </Stack>
     </Inset>
+    </div>
   )
 }
 ```
@@ -31866,6 +31888,19 @@ export function HoldingsTab({ market, onMarket, sort, onSort, sheetRef }: { mark
   min-width: var(--btn-height);
   padding: var(--btn-padding-block) var(--btn-padding-inline);
   margin: calc(-1 * var(--btn-padding-block)) calc(-1 * var(--btn-padding-inline));
+}
+
+/* Orders: the top bar draws no line or shadow — the hanging heading row's fade takes their place, as on Market — and
+   sits above the list so the row does too (30 Nov). L3 gap: Actionbar always draws its line (no option). */
+.ordersBar.ordersBar {
+  position: relative;
+  z-index: 1; /* stacking order isn't a design token */
+  box-shadow: none;
+}
+
+/* Room for the heading row that hangs over the list (OrdersTab.module.css .headingRow): 12 + a 32 button + 12. */
+.ordersPage.ordersPage {
+  padding-top: calc(var(--l3-spacing-12) * 2 + var(--l3-size-32));
 }
 ```
 
@@ -37867,10 +37902,9 @@ export function CancelOrderSheet({ open, order, onKeep, onCancel }: { open: bool
 
 ```tsx
 // One Indian order (or stock SIP) in Portfolio → Orders: the US OrderCard's layout in ₹ — type · product · validity,
-// status and side tags; the logo, symbol and quantity; the live LTP and the order's own price. An order card is an L3
+// status and side tags; the symbol (no logo, 30 Nov) and quantity; the live LTP and the order's own price. An order card is an L3
 // clickable Card (its raised shadow, as the US cards) that opens Indian Order Details (24 Nov); a SIP card stays a static
 // Card: SIPs have no page yet. Data: indianOrders.ts.
-import { Avatar } from '@l3/components/Avatar'
 import { Card } from '@l3/components/Card'
 import { Stack } from '@l3/components/Stack'
 import { Tag, type TagColor } from '@l3/components/Tag'
@@ -37884,11 +37918,6 @@ const TONE_COLOR: Record<'warning' | 'positive' | 'negative' | 'neutral', TagCol
   positive: 'success',
   negative: 'error',
   neutral: 'neutral',
-}
-
-function Logo({ sym }: { sym: string }) {
-  const company = getCompany(sym)
-  return <Avatar src={company?.logoUrl} initials={company?.initials ?? sym.slice(0, 2)} size={24} />
 }
 
 /** Quantity: "11/25" while some (not all) shares went through, otherwise the shares asked for. */
@@ -37914,15 +37943,13 @@ export function InOrderCard({ order, onOpen }: { order: InOrder; onOpen: () => v
         <Stack direction="horizontal" align="center" justify="between" gap="08">
           <span className={styles.meta}>{IN_TYPE_LABEL[order.type]} · {order.product} · {order.validity}</span>
           <Stack direction="horizontal" align="center" gap="04">
-            <Tag variant="secondary" size="sm" color={TONE_COLOR[status.tone]}>{status.label}</Tag>
-            <Tag variant="secondary" size="sm" color={order.side === 'buy' ? 'profit' : 'loss'}>{side}</Tag>
+            <Tag variant="tertiary" size="sm" color={TONE_COLOR[status.tone]}>{status.label}</Tag>
+            <Tag variant="tertiary" size="sm" color={order.side === 'buy' ? 'profit' : 'loss'}>{side}</Tag>
           </Stack>
         </Stack>
         <Stack direction="horizontal" align="center" justify="between" gap="08">
-          <Stack direction="horizontal" align="center" gap="08" className={styles.name}>
-            <Logo sym={order.sym} />
-            <span className={styles.sym}>{order.sym}</span>
-          </Stack>
+          {/* No company logo (30 Nov, the user): the symbol alone. */}
+          <span className={[styles.name, styles.sym].join(' ')}>{order.sym}</span>
           <span className={styles.figure}><span className={styles.label}>Qty </span>{quantity(order)}</span>
         </Stack>
         <Stack direction="horizontal" align="center" justify="between" gap="08">
@@ -37948,10 +37975,7 @@ export function InSipCard({ sip }: { sip: InSip }) {
           <Tag variant="secondary" size="sm" color={active ? 'success' : 'neutral'}>{active ? 'Active' : 'Paused'}</Tag>
         </Stack>
         <Stack direction="horizontal" align="center" justify="between" gap="08">
-          <Stack direction="horizontal" align="center" gap="08" className={styles.name}>
-            <Logo sym={sip.sym} />
-            <span className={styles.sym}>{sip.sym}</span>
-          </Stack>
+          <span className={[styles.name, styles.sym].join(' ')}>{sip.sym}</span>
           <span className={styles.figure}><span className={styles.label}>Amount </span>{formatInr(sip.amount, { decimals: 0 })}</span>
         </Stack>
         <Stack direction="horizontal" align="center" justify="between" gap="08">
@@ -38706,7 +38730,7 @@ function Cancelled({ order, fromLoader, onDone }: { order: CancelledOrder; fromL
 
 /* "Limit · Day" — Figma Label/12, secondary. */
 .meta {
-  font: var(--l3-text-label-12);
+  font: var(--l3-text-description-12);
   color: var(--l3-content-secondary);
 }
 
@@ -38817,7 +38841,7 @@ function Cancelled({ order, fromLoader, onDone }: { order: CancelledOrder; fromL
 }
 .dayGroups[data-look='card'] .dayRow.dayRow[data-variant='plain'][data-size],
 .dayGroups[data-look='card'] .dayGroup[data-open] .dayRow.dayRow[data-variant='plain'][data-size] {
-  padding-inline: var(--l3-spacing-12);
+  padding-inline: var(--l3-spacing-16);
   box-shadow: none;
 }
 .dayGroups[data-look='card'] .dayList {
@@ -38831,6 +38855,7 @@ function Cancelled({ order, fromLoader, onDone }: { order: CancelledOrder; fromL
   border-radius: 0;
   box-shadow: none;
   background: none;
+  padding: var(--l3-spacing-16); /* 30 Nov, the user: 16 inside, the date row lines up */
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -38849,12 +38874,10 @@ function Cancelled({ order, fromLoader, onDone }: { order: CancelledOrder; fromL
 // Layout from "Positions & orders" (nLs24dTJdPz9A5pu3AWMbe, 6754:65685): type · validity + status and side tags; the
 // symbol and quantity; the live price (LTP — the same live quote as the positions, PositionParts' useLiveLtp) and the
 // order's own price. OrdersTab wraps each card in an <li> (a clickable Card renders a <button>).
-import { Avatar } from '@l3/components/Avatar'
 import { Card } from '@l3/components/Card'
 import { Stack } from '@l3/components/Stack'
 import { Tag, type TagColor } from '@l3/components/Tag'
 import { Usd } from '../../../../shared/money'
-import { HoldingLogo, etfLogoUrl } from '../etf/parts'
 import { STATUS_TAG, TYPE_LABEL, isOpen, type UsOrder } from './data'
 import { useLiveLtp } from './PositionParts'
 import styles from './OrderCard.module.css'
@@ -38883,11 +38906,6 @@ function orderPrice(order: UsOrder): { label: string; value?: number } {
   return { label: 'Mkt' }
 }
 
-function OrderLogo({ order }: { order: UsOrder }) {
-  if (order.kind === 'etf') return <Avatar src={etfLogoUrl(order.sym)} initials={order.sym.slice(0, 1)} size={24} />
-  return <HoldingLogo sym={order.sym} size={24} />
-}
-
 export function OrderCard({ order, onOpen }: { order: UsOrder; onOpen: () => void }) {
   const ltp = useLiveLtp(order)
   const status = STATUS_TAG[order.status]
@@ -38903,15 +38921,13 @@ export function OrderCard({ order, onOpen }: { order: UsOrder; onOpen: () => voi
         <Stack direction="horizontal" align="center" justify="between" gap="08">
           <span className={styles.meta}>{TYPE_LABEL[order.type]} · {order.validity}</span>
           <Stack direction="horizontal" align="center" gap="04">
-            <Tag variant="secondary" size="sm" color={TONE_COLOR[status.tone]}>{status.label}</Tag>
-            <Tag variant="secondary" size="sm" color={order.side === 'buy' ? 'profit' : 'loss'}>{side}</Tag>
+            <Tag variant="tertiary" size="sm" color={TONE_COLOR[status.tone]}>{status.label}</Tag>
+            <Tag variant="tertiary" size="sm" color={order.side === 'buy' ? 'profit' : 'loss'}>{side}</Tag>
           </Stack>
         </Stack>
         <Stack direction="horizontal" align="center" justify="between" gap="08">
-          <Stack direction="horizontal" align="center" gap="08" className={styles.name}>
-            <OrderLogo order={order} />
-            <span className={styles.sym}>{order.sym}</span>
-          </Stack>
+          {/* No logo (30 Nov, the user): the symbol alone. */}
+          <span className={[styles.name, styles.sym].join(' ')}>{order.sym}</span>
           <span className={styles.figure}>
             <span className={styles.label}>Qty </span>
             {quantity(order)}
@@ -38944,14 +38960,14 @@ export function OrderCard({ order, onOpen }: { order: UsOrder; onOpen: () => voi
 ```tsx
 // Portfolio → Orders: the cards grouped by the day they were placed (26 Nov, the user: "segregation of all the orders by
 // date", as the current app's Orders page). Each day is an L3 List cell ("24 Nov 2026" + a chevron) that opens or closes
-// its cards; the newest day starts open, the rest closed. Every day is a plain row between hairlines (30 Nov, the user: a separator above and below each date, not a card). Used by both the Indian and the US lists (Open and History).
+// its cards; the newest day starts open, the rest closed. A calendar icon leads the date (30 Nov, the user). Every day is a plain row between hairlines (30 Nov, the user: a separator above and below each date, not a card). Used by both the Indian and the US lists (Open and History).
 // FLAG (L3 gap): L3 has no accordion / disclosure row — a tappable ListCell renders a button with aria-pressed and takes
 // no aria-label / aria-expanded, so a screen reader hears the date but not whether it's open.
 import { useState, type ReactNode } from 'react'
 import { Icon } from '@l3/components/Icon'
 import { ListCell } from '@l3/components/ListCell'
 import { Stack } from '@l3/components/Stack'
-import { msKeyboardArrowDown } from '@l3/icons/material'
+import { msCalendarToday, msKeyboardArrowDown } from '@l3/icons/material'
 import { useFlowOption } from '../../../../shared/prototype'
 import styles from './OrderCard.module.css'
 
@@ -38993,7 +39009,7 @@ export function OrderDateGroups<T extends { id: string; placedAt: string }>({
   }
 
   return (
-    <Stack gap={look === 'card' ? '08' : '00'} className={styles.dayGroups} data-look={look} aria-label={label}>
+    <Stack gap={look === 'card' ? '12' : '00'} className={styles.dayGroups} data-look={look} aria-label={label}>
       {groups.map((group) => {
         const isOpen = open.has(group.day)
         return (
@@ -39003,6 +39019,7 @@ export function OrderDateGroups<T extends { id: string; placedAt: string }>({
               size="sm"
               className={styles.dayRow}
               label={group.day}
+              iconLeft={<Icon icon={msCalendarToday} />}
               iconRight={<Icon icon={msKeyboardArrowDown} className={styles.dayChevron} />}
               onClick={() => toggle(group.day)}
             />
@@ -40834,6 +40851,29 @@ export const inOpenOrders: InOrder[] = [
   { id: 'in-o1', sym: 'RELIANCE', side: 'buy', type: 'limit', product: 'Delivery', qty: 10, filled: 0, limitPrice: 1172, status: 'open', validity: 'Day', placedAt: '24 Nov, 10:42 AM' },
   { id: 'in-o2', sym: 'HDFCBANK', side: 'buy', type: 'limit', product: 'Delivery', qty: 25, filled: 11, limitPrice: 692.5, avgPrice: 692.35, status: 'partial', validity: 'Day', placedAt: '24 Nov, 9:31 AM' },
   { id: 'in-o3', sym: 'TATASTEEL', side: 'sell', type: 'sl', product: 'Intraday', qty: 100, filled: 0, triggerPrice: 168, limitPrice: 167.5, status: 'trigger-pending', validity: 'Day', placedAt: '24 Nov, 11:05 AM' },
+  // A busy day (30 Nov, the user: "20–30 orders in one day, to test an open day with many"): 22 more on 24 Nov.
+  { id: 'in-o6', sym: 'ITC', side: 'sell', type: 'limit', product: 'Delivery', qty: 40, filled: 0, limitPrice: 262.5, status: 'open', validity: 'Day', placedAt: '24 Nov, 3:12 PM' },
+  { id: 'in-o7', sym: 'SBIN', side: 'buy', type: 'limit', product: 'Intraday', qty: 15, filled: 0, limitPrice: 960.5, status: 'open', validity: 'Day', placedAt: '24 Nov, 2:58 PM' },
+  { id: 'in-o8', sym: 'ICICIBANK', side: 'buy', type: 'sl', product: 'Delivery', qty: 50, filled: 0, triggerPrice: 1427, limitPrice: 1431, status: 'trigger-pending', validity: 'Day', placedAt: '24 Nov, 2:41 PM' },
+  { id: 'in-o9', sym: 'AXISBANK', side: 'sell', type: 'limit', product: 'Delivery', qty: 5, filled: 0, limitPrice: 1243, status: 'open', validity: 'Day', placedAt: '24 Nov, 2:27 PM' },
+  { id: 'in-o10', sym: 'WIPRO', side: 'buy', type: 'limit', product: 'Delivery', qty: 10, filled: 5, limitPrice: 245.0, avgPrice: 245.0, status: 'partial', validity: 'Day', placedAt: '24 Nov, 2:05 PM' },
+  { id: 'in-o11', sym: 'LT', side: 'buy', type: 'limit', product: 'Intraday', qty: 10, filled: 0, limitPrice: 3664, status: 'open', validity: 'Day', placedAt: '24 Nov, 1:49 PM' },
+  { id: 'in-o12', sym: 'MARUTI', side: 'sell', type: 'limit', product: 'Delivery', qty: 40, filled: 0, limitPrice: 11327, status: 'open', validity: 'Day', placedAt: '24 Nov, 1:32 PM' },
+  { id: 'in-o13', sym: 'NTPC', side: 'buy', type: 'sl', product: 'Delivery', qty: 5, filled: 0, triggerPrice: 311.5, limitPrice: 312.5, status: 'trigger-pending', validity: 'Day', placedAt: '24 Nov, 1:10 PM' },
+  { id: 'in-o14', sym: 'TITAN', side: 'buy', type: 'limit', product: 'Delivery', qty: 20, filled: 0, limitPrice: 4283, status: 'open', validity: 'Day', placedAt: '24 Nov, 12:54 PM' },
+  { id: 'in-o15', sym: 'SUNPHARMA', side: 'sell', type: 'limit', product: 'Intraday', qty: 5, filled: 0, limitPrice: 1771, status: 'open', validity: 'Day', placedAt: '24 Nov, 12:31 PM' },
+  { id: 'in-o16', sym: 'BHARTIARTL', side: 'buy', type: 'limit', product: 'Delivery', qty: 10, filled: 5, limitPrice: 1852, avgPrice: 1852, status: 'partial', validity: 'Day', placedAt: '24 Nov, 12:08 PM' },
+  { id: 'in-o17', sym: 'KOTAKBANK', side: 'buy', type: 'limit', product: 'Delivery', qty: 50, filled: 0, limitPrice: 2108, status: 'open', validity: 'Day', placedAt: '24 Nov, 11:52 AM' },
+  { id: 'in-o18', sym: 'ASIANPAINT', side: 'sell', type: 'sl', product: 'Delivery', qty: 50, filled: 0, triggerPrice: 2241, limitPrice: 2234, status: 'trigger-pending', validity: 'Day', placedAt: '24 Nov, 11:38 AM' },
+  { id: 'in-o19', sym: 'ONGC', side: 'buy', type: 'limit', product: 'Intraday', qty: 10, filled: 0, limitPrice: 238.5, status: 'open', validity: 'Day', placedAt: '24 Nov, 11:21 AM' },
+  { id: 'in-o20', sym: 'COALINDIA', side: 'buy', type: 'limit', product: 'Delivery', qty: 20, filled: 0, limitPrice: 375.5, status: 'open', validity: 'Day', placedAt: '24 Nov, 10:59 AM' },
+  { id: 'in-o21', sym: 'POWERGRID', side: 'sell', type: 'limit', product: 'Delivery', qty: 10, filled: 0, limitPrice: 293.0, status: 'open', validity: 'Day', placedAt: '24 Nov, 10:47 AM' },
+  { id: 'in-o22', sym: 'HCLTECH', side: 'buy', type: 'limit', product: 'Delivery', qty: 50, filled: 25, limitPrice: 1694, avgPrice: 1694, status: 'partial', validity: 'Day', placedAt: '24 Nov, 10:33 AM' },
+  { id: 'in-o23', sym: 'BAJFINANCE', side: 'buy', type: 'sl', product: 'Intraday', qty: 5, filled: 0, triggerPrice: 9105, limitPrice: 9132, status: 'trigger-pending', validity: 'Day', placedAt: '24 Nov, 10:18 AM' },
+  { id: 'in-o24', sym: 'JSWSTEEL', side: 'sell', type: 'limit', product: 'Delivery', qty: 10, filled: 0, limitPrice: 1027, status: 'open', validity: 'Day', placedAt: '24 Nov, 10:01 AM' },
+  { id: 'in-o25', sym: 'HINDALCO', side: 'buy', type: 'limit', product: 'Delivery', qty: 20, filled: 0, limitPrice: 695.0, status: 'open', validity: 'Day', placedAt: '24 Nov, 9:47 AM' },
+  { id: 'in-o26', sym: 'TATASTEEL', side: 'buy', type: 'limit', product: 'Delivery', qty: 5, filled: 0, limitPrice: 166.0, status: 'open', validity: 'Day', placedAt: '24 Nov, 9:36 AM' },
+  { id: 'in-o27', sym: 'IRFC', side: 'sell', type: 'limit', product: 'Intraday', qty: 50, filled: 0, limitPrice: 123.5, status: 'open', validity: 'Day', placedAt: '24 Nov, 9:24 AM' },
   { id: 'in-o4', sym: 'INFY', side: 'buy', type: 'limit', product: 'Delivery', qty: 8, filled: 0, limitPrice: 1140, status: 'amo', validity: 'Day', placedAt: '23 Nov, 8:14 PM' },
   { id: 'in-o5', sym: 'TCS', side: 'buy', type: 'limit', product: 'Delivery', qty: 4, filled: 0, triggerPrice: 2420, limitPrice: 2425, status: 'gtt', validity: 'GTT', placedAt: '18 Nov, 2:20 PM' },
 ]
