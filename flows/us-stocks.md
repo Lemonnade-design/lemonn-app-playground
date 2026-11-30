@@ -285,6 +285,7 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 2026-11-30 — Setting "Orders by day" archived (the user's call): B · one card per day is how Portfolio → Orders groups orders; A · rows between hairlines is archived (its styles stay in OrderCard.module.css).
 - 2026-11-30 — Indian orders: the DASH strip is a rounded grey box (radius 12, padding 12) inset 16 from the card's left, right and bottom, not edge to edge (FLAG L3 gap: Card footer is full-bleed only); the three DASH cases (RELIANCE, HDFCBANK, TATASTEEL) move to the bottom of 24 Nov; the SIP tab starts 16 under the tabs (no heading-row gap); tags are tertiary (SIP status, order details side / status tags).
 - 2026-11-30 — Indian orders: every card case now also sits under 24 Nov (the user: "all different states on the 24th November"). Open adds AMO (BEL), GTT (ADANIPORTS), SL-M trigger pending (EICHERMOT), a NIFTY future; History adds Failed with "1 rule violated" (ADANIENT), Cancelled by a strategy (GRASIM), Partially executed IOC (NESTLEIND), a NIFTY 25900 PE, a cancelled SL leg ("TP/SL order"), MTF 4x (ULTRACEMCO), Boosted MTF (BAJAJ-AUTO), Regular SIP (SHRIRAMFIN), Boosted SIP (DIVISLAB) and an expired GTT (BEL). Older days keep their orders.
 - 2026-11-30 — Indian order card follows the prod card in every case (InOrderCard.tsx, the user: "covered all cases"): tags on top ("2 rules violated", the strategy's name); prod's subtext ("TP/SL order", "Regular SIP" / "Boosted SIP 4x", the GTT line, "MTF 4x" / "Boosted MTF 4x", else the product; History adds " • time") in place of type · product · validity; prod's statuses (Open for every open state, Partially executed, Executed in blue, Cancelled / Failed in red); filled/total quantity ("0/5"); F&O titles ("NIFTY 30 Dec - 26000 CE", a future without strike); History footer "Avg. ₹x" / "At ₹x" / "At Market" with no LTP; the TP/SL summary on the right ("TP (Lmt) 4% • TSL 2%" open, ₹ once closed); DASH's note as the card's grey footer strip with "Place at market" (→ the Indian market pad). SIP cards say "Regular SIP" / "Boosted SIP 4x". New samples: a NIFTY option, a BANKNIFTY future, a TP leg, TP/SL on LT and ITC, MTF on TITAN / BHARTIARTL, DASH notes on RELIANCE / HDFCBANK / TATASTEEL. FLAG (L3 gap): prod's DASH strip is a lime gradient; L3's Card footer strip is grey only. The GTT subtext is ours (prod's text wasn't in the code shared).
@@ -23058,19 +23059,8 @@ export const usStocks: Flow = {
       default: 'yes',
       floatOn: ['us-stocks-05'],
     },
-    // Orders by day (30 Nov, the user): A · a plain row between hairlines per date, its order cards under it; B · one card
-    // per date (bordered as before), that grows open with its orders inside, edge to edge, a hairline between them.
-    {
-      id: 'orderDays',
-      group: 'Portfolio',
-      label: 'Orders by day',
-      values: [
-        { value: 'a', label: 'A · Rows with separators' },
-        { value: 'b', label: 'B · One card per day' },
-      ],
-      default: 'a',
-      floatOn: ['us-stocks-05'],
-    },
+    // "Orders by day" archived 30 Nov (the user's call): B · one card per day, its orders inside it kept; A · a plain row
+    // between hairlines per date archived. OrderDateGroups draws B; the A styles stay in OrderCard.module.css.
     // "Order pad" archived 19 Nov (the user's call): V2 · Minted layout kept; V1 · Commodity pad layout archived.
     // useOrderPadVersion() returns 'v2'; the V1 code stays in OrderPad.tsx / OrderResult.tsx.
     // "Validity switch" archived 23 Nov (the user's call): V3 · above the amount, with Amount / Shares kept; V1 · right
@@ -39104,7 +39094,6 @@ import { Icon } from '@l3/components/Icon'
 import { ListCell } from '@l3/components/ListCell'
 import { Stack } from '@l3/components/Stack'
 import { msCalendarToday, msKeyboardArrowDown } from '@l3/icons/material'
-import { useFlowOption } from '../../../../shared/prototype'
 import styles from './OrderCard.module.css'
 
 /** The sample orders carry no year unless it isn't this one ("24 Nov, 10:42 AM" / "24 Nov 2025, 10:10 AM"). */
@@ -39134,8 +39123,9 @@ export function OrderDateGroups<T extends { id: string; placedAt: string }>({
     if (group) group.orders.push(order)
     else groups.push({ day, orders: [order] })
   }
-  // Setting "Orders by day": A · rows between hairlines; B · one card per day, its orders inside it (30 Nov, the user).
-  const look = useFlowOption('us-stocks', 'orderDays', 'a') === 'b' ? 'card' : 'rows'
+  // "Orders by day" archived 30 Nov (the user's call): B · one card per day, its orders inside it. A · rows between
+  // hairlines ('rows') is archived; its styles stay in OrderCard.module.css.
+  const look: 'card' | 'rows' = 'card'
   const [open, setOpen] = useState<Set<string>>(() => new Set(groups.slice(0, 1).map((g) => g.day)))
   const toggle = (day: string) => {
     const next = new Set(open)
