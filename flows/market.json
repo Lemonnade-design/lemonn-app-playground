@@ -265,6 +265,7 @@
     "src/shared/ui/assets/floating-nav/mutual-fund.svg",
     "src/shared/ui/assets/floating-nav/portfolio.svg",
     "src/shared/ui/assets/floating-nav/stocks.svg",
+    "src/shared/ui/assets/top-bar/wallet.svg",
     "src/shared/ui/useSwipeBetween.ts"
   ]
 }

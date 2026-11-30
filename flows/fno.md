@@ -7307,11 +7307,11 @@ export function FnoNav({ value = 'fno', onHome, onFno, onPositions, onChain, onS
 
 ```tsx
 import { Icon } from '@l3/components/Icon'
-import { msAccountBalanceWallet, msSearch } from '@l3/icons/material'
+import { msSearch } from '@l3/icons/material'
 import { DashEntry } from '../../../shared/ui/dash/DashEntry'
 import { t } from '../copy'
 import styles from './Header.module.css'
-import { TopBarAction } from '../../../shared/ui/TopBarAction'
+import { TopBarAction, walletIcon } from '../../../shared/ui/TopBarAction'
 
 type HeaderProps = {
   initials: string
@@ -7330,7 +7330,7 @@ export function Header({ initials, scrolled = false, onProfile, onSearch, onWall
       <Icon icon={msSearch} size={20} /><span className={styles.placeholder}>{t('top.search')}</span>
     </button>
     <DashEntry label={t('top.dash')} ariaLabel={t('top.dash')} onClick={onDash} />
-    <TopBarAction icon={msAccountBalanceWallet} label={t('top.wallet')} onClick={onWallet} />
+    <TopBarAction icon={walletIcon} label={t('top.wallet')} onClick={onWallet} />
   </header>
 }
 ```
@@ -7513,6 +7513,8 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
 
 /* The product tabs: Stocks' IN / US underline tabs, a hairline under the row. */
 .tabs {
+  position: relative;
+  z-index: 1; /* the pinned ticker hangs under it, over the page */
   padding-block-start: var(--l3-spacing-08); /* 8 between the top bar and the tabs (user, 30 Nov: too tight without) */
   background: var(--l3-surface-primary);
 }
@@ -7757,8 +7759,91 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
   box-shadow: none;
 }
 
-/* The Zing chip's count (30 Nov, the user): L3's default (primary) zing Tag, fully rounded. */
-.zingCount { border-radius: var(--l3-radius-full); }
+/* The Zing chip's count (30 Nov, the user): an L3 zing Tag, fully rounded, black on honey 300, the same in light and dark.
+   L3 gap: no Tag colour for it (base tokens, not themed). */
+.zingCount {
+  border-radius: var(--l3-radius-full);
+  background-color: var(--l3-base-hue-honey-300);
+  color: var(--l3-base-hue-honey-900); /* 30 Nov, the user: the number in yellow 800–900 */
+}
+/* On landing the Zing chip is the logo alone and the ticker is wider; after a beat the count opens up (its width
+   grows from 0, the ticker gives way) and pops in. FLAG (L3 gap): local entrance, L3 motion tokens. */
+.zingCountIn {
+  display: grid;
+  grid-template-columns: 1fr;
+  flex: none; /* the chip doesn't squeeze it (overflow would let it shrink to nothing) */
+  overflow: hidden; /* the closed count takes no room */
+  animation: zing-count-open var(--l3-motion-duration-long) var(--l3-motion-easing-standard) 700ms both;
+}
+.zingCountIn > * {
+  display: flex;
+  min-width: 0; /* a box with no padding of its own: closed, it takes no width at all */
+  animation: zing-count-pop var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) 800ms both;
+}
+@keyframes zing-count-open {
+  from { grid-template-columns: 0fr; margin-inline-start: calc(-1 * var(--l3-spacing-06)); }
+  to { grid-template-columns: 1fr; margin-inline-start: 0; }
+}
+@keyframes zing-count-pop {
+  from { opacity: 0; scale: 0.6; }
+  to { opacity: 1; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zingCountIn, .zingCountIn > * { animation: none; }
+}
+
+/* The ticker pinned under the tabs (StuckTicker). --p: 0 where the hero's row is, 1 stuck; --y: px still to go; --zw:
+   the Zing chip's width. The chip's slot closes (and the chip slides out to the left) while the capsule widens from
+   16 in to edge to edge and from 32 high to 40 (8 → 12 above and below), round ends squaring off, its outline turning
+   into the bar's hairline. */
+.stuckTicker {
+  --p: 0;
+  --y: 0;
+  --zw: 0px;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: stretch;
+  padding-inline: calc(var(--l3-spacing-16) * (1 - var(--p)));
+  translate: 0 calc(var(--y) * 1px);
+  visibility: hidden;
+  pointer-events: none;
+}
+.stuckTicker[data-on] {
+  visibility: visible;
+}
+.stuckTicker[data-stuck] {
+  pointer-events: auto;
+}
+.stuckZing {
+  display: flex;
+  flex: none;
+  width: calc(var(--zw) * (1 - var(--p)));
+  margin-inline-end: calc(var(--l3-spacing-08) * (1 - var(--p)));
+}
+.stuckZing > * {
+  flex: none;
+  translate: calc(-1 * (var(--zw) + var(--l3-spacing-16)) * var(--p)) 0;
+}
+.stuckZing .zing.zing.zing[data-interactive] {
+  flex: none;
+  width: var(--zw);
+  border-radius: var(--l3-radius-full);
+  background: linear-gradient(180deg, var(--l3-surface-accent-zing-light), var(--l3-surface-primary));
+  box-shadow: inset 0 0 0 1px var(--l3-border-accent-zing-default); /* 1px outline */
+}
+.stuckTicker .capsule {
+  padding-block: calc(var(--l3-spacing-08) + var(--l3-spacing-04) * var(--p));
+  border-radius: calc(var(--l3-radius-16) * (1 - var(--p))); /* 16 = round on the 32 capsule */
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--l3-border-light) calc((1 - var(--p)) * 100%), transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--l3-border-light) calc(var(--p) * 100%), transparent); /* 1px outline → 1px hairline */
+}
+.stuckTicker .view {
+  padding-inline: calc(var(--l3-spacing-04) * var(--p));
+}
 ```
 
 ### `src/flows/fno/components/HomeTopV2.tsx`
@@ -7773,7 +7858,7 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
 // - PnlHero: Stocks' holdings hero for F&O — "<PRODUCT> • TOTAL P&L" (tap: Total ⇄ Today), the P&L with ↗ (opens
 //   Positions), the change as a rounded tag, the product's wash rising to the rounded foot, and its last row the Zing
 //   signals chip beside the index (or commodity) ticker capsule.
-import { useCallback, useState, type KeyboardEvent } from 'react'
+import { forwardRef, useCallback, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Card } from '@l3/components/Card'
 import { Icon } from '@l3/components/Icon'
 import { MaskIcon } from '@l3/components/MaskIcon'
@@ -7815,7 +7900,7 @@ export function TopBarV2({ initials, onProfile, onSearch, onWallet, onDash }: To
 /** Equity / Commodities / Strategies as underline tabs in equal thirds, each with its product icon (V1's), under the top
  * bar (Stocks' IN / US tabs). */
 const productIcon: Record<Product, string> = { equity, commodities, strategies }
-export function ProductTabsV2({ value, onChange }: { value: Product; onChange: (product: Product) => void }) {
+export function ProductTabsV2({ value, onChange, children }: { value: Product; onChange: (product: Product) => void; children?: ReactNode }) {
   return (
     <div className={styles.tabs} data-product-tabs="">
       <Tabs
@@ -7831,6 +7916,7 @@ export function ProductTabsV2({ value, onChange }: { value: Product; onChange: (
           iconLeft: <span className={styles.tabIcon}><MaskIcon src={productIcon[product]} /></span>,
         }))}
       />
+      {children}
     </div>
   )
 }
@@ -7848,7 +7934,7 @@ type HeroProps = {
 
 export function PnlHero({ product, onPositions, onSignals, onTicker }: HeroProps) {
   const [today, setToday] = useState(false)
-  const bigCards = useFlowOption('fno', 'heroCards', 'v1') === 'v2'
+  const bigCards = useFlowOption('fno', 'heroCards', 'v2') === 'v2'
   // Big cards: the index cards scroll under the Zing card (not cut off beside it). The rail starts where the Zing card
   // ends; its width (--zing-w) is measured, as it hugs its content.
   const underZing = useCallback((box: HTMLDivElement | null) => {
@@ -7886,18 +7972,45 @@ export function PnlHero({ product, onPositions, onSignals, onTicker }: HeroProps
       </Stack>
       {/* Setting "Hero cards" (30 Nov, the user): V2 = F&O home V1's big cards as they are — the Zing card from the
           left edge, then the index cards in a sideways rail — in place of the Zing chip + ticker capsule. */}
-      {bigCards ? <div ref={underZing} className={styles.bigCards}><MarketIndices key={product} onDestination={onTicker} items={heroIndices[product]} /></div> : <div className={styles.row}>
-        <Card variant="flat" padding="none" className={styles.zing} onClick={onSignals} aria-label={t('v2.zing')}>
-          <span className={styles.zingFace}>
-            <img src={zing} alt="" height={16} />
-            <Tag color="zing" size="sm" className={styles.zingCount}>{t('v2.zingCount')}</Tag>
-          </span>
-        </Card>
+      {bigCards ? <div ref={underZing} className={styles.bigCards}><MarketIndices key={product} onDestination={onTicker} items={heroIndices[product]} /></div> : <div className={styles.row} data-hero-row="">
+        <ZingChip product={product} animate onSignals={onSignals} />
         <TickerCapsule key={product} items={heroTicker[product]} onItem={onTicker} label={t(product === 'commodities' ? 'v2.ticker.commodities' : 'v2.ticker.equity')} />
       </div>}
     </section>
   )
 }
+
+/** The Zing signals chip: the logo and the count. `animate`: lands without the count, then it opens up (30 Nov, the
+ * user: "so that user focuses on that thing"); again on every product. */
+function ZingChip({ product, animate = false, onSignals }: { product: Product; animate?: boolean; onSignals: () => void }) {
+  const count = <Tag color="zing" size="sm" className={styles.zingCount}>{t('v2.zingCount')}</Tag>
+  return (
+    <Card variant="flat" padding="none" className={styles.zing} onClick={onSignals} aria-label={t('v2.zing')}>
+      <span className={styles.zingFace}>
+        <img src={zing} alt="" height={16} />
+        {animate ? <span key={product} className={styles.zingCountIn}><span>{count}</span></span> : count}
+      </span>
+    </Card>
+  )
+}
+
+/**
+ * The hero's last row pinned under the product tabs (30 Nov, the user: "the ticker will be sticky on top … like on the
+ * stocks page"). Drawn over the hero's own row (which hides) once it comes within the run of the tabs, led by the scroll
+ * (Home.tsx sets --p 0 → 1 and --y, the px still to go): the Zing chip slides out to the left and the capsule opens out
+ * to a full-width bar, round ends squaring off, outline → hairline. Scrolling back plays it in reverse.
+ * FLAG (L3 gap): hand-made sticky bar, as Stocks' (L3 has no collapsing header).
+ */
+export const StuckTicker = forwardRef<HTMLDivElement, { product: Exclude<Product, 'strategies'>; stuck: boolean; onSignals: () => void; onTicker: (name: string) => void }>(
+  function StuckTicker({ product, stuck, onSignals, onTicker }, ref) {
+    return (
+      <div ref={ref} className={styles.stuckTicker} data-stuck={stuck || undefined} inert={!stuck || undefined} aria-hidden={!stuck || undefined}>
+        <div className={styles.stuckZing}><ZingChip product={product} onSignals={onSignals} /></div>
+        <TickerCapsule key={product} items={heroTicker[product]} onItem={onTicker} label={t(product === 'commodities' ? 'v2.ticker.commodities' : 'v2.ticker.equity')} />
+      </div>
+    )
+  },
+)
 
 /**
  * The ticker capsule (Stocks' index pill): one outlined capsule, the items running slowly to the left, each with its
@@ -10061,7 +10174,7 @@ export const fno: Flow = {
     { id: 'homeVersion', group: 'Home', label: 'F&O home', values: [{ value: 'v1', label: 'V1' }, { value: 'v2', label: 'V2 · Stocks-style top' }], default: 'v1', floatOn: ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'fno-08', 'fno-09', 'fno-10', 'fno-11', 'fno-15', 'fno-16'] },
     // The hero's last row on F&O home V2 (30 Nov, the user): V1 = the Zing chip + index ticker capsule; V2 = F&O home
     // V1's big cards as they are (Zing card + index cards rail).
-    { id: 'heroCards', group: 'Home', label: 'Hero cards (home V2)', values: [{ value: 'v1', label: 'V1 · Ticker' }, { value: 'v2', label: 'V2 · Big cards' }], default: 'v1', floatOn: ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'fno-08', 'fno-09', 'fno-10', 'fno-11'] },
+    { id: 'heroCards', group: 'Home', label: 'Hero cards (home V2)', values: [{ value: 'v1', label: 'V1 · Ticker' }, { value: 'v2', label: 'V2 · Big cards' }], default: 'v2', floatOn: ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'fno-08', 'fno-09', 'fno-10', 'fno-11'] },
     // The breakeven sheet (fno-36): Version 2 (default) = What is breakeven line? + the charges table,
     // no info lines; Version 1 = the sheet as it first shipped (How breakeven works, two info lines, no table).
     { id: 'breakevenSheet', group: 'Scalper', label: 'Breakeven sheet', values: [{ value: 'v1', label: 'Version 1' }, { value: 'v2', label: 'Version 2' }], default: 'v2', floatOn: ['fno-36'] },
@@ -13683,9 +13796,9 @@ import { ListCell } from '@l3/components/ListCell'
 import { Section } from '@l3/components/Section'
 import { Stack } from '@l3/components/Stack'
 import { Tabs } from '@l3/components/Tabs'
-import { msAccountBalanceWallet, msFilterAlt, msBookmark, msKeyboardArrowDown, msRefresh, msSearch, msSettings } from '@l3/icons/material'
+import { msFilterAlt, msBookmark, msKeyboardArrowDown, msRefresh, msSearch, msSettings } from '@l3/icons/material'
 import { Screen } from '../../../../shared/ui/Screen'
-import { TopBarAction } from '../../../../shared/ui/TopBarAction'
+import { TopBarAction, walletIcon } from '../../../../shared/ui/TopBarAction'
 import { FnoNav } from '../../components/FnoNav'
 import { MarketIndices } from '../../components/Overview'
 import { DetailSheet } from '../../sheets/HomeSheets'
@@ -13828,7 +13941,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
             <Stack direction="horizontal" align="center" gap="08">
               <TopBarAction icon={msSearch} label={t('positions.search')} onClick={onSearch} />
               <TopBarAction icon={msBookmark} label={t('positions.watchlist')} onClick={onWatchlist} />
-              <TopBarAction icon={msAccountBalanceWallet} label={t('positions.wallet')} onClick={onWallet} />
+              <TopBarAction icon={walletIcon} label={t('positions.wallet')} onClick={onWallet} />
             </Stack>
           }
           bottom={
@@ -14080,7 +14193,7 @@ import { Header } from '../components/Header'
 import { Heatmap } from '../components/Heatmap'
 import { UsBanner } from '../components/UsBanner'
 import { Overview } from '../components/Overview'
-import { PnlHero, ProductTabsV2, TopBarV2 } from '../components/HomeTopV2'
+import { PnlHero, ProductTabsV2, StuckTicker, TopBarV2 } from '../components/HomeTopV2'
 import { TradingChart } from '../components/TradingChart'
 import { ChoiceSheet, CreateWatchlistSheet, DetailSheet } from '../sheets/HomeSheets'
 import { CommoditiesFeed } from '../commodities/components/CommoditiesFeed'
@@ -14114,6 +14227,9 @@ type Props = {
   onExpiries: () => void
   scrollTo?: HomePart; onHome: () => void; onSearch: () => void; onProfile: () => void; onWallet: () => void; onDash: () => void; onUsStocks?: () => void; onOptions: () => void; onFutures: () => void; onChain: () => void; onScalper: () => void; onPositions: () => void }
 type Modal = { kind: 'detail'; title: string; contract?: Contract } | { kind: 'create' } | { kind: 'choice'; title: string; values: string[]; value: string; onPick: (v: string) => void } | { kind: 'picker'; segment: 'equity' | 'commodities' } | { kind: 'trend'; contract: ExpiringContract }
+
+/** V2: the scroll distance (px) over which the hero's ticker row grows into the bar under the tabs (Stocks' TICKER_RUN). */
+const TICKER_RUN = 56
 
 /** fno-01 … 04 · one scrollable Equity home, with board frames for the lower sections. */
 export function Home({ product = 'equity', segment = 'equity', picker, onProduct, onCommodity, onAsset, onExpiries, scrollTo = 'top', onHome, onSearch, onProfile, onWallet, onDash, onUsStocks, onOptions, onFutures, onChain, onScalper, onPositions }: Props) {
@@ -14207,8 +14323,43 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
   // Setting "F&O home": V2 = the Stocks home's top (top bar, underline product tabs, P&L hero with the ticker); below it all the same.
   const v2 = useFlowOption('fno', 'homeVersion', 'v1') === 'v2'
   const initials = user.name.split(' ').map((name) => name[0]).join('')
+  // V2: the hero's last row (Zing + ticker) pins under the product tabs, led by the scroll (StuckTicker).
+  const stuckBar = useRef<HTMLDivElement>(null)
+  const [tickerStuck, setTickerStuck] = useState(false)
+  const stuckNow = useRef(false)
+  useLayoutEffect(() => {
+    const body = root.current?.parentElement
+    if (!v2 || !body) return
+    const place = () => {
+      const bar = stuckBar.current
+      const tabs = bar?.parentElement
+      const rows = [...(root.current?.querySelectorAll<HTMLElement>('[data-hero-row]') ?? [])]
+      const own = rows.find((el) => !el.closest('[inert]'))
+      if (!bar || !tabs || !own) return
+      const scale = body.getBoundingClientRect().width / body.offsetWidth || 1 // the preview draws the phone scaled
+      const gap = (own.getBoundingClientRect().top - tabs.getBoundingClientRect().bottom) / scale
+      const progress = Math.max(0, Math.min(1, 1 - gap / TICKER_RUN))
+      const on = progress > 0
+      if (on && !bar.hasAttribute('data-on')) {
+        // Take over from the hero's row exactly: the same chip width, the marquee at the same point.
+        bar.style.setProperty('--zw', `${(own.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0}px`)
+        const from = own.querySelector('[class*="track"]')?.getAnimations()[0]
+        const to = bar.querySelector('[class*="track"]')?.getAnimations()[0]
+        if (from && to) to.currentTime = from.currentTime
+      }
+      bar.style.setProperty('--p', progress.toFixed(4))
+      bar.style.setProperty('--y', Math.max(0, gap).toFixed(2))
+      bar.toggleAttribute('data-on', on)
+      for (const el of rows) el.style.visibility = el === own && on ? 'hidden' : ''
+      const stuck = progress >= 1
+      if (stuck !== stuckNow.current) { stuckNow.current = stuck; setTickerStuck(stuck) }
+    }
+    place()
+    body.addEventListener('scroll', place, { passive: true })
+    return () => body.removeEventListener('scroll', place)
+  }, [v2, product])
   const top = v2
-    ? <><TopBarV2 initials={initials} onSearch={onSearch} onProfile={onProfile} onWallet={onWallet} onDash={onDash} /><ProductTabsV2 value={product} onChange={(p) => onProduct(p)} /></>
+    ? <><TopBarV2 initials={initials} onSearch={onSearch} onProfile={onProfile} onWallet={onWallet} onDash={onDash} /><ProductTabsV2 value={product} onChange={(p) => onProduct(p)}>{product !== 'strategies' && <StuckTicker ref={stuckBar} key={product} product={product} stuck={tickerStuck} onSignals={() => open(t('v2.zing'))} onTicker={open} />}</ProductTabsV2></>
     : <Header scrolled={scrolled} initials={initials} onSearch={onSearch} onProfile={onProfile} onWallet={onWallet} onDash={onDash} />
   // One product's page: the V2 hero (not on Strategies), then its feed. `peek`: a copy beside the page during a swipe,
   // without the data-fno marks (scrolling and measuring find the shown page only).
@@ -43066,8 +43217,13 @@ export function SplashScreen({ home, onDone }: { home: ReactNode; onDone: () => 
 import { Button } from '@l3/components/Button'
 import { Icon } from '@l3/components/Icon'
 import { Stack } from '@l3/components/Stack'
-import { msAccountBalanceWallet, msSearch } from '@l3/icons/material'
+import { msSearch } from '@l3/icons/material'
+import walletSvg from './assets/top-bar/wallet.svg'
 import styles from './TopBarAction.module.css'
+
+/** The top bar's wallet icon (30 Nov, the user's own SVG, in place of Material's account_balance_wallet). Masked, so it
+ * takes the button's colour. Every top-bar wallet button uses it. */
+export const walletIcon = walletSvg
 
 /**
  * The app's icon button in a top bar (Actionbar `actions`): the same round button as Home's top bar — a 38 circle with
@@ -43099,7 +43255,7 @@ export function SearchWalletActions({ searchLabel, walletLabel, onSearch, onWall
   return (
     <Stack direction="horizontal" align="center" gap="08">
       <TopBarAction icon={msSearch} label={searchLabel} onClick={onSearch} />
-      <TopBarAction icon={msAccountBalanceWallet} label={walletLabel} onClick={onWallet} />
+      <TopBarAction icon={walletIcon} label={walletLabel} onClick={onWallet} />
     </Stack>
   )
 }
@@ -43182,6 +43338,14 @@ export function SearchWalletActions({ searchLabel, walletLabel, onSearch, onWall
 <g id="Frame">
 <path id="Vector" d="M10.45 12.62L11.82 13.99C11.9867 14.1633 12.1967 14.25 12.45 14.25C12.7033 14.25 12.9167 14.1633 13.09 13.99L16.26 10.83V12.03C16.26 12.2367 16.3333 12.41 16.48 12.55C16.6267 12.69 16.8 12.7567 17 12.75C17.2067 12.75 17.3833 12.6767 17.53 12.53C17.6767 12.3833 17.75 12.2067 17.75 12V9.15C17.75 8.89667 17.6633 8.68333 17.49 8.51C17.3167 8.33667 17.1033 8.25 16.85 8.25H13.98C13.7733 8.25 13.6 8.32333 13.46 8.47C13.32 8.61667 13.25 8.79333 13.25 9C13.25 9.21333 13.3233 9.39 13.47 9.53C13.6167 9.67 13.7933 9.74333 14 9.75H15.17L12.45 12.51L11.08 11.14C10.9067 10.96 10.6933 10.87 10.44 10.87C10.1867 10.87 9.98 10.96 9.82 11.14L6.87 14.07C6.72333 14.2167 6.65 14.3933 6.65 14.6C6.65 14.8067 6.72333 14.98 6.87 15.12C7.01667 15.2733 7.19333 15.35 7.4 15.35C7.60667 15.35 7.78 15.2733 7.92 15.12L10.44 12.61L10.45 12.62ZM5.31 20.5C4.80333 20.5 4.37667 20.3267 4.03 19.98C3.68333 19.6333 3.50667 19.2033 3.5 18.69V5.31C3.5 4.80333 3.67333 4.37667 4.02 4.03C4.36667 3.68333 4.79667 3.50667 5.31 3.5H18.69C19.1967 3.5 19.6233 3.67333 19.97 4.02C20.3167 4.36667 20.4933 4.79667 20.5 5.31V18.69C20.5 19.1967 20.3267 19.6233 19.98 19.97C19.6333 20.3167 19.2033 20.4933 18.69 20.5H5.31Z" fill="#000"/>
 </g>
+</svg>
+```
+
+### `src/shared/ui/assets/top-bar/wallet.svg`
+
+```tsx
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M18.0006 13.5C18.0006 13.7967 17.9127 14.0867 17.7478 14.3334C17.583 14.58 17.3487 14.7723 17.0747 14.8858C16.8006 14.9994 16.499 15.0291 16.208 14.9712C15.917 14.9133 15.6497 14.7704 15.44 14.5607C15.2302 14.3509 15.0873 14.0836 15.0295 13.7926C14.9716 13.5017 15.0013 13.2001 15.1148 12.926C15.2283 12.6519 15.4206 12.4176 15.6673 12.2528C15.9139 12.088 16.204 12 16.5006 12C16.8985 12 17.28 12.158 17.5613 12.4393C17.8426 12.7206 18.0006 13.1022 18.0006 13.5ZM21.7506 10.125V17.625C21.7506 18.4206 21.4346 19.1837 20.872 19.7463C20.3093 20.3089 19.5463 20.625 18.7506 20.625H5.25063C4.45498 20.625 3.69192 20.3089 3.12931 19.7463C2.5667 19.1837 2.25063 18.4206 2.25063 17.625V6.46125C2.23909 6.06009 2.30816 5.66069 2.45375 5.2867C2.59934 4.9127 2.81849 4.57173 3.09822 4.28395C3.37796 3.99618 3.71259 3.76745 4.0823 3.61132C4.45202 3.45519 4.8493 3.37483 5.25063 3.375H17.6256C17.924 3.375 18.2101 3.49353 18.4211 3.70451C18.6321 3.91548 18.7506 4.20163 18.7506 4.5C18.7506 4.79837 18.6321 5.08452 18.4211 5.2955C18.2101 5.50647 17.924 5.625 17.6256 5.625H5.25063C5.15005 5.62495 5.05049 5.64512 4.95787 5.68433C4.86525 5.72354 4.78146 5.78097 4.71149 5.85322C4.64152 5.92546 4.58679 6.01104 4.55057 6.10487C4.51434 6.1987 4.49736 6.29885 4.50063 6.39938V6.40688C4.51638 6.60546 4.60752 6.79048 4.75534 6.92401C4.90316 7.05754 5.09648 7.12946 5.29563 7.125H18.7506C19.5463 7.125 20.3093 7.44107 20.872 8.00368C21.4346 8.56629 21.7506 9.32935 21.7506 10.125ZM19.5006 10.125C19.5006 9.92609 19.4216 9.73532 19.281 9.59467C19.1403 9.45402 18.9495 9.375 18.7506 9.375H5.29563C5.02741 9.37511 4.76026 9.34109 4.50063 9.27375V17.625C4.50063 17.8239 4.57965 18.0147 4.7203 18.1553C4.86095 18.296 5.05172 18.375 5.25063 18.375H18.7506C18.9495 18.375 19.1403 18.296 19.281 18.1553C19.4216 18.0147 19.5006 17.8239 19.5006 17.625V10.125Z" fill="black"/>
 </svg>
 ```
 
