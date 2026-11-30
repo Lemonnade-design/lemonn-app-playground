@@ -240,6 +240,7 @@
     "src/flows/us-stocks/screens/orders/CancelOrderSheet.tsx",
     "src/flows/us-stocks/screens/orders/InOrderCard.tsx",
     "src/flows/us-stocks/screens/orders/InOrderDetailsScreen.tsx",
+    "src/flows/us-stocks/screens/orders/OrderCancelled.tsx",
     "src/flows/us-stocks/screens/orders/OrderCard.module.css",
     "src/flows/us-stocks/screens/orders/OrderCard.tsx",
     "src/flows/us-stocks/screens/orders/OrderDateGroups.tsx",

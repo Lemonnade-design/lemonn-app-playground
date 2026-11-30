@@ -37928,7 +37928,8 @@ export function InSipCard({ sip }: { sip: InSip }) {
 // validity, placed on, exchange, order ID) → "Order status" (L3 Steps) → the dock (L3 ButtonGroup), by status:
 //   open / AMO / partly filled / trigger pending / GTT → Cancel order + Modify · executed / partly executed → Repeat
 //   order · rejected → Retry · cancelled / expired → Place again.
-// Cancel order asks first (L3 confirmation sheet) and goes back to Portfolio → Orders, IND side.
+// Cancel order asks first (L3 confirmation sheet), then shows Cancelling → Order cancelled (OrderCancelled.tsx, the
+// order pad's processing → result); Done goes back to Portfolio → Orders, IND side.
 // FLAG: Modify / Repeat / Retry / Place again open the Indian order pad, which shows its own sample stock (no per-stock
 // Indian pad in this flow yet). The stock row doesn't open a stock page: Indian stock pages live in another flow.
 // FLAG: copy not in copy.json yet (hard-coded, as the rest of the US Stocks flow).
@@ -37954,6 +37955,7 @@ import { Phone, useSheetLayer } from '../../components/Phone'
 import { useUsNav } from '../../nav'
 import { BUY_PAD, SELL_PAD_HOLDING } from '../activation/ids'
 import { IN_OPEN_STATUSES, IN_STATUS_TAG, IN_TYPE_LABEL, getCurrentInOrder, inOrderById, inOrderId, inTimeline, type InOrder, type InOrderStatus } from './indianOrders'
+import { OrderCancelled } from './OrderCancelled'
 import styles from './OrderDetails.module.css'
 
 /** Portfolio on its Orders tab — where back and a confirmed cancel land (it opens on the IND side, inOrdersReturn). */
@@ -37980,6 +37982,7 @@ export function InOrderDetailsScreen({ backdrop, order: given }: { backdrop?: bo
   const { go, back } = useUsNav()
   const order = given ?? getCurrentInOrder()
   const [cancelOpen, setCancelOpen] = useState(false)
+  const [cancelled, setCancelled] = useState(false)
   const company = getCompany(order.sym)
   const status = IN_STATUS_TAG[order.status]
   const sideLabel = order.side === 'buy' ? 'Buy' : 'Sell'
@@ -38008,6 +38011,30 @@ export function InOrderDetailsScreen({ backdrop, order: given }: { backdrop?: bo
       <Button variant="primary" size="lg" fullWidth onClick={openPad}>{againLabel}</Button>
     </ButtonGroup>
   )
+
+  if (cancelled) {
+    const left = order.qty - order.filled
+    const price = order.limitPrice ?? order.triggerPrice
+    return (
+      <OrderCancelled
+        order={{
+          side: `${sideLabel} ${order.sym}`,
+          sideLabel,
+          sym: order.sym,
+          line: order.filled > 0
+            ? `${order.filled} ${order.side === 'buy' ? 'bought' : 'sold'} shares stay, the other ${left} are cancelled`
+            : `Your order for ${left} ${left === 1 ? 'share' : 'shares'} is cancelled`,
+          rows: [
+            ['Order type', IN_TYPE_LABEL[order.type]],
+            ['Shares cancelled', `${left}`],
+            [order.limitPrice !== undefined ? 'Limit price' : order.triggerPrice !== undefined ? 'Trigger price' : 'Price', price !== undefined ? inr(price) : 'Market'],
+            ['Order ID', inOrderId(order)],
+          ],
+        }}
+        onDone={() => back(PORTFOLIO_ORDERS)} // prototype: the order isn't really removed from the Open list
+      />
+    )
+  }
 
   return (
     <Phone
@@ -38071,7 +38098,7 @@ export function InOrderDetailsScreen({ backdrop, order: given }: { backdrop?: bo
           onKeep={() => setCancelOpen(false)}
           onCancel={() => {
             setCancelOpen(false)
-            back(PORTFOLIO_ORDERS) // prototype: the order isn't really removed from the Open list
+            setCancelled(true)
           }}
         />
       )}
@@ -38109,6 +38136,181 @@ function InCancelSheet({ open, order, onKeep, onCancel }: { open: boolean; order
 /** The screen for one sample order (the preview's per-status entries). */
 export function InOrderDetailsFor({ id, backdrop }: { id: string; backdrop?: boolean }) {
   return <InOrderDetailsScreen backdrop={backdrop} order={inOrderById(id)} />
+}
+```
+
+### `src/flows/us-stocks/screens/orders/OrderCancelled.tsx`
+
+```tsx
+// "Cancelling order" → "Order cancelled" (30 Nov, the user's call: "add a state where we show order cancelled, similar
+// to the placing order from the order pad"). What Order Details (US and Indian) shows once Cancel order is confirmed in
+// the "Cancel this order?" sheet. It is the order pad's processing → result (OrderResultV2.tsx) with cancel content:
+//  · Cancelling: no top bar, no back; the same loader (flow option "Processing animation") over "Buy RELIANCE",
+//    "Cancelling order" and one line. The glass ring turns into the tick in place and the lines become the result's.
+//  · Cancelled: back arrow and Done both go to Portfolio → Orders; the badge, the side line, "Order cancelled", the
+//    hairline and one line; the sheet with the order's rows; Done in the dock.
+// Same page as Order Details (the screen swaps its content, nothing slides), like the pad's processing → result.
+// FLAG (L3 gap): as OrderResultV2 — the badge, the glow and the entrance are local (Minted's timings).
+// FLAG: copy not in copy.json yet (hard-coded, as the rest of the US Stocks flow).
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Actionbar } from '@l3/components/Actionbar'
+import { Button } from '@l3/components/Button'
+import { ButtonGroup } from '@l3/components/ButtonGroup'
+import { KeyValueList, KeyValueRow } from '@l3/components/KeyValueList'
+import { Section } from '@l3/components/Section'
+import { Stack } from '@l3/components/Stack'
+import { Phone } from '../../components/Phone'
+import { OrderLoader, ResultBadge, type LoaderPhase } from '../trade/OrderLoader'
+import { useProcessingAnimation } from '../trade/version'
+import styles from '../trade/OrderResultV2.module.css'
+
+export interface CancelledOrder {
+  /** "Buy RELIANCE" — the line above the heading. */
+  side: string
+  /** "Buy" or "Sell", for the loader. */
+  sideLabel: 'Buy' | 'Sell'
+  sym: string
+  /** The line under the heading on the result. */
+  line: string
+  /** The sheet's rows: [label, value]. */
+  rows: [string, ReactNode][]
+}
+
+// Shorter than placing an order (a cancel is quick): ring settles, the tick takes its place, the result takes over.
+const GLASS = { settle: 2400, done: 2650, hand: 3450 }
+const OTHER = { step: 900, done: 2050, hand: 2600 }
+const STEPS = ['Cancelling your order', 'Confirming with the exchange', 'Almost done']
+
+function useTimeline(steps: [number, () => void][]) {
+  const ref = useRef(steps)
+  ref.current = steps
+  useEffect(() => {
+    const timers = ref.current.map(([ms], i) => setTimeout(() => ref.current[i][1](), ms))
+    return () => timers.forEach(clearTimeout)
+  }, [])
+}
+
+/** Cancelling, then Order cancelled. `onDone` leaves for Portfolio → Orders. */
+export function OrderCancelled({ order, onDone }: { order: CancelledOrder; onDone: () => void }) {
+  const [stage, setStage] = useState<'cancelling' | 'cancelled'>('cancelling')
+  const [fromLoader, setFromLoader] = useState(false)
+  if (stage === 'cancelling') return <Cancelling order={order} onDone={(glass) => { setFromLoader(glass); setStage('cancelled') }} />
+  return <Cancelled order={order} fromLoader={fromLoader} onDone={onDone} />
+}
+
+function Cancelling({ order, onDone }: { order: CancelledOrder; onDone: (glass: boolean) => void }) {
+  const variant = useProcessingAnimation()
+  const glass = variant === 'glass'
+  const [phase, setPhase] = useState<LoaderPhase>('run')
+  const [step, setStep] = useState(0)
+
+  useTimeline(glass ? [
+    [GLASS.settle, () => setPhase('settle')],
+    [GLASS.done, () => setPhase('done')],
+    [GLASS.hand, () => onDone(true)],
+  ] : [
+    [OTHER.step, () => setStep(1)],
+    [OTHER.step * 2, () => setStep(2)],
+    [OTHER.done, () => { if (variant === 'radar') setPhase('done') }],
+    [OTHER.hand, () => onDone(false)],
+  ])
+
+  const done = phase === 'done'
+  return (
+    <Phone label={`Cancelling order: ${order.side}`} edgeToEdge gesture="none">
+      <div className={styles.page}>
+        <Stack className={styles.centre} align="center" justify="center" role="status">
+          <Stack align="center" gap="16">
+            <OrderLoader variant={variant} phase={phase} outcome="success" symbol={order.sym} side={order.sideLabel} amount="" />
+            {glass ? (
+              <Stack align="center" gap="08" className={styles.lines}>
+                <p className={styles.side}>{order.side}</p>
+                <h1 className={[styles.heading, done && styles.swap].filter(Boolean).join(' ')} key={done ? 'r' : 'p'}>
+                  {done ? 'Order cancelled' : 'Cancelling order'}
+                </h1>
+                <span className={[styles.rule, done && styles.swap].filter(Boolean).join(' ')} data-hidden={!done || undefined} aria-hidden="true" key={done ? 'rr' : 'pr'} />
+                <p className={[styles.line, done && styles.swap].filter(Boolean).join(' ')} key={done ? 'rl' : 'pl'}>
+                  {done ? order.line : 'It will take a few seconds'}
+                </p>
+              </Stack>
+            ) : (
+              <Stack align="center" gap="08" className={styles.lines}>
+                <h1 className={styles.heading}>Cancelling your order</h1>
+                <p className={styles.side}>{order.side}</p>
+                <p className={[styles.step, styles.swap].join(' ')} key={step}>{STEPS[step]}</p>
+              </Stack>
+            )}
+          </Stack>
+        </Stack>
+      </div>
+    </Phone>
+  )
+}
+
+function Cancelled({ order, fromLoader, onDone }: { order: CancelledOrder; fromLoader: boolean; onDone: () => void }) {
+  // Entrance as on the pad's result: from the glass ring the summary is already showing and rises to its place.
+  const enter = fromLoader ? 'loader' : 'fresh'
+  const [entering, setEntering] = useState(true)
+  const [rise, setRise] = useState<number | null>(null)
+  const measure = useCallback((summary: HTMLDivElement | null) => {
+    const page = summary?.parentElement
+    const screen = page?.closest('[data-part="page"]')
+    if (!summary || !page || !screen) return
+    const target = (page.getBoundingClientRect().top + screen.getBoundingClientRect().bottom) / 2
+    const box = summary.getBoundingClientRect()
+    setRise(Math.max(0, Math.round(target - (box.top + box.height / 2))))
+  }, [])
+  useEffect(() => {
+    const timer = setTimeout(() => setEntering(false), enter === 'loader' ? 1400 : 2900)
+    return () => clearTimeout(timer)
+  }, [enter])
+
+  const footer = (
+    <div className={styles.dock}>
+      <ButtonGroup aria-label="Order cancelled">
+        <Button variant="primary" size="lg" fullWidth onClick={onDone}>Done</Button>
+      </ButtonGroup>
+    </div>
+  )
+
+  return (
+    <Phone
+      label={`Order cancelled: ${order.side}`}
+      header={<Actionbar className={styles.clearBar} onBack={onDone} />}
+      edgeToEdge
+      footer={footer}
+      gesture="none"
+    >
+      <div
+        className={styles.page}
+        data-status="success"
+        data-enter={entering && rise !== null ? enter : undefined}
+        style={{ '--rise': `${rise ?? 0}px` } as CSSProperties}
+      >
+        <div ref={measure} className={styles.summary}>
+          <Stack align="center" gap="16">
+            <ResultBadge outcome="success" className={styles.badge} />
+            <Stack align="center" gap="08" className={styles.lines}>
+              <p className={[styles.side, styles.in].join(' ')} style={{ '--i': 0 } as CSSProperties}>{order.side}</p>
+              <h1 className={[styles.heading, styles.in].join(' ')} style={{ '--i': 1 } as CSSProperties}>Order cancelled</h1>
+              <span className={[styles.rule, styles.in].join(' ')} style={{ '--i': 2 } as CSSProperties} aria-hidden="true" />
+              <p className={[styles.line, styles.in].join(' ')} style={{ '--i': 3 } as CSSProperties}>{order.line}</p>
+            </Stack>
+          </Stack>
+        </div>
+        <span className={styles.glowAnchor} aria-hidden="true">
+          <span className={styles.glow} data-status="success" />
+        </span>
+        <Section className={styles.sheet} padding="16" gap="16">
+          <KeyValueList variant="card" size="md" aria-label="Cancelled order">
+            {order.rows.map(([label, value]) => (
+              <KeyValueRow key={label} label={label} value={value} />
+            ))}
+          </KeyValueList>
+        </Section>
+      </div>
+    </Phone>
+  )
 }
 ```
 
@@ -38484,7 +38686,8 @@ export function OrderDateGroups<T extends { id: string; placedAt: string }>({
 // reason) → the facts (L3 KeyValueList) → "Order status" (L3 Steps) → the dock (L3 ButtonGroup), by status:
 //   open / queued / partly filled → Cancel order + Modify · executed / partly executed → Repeat order ·
 //   failed → Retry · cancelled / expired → Place again.
-// Cancel order opens CancelOrderSheet; confirming goes back to Portfolio → Orders (USD side, 9001:31), as Back does.
+// Cancel order opens CancelOrderSheet; confirming shows Cancelling → Order cancelled (OrderCancelled.tsx, the order pad's
+// processing → result), whose Done goes back to Portfolio → Orders (USD side, 9001:31), as Back does.
 //
 // Differences from Figma:
 // - No Target Profit / Trailing Stop Loss rows: US orders don't have them. Rows the US order has instead: Trigger price
@@ -38529,6 +38732,7 @@ import { setCurrentEtf } from '../etf/currentEtf'
 import { ETF_PAGE } from '../etf/data'
 import { etfLogoUrl, HoldingLogo } from '../etf/parts'
 import { CancelOrderSheet } from './CancelOrderSheet'
+import { OrderCancelled } from './OrderCancelled'
 import { assetFor, getCurrentOrder, historyOrders, isOpen, openOrders, STATUS_TAG, TYPE_LABEL, type OrderStatus, type UsOrder } from './data'
 import styles from './OrderDetails.module.css'
 import { setPadMarket } from '../../../../shared/padMarket'
@@ -38577,6 +38781,7 @@ export function OrderDetailsScreen({ backdrop, order: given }: { backdrop?: bool
   const order = given ?? getCurrentOrder()
   const [cancelOpen, setCancelOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
+  const [cancelled, setCancelled] = useState(false)
   const asset = assetFor(order)
   const status = STATUS_TAG[order.status]
   const sideLabel = order.side === 'buy' ? 'Buy' : 'Sell'
@@ -38618,6 +38823,31 @@ export function OrderDetailsScreen({ backdrop, order: given }: { backdrop?: bool
       <Button variant="primary" size="lg" fullWidth onClick={openPad}>{againLabel}</Button>
     </ButtonGroup>
   )
+
+  if (cancelled) {
+    const left = order.qty - order.filled
+    return (
+      <OrderCancelled
+        order={{
+          side: `${sideLabel} ${order.sym}`,
+          sideLabel,
+          sym: order.sym,
+          line: order.filled > 0
+            ? `${shares(order.filled)} ${order.side === 'buy' ? 'bought' : 'sold'} shares stay, the other ${shares(left)} are cancelled`
+            : `Your order for ${shares(left)} ${left === 1 ? 'share' : 'shares'} is cancelled`,
+          rows: [
+            ['Order type', TYPE_LABEL[order.type]],
+            ['Shares cancelled', shares(left)],
+            order.limitPrice !== undefined ? ['Limit price', <Usd value={order.limitPrice} />]
+              : order.type === 'sl' && order.triggerPrice !== undefined ? ['Trigger price', <Usd value={order.triggerPrice} />]
+              : ['Price', 'Market'],
+            ['Order ID', order.orderId],
+          ],
+        }}
+        onDone={() => back(PORTFOLIO_US_ORDERS)} // prototype: the order isn't really removed from the Open list
+      />
+    )
+  }
 
   return (
     <Phone
@@ -38692,7 +38922,7 @@ export function OrderDetailsScreen({ backdrop, order: given }: { backdrop?: bool
           onKeep={() => setCancelOpen(false)}
           onCancel={() => {
             setCancelOpen(false)
-            back(PORTFOLIO_US_ORDERS) // prototype: the order isn't really removed from the Open list
+            setCancelled(true)
           }}
         />
       )}
