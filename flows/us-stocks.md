@@ -23969,14 +23969,16 @@ export const screens: UsScreenMap = {
 }
 
 .name {
-  font: var(--l3-text-heading-18);
+  font: var(--l3-text-heading-14);
   color: var(--l3-content-primary);
   margin: 0;
 }
 
+/* 30 Nov, the user: the price on its own line, the change under it. */
 .priceRow {
-  align-items: center;
-  gap: var(--l3-spacing-08);
+  align-items: flex-start;
+  gap: var(--l3-spacing-04);
+  flex-direction: column;
   display: flex;
 }
 
@@ -23992,8 +23994,14 @@ export const screens: UsScreenMap = {
 }
 
 .changeAbs {
-  font: var(--l3-text-label-16);
+  font: var(--l3-text-label-14);
   color: var(--l3-content-accent-indicator-up-default);
+}
+
+/* 30 Nov, the user: the period (1D, 1W…) in secondary. */
+.period {
+  font: var(--l3-text-label-14);
+  color: var(--l3-content-secondary);
 }
 
 .tagsRow {
@@ -25363,14 +25371,16 @@ export function StockPage({ state, backdrop, emptyWallet }: { state: StockState;
                     <div className={styles.priceRow}>
                       <span className={styles.price}><Usd value={stock.price} layout="inline" /></span>
                       <span className={styles.change}>
-                        <PriceChange value={periodPct} size="lg" />
+                        <PriceChange value={periodPct} size="md" />
                         <span
                           className={styles.changeAbs}
                           data-down={periodChangeAbs < 0 || undefined}
                           aria-label={`${periodChangeAbs < 0 ? 'down' : 'up'} ${usd(Math.abs(periodChangeAbs))} over ${period}`}
                         >
-                          (<Usd value={periodChangeAbs} sign layout="inline" />) {period}
+                          (<Usd value={periodChangeAbs} sign layout="inline" />)
                         </span>
+                        {/* 30 Nov, the user: the period in secondary. */}
+                        <span className={styles.period}>{period}</span>
                       </span>
                     </div>
                     {/* The price in rupees at the live rate, small under the $ — hidden for now (SHOW_PRICE_INR). */}

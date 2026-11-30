@@ -21524,6 +21524,28 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
 }
 
 /* A count under a card's name ("12 Stocks"): a number, so Label, not Description (L3 typography roles). */
+/* Sector cards: the name on one line (cut with …), then the stock count over the change, the chevron at the bottom right. */
+.sectorTitle {
+  overflow: hidden;
+  font: var(--l3-text-label-14);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sectorFoot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--l3-spacing-08);
+}
+
+.sectorFigures {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--l3-spacing-02);
+}
+
 .cardCount {
   font: var(--l3-text-label-12);
   color: var(--l3-content-secondary);
@@ -23290,14 +23312,16 @@ export function Sectors({ onOpen, onViewAll }: { onOpen?: (id: string) => void; 
       <Rail label={t('sectors.railLabel')} visible={2.07}>
         {sectors.map((s) => (
           <Card key={s.id} onClick={() => onOpen?.(s.id)}>
+            {/* 30 Nov, the user: names on one line (one- and two-line names made the cards uneven), the count over the
+                change (the user, same day), the chevron at the bottom right. */}
             <span className={styles.cardStack}>
-              <span className={styles.cardRow}>
-                <span className={styles.cardTitle}>{s.name}</span>
+              <span className={styles.sectorTitle}>{s.name}</span>
+              <span className={styles.sectorFoot}>
+                <span className={styles.sectorFigures}>
+                  <span className={styles.cardCount}>{t('sectors.count', { count: s.count })}</span>
+                  <PriceChange value={s.changePct} size="sm" />
+                </span>
                 <span className={styles.chevron}><Icon icon={msChevronRight} size={16} /></span>
-              </span>
-              <span className={styles.cardRow}>
-                <span className={styles.cardCount}>{t('sectors.count', { count: s.count })}</span>
-                <PriceChange value={s.changePct} size="sm" />
               </span>
             </span>
           </Card>
@@ -33484,11 +33508,12 @@ export function IdeaPage({ basket: id, onStock, onIdea }: IdeaPageProps) {
 .page { padding-block: var(--l3-spacing-08) var(--l3-spacing-32); }
 .grow { flex: 1; min-width: 0; }
 
-.name { margin: 0; font: var(--l3-text-heading-18); }
+.name { margin: 0; font: var(--l3-text-heading-14); }
 .price { font: var(--l3-text-heading-24); white-space: nowrap; }
-.change { display: inline-flex; align-items: center; gap: var(--l3-spacing-04); font: var(--l3-text-label-16); white-space: nowrap; }
+.change { display: inline-flex; align-items: center; gap: var(--l3-spacing-04); font: var(--l3-text-label-14); white-space: nowrap; }
 .up { color: var(--l3-content-accent-indicator-up-default); }
 .down { color: var(--l3-content-accent-indicator-down-default); }
+.period { color: var(--l3-content-secondary); }
 .compactPrice { display: inline-flex; align-items: center; gap: var(--l3-spacing-04); }
 .chart { height: var(--app-size-stock-chart); }
 
@@ -33820,11 +33845,14 @@ export function StockPage({ tab: initialTab = 'overview', scrollTo = 'top', rang
             <Stack direction="horizontal" gap="12" align="center" justify="between">
               <Stack gap="04" className={styles.grow}>
                 <h1 ref={nameRef} className={styles.name}>{page.name}</h1>
-                <Stack direction="horizontal" gap="08" align="center" wrap>
+                {/* 30 Nov, the user: the price on its own line, the change under it. */}
+                <Stack gap="04">
                   <p className={styles.price}>{inr(price)}</p>
                   <span className={styles.change}>
-                    <PriceChange value={changePct} size="lg" />
-                    <span className={change < 0 ? styles.down : styles.up}>({change < 0 ? '−' : '+'}{Math.abs(change).toFixed(2)}) {range}</span>
+                    <PriceChange value={changePct} size="md" />
+                    <span className={change < 0 ? styles.down : styles.up}>({change < 0 ? '−' : '+'}{Math.abs(change).toFixed(2)})</span>
+                    {/* 30 Nov, the user: the period in secondary. */}
+                    <span className={styles.period}>{range}</span>
                   </span>
                 </Stack>
               </Stack>
