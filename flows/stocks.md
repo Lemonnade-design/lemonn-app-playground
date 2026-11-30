@@ -33133,7 +33133,9 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
             : f1 && m === 'us' && usState === 'onTheWay' ? (heroCards
               ? <UsHero empty onHoldings={onUsHoldings}>{oneCard ? <TransferStatusCard onOpen={() => setExplaining(true)} /> : <Stack gap="16"><TransferStatusCard onOpen={() => setExplaining(true)} />{cardsRail(m)}</Stack>}</UsHero>
               : <UsHero empty onHoldings={onUsHoldings}><TransferStatusCard onOpen={() => setExplaining(true)} /></UsHero>)
-            : f1 ? <HeroShell market={m} tone={shellTone} subtle={preActivation || justActivated}>{heroCards && !oneCard ? <Stack gap="16">{inCard(topCard(m))}{inCard(cardsRail(m))}</Stack> : inCard(topCard(m))}</HeroShell>
+            // Not activated yet (every state before Active): the market ticker still runs, right under the KYC / activation
+            // card, and pins under the tabs on scroll like the activated hero's (30 Nov, the user's call).
+            : f1 ? <HeroShell market={m} tone={shellTone} subtle={preActivation || justActivated}>{heroCards && !oneCard ? <Stack gap="16">{inCard(topCard(m))}{inCard(cardsRail(m))}</Stack> : preActivation && tickerInHero ? <Stack gap="16">{inCard(topCard(m))}{inCard(heroTicker(m))}</Stack> : inCard(topCard(m))}</HeroShell>
             : inCard(topCard(m))}
         </div>
       ))}
@@ -33243,7 +33245,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
         ) : usComingSoon && tab === 'us' ? null : (
           <Stack key="summary" gap="24" className={styles.summary} data-hero={heroTop || undefined}>
             {usState === 'kyc'
-              ? (f1 ? <HeroShell market={tab} subtle>{inCard(<UsActivationCard spec={inKycCard} onCta={onActivateUs} />)}</HeroShell> : inCard(<UsActivationCard spec={inKycCard} onCta={onActivateUs} />))
+              ? (f1 ? <HeroShell market={tab} subtle>{tickerInHero ? <Stack gap="16">{inCard(<UsActivationCard spec={inKycCard} onCta={onActivateUs} />)}{inCard(heroTicker(tab))}</Stack> : inCard(<UsActivationCard spec={inKycCard} onCta={onActivateUs} />)}</HeroShell> : inCard(<UsActivationCard spec={inKycCard} onCta={onActivateUs} />))
               : hasSwitch ? topCards : inSummaryTop()}
             {/* The US tab has no tiles here (every version): its quick access is the shortcuts in the white body. No empty
                 box either, or the summary's gap would leave 24 of extra grey under the card. */}
