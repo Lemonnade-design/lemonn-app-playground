@@ -285,6 +285,9 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 30 Nov: Indian order details: a failed TP/SL leg's reason moves from the red "Failure reason" row to the header Aerobar (danger), as other statuses; Order status steps lose their times (prod's stepper gets labels only).
+- 30 Nov: Indian order details: the last Order status step follows the status: check (executed, partly executed), red cross (rejected), grey cross (cancelled, expired; FLAG L3 gap: no neutral ended step). App-wide: grey Aerobars on surface/secondary, not tertiary (src/local-tokens.css; FLAG L3 gap).
+- 30 Nov: Indian order details (us-stocks-105): TP/SL section in a Card, Edit as Tertiary Small (FLAG L3 gap: SectionHeader action is Ghost only); "Couldn't load this order" centred.
 
 - 30 Nov 2026 · Indian Order Details: every case from the developer's prod code — Help (Contact support), live Last price on open orders, Executed / Cancelled at, Exchange order ID, MTF / Boosted MTF, Placed via (SIP, Boosted SIP, strategy, chart), intraday GTT validity, trade history sheet, Cancel / Modify disabled with the reason, loading Cancel order and "Order cancellation failed", a TP/SL section (Edit → the pad's TP/SL sheet; placed / modified / cancelled / failed toasts), TP / SL legs as orders (TP executed, SL cancelled, SL failed + Failure reason), page loading and couldn't load. New prototype setting Orders → "Order details state" opens us-stocks-105 on any of them (new samples in `inStateOrders`).
 
@@ -37975,7 +37978,7 @@ export function InSipCard({ sip }: { sip: InSip }) {
 //     type and its status (Executed / Cancelled / Failed); Edit (while a leg is pending) opens the pad's TP/SL sheet;
 //     saving shows "TP/SL placed / modified / cancelled", or "Couldn't modify TP/SL" (the failing state).
 //   · A TP or SL leg as an order: "TP executed", "SL cancelled" (the other leg filled first), "SL failed" with a
-//     Failure reason row in red; a failed SL offers Set stop loss again.
+//     reason in the header Aerobar, as other statuses; a failed SL offers Set stop loss again.
 //   · Page loading (L3 Skeleton) and couldn't load (L3 Empty state + Retry).
 // Prototype setting "Order details state" (Orders group, also beside the phone on this screen) opens it on any state.
 // FLAG: copy not in copy.json yet (hard-coded, as the rest of the US Stocks flow).
@@ -37987,6 +37990,7 @@ import { Avatar } from '@l3/components/Avatar'
 import { BottomSheet, BottomSheetHeader } from '@l3/components/BottomSheet'
 import { Button } from '@l3/components/Button'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
+import { Card } from '@l3/components/Card'
 import { EmptyState } from '@l3/components/EmptyState'
 import { Icon } from '@l3/components/Icon'
 import { KeyValueList, KeyValueRow } from '@l3/components/KeyValueList'
@@ -38037,6 +38041,15 @@ const AT_EXCHANGE: InOrderStatus[] = ['open', 'partial', 'trigger-pending', 'exe
 function tone(o: InOrder): string {
   const t = IN_STATUS_TAG[o.status].tone
   return t === 'positive' ? 'success' : t === 'negative' ? 'error' : t
+}
+
+/** The last "Order status" step follows where the order ended up (30 Nov, the user): a check once it executed, a cross
+ * once it was rejected, cancelled or expired (red for rejected, grey for the other two, by the timeline's tone);
+ * still going → the current dot. */
+function lastStepState(o: InOrder): StepItem['state'] {
+  if (o.status === 'executed' || o.status === 'partial-executed') return 'done'
+  if (o.status === 'rejected' || o.status === 'cancelled' || o.status === 'expired') return 'failed'
+  return 'current'
 }
 
 const inr = (n: number) => formatInr(n)
@@ -38090,8 +38103,7 @@ function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order
   const leg = order.leg?.of
   const steps: StepItem[] = inTimeline(order).map((s, i, all) => ({
     label: s.label,
-    description: s.time,
-    state: s.done && (i < all.length - 1 || order.status === 'executed') ? 'done' : 'current',
+    state: i < all.length - 1 ? (s.done ? 'done' : 'current') : lastStepState(order),
   }))
 
   const act = (fn: () => void) => () => { if (!backdrop) fn() }
@@ -38168,8 +38180,8 @@ function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order
   const validity = order.validity === 'GTT' ? (order.product === 'Intraday' ? 'GTT · till 3:20 PM today' : 'GTT · 1 year') : order.validity
   const typeLabel = leg ? `${leg.toUpperCase()} order type` : 'Order type'
   const tpslEditable = !!tpsl && [tpsl.tp, tpsl.sl].some((l) => l?.status === 'pending')
-  // The banner: why it ended, or why Cancel / Modify can't be used (a failed leg's reason is a red row instead).
-  const banner = leg && order.status === 'rejected' ? undefined : order.reason
+  // The banner: why it ended (a failed TP/SL leg's too, 30 Nov, the user), or why Cancel / Modify can't be used.
+  const banner = order.reason
     ? <Aerobar type={REASON_BAR[order.status] ?? 'primary'} floating placement="inline" heading={order.reason} />
     : order.locked && <Aerobar type="primary" floating placement="inline" heading={order.locked.why} />
 
@@ -38222,7 +38234,6 @@ function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order
             <KeyValueRow label="Validity" value={validity} />
             <KeyValueRow label="Placed on" value={order.placedAt} />
             {order.doneAt && !open && <KeyValueRow label={doneLabel} value={order.doneAt} />}
-            {leg && order.status === 'rejected' && order.reason && <KeyValueRow label="Failure reason" value={order.reason} layout="stacked" tone="down" />}
             <KeyValueRow label="Exchange" value="NSE" />
             <KeyValueRow label="Order ID" value={inOrderId(order)} copy />
             {AT_EXCHANGE.includes(order.status) && <KeyValueRow label="Exchange order ID" value={exchOrderId(order)} copy />}
@@ -38241,16 +38252,20 @@ function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order
         {tpsl && (
           <>
             <hr className={styles.rule} />
-            <Section paddingInline="16" paddingBlock="24" gap="16">
-              <SectionHeader
-                title="TP/SL"
-                description={inTpslLine(tpsl)}
-                action={tpslEditable && !backdrop ? { type: 'view-all', label: 'Edit', onClick: openTpsl } : undefined}
-              />
+            <Section paddingInline="16" paddingBlock="24">
+              <Card>
+              <Stack gap="12">
+              {/* Edit as Tertiary Small (30 Nov, the user). FLAG (L3 gap): SectionHeader's action is only Ghost "view all". */}
+              <Stack direction="horizontal" align="center" gap="12">
+                <SectionHeader className={styles.grow} title="TP/SL" description={inTpslLine(tpsl)} />
+                {tpslEditable && !backdrop && <Button variant="tertiary" size="sm" onClick={openTpsl}>Edit</Button>}
+              </Stack>
               <KeyValueList aria-label="Target and stop loss">
                 {tpsl.tp && <TpslRows leg={tpsl.tp} name="Target" short="TP" sign="+" />}
                 {tpsl.sl && <TpslRows leg={tpsl.sl} name={tpsl.sl.trailing ? 'Trailing stop loss' : 'Stop loss'} short="SL" sign="−" />}
               </KeyValueList>
+              </Stack>
+              </Card>
             </Section>
           </>
         )}
@@ -38478,7 +38493,7 @@ function InOrderLoading({ backdrop }: { backdrop?: boolean }) {
 function InOrderError({ backdrop, onRetry }: { backdrop?: boolean; onRetry: () => void }) {
   return (
     <InOrderFrame backdrop={backdrop}>
-      <Section paddingInline="16" paddingBlock="48" data-page-end>
+      <Section paddingInline="16" paddingBlock="24" className={styles.centred} data-page-end>
         <EmptyState
           title="Couldn’t load this order"
           description="Check your internet connection and try again."
@@ -39022,6 +39037,12 @@ export function OrderDateGroups<T extends { id: string; placedAt: string }>({
   box-shadow: 0 0 0 var(--l3-spacing-04) var(--order-now-halo);
 }
 
+/* Cancelled / expired: the last step's cross on a grey disc, not L3's red (it isn't an error).
+   FLAG (L3 gap): Steps has no neutral "failed" (ended) state. */
+.timeline[data-tone='neutral'] :global(li[data-state='failed']) > span:first-child > span {
+  background: var(--l3-content-secondary);
+}
+
 /* Help sheet ("About US orders"): Description/14, secondary. */
 .sheetText p {
   margin: 0;
@@ -39040,6 +39061,15 @@ export function OrderDateGroups<T extends { id: string; placedAt: string }>({
   bottom: calc(100% + var(--l3-spacing-12));
   z-index: 1;
 }
+
+/* Couldn't load: the L3 Empty state centred in the page under the top bar (30 Nov, the user: "center align"). */
+.centred {
+  min-height: 100%;
+  justify-content: center;
+}
+
+/* TP/SL header: the title takes the row, Edit hugs the end. */
+.grow{flex:1;min-width:0}
 ```
 
 ### `src/flows/us-stocks/screens/orders/OrderDetailsScreen.tsx`
@@ -40802,14 +40832,14 @@ export const IN_ORDER_DETAILS = '9001:69'
 /** The exchange's order number, made from the sample id so each order has its own. */
 export const inOrderId = (o: InOrder) => `25112400${String(o.id).replace(/\D/g, '').padStart(2, '0')}${o.side === 'buy' ? '41' : '73'}`
 
-/** One step of the "Order status" timeline: done, or where the order is now. */
-export type InStep = { label: string; time?: string; done: boolean }
+/** One step of the "Order status" timeline: done, or where the order is now. Labels only: prod's stepper
+ * (order_details_stepper.dart) gets the step names, no times (30 Nov, the user). */
+export type InStep = { label: string; done: boolean }
 
-/** The timeline, from the status (the API would send it). Times are the order's own. */
+/** The timeline, from the status (the API would send it). */
 export function inTimeline(o: InOrder): InStep[] {
-  const time = o.placedAt.split(', ').pop()
-  const received = { label: 'Request received', time, done: true }
-  const placed = { label: 'Order placed with NSE', time, done: true }
+  const received = { label: 'Request received', done: true }
+  const placed = { label: 'Order placed with NSE', done: true }
   const price = o.limitPrice ?? o.triggerPrice
   switch (o.status) {
     case 'open': return [received, placed, { label: `Waiting for ₹${price?.toLocaleString('en-IN', { minimumFractionDigits: 2 })} or ${o.side === 'buy' ? 'lower' : 'higher'}`, done: false }]
@@ -40817,10 +40847,10 @@ export function inTimeline(o: InOrder): InStep[] {
     case 'partial': return [received, placed, { label: `${o.filled} of ${o.qty} shares filled, the rest waiting`, done: false }]
     case 'trigger-pending': return [received, placed, { label: `Waiting for the trigger at ₹${o.triggerPrice?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`, done: false }]
     case 'gtt': return [received, { label: 'GTT active: placed with NSE when the trigger is hit, for up to a year', done: false }]
-    case 'executed': return [received, placed, { label: 'Executed', time, done: true }]
+    case 'executed': return [received, placed, { label: 'Executed', done: true }]
     case 'partial-executed': return [received, placed, { label: `${o.filled} of ${o.qty} shares executed, the rest cancelled at 3:30 PM`, done: false }]
-    case 'rejected': return [received, { label: 'Rejected', time, done: false }]
-    case 'cancelled': return [received, placed, { label: o.leg ? 'Cancelled: the other leg executed first' : 'Cancelled by you', time: o.doneAt?.split(', ').pop(), done: false }]
+    case 'rejected': return [received, { label: 'Rejected', done: false }]
+    case 'cancelled': return [received, placed, { label: o.leg ? 'Cancelled: the other leg executed first' : 'Cancelled by you', done: false }]
     case 'expired': return [received, { label: 'Expired after a year', done: false }]
   }
 }
@@ -40860,7 +40890,7 @@ export const inStateOrders: InOrder[] = [
   // TP / SL legs as orders of their own
   { id: 'in-l1', sym: 'HDFCBANK', side: 'sell', type: 'limit', product: 'Intraday', qty: 30, filled: 30, limitPrice: 694.8, avgPrice: 694.85, status: 'executed', validity: 'Day', placedAt: '24 Nov, 9:18 AM', doneAt: '24 Nov, 1:42 PM', leg: { of: 'tp', parent: 'in-t3' } },
   { id: 'in-l2', sym: 'HDFCBANK', side: 'sell', type: 'market', product: 'Intraday', qty: 30, filled: 0, triggerPrice: 670.95, status: 'cancelled', validity: 'Day', placedAt: '24 Nov, 9:18 AM', doneAt: '24 Nov, 1:42 PM', leg: { of: 'sl', parent: 'in-t3' }, reason: 'Your target was hit first, so this stop loss was cancelled.' },
-  { id: 'in-l3', sym: 'INFY', side: 'sell', type: 'market', product: 'Delivery', qty: 12, filled: 0, triggerPrice: 1160, status: 'rejected', validity: 'Day', placedAt: '24 Nov, 10:30 AM', doneAt: '24 Nov, 10:30 AM', leg: { of: 'sl', parent: 'in-t2' }, reason: 'Stop loss trigger ₹1,160.00 is above the last price ₹1,153.35. A sell stop loss must be below it.' },
+  { id: 'in-l3', sym: 'INFY', side: 'sell', type: 'market', product: 'Delivery', qty: 12, filled: 0, triggerPrice: 1160, status: 'rejected', validity: 'Day', placedAt: '24 Nov, 10:30 AM', doneAt: '24 Nov, 10:30 AM', leg: { of: 'sl', parent: 'in-t2' }, reason: 'Stop loss ₹1,160.00 was above the last price ₹1,153.35.' },
 ]
 
 export const inAllOrders: InOrder[] = [...inOpenOrders, ...inHistoryOrders, ...inStateOrders]
