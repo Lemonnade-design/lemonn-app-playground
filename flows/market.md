@@ -28772,7 +28772,7 @@ function useSwipe(onSwipe: (direction: 1 | -1) => void, onDrag: (dx: number | nu
  * `bind` goes on the scroll container; `area` is where a swipe may start (the cards); `slides()` returns what moves
  * sideways (the cards' track), `fades()` what dissolves (the feed under it).
  */
-export function useSwipeBetween({ canGo, onSwitch, page, area, slides, fades }: { canGo: (direction: 1 | -1) => boolean; onSwitch: (direction: 1 | -1) => void; page: string; area?: string; slides: () => HTMLElement[]; fades: () => HTMLElement[] }) {
+export function useSwipeBetween({ canGo, onSwitch, page, area, slides, fades, follows = () => [] }: { canGo: (direction: 1 | -1) => boolean; onSwitch: (direction: 1 | -1) => void; page: string; area?: string; slides: () => HTMLElement[]; fades: () => HTMLElement[]; /** Parts that move with the finger at their own rate: [element, ratio of the drag] (a tab underline: −tab width / page width). On the switch they are put back without a transition (their own CSS has brought them to the new place by then). */ follows?: () => [HTMLElement, number][] }) {
   const entering = useRef<number>(0)
   const settling = useRef(false)
   const leaving = useRef(false)
@@ -28780,7 +28780,7 @@ export function useSwipeBetween({ canGo, onSwitch, page, area, slides, fades }: 
   pageNow.current = page
 
   const springBack = () => {
-    for (const el of slides()) {
+    for (const el of [...slides(), ...follows().map(([el]) => el)]) {
       if (!el.style.translate) continue
       const from = { translate: el.style.translate }
       el.style.translate = ''
@@ -28794,6 +28794,7 @@ export function useSwipeBetween({ canGo, onSwitch, page, area, slides, fades }: 
     entering.current = direction
     const moving = slides()
     const dissolving = fades()
+    const width = moving[0]?.offsetWidth ?? 0
     if (reducedMotion() || (!moving.length && !dissolving.length)) return commit()
     leaving.current = true
     Promise.all([
@@ -28802,6 +28803,11 @@ export function useSwipeBetween({ canGo, onSwitch, page, area, slides, fades }: 
         el.style.translate = ''
         // The track moves one card's width: the other card is then where this one was.
         return el.animate([from, { translate: `${-direction * el.offsetWidth}px 0` }], { duration: SLIDE_MS, easing: EASING, fill: 'forwards' }).finished
+      }),
+      ...follows().map(([el, ratio]) => {
+        const from = { translate: el.style.translate || '0 0' }
+        el.style.translate = ''
+        return el.animate([from, { translate: `${-direction * width * ratio}px 0` }], { duration: SLIDE_MS, easing: EASING, fill: 'forwards' }).finished
       }),
       ...dissolving.map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_OUT_MS, easing: 'linear', fill: 'forwards' }).finished),
     ]).then(done, done)
@@ -28814,7 +28820,7 @@ export function useSwipeBetween({ canGo, onSwitch, page, area, slides, fades }: 
       setTimeout(() => {
         if (pageNow.current !== was || !entering.current) return
         entering.current = 0
-        for (const el of [...slides(), ...fades()]) el.getAnimations().forEach((a) => a.cancel())
+        for (const el of [...slides(), ...fades(), ...follows().map(([el]) => el)]) el.getAnimations().forEach((a) => a.cancel())
       }, 120)
     }
   }
@@ -28840,6 +28846,7 @@ export function useSwipeBetween({ canGo, onSwitch, page, area, slides, fades }: 
       // Towards a market: the card follows the finger. Past the last one: a short rubber band.
       const pull = canGo(dx < 0 ? 1 : -1) ? 1 : 0.18
       for (const el of slides()) el.style.translate = `${dx * pull}px 0`
+      for (const [el, ratio] of follows()) el.style.translate = `${dx * pull * ratio}px 0`
     },
     area,
   )
@@ -28853,6 +28860,15 @@ export function useSwipeBetween({ canGo, onSwitch, page, area, slides, fades }: 
     for (const el of slides()) {
       el.getAnimations().forEach((a) => a.cancel())
       el.style.translate = ''
+    }
+    // Followers are already at the new place (finger + slide); their own CSS has moved them there too, so they drop the
+    // offset with no transition, or they would jump back and slide again.
+    for (const [el] of follows()) {
+      el.getAnimations().forEach((a) => a.cancel())
+      el.style.transition = 'none'
+      el.style.translate = ''
+      void getComputedStyle(el).transform
+      el.style.transition = ''
     }
     for (const el of fades()) {
       el.getAnimations().forEach((a) => a.cancel())
