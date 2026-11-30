@@ -553,6 +553,7 @@
     "src/shared/ui/assets/floating-nav/portfolio.svg",
     "src/shared/ui/assets/floating-nav/stocks.svg",
     "src/shared/ui/copy.json",
+    "src/shared/ui/scrollReveal.ts",
     "src/shared/ui/useSwipeBetween.ts",
     "src/shared/userStatus.ts"
   ]

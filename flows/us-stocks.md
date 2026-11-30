@@ -41790,6 +41790,16 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 @media (prefers-reduced-motion: reduce) {
   .ctaRow, .ctaMain { transition: none; }
 }
+
+/* The disabled main button's line, stronger than L3's border/disabled (5%): 8% in light, 10% in dark (30 Nov, user).
+   FLAG (L3 gap): border/disabled at 5% reads too faint here; L3 has no stronger disabled border token. */
+.ctaMain { --btn-border-disabled: var(--app-cta-border-disabled); --btn-sell-border-disabled: var(--app-cta-border-disabled); } /* local token, src/local-tokens.css; Sell reads its own hook */
+/* Disabled Sell looks exactly like disabled Buy (30 Nov, user: "same as the buy button disable state, copy all styles"):
+   Brand's disabled fill and text instead of Secondary's clear fill, through L3 Button's Sell hooks. */
+.ctaMain {
+  --btn-sell-surface-disabled: var(--l3-button-brand-surface-disabled);
+  --btn-sell-content-disabled: var(--l3-button-brand-content-disabled);
+}
 ```
 
 ### `src/flows/us-stocks/screens/trade/OrderPadV2.tsx`

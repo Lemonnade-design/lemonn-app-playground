@@ -24776,7 +24776,7 @@ export function StockFno({ symbol, fno, onOption, onFuture }: Props) {
               <div className={styles.stat} data-end><dt>{t('fno.callOi')}</dt><dd>{count(fno.callOi)}</dd></div>
             </dl>
             {/* L3 gap: ProgressBar has no two-colour split. */}
-            <div className={styles.oiSplit} role="img" aria-label={t('fno.split', { put: Math.round(putShare), call: 100 - Math.round(putShare) })}>
+            <div className={styles.oiSplit} data-draw="wipe" role="img" aria-label={t('fno.split', { put: Math.round(putShare), call: 100 - Math.round(putShare) })}>
               <span className={styles.oiPut} style={{ flexBasis: `${putShare}%` }} />
               <span className={styles.oiCall} />
             </div>
@@ -25018,6 +25018,7 @@ function DailyPerformance({ page, price, onInfo }: { page: StockPageData; price:
           </dl>
           <div
             className={styles.dayRange}
+            data-draw="wipe"
             role="meter"
             aria-label={t('stock.dayRange')}
             aria-valuemin={low}
@@ -25144,10 +25145,10 @@ function KeyHolders({ page }: { page: StockPageData }) {
         <Stack gap="12">
           <p className={styles.holdersHead} aria-hidden="true"><span>{t('stock.holderTypes', { count: groups.length })}</span><span>{t('stock.weight')}</span></p>
           <ul className={styles.holders} aria-label={t('stock.keyHolders')}>
-            {groups.map(([label, pct]) => (
+            {groups.map(([label, pct], i) => (
               <li key={label} aria-label={`${label}, ${num(pct)}%`}>
                 <span className={styles.holder}>{label}</span>
-                <ProgressBar className={styles.holderBar} size="sm" value={(pct / biggest) * 100} label={label} valueText={`${num(pct)}%`} />
+                <span className={styles.holderBar} data-draw="wipe" style={{ '--draw-i': i } as CSSProperties}><ProgressBar size="sm" value={(pct / biggest) * 100} label={label} valueText={`${num(pct)}%`} /></span>
                 <span className={styles.pct}>{num(pct)}%</span>
               </li>
             ))}
@@ -25188,7 +25189,7 @@ function Financials({ page }: { page: StockPageData }) {
           {bars.map((b, i) => (
             <button key={b.label} type="button" className={styles.barCol} data-active={i === picked || undefined} aria-label={t('stock.showPeriod', { period: b.label })} onClick={() => setPicked(i)}>
               <span className={styles.barTrack}>
-                <span className={styles.bar} style={{ height: `${(b[metric] / max) * 100}%` }}>
+                <span className={styles.bar} data-draw="rise" style={{ height: `${(b[metric] / max) * 100}%`, '--draw-i': i } as CSSProperties}>
                   <span className={styles.barValue}>{t('stock.crore', { value: num(b[metric], 0) }).replace(' ', '')}</span>
                 </span>
               </span>
@@ -33546,7 +33547,7 @@ export function IdeaPage({ basket: id, onStock, onIdea }: IdeaPageProps) {
 .holders { display: flex; flex-direction: column; gap: var(--l3-spacing-16); margin: 0; padding: 0; list-style: none; }
 .holders li { display: flex; align-items: center; gap: var(--l3-spacing-12); }
 .holder { flex: 1; min-width: 0; font: var(--l3-text-label-14); color: var(--l3-content-primary); }
-.holders .holderBar { flex: none; width: var(--l3-size-64); }
+.holders .holderBar { display: block; flex: none; width: var(--l3-size-64); }
 .pct { flex: none; min-width: var(--l3-size-48); font: var(--l3-text-heading-14); text-align: right; }
 
 /* Company financials: one bar per period (its value above, the period under; the picked one bright), then the
@@ -33648,6 +33649,7 @@ import { Screen } from '../../../shared/ui/Screen'
 import { StockEvents } from '../components/StockEvents'
 import { StockFno } from '../components/StockFno'
 import { StockOverview } from '../components/StockOverview'
+import { useChartDraw, useScrollReveal } from '../../../shared/ui/scrollReveal'
 import { t } from '../copy'
 import { CHART_RANGES, EVENT_TYPES, priceSeries, stockFno, stockPage, type ChartRange, type CorporateEvent, type EventType, type Exchange } from '../data'
 import { EventFilterSheet, EventSheet } from '../sheets/EventSheets'
@@ -33718,6 +33720,11 @@ export function StockPage({ tab: initialTab = 'overview', scrollTo = 'top', rang
   const pageRef = useRef<HTMLDivElement>(null)
   const nameRef = useRef<HTMLHeadingElement>(null)
   const tabsRef = useRef<HTMLDivElement>(null)
+  // Scroll reveal (30 Nov, user: as the US Stocks asset page): the open tab's sections come in as they scroll into view.
+  const [body, setBody] = useState<HTMLElement | null>(null)
+  useEffect(() => setBody(pageRef.current?.parentElement ?? null), [])
+  useScrollReveal(body, '[data-reveal-feed] > *', [shownTab])
+  useChartDraw(body, [shownTab, range]) // every chart draws in once on screen; the price chart again on a new range
   const [compact, setCompact] = useState(false)
   const [stuck, setStuck] = useState(false)
   useEffect(() => {
@@ -33814,8 +33821,8 @@ export function StockPage({ tab: initialTab = 'overview', scrollTo = 'top', rang
         </Inset>
         <Stack gap="16">
           <Inset paddingInline="16" paddingBlock="00">
-            <Chart className={styles.chart} type="line" data={series.map((close) => ({ open: close, high: close, low: close, close }))} trend={change < 0 ? 'down' : 'up'}
-              showVolume={false} showGrid={false} showLastPrice={false} format={(v) => v.toLocaleString('en-IN')} label={t('stock.chart', { name: page.name, range })} />
+            <div data-draw="wipe"><Chart className={styles.chart} type="line" data={series.map((close) => ({ open: close, high: close, low: close, close }))} trend={change < 0 ? 'down' : 'up'}
+              showVolume={false} showGrid={false} showLastPrice={false} format={(v) => v.toLocaleString('en-IN')} label={t('stock.chart', { name: page.name, range })} /></div>
           </Inset>
           <Inset paddingInline="16" paddingBlock="00">
             <Tabs appearance="pill-group" size="sm" width="fill" aria-label={t('stock.ranges')} value={range} onChange={(v) => setRange(v as ChartRange)}
@@ -33824,7 +33831,7 @@ export function StockPage({ tab: initialTab = 'overview', scrollTo = 'top', rang
         </Stack>
         <Stack gap="24">
           <div ref={tabsRef} className={styles.tabsSlot} data-stuck={stuck || undefined}>{tabs}</div>
-          <Inset paddingInline="16" paddingBlock="00">
+          <Inset paddingInline="16" paddingBlock="00" data-reveal-feed="">
             {shownTab === 'fno' && fno
               ? <StockFno symbol={page.symbol} fno={fno} onOption={() => onOptionChain?.()} onFuture={() => onOptionChain?.()} />
               : shownTab === 'overview'
@@ -61483,6 +61490,139 @@ export function SearchWalletActions({ searchLabel, walletLabel, onSearch, onWall
 ```json
 {
   "splash.label": "Lemonn"
+}
+```
+
+### `src/shared/ui/scrollReveal.ts`
+
+```ts
+// Scroll reveal and chart draw-in, for any scrolling screen body (first used by the US Stocks asset pages, 27 Nov, user:
+// "the reveal on scroll animation similar to the Home screen … we have a lot of graphs in the asset page, animate them").
+//
+// useScrollReveal: below the fold, each part of the page fades in (and rises 16) on its own as it scrolls into view,
+// once — a section's header, its chips row, then each card or row (revealPieces). Parts that arrive together are
+// staggered 80 apart; a horizontal rail's cards come in one after another. What is on screen when the page opens shows
+// at once. The Stocks Home does the same in its own code (Home.tsx), tuned to its feed.
+//
+// useChartDraw: every element marked `data-draw="wipe" | "rise" | "sweep"` (a price line, a bar, a ring) starts
+// undrawn and draws in once it is on screen. `--draw-i` on the element staggers bars in a row. Re-run (deps) to draw
+// again, e.g. when the chart's period changes.
+//
+// Both are off with reduced motion and when `enabled` is false (a screen drawn still, as a board backdrop). The CSS is
+// scrollReveal.css (global, keyed by the data attributes these set).
+import { useEffect, type DependencyList } from 'react'
+import './scrollReveal.css'
+
+/** The gap between parts that come into view together (ms). */
+const REVEAL_STAGGER = 80
+/** How far below the screen a part starts coming in (px), so the bottom of the screen is never left empty. */
+const REVEAL_AHEAD = 48
+/** The most steps a batch waits (a fast scroll never queues more than 480 of delay). */
+const REVEAL_MAX_STEPS = 6
+
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * Reveal the parts of `selector` (inside the scrolling `body`) as they scroll into view.
+ * `selector` picks the blocks to split, e.g. '[data-reveal-feed] > *' (each section of the open tab).
+ */
+export function useScrollReveal(body: HTMLElement | null, selector: string, deps: DependencyList, enabled = true) {
+  useEffect(() => {
+    if (!body || !enabled || reducedMotion()) return
+    const fold = body.getBoundingClientRect().bottom
+    const pieces = [...body.querySelectorAll<HTMLElement>(selector)]
+      .flatMap(revealPieces)
+      .filter((el) => el.getBoundingClientRect().top > fold)
+    const rails = new Map<HTMLElement, HTMLElement[]>()
+    for (const el of pieces) {
+      const rail = horizontalRail(el, body)
+      if (rail) rails.set(rail, [...(rails.get(rail) ?? []), el])
+    }
+    const show = (el: HTMLElement, delay: number) => {
+      if (el.dataset.scrollReveal !== 'hidden') return
+      el.style.transitionDelay = `${delay}ms`
+      el.dataset.scrollReveal = 'shown'
+      observer.unobserve(el)
+      // Once in, hand the element back its own transitions (a card's press state). Only its own transition counts:
+      // a chart drawing inside it ends later and bubbles up here.
+      const done = (event: TransitionEvent) => {
+        if (event.target !== el) return
+        el.removeEventListener('transitionend', done)
+        delete el.dataset.scrollReveal
+        el.style.transitionDelay = ''
+      }
+      el.addEventListener('transitionend', done)
+    }
+    const observer = new IntersectionObserver((entries) => {
+      let step = 0
+      for (const entry of entries) {
+        const el = entry.target as HTMLElement
+        if (!entry.isIntersecting || el.dataset.scrollReveal !== 'hidden') continue
+        const rail = horizontalRail(el, body)
+        for (const piece of rail ? rails.get(rail) ?? [el] : [el]) show(piece, Math.min(step++, REVEAL_MAX_STEPS) * REVEAL_STAGGER)
+      }
+    }, { root: body, rootMargin: `0px 0px ${REVEAL_AHEAD}px 0px` })
+    for (const el of pieces) {
+      el.dataset.scrollReveal = 'hidden'
+      observer.observe(el)
+    }
+    return () => {
+      observer.disconnect()
+      for (const el of pieces) { delete el.dataset.scrollReveal; el.style.transitionDelay = '' }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [body, selector, enabled, ...deps])
+}
+
+/** Draw in every `[data-draw]` chart inside `body` once it is on screen (a fifth of the way up from the bottom). */
+export function useChartDraw(body: HTMLElement | null, deps: DependencyList, enabled = true) {
+  useEffect(() => {
+    if (!body || !enabled || reducedMotion()) return
+    const charts = [...body.querySelectorAll<HTMLElement>('[data-draw]')]
+    // Watch each chart's parent, not the chart: an undrawn chart is clipped to nothing, and the browser counts the clip.
+    const waiting = new Map<Element, HTMLElement[]>()
+    for (const el of charts) {
+      const box = el.parentElement ?? el
+      waiting.set(box, [...(waiting.get(box) ?? []), el])
+    }
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        for (const el of waiting.get(entry.target) ?? []) el.dataset.drawn = 'yes'
+        observer.unobserve(entry.target)
+      }
+    }, { root: body, rootMargin: '0px 0px -20% 0px' })
+    for (const el of charts) el.dataset.drawn = 'no'
+    for (const box of waiting.keys()) observer.observe(box)
+    return () => {
+      observer.disconnect()
+      for (const el of charts) delete el.dataset.drawn
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [body, enabled, ...deps])
+}
+
+/** Splits a block into the parts that appear one by one — its header (a heading with its one action), a chips row
+ *  (as one), and each card or row; a block with nothing to split shows whole. Reads the DOM, so any section's layout
+ *  works without marking it up. */
+function revealPieces(el: HTMLElement): HTMLElement[] {
+  const isCard = el.matches('button, a[href], [role="button"]')
+  // A card, a chips row or a chart (its bars and year buttons come in together; they draw in with useChartDraw).
+  if (isCard || el.matches('[role="tablist"], [role="img"], [role="meter"], [data-draw]')) return [el]
+  const buttons = [...el.querySelectorAll('button, a[href], [role="button"]')]
+  const outsideTabs = buttons.filter((b) => !b.closest('[role="tablist"]'))
+  if (outsideTabs.length === 0) return [el] // a chips row, or static content
+  if (el.querySelector('h2, h3') && outsideTabs.length <= 1 && !el.querySelector('[role="tablist"]')) return [el] // a header
+  return [...el.children].flatMap((child) => revealPieces(child as HTMLElement))
+}
+
+/** The horizontally scrolling rail a part sits in (peers, related funds…), if any — within the body. */
+function horizontalRail(el: HTMLElement, body: HTMLElement): HTMLElement | null {
+  for (let node = el.parentElement; node && node !== body; node = node.parentElement) {
+    const x = getComputedStyle(node).overflowX
+    if (x === 'auto' || x === 'scroll') return node
+  }
+  return null
 }
 ```
 
