@@ -21523,7 +21523,6 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
   color: var(--l3-content-secondary);
 }
 
-/* A count under a card's name ("12 Stocks"): a number, so Label, not Description (L3 typography roles). */
 /* Sector cards: the name on one line (cut with …), then the stock count over the change, the chevron at the bottom right. */
 .sectorTitle {
   overflow: hidden;
@@ -21546,6 +21545,7 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
   gap: var(--l3-spacing-02);
 }
 
+/* A count under a card's name ("12 Stocks"): a number, so Label, not Description (L3 typography roles). */
 .cardCount {
   font: var(--l3-text-label-12);
   color: var(--l3-content-secondary);
@@ -21796,22 +21796,40 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
    card's bottom in both (L3 gap: Card with a footer doesn't grow its body). */
 .highlightBox > :first-child {
   flex-grow: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .highlightCard {
   display: flex;
+  flex-grow: 1;
   flex-direction: column;
   gap: var(--l3-spacing-08);
 }
 
+/* The number and its caption sit just above the button in every card, the spare height goes above them (30 Nov, the
+   user: "the numbers should stick close to the button, as in the MF card"). */
+.highlightValue,
+.highlightChange.highlightChange { margin-top: auto; }
+
 .highlightTitle {
-  font: var(--l3-text-heading-14);
+  font: var(--l3-text-heading-18); /* 30 Nov, the user: 18 */
 }
 
+/* The description 4 under the title, not 8 (30 Nov, the user). */
+.highlightTitle + * { margin-top: calc(-1 * var(--l3-spacing-04)); }
+
 .highlightValue {
-  font: var(--l3-text-heading-16);
+  font: var(--l3-text-heading-18); /* 30 Nov, the user: +2 */
   color: var(--l3-content-accent-success-default);
 }
+
+/* The index cards' change, as big as the Mutual Funds value (30 Nov, the user). L3 gap: PriceChange stops at Label/16. */
+.highlightChange.highlightChange { font: var(--l3-text-heading-18); }
+
+/* The caption under the value ("Every year", "Nifty 50") sits 4 under it, not 8 (30 Nov, the user: closer). */
+.highlightValue + *,
+.highlightChange + * { margin-top: calc(-1 * var(--l3-spacing-04)); }
 
 /* ---- Disclosure ---- */
 .disclosureText {
@@ -23342,7 +23360,7 @@ export function Highlights({ onExplore }: { onExplore?: (id: string) => void }) 
             <span className={styles.highlightCard}>
               <span className={styles.highlightTitle}>{h.title}</span>
               <span className={styles.cardMeta}>{h.description}</span>
-              {h.id === 'mutual-funds' ? <span className={styles.highlightValue}>{h.value}</span> : <PriceChange value={h.changePct} size="md" />}
+              {h.id === 'mutual-funds' ? <span className={styles.highlightValue}>{h.value}</span> : <PriceChange value={h.changePct} size="md" className={styles.highlightChange} />}
               <span className={styles.cardMeta}>{h.caption}</span>
             </span>
           </Card>

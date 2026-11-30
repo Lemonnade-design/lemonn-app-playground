@@ -40921,7 +40921,8 @@ export function LeverageCard() {
           <div className={padCard.head} onPointerDown={(e) => e.preventDefault()} onClick={toggle}>
             <PadCardTile icon={msBoltFill} tone="success" />
             <p id={titleId} className={padCard.title}>
-              Boost returns by <span className={styles.chosen}>{LEVERAGE}x</span>
+              {/* 30 Nov, the user: once it's on, the title says so. */}
+              {on ? 'Returns will be boosted by' : 'Boost returns by'} <span className={styles.chosen}>{LEVERAGE}x</span>
             </p>
             <Switch size="sm" checked={on} onChange={toggle} onClick={(e) => e.stopPropagation()} aria-labelledby={titleId} />
           </div>
@@ -41902,6 +41903,8 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
    round like the tab track, border only, no fill (23 Nov, the user's call; L3 gap: no outline-only icon button). */
 .tpslSettings.tpslSettings { --btn-surface: transparent; --btn-radius: var(--l3-radius-full); }
 .ctaInr { font: var(--l3-text-heading-14); white-space: pre; } /* 2 smaller than the label (Heading/16), same weight */
+/* "QTY" after the share count, smaller than the label (30 Nov, user: "make QTY small"). */
+.qty { font: var(--l3-text-heading-12); white-space: pre; }
 
 /* "Req." opens the fee sheet: secondary text, underlined like a link (L3 gap: no link-style Button). */
 .reqLink.reqLink { color: var(--l3-content-secondary); text-decoration: underline; text-underline-offset: var(--l3-spacing-02); }
@@ -42325,7 +42328,8 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   const affordableShares = unitPrice > 0 ? (india ? Math.floor(balance / required(unitPrice)) : Math.floor((balance / required(unitPrice)) * 10000) / 10000) : 0
   const affordableAmount = Math.floor((balance / required(1)) * 100) / 100
   const partial = short && balance > 0 && (mode === 'shares' ? affordableShares > 0 : affordableAmount > 0)
-  const partialLabel = mode === 'shares' ? `Buy ${affordableShares.toLocaleString('en-IN')} QTY` : `Buy ${money(affordableAmount)}`
+  // 30 Nov, the user: "QTY" smaller than the count (styles.qty).
+  const partialLabel = mode === 'shares' ? <>Buy {affordableShares.toLocaleString('en-IN')}<span className={styles.qty}> QTY</span></> : `Buy ${money(affordableAmount)}`
   const onPartial = () => {
     setValue(config.mode === 'amount' ? (mode === 'shares' ? affordableShares * unitPrice : affordableAmount) : mode === 'shares' ? affordableShares : affordableAmount / unitPrice)
     // The pad's own order target; a pad whose button is always Add money (T04 Short of money) places it via Order processing.
@@ -42571,7 +42575,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
             {partial ? partialLabel : (
               <>
                 {ctaLabel}
-                {ctaQty && ` ${ctaQty} QTY`}
+                {ctaQty && <>{` ${ctaQty}`}<span className={styles.qty}> QTY</span></>}
                 {/* The order's value in ₹ after the label ("Buy · ₹9,345"), same weight as the label, 2 smaller. */}
                 {ctaInr && <span className={styles.ctaInr}> · {ctaInr}</span>}
               </>
