@@ -33511,7 +33511,8 @@ export function IdeaPage({ basket: id, onStock, onIdea }: IdeaPageProps) {
 .heading h2 { font: var(--l3-text-heading-16); }
 /* Events keep a bordered white box per year, like the cards. */
 .panel { display: flex; flex-direction: column; border-radius: var(--l3-radius-12); background: var(--l3-surface-default); box-shadow: inset 0 0 0 1px var(--l3-border-light); }
-.boostIcon { display: inline-grid; place-items: center; width: var(--l3-size-40); height: var(--l3-size-40); border-radius: var(--l3-radius-full); background: var(--l3-surface-accent-success-light); color: var(--l3-content-accent-success-default); }
+/* The SIP card's icon: green, no circle behind it (30 Nov, user: "remove the green bg"). */
+.boostIcon { display: inline-grid; place-items: center; color: var(--l3-content-accent-success-default); }
 
 /* A stat: its name (description 12, secondary) over its value (heading 12). */
 .stat { display: flex; flex-direction: column; gap: var(--l3-spacing-04); min-width: 0; }
