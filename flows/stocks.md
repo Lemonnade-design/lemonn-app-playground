@@ -1744,6 +1744,30 @@ D�W�k��&�� �?��DQ�y�� !i� ���n]�G��FS�
 </svg>
 ```
 
+### `src/flows/stocks/assets/smart-invest-approved.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="editor_choice_24dp_E3E3E3_FILL0_wght300_GRAD0_opsz24 1">
+<path id="Vector 6277" d="M3.57031 7.85718L6.7846 2.85718H13.2132L16.4275 7.85718L13.2132 13.2143H6.7846L3.57031 7.85718Z" fill="#EDFBBF" style="fill:#EDFBBF;fill:color(display-p3 0.9294 0.9843 0.7490);fill-opacity:1;stroke:#161616;stroke:color(display-p3 0.0863 0.0863 0.0863);stroke-opacity:1;" stroke-width="0.714286" stroke="#161616"/>
+<path id="Vector 6278" d="M6.07031 17.1429V13.2144H13.9275V16.7858L13.2132 17.5001L9.99888 16.7858L6.7846 17.5001L6.07031 17.1429Z" fill="#B1E50E" style="fill:#B1E50E;fill:color(display-p3 0.6941 0.8980 0.0549);fill-opacity:1;stroke:#161616;stroke:color(display-p3 0.0863 0.0863 0.0863);stroke-opacity:1;" stroke-width="0.714286" stroke="#161616"/>
+<path id="Vector" d="M9.99865 17.2517L7.56281 18.0769C7.47628 18.1047 7.39399 18.1242 7.31594 18.1355C7.23802 18.1467 7.16003 18.1523 7.08198 18.1523C6.68031 18.1523 6.32885 18.0107 6.0276 17.7275C5.72622 17.4445 5.57552 17.0839 5.57552 16.6459V12.4248L3.28073 8.7115C3.20267 8.58331 3.14552 8.45296 3.10927 8.32046C3.07288 8.1881 3.05469 8.05351 3.05469 7.91671C3.05469 7.7799 3.07288 7.64532 3.10927 7.51296C3.14552 7.38046 3.20267 7.25011 3.28073 7.12192L5.95385 2.79504C6.09052 2.56629 6.27184 2.39053 6.49781 2.26775C6.72378 2.14483 6.96927 2.08337 7.23427 2.08337H12.763C13.028 2.08337 13.2735 2.14483 13.4995 2.26775C13.7255 2.39053 13.9068 2.56629 14.0434 2.79504L16.7166 7.12192C16.7946 7.25011 16.8518 7.38046 16.888 7.51296C16.9244 7.64532 16.9426 7.7799 16.9426 7.91671C16.9426 8.05351 16.9244 8.1881 16.888 8.32046C16.8518 8.45296 16.7946 8.58331 16.7166 8.7115L14.4218 12.4248V16.6459C14.4218 17.0839 14.2711 17.4445 13.9697 17.7275C13.6684 18.0107 13.317 18.1523 12.9153 18.1523C12.8373 18.1523 12.7593 18.1467 12.6814 18.1355C12.6033 18.1242 12.521 18.1047 12.4345 18.0769L9.99865 17.2517ZM9.99865 15.9263L12.8351 16.8702C12.9207 16.8969 12.9982 16.8862 13.0676 16.8382C13.137 16.7901 13.1718 16.7207 13.1718 16.6298V13.75H6.82552V16.6298C6.82552 16.7207 6.86024 16.7901 6.92969 16.8382C6.99913 16.8862 7.07663 16.8969 7.16219 16.8702L9.99865 15.9263ZM7.23427 12.5H12.763C12.8058 12.5 12.8459 12.4893 12.8832 12.468C12.9206 12.4466 12.9527 12.4172 12.9795 12.3798L15.6605 8.05296C15.6872 8.01018 15.7005 7.96476 15.7005 7.91671C15.7005 7.86865 15.6872 7.82324 15.6605 7.78046L12.9795 3.45358C12.9527 3.41622 12.9206 3.38685 12.8832 3.36546C12.8459 3.34407 12.8058 3.33337 12.763 3.33337H7.23427C7.19149 3.33337 7.15142 3.34407 7.11406 3.36546C7.0767 3.38685 7.04462 3.41622 7.01781 3.45358L4.33677 7.78046C4.3101 7.82324 4.29677 7.86865 4.29677 7.91671C4.29677 7.96476 4.3101 8.01018 4.33677 8.05296L7.01781 12.3798C7.04462 12.4172 7.0767 12.4466 7.11406 12.468C7.15142 12.4893 7.19149 12.5 7.23427 12.5ZM9.12365 9.25483L12.2134 6.14421C12.3289 6.02032 12.4717 5.96053 12.642 5.96483C12.8124 5.96914 12.9596 6.02893 13.0836 6.14421C13.2128 6.26823 13.2782 6.41678 13.2799 6.58983C13.2814 6.76289 13.2202 6.91136 13.0964 7.03525L9.65094 10.4888C9.50024 10.6395 9.32448 10.7148 9.12365 10.7148C8.92281 10.7148 8.74705 10.6395 8.59635 10.4888L6.91365 8.81421C6.78448 8.69018 6.7199 8.54296 6.7199 8.37254C6.7199 8.20226 6.78448 8.05247 6.91365 7.92317C7.04295 7.79386 7.19149 7.72921 7.35927 7.72921C7.52691 7.72921 7.67538 7.79386 7.80469 7.92317L9.12365 9.25483ZM9.99865 13.75H6.82552H13.1718H9.99865Z" fill="black" style="fill:black;fill-opacity:1;"/>
+</g>
+</svg>
+```
+
+### `src/flows/stocks/assets/smart-invest-auto.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="mountain_flag_24dp_E3E3E3_FILL0_wght300_GRAD0_opsz24 1">
+<path id="Vector 6276" d="M6.42969 11.0714L7.85826 8.57141H12.144L13.5725 11.4286L11.7868 12.5L10.0011 11.7857L8.2154 12.5L6.42969 11.0714Z" fill="#B1E50E" style="fill:#B1E50E;fill:color(display-p3 0.6941 0.8980 0.0549);fill-opacity:1;stroke:black;stroke-opacity:1;" stroke-width="0.714286" stroke="black"/>
+<path id="Vector 6275" d="M3.21094 17.1428L6.42522 11.4286L8.21094 12.5L9.99665 11.7857L11.4252 12.5L13.5681 11.0714L16.4252 17.1428H3.21094Z" fill="#EDFBBF" style="fill:#EDFBBF;fill:color(display-p3 0.9294 0.9843 0.7490);fill-opacity:1;stroke:black;stroke-opacity:1;" stroke-width="0.714286" stroke="black"/>
+<path id="Vector" d="M7.16191 10.963L8.37983 11.782L9.65712 11.133C9.75754 11.0742 9.87052 11.0447 9.99608 11.0447C10.1216 11.0447 10.2346 11.0742 10.335 11.133L11.6202 11.782L12.8125 10.9887L11.9713 9.31075C11.9499 9.26811 11.9178 9.23339 11.875 9.20658C11.8323 9.17992 11.7868 9.16658 11.7388 9.16658H8.20191C8.15386 9.16658 8.10983 9.17992 8.06983 9.20658C8.02969 9.23339 7.99892 9.26811 7.97754 9.31075L7.16191 10.963ZM4.3542 16.6666H15.625L13.3702 12.1201L12.069 12.9918C11.9547 13.0698 11.8326 13.1123 11.7027 13.1193C11.5729 13.1262 11.4439 13.0976 11.3157 13.0335L10 12.3718L8.68441 13.0255C8.55622 13.0897 8.42719 13.1162 8.29733 13.1049C8.16747 13.0937 8.04538 13.049 7.93108 12.971L6.59629 12.0993L4.3542 16.6666ZM3.54504 17.9166C3.25754 17.9166 3.04066 17.798 2.89441 17.5608C2.74802 17.3235 2.73892 17.0794 2.86712 16.8285L6.84629 8.75804C6.97448 8.50693 7.16059 8.30395 7.40462 8.14908C7.64879 7.99408 7.91455 7.91658 8.20191 7.91658H9.37504V2.83658C9.37504 2.62172 9.44691 2.44249 9.59066 2.29888C9.73427 2.15513 9.91344 2.08325 10.1282 2.08325H14.0609C14.1977 2.08325 14.3037 2.14256 14.379 2.26117C14.4543 2.37978 14.4599 2.50318 14.3959 2.63138L14.0096 3.37013C13.9818 3.42888 13.968 3.48603 13.968 3.54159C13.968 3.59714 13.9818 3.65429 14.0096 3.71304L14.3959 4.45179C14.4599 4.57999 14.4543 4.70339 14.379 4.822C14.3037 4.94061 14.1977 4.99992 14.0609 4.99992H10.625V7.91658H11.7227C12.0101 7.91658 12.2724 7.99193 12.5096 8.14263C12.7468 8.29318 12.9338 8.49402 13.0705 8.74513L17.1121 16.8285C17.2403 17.0794 17.2312 17.3235 17.0848 17.5608C16.9386 17.798 16.7217 17.9166 16.4342 17.9166H3.54504Z" fill="#161616" style="fill:#161616;fill:color(display-p3 0.0863 0.0863 0.0863);fill-opacity:1;"/>
+</g>
+</svg>
+```
+
 ### `src/flows/stocks/assets/tv-terminal.svg`
 
 ```tsx
@@ -21004,7 +21028,8 @@ export function Watchlists({ lists = watchlists, onOpen, onViewAll }: { lists?: 
             key={w.id}
             variant="card"
             as="button"
-            iconLeft={<Avatar initials={w.name.slice(0, 1)} size={40} />}
+            size="sm"
+            iconLeft={<Avatar initials={w.name.slice(0, 1)} size={32} />}
             label={w.name}
             description={t(w.count === 1 ? 'watchlists.one' : 'watchlists.many', { count: w.count })}
             iconRight={<Icon icon={msChevronRight} />}
@@ -21689,7 +21714,7 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
 }
 
 .statValue {
-  font: var(--l3-text-label-16);
+  font: var(--l3-text-label-14);
   white-space: nowrap;
 }
 
@@ -21735,7 +21760,7 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
   display: flex;
   align-items: baseline;
   gap: var(--l3-spacing-04);
-  font: var(--l3-text-label-16);
+  font: var(--l3-text-label-14);
 }
 
 .was {
@@ -21758,11 +21783,11 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
 }
 
 .highlightTitle {
-  font: var(--l3-text-heading-20);
+  font: var(--l3-text-heading-14);
 }
 
 .highlightValue {
-  font: var(--l3-text-heading-24);
+  font: var(--l3-text-heading-16);
   color: var(--l3-content-accent-success-default);
 }
 
@@ -22118,6 +22143,124 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
 
 .featureChips > * {
   flex: none;
+}
+
+/* ---- Trade Ideas (Invest.tsx TradeIdeas): centred card, same type as the cards above (14 name, 12 meta) ---- */
+.liveDot {
+  width: var(--l3-size-08);
+  height: var(--l3-size-08);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-accent-error-default);
+}
+
+.ideaCard {
+  text-align: center;
+}
+
+.ideaSymbol {
+  font: var(--l3-text-heading-14);
+}
+
+.ideaMoved {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: var(--l3-spacing-04);
+  font: var(--l3-text-description-12);
+  color: var(--l3-content-secondary);
+}
+
+.ideaActions {
+  align-self: stretch;
+}
+
+/* Trade Ideas cards: rounder than the default card (live app). */
+.ideaBox {
+  border-radius: var(--l3-radius-20);
+}
+
+/* Live dot blinks like a live indicator. */
+.liveDot {
+  animation: liveBlink 1.4s ease-out infinite;
+}
+
+@keyframes liveBlink {
+  /* The red dot stays; a white glow ring (the tag's content colour) grows out of it and fades, like a live pulse. */
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 80%, transparent); }
+  100% { box-shadow: 0 0 0 var(--l3-spacing-06) color-mix(in srgb, currentColor 0%, transparent); }
+}
+
+/* ---- Smart Invest tag (Figma 4727:633): a white pill pinned to the screen's right edge (rounded on the left only),
+   38 tall, 16 / 12 inside; a 132-wide window where "NSE/BSE Approved" and "Auto Buy & Sell" tick upwards. ---- */
+.smartTag[data-variant][data-size] {
+  --tag-surface: var(--l3-surface-primary);
+  --tag-border: var(--l3-border-light);
+  --tag-content: var(--l3-content-primary);
+  --tag-height: 38px; /* Figma: 36 + hairlines; L3 has no 38 size (L3 gap) */
+  --tag-padding-inline: 0px;
+  --tag-label-padding: 0px;
+  --tag-font: var(--l3-text-label-12);
+  padding-inline: var(--l3-spacing-16) var(--l3-spacing-12);
+  border-radius: var(--l3-radius-full) 0 0 var(--l3-radius-full);
+  margin-inline-end: calc(-1 * var(--l3-spacing-16)); /* runs to the screen edge, past the 16 page inset */
+  flex: none;
+}
+
+.ticker {
+  position: relative;
+  display: grid;
+  width: 132px; /* Figma ticker window; fits the longer label (L3 gap: no 132 size) */
+  overflow: hidden;
+}
+
+.tickerRow {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--l3-spacing-04);
+  white-space: nowrap;
+}
+
+.tickerIcon {
+  width: var(--l3-size-20);
+  height: var(--l3-size-20);
+  flex: none;
+}
+
+.tickerIn {
+  animation: tickerIn 300ms ease-out both;
+}
+
+.tickerOut {
+  animation: tickerOut 300ms ease-out both;
+}
+
+@keyframes tickerIn {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes tickerOut {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-100%); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liveDot, .tickerIn, .tickerOut { animation: none; }
+  .tickerOut { display: none; }
+}
+
+/* Highlights card: the whole card greys on hover and press (L3 state layers), though only Explore is tappable. */
+@media (hover: hover) {
+  .highlightBox:hover {
+    background-image: linear-gradient(var(--l3-state-layer-dark-hover), var(--l3-state-layer-dark-hover));
+  }
+}
+
+.highlightBox:active {
+  background-image: linear-gradient(var(--l3-state-layer-dark-pressed), var(--l3-state-layer-dark-pressed));
 }
 ```
 
@@ -23013,7 +23156,7 @@ export function FeatureChips({ items, label, onOpen, tone, raised = false }: { i
 ### `src/flows/stocks/components/Invest.tsx`
 
 ```tsx
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Avatar } from '@l3/components/Avatar'
 import { BrandLogo } from '@l3/components/BrandLogo'
 import { Button } from '@l3/components/Button'
@@ -23025,28 +23168,42 @@ import { Section } from '@l3/components/Section'
 import { SectionHeader } from '@l3/components/SectionHeader'
 import { Stack } from '@l3/components/Stack'
 import { Tag } from '@l3/components/Tag'
-import { msAutorenew, msChevronRight, msVerified } from '@l3/icons/material'
+import { msChevronRight } from '@l3/icons/material'
 import { usePreview } from '../../../shared/prototype'
 import { inr } from '../../../shared/data/format'
 import { Rail } from '../../../shared/ui/Rail'
-import { announcement, highlights, sectors, strategies } from '../data'
+import { announcement, highlights, sectors, strategies, tradeIdeas } from '../data'
+import { getCompany } from '../../../shared/data/companies'
 import { t } from '../copy'
 import styles from './Home.module.css'
+import approvedIcon from '../assets/smart-invest-approved.svg'
+import autoIcon from '../assets/smart-invest-auto.svg'
 
 const TAG_SWAP_MS = 3000
 
-/** Smart Invest's tag: "NSE/BSE Approved" and "Auto Buy & Sell" take turns, every 3 s (live app). */
+/** Smart Invest's tag (Figma 4727:633): a white pill pinned to the screen's right edge. "Auto Buy & Sell" and "NSE/BSE Approved" take
+ *  turns every 3 s; the new one rises from below as the old one leaves upwards. */
 function SmartInvestTag() {
   const { interactive } = usePreview()
-  const [auto, setAuto] = useState(false)
+  const [auto, setAuto] = useState(true)
+  const [swaps, setSwaps] = useState(0)
   useEffect(() => {
     if (!interactive) return
-    const timer = window.setInterval(() => setAuto((a) => !a), TAG_SWAP_MS)
+    const timer = window.setInterval(() => { setAuto((a) => !a); setSwaps((n) => n + 1) }, TAG_SWAP_MS)
     return () => window.clearInterval(timer)
   }, [interactive])
+  const row = (isAuto: boolean, cls: string, key: string) => (
+    <span key={key} className={[styles.tickerRow, cls].join(' ')} aria-hidden={cls === styles.tickerOut || undefined}>
+      <img src={isAuto ? autoIcon : approvedIcon} alt="" className={styles.tickerIcon} />
+      {t(isAuto ? 'smartInvest.tagAuto' : 'smartInvest.tag')}
+    </span>
+  )
   return (
-    <Tag color="success" iconLeft={<Icon icon={auto ? msAutorenew : msVerified} size={16} />} aria-live="polite">
-      {t(auto ? 'smartInvest.tagAuto' : 'smartInvest.tag')}
+    <Tag variant="secondary" color="neutral" size="md" className={styles.smartTag} aria-live="polite">
+      <span className={styles.ticker}>
+        {swaps > 0 && row(!auto, styles.tickerOut, `out-${swaps}`)}
+        {row(auto, swaps > 0 ? styles.tickerIn : '', `in-${swaps}`)}
+      </span>
     </Tag>
   )
 }
@@ -23055,7 +23212,12 @@ function SmartInvestTag() {
 export function SmartInvest({ onInvest, onOpen }: { onInvest?: (id: string) => void; onOpen?: (id: string) => void }) {
   return (
     <Stack as="section" gap="16" aria-label={t('smartInvest.title')}>
-      <Inset paddingInline="16" paddingBlock="00"><SectionHeader title={t('smartInvest.title')} tag={<SmartInvestTag />} /></Inset>
+      <Inset paddingInline="16" paddingBlock="00">
+        <Stack direction="horizontal" align="center" justify="between" gap="08">
+          <SectionHeader title={t('smartInvest.title')} />
+          <SmartInvestTag />
+        </Stack>
+      </Inset>
       <Rail label={t('smartInvest.railLabel')} visible={1.07}>
         {strategies.map((s) => (
           <Card
@@ -23069,13 +23231,13 @@ export function SmartInvest({ onInvest, onOpen }: { onInvest?: (id: string) => v
                   <span className={styles.cardMeta}>{t('smartInvest.monthlyCharges')}</span>
                   <span className={styles.price}>{inr(s.monthlyCharge, 0)} <span className={styles.was}>{inr(s.monthlyChargeWas, 0)}</span></span>
                 </span>
-                <Button variant="tertiary" onClick={() => onInvest?.(s.id)}>{t('smartInvest.investNow')}</Button>
+                <Button variant="primary" size="sm" onClick={() => onInvest?.(s.id)}>{t('smartInvest.investNow')}</Button>
               </Stack>
             }
           >
             <Section padding="12" gap="12">
               <Stack direction="horizontal" align="center" gap="12" className={styles.strategyHead}>
-                <Avatar icon={<BrandLogo brand="lemonn" variant="icon" size={24} decorative />} size={40} />
+                <Avatar icon={<BrandLogo brand="lemonn" variant="icon" size={24} decorative />} size={32} />
                 <span className={styles.strategyName}>{s.name}</span>
                 <span className={styles.strategyDeposit}>
                   <span className={styles.statValue}>{inr(s.minDeposit, 0)}</span>
@@ -23145,22 +23307,87 @@ export function Sectors({ onOpen, onViewAll }: { onOpen?: (id: string) => void; 
   )
 }
 
-/** Highlights: product spotlights — mutual funds (tax saving) and F&O (the index today). */
+/** Highlights: product spotlights — mutual funds (tax saving), F&O (the index today) and IPO (recent returns). */
 export function Highlights({ onExplore }: { onExplore?: (id: string) => void }) {
   return (
     <Stack as="section" gap="16" aria-label={t('highlights.title')}>
       <Inset paddingInline="16" paddingBlock="00"><SectionHeader title={t('highlights.title')} /></Inset>
       <Rail label={t('highlights.railLabel')} visible={1.67}>
         {highlights.map((h) => (
-          <Card key={h.id} className={styles.highlightBox} onClick={() => onExplore?.(h.id)} footer={<Button variant="tertiary" onClick={() => onExplore?.(h.id)}>{h.cta}</Button>}>
+          <Card key={h.id} className={styles.highlightBox} footer={<Button variant="secondary" size="sm" fullWidth onClick={() => onExplore?.(h.id)}>{h.cta}</Button>}>
             <span className={styles.highlightCard}>
               <span className={styles.highlightTitle}>{h.title}</span>
               <span className={styles.cardMeta}>{h.description}</span>
-              {h.id === 'mutual-funds' ? <span className={styles.highlightValue}>{h.value}</span> : <PriceChange value={h.changePct} size="lg" />}
+              {h.id === 'mutual-funds' ? <span className={styles.highlightValue}>{h.value}</span> : <PriceChange value={h.changePct} size="md" />}
               <span className={styles.cardMeta}>{h.caption}</span>
             </span>
           </Card>
         ))}
+      </Rail>
+    </Stack>
+  )
+}
+
+/** Trade Ideas (live app, Home, on the discover tint): one analyst call per card — the stock, the profit it targets, how
+ *  it moved this week, then Details (the stock page) and Buy. Same compact type as the cards above it (14 / 12). */
+export function TradeIdeas({ onStock, onBuy }: { onStock?: (symbol: string) => void; onBuy?: (symbol: string) => void }) {
+  // Endless, centred carousel: three copies of the ideas side by side; it starts on the middle copy and, when a swipe
+  // settles in the first or last copy, jumps one copy back silently, so it never reaches an end.
+  const railRef = useRef<HTMLDivElement>(null)
+  const settle = useRef<number | undefined>(undefined)
+  const loopIdeas = [0, 1, 2].flatMap((copy) => tradeIdeas.map((idea) => ({ idea, copy })))
+  const setWidth = (rail: HTMLDivElement) => {
+    const cards = rail.children as HTMLCollectionOf<HTMLElement>
+    return cards[tradeIdeas.length].offsetLeft - cards[0].offsetLeft
+  }
+  const centreOn = (rail: HTMLDivElement, index: number) => {
+    const card = rail.children[index] as HTMLElement
+    rail.scrollLeft = card.offsetLeft - (rail.clientWidth - card.offsetWidth) / 2
+  }
+  useEffect(() => {
+    if (railRef.current) centreOn(railRef.current, tradeIdeas.length)
+  }, [])
+  const onLoopScroll = () => {
+    window.clearTimeout(settle.current)
+    settle.current = window.setTimeout(() => {
+      const rail = railRef.current
+      if (!rail) return
+      const w = setWidth(rail)
+      if (rail.scrollLeft < w * 0.5) rail.scrollLeft += w
+      else if (rail.scrollLeft > w * 1.5) rail.scrollLeft -= w
+    }, 150)
+  }
+  return (
+    <Stack as="section" gap="16" aria-label={t('tradeIdeas.title')}>
+      <Inset paddingInline="16" paddingBlock="00">
+        <Stack direction="horizontal" align="center" justify="between" gap="08">
+          <SectionHeader title={t('tradeIdeas.title')} />
+          <Tag color="discover" variant="primary" iconLeft={<span className={styles.liveDot} aria-hidden="true" />}>{t('tradeIdeas.live')}</Tag>
+        </Stack>
+      </Inset>
+      <Rail label={t('tradeIdeas.railLabel')} visible={1.4} snap="center" railRef={railRef} onScroll={onLoopScroll}>
+        {loopIdeas.map(({ idea, copy }) => {
+          const company = getCompany(idea.symbol)
+          return (
+            <Card key={`${copy}-${idea.symbol}`} className={styles.ideaBox}>
+              <Stack gap="12" align="center" className={styles.ideaCard}>
+                <Avatar initials={company?.initials ?? idea.symbol.slice(0, 2)} src={company?.logoUrl} size={40} label={company?.name ?? idea.symbol} />
+                <Stack gap="04" align="center">
+                  <span className={styles.ideaSymbol}>{idea.symbol}</span>
+                  <PriceChange value={idea.potentialPct} size="md" />
+                  <span className={styles.cardMeta}>{t('tradeIdeas.potential')}</span>
+                </Stack>
+                <span className={styles.ideaMoved}>
+                  {t('tradeIdeas.movedBefore')} <PriceChange value={idea.moved7dPct} size="sm" arrow={false} /> {t('tradeIdeas.movedAfter')}
+                </span>
+                <Stack direction="horizontal" gap="08" className={styles.ideaActions}>
+                  <Button variant="secondary" size="sm" fullWidth onClick={() => onStock?.(idea.symbol)}>{t('tradeIdeas.details')}</Button>
+                  <Button variant="primary" size="sm" fullWidth onClick={() => onBuy?.(idea.symbol)}>{t('tradeIdeas.buy')}</Button>
+                </Stack>
+              </Stack>
+            </Card>
+          )
+        })}
       </Rail>
     </Stack>
   )
@@ -30131,6 +30358,14 @@ export function useLiveHeatmap(symbols: string[] = heatSymbols): HeatValue[] {
   "sectors.count": "{count} Stocks",
   "highlights.title": "Highlights",
   "highlights.railLabel": "Highlights",
+  "tradeIdeas.title": "Trade Ideas",
+  "tradeIdeas.railLabel": "Trade ideas",
+  "tradeIdeas.live": "Live Analysis",
+  "tradeIdeas.potential": "Potential profit",
+  "tradeIdeas.movedBefore": "Moved",
+  "tradeIdeas.movedAfter": "in last 7 days",
+  "tradeIdeas.details": "Details",
+  "tradeIdeas.buy": "Buy",
   "baskets.title": "Invest in Ideas",
   "baskets.description": "Curated industry-based stock offerings",
   "baskets.railLabel": "Idea baskets",
@@ -30761,10 +30996,11 @@ export const sectors: Sector[] = [
 /** Highlights: product spotlights with one number each. */
 export type Highlight =
   | { id: 'mutual-funds'; title: string; description: string; value: string; caption: string; cta: string }
-  | { id: 'fno'; title: string; description: string; changePct: number; caption: string; cta: string }
+  | { id: 'fno' | 'ipo'; title: string; description: string; changePct: number; caption: string; cta: string }
 export const highlights: Highlight[] = [
   { id: 'mutual-funds', title: 'Mutual Funds', description: 'Invest in Mutual Funds and save taxes upto', value: 'Rs 46,800', caption: 'Every year', cta: 'Explore' },
   { id: 'fno', title: 'F&O', description: 'Trade in Futures and Options', changePct: -0.54, caption: 'Nifty 50', cta: 'Explore' },
+  { id: 'ipo', title: 'IPO', description: 'Previous top 5 IPOs have given', changePct: 28.88, caption: 'Returns', cta: 'Explore' },
 ]
 
 /** Invest in ideas: curated baskets of stocks — a name, a line on what ties them together, and the stocks. No return:
@@ -31039,6 +31275,15 @@ export const stockHolding = (page: StockPageData): StockHolding => {
   // The TP/SL when the "TP/SL set on holding" setting is on: take profit 8% above the average, stop loss 5% below.
   return { qty: 2, avg, tp: tick(avg * 1.08), sl: tick(avg * 0.95) }
 }
+
+/** Trade Ideas (live app, Home): an analyst call per stock — the profit it targets and how it moved this week. */
+export type TradeIdea = { symbol: string; potentialPct: number; moved7dPct: number }
+export const tradeIdeas: TradeIdea[] = [
+  { symbol: 'DIVISLAB', potentialPct: 18.4, moved7dPct: 0.51 },
+  { symbol: 'HAL', potentialPct: 12.6, moved7dPct: -1.12 },
+  { symbol: 'TATASTEEL', potentialPct: 9.8, moved7dPct: 2.04 },
+  { symbol: 'TITAN', potentialPct: 7.2, moved7dPct: 0.36 },
+]
 ```
 
 ### `src/flows/stocks/index.tsx`
@@ -31623,8 +31868,13 @@ export function Glossary({ kind, onBack }: { kind: keyof typeof TERMS; onBack: (
 }
 
 /* Smart Invest sits on the brand tint, edge to edge. */
+.tinted[data-tint='discover'] {
+  background: var(--l3-surface-accent-discover-light);
+}
+
 .tinted[data-tint='brand'] {
-  background: var(--l3-surface-accent-brand-light);
+  /* Half-strength brand tint (L3 has no lighter brand surface: L3 gap). */
+  background: color-mix(in srgb, var(--l3-surface-accent-brand-light) 50%, var(--l3-surface-primary));
 }
 
 /*
@@ -32211,7 +32461,7 @@ import { viewUsStock } from '../../../shared/data/usStocks'
 import { MainNav, rememberStocksHome, takeStocksTab, type Section as NavSection } from '../../../shared/ui/MainNav'
 import { Screen } from '../../../shared/ui/Screen'
 import { Disclosure, IdeaBaskets } from '../components/Ideas'
-import { Announcement, Highlights, Sectors, SmartInvest } from '../components/Invest'
+import { Announcement, Highlights, Sectors, SmartInvest, TradeIdeas } from '../components/Invest'
 import { HoldingsSummary, HoldingsSwitcher, IndexPill, IndexStrip, ProductCards, type HoldingsView } from '../components/Overview'
 import { ProductRowF1 } from '../components/ProductRowF1'
 import { MarketSwitch, MarketTabs, PinnedMarketTabs, type Market } from '../components/MarketTabs'
@@ -33031,6 +33281,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
               <Announcement />
               <div data-home="sectors"><Sectors /></div>
               <div data-home="highlights"><Highlights /></div>
+              <Section paddingBlock="24" className={styles.tinted} data-tint="discover" data-home="trade-ideas"><TradeIdeas onStock={onStock} onBuy={onStock} /></Section>
               <div data-home="more"><IdeaBaskets onOpen={onIdea} /></div>
               <Disclosure />
             </Stack>
