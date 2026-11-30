@@ -285,6 +285,7 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 30 Nov: Indian order details, Trade history sheet: no trade times and no avg. price (prod's trade has price, shares and total only); Total row = total price + shares.
 - 30 Nov: Indian order details: a failed TP/SL leg's reason moves from the red "Failure reason" row to the header Aerobar (danger), as other statuses; Order status steps lose their times (prod's stepper gets labels only).
 - 30 Nov: Indian order details: the last Order status step follows the status: check (executed, partly executed), red cross (rejected), grey cross (cancelled, expired; FLAG L3 gap: no neutral ended step). App-wide: grey Aerobars on surface/secondary, not tertiary (src/local-tokens.css; FLAG L3 gap).
 - 30 Nov: Indian order details (us-stocks-105): TP/SL section in a Card, Edit as Tertiary Small (FLAG L3 gap: SectionHeader action is Ghost only); "Couldn't load this order" centred.
@@ -38419,10 +38420,10 @@ function TradesSheet({ open, order, onClose }: { open: boolean; order: InOrder; 
     >
       <KeyValueList
         aria-label="Trades"
-        total={{ label: 'Total', value: inr(total), caption: `${shares} shares · avg. ${inr(total / shares)}` }}
+        total={{ label: 'Total', value: inr(total), caption: `${shares} shares` }}
       >
         {fills.map((f, i) => (
-          <KeyValueRow key={i} label={`${f.qty} × ${inr(f.price)}`} caption={f.at} value={inr(f.qty * f.price)} />
+          <KeyValueRow key={i} label={`${f.qty} × ${inr(f.price)}`} value={inr(f.qty * f.price)} />
         ))}
       </KeyValueList>
     </BottomSheet>
@@ -40769,7 +40770,7 @@ export type InOrder = {
 }
 
 /** One trade: shares filled at a price, at a time. */
-export type InFill = { qty: number; price: number; at: string }
+export type InFill = { qty: number; price: number }
 
 /** A TP/SL leg on an order: its trigger as % from the entry and as a price, its order type, and where it is. */
 export type InTpslLeg = { pct: number; price: number; type: 'market' | 'limit'; status: 'pending' | 'executed' | 'cancelled' | 'failed' }
@@ -40786,7 +40787,7 @@ export const inOpenOrders: InOrder[] = [
 
 /** Finished orders — the History list, newest first. */
 export const inHistoryOrders: InOrder[] = [
-  { id: 'in-h1', sym: 'ITC', side: 'buy', type: 'market', product: 'Delivery', qty: 50, filled: 50, avgPrice: 258.65, status: 'executed', validity: 'Day', placedAt: '24 Nov, 9:16 AM', doneAt: '24 Nov, 9:16 AM', fills: [{ qty: 30, price: 258.6, at: '9:16:02 AM' }, { qty: 20, price: 258.72, at: '9:16:05 AM' }] },
+  { id: 'in-h1', sym: 'ITC', side: 'buy', type: 'market', product: 'Delivery', qty: 50, filled: 50, avgPrice: 258.65, status: 'executed', validity: 'Day', placedAt: '24 Nov, 9:16 AM', doneAt: '24 Nov, 9:16 AM', fills: [{ qty: 30, price: 258.6 }, { qty: 20, price: 258.72 }] },
   { id: 'in-h2', sym: 'SBIN', side: 'sell', type: 'limit', product: 'Intraday', qty: 20, filled: 20, limitPrice: 975, avgPrice: 975.2, status: 'executed', validity: 'Day', placedAt: '21 Nov, 10:02 AM', doneAt: '21 Nov, 10:04 AM' },
   { id: 'in-h3', sym: 'BHARTIARTL', side: 'buy', type: 'limit', product: 'Delivery', qty: 12, filled: 7, limitPrice: 1880, avgPrice: 1879.4, status: 'partial-executed', validity: 'Day', placedAt: '20 Nov, 1:48 PM', reason: '5 shares didn’t reach ₹1,880.00 before the market closed, so that part was cancelled.' },
   { id: 'in-h4', sym: 'ETERNAL', side: 'buy', type: 'market', product: 'Intraday', qty: 200, filled: 0, status: 'rejected', validity: 'Day', placedAt: '19 Nov, 3:22 PM', reason: 'Intraday orders close at 3:20 PM.' },
@@ -40879,7 +40880,7 @@ export const inStateOrders: InOrder[] = [
   { id: 'in-x3', sym: 'WIPRO', side: 'buy', type: 'market', product: 'Delivery', qty: 60, filled: 0, status: 'open', validity: 'Day', placedAt: '24 Nov, 11:31 AM', locked: { cancel: true, modify: true, why: LOCK_SENDING } },
   { id: 'in-x4', sym: 'HINDUNILVR', side: 'buy', type: 'limit', product: 'Delivery', qty: 5, filled: 0, limitPrice: 1815, status: 'open', validity: 'Day', placedAt: '24 Nov, 9:48 AM', cancelFails: true },
   // MTF, SIP, intraday GTT
-  { id: 'in-x5', sym: 'MARUTI', side: 'buy', type: 'market', product: 'Delivery', qty: 4, filled: 4, avgPrice: 11168.25, status: 'executed', validity: 'Day', placedAt: '24 Nov, 9:22 AM', doneAt: '24 Nov, 9:22 AM', mtf: { x: 4 }, fills: [{ qty: 3, price: 11167.5, at: '9:22:11 AM' }, { qty: 1, price: 11170.5, at: '9:22:12 AM' }] },
+  { id: 'in-x5', sym: 'MARUTI', side: 'buy', type: 'market', product: 'Delivery', qty: 4, filled: 4, avgPrice: 11168.25, status: 'executed', validity: 'Day', placedAt: '24 Nov, 9:22 AM', doneAt: '24 Nov, 9:22 AM', mtf: { x: 4 }, fills: [{ qty: 3, price: 11167.5 }, { qty: 1, price: 11170.5 }] },
   { id: 'in-x6', sym: 'NTPC', side: 'buy', type: 'market', product: 'Delivery', qty: 16, filled: 16, avgPrice: 302.45, status: 'executed', validity: 'Day', placedAt: '20 Nov, 9:15 AM', doneAt: '20 Nov, 9:15 AM', sip: 'regular' },
   { id: 'in-x7', sym: 'TITAN', side: 'buy', type: 'market', product: 'Delivery', qty: 4, filled: 4, avgPrice: 4348.6, status: 'executed', validity: 'Day', placedAt: '15 Nov, 9:15 AM', doneAt: '15 Nov, 9:15 AM', sip: 'boosted', mtf: { x: 4, boosted: true } },
   { id: 'in-x8', sym: 'SUNPHARMA', side: 'buy', type: 'limit', product: 'Intraday', qty: 10, filled: 0, triggerPrice: 1745, limitPrice: 1748, status: 'gtt', validity: 'GTT', placedAt: '24 Nov, 9:40 AM' },
