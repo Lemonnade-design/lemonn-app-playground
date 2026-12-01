@@ -170,6 +170,7 @@ From `src/shared/data/user.ts` (fictional sample user) and `data.ts`:
 - **Bank picker:** `BankRow` / `BankSheet` (src/shared/ui/BankPicker.tsx) are L3 ListCell, Avatar, Radio and the shared Sheet — bank logos come from the company logos (HDFC Bank, ICICI Bank).
 
 ### Changelog
+- 1 Dec: Add money limit lines — the ✓ / ✕ is centred on its text line (it sat ~4 lower).
 
 - 2026-12-01 — Add money lists the deposit limits under the amount as two check lines (like the live app): UPI ₹100 – ₹5,00,000, net banking ₹100 – ₹50,00,000 (live app). UPI limit back to ₹5,00,000 (the live app now shows 5 lakh); the line under the amount reads "Min ₹100 · Max ₹50,00,000".
 - 2026-11-30 — Payment options (deposit-19, 22 above ₹5 lakh), More UPI apps sheet (20), Bank transfer (21), Net banking handoff (23), Deposit pending (24), Deposit error (25), from the live Flutter app. Add ₹X now goes to Payment options. UPI limit corrected to ₹5,00,000 (was ₹5,00,000); Max is ₹50,00,000; above ₹5,00,000 → net banking. The receipt names the method used.
@@ -1030,6 +1031,16 @@ export function BankFailed({ onRetry, onBack }: { onRetry?: () => void; onBack?:
   flex: 1;
   font: var(--l3-text-description-12);
   color: var(--l3-content-secondary);
+}
+
+/* The ✓ / ✕ before a note line: a box as tall as the note's one line (Description 12, 16), the 16 icon centred in it —
+   as an inline span it took the page's taller line box and sat ~4 below the text (1 Dec, user). */
+.noteOk,
+.noteNo {
+  display: flex;
+  align-items: center;
+  height: 1lh;
+  font: var(--l3-text-description-12);
 }
 
 .noteOk {

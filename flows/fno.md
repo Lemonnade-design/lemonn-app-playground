@@ -704,6 +704,7 @@ From a product brief: surface short-term moves with the options contract to trad
 
 ### Changelog
 - 1 Dec: Hot picks heading drops its description — only "Hot picks" and its ⓘ, which opens "What are hot picks?": what they are, what sets them off, how fresh they are, what a tap does, and that they show what's moving, not what to buy (Got it).
+- 1 Dec: F&O home V2 is the default ("F&O home" setting). Its hero ends in the big cards (Zing card + index cards) for good: the "Hero cards" setting is gone and V1 · Ticker (Zing chip + running ticker capsule, pinned under the tabs on scroll) is archived in `archive/HeroTickerV1.tsx` (+ its CSS, the heroTicker data and the sticky hook).
 - 1 Dec: Hot picks rail shows 1.2 cards — each card is (rail − gap) / 1.2 wide (290 at 392), so a fifth of the next one peeks.
 - 1 Dec: F&O home hero label is one phrase — "Total Equity P&L" / "Today's Equity P&L" (Commodity the same) — instead of "Equity F&O • Total P&L".
 - 2026-12-01 · **Market signals exploration** (fno-90 … 95, `signals/`): signal card, sheet, home rail ± track record, Zing-style toast. Shared: toasts now clear the floating navbar (Screen.module.css).
@@ -1778,6 +1779,369 @@ function useWidth(ref: React.RefObject<HTMLElement | null>, fallback: number) {
     return () => observer.disconnect()
   }, [ref])
   return width
+}
+```
+
+### `src/flows/fno/archive/HeroTickerV1.module.css`
+
+```css
+/* ARCHIVED 2026-12-01 (user: Hero cards V2 is the default, V1 archived). F&O home V2's "Hero cards" V1 · Ticker styles, as
+   they were in components/HomeTopV2.module.css: the hero's last row (Zing chip + ticker capsule) and the ticker
+   pinned under the product tabs (StuckTicker). */
+.row {
+  position: relative;
+}
+
+/* The last row: the Zing chip, then the ticker capsule taking the rest. */
+.row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--l3-spacing-08);
+}
+
+.row.row .zing.zing[data-interactive] { /* outranks F&O's flatCards border */
+  flex: none;
+  width: auto; /* L3 Card fills its row by default */
+  border-radius: var(--l3-radius-full);
+  background: linear-gradient(180deg, var(--l3-surface-accent-zing-light), var(--l3-surface-primary));
+  box-shadow: inset 0 0 0 1px var(--l3-border-accent-zing-default); /* 1px outline */
+}
+.zingFace {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-06);
+  height: 100%;
+  padding-inline: var(--l3-spacing-12) var(--l3-spacing-08);
+}
+.zingFace img {
+  display: block;
+  width: auto;
+}
+
+/* Stocks' index pill: an outlined capsule, the items running left. */
+.capsule {
+  flex: 1;
+  min-width: 0;
+  padding-block: var(--l3-spacing-08);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light); /* 1px outline */
+}
+
+.view {
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, transparent, #000 var(--l3-spacing-16), #000 calc(100% - var(--l3-spacing-16)), transparent);
+}
+.view::-webkit-scrollbar {
+  display: none;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  padding-inline-start: var(--l3-spacing-12);
+  animation: fno-ticker 30s linear infinite; /* FLAG: no L3 motion token for a marquee's pace */
+}
+.capsule:hover .track,
+.capsule:active .track,
+.capsule:focus-within .track {
+  animation-play-state: paused;
+}
+@keyframes fno-ticker {
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track { animation: none; }
+  .view { mask-image: none; }
+}
+
+.tickerRow {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--l3-spacing-12);
+  padding-inline-end: var(--l3-spacing-12);
+}
+.tickerItem {
+  flex: none;
+}
+
+.tick {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  white-space: nowrap;
+}
+.tickName {
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-label-12);
+}
+.tickValue {
+  font: var(--l3-text-label-12);
+}
+
+.divider {
+  flex: none;
+  align-self: stretch;
+  border-left: 1px solid var(--l3-border-light); /* 1px hairline */
+}
+
+/* Ticker items sit bare in the capsule (as on Stocks): no card border. F&O's flatCards rule gives every clickable card
+   one, so this outranks it (repeated classes). */
+.capsule.capsule .tickCard.tickCard[data-interactive] {
+  box-shadow: none;
+}
+
+/* The Zing chip's count (30 Nov, the user): an L3 zing Tag, fully rounded, black on honey 300, the same in light and dark.
+   L3 gap: no Tag colour for it (base tokens, not themed). */
+.zingCount {
+  border-radius: var(--l3-radius-full);
+  background-color: var(--l3-base-hue-honey-300);
+  color: var(--l3-base-hue-honey-900); /* 30 Nov, the user: the number in yellow 800–900 */
+}
+/* On landing the Zing chip is the logo alone and the ticker is wider; after a beat the count opens up (its width
+   grows from 0, the ticker gives way) and pops in. FLAG (L3 gap): local entrance, L3 motion tokens. */
+.zingCountIn {
+  display: grid;
+  grid-template-columns: 1fr;
+  flex: none; /* the chip doesn't squeeze it (overflow would let it shrink to nothing) */
+  overflow: hidden; /* the closed count takes no room */
+  animation: zing-count-open var(--l3-motion-duration-long) var(--l3-motion-easing-standard) 700ms both;
+}
+.zingCountIn > * {
+  display: flex;
+  min-width: 0; /* a box with no padding of its own: closed, it takes no width at all */
+  animation: zing-count-pop var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) 800ms both;
+}
+@keyframes zing-count-open {
+  from { grid-template-columns: 0fr; margin-inline-start: calc(-1 * var(--l3-spacing-06)); }
+  to { grid-template-columns: 1fr; margin-inline-start: 0; }
+}
+@keyframes zing-count-pop {
+  from { opacity: 0; scale: 0.6; }
+  to { opacity: 1; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zingCountIn, .zingCountIn > * { animation: none; }
+}
+
+/* The ticker pinned under the tabs (StuckTicker). --p: 0 where the hero's row is, 1 stuck; --y: px still to go; --zw:
+   the Zing chip's width. The chip's slot closes (and the chip slides out to the left) while the capsule widens from
+   16 in to edge to edge and from 32 high to 40 (8 → 12 above and below), round ends squaring off, its outline turning
+   into the bar's hairline. */
+.stuckTicker {
+  --p: 0;
+  --y: 0;
+  --zw: 0px;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: stretch;
+  padding-inline: calc(var(--l3-spacing-16) * (1 - var(--p)));
+  translate: 0 calc(var(--y) * 1px);
+  visibility: hidden;
+  pointer-events: none;
+}
+.stuckTicker[data-on] {
+  visibility: visible;
+}
+.stuckTicker[data-stuck] {
+  pointer-events: auto;
+}
+.stuckZing {
+  display: flex;
+  flex: none;
+  width: calc(var(--zw) * (1 - var(--p)));
+  margin-inline-end: calc(var(--l3-spacing-08) * (1 - var(--p)));
+}
+.stuckZing > * {
+  flex: none;
+  translate: calc(-1 * (var(--zw) + var(--l3-spacing-16)) * var(--p)) 0;
+}
+.stuckZing .zing.zing.zing[data-interactive] {
+  flex: none;
+  width: var(--zw);
+  border-radius: var(--l3-radius-full);
+  background: linear-gradient(180deg, var(--l3-surface-accent-zing-light), var(--l3-surface-primary));
+  box-shadow: inset 0 0 0 1px var(--l3-border-accent-zing-default); /* 1px outline */
+}
+.stuckTicker .capsule {
+  padding-block: calc(var(--l3-spacing-08) + var(--l3-spacing-04) * var(--p));
+  border-radius: calc(var(--l3-radius-16) * (1 - var(--p))); /* 16 = round on the 32 capsule */
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--l3-border-light) calc((1 - var(--p)) * 100%), transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--l3-border-light) calc(var(--p) * 100%), transparent); /* 1px outline → 1px hairline */
+}
+.stuckTicker .view {
+  padding-inline: calc(var(--l3-spacing-04) * var(--p));
+}
+```
+
+### `src/flows/fno/archive/HeroTickerV1.tsx`
+
+```tsx
+// ARCHIVED 2026-12-01 — not in the app (user: "Hero cards" V2 · Big cards is the default, V1 archived). F&O home V2's
+// "Hero cards" V1 · Ticker, as it was in components/HomeTopV2.tsx and screens/Home.tsx: the hero's last row is the Zing
+// signals chip beside a ticker capsule (the F&O indices, or the MCX near-month futures), and that row pins under the
+// product tabs as the page scrolls (StuckTicker, led by useStuckTicker). To bring it back: render <HeroTickerRow> in
+// PnlHero in place of the big cards, put <StuckTicker> in ProductTabsV2's children in Home.tsx with useStuckTicker,
+// and restore the "Hero cards" option in fno/index.tsx (git history has it).
+import { forwardRef, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { Card } from '@l3/components/Card'
+import { PriceChange } from '@l3/components/PriceChange'
+import { Stack } from '@l3/components/Stack'
+import { Tag } from '@l3/components/Tag'
+import { liveQuote, useLiveTick } from '../../../shared/data/live'
+import { t } from '../copy'
+import zing from '../assets/zing.svg'
+import type { Product } from '../screens/Home'
+import styles from './HeroTickerV1.module.css'
+
+/** The hero's ticker capsule: the F&O indices (Equity) or the MCX near-month futures (Commodities). */
+export type TickerItem = { id: string; name: string; value: number; changePct: number }
+export const heroTicker: Record<'equity' | 'commodities', TickerItem[]> = {
+  equity: [
+    { id: 'nifty', name: 'NIFTY 50', value: 25133.4, changePct: 0.42 },
+    { id: 'sensex', name: 'SENSEX', value: 82364.8, changePct: 0.38 },
+    { id: 'banknifty', name: 'BANK NIFTY', value: 55418.2, changePct: -0.21 },
+    { id: 'finnifty', name: 'FIN NIFTY', value: 26402.65, changePct: 0.17 },
+    { id: 'midcpnifty', name: 'MIDCAP NIFTY', value: 12890.3, changePct: -0.64 },
+  ],
+  commodities: [
+    { id: 'gold', name: 'GOLD', value: 76840, changePct: -5.17 },
+    { id: 'silver', name: 'SILVER', value: 91250, changePct: 1.58 },
+    { id: 'crude', name: 'CRUDE OIL', value: 5912, changePct: 4.12 },
+    { id: 'gas', name: 'NATURAL GAS', value: 268.4, changePct: 2.43 },
+  ],
+}
+
+type HeroProduct = Exclude<Product, 'strategies'>
+const tickerLabel = (product: HeroProduct) => t(product === 'commodities' ? 'v2.ticker.commodities' : 'v2.ticker.equity')
+
+/** The hero's last row: the Zing chip, then the ticker capsule taking the rest. */
+export function HeroTickerRow({ product, onSignals, onTicker }: { product: HeroProduct; onSignals: () => void; onTicker: (name: string) => void }) {
+  return (
+    <div className={styles.row} data-hero-row="">
+      <ZingChip product={product} animate onSignals={onSignals} />
+      <TickerCapsule key={product} items={heroTicker[product]} onItem={onTicker} label={tickerLabel(product)} />
+    </div>
+  )
+}
+
+/** The Zing signals chip: the logo and the count. `animate`: lands without the count, then it opens up (30 Nov, the
+ * user: "so that user focuses on that thing"); again on every product. */
+function ZingChip({ product, animate = false, onSignals }: { product: Product; animate?: boolean; onSignals: () => void }) {
+  const count = <Tag color="zing" size="sm" className={styles.zingCount}>{t('v2.zingCount')}</Tag>
+  return (
+    <Card variant="flat" padding="none" className={styles.zing} onClick={onSignals} aria-label={t('v2.zing')}>
+      <span className={styles.zingFace}>
+        <img src={zing} alt="" height={16} />
+        {animate ? <span key={product} className={styles.zingCountIn}><span>{count}</span></span> : count}
+      </span>
+    </Card>
+  )
+}
+
+/**
+ * The hero's last row pinned under the product tabs (30 Nov, the user: "the ticker will be sticky on top … like on the
+ * stocks page"). Drawn over the hero's own row (which hides) once it comes within the run of the tabs, led by the scroll
+ * (useStuckTicker sets --p 0 → 1 and --y, the px still to go): the Zing chip slides out to the left and the capsule
+ * opens out to a full-width bar, round ends squaring off, outline → hairline. Scrolling back plays it in reverse.
+ * FLAG (L3 gap): hand-made sticky bar, as Stocks' (L3 has no collapsing header).
+ */
+export const StuckTicker = forwardRef<HTMLDivElement, { product: HeroProduct; stuck: boolean; onSignals: () => void; onTicker: (name: string) => void }>(
+  function StuckTicker({ product, stuck, onSignals, onTicker }, ref) {
+    return (
+      <div ref={ref} className={styles.stuckTicker} data-stuck={stuck || undefined} inert={!stuck || undefined} aria-hidden={!stuck || undefined}>
+        <div className={styles.stuckZing}><ZingChip product={product} onSignals={onSignals} /></div>
+        <TickerCapsule key={product} items={heroTicker[product]} onItem={onTicker} label={tickerLabel(product)} />
+      </div>
+    )
+  },
+)
+
+/** The scroll distance (px) over which the hero's ticker row grows into the bar under the tabs (Stocks' TICKER_RUN). */
+const TICKER_RUN = 56
+
+/** Leads StuckTicker from the page's scroll. `root`: the home's content (its parent scrolls). Returns the bar's ref and
+ * whether it is fully stuck. */
+export function useStuckTicker(root: RefObject<HTMLDivElement | null>, active: boolean, product: Product) {
+  const stuckBar = useRef<HTMLDivElement>(null)
+  const [tickerStuck, setTickerStuck] = useState(false)
+  const stuckNow = useRef(false)
+  useLayoutEffect(() => {
+    const body = root.current?.parentElement
+    if (!active || !body) return
+    const place = () => {
+      const bar = stuckBar.current
+      const tabs = bar?.parentElement
+      const rows = [...(root.current?.querySelectorAll<HTMLElement>('[data-hero-row]') ?? [])]
+      const own = rows.find((el) => !el.closest('[inert]'))
+      if (!bar || !tabs || !own) return
+      const scale = body.getBoundingClientRect().width / body.offsetWidth || 1 // the preview draws the phone scaled
+      const gap = (own.getBoundingClientRect().top - tabs.getBoundingClientRect().bottom) / scale
+      const progress = Math.max(0, Math.min(1, 1 - gap / TICKER_RUN))
+      const on = progress > 0
+      if (on && !bar.hasAttribute('data-on')) {
+        // Take over from the hero's row exactly: the same chip width, the marquee at the same point.
+        bar.style.setProperty('--zw', `${(own.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0}px`)
+        const from = own.querySelector('[class*="track"]')?.getAnimations()[0]
+        const to = bar.querySelector('[class*="track"]')?.getAnimations()[0]
+        if (from && to) to.currentTime = from.currentTime
+      }
+      bar.style.setProperty('--p', progress.toFixed(4))
+      bar.style.setProperty('--y', Math.max(0, gap).toFixed(2))
+      bar.toggleAttribute('data-on', on)
+      for (const el of rows) el.style.visibility = el === own && on ? 'hidden' : ''
+      const stuck = progress >= 1
+      if (stuck !== stuckNow.current) { stuckNow.current = stuck; setTickerStuck(stuck) }
+    }
+    place()
+    body.addEventListener('scroll', place, { passive: true })
+    return () => body.removeEventListener('scroll', place)
+  }, [root, active, product])
+  return { stuckBar, tickerStuck }
+}
+
+/**
+ * The ticker capsule (Stocks' index pill): one outlined capsule, the items running slowly to the left, each with its
+ * level and change (ticking like the Stocks home). Stops while a finger or the pointer is on
+ * it; with reduced motion it stands still and scrolls by hand.
+ */
+function TickerCapsule({ items, label, onItem }: { items: TickerItem[]; label: string; onItem: (name: string) => void }) {
+  const at = useLiveTick()
+  const row = (copy: boolean) => (
+    <div className={styles.tickerRow} aria-hidden={copy || undefined}>
+      {items.map((item) => {
+        const live = liveQuote(`fno-${item.id}`, item.value, item.changePct, at)
+        return (
+          <Stack key={item.id} direction="horizontal" align="center" gap="12" className={styles.tickerItem}>
+            <Card variant="flat" padding="none" className={styles.tickCard} onClick={() => onItem(item.name)}>
+              <span className={styles.tick}>
+                <span className={styles.tickName}>{item.name}</span>
+                <span className={styles.tickValue}>{Math.round(live.price).toLocaleString('en-IN')}</span>
+                <PriceChange value={live.changePct} size="sm" />
+              </span>
+            </Card>
+            <span className={styles.divider} aria-hidden="true" />
+          </Stack>
+        )
+      })}
+    </div>
+  )
+  return (
+    <div className={styles.capsule} role="region" aria-label={label}>
+      <div className={styles.view}>
+        <div className={styles.track}>
+          {row(false)}
+          {row(true)}
+        </div>
+      </div>
+    </div>
+  )
 }
 ```
 
@@ -7628,8 +7992,7 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
   pointer-events: none;
 }
 
-.value,
-.row {
+.value {
   position: relative;
 }
 
@@ -7715,70 +8078,59 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
   mask-image: linear-gradient(to right, transparent calc(var(--zing-w, 0px) - var(--l3-spacing-08)), var(--l3-content-primary) calc(var(--zing-w, 0px) + var(--l3-spacing-16)));
 }
 
-/* The last row: the Zing chip, then the ticker capsule taking the rest. */
-.row {
-  display: flex;
-  align-items: stretch;
-  gap: var(--l3-spacing-08);
-}
 
-.row.row .zing.zing[data-interactive] { /* outranks F&O's flatCards border */
-  flex: none;
-  width: auto; /* L3 Card fills its row by default */
-  border-radius: var(--l3-radius-full);
-  background: linear-gradient(180deg, var(--l3-surface-accent-zing-light), var(--l3-surface-primary));
-  box-shadow: inset 0 0 0 1px var(--l3-border-accent-zing-default); /* 1px outline */
+/* The index bar under the product tabs (ScrollTicker): edge to edge, 12 above and below, a hairline at its foot. Hidden
+   behind the tabs' foot until the hero's cards have scrolled away, then it slides down into place. */
+/* The clip under the tabs' foot: the bar slides out from behind the action bar (1 Dec, the user), never over it. */
+.scrollTickerClip {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
-.zingFace {
-  display: flex;
-  align-items: center;
-  gap: var(--l3-spacing-06);
-  height: 100%;
-  padding-inline: var(--l3-spacing-12) var(--l3-spacing-08);
-}
-.zingFace img {
-  display: block;
-  width: auto;
-}
-
-/* Stocks' index pill: an outlined capsule, the items running left. */
-.capsule {
-  flex: 1;
-  min-width: 0;
-  padding-block: var(--l3-spacing-08);
-  border-radius: var(--l3-radius-full);
+.scrollTicker {
+  pointer-events: auto;
+  padding-block: var(--l3-spacing-12);
   background: var(--l3-surface-primary);
-  box-shadow: inset 0 0 0 1px var(--l3-border-light); /* 1px outline */
+  border-bottom: 1px solid var(--l3-border-light); /* 1px hairline */
+  translate: 0 -100%;
+  visibility: hidden;
+  transition: translate var(--l3-motion-duration-medium) var(--l3-motion-easing-standard), visibility 0s linear var(--l3-motion-duration-medium);
 }
-
-.view {
+.scrollTicker[data-on] {
+  translate: 0 0;
+  visibility: visible;
+  transition: translate var(--l3-motion-duration-medium) var(--l3-motion-easing-decelerate), visibility 0s;
+}
+.tickerView {
   overflow-x: auto;
   scrollbar-width: none;
   mask-image: linear-gradient(to right, transparent, #000 var(--l3-spacing-16), #000 calc(100% - var(--l3-spacing-16)), transparent);
 }
-.view::-webkit-scrollbar {
+.tickerView::-webkit-scrollbar {
   display: none;
 }
-
-.track {
+.tickerTrack {
   display: flex;
   width: max-content;
-  padding-inline-start: var(--l3-spacing-12);
-  animation: fno-ticker 30s linear infinite; /* FLAG: no L3 motion token for a marquee's pace */
+  padding-inline-start: var(--l3-spacing-16);
+  animation: fno-scroll-ticker 30s linear infinite; /* FLAG: no L3 motion token for a marquee's pace */
 }
-.capsule:hover .track,
-.capsule:active .track,
-.capsule:focus-within .track {
+.scrollTicker:hover .tickerTrack,
+.scrollTicker:active .tickerTrack,
+.scrollTicker:focus-within .tickerTrack {
   animation-play-state: paused;
 }
-@keyframes fno-ticker {
+@keyframes fno-scroll-ticker {
   to { transform: translateX(-50%); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .track { animation: none; }
-  .view { mask-image: none; }
+  .tickerTrack { animation: none; }
+  .tickerView { mask-image: none; }
+  .scrollTicker, .scrollTicker[data-on] { transition: none; }
 }
-
 .tickerRow {
   display: flex;
   flex: none;
@@ -7789,7 +8141,6 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
 .tickerItem {
   flex: none;
 }
-
 .tick {
   display: flex;
   align-items: center;
@@ -7801,105 +8152,19 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
   font: var(--l3-text-label-12);
 }
 .tickValue {
+  color: var(--l3-content-primary);
   font: var(--l3-text-label-12);
+  font-variant-numeric: tabular-nums;
 }
-
-.divider {
+.tickDivider {
   flex: none;
   align-self: stretch;
   border-left: 1px solid var(--l3-border-light); /* 1px hairline */
 }
-
-/* Ticker items sit bare in the capsule (as on Stocks): no card border. F&O's flatCards rule gives every clickable card
-   one, so this outranks it (repeated classes). */
-.capsule.capsule .tickCard.tickCard[data-interactive] {
+/* Items sit bare in the bar (as on Stocks): F&O's flatCards rule borders every clickable card, so this outranks it. */
+.scrollTicker .tickCard.tickCard.tickCard[data-interactive] {
   box-shadow: none;
-}
-
-/* The Zing chip's count (30 Nov, the user): an L3 zing Tag, fully rounded, black on honey 300, the same in light and dark.
-   L3 gap: no Tag colour for it (base tokens, not themed). */
-.zingCount {
-  border-radius: var(--l3-radius-full);
-  background-color: var(--l3-base-hue-honey-300);
-  color: var(--l3-base-hue-honey-900); /* 30 Nov, the user: the number in yellow 800–900 */
-}
-/* On landing the Zing chip is the logo alone and the ticker is wider; after a beat the count opens up (its width
-   grows from 0, the ticker gives way) and pops in. FLAG (L3 gap): local entrance, L3 motion tokens. */
-.zingCountIn {
-  display: grid;
-  grid-template-columns: 1fr;
-  flex: none; /* the chip doesn't squeeze it (overflow would let it shrink to nothing) */
-  overflow: hidden; /* the closed count takes no room */
-  animation: zing-count-open var(--l3-motion-duration-long) var(--l3-motion-easing-standard) 700ms both;
-}
-.zingCountIn > * {
-  display: flex;
-  min-width: 0; /* a box with no padding of its own: closed, it takes no width at all */
-  animation: zing-count-pop var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) 800ms both;
-}
-@keyframes zing-count-open {
-  from { grid-template-columns: 0fr; margin-inline-start: calc(-1 * var(--l3-spacing-06)); }
-  to { grid-template-columns: 1fr; margin-inline-start: 0; }
-}
-@keyframes zing-count-pop {
-  from { opacity: 0; scale: 0.6; }
-  to { opacity: 1; scale: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .zingCountIn, .zingCountIn > * { animation: none; }
-}
-
-/* The ticker pinned under the tabs (StuckTicker). --p: 0 where the hero's row is, 1 stuck; --y: px still to go; --zw:
-   the Zing chip's width. The chip's slot closes (and the chip slides out to the left) while the capsule widens from
-   16 in to edge to edge and from 32 high to 40 (8 → 12 above and below), round ends squaring off, its outline turning
-   into the bar's hairline. */
-.stuckTicker {
-  --p: 0;
-  --y: 0;
-  --zw: 0px;
-  position: absolute;
-  top: 100%;
-  right: 0;
-  left: 0;
-  display: flex;
-  align-items: stretch;
-  padding-inline: calc(var(--l3-spacing-16) * (1 - var(--p)));
-  translate: 0 calc(var(--y) * 1px);
-  visibility: hidden;
-  pointer-events: none;
-}
-.stuckTicker[data-on] {
-  visibility: visible;
-}
-.stuckTicker[data-stuck] {
-  pointer-events: auto;
-}
-.stuckZing {
-  display: flex;
-  flex: none;
-  width: calc(var(--zw) * (1 - var(--p)));
-  margin-inline-end: calc(var(--l3-spacing-08) * (1 - var(--p)));
-}
-.stuckZing > * {
-  flex: none;
-  translate: calc(-1 * (var(--zw) + var(--l3-spacing-16)) * var(--p)) 0;
-}
-.stuckZing .zing.zing.zing[data-interactive] {
-  flex: none;
-  width: var(--zw);
-  border-radius: var(--l3-radius-full);
-  background: linear-gradient(180deg, var(--l3-surface-accent-zing-light), var(--l3-surface-primary));
-  box-shadow: inset 0 0 0 1px var(--l3-border-accent-zing-default); /* 1px outline */
-}
-.stuckTicker .capsule {
-  padding-block: calc(var(--l3-spacing-08) + var(--l3-spacing-04) * var(--p));
-  border-radius: calc(var(--l3-radius-16) * (1 - var(--p))); /* 16 = round on the 32 capsule */
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--l3-border-light) calc((1 - var(--p)) * 100%), transparent),
-    inset 0 -1px 0 color-mix(in srgb, var(--l3-border-light) calc(var(--p) * 100%), transparent); /* 1px outline → 1px hairline */
-}
-.stuckTicker .view {
-  padding-inline: calc(var(--l3-spacing-04) * var(--p));
+  background: none;
 }
 ```
 
@@ -7914,8 +8179,8 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
 //   they sit in the Screen's top, so they stay put while the page scrolls.
 // - PnlHero: Stocks' holdings hero for F&O — "<PRODUCT> • TOTAL P&L" (tap: Total ⇄ Today), the P&L with ↗ (opens
 //   Positions), the change as a rounded tag, the product's wash rising to the rounded foot, and its last row the Zing
-//   signals chip beside the index (or commodity) ticker capsule.
-import { forwardRef, useCallback, useState, type KeyboardEvent, type ReactNode } from 'react'
+//   card and the index (or commodity) cards.
+import { useCallback, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Card } from '@l3/components/Card'
 import { Icon } from '@l3/components/Icon'
 import { MaskIcon } from '@l3/components/MaskIcon'
@@ -7926,13 +8191,10 @@ import { Tag } from '@l3/components/Tag'
 import { msArrowDropDown, msArrowDropUp, msArrowOutward } from '@l3/icons/material'
 import { lmSwitchArrowVertical } from '@l3/icons/lemonnade'
 import { DashEntry } from '../../../shared/ui/dash/DashEntry'
-import { useFlowOption } from '../../../shared/prototype'
 import { MarketIndices } from './Overview'
 import { SearchWalletActions } from '../../../shared/ui/TopBarAction'
-import { liveQuote, useLiveTick } from '../../../shared/data/live'
-import { heroIndices, heroPnl, heroTicker, type TickerItem } from '../data'
+import { heroIndices, heroPnl } from '../data'
 import { t } from '../copy'
-import zing from '../assets/zing.svg'
 // The Equity tab's icon: the bottom navbar's inactive F&O icon (30 Nov, the user), copied from shared/ui/assets/floating-nav/fno.svg.
 import equity from '../assets/equity-tab.svg'
 import commodities from '../assets/commodities-tab.svg'
@@ -7978,21 +8240,57 @@ export function ProductTabsV2({ value, onChange, children }: { value: Product; o
   )
 }
 
+/**
+ * The index bar under the product tabs (1 Dec, the user: "on scroll we will have a fixed marquee similar to stocks home").
+ * Unlike Stocks it doesn't grow out of the hero (the hero has big cards, not a capsule): it slides in from under the tabs
+ * once the hero's cards have scrolled out of sight, and back out when they return. The same items as the cards, running
+ * slowly to the left; stops under a finger; stands still with reduced motion.
+ * FLAG (L3 gap): hand-made sticky marquee, as Stocks' (L3 has no ticker).
+ */
+export function ScrollTicker({ product, shown, onTicker }: { product: Exclude<Product, 'strategies'>; shown: boolean; onTicker: (name: string) => void }) {
+  const items = heroIndices[product]
+  const row = (copy: boolean) => (
+    <div className={styles.tickerRow} aria-hidden={copy || undefined}>
+      {items.map((item) => (
+        <Stack key={item.name} direction="horizontal" align="center" gap="12" className={styles.tickerItem}>
+          <Card variant="flat" padding="none" className={styles.tickCard} onClick={() => onTicker(item.name)}>
+            <span className={styles.tick}>
+              <span className={styles.tickName}>{item.name}</span>
+              <span className={styles.tickValue}>{item.price}</span>
+              <PriceChange value={Math.sign(item.change) * parseFloat(item.percent)} size="sm" />
+            </span>
+          </Card>
+          <span className={styles.tickDivider} aria-hidden="true" />
+        </Stack>
+      ))}
+    </div>
+  )
+  return (
+    <div className={styles.scrollTickerClip}>
+    <div className={styles.scrollTicker} data-on={shown || undefined} inert={!shown || undefined} aria-hidden={!shown || undefined} role="region" aria-label={t(product === 'commodities' ? 'v2.ticker.commodities' : 'v2.ticker.equity')}>
+      <div className={styles.tickerView}>
+        <div key={product} className={styles.tickerTrack}>
+          {row(false)}
+          {row(true)}
+        </div>
+      </div>
+    </div>
+    </div>
+  )
+}
+
 type HeroProps = {
   /** Equity or Commodities: the Strategies tab has no hero (it lists strategies only). */
   product: Exclude<Product, 'strategies'>
   /** The P&L block (amount and tag) → F&O Positions. */
   onPositions: () => void
-  /** The Zing chip → the signals. */
-  onSignals: () => void
-  /** A ticker item → its page (a placeholder sheet in the prototype). */
+  /** An index card → its page (a placeholder sheet in the prototype). */
   onTicker: (name: string) => void
 }
 
-export function PnlHero({ product, onPositions, onSignals, onTicker }: HeroProps) {
+export function PnlHero({ product, onPositions, onTicker }: HeroProps) {
   const [today, setToday] = useState(false)
-  const bigCards = useFlowOption('fno', 'heroCards', 'v2') === 'v2'
-  // Big cards: the index cards scroll under the Zing card (not cut off beside it). The rail starts where the Zing card
+  // The index cards index cards scroll under the Zing card (not cut off beside it). The rail starts where the Zing card
   // ends; its width (--zing-w) is measured, as it hugs its content.
   const underZing = useCallback((box: HTMLDivElement | null) => {
     const zingCard = box?.firstElementChild?.firstElementChild as HTMLElement | null | undefined
@@ -8026,83 +8324,11 @@ export function PnlHero({ product, onPositions, onSignals, onTicker }: HeroProps
           <Tag variant="secondary" color={up ? 'profit' : 'loss'} size="md" className={styles.pill} iconLeft={<Icon icon={up ? msArrowDropUp : msArrowDropDown} size={16} />}>{pct}</Tag>
         </Stack>
       </Stack>
-      {/* Setting "Hero cards" (30 Nov, the user): V2 = F&O home V1's big cards as they are — the Zing card from the
-          left edge, then the index cards in a sideways rail — in place of the Zing chip + ticker capsule. */}
-      {bigCards ? <div ref={underZing} className={styles.bigCards}><MarketIndices key={product} onDestination={onTicker} items={heroIndices[product]} /></div> : <div className={styles.row} data-hero-row="">
-        <ZingChip product={product} animate onSignals={onSignals} />
-        <TickerCapsule key={product} items={heroTicker[product]} onItem={onTicker} label={t(product === 'commodities' ? 'v2.ticker.commodities' : 'v2.ticker.equity')} />
-      </div>}
+      {/* "Hero cards" (30 Nov, the user; V2 final 1 Dec): F&O home V1's big cards as they are — the Zing card from the
+          left edge, then the index cards in a sideways rail. V1 (Zing chip + ticker capsule, pinned under the tabs on
+          scroll) is archived in fno/archive/HeroTickerV1.tsx. */}
+      <div ref={underZing} className={styles.bigCards} data-hero-cards=""><MarketIndices key={product} onDestination={onTicker} items={heroIndices[product]} /></div>
     </section>
-  )
-}
-
-/** The Zing signals chip: the logo and the count. `animate`: lands without the count, then it opens up (30 Nov, the
- * user: "so that user focuses on that thing"); again on every product. */
-function ZingChip({ product, animate = false, onSignals }: { product: Product; animate?: boolean; onSignals: () => void }) {
-  const count = <Tag color="zing" size="sm" className={styles.zingCount}>{t('v2.zingCount')}</Tag>
-  return (
-    <Card variant="flat" padding="none" className={styles.zing} onClick={onSignals} aria-label={t('v2.zing')}>
-      <span className={styles.zingFace}>
-        <img src={zing} alt="" height={16} />
-        {animate ? <span key={product} className={styles.zingCountIn}><span>{count}</span></span> : count}
-      </span>
-    </Card>
-  )
-}
-
-/**
- * The hero's last row pinned under the product tabs (30 Nov, the user: "the ticker will be sticky on top … like on the
- * stocks page"). Drawn over the hero's own row (which hides) once it comes within the run of the tabs, led by the scroll
- * (Home.tsx sets --p 0 → 1 and --y, the px still to go): the Zing chip slides out to the left and the capsule opens out
- * to a full-width bar, round ends squaring off, outline → hairline. Scrolling back plays it in reverse.
- * FLAG (L3 gap): hand-made sticky bar, as Stocks' (L3 has no collapsing header).
- */
-export const StuckTicker = forwardRef<HTMLDivElement, { product: Exclude<Product, 'strategies'>; stuck: boolean; onSignals: () => void; onTicker: (name: string) => void }>(
-  function StuckTicker({ product, stuck, onSignals, onTicker }, ref) {
-    return (
-      <div ref={ref} className={styles.stuckTicker} data-stuck={stuck || undefined} inert={!stuck || undefined} aria-hidden={!stuck || undefined}>
-        <div className={styles.stuckZing}><ZingChip product={product} onSignals={onSignals} /></div>
-        <TickerCapsule key={product} items={heroTicker[product]} onItem={onTicker} label={t(product === 'commodities' ? 'v2.ticker.commodities' : 'v2.ticker.equity')} />
-      </div>
-    )
-  },
-)
-
-/**
- * The ticker capsule (Stocks' index pill): one outlined capsule, the items running slowly to the left, each with its
- * level and change (ticking like the Stocks home). Stops while a finger or the pointer is on
- * it; with reduced motion it stands still and scrolls by hand.
- */
-function TickerCapsule({ items, label, onItem }: { items: TickerItem[]; label: string; onItem: (name: string) => void }) {
-  const at = useLiveTick()
-  const row = (copy: boolean) => (
-    <div className={styles.tickerRow} aria-hidden={copy || undefined}>
-      {items.map((item) => {
-        const live = liveQuote(`fno-${item.id}`, item.value, item.changePct, at)
-        return (
-          <Stack key={item.id} direction="horizontal" align="center" gap="12" className={styles.tickerItem}>
-            <Card variant="flat" padding="none" className={styles.tickCard} onClick={() => onItem(item.name)}>
-              <span className={styles.tick}>
-                <span className={styles.tickName}>{item.name}</span>
-                <span className={styles.tickValue}>{Math.round(live.price).toLocaleString('en-IN')}</span>
-                <PriceChange value={live.changePct} size="sm" />
-              </span>
-            </Card>
-            <span className={styles.divider} aria-hidden="true" />
-          </Stack>
-        )
-      })}
-    </div>
-  )
-  return (
-    <div className={styles.capsule} role="region" aria-label={label}>
-      <div className={styles.view}>
-        <div className={styles.track}>
-          {row(false)}
-          {row(true)}
-        </div>
-      </div>
-    </div>
   )
 }
 ```
@@ -9865,30 +10091,29 @@ function addMinutes(start: string, add: number) {
   "mSignals.hotPicks": "Hot picks",
   "mSignals.hotPicksInfo": "What are hot picks?",
   "mSignals.info.what.title": "What they are",
-  "mSignals.info.what.text": "Commodities making a notable move right now. We watch prices all day; when one sets off a signal, it shows up here.",
+  "mSignals.info.what.text": "Commodities making a notable move on the 5m chart right now.",
   "mSignals.info.why.title": "What sets them off",
-  "mSignals.info.why.text": "A move like crossing yesterday's high, the busiest 5 minutes of the day or a trend turning. The line at the bottom of each card says which, in green for up and red for down.",
+  "mSignals.info.why.text": "A 5m move like a new day high, the busiest 5 minutes or a trend flip. Green means up, red means down.",
   "mSignals.info.when.title": "How fresh they are",
-  "mSignals.info.when.text": "Each card says when its signal fired. Picks come and go as the market moves, and the price on the card is live.",
-  "mSignals.info.tap.title": "Tap a card",
-  "mSignals.info.tap.text": "It opens that commodity's option chain, so you can see its contracts.",
-  "mSignals.info.note": "Hot picks show what's moving, not what to buy. Always decide for yourself.",
+  "mSignals.info.when.text": "Picks appear as signals fire and drop off as the market moves; prices are live.",
+  "mSignals.info.note": "Shows what's happening on charts, not what to buy or sell. Always decide for yourself.",
   "mSignals.info.ok": "Got it",
-  "mSignals.badge.volume.up": "Busiest 5 min of the day",
-  "mSignals.badge.volume.down": "Busiest 5 min of the day",
-  "mSignals.badge.candle.up": "Biggest 5-min move today",
-  "mSignals.badge.candle.down": "Biggest 5-min move today",
-  "mSignals.badge.bollinger.up": "Broke above its usual range",
-  "mSignals.badge.bollinger.down": "Broke below its usual range",
-  "mSignals.badge.dayHighLow.up": "Crossed today's high",
-  "mSignals.badge.dayHighLow.down": "Fell below today's low",
-  "mSignals.badge.rsi.up": "Strong buying · RSI above 70",
-  "mSignals.badge.rsi.down": "Strong selling · RSI below 30",
-  "mSignals.badge.prevHighLow.up": "Crossed yesterday's high",
-  "mSignals.badge.prevHighLow.down": "Fell below yesterday's low",
-  "mSignals.badge.supertrend.up": "Trend turned up",
-  "mSignals.badge.supertrend.down": "Trend turned down",
-  "mSignals.fired": "Fired {ago}"
+  "mSignals.badge.volume.up": "Price rose with highest volume in 5m",
+  "mSignals.badge.volume.down": "Price fell with highest volume in 5m",
+  "mSignals.badge.candle.up": "Sharpest 5-min price jump today",
+  "mSignals.badge.candle.down": "Sharpest 5-min price drop today",
+  "mSignals.badge.bollinger.up": "5m candle broke above upper Bollinger",
+  "mSignals.badge.bollinger.down": "5m candle broke below lower Bollinger",
+  "mSignals.badge.dayHighLow.up": "Hit a new high for today",
+  "mSignals.badge.dayHighLow.down": "Hit a new low for today",
+  "mSignals.badge.rsi.up": "Strong momentum, 5m RSI above 70",
+  "mSignals.badge.rsi.down": "Weak momentum, 5m RSI below 30",
+  "mSignals.badge.prevHighLow.up": "Broke past yesterday's high",
+  "mSignals.badge.prevHighLow.down": "Broke under yesterday's low",
+  "mSignals.badge.supertrend.up": "5m Supertrend flipped to buy",
+  "mSignals.badge.supertrend.down": "5m Supertrend flipped to sell",
+  "mSignals.fired": "Fired {ago}",
+  "mSignals.movedSince": "Moved {move} since this signal flashed"
 }
 ```
 
@@ -10206,24 +10431,6 @@ export const heroPnl: Record<'equity' | 'commodities', { total: HeroPnl; today: 
   equity: { total: { value: '₹1,500.25', pct: 12.4 }, today: { value: '₹520.75', pct: 4.2 } },
   commodities: { total: { value: '₹2,340.60', pct: 6.82 }, today: { value: '−₹185.40', pct: -1.36 } },
 }
-
-/** The hero's ticker capsule: the F&O indices (Equity, Strategies) or the MCX near-month futures (Commodities). */
-export type TickerItem = { id: string; name: string; value: number; changePct: number }
-export const heroTicker: Record<'equity' | 'commodities', TickerItem[]> = {
-  equity: [
-    { id: 'nifty', name: 'NIFTY 50', value: 25133.4, changePct: 0.42 },
-    { id: 'sensex', name: 'SENSEX', value: 82364.8, changePct: 0.38 },
-    { id: 'banknifty', name: 'BANK NIFTY', value: 55418.2, changePct: -0.21 },
-    { id: 'finnifty', name: 'FIN NIFTY', value: 26402.65, changePct: 0.17 },
-    { id: 'midcpnifty', name: 'MIDCAP NIFTY', value: 12890.3, changePct: -0.64 },
-  ],
-  commodities: [
-    { id: 'gold', name: 'GOLD', value: 76840, changePct: -5.17 },
-    { id: 'silver', name: 'SILVER', value: 91250, changePct: 1.58 },
-    { id: 'crude', name: 'CRUDE OIL', value: 5912, changePct: 4.12 },
-    { id: 'gas', name: 'NATURAL GAS', value: 268.4, changePct: 2.43 },
-  ],
-}
 ```
 
 ### `src/flows/fno/flatCards.module.css`
@@ -10293,10 +10500,9 @@ export const fno: Flow = {
   options: [
     // F&O home V2 (30 Nov, for testing): the Stocks home's top — profile · DASH · search · wallet, the products as
     // underline tabs, and the P&L hero (Total ⇄ Today, Zing chip, index ticker). Below the hero: unchanged.
-    { id: 'homeVersion', group: 'Home', label: 'F&O home', values: [{ value: 'v1', label: 'V1' }, { value: 'v2', label: 'V2 · Stocks-style top' }], default: 'v1', floatOn: ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'fno-08', 'fno-09', 'fno-10', 'fno-11', 'fno-15', 'fno-16'] },
+    { id: 'homeVersion', group: 'Home', label: 'F&O home', values: [{ value: 'v1', label: 'V1' }, { value: 'v2', label: 'V2 · Stocks-style top' }], default: 'v2', floatOn: ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'fno-08', 'fno-09', 'fno-10', 'fno-11', 'fno-15', 'fno-16'] },
     // The hero's last row on F&O home V2 (30 Nov, the user): V1 = the Zing chip + index ticker capsule; V2 = F&O home
     // V1's big cards as they are (Zing card + index cards rail).
-    { id: 'heroCards', group: 'Home', label: 'Hero cards (home V2)', values: [{ value: 'v1', label: 'V1 · Ticker' }, { value: 'v2', label: 'V2 · Big cards' }], default: 'v2', floatOn: ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'fno-08', 'fno-09', 'fno-10', 'fno-11'] },
     // The breakeven sheet (fno-36): Version 2 (default) = What is breakeven line? + the charges table,
     // no info lines; Version 1 = the sheet as it first shipped (How breakeven works, two info lines, no table).
     { id: 'breakevenSheet', group: 'Scalper', label: 'Breakeven sheet', values: [{ value: 'v1', label: 'Version 1' }, { value: 'v2', label: 'Version 2' }], default: 'v2', floatOn: ['fno-36'] },
@@ -14323,7 +14529,7 @@ import { Header } from '../components/Header'
 import { Heatmap } from '../components/Heatmap'
 import { UsBanner } from '../components/UsBanner'
 import { Overview } from '../components/Overview'
-import { PnlHero, ProductTabsV2, StuckTicker, TopBarV2 } from '../components/HomeTopV2'
+import { PnlHero, ProductTabsV2, ScrollTicker, TopBarV2 } from '../components/HomeTopV2'
 import { TradingChart } from '../components/TradingChart'
 import { ChoiceSheet, CreateWatchlistSheet, DetailSheet } from '../sheets/HomeSheets'
 import { CommoditiesFeed } from '../commodities/components/CommoditiesFeed'
@@ -14360,8 +14566,6 @@ type Props = {
   scrollTo?: HomePart; onHome: () => void; onSearch: () => void; onProfile: () => void; onWallet: () => void; onDash: () => void; onUsStocks?: () => void; onOptions: () => void; onFutures: () => void; onChain: () => void; onScalper: () => void; onPositions: () => void }
 type Modal = { kind: 'detail'; title: string; contract?: Contract } | { kind: 'create' } | { kind: 'choice'; title: string; values: string[]; value: string; onPick: (v: string) => void } | { kind: 'picker'; segment: 'equity' | 'commodities' } | { kind: 'trend'; contract: ExpiringContract }
 
-/** V2: the scroll distance (px) over which the hero's ticker row grows into the bar under the tabs (Stocks' TICKER_RUN). */
-const TICKER_RUN = 56
 
 /** fno-01 … 04 · one scrollable Equity home, with board frames for the lower sections. */
 export function Home({ product = 'equity', segment = 'equity', picker, onProduct, onCommodity, onAsset, onExpiries, scrollTo = 'top', onHome, onSearch, onProfile, onWallet, onDash, onUsStocks, onOptions, onFutures, onChain, onScalper, onPositions, feedStart, sheetOverride, toastOverride }: Props) {
@@ -14373,6 +14577,8 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
   const [scrolled, setScrolled] = useState(false)
   // The product tabs are stuck under the top bar: their row takes the scrolled top bar's colour.
   const [tabsStuck, setTabsStuck] = useState(false)
+  // V2: the index bar under the tabs shows once the hero's cards have scrolled out of sight (ScrollTicker).
+  const [tickerOn, setTickerOn] = useState(false)
   useEffect(() => {
     const body = root.current?.parentElement
     if (!body) return
@@ -14380,6 +14586,8 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
     const onScroll = () => {
       setScrolled(body.scrollTop > 0)
       setTabsStuck(!!tabs && body.scrollTop > 0 && tabs.getBoundingClientRect().top <= body.getBoundingClientRect().top + 1)
+      const cards = root.current?.querySelector('[data-fno="top"] [data-hero-cards]')
+      setTickerOn(!!cards && cards.getBoundingClientRect().bottom <= body.getBoundingClientRect().top)
     }
     onScroll()
     body.addEventListener('scroll', onScroll, { passive: true })
@@ -14453,50 +14661,15 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
   }, [scrollTo])
   const sheet = modal?.kind === 'detail' ? <DetailSheet title={modal.title} contract={modal.contract} onClose={close} /> : modal?.kind === 'choice' ? <ChoiceSheet {...modal} onClose={close} /> : modal?.kind === 'picker' ? <ContractPickerSheet segment={modal.segment} value={instrument} onPick={setInstrument} onClose={close} /> : modal?.kind === 'trend' ? <TrendInfoSheet contract={modal.contract} onClose={close} /> : modal?.kind === 'create' ? <CreateWatchlistSheet onClose={close} onCreate={(name) => { setLists((ls) => [...ls, { id: `custom-${ls.length}`, name, count: 0 }]); close(); setCreated(true) }} /> : undefined
   // Setting "F&O home": V2 = the Stocks home's top (top bar, underline product tabs, P&L hero with the ticker); below it all the same.
-  const v2 = useFlowOption('fno', 'homeVersion', 'v1') === 'v2'
+  const v2 = useFlowOption('fno', 'homeVersion', 'v2') === 'v2'
   const initials = user.name.split(' ').map((name) => name[0]).join('')
-  // V2: the hero's last row (Zing + ticker) pins under the product tabs, led by the scroll (StuckTicker).
-  const stuckBar = useRef<HTMLDivElement>(null)
-  const [tickerStuck, setTickerStuck] = useState(false)
-  const stuckNow = useRef(false)
-  useLayoutEffect(() => {
-    const body = root.current?.parentElement
-    if (!v2 || !body) return
-    const place = () => {
-      const bar = stuckBar.current
-      const tabs = bar?.parentElement
-      const rows = [...(root.current?.querySelectorAll<HTMLElement>('[data-hero-row]') ?? [])]
-      const own = rows.find((el) => !el.closest('[inert]'))
-      if (!bar || !tabs || !own) return
-      const scale = body.getBoundingClientRect().width / body.offsetWidth || 1 // the preview draws the phone scaled
-      const gap = (own.getBoundingClientRect().top - tabs.getBoundingClientRect().bottom) / scale
-      const progress = Math.max(0, Math.min(1, 1 - gap / TICKER_RUN))
-      const on = progress > 0
-      if (on && !bar.hasAttribute('data-on')) {
-        // Take over from the hero's row exactly: the same chip width, the marquee at the same point.
-        bar.style.setProperty('--zw', `${(own.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0}px`)
-        const from = own.querySelector('[class*="track"]')?.getAnimations()[0]
-        const to = bar.querySelector('[class*="track"]')?.getAnimations()[0]
-        if (from && to) to.currentTime = from.currentTime
-      }
-      bar.style.setProperty('--p', progress.toFixed(4))
-      bar.style.setProperty('--y', Math.max(0, gap).toFixed(2))
-      bar.toggleAttribute('data-on', on)
-      for (const el of rows) el.style.visibility = el === own && on ? 'hidden' : ''
-      const stuck = progress >= 1
-      if (stuck !== stuckNow.current) { stuckNow.current = stuck; setTickerStuck(stuck) }
-    }
-    place()
-    body.addEventListener('scroll', place, { passive: true })
-    return () => body.removeEventListener('scroll', place)
-  }, [v2, product])
   const top = v2
-    ? <><TopBarV2 initials={initials} onSearch={onSearch} onProfile={onProfile} onWallet={onWallet} onDash={onDash} /><ProductTabsV2 value={product} onChange={(p) => onProduct(p)}>{product !== 'strategies' && <StuckTicker ref={stuckBar} key={product} product={product} stuck={tickerStuck} onSignals={() => open(t('v2.zing'))} onTicker={open} />}</ProductTabsV2></>
+    ? <><TopBarV2 initials={initials} onSearch={onSearch} onProfile={onProfile} onWallet={onWallet} onDash={onDash} /><ProductTabsV2 value={product} onChange={(p) => onProduct(p)}>{product !== 'strategies' && <ScrollTicker product={product} shown={tickerOn} onTicker={open} />}</ProductTabsV2></>
     : <Header scrolled={scrolled} initials={initials} onSearch={onSearch} onProfile={onProfile} onWallet={onWallet} onDash={onDash} />
   // One product's page: the V2 hero (not on Strategies), then its feed. `peek`: a copy beside the page during a swipe,
   // without the data-fno marks (scrolling and measuring find the shown page only).
   const pageFor = (p: Product, peek = false) => <>
-    {v2 && p !== 'strategies' && <div data-fno={peek ? undefined : 'top'}><PnlHero product={p} onPositions={onPositions} onSignals={() => open(t('v2.zing'))} onTicker={open} /></div>}
+    {v2 && p !== 'strategies' && <div data-fno={peek ? undefined : 'top'}><PnlHero product={p} onPositions={onPositions} onTicker={open} /></div>}
     <div data-fno={peek ? undefined : 'content'}>
       {p === 'equity' && <Stack gap="32" className={styles.feed}>
         {!peek && feedStart}
@@ -16983,7 +17156,8 @@ function formatInr(value: number, digits: number) {
 ### `src/flows/fno/signals/HotPicks.tsx`
 
 ```tsx
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
+import { Aerobar } from '@l3/components/Aerobar'
 import { Avatar } from '@l3/components/Avatar'
 import { BottomSheetHeader } from '@l3/components/BottomSheet'
 import { Button } from '@l3/components/Button'
@@ -16993,7 +17167,7 @@ import { Icon } from '@l3/components/Icon'
 import { PriceChange } from '@l3/components/PriceChange'
 import { SectionHeader } from '@l3/components/SectionHeader'
 import { Stack } from '@l3/components/Stack'
-import { msChevronRight, msTrendingDown, msTrendingUp } from '@l3/icons/material'
+import { msInfo, msTrendingDown, msTrendingUp } from '@l3/icons/material'
 import { inr } from '../../../shared/data/format'
 import { useLiveQuote } from '../../../shared/data/live'
 import { Sheet } from '../../../shared/ui/Sheet'
@@ -17010,6 +17184,8 @@ export function HotPickCard({ signal, onOpen }: { signal: MarketSignal; onOpen: 
   const up = signal.direction === 'bullish'
   const name = signal.asset?.name ?? signal.underlying
   const live = useLiveQuote(signal.underlying, signal.spot, signal.spotChange)
+  // How far the price has moved since the signal fired: from the price then (sample) to the live price now.
+  const moved = signal.movedSince === undefined ? undefined : (live.price / (signal.spot / (1 + signal.movedSince / 100)) - 1) * 100
   return (
     <Card onClick={onOpen} className={styles.pick} aria-label={name}>
       <span className={styles.pickTop}>
@@ -17023,12 +17199,35 @@ export function HotPickCard({ signal, onOpen }: { signal: MarketSignal; onOpen: 
           <PriceChange value={live.changePct} unit="percent" size="sm" />
         </span>
       </span>
-      <span className={styles.pickOutlook} data-direction={signal.direction}>
-        <Icon icon={up ? msTrendingUp : msTrendingDown} size={16} />
-        <span className={styles.pickOutlookText}>{signal.badge ? t(`mSignals.badge.${signal.badge}.${up ? 'up' : 'down'}`) : headline(signal)}</span>
-        <Icon icon={msChevronRight} size={16} className={styles.pickChevron} />
-      </span>
+      <PickLine lines={[
+        { up, text: signal.badge ? t(`mSignals.badge.${signal.badge}.${up ? 'up' : 'down'}`) : headline(signal) },
+        ...(moved === undefined ? [] : [{ up: moved >= 0, text: t('mSignals.movedSince', { move: `${moved >= 0 ? '+' : '−'}${Math.abs(moved).toFixed(2)}%` }) }]),
+      ]} />
     </Card>
+  )
+}
+
+/**
+ * The card's bottom line, taking turns (1 Dec, user): what set the signal off, then "Moved +0.82% since this signal
+ * flashed", every 3 s, the next rising in as the last leaves (reduced motion: it just swaps). Each line in its own
+ * up / down colour and arrow. Screen readers get both at once.
+ */
+function PickLine({ lines }: { lines: { up: boolean; text: string }[] }) {
+  const [at, setAt] = useState(0)
+  useEffect(() => {
+    if (lines.length < 2) return
+    const tick = window.setInterval(() => setAt((i) => (i + 1) % lines.length), 3000)
+    return () => window.clearInterval(tick)
+  }, [lines.length])
+  const line = lines[at % lines.length]
+  return (
+    <span className={styles.pickOutlook} data-direction={line.up ? 'bullish' : 'bearish'}>
+      <span className={styles.srOnly}>{lines.map((l) => l.text).join('. ')}</span>
+      <span key={at} className={styles.pickOutlookLine} aria-hidden="true">
+        <Icon icon={line.up ? msTrendingUp : msTrendingDown} size={16} />
+        <span className={styles.pickOutlookText}>{line.text}</span>
+      </span>
+    </span>
   )
 }
 
@@ -17052,7 +17251,7 @@ export function HotPicks({ signals, onOpen }: { signals: MarketSignal[]; onOpen:
 /** What hot picks are (the ⓘ by the heading): what they are, what sets them off, how fresh they are, what a tap does, and that they aren't advice. */
 function HotPicksInfoSheet({ onClose }: { onClose: () => void }) {
   const headingId = useId()
-  const parts = ['what', 'why', 'when', 'tap'] as const
+  const parts = ['what', 'why', 'when'] as const
   return (
     <Sheet
       labelledBy={headingId}
@@ -17067,7 +17266,8 @@ function HotPicksInfoSheet({ onClose }: { onClose: () => void }) {
             <p className={styles.infoText}>{t(`mSignals.info.${part}.text`)}</p>
           </Stack>
         ))}
-        <p className={styles.infoText}>{t('mSignals.info.note')}</p>
+        {/* The footer line as a note (1 Dec, user): an inline L3 Aerobar with the info icon. */}
+        <Aerobar floating placement="inline" type="primary" icon={<Icon icon={msInfo} />} paragraph={t('mSignals.info.note')} />
       </Stack>
     </Sheet>
   )
@@ -17306,8 +17506,13 @@ export function SignalSheet({ signal, onClose, onBuy }: { signal: MarketSignal; 
 .pickPriceValue { font: var(--l3-text-label-14); color: var(--l3-content-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pickOutlook { display: flex; align-items: center; gap: var(--l3-spacing-06); padding-top: var(--l3-spacing-12); border-top: 1px solid var(--l3-border-light); color: var(--l3-content-accent-indicator-up-default); }
 .pickOutlook[data-direction='bearish'] { color: var(--l3-content-accent-indicator-down-default); }
-.pickOutlookText { font: var(--l3-text-label-12); flex: 1; }
-.pickChevron { color: var(--l3-content-secondary); }
+.pickOutlookText { font: var(--l3-text-label-12); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pickOutlook { overflow: hidden; }
+/* One line in view; the next rises in from below (PickLine). */
+.pickOutlookLine { display: flex; align-items: center; gap: var(--l3-spacing-06); flex: 1; min-width: 0; animation: pick-line-in var(--l3-motion-duration-medium) var(--l3-motion-easing-standard); }
+@keyframes pick-line-in { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pickOutlookLine { animation: none; } }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Hot picks explainer sheet: a Heading 14 line over a secondary Description 14 paragraph per part. */
 .infoTitle { margin: 0; font: var(--l3-text-heading-14); color: var(--l3-content-primary); }
@@ -17385,6 +17590,7 @@ export function SignalsHome({ placement, open: initialOpen, expired = false, onB
  */
 import crudeOil from '../commodities/assets/crude-oil.png'
 import gold from '../commodities/assets/gold.png'
+import goldDefault from '../commodities/assets/gold-default.png'
 import naturalGas from '../commodities/assets/natural-gas.png'
 import silver from '../commodities/assets/silver.png'
 
@@ -17424,6 +17630,8 @@ export type MarketSignal = {
   asset?: { name: string; image: string }
   /** Hot picks' badge line: which of the seven triggers fired. */
   badge?: SignalTrigger
+  /** Hot picks: how far the price has moved since the signal fired, in % (at the sample `spot`; it ticks with the live price). */
+  movedSince?: number
 }
 
 export const marketSignals: MarketSignal[] = [
@@ -17461,10 +17669,11 @@ export const marketSignals: MarketSignal[] = [
   },
 ]
 
-/** Hot picks on the Commodities tab (1 Dec, user): the same signal card, on MCX commodities. Sample data, not live. */
+/** Hot picks on the Commodities tab (1 Dec, user): the same signal card, on MCX commodities — one per trigger, all seven,
+ * bullish and bearish mixed (1 Dec, user). Sample data, not live. */
 export const commoditySignals: MarketSignal[] = [
   {
-    id: 'crude-breakout', badge: 'prevHighLow', asset: { name: 'Crude Oil', image: crudeOil }, underlying: 'CRUDEOIL', kind: 'Breakout', direction: 'bullish',
+    id: 'crude-breakout', badge: 'prevHighLow', movedSince: 0.82, asset: { name: 'Crude Oil', image: crudeOil }, underlying: 'CRUDEOIL', kind: 'Breakout', direction: 'bullish',
     trigger: "broke above this week's high", spot: 5912, spotChange: 1.84,
     indicator: { name: 'RSI · 15 min', value: '68.9', meaning: 'Close to 70: buyers are taking over' },
     contract: { strike: 5950, type: 'CE', expiry: '16 Dec', price: 118.4, change: 22.6, lot: 100 },
@@ -17472,7 +17681,15 @@ export const commoditySignals: MarketSignal[] = [
     record: { hits: 14, total: 21, avgMove: 18.7, recent: ['hit', 'hit', 'miss', 'hit', 'miss', 'hit', 'hit', 'hit', 'miss', 'hit'] },
   },
   {
-    id: 'gold-reversal', badge: 'supertrend', asset: { name: 'Gold Mini', image: gold }, underlying: 'GOLDM', kind: 'Reversal', direction: 'bearish',
+    id: 'gold-candle', badge: 'candle', movedSince: -0.64, asset: { name: 'Gold', image: goldDefault }, underlying: 'GOLD', kind: 'Big move', direction: 'bearish',
+    trigger: 'dropped 0.9% in 5 minutes', spot: 128920, spotChange: -0.94,
+    indicator: { name: '5-min candle', value: '−₹1,165', meaning: "The sharpest 5-min drop today: sellers rushed in" },
+    contract: { strike: 128500, type: 'PE', expiry: '24 Dec', price: 910, change: 18.2, lot: 1 },
+    firedAgo: '1 min ago', validMinutes: 15, secondsLeft: 13 * 60 + 40,
+    record: { hits: 6, total: 11, avgMove: 12.8, recent: ['hit', 'miss', 'hit', 'hit', 'miss', 'miss', 'hit', 'hit', 'miss', 'hit'] },
+  },
+  {
+    id: 'gold-reversal', badge: 'supertrend', movedSince: -0.41, asset: { name: 'Gold Mini', image: gold }, underlying: 'GOLDM', kind: 'Reversal', direction: 'bearish',
     trigger: 'turned down after a 3-day rise', spot: 128450, spotChange: -0.62,
     indicator: { name: 'RSI · 1 hour', value: '73.5', meaning: 'Above 70 and falling: the rise is running out' },
     contract: { strike: 128000, type: 'PE', expiry: '24 Dec', price: 842, change: 9.8, lot: 10 },
@@ -17480,7 +17697,15 @@ export const commoditySignals: MarketSignal[] = [
     record: { hits: 10, total: 16, avgMove: 15.2, recent: ['miss', 'hit', 'hit', 'hit', 'miss', 'hit', 'miss', 'hit', 'hit', 'hit'] },
   },
   {
-    id: 'silver-volume', badge: 'volume', asset: { name: 'Silver Mini', image: silver }, underlying: 'SILVERM', kind: 'Volume spike', direction: 'bullish',
+    id: 'crudem-bollinger', badge: 'bollinger', movedSince: 0.57, asset: { name: 'Crude Oil Mini', image: crudeOil }, underlying: 'CRUDEOILM', kind: 'Breakout', direction: 'bullish',
+    trigger: 'broke above its upper Bollinger band', spot: 5908, spotChange: 1.62,
+    indicator: { name: 'Bollinger (20, 2) · 5 min', value: '5,896', meaning: 'Closed above the upper band: the move is unusually strong' },
+    contract: { strike: 5950, type: 'CE', expiry: '16 Dec', price: 112.6, change: 19.4, lot: 10 },
+    firedAgo: '5 min ago', validMinutes: 20, secondsLeft: 14 * 60 + 5,
+    record: { hits: 11, total: 18, avgMove: 16.1, recent: ['hit', 'hit', 'miss', 'hit', 'hit', 'miss', 'hit', 'miss', 'hit', 'hit'] },
+  },
+  {
+    id: 'silver-volume', badge: 'volume', movedSince: 1.06, asset: { name: 'Silver Mini', image: silver }, underlying: 'SILVERM', kind: 'Volume spike', direction: 'bullish',
     trigger: 'is trading 2.6× its usual volume', spot: 162300, spotChange: 1.12,
     indicator: { name: 'Volume vs 20-day average', value: '2.6×', meaning: 'Big buyers stepping in' },
     contract: { strike: 163000, type: 'CE', expiry: '24 Dec', price: 1265, change: 14.3, lot: 5 },
@@ -17488,7 +17713,15 @@ export const commoditySignals: MarketSignal[] = [
     record: { hits: 8, total: 13, avgMove: 17.9, recent: ['hit', 'miss', 'hit', 'hit', 'miss', 'hit', 'hit', 'miss', 'hit', 'hit'] },
   },
   {
-    id: 'natgas-momentum', badge: 'rsi', asset: { name: 'Natural Gas', image: naturalGas }, underlying: 'NATURALGAS', kind: 'Momentum', direction: 'bearish',
+    id: 'silvermic-daylow', badge: 'dayHighLow', movedSince: -0.38, asset: { name: 'Silver Micro', image: silver }, underlying: 'SILVERMIC', kind: 'Breakdown', direction: 'bearish',
+    trigger: "fell below today's low", spot: 161420, spotChange: -0.88,
+    indicator: { name: "Today's low", value: '₹1,61,550', meaning: 'A new low for the day: sellers are in control' },
+    contract: { strike: 161000, type: 'PE', expiry: '24 Dec', price: 1180, change: 12.7, lot: 1 },
+    firedAgo: '7 min ago', validMinutes: 20, secondsLeft: 11 * 60 + 30,
+    record: { hits: 9, total: 15, avgMove: 14.6, recent: ['miss', 'hit', 'hit', 'miss', 'hit', 'hit', 'miss', 'hit', 'hit', 'miss'] },
+  },
+  {
+    id: 'natgas-momentum', badge: 'rsi', movedSince: -1.12, asset: { name: 'Natural Gas', image: naturalGas }, underlying: 'NATURALGAS', kind: 'Momentum', direction: 'bearish',
     trigger: 'is losing momentum', spot: 362.4, spotChange: -1.46,
     indicator: { name: 'MACD · 15 min', value: '−2.8', meaning: 'Below the signal line: selling is picking up' },
     contract: { strike: 360, type: 'PE', expiry: '22 Dec', price: 14.6, change: 11.5, lot: 1250 },

@@ -744,6 +744,8 @@
     "src/flows/fno/README.md",
     "src/flows/fno/archive/BreakevenExplainerV2.module.css",
     "src/flows/fno/archive/BreakevenExplainerV2.tsx",
+    "src/flows/fno/archive/HeroTickerV1.module.css",
+    "src/flows/fno/archive/HeroTickerV1.tsx",
     "src/flows/fno/assets/breakeven-info.svg",
     "src/flows/fno/assets/breakeven-tile-arrow.svg",
     "src/flows/fno/assets/commodities-tab.svg",
