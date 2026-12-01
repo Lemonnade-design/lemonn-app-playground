@@ -305,7 +305,8 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
-- 2026-12-01 — Indian pad: "Advance options" (Disclosed quantity) on the Buy pad too, not only Sell (the user: "missing in the buy flow"); the Buy / Sell button says "qty" in small case at the same size ("Sell 25 qty").
+- 2026-12-01 — Indian pad: the Disclosed quantity card sits 12 under the TP/SL card again (it overlapped it by 4: the pull-up made room for a TP/SL row that's gone). Preview: the flow id / screen id / Link chips over the stage are hidden (the user: "hide all pills"; SHOW_CODES in Preview.tsx).
+- 2026-12-01 — Indian pad: "Advance options" (Disclosed quantity) on the Buy pad too, not only Sell (the user: "missing in the buy flow"); the Buy / Sell button says "qty" in small case at the label's own size ("Sell 25 qty", no longer the smaller Heading 12).
 - 2026-11-30 — INR wallet states from production: withdraw failed, gate sheets, blocked / zero Withdraw, wallet loading and error, transaction empty / error / trade rows (`us-stocks-124`-`133`).
 - 2026-11-30 — Setting "Orders by day" archived (the user's call): B · one card per day is how Portfolio → Orders groups orders; A · rows between hairlines is archived (its styles stay in OrderCard.module.css).
 - 2026-11-30 — Indian orders: the DASH strip is a rounded grey box (radius 12, padding 12) inset 16 from the card's left, right and bottom, not edge to edge (FLAG L3 gap: Card footer is full-bleed only); the three DASH cases (RELIANCE, HDFCBANK, TATASTEEL) move to the bottom of 24 Nov; the SIP tab starts 16 under the tabs (no heading-row gap); tags are tertiary (SIP status, order details side / status tags).
@@ -41351,8 +41352,9 @@ export const IN_DETAILS_STATES: { value: string; label: string }[] = [
    state layer). An action pill has a border and fill of its own (L3 gap). */
 .pill[data-action] { --tab-surface: transparent; --tab-border: transparent; }
 
-/* 12 above the pill or the card (27 Nov, user: "keep 12px"). The TP/SL control above is a 0-high row on this pad (its collapsed US-only fractional line) that still takes a 16 gap, so pull up 16 + 4. */
-.tight.tight[data-open] { margin-top: calc(-1 * (var(--l3-spacing-16) + var(--l3-spacing-04))); }
+/* 12 above the pill or the card (27 Nov, user: "keep 12px"): the Stack's 16 less 4. 1 Dec (the user: "card colliding with
+   TP/SL card"): the TP/SL control no longer has a 0-high row taking its own 16, so the old pull-up of 16 + 4 overlapped. */
+.tight.tight[data-open] { margin-top: calc(-1 * var(--l3-spacing-04)); }
 
 /* The applied card: one PriceField-style row (12 padded), label over the value, Edit · Remove at the right. */
 .row { padding: var(--l3-spacing-12); }
@@ -42785,8 +42787,8 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
    round like the tab track, border only, no fill (23 Nov, the user's call; L3 gap: no outline-only icon button). */
 .tpslSettings.tpslSettings { --btn-surface: transparent; --btn-radius: var(--l3-radius-full); }
 .ctaInr { font: var(--l3-text-heading-14); white-space: pre; } /* 2 smaller than the label (Heading/16), same weight */
-/* "qty" after the share count, smaller than the label (30 Nov, user: "make QTY small"; 1 Dec: small case, same size). */
-.qty { font: var(--l3-text-heading-12); white-space: pre; }
+/* "qty" after the share count: small case at the label's own size (1 Dec, user: "same font size … but make it small case"; it was Heading 12, smaller, from 30 Nov). */
+.qty { white-space: pre; }
 
 /* "Req." opens the fee sheet: secondary text, underlined like a link (L3 gap: no link-style Button). */
 .reqLink.reqLink { color: var(--l3-content-secondary); text-decoration: underline; text-underline-offset: var(--l3-spacing-02); }
