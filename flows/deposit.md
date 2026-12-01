@@ -13,7 +13,7 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit · 
 | `deposit-01` | Add money | [5436:7952](https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7952) | — | First deposit, ₹1,000 typed. One big amount on the app keypad (L3 has none, drawn locally); "+" chips add to it. Perks only on the first deposit. Groww-style layout, not the busy live screen. |
 | `deposit-06` | Add money · empty | — | — | Nothing typed: amount in grey, limits under it, the button is off. |
 | `deposit-07` | Add money · below minimum | — | — | ₹50: the line under the amount turns red ("Minimum ₹100"), the button is off. |
-| `deposit-08` | Add money · above maximum | — | — | ₹60,00,000: red "Maximum ₹50,00,000 per deposit", the button is off. (Between ₹1,00,000 and ₹50,00,000 the line reads "Above ₹1,00,000: you’ll pay by net banking" and Add goes to deposit-22.) |
+| `deposit-08` | Add money · above maximum | — | — | ₹60,00,000: red "Maximum ₹50,00,000 per deposit", the button is off. (Between ₹5,00,000 and ₹50,00,000 the line reads "Above ₹5,00,000: you’ll pay by net banking" and Add goes to deposit-22.) |
 | `deposit-09` | Add money · from the wallet | — | — | Opened by Deposit on the INR wallet: no first-deposit perks, ₹1,100.00 available; after the receipt, Done goes back to the wallet. |
 | `deposit-10` | Add money · no bank account | — | — | No bank linked (User status → Bank accounts: None): the bank row and the button ask to add one first → Add bank account. |
 | `deposit-11` | Add money · change bank | — | — | The bank row (chevron) opens "Pay from": the linked banks as radio rows, picking one closes it; "Add another bank account" → Add bank account. |
@@ -29,11 +29,11 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit · 
 | `deposit-05` | Payment · failed | — | `deposit-02` | Not in the live screenshots — the failure state the flow needs. Change payment method returns to the Add money screen it came from. |
 | `deposit-19` | Payment options | — | — | Not in Figma (live app “Payment Options”): after Add ₹X. “Adding ₹1,000”, the refund notice, UPI options (Google Pay, PhonePe, Paytm + More UPI apps), Net banking (the linked banks), Bank transfer card. Tapping a UPI app → the approval (deposit-02); a bank → net banking (deposit-23); Bank transfer → deposit-21. The live app selects first and pays from a Select button; here a tap pays. |
 | `deposit-20` | Payment options · more UPI apps | — | — | Not in Figma: “More UPI apps” opened — the other UPI apps on the phone as rows; tapping one → the approval (deposit-02). |
-| `deposit-22` | Payment options · above ₹1 lakh | — | — | Not in Figma: UPI is capped at ₹1,00,000, so for ₹2,00,000 the UPI section is gone and the page says to pay by net banking: pick a bank → deposit-23; Bank transfer also works. |
+| `deposit-22` | Payment options · above ₹5 lakh | — | — | Not in Figma: UPI is capped at ₹5,00,000, so for ₹6,00,000 the UPI section is gone and the page says to pay by net banking: pick a bank → deposit-23; Bank transfer also works. |
 | `deposit-21` | Bank transfer | — | `deposit-19` | Not in Figma (live app “Bank Details”): Lemonn’s own accounts to send money to — notes (add Lemonn as a beneficiary; no UPI apps), Primary (IMPS only) and Alternate (IMPS, NEFT, RTGS) accounts, every detail copyable. The live app collapses the alternate one; here both show. Return home leaves the flow. |
 | `deposit-23` | Payment · net banking (external) | — | `deposit-05` | Handoff placeholder: the bank’s net banking page is not built by Lemonn. Moves on by itself to Confirming (deposit-03) → Money added (deposit-04). |
 | `deposit-24` | Deposit pending | — | — | Not in Figma (live app status page): “We’ll notify you when this is done.” View transaction details → the INR wallet with its “payment pending” bar (us-stocks-118); first deposit: the Stocks home (no transactions screen of its own in this flow). deposit-18 is the longer version of the same state. |
-| `deposit-25` | Deposit error | — | — | Not in Figma (live app status page): “Something went wrong — Please try again after sometime.” Try again → back to Payment options (above ₹1 lakh: the net banking version). |
+| `deposit-25` | Deposit error | — | — | Not in Figma (live app status page): “Something went wrong — Please try again after sometime.” Try again → back to Payment options (above ₹5 lakh: the net banking version). |
 | `deposit-18` | Payment · pending | — | — | Not in Figma: approved in the UPI app, but the bank hasn’t confirmed yet. Up to 30 minutes; if money left the bank and never arrives it comes back in 3–5 working days. Done → from the wallet: the INR wallet with its "payment pending" bar (us-stocks-118); first deposit: the Stocks home. |
 
 ## Spec (README.md)
@@ -58,7 +58,7 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit · 
 | `deposit-01` | Add money | 5436:7952 | First deposit, ₹1,000 typed. Top bar "Add money" + "₹0.00 available"; big centred amount; limits line; "+" chips; first-deposit perk; UPI app row (Change); keypad; "Add ₹1,000". |
 | `deposit-06` | Add money · empty | — | Nothing typed: grey ₹0, limits line, button off. |
 | `deposit-07` | Add money · below minimum | — | ₹50: red "Minimum ₹100", button off. |
-| `deposit-08` | Add money · above maximum | — | ₹60,00,000: red "Maximum ₹50,00,000 per deposit", button off. Between ₹1,00,000 and ₹50,00,000 the line reads "Above ₹1,00,000: you’ll pay by net banking" and Add goes to deposit-22. |
+| `deposit-08` | Add money · above maximum | — | ₹60,00,000: red "Maximum ₹50,00,000 per deposit", button off. Between ₹5,00,000 and ₹50,00,000 the line reads "Above ₹5,00,000: you’ll pay by net banking" and Add goes to deposit-22. |
 | `deposit-09` | Add money · from the wallet | — | As deposit-01 without the perk, "₹1,100.00 available"; back and Done return to the wallet. |
 | `deposit-10` | Add money · no bank account | — | User status → Bank accounts: None. The bank row reads “Add a bank account”; the button is “Add bank account” → deposit-12. |
 | `deposit-11` | Add money · change bank | — | The bank row (chevron) opened “Pay from”: linked banks as radio rows (picking one closes it), “Add another bank account” → deposit-12. |
@@ -68,7 +68,7 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit · 
 | `deposit-15` | Bank account not added | — | Not in Figma. The name on the account isn’t the user’s (PAN): Try another account → deposit-12; Back to Add money → the add money that opened it. |
 | `deposit-19` | Payment options | — | Live app "Payment Options", after Add ₹X. Actionbar "Payment options" + "Adding ₹1,000"; refund notice (Aerobar); **UPI options** (Google Pay, PhonePe, Paytm rows, "More UPI apps"); **Net banking** (the linked banks); **Bank transfer** card (IMPS, NEFT & RTGS; "add Lemonn as a beneficiary" ✓, "do not deposit using UPI apps" ✗). Tap a UPI app → deposit-02; a bank → deposit-23; Bank transfer → deposit-21. |
 | `deposit-20` | Payment options · more UPI apps | — | Sheet "UPI options": the other UPI apps (BHIM, Amazon Pay, CRED, Navi, WhatsApp Pay); a tap → deposit-02. |
-| `deposit-22` | Payment options · above ₹1 lakh | — | UPI is capped at ₹1,00,000: for more, no UPI section; note "UPI works up to ₹1,00,000. Pay this amount by net banking."; pick a bank → deposit-23; Bank transfer also works. |
+| `deposit-22` | Payment options · above ₹5 lakh | — | UPI is capped at ₹5,00,000: for more, no UPI section; note "UPI works up to ₹5,00,000. Pay this amount by net banking."; pick a bank → deposit-23; Bank transfer also works. |
 | `deposit-21` | Bank transfer | — | Live app "Bank Details": "Transfer via bank", notes (beneficiary ✓ / no UPI ✗), **Primary** account (Axis, "Only IMPS transfer accepted") and **Alternate** (HDFC, "IMPS, NEFT & RTGS transfer accepted"): beneficiary, bank name, account number, IFSC, account type, each with copy; footer line; **Return home**. |
 | `deposit-23` | Net banking (external) | — | Handoff placeholder: the bank's net banking page. Moves on by itself → deposit-03 → deposit-04. Cancel payment → deposit-05. |
 | `deposit-24` | Deposit pending | — | Live app status page: "Deposit pending / We’ll notify you when this is done." View transaction details → wallet with pending bar (`us-stocks-118`) or, first deposit, the Stocks home. |
@@ -81,11 +81,11 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit · 
 ### Navigation
 
 ```
-deposit-01 ─Add ₹X (≤ ₹1,00,000)─▶ deposit-19 Payment options ─UPI app─▶ deposit-02 (UPI app) ─paid─▶ deposit-03 ─auto─▶ deposit-04 ─Start investing─▶ the app
+deposit-01 ─Add ₹X (≤ ₹5,00,000)─▶ deposit-19 Payment options ─UPI app─▶ deposit-02 (UPI app) ─paid─▶ deposit-03 ─auto─▶ deposit-04 ─Start investing─▶ the app
                        └Cancel payment / declined / timed out─▶ deposit-05 ─Try again─▶ deposit-02
                                                                             └Change payment method─▶ deposit-01
 deposit-01 ─back─▶ kyc-20
-deposit-01 ─Add ₹X (> ₹1,00,000)─▶ deposit-22 ─bank─▶ deposit-23 (net banking) ─auto─▶ deposit-03 ─▶ deposit-04
+deposit-01 ─Add ₹X (> ₹5,00,000)─▶ deposit-22 ─bank─▶ deposit-23 (net banking) ─auto─▶ deposit-03 ─▶ deposit-04
 deposit-19 ─More UPI apps─▶ deposit-20 sheet ─app─▶ deposit-02;  deposit-19 / 22 ─Bank transfer─▶ deposit-21 ─Return home─▶ the wallet / the app
 deposit-24 Deposit pending ─View transaction details─▶ us-stocks-118 (wallet) / stocks-01;  deposit-25 Deposit error ─Try again─▶ deposit-19 / 22
 deposit-09 (from the INR wallet, us-stocks-53) ─back─▶ wallet; same payment screens; deposit-04 Done ─▶ wallet
@@ -97,7 +97,7 @@ deposit-10 (no bank) ─Add bank account─▶ deposit-12 ─Verify─▶ deposi
 ### Data
 
 From `src/shared/data/user.ts` (fictional sample user) and `data.ts`:
-- `MIN_DEPOSIT` ₹100; `UPI_LIMIT` ₹1,00,000 per deposit (live app: "UPI up to 1 lacs only"; above it the money goes by net banking); `MAX_DEPOSIT` ₹50,00,000 (the Max, net banking).
+- `MIN_DEPOSIT` ₹100; `UPI_LIMIT` ₹5,00,000 per deposit (live app, 1 Dec: "UPI Transfer limit Min ₹100 | Max ₹5,00,000"; above it the money goes by net banking); `MAX_DEPOSIT` ₹50,00,000 (the Max, net banking).
 - `upiApps` (3 shown), `moreUpiApps` (the sheet), `beneficiaryAccounts` (Lemonn's primary + alternate account for bank transfer), `setPaymentMethod` / `paymentMethod()` (what the receipt says it was paid with).
 - `firstBalance` ₹0, `walletBalance` ₹1,100 — the "available" in the top bar.
 - `quickAmounts` [500, 1000, 5000, 10000] — each chip **adds** to the amount; `defaultAmount` ₹1,000.
@@ -126,10 +126,10 @@ From `src/shared/data/user.ts` (fictional sample user) and `data.ts`:
 
 ### Rules & behaviour
 
-- **Amount:** typed on the app's keypad (no OS keyboard), whole rupees, max 7 digits, Indian grouping (₹1,00,000). Min ₹100;
-  max ₹50,00,000 per deposit; UPI only up to ₹1,00,000. The line under it reads "Min ₹100 · UPI up to ₹1,00,000, net banking above"; above ₹1,00,000 it says "Above ₹1,00,000: you’ll pay by net banking"; below the minimum it turns red ("Minimum ₹100"); above the maximum it turns red ("Maximum ₹50,00,000 per deposit"). Empty or outside the limits → the button is off.
+- **Amount:** typed on the app's keypad (no OS keyboard), whole rupees, max 7 digits, Indian grouping (₹5,00,000). Min ₹100;
+  max ₹50,00,000 per deposit; UPI only up to ₹5,00,000. The line under it reads "Min ₹100 · UPI up to ₹5,00,000, net banking above"; above ₹5,00,000 it says "Above ₹5,00,000: you’ll pay by net banking"; below the minimum it turns red ("Minimum ₹100"); above the maximum it turns red ("Maximum ₹50,00,000 per deposit"). Empty or outside the limits → the button is off.
 - **"+" chips** (₹500 / ₹1,000 / ₹5,000 / ₹10,000) add to what's typed (₹1,000 + ₹500 = ₹1,500); they don't replace it.
-- **UPI** pays from the verified bank account only (the payment is rejected from any other account). Over ₹1,00,000
+- **UPI** pays from the verified bank account only (the payment is rejected from any other account). Over ₹5,00,000
   → Payment options without UPI: net banking (a linked bank) or bank transfer.
 - **Bank transfer:** the user sends money from their registered bank to Lemonn's account; Lemonn must be added as a
   beneficiary; UPI apps must not be used; the primary account takes IMPS only. Credit follows when the bank confirms.
@@ -144,14 +144,14 @@ From `src/shared/data/user.ts` (fictional sample user) and `data.ts`:
 - **One clean add-money screen** (layout of Groww's add-money keypad screen) replaces the live app's busy deposit screen (`references/2026-11-03/wallet/2-deposit-inr.png`): no field box, no UPI/NetBanking limit paragraphs; the limits are one line under the amount. The available balance is the Actionbar description, left-aligned, instead of Groww's centred one.
 - **Perks** reduced to one inline success line.
 - **Quick amounts** are four small "+" chips that add, under the amount.
-- **Max** is the net-banking limit (₹50,00,000); the UPI limit (₹1,00,000) shows in the range line.
+- **Max** is the net-banking limit (₹50,00,000); the UPI limit (₹5,00,000) shows in the range line.
 - The same screen serves the first deposit and the INR wallet's Deposit.
 - **The pay button repeats the amount** ("Add ₹1,000"), so the last thing tapped confirms what's paid.
 - **UPI app** (third party) is a handoff placeholder (deposit-02), not a redraw of PhonePe.
 - **Payment options (deposit-19/22), More UPI apps (20), Bank transfer (21), Deposit pending (24), Deposit error (25)** are rebuilt from the live Flutter app (`features/deposit`), not from Figma. L3 wins on look: ListCell rows and Cards instead of the live app's bordered cards and radios.
 - **Tapping a UPI app or a bank pays at once;** the live app selects it, goes back to the amount screen and pays from its button. The "More UPI apps" sheet has no Select button for the same reason. The live "Use only this bank for UPI" expander is not drawn (the app pays from the verified bank, see Rules).
 - **Bank transfer shows both accounts open;** the live app collapses the alternate one (no L3 accordion). Section headings are Heading/16.
-- **Net banking** lists the user's linked banks (as the live app does) and hands off to the bank (deposit-23), then deposit-03 → deposit-04. Above ₹1,00,000 the UPI section is dropped.
+- **Net banking** lists the user's linked banks (as the live app does) and hands off to the bank (deposit-23), then deposit-03 → deposit-04. Above ₹5,00,000 the UPI section is dropped.
 - **Deposit pending (24)** shows the live app's two lines and button; its "View transaction details" has no transactions screen in this flow, so it goes to the wallet's pending bar (deposit-18 is the longer pending state).
 - **Payment failed** (deposit-05) is new — the live screenshots had no failure state.
 - **Receipt** on the success screen (paid with, reference no., time) instead of a bare "success".
@@ -171,7 +171,8 @@ From `src/shared/data/user.ts` (fictional sample user) and `data.ts`:
 
 ### Changelog
 
-- 2026-11-30 — Payment options (deposit-19, 22 above ₹1 lakh), More UPI apps sheet (20), Bank transfer (21), Net banking handoff (23), Deposit pending (24), Deposit error (25), from the live Flutter app. Add ₹X now goes to Payment options. UPI limit corrected to ₹1,00,000 (was ₹5,00,000); Max is ₹50,00,000; above ₹1,00,000 → net banking. The receipt names the method used.
+- 2026-12-01 — Add money lists the deposit limits under the amount as two check lines (like the live app): UPI ₹100 – ₹5,00,000, net banking ₹100 – ₹50,00,000 (live app). UPI limit back to ₹5,00,000 (the live app now shows 5 lakh); the line under the amount reads "Min ₹100 · Max ₹50,00,000".
+- 2026-11-30 — Payment options (deposit-19, 22 above ₹5 lakh), More UPI apps sheet (20), Bank transfer (21), Net banking handoff (23), Deposit pending (24), Deposit error (25), from the live Flutter app. Add ₹X now goes to Payment options. UPI limit corrected to ₹5,00,000 (was ₹5,00,000); Max is ₹50,00,000; above ₹5,00,000 → net banking. The receipt names the method used.
 - 2026-11-28 · Screens reached only inside another screen (a tab, filter, sheet or setting) are marked `stateOf` that screen, so `npm run where -- --unlinked` lists only screens no tap reaches.
 - 2026-11-28 — Setting "₹1 name check" (Add bank account): Name doesn’t match makes verifying (deposit-13) go on to Bank account not added (deposit-15), which no tap reached before. Floats beside deposit-12, 13 and 16.
 - 2026-10-16 — first version (5 screens).
@@ -200,7 +201,7 @@ From `src/shared/data/user.ts` (fictional sample user) and `data.ts`:
   "addMoney.cta": "Add {amount}",
   "addMoney.tooLow": "Minimum {min}",
   "addMoney.tooHigh": "Maximum {max} per deposit",
-  "addMoney.range": "Min {min} · UPI up to {max}, net banking above",
+  "addMoney.range": "Min {min} · Max {max}",
   "addMoney.quickLabel": "Add to amount",
   "addMoney.upi": "UPI · {app}",
   "handoff.title": "Add money",
@@ -331,7 +332,10 @@ From `src/shared/data/user.ts` (fictional sample user) and `data.ts`:
   "depositError.title": "Something went wrong",
   "depositError.description": "Please try again after sometime.",
   "depositError.groupLabel": "Try again",
-  "depositError.retry": "Try again"
+  "depositError.retry": "Try again",
+  "addMoney.limitsTitle": "Deposit limits",
+  "addMoney.limitUpi": "UPI: min {min} · max {max}",
+  "addMoney.limitNet": "Net banking: min {min} · max {max}"
 }
 ```
 
@@ -355,8 +359,8 @@ import { addBankForUs } from '../../shared/userStatus'
 export const MIN_DEPOSIT = 100
 /** Net banking limit per deposit: above the UPI limit the money goes by net banking (deposit-22). */
 export const MAX_DEPOSIT = 50_00_000
-/** UPI limit per deposit, ₹1 lakh (live app: "UPI up to 1 lacs only"). Above it: net banking. */
-export const UPI_LIMIT = 1_00_000
+/** UPI limit per deposit, ₹5 lakh (live app, 1 Dec: "UPI Transfer limit Min ₹100 | Max ₹5,00,000"). Above it: net banking. */
+export const UPI_LIMIT = 5_00_000
 export const quickAmounts = [500, 1000, 5000, 10000]
 export const defaultAmount = 1000
 /** Lemonn balance (₹) before the first deposit, and the INR wallet's balance when add-money is opened from it. */
@@ -524,7 +528,7 @@ export const deposit: Flow = {
     { id: 'deposit-01', name: 'Add money', figma: '5436:7952', note: 'First deposit, ₹1,000 typed. One big amount on the app keypad (L3 has none, drawn locally); "+" chips add to it. Perks only on the first deposit. Groww-style layout, not the busy live screen.', render: (go) => addMoney(go, 'first', String(defaultAmount)) },
     { id: 'deposit-06', name: 'Add money · empty', figma: '', note: 'Nothing typed: amount in grey, limits under it, the button is off.', render: (go) => addMoney(go, 'first') },
     { id: 'deposit-07', name: 'Add money · below minimum', figma: '', note: '₹50: the line under the amount turns red ("Minimum ₹100"), the button is off.', render: (go) => addMoney(go, 'first', '50') },
-    { id: 'deposit-08', name: 'Add money · above maximum', figma: '', note: '₹60,00,000: red "Maximum ₹50,00,000 per deposit", the button is off. (Between ₹1,00,000 and ₹50,00,000 the line reads "Above ₹1,00,000: you’ll pay by net banking" and Add goes to deposit-22.)', render: (go) => addMoney(go, 'first', '6000000') },
+    { id: 'deposit-08', name: 'Add money · above maximum', figma: '', note: '₹60,00,000: red "Maximum ₹50,00,000 per deposit", the button is off. (Between ₹5,00,000 and ₹50,00,000 the line reads "Above ₹5,00,000: you’ll pay by net banking" and Add goes to deposit-22.)', render: (go) => addMoney(go, 'first', '6000000') },
     { id: 'deposit-09', name: 'Add money · from the wallet', figma: '', note: 'Opened by Deposit on the INR wallet: no first-deposit perks, ₹1,100.00 available; after the receipt, Done goes back to the wallet.', render: (go) => addMoney(go, 'wallet', String(defaultAmount)) },
     { id: 'deposit-10', name: 'Add money · no bank account', figma: '', note: 'No bank linked (User status → Bank accounts: None): the bank row and the button ask to add one first → Add bank account.', render: (go) => addMoney(go, 'wallet', '', { noBank: true }) },
     { id: 'deposit-11', stateOf: 'deposit-01', name: 'Add money · change bank', figma: '', note: 'The bank row (chevron) opens "Pay from": the linked banks as radio rows, picking one closes it; "Add another bank account" → Add bank account.', render: (go) => addMoney(go, 'wallet', String(defaultAmount), { banksOpen: true }) },
@@ -542,11 +546,11 @@ export const deposit: Flow = {
     { id: 'deposit-05', name: 'Payment · failed', figma: '', note: 'Not in the live screenshots — the failure state the flow needs. Change payment method returns to the Add money screen it came from.', render: (go) => <Failed onRetry={() => go('deposit-02')} onChange={() => go(origin === 'wallet' ? 'deposit-09' : 'deposit-01')} /> },
     { id: 'deposit-19', name: 'Payment options', figma: '', badge: 'new', badgeNote: 'From the live app', note: 'Not in Figma (live app “Payment Options”): after Add ₹X. “Adding ₹1,000”, the refund notice, UPI options (Google Pay, PhonePe, Paytm + More UPI apps), Net banking (the linked banks), Bank transfer card. Tapping a UPI app → the approval (deposit-02); a bank → net banking (deposit-23); Bank transfer → deposit-21. The live app selects first and pays from a Select button; here a tap pays.', render: (go) => paymentOptions(go, paying) },
     { id: 'deposit-20', stateOf: 'deposit-19', name: 'Payment options · more UPI apps', figma: '', badge: 'new', note: 'Not in Figma: “More UPI apps” opened — the other UPI apps on the phone as rows; tapping one → the approval (deposit-02).', render: (go) => paymentOptions(go, paying, { moreOpen: true }) },
-    { id: 'deposit-22', name: 'Payment options · above ₹1 lakh', figma: '', badge: 'new', note: 'Not in Figma: UPI is capped at ₹1,00,000, so for ₹2,00,000 the UPI section is gone and the page says to pay by net banking: pick a bank → deposit-23; Bank transfer also works.', render: (go) => paymentOptions(go, 200000, { aboveUpi: true }) },
+    { id: 'deposit-22', name: 'Payment options · above ₹5 lakh', figma: '', badge: 'new', note: 'Not in Figma: UPI is capped at ₹5,00,000, so for ₹6,00,000 the UPI section is gone and the page says to pay by net banking: pick a bank → deposit-23; Bank transfer also works.', render: (go) => paymentOptions(go, 600000, { aboveUpi: true }) },
     { id: 'deposit-21', name: 'Bank transfer', figma: '', badge: 'new', note: 'Not in Figma (live app “Bank Details”): Lemonn’s own accounts to send money to — notes (add Lemonn as a beneficiary; no UPI apps), Primary (IMPS only) and Alternate (IMPS, NEFT, RTGS) accounts, every detail copyable. The live app collapses the alternate one; here both show. Return home leaves the flow.', render: (go) => <BankTransfer onBack={() => go('deposit-19')} onHome={() => home(go)} /> },
     { id: 'deposit-23', name: 'Payment · net banking (external)', figma: '', badge: 'new', note: 'Handoff placeholder: the bank’s net banking page is not built by Lemonn. Moves on by itself to Confirming (deposit-03) → Money added (deposit-04).', render: (go) => <NetBankingHandoff amount={paying} next="deposit-03" onCancel={() => go('deposit-05')} /> },
     { id: 'deposit-24', name: 'Deposit pending', figma: '', badge: 'new', note: 'Not in Figma (live app status page): “We’ll notify you when this is done.” View transaction details → the INR wallet with its “payment pending” bar (us-stocks-118); first deposit: the Stocks home (no transactions screen of its own in this flow). deposit-18 is the longer version of the same state.', render: (go) => <DepositPending onDetails={() => go(origin === 'wallet' ? 'us-stocks-118' : 'stocks-01')} /> },
-    { id: 'deposit-25', name: 'Deposit error', figma: '', badge: 'new', note: 'Not in Figma (live app status page): “Something went wrong — Please try again after sometime.” Try again → back to Payment options (above ₹1 lakh: the net banking version).', render: (go) => <DepositError onRetry={() => go(paying > UPI_LIMIT ? 'deposit-22' : 'deposit-19')} /> },
+    { id: 'deposit-25', name: 'Deposit error', figma: '', badge: 'new', note: 'Not in Figma (live app status page): “Something went wrong — Please try again after sometime.” Try again → back to Payment options (above ₹5 lakh: the net banking version).', render: (go) => <DepositError onRetry={() => go(paying > UPI_LIMIT ? 'deposit-22' : 'deposit-19')} /> },
     { id: 'deposit-18', stateOf: 'deposit-03', name: 'Payment · pending', figma: '', note: 'Not in Figma: approved in the UPI app, but the bank hasn’t confirmed yet. Up to 30 minutes; if money left the bank and never arrives it comes back in 3–5 working days. Done → from the wallet: the INR wallet with its "payment pending" bar (us-stocks-118); first deposit: the Stocks home.', render: (go) => <Pending amount={paying} onDone={() => go(origin === 'wallet' ? 'us-stocks-118' : 'stocks-01')} /> },
   ],
 }
@@ -716,7 +720,8 @@ import { ButtonGroup } from '@l3/components/ButtonGroup'
 import { Grid } from '@l3/components/Grid'
 import { Icon } from '@l3/components/Icon'
 import { Section } from '@l3/components/Section'
-import { msCelebration } from '@l3/icons/material'
+import { Stack } from '@l3/components/Stack'
+import { msCelebration, msCheckCircle } from '@l3/icons/material'
 import { inr } from '../../../shared/data/format'
 import { usePreview } from '../../../shared/prototype'
 import { AmountDock, AmountEntry, amountValue, typeAmount } from '../../../shared/ui/AmountEntry'
@@ -725,11 +730,12 @@ import { Screen } from '../../../shared/ui/Screen'
 import { newlyLinkedBank, startAddBank, useLinkedBanks } from '../../../shared/userStatus'
 import { firstDepositPerks, MAX_DEPOSIT, MIN_DEPOSIT, quickAmounts, UPI_LIMIT } from '../data'
 import { t } from '../copy'
+import styles from './Deposit.module.css'
 
 /**
  * deposit-01 and its states · Add money: one big amount typed on the app's keypad, the limits (or the error) under it,
  * "+" chips that add to it, the bank it's paid from, and "Add ₹X". Empty, below ₹100 or above ₹50,00,000 → the button
- * is off; outside the limits the line under the amount turns red. Above the UPI limit (₹1,00,000) the line says it goes by net banking.
+ * is off; outside the limits the line under the amount turns red. Above the UPI limit (₹5,00,000) the line says it goes by net banking.
  * The bank row (shared BankRow) opens "Pay from" to change the bank; with no bank linked (User status → Bank accounts)
  * the row and the button ask to add one first.
  */
@@ -772,7 +778,7 @@ export function AddMoney({ initial = '', first = true, balance = 0, banksOpen = 
       ? t('addMoney.tooHigh', { max: inr(MAX_DEPOSIT, 0) })
       : amount > UPI_LIMIT
         ? t('addMoney.netBanking', { max: inr(UPI_LIMIT, 0) })
-        : t('addMoney.range', { min: inr(MIN_DEPOSIT, 0), max: inr(UPI_LIMIT, 0) })
+        : t('addMoney.range', { min: inr(MIN_DEPOSIT, 0), max: inr(MAX_DEPOSIT, 0) })
   return (
     <Screen
       top={<Actionbar title={t('addMoney.title')} description={t('addMoney.available', { amount: inr(balance) })} onBack={leave} />}
@@ -810,6 +816,17 @@ export function AddMoney({ initial = '', first = true, balance = 0, banksOpen = 
           </Grid>
         }
       />
+      {/* The limits per way of paying, two check lines as in the live app (1 Dec, user). */}
+      <Section paddingBlock="16" paddingInline="16">
+        <Stack gap="08" aria-label={t('addMoney.limitsTitle')}>
+          {[t('addMoney.limitUpi', { min: inr(MIN_DEPOSIT, 0), max: inr(UPI_LIMIT, 0) }), t('addMoney.limitNet', { min: inr(MIN_DEPOSIT, 0), max: inr(MAX_DEPOSIT, 0) })].map((line) => (
+            <Stack key={line} direction="horizontal" align="start" gap="08">
+              <span className={styles.noteOk}><Icon icon={msCheckCircle} size={16} /></span>
+              <p className={styles.note}>{line}</p>
+            </Stack>
+          ))}
+        </Stack>
+      </Section>
       {first && (
         <Section paddingBlock="16" paddingInline="16">
           <Aerobar floating placement="inline" type="success" icon={<Icon icon={msCelebration} />} heading={firstDepositPerks[0]} />

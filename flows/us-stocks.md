@@ -22897,6 +22897,7 @@ export function UsMainNav({ value }: { value: Section }) {
   "orders.createSip": "Create stock SIP",
   "orders.noMatch": "Nothing found with these filters",
   "orders.clearFilters": "Clear filters",
+  "orders.expiryNote": "All orders except GTT orders will expire tonight",
   "filters.title": "Filters",
   "filters.clearAll": "Clear all",
   "filters.cancel": "Cancel",
@@ -30636,6 +30637,9 @@ export function MaskImg({ src, w, h = w, className }: { src: string; w: number; 
 .sipHeading { padding-top: var(--l3-spacing-12); }
 /* "Active SIPs (n)" at Heading 16 (the app's section heading size). FLAG (L3 gap): SectionHeader has no size prop. */
 .sipHeading h2, .sipHeading h3 { font: var(--l3-text-heading-16); }
+
+/* Indian Open orders: the day-end expiry note over the date cards, description-12 secondary (1 Dec, user). */
+.expiryNote { margin: 0; font: var(--l3-text-description-12); color: var(--l3-content-secondary); }
 ```
 
 ### `src/flows/us-stocks/screens/entry/components/OrdersTab.tsx`
@@ -30648,7 +30652,7 @@ export function MaskImg({ src, w, h = w, className }: { src: string; w: number; 
 // cards — layout from "Positions & orders" (nLs24dTJdPz9A5pu3AWMbe, 6754:65685 / 6754:66744, empty 6754:66494…66560).
 // The US lists show the sample orders to any user whose US account is active (User status → Active …; 24 Nov, the
 // user's call, was holders only); a user not yet activated or under review sees the empty states.
-// Indian Open / History get the same row (24 Nov, the user's call): "All orders ⇕" steps All → Delivery → Intraday, and
+// Indian Open / History get the same row (24 Nov, the user's call): "All orders ⇕" steps All → Delivery → Intraday → MTF, and
 // Filters opens the same sheet with Indian groups (side, order type, status). SIP has no row (3 SIPs, nothing to sort).
 // The picker and the filters are shared by Open and History (switching tabs keeps them). The US side remembers Open /
 // History, the picker and the applied filters across remounts (module-level, like `currentOrder` in orders/data.ts), so
@@ -30967,11 +30971,11 @@ function InOrders({
   const groups = inFilterGroups(list)
   const shown = applyFilters(narrowed, filters, groups)
   const activeFilters = filterCount(filters, groups)
-  const productWord = product === 'all' ? '' : ` ${product.toLowerCase()}`
+  const productWord = product === 'all' ? '' : ` ${product === 'MTF' ? product : product.toLowerCase()}`
 
   let content: ReactNode
   if (shown.length) {
-    content = (
+    const cards = (
       <OrderDateGroups
         key={`${list}${product}`}
         orders={shown}
@@ -30981,6 +30985,10 @@ function InOrders({
         renderCard={(order) => <InOrderCard order={order} onOpen={() => openInOrder(go, order)} />}
       />
     )
+    // Open orders lapse at the day's end, GTT ones don't: one plain secondary line over the date cards (1 Dec, user).
+    content = list === 'open'
+      ? <Stack gap="12"><p className={styles.expiryNote}>{t('orders.expiryNote')}</p>{cards}</Stack>
+      : cards
   } else if (orders.length && (activeFilters || product !== 'all')) {
     // Empty only because of what's picked (filters or the All orders picker): one generic state, Clear filters resets both.
     content = (
@@ -31031,7 +31039,7 @@ function InOrders({
 
 /**
  * The heading row under the pills, as Market's "All (56)" row: the list's name at Heading/14 with the ⇅ switch — each
- * tap steps it (US: All orders → Stocks → ETFs; Indian: All orders → Delivery → Intraday) — and the round filter button
+ * tap steps it (US: All orders → Stocks → ETFs; Indian: All orders → Delivery → Intraday → MTF) — and the round filter button
  * on the right, its dot on while filters are applied.
  * FLAG (L3 gap): L3 has no heading-with-switch; it's an L3 ghost Button set in Heading/14 (OrdersTab.module.css).
  */
@@ -41344,10 +41352,16 @@ export const inSips: InSip[] = [
 // The picker steps All orders → Delivery → Intraday (the product, as Stocks / ETFs on the US side); the Filters sheet
 // (OrderFilterSheet, inFilterGroups) narrows by segment, company, date, side, order type and, on History, status.
 
-export type InProductPick = 'all' | InProduct
-export const IN_PRODUCT_LABEL: Record<InProductPick, string> = { all: 'All orders', Delivery: 'Delivery', Intraday: 'Intraday' }
-export const nextInProduct = (p: InProductPick): InProductPick => (p === 'all' ? 'Delivery' : p === 'Delivery' ? 'Intraday' : 'all')
-export const ofInProduct = (orders: InOrder[], p: InProductPick) => (p === 'all' ? orders : orders.filter((o) => o.product === p))
+/** The Orders product switch: All → Delivery → Intraday → MTF (1 Dec, user). An MTF order is a Delivery order bought on margin
+ * (`mtf`), so Delivery shows only the ones paid in full. */
+export type InProductPick = 'all' | InProduct | 'MTF'
+export const IN_PRODUCT_LABEL: Record<InProductPick, string> = { all: 'All orders', Delivery: 'Delivery', Intraday: 'Intraday', MTF: 'MTF' }
+const IN_PRODUCT_ORDER: InProductPick[] = ['all', 'Delivery', 'Intraday', 'MTF']
+export const nextInProduct = (p: InProductPick): InProductPick => IN_PRODUCT_ORDER[(IN_PRODUCT_ORDER.indexOf(p) + 1) % IN_PRODUCT_ORDER.length]
+export const ofInProduct = (orders: InOrder[], p: InProductPick) =>
+  p === 'all' ? orders
+    : p === 'MTF' ? orders.filter((o) => o.mtf)
+      : orders.filter((o) => o.product === p && !(p === 'Delivery' && o.mtf))
 
 
 // ── Order Details (24 Nov, the user's call: "we need the details page of the Indian stocks also") ───────────────────

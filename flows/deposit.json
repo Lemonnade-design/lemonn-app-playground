@@ -40,7 +40,7 @@
       "id": "deposit-08",
       "name": "Add money · above maximum",
       "figma": "",
-      "note": "₹60,00,000: red \"Maximum ₹50,00,000 per deposit\", the button is off. (Between ₹1,00,000 and ₹50,00,000 the line reads \"Above ₹1,00,000: you’ll pay by net banking\" and Add goes to deposit-22.)",
+      "note": "₹60,00,000: red \"Maximum ₹50,00,000 per deposit\", the button is off. (Between ₹5,00,000 and ₹50,00,000 the line reads \"Above ₹5,00,000: you’ll pay by net banking\" and Add goes to deposit-22.)",
       "goesTo": [],
       "figmaUrl": ""
     },
@@ -181,9 +181,9 @@
     },
     {
       "id": "deposit-22",
-      "name": "Payment options · above ₹1 lakh",
+      "name": "Payment options · above ₹5 lakh",
       "figma": "",
-      "note": "Not in Figma: UPI is capped at ₹1,00,000, so for ₹2,00,000 the UPI section is gone and the page says to pay by net banking: pick a bank → deposit-23; Bank transfer also works.",
+      "note": "Not in Figma: UPI is capped at ₹5,00,000, so for ₹6,00,000 the UPI section is gone and the page says to pay by net banking: pick a bank → deposit-23; Bank transfer also works.",
       "goesTo": [],
       "figmaUrl": ""
     },
@@ -219,7 +219,7 @@
       "id": "deposit-25",
       "name": "Deposit error",
       "figma": "",
-      "note": "Not in Figma (live app status page): “Something went wrong — Please try again after sometime.” Try again → back to Payment options (above ₹1 lakh: the net banking version).",
+      "note": "Not in Figma (live app status page): “Something went wrong — Please try again after sometime.” Try again → back to Payment options (above ₹5 lakh: the net banking version).",
       "goesTo": [],
       "figmaUrl": ""
     },

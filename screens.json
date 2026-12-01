@@ -740,7 +740,7 @@
   },
   "deposit-22": {
    "flow": "deposit",
-   "name": "Payment options · above ₹1 lakh",
+   "name": "Payment options · above ₹5 lakh",
    "defined": "src/flows/deposit/index.tsx:95",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-22",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
