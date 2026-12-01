@@ -305,6 +305,12 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 1 Dec: Indian pad — the boost "x4" is secondary Label 14 text at the bottom right of the quantity (was a tag), the quantity stays centred; the buy button reads "Buy 26 qty (x4)".
+- 1 Dec: Indian SIP card matches prod's (SipInvestmentCardV2): "5th of every month", a Boosted SIP • 4X tag and the status, then the stock and amount — no instalments, next date or "Regular SIP".
+- 1 Dec: Indian SIPs, checked against prod (ActiveStockSipsList): Total SIP amount shows only the label and amount (active SIPs' instalments added up; prod's API sends it), "Active SIPs (n)" heading above the list, and every sample SIP is monthly (prod has no weekly SIP).
+- 1 Dec: Indian SIPs — a Total SIP amount card above the list (active SIPs a month, weekly at 52 / 12; active · paused count); the SIP card no longer leaves 16 under the first two SIPs.
+- 1 Dec: Indian orders — the DASH note gets prod's look: a lime-green tint with a soft green edge, and Place at market with the DASH green → yellow edge.
+- 1 Dec: Indian SIPs — one bordered card holding every SIP with hairlines between them, as the Open orders' day card.
 - 1 Dec: Indian pad — the applied Disclosed quantity card sits 16 below the card above, the same as Boost → TP/SL (the Advance options pill keeps 12).
 - 2026-12-01 — Indian pad: Disclosed quantity sits 12 under the card above it with or without the TP/SL card (the empty TP/SL row gives back its 16 gap: Tpsl.tsx data-empty). The TP/SL guide's "Tap here to set your TP/SL" hint is centred on the screen, its arrow in the middle (FLAG L3 gap: Tooltip mis-centres under CSS zoom, getBoundingClientRect vs offsetWidth).
 - 2026-12-01 — Indian pad: the Disclosed quantity card sits 12 under the TP/SL card again (it overlapped it by 4: the pull-up made room for a TP/SL row that's gone). Preview: the flow id / screen id / Link chips over the stage are hidden (the user: "hide all pills"; SHOW_CODES in Preview.tsx).
@@ -30515,6 +30521,27 @@ export function MaskImg({ src, w, h = w, className }: { src: string; w: number; 
   padding: 0 0 var(--l3-spacing-16);
 }
 
+/* Indian SIPs as the Open orders' day card (1 Dec, the user: "match the design"; orders/OrderCard.module.css look B):
+   one bordered card (1px border/light, radius 12) holding every SIP edge to edge, 16 inside, a hairline between them.
+   It ends 16 above the navbar as the plain list did. */
+.list[data-sip-list] {
+  --stk-gap: 0;
+  padding: 0;
+  margin-bottom: var(--l3-spacing-16);
+  overflow: hidden;
+  border-radius: var(--l3-radius-12);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light); /* 1px edge */
+}
+.list[data-sip-list] > li + li {
+  box-shadow: inset 0 1px 0 var(--l3-border-light); /* 1px hairline */
+}
+.list[data-sip-list] > li > [data-variant] {
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  padding: var(--l3-spacing-16);
+}
+
 /* ---- The header rows in Portfolio's Actionbar, as Market's top bar (26 Nov, user; market/screens/Market.module.css) ---- */
 
 /* Picker | pills: L3 pill chips at their default size, 12 above (26 Nov, user: under the underline tabs) and 8 below. */
@@ -30601,6 +30628,9 @@ export function MaskImg({ src, w, h = w, className }: { src: string; w: number; 
     transparent 100%
   );
 }
+
+/* "Active SIPs (n)" at Heading 16 (the app's section heading size). FLAG (L3 gap): SectionHeader has no size prop. */
+.sipHeading h2, .sipHeading h3 { font: var(--l3-text-heading-16); }
 ```
 
 ### `src/flows/us-stocks/screens/entry/components/OrdersTab.tsx`
@@ -30627,6 +30657,7 @@ import { EmptyState } from '@l3/components/EmptyState'
 import { Icon } from '@l3/components/Icon'
 import { Inset } from '@l3/components/Inset'
 import { lmSwitchArrowVertical } from '@l3/components/icons/glyphs'
+import { SectionHeader } from '@l3/components/SectionHeader'
 import { Stack } from '@l3/components/Stack'
 import { Tabs } from '@l3/components/Tabs'
 import { msFilterAlt } from '@l3/icons/material'
@@ -30650,7 +30681,7 @@ import {
   type InOrder,
   type InProductPick,
 } from '../../orders/indianOrders'
-import { InOrderCard, InSipCard } from '../../orders/InOrderCard'
+import { InOrderCard, InSipCard, InSipTotal } from '../../orders/InOrderCard'
 import { OrderCard } from '../../orders/OrderCard'
 import { OrderDateGroups } from '../../orders/OrderDateGroups'
 import { OrderFilterSheet, applyFilters, emptyFilters, filterCount, inFilterGroups, usFilterGroups, type Filters } from '../../orders/OrderFilterSheet'
@@ -30777,8 +30808,13 @@ export function useOrdersTab(initialMarket: OrderMarket = 'in'): { controls: Rea
       ) : tab !== 'sip' ? (
         <InOrders part="list" {...inProps} />
       ) : sips.length ? (
-        <Stack as="ul" gap="16" className={styles.list} aria-label="Indian SIPs" data-sip-list="">
-          {sips.map((sip) => <li key={sip.id}><InSipCard sip={sip} /></li>)}
+        <Stack gap="16">
+          <InSipTotal sips={sips} />
+          {/* Prod's "Active SIPs (n)" over the list (n = every SIP listed, as prod counts it). Heading 16 via className. */}
+          <SectionHeader className={styles.sipHeading} title={`Active SIPs (${sips.length})`} />
+          <Stack as="ul" gap="00" className={styles.list} aria-label="Indian SIPs" data-sip-list="">
+            {sips.map((sip) => <li key={sip.id}><InSipCard sip={sip} /></li>)}
+          </Stack>
         </Stack>
       ) : (
         /* L3 Empty state with its default illustration, centred in the space under the tabs. */
@@ -38018,6 +38054,43 @@ export function CancelOrderSheet({ open, order, onKeep, onCancel }: { open: bool
   font: var(--l3-text-description-12);
   color: var(--l3-content-primary);
 }
+
+/* The DASH look (1 Dec, the user: "match prod's aesthetics, so it feels like a DASH thing"). The note box is a soft
+   lime-green tint fading to the card's grey, with a thin green edge fading out to the right; "Place at market" gets the
+   DASH green → yellow edge. Colours are the DASH palette (--app-dash-*), mixed with L3 surfaces so dark mode follows.
+   FLAG (L3 gap): no AI / DASH accent family, no gradient surface for Card's footer strip, no gradient-bordered button. */
+.dashCard[data-footer] > :last-child {
+  border: 1px solid transparent; /* 1px: the green edge */
+  background:
+    linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--app-dash-glow-1) 22%, var(--l3-surface-secondary)),
+        color-mix(in srgb, var(--app-dash-union-edge-3) 10%, var(--l3-surface-secondary)) 55%,
+        var(--l3-surface-secondary)
+      )
+      padding-box,
+    linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--app-dash-green) 55%, transparent),
+        color-mix(in srgb, var(--app-dash-union-edge-3) 35%, transparent) 60%,
+        transparent
+      )
+      border-box;
+}
+
+.dashButton.dashButton {
+  --btn-border: transparent;
+  border: 1px solid transparent; /* 1px: the DASH edge */
+  background:
+    linear-gradient(var(--l3-surface-default), var(--l3-surface-default)) padding-box,
+    linear-gradient(90deg, var(--app-dash-union-edge-1), var(--app-dash-union-edge-2), var(--app-dash-union-edge-3)) border-box;
+}
+
+/* Total SIP amount: the figure at Heading 20, as Portfolio's summary values. */
+.total {
+  font: var(--l3-text-heading-20);
+  color: var(--l3-content-primary);
+}
 ```
 
 ### `src/flows/us-stocks/screens/orders/InOrderCard.tsx`
@@ -38134,12 +38207,12 @@ export function InOrderCard({ order, onOpen }: { order: InOrder; onOpen: () => v
     <Stack direction="horizontal" align="center" gap="08">
       <span className={own.orb} aria-hidden="true"><DashOrb size="sm" halo={false} /></span>
       <span className={own.dashNote}>{order.dash.message}</span>
-      {order.dash.placeAtMarket && <Button variant="tertiary" size="sm" onClick={placeAtMarket}>Place at market</Button>}
+      {order.dash.placeAtMarket && <Button variant="tertiary" size="sm" className={own.dashButton} onClick={placeAtMarket}>Place at market</Button>}
     </Stack>
   ) : undefined
   return (
     <Card
-      className={styles.noShadow}
+      className={[styles.noShadow, dash ? own.dashCard : ''].filter(Boolean).join(' ')}
       onClick={onOpen}
       footer={dash}
       footerFilled={Boolean(dash)}
@@ -38178,26 +38251,49 @@ export function InOrderCard({ order, onOpen }: { order: InOrder; onOpen: () => v
 
 /** A stock SIP: "Regular SIP" / "Boosted SIP 4x" (prod's subtext) · frequency, status; symbol and amount; instalments
  *  done and the next date. */
+/** "5 Dec" → "5th of every month" (prod SipUtils.getInvestmentDateText; "N/A" without a next date). */
+function sipDayText(nextOn?: string) {
+  const day = Number(nextOn?.split(' ')[0])
+  if (!day) return 'N/A'
+  const suffix = day % 10 === 1 && day !== 11 ? 'st' : day % 10 === 2 && day !== 12 ? 'nd' : day % 10 === 3 && day !== 13 ? 'rd' : 'th'
+  return `${day}${suffix} of every month`
+}
+
+/** An Indian SIP as prod's SipInvestmentCardV2 (1 Dec, the user: "match the prod card"): the instalment day, a
+ *  "Boosted SIP • 4X" tag (boosted only) and the status tag; then the stock and the amount. Prod shows no instalment
+ *  count, next date or "Regular SIP" here (they belong to SIP details). Paused takes the neutral tag (prod: always green). */
 export function InSipCard({ sip }: { sip: InSip }) {
   const active = sip.status === 'active'
-  const kind = sip.boosted ? `Boosted SIP ${sip.boosted}x` : 'Regular SIP'
+  const amount = formatInr(sip.amount, { decimals: 0 })
   return (
-    <Card className={styles.noShadow} aria-label={`${sip.sym} ${kind}, ${formatInr(sip.amount, { decimals: 0 })} ${sip.frequency.toLowerCase()}, ${active ? 'active' : 'paused'}`}>
-      <Stack gap="08">
+    <Card className={styles.noShadow} aria-label={`${sip.sym} SIP, ${amount} on the ${sipDayText(sip.nextOn)}, ${active ? 'active' : 'paused'}`}>
+      <Stack gap="04">
         <Stack direction="horizontal" align="center" justify="between" gap="08">
-          <span className={styles.meta}>{kind} · {sip.frequency}</span>
-          <Tag variant="tertiary" size="sm" color={active ? 'success' : 'neutral'}>{active ? 'Active' : 'Paused'}</Tag>
+          <span className={styles.meta}>{sipDayText(sip.nextOn)}</span>
+          <Stack direction="horizontal" align="center" gap="04">
+            {sip.boosted ? <Tag variant="tertiary" size="sm" color="discover">Boosted SIP • {sip.boosted}X</Tag> : null}
+            <Tag variant="tertiary" size="sm" color={active ? 'success' : 'neutral'}>{active ? 'Active' : 'Paused'}</Tag>
+          </Stack>
         </Stack>
         <Stack direction="horizontal" align="center" justify="between" gap="08">
           <span className={[styles.name, styles.sym].join(' ')}>{sip.sym}</span>
-          <span className={styles.figure}><span className={styles.label}>Amount </span>{formatInr(sip.amount, { decimals: 0 })}</span>
+          <span className={styles.sym}>{amount}</span>
         </Stack>
-        <Stack direction="horizontal" align="center" justify="between" gap="08">
-          <span className={styles.figure}><span className={styles.label}>Instalments </span>{sip.done}</span>
-          <span className={styles.figure}>
-            {sip.nextOn ? <><span className={styles.label}>Next on </span>{sip.nextOn}</> : <span className={styles.label}>Paused by you</span>}
-          </span>
-        </Stack>
+      </Stack>
+    </Card>
+  )
+}
+
+/** Total SIP amount (1 Dec, the user; prod ActiveStockSipsList._buildHeader): "Total SIP Amount" over the amount, nothing
+ *  else. Prod's API sends it (UserSipData.totalSipAmount); here it is the active SIPs' monthly instalments added up
+ *  (prod SIPs are monthly only). A bordered card above the SIP list. */
+export function InSipTotal({ sips }: { sips: InSip[] }) {
+  const total = sips.filter((s) => s.status === 'active').reduce((sum, s) => sum + s.amount, 0)
+  return (
+    <Card className={styles.noShadow} aria-label={`Total SIP amount ${formatInr(total, { decimals: 0 })}`}>
+      <Stack gap="04">
+        <span className={styles.meta}>Total SIP amount</span>
+        <span className={own.total}>{formatInr(total, { decimals: 0 })}</span>
       </Stack>
     </Card>
   )
@@ -41220,6 +41316,7 @@ export type InSip = {
   sym: string
   /** ₹ per instalment. */
   amount: number
+  /** Prod SIPs are monthly only (an instalment day: "5th of every month"); 'Weekly' kept for the type, unused. */
   frequency: 'Monthly' | 'Weekly'
   /** "5 Dec". */
   nextOn?: string
@@ -41232,8 +41329,8 @@ export type InSip = {
 
 export const inSips: InSip[] = [
   { id: 'in-s1', sym: 'RELIANCE', amount: 5000, frequency: 'Monthly', nextOn: '5 Dec', status: 'active', done: 7 },
-  { id: 'in-s2', sym: 'IRFC', amount: 1000, frequency: 'Weekly', nextOn: '1 Dec', status: 'active', done: 22, boosted: 4 },
-  { id: 'in-s3', sym: 'INFY', amount: 2500, frequency: 'Monthly', status: 'paused', done: 4 },
+  { id: 'in-s2', sym: 'IRFC', amount: 1000, frequency: 'Monthly', nextOn: '1 Dec', status: 'active', done: 22, boosted: 4 },
+  { id: 'in-s3', sym: 'INFY', amount: 2500, frequency: 'Monthly', nextOn: '10 Dec', status: 'paused', done: 4 },
 ]
 
 // ── Filters (24 Nov, the user's call: the Indian side gets the US filter row) ──────────────────────────────────────
@@ -41789,10 +41886,11 @@ import { PadCard, PadCardTile, padCard } from './PadCard'
 import { LeverageSheet, leverageSheetSeen } from './LeverageSheet'
 import styles from './LeverageCard.module.css'
 
-const LEVERAGE = 4
+export const LEVERAGE = 4
 
-export function LeverageCard() {
-  const [on, setOn] = useState(false)
+/** `on` / `onChange`: the pad holds the switch, so the quantity and the Buy button can show the boosted quantity (1 Dec). */
+export function LeverageCard({ on = false, onChange }: { on?: boolean; onChange: (on: boolean) => void }) {
+  const setOn = onChange
   const [sheet, setSheet] = useState(false)
   const [explainer, setExplainer] = useState(false)
   const titleId = useId()
@@ -42793,6 +42891,11 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 .ctaInr { font: var(--l3-text-heading-14); white-space: pre; } /* 2 smaller than the label (Heading/16), same weight */
 /* "qty" after the share count: small case at the label's own size (1 Dec, user: "same font size … but make it small case"; it was Heading 12, smaller, from 30 Nov). */
 .qty { white-space: pre; }
+/* Boost on: the "4x" tag right of the quantity and in the Buy button (L3 Tag, tertiary). */
+/* The boost "4x" (1 Dec, user): secondary text at the bottom right of the quantity, out of the row's flow so the
+   quantity stays centred whether it shows or not. */
+.amountRow { position: relative; }
+.boostTag { position: absolute; left: 100%; bottom: var(--l3-spacing-06); margin-inline-start: var(--l3-spacing-04); font: var(--l3-text-label-14); color: var(--l3-content-secondary); white-space: nowrap; }
 
 /* "Req." opens the fee sheet: secondary text, underlined like a link (L3 gap: no link-style Button). */
 .reqLink.reqLink { color: var(--l3-content-secondary); text-decoration: underline; text-underline-offset: var(--l3-spacing-02); }
@@ -42985,7 +43088,7 @@ import { inShortName } from '../../../../shared/data/inShortNames'
 import { al, forCurrentStock } from './format'
 import type { Derived, OrderPadConfig, OrderType, PadChip, PadMode } from './types'
 import { usePadVersion, usePriceCards, useTpslCard, useAmountBox, useAmountCard, useAmountCardStacked, useAmountGlow, useAmountSize, useOrderTypesLeft, useValidityPlace, useIntradayPosition, useShareIcon } from './version'
-import { LeverageCard } from './LeverageCard'
+import { LEVERAGE, LeverageCard } from './LeverageCard'
 import { tradeIds } from './ids'
 import { TPSL_INDIA, TPSL_US, TpslControl } from './Tpsl'
 import { DisclosedQtyControl } from './DisclosedQty'
@@ -43157,6 +43260,12 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   // Read once: cleared after mount (not in the initializer, which React may run twice).
   useEffect(() => { keypadOnSwitch = null }, [])
   const [keypad, setKeypad] = useState(startKeypad)
+  // Boost (the leverage card, Delivery · Market · NSE): on, the pad shows how far the quantity is boosted — a "4x" tag
+  // right of the quantity and in the Buy button (1 Dec, user, from production's "1 (x2.5)").
+  const [boostOn, setBoostOn] = useState(false)
+  const boostShown = india && indian.product === 'delivery' && indian.exchange === 'NSE' && config.type === 'market'
+  const boosted = boostShown && boostOn && mode !== 'amount'
+  const boostTag = <span className={styles.boostTag}>{`x${LEVERAGE}`}</span>
   // Flow option "Order pad": us · SL only, no leverage (the default); india · leverage card + TP/SL + trailing..
   const padVersion = usePadVersion()
   const keypadRef = useRef(startKeypad)
@@ -43464,6 +43573,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
               <>
                 {ctaLabel}
                 {ctaQty && <>{` ${ctaQty}`}<span className={styles.qty}> qty</span></>}
+                {ctaQty && boosted && <span className={styles.qty}>{` (x${LEVERAGE})`}</span>}
                 {/* The order's value in ₹ after the label ("Buy · ₹9,345"), same weight as the label, 2 smaller. */}
                 {ctaInr && <span className={styles.ctaInr}> · {ctaInr}</span>}
               </>
@@ -43662,6 +43772,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
         onChange={() => undefined}
       />
       {keypad && active === 'amount' && <span className={styles.caret} aria-hidden="true" />}
+      {boosted && boostTag}
     </label>
   )
   // The amount section and its chips, drawn in the body or (V5) together in a bounding box.
@@ -43862,8 +43973,8 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
           </Reveal>
           {/* Indian pad, Delivery Market on NSE only (production: "Boost returns by 4X"; leverage is MTF, which BSE doesn't
               have): Minted's leverage card (Enable leverage upto 2x / 3x / 4x). */}
-          <Reveal show={india && indian.product === 'delivery' && indian.exchange === 'NSE' && config.type === 'market'} space="16" align="center">
-            <LeverageCard />
+          <Reveal show={boostShown} space="16" align="center">
+            <LeverageCard on={boostOn} onChange={setBoostOn} />
           </Reveal>
           {/* Price cards (flow option "Price cards"): one card holding every price, a line between (merged, the default),
               or a card per price (separate, the earlier design, kept for A/B). */}

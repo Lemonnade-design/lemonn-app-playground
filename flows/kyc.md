@@ -1793,6 +1793,10 @@ export function Intro({ title, description, art, align = 'start', children }: {
   position: absolute;
   inset: auto 0 0;
 }
+/* With the floating navbar the body runs on behind the pill, so the toast clears it (14 up + 56 tall). */
+.page:has(> [data-floating-nav]) .toast {
+  bottom: calc(var(--l3-spacing-14) + var(--l3-size-56));
+}
 
 /* The prototype's modal L3 sheet is portalled into this screen — lift it above the bottom bars. */
 .screen.screen > [data-contained] {

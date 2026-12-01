@@ -445,6 +445,54 @@
       "figmaUrl": ""
     },
     {
+      "id": "fno-90",
+      "name": "V1 · Home rail",
+      "figma": "",
+      "note": "Live signals at the top of the Equity feed: a rail of cards, the next one peeking. Every signal (breakout, momentum, volume, reversal) fits one card: Bullish ↑ / Bearish ↓ tag (up / down colour, with its arrow) + the kind + minutes left · the underlying and its move · what happened · why (the indicator, its value, what it means) · the contract (strike, type, expiry) and its premium · a bar that empties as the signal runs out (warning colour under 5 min). Bearish signals buy a put, so the trade is always Buy. Tap a card → its sheet.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-91",
+      "name": "V2 · Home rail with track record",
+      "figma": "",
+      "note": "V1 plus how this signal has done: the last 10 as dots (up colour = worked, down = didn’t) and “Worked 18 of 25 times · 30 days”.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-92",
+      "name": "V3 · Zing toast",
+      "figma": "",
+      "note": "Contextual, like Zing: nothing on the page until a signal fires, then a toast comes up over whatever you are on (L3 Aerobar floating, discover, ⚡) — “New signal: NIFTY turned bullish”, the trigger and how long it’s valid. View opens the signal’s sheet; it leaves on its own after 12 s. FLAG (L3 gap): Aerobar has no Zing type, so discover.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-93",
+      "name": "Signal · Bullish",
+      "figma": "",
+      "note": "The sheet: what happened (heading) and when it fired · direction, kind, spot and its move · how long it’s valid, counting down (discover; warning under 5 min) · Why it’s interesting (the indicator, big) · Trade this (contract, expiry, premium, lot size, one lot’s cost) · How it has done (worked n of m, average move on premium, last 10) and what “worked” means · Buy 24200 CE · ₹142.50 (L3 buy) → the order pad.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-94",
+      "name": "Signal · Bearish, running out",
+      "figma": "",
+      "note": "A bearish signal (buy a put) with under 5 minutes left: the validity note turns warning.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-95",
+      "name": "Signal · Expired",
+      "figma": "",
+      "note": "Once the time is up: “This signal has expired” and Buy gives way to See live signals (secondary), which closes the sheet.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
       "id": "fno-08",
       "name": "Commodities home",
       "figma": "6754:63637",
@@ -846,6 +894,11 @@
     "src/flows/fno/sheets/SignalStrip.tsx",
     "src/flows/fno/sheets/SignalsSheet.module.css",
     "src/flows/fno/sheets/SignalsSheet.tsx",
+    "src/flows/fno/signals/SignalCard.tsx",
+    "src/flows/fno/signals/SignalSheet.tsx",
+    "src/flows/fno/signals/Signals.module.css",
+    "src/flows/fno/signals/SignalsHome.tsx",
+    "src/flows/fno/signals/data.ts",
     "src/flows/fno/strategies/components/Strategies.module.css",
     "src/flows/fno/strategies/components/StrategiesFeed.tsx",
     "src/flows/fno/strategies/data.ts"

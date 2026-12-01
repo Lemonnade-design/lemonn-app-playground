@@ -60,6 +60,12 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/fno · mach
 | `fno-75` | Order details · Order cancelled | — | — | After a successful cancel: a check badge, "Order cancelled", one line, the order’s facts in an L3 card list (type, qty, limit price, order ID) and Done. Done (and back) return to F&O → Positions → Orders → Open, as the live app. |
 | `fno-76` | Order details · Cancel failed | — | — | The cancel didn’t go through: error badge, "Couldn’t cancel this order", "Please try again in a moment." Try again reopens the confirmation, Close returns to the order. |
 | `fno-77` | Order details · Trade history sheet | — | — | "View trade history" on an executed order with several fills: L3 bottom sheet, columns Price/qty · Qty · Total (MCX: Price · Qty (g) · Total) and a Total row. Sample: NIFTY 25600 Put sold in 3 fills (75 @ ₹127.80, 150 @ ₹127.40, 75 @ ₹126.35). |
+| `fno-90` | V1 · Home rail | — | — | Live signals at the top of the Equity feed: a rail of cards, the next one peeking. Every signal (breakout, momentum, volume, reversal) fits one card: Bullish ↑ / Bearish ↓ tag (up / down colour, with its arrow) + the kind + minutes left · the underlying and its move · what happened · why (the indicator, its value, what it means) · the contract (strike, type, expiry) and its premium · a bar that empties as the signal runs out (warning colour under 5 min). Bearish signals buy a put, so the trade is always Buy. Tap a card → its sheet. |
+| `fno-91` | V2 · Home rail with track record | — | — | V1 plus how this signal has done: the last 10 as dots (up colour = worked, down = didn’t) and “Worked 18 of 25 times · 30 days”. |
+| `fno-92` | V3 · Zing toast | — | — | Contextual, like Zing: nothing on the page until a signal fires, then a toast comes up over whatever you are on (L3 Aerobar floating, discover, ⚡) — “New signal: NIFTY turned bullish”, the trigger and how long it’s valid. View opens the signal’s sheet; it leaves on its own after 12 s. FLAG (L3 gap): Aerobar has no Zing type, so discover. |
+| `fno-93` | Signal · Bullish | — | — | The sheet: what happened (heading) and when it fired · direction, kind, spot and its move · how long it’s valid, counting down (discover; warning under 5 min) · Why it’s interesting (the indicator, big) · Trade this (contract, expiry, premium, lot size, one lot’s cost) · How it has done (worked n of m, average move on premium, last 10) and what “worked” means · Buy 24200 CE · ₹142.50 (L3 buy) → the order pad. |
+| `fno-94` | Signal · Bearish, running out | — | — | A bearish signal (buy a put) with under 5 minutes left: the validity note turns warning. |
+| `fno-95` | Signal · Expired | — | — | Once the time is up: “This signal has expired” and Buy gives way to See live signals (secondary), which closes the sheet. |
 | `fno-08` | Commodities home | [6754:63637](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-63637) | — | The Commodities product tab. Gold / Silver / Crude Oil / Natural Gas shortcuts open the Lot summary (Gold Summary). The chart’s instrument selector (“Gold”) opens the contract picker. Popular commodities: Options ⇕ Futures switch; Futures Heatmap: Bullion / Energy / Metals. |
 | `fno-09` | Commodities home · heatmap & Smart Futures | [6754:63637](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-63637) | — | The same long screen, scrolled to the Futures Heatmap. |
 | `fno-10` | Contract picker · Commodities | [6754:65111](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-65111) | — | From the chart’s “Gold ⇕”. Equity / Commodities tabs in the sheet header’s bottom slot, commodity chips (All, Gold, Silver …) under them; contracts grouped by commodity as radio rows (Gold Mini tagged “Lowest Margin”). Picking one updates the chart and closes the sheet. |
@@ -681,7 +687,23 @@ The source uses old D2 controls alongside L3; their code equivalents are L3 comp
 - No link-style Button: Req (underlined), Clear and Set TPSL (blue ⊕) are ghost Buttons recoloured locally.
 - Shared `Sheet` gained a `utility` slot (the keypad under the footer).
 
+### Market signals (exploration, 1 Dec)
+
+From a product brief: surface short-term moves with the options contract to trade them. Code in `signals/`
+(`data.ts` = the contract: trigger, indicator, contract, validity, track record).
+
+- **One card for every kind of signal** (breakout, momentum, volume, reversal): direction tag (Bullish ↑ up colour /
+  Bearish ↓ down colour) + kind + minutes left · underlying and its move · what happened · why (indicator, value,
+  meaning) · [track record] · contract and premium · a bar that empties as time runs out (warning under 5 min).
+- **Bearish = buy a put**, so the trade is always L3 `buy`.
+- **Short-lived** is said four ways: minutes left on the card, the draining bar, the countdown in the sheet, the
+  expired state (Buy gives way to See live signals).
+- **Placements:** V1 home rail (fno-90) · V2 rail with track record (fno-91) · V3 Zing-style toast over the page
+  (fno-92). Sheet: fno-93 (bullish), fno-94 (bearish, running out), fno-95 (expired).
+- L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
+
 ### Changelog
+- 2026-12-01 · **Market signals exploration** (fno-90 … 95, `signals/`): signal card, sheet, home rail ± track record, Zing-style toast. Shared: toasts now clear the floating navbar (Screen.module.css).
 - 30 Nov: Commodity calendar, All events (fno-38): a pre-release event's bulb note is two lines taking turns every 2 s (e.g. "Higher US inflation expected" → "Historically brings volatility to GoldM"; sample copy in data.ts eventNoteLines); after the release it stays the move since.
 - 2026-11-30 · **F&O Order Details** (fno-67 … 77, `positions/screens/OrderDetails.tsx`): every order card in Orders opens it. Lots × lot size (qty in units, MCX in the contract's unit), contract titles, facts by status, TP / TSL read only, trade history sheet for multi-fill orders, cancel confirmation → Order cancelled (back to Orders · Open) / Cancel failed, expired contracts without logo or dock. Order sample data extended (`FnoOrder`, o9 expired, o10 partly filled).
 - 2026-11-30 · F&O home V2: 8 above the product tabs, so they don't crowd the top bar.
@@ -9805,7 +9827,42 @@ function addMinutes(start: string, add: number) {
   "od.history.total": "Total",
   "od.history.rowTotal": "Total",
   "od.history.close": "Close",
-  "od.history.priceQty": "Price/qty"
+  "od.history.priceQty": "Price/qty",
+  "mSignals.title": "Live signals",
+  "mSignals.subtitle": "Short-term moves, each with a contract to trade",
+  "mSignals.bullish": "Bullish",
+  "mSignals.bearish": "Bearish",
+  "mSignals.minLeft": "{count} min left",
+  "mSignals.expired": "Expired",
+  "mSignals.timeLeft": "Time left on this signal",
+  "mSignals.worked": "Worked {hits} of {total} · 30 days",
+  "mSignals.expiry": "{date} expiry",
+  "mSignals.contractShort": "{strike} {type} · {date}",
+  "mSignals.buy": "Buy {strike} {type} · {price}",
+  "mSignals.seeLive": "See live signals",
+  "mSignals.sheetSub": "Fired {ago}",
+  "mSignals.expiredHeading": "This signal has expired",
+  "mSignals.expiredBody": "The move it spotted may be over. Look for a fresh one in Live signals.",
+  "mSignals.validFor": "Valid for {time} more",
+  "mSignals.validBody": "Signals like this usually last about {minutes} min. Prices move fast, so check the premium before you buy.",
+  "mSignals.why": "Why it's interesting",
+  "mSignals.tradeThis": "Trade this",
+  "mSignals.contract": "Contract",
+  "mSignals.expiryLabel": "Expiry",
+  "mSignals.premium": "Premium",
+  "mSignals.lot": "Lot size",
+  "mSignals.lotQty": "{count} qty",
+  "mSignals.lotCost": "One lot costs",
+  "mSignals.history": "How it has done",
+  "mSignals.historySub": "{name} {kind} signals, last 30 days",
+  "mSignals.workedLabel": "Worked",
+  "mSignals.workedValue": "{hits} of {total} ({rate}%)",
+  "mSignals.avgMove": "Avg move on premium",
+  "mSignals.last10": "Last 10",
+  "mSignals.disclaimer": "Worked means the premium rose 10% or more before the signal expired. Past results don't promise future ones.",
+  "mSignals.toastHeading": "{headline}",
+  "mSignals.toastBody": "{direction} · {contract} at {price} · valid for {minutes} min",
+  "mSignals.view": "View"
 }
 ```
 
@@ -10175,6 +10232,7 @@ import { Positions, type OrdersView, type PositionsTab } from './positions/scree
 import type { AvgOption } from './positions/components/AvgPositionCard'
 import { OrderDetails, OrderDetailsFor } from './positions/screens/OrderDetails'
 import { openOrder } from './positions/data'
+import { SignalsHome, type SignalsPlacement } from './signals/SignalsHome'
 import { SplashScreen } from '../../shared/ui/Splash'
 import { markMove } from '../../shared/prototype'
 
@@ -10195,6 +10253,9 @@ const backOr = (go: Go, fallback: string) => { if (window.history.length > 1) wi
 const tabScreen = (product: Product, segment?: Segment) => product === 'equity' ? 'fno-01' : product === 'commodities' ? 'fno-08' : segment === 'commodities' ? 'fno-16' : 'fno-15'
 type HomeOptions = { scrollTo?: HomePart; product?: Product; segment?: Segment; picker?: 'equity' | 'commodities' }
 const home = (go: Go, scrollTo?: HomePart, options: HomeOptions = {}) => <Home scrollTo={scrollTo} product={options.product} segment={options.segment} picker={options.picker} onProduct={(product, segment) => go(tabScreen(product, segment))} onCommodity={() => go('fno-12')} onAsset={() => go('fno-21')} onExpiries={() => go('fno-38')} onHome={() => go('stocks-01')} onSearch={() => go('search-25')} onProfile={() => go('profile-01')} onWallet={() => go('deposit-01')} onDash={() => go('dash-02')} onUsStocks={() => go('stocks-09')} onOptions={() => go('search-26')} onFutures={() => go('search-27')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onPositions={() => go('fno-48')} />
+
+/** Market signals exploration (1 Dec): the Equity home with signals as a home rail (V1 / V2) or a Zing-style toast (V3). */
+const signalsHome = (go: Go, placement: SignalsPlacement, open?: string, expired?: boolean) => <SignalsHome placement={placement} open={open} expired={expired} onBuy={() => go('fno-25')} onProduct={(product, segment) => go(tabScreen(product, segment))} onCommodity={() => go('fno-12')} onAsset={() => go('fno-21')} onExpiries={() => go('fno-38')} onHome={() => go('stocks-01')} onSearch={() => go('search-25')} onProfile={() => go('profile-01')} onWallet={() => go('deposit-01')} onDash={() => go('dash-02')} onUsStocks={() => go('stocks-09')} onOptions={() => go('search-26')} onFutures={() => go('search-27')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onPositions={() => go('fno-48')} />
 
 /** F&O Positions: the navbar's Positions tab — Positions or Orders, one page. */
 const positionsPage = (go: Go, tab: PositionsTab = 'positions', options: { ordersView?: OrdersView; scrolled?: boolean; avg?: AvgOption; avgTpsl?: boolean; avgExpanded?: boolean; avgSheet?: boolean } = {}) => <Positions tab={tab} ordersView={options.ordersView} scrolled={options.scrolled} avg={options.avg} avgTpsl={options.avgTpsl} avgExpanded={options.avgExpanded} avgSheet={options.avgSheet} onHome={() => go('stocks-01')} onFno={() => go('fno-01')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onSearch={() => go('search-25')} onWallet={() => go('deposit-01')} onWatchlist={() => { markMove('market-11', 'forward'); go('market-11') }} onTpsl={(p) => go(p.tp === undefined ? 'fno-52' : 'fno-53')} onOrder={(o) => { openOrder(o); go('fno-67') }} />
@@ -10225,6 +10286,7 @@ export const fno: Flow = {
     { id: 'avg', title: 'Avg position (4 options)' },
     { id: 'asset', title: 'Contracts & asset page' },
     { id: 'order', title: 'Order pad' },
+    { id: 'signals', title: 'Market signals (exploration)' },
   ],
   screens: [
     { id: 'fno-34', section: 'home', name: 'Splash', figma: '', badge: 'new', tab: true, note: 'The launch splash: the Lemonn logo centred for 2 s, then it fades into Equity home (a tap skips ahead). Hidden at launch for now (src/shared/ui/Splash: SPLASH_SCREENS is empty), so the app opens straight on the home; this page still plays it.', render: (go) => <SplashScreen onDone={() => go('fno-01')} home={home(go)} /> },
@@ -10277,6 +10339,13 @@ export const fno: Flow = {
     { id: 'fno-75', stateOf: 'fno-67', section: 'positions', name: 'Order details · Order cancelled', figma: '', badge: 'new', badgeNote: 'Cancel result', note: 'After a successful cancel: a check badge, "Order cancelled", one line, the order’s facts in an L3 card list (type, qty, limit price, order ID) and Done. Done (and back) return to F&O → Positions → Orders → Open, as the live app.', render: (go) => <OrderDetailsFor go={go} id="o1" stage="cancelled" /> },
     { id: 'fno-76', stateOf: 'fno-68', section: 'positions', name: 'Order details · Cancel failed', figma: '', badge: 'new', badgeNote: 'Cancel failed', note: 'The cancel didn’t go through: error badge, "Couldn’t cancel this order", "Please try again in a moment." Try again reopens the confirmation, Close returns to the order.', render: (go) => <OrderDetailsFor go={go} id="o10" stage="failed" /> },
     { id: 'fno-77', stateOf: 'fno-69', section: 'positions', name: 'Order details · Trade history sheet', figma: '', badge: 'new', badgeNote: 'Fills of an order', note: '"View trade history" on an executed order with several fills: L3 bottom sheet, columns Price/qty · Qty · Total (MCX: Price · Qty (g) · Total) and a Total row. Sample: NIFTY 25600 Put sold in 3 fills (75 @ ₹127.80, 150 @ ₹127.40, 75 @ ₹126.35).', render: (go) => <OrderDetailsFor go={go} id="o2" sheet="history" /> },
+    // Market signals — exploration (1 Dec, from the product brief): one card for every kind of signal; three places to show them.
+    { id: 'fno-90', section: 'signals', group: 'signals', name: 'V1 · Home rail', badge: 'new', figma: '', note: 'Live signals at the top of the Equity feed: a rail of cards, the next one peeking. Every signal (breakout, momentum, volume, reversal) fits one card: Bullish ↑ / Bearish ↓ tag (up / down colour, with its arrow) + the kind + minutes left · the underlying and its move · what happened · why (the indicator, its value, what it means) · the contract (strike, type, expiry) and its premium · a bar that empties as the signal runs out (warning colour under 5 min). Bearish signals buy a put, so the trade is always Buy. Tap a card → its sheet.', render: (go) => signalsHome(go, 'card') },
+    { id: 'fno-91', section: 'signals', group: 'signals', name: 'V2 · Home rail with track record', badge: 'new', figma: '', note: 'V1 plus how this signal has done: the last 10 as dots (up colour = worked, down = didn’t) and “Worked 18 of 25 times · 30 days”.', render: (go) => signalsHome(go, 'record') },
+    { id: 'fno-92', section: 'signals', group: 'signals', name: 'V3 · Zing toast', badge: 'new', figma: '', note: 'Contextual, like Zing: nothing on the page until a signal fires, then a toast comes up over whatever you are on (L3 Aerobar floating, discover, ⚡) — “New signal: NIFTY turned bullish”, the trigger and how long it’s valid. View opens the signal’s sheet; it leaves on its own after 12 s. FLAG (L3 gap): Aerobar has no Zing type, so discover.', render: (go) => signalsHome(go, 'zing') },
+    { id: 'fno-93', section: 'signals', group: 'signals', name: 'Signal · Bullish', badge: 'new', figma: '', note: 'The sheet: what happened (heading) and when it fired · direction, kind, spot and its move · how long it’s valid, counting down (discover; warning under 5 min) · Why it’s interesting (the indicator, big) · Trade this (contract, expiry, premium, lot size, one lot’s cost) · How it has done (worked n of m, average move on premium, last 10) and what “worked” means · Buy 24200 CE · ₹142.50 (L3 buy) → the order pad.', render: (go) => signalsHome(go, 'record', 'nifty-breakout') },
+    { id: 'fno-94', section: 'signals', group: 'signals', name: 'Signal · Bearish, running out', badge: 'new', figma: '', note: 'A bearish signal (buy a put) with under 5 minutes left: the validity note turns warning.', render: (go) => signalsHome(go, 'record', 'sensex-oversold') },
+    { id: 'fno-95', section: 'signals', group: 'signals', name: 'Signal · Expired', badge: 'new', figma: '', note: 'Once the time is up: “This signal has expired” and Buy gives way to See live signals (secondary), which closes the sheet.', render: (go) => signalsHome(go, 'record', 'banknifty-macd', true) },
     { id: 'fno-08', section: 'home', group: 'home', name: 'Commodities home', figma: '6754:63637', tab: true, note: 'The Commodities product tab. Gold / Silver / Crude Oil / Natural Gas shortcuts open the Lot summary (Gold Summary). The chart’s instrument selector (“Gold”) opens the contract picker. Popular commodities: Options ⇕ Futures switch; Futures Heatmap: Bullion / Energy / Metals.', render: (go) => home(go, undefined, { product: 'commodities' }) },
     { id: 'fno-09', section: 'home', group: 'home', name: 'Commodities home · heatmap & Smart Futures', figma: '6754:63637', tab: true, note: 'The same long screen, scrolled to the Futures Heatmap.', render: (go) => home(go, 'heatmap', { product: 'commodities' }) },
     { id: 'fno-10', section: 'home', group: 'home', name: 'Contract picker · Commodities', figma: '6754:65111', tab: true, note: 'From the chart’s “Gold ⇕”. Equity / Commodities tabs in the sheet header’s bottom slot, commodity chips (All, Gold, Silver …) under them; contracts grouped by commodity as radio rows (Gold Mini tagged “Lowest Margin”). Picking one updates the chart and closes the sheet.', render: (go) => home(go, undefined, { product: 'commodities', picker: 'commodities' }) },
@@ -14212,7 +14281,7 @@ export function OrdersSheet({ position, timeline, onExitOrder, onExitAll, onClos
 ### `src/flows/fno/screens/Home.tsx`
 
 ```tsx
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Aerobar } from '@l3/components/Aerobar'
 import { MaskIcon } from '@l3/components/MaskIcon'
 import { Stack } from '@l3/components/Stack'
@@ -14260,6 +14329,8 @@ type Props = {
   onAsset: () => void
   /** Expiring This Week's View all → the Upcoming expiries timeline (fno-38). */
   onExpiries: () => void
+  /** Market signals exploration (signals/SignalsHome): a block at the top of the Equity feed, and its sheet / toast. */
+  feedStart?: ReactNode; sheetOverride?: ReactNode; toastOverride?: ReactNode
   scrollTo?: HomePart; onHome: () => void; onSearch: () => void; onProfile: () => void; onWallet: () => void; onDash: () => void; onUsStocks?: () => void; onOptions: () => void; onFutures: () => void; onChain: () => void; onScalper: () => void; onPositions: () => void }
 type Modal = { kind: 'detail'; title: string; contract?: Contract } | { kind: 'create' } | { kind: 'choice'; title: string; values: string[]; value: string; onPick: (v: string) => void } | { kind: 'picker'; segment: 'equity' | 'commodities' } | { kind: 'trend'; contract: ExpiringContract }
 
@@ -14267,7 +14338,7 @@ type Modal = { kind: 'detail'; title: string; contract?: Contract } | { kind: 'c
 const TICKER_RUN = 56
 
 /** fno-01 … 04 · one scrollable Equity home, with board frames for the lower sections. */
-export function Home({ product = 'equity', segment = 'equity', picker, onProduct, onCommodity, onAsset, onExpiries, scrollTo = 'top', onHome, onSearch, onProfile, onWallet, onDash, onUsStocks, onOptions, onFutures, onChain, onScalper, onPositions }: Props) {
+export function Home({ product = 'equity', segment = 'equity', picker, onProduct, onCommodity, onAsset, onExpiries, scrollTo = 'top', onHome, onSearch, onProfile, onWallet, onDash, onUsStocks, onOptions, onFutures, onChain, onScalper, onPositions, feedStart, sheetOverride, toastOverride }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const [modal, setModal] = useState<Modal | null>(picker ? { kind: 'picker', segment: picker } : null)
   const [instrument, setInstrument] = useState('Gold')
@@ -14402,6 +14473,7 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
     {v2 && p !== 'strategies' && <div data-fno={peek ? undefined : 'top'}><PnlHero product={p} onPositions={onPositions} onSignals={() => open(t('v2.zing'))} onTicker={open} /></div>}
     <div data-fno={peek ? undefined : 'content'}>
       {p === 'equity' && <Stack gap="32" className={styles.feed}>
+        {!peek && feedStart}
         <Shortcuts stocksLook={v2} onWatchlist={() => scroll('watchlists')} onDestination={open} />
         {onUsStocks && <UsBanner onOpen={onUsStocks} />}
         <TradingChart onChoose={choose} onDestination={open} onChain={onChain} onScalper={onScalper} />
@@ -14415,7 +14487,7 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
       {p === 'strategies' && <StrategiesFeed stocksLook={v2} segment={segment} onSegment={(next) => onProduct('strategies', next)} onChoose={choose} onDestination={open} onWatchlist={() => open(t('shortcut.watchlist'))} />}
     </div>
   </>
-  return <Screen className={flat.flatCards} top={top} bottom={<FnoNav onHome={onHome} onPositions={onPositions} onChain={onChain} onScalper={onScalper} />} sheet={sheet} toast={created ? <Aerobar floating type="success" heading={t('watchlists.created')} onDismiss={() => setCreated(false)} /> : undefined}>
+  return <Screen className={flat.flatCards} top={top} bottom={<FnoNav onHome={onHome} onPositions={onPositions} onChain={onChain} onScalper={onScalper} />} sheet={sheetOverride ?? sheet} toast={toastOverride ?? (created ? <Aerobar floating type="success" heading={t('watchlists.created')} onDismiss={() => setCreated(false)} /> : undefined)}>
     <Stack ref={root}>
       {!v2 && <>
       <div data-fno="top"><Overview onDestination={open} onPositions={onPositions} /></div>
@@ -16880,6 +16952,365 @@ function FilterPanel({ section, onSection, draft, onDraft }: FilterProps & { sec
 function formatInr(value: number, digits: number) {
   return `₹${value.toLocaleString('en-IN', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`
 }
+```
+
+### `src/flows/fno/signals/SignalCard.tsx`
+
+```tsx
+import { useEffect, useState } from 'react'
+import { Card } from '@l3/components/Card'
+import { Icon } from '@l3/components/Icon'
+import { ProgressBar } from '@l3/components/ProgressBar'
+import { Tag } from '@l3/components/Tag'
+import { msSchedule, msTrendingDown, msTrendingUp } from '@l3/icons/material'
+import { inr } from '../../../shared/data/format'
+import { t } from '../copy'
+import { headline, type MarketSignal, type SignalOutcome } from './data'
+import styles from './Signals.module.css'
+
+/** Seconds left on a signal, ticking down live; 0 once it has expired. */
+export function useSecondsLeft(start: number) {
+  const [left, setLeft] = useState(start)
+  useEffect(() => {
+    if (start <= 0) return
+    const id = window.setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000)
+    return () => window.clearInterval(id)
+  }, [start])
+  return left
+}
+/** "12:40" */
+export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+/** Under 5 minutes the time left turns to warning. */
+export const isRunningOut = (seconds: number) => seconds > 0 && seconds < 5 * 60
+
+/** Bullish ↑ (up colour) or Bearish ↓ (down colour): the one place the direction is said, with its arrow. */
+export function DirectionTag({ signal }: { signal: MarketSignal }) {
+  const bull = signal.direction === 'bullish'
+  return <Tag variant="tertiary" size="sm" color={bull ? 'profit' : 'loss'} iconLeft={<Icon icon={bull ? msTrendingUp : msTrendingDown} />}>{t(bull ? 'mSignals.bullish' : 'mSignals.bearish')}</Tag>
+}
+
+/** The last outcomes as dots: up colour when the signal worked, down when it didn't. */
+export function OutcomeDots({ recent }: { recent: SignalOutcome[] }) {
+  return <span className={styles.dots} aria-hidden="true">{recent.map((outcome, i) => <span key={i} className={styles.dot} data-outcome={outcome} />)}</span>
+}
+
+/**
+ * One signal, one card, whatever the signal: only what decides a tap. Direction + time left · what happened (one
+ * phrase after the name) · [track record] · the contract and its premium · a bar that empties as the signal runs out.
+ * The why (indicator), the type of signal and the lot cost wait in the sheet. The whole card opens it.
+ * `record`: version 2 adds how often this signal has worked over the last 30 days.
+ */
+export function SignalCard({ signal, record = false, onOpen }: { signal: MarketSignal; record?: boolean; onOpen: () => void }) {
+  const left = useSecondsLeft(signal.secondsLeft)
+  const expired = left === 0
+  const total = signal.validMinutes * 60
+  return (
+    <Card onClick={onOpen} className={styles.card} aria-label={headline(signal)}>
+      <span className={styles.top}>
+        <DirectionTag signal={signal} />
+        <span className={styles.timer} data-warning={isRunningOut(left) || undefined} data-expired={expired || undefined}>
+          <Icon icon={msSchedule} size={16} />
+          {expired ? t('mSignals.expired') : t('mSignals.minLeft', { count: Math.ceil(left / 60) })}
+        </span>
+      </span>
+      <span className={styles.what}>
+        <span className={styles.trigger}>{headline(signal)}</span>
+        {record && <span className={styles.recordText}>{t('mSignals.worked', { hits: signal.record.hits, total: signal.record.total })}</span>}
+      </span>
+      <span className={styles.trade}>
+        <span className={styles.contractName}>{t('mSignals.contractShort', { strike: signal.contract.strike, type: signal.contract.type, date: signal.contract.expiry })}</span>
+        <span className={styles.priceValue}>{inr(signal.contract.price)}</span>
+      </span>
+      <ProgressBar size="sm" value={(left / total) * 100} status={isRunningOut(left) ? 'warning' : 'default'} label={t('mSignals.timeLeft')} valueText={expired ? t('mSignals.expired') : clock(left)} className={styles.bar} />
+    </Card>
+  )
+}
+```
+
+### `src/flows/fno/signals/SignalSheet.tsx`
+
+```tsx
+import { useId } from 'react'
+import { Aerobar } from '@l3/components/Aerobar'
+import { BottomSheetHeader } from '@l3/components/BottomSheet'
+import { Button } from '@l3/components/Button'
+import { ButtonGroup } from '@l3/components/ButtonGroup'
+import { Card } from '@l3/components/Card'
+import { Icon } from '@l3/components/Icon'
+import { KeyValueList, KeyValueRow } from '@l3/components/KeyValueList'
+import { PriceChange } from '@l3/components/PriceChange'
+import { SectionHeader } from '@l3/components/SectionHeader'
+import { Stack } from '@l3/components/Stack'
+import { Tag } from '@l3/components/Tag'
+import { msSchedule } from '@l3/icons/material'
+import { inr } from '../../../shared/data/format'
+import { Sheet } from '../../../shared/ui/Sheet'
+import { t } from '../copy'
+import { contractName, headline, hitRate, lotCost, type MarketSignal } from './data'
+import { DirectionTag, OutcomeDots, clock, isRunningOut, useSecondsLeft } from './SignalCard'
+import styles from './Signals.module.css'
+
+/**
+ * A signal, in full: what happened (heading), why it's interesting (the indicator), the contract to trade, how this
+ * signal has done, and how long it's good for — then Buy. Once it has run out, Buy goes and the sheet says so.
+ */
+export function SignalSheet({ signal, onClose, onBuy }: { signal: MarketSignal; onClose: () => void; onBuy: () => void }) {
+  const id = useId()
+  const left = useSecondsLeft(signal.secondsLeft)
+  const expired = left === 0
+  const name = contractName(signal)
+  const footer = expired
+    ? <ButtonGroup aria-label={name}><Button variant="secondary" size="lg" fullWidth onClick={onClose}>{t('mSignals.seeLive')}</Button></ButtonGroup>
+    : <ButtonGroup aria-label={name}><Button variant="buy" size="lg" fullWidth onClick={onBuy}>{t('mSignals.buy', { strike: signal.contract.strike, type: signal.contract.type, price: inr(signal.contract.price) })}</Button></ButtonGroup>
+  return (
+    <Sheet
+      labelledBy={id}
+      onClose={onClose}
+      header={<BottomSheetHeader heading={headline(signal)} description={t('mSignals.sheetSub', { name: signal.underlying, ago: signal.firedAgo })} headingId={id} />}
+      footer={footer}
+    >
+      <Stack gap="24" className={styles.sheetBody}>
+        <Stack direction="horizontal" gap="08" align="center" wrap>
+          <DirectionTag signal={signal} />
+          <Tag variant="tertiary" size="sm" color="neutral">{signal.kind}</Tag>
+          <span className={styles.spot}>{signal.underlying} {signal.spot.toLocaleString('en-IN', { minimumFractionDigits: 2 })} <PriceChange value={signal.spotChange} unit="percent" size="sm" /></span>
+        </Stack>
+
+        {expired
+          ? <Aerobar floating placement="inline" type="danger" heading={t('mSignals.expiredHeading')} paragraph={t('mSignals.expiredBody')} icon={<Icon icon={msSchedule} />} />
+          : <Aerobar floating placement="inline" type={isRunningOut(left) ? 'warning' : 'discover'} heading={t('mSignals.validFor', { time: clock(left) })} paragraph={t('mSignals.validBody', { minutes: signal.validMinutes })} icon={<Icon icon={msSchedule} />} />}
+
+        <Stack gap="16">
+          <SectionHeader title={t('mSignals.why')} />
+          <Card variant="filled">
+            <Stack gap="04">
+              <span className={styles.whyName}>{signal.indicator.name}</span>
+              <span className={styles.whyBig}>{signal.indicator.value}</span>
+              <span className={styles.whyMeaning}>{signal.indicator.meaning}</span>
+            </Stack>
+          </Card>
+        </Stack>
+
+        <Stack gap="16">
+          <SectionHeader title={t('mSignals.tradeThis')} />
+          <KeyValueList variant="card" size="md" aria-label={t('mSignals.tradeThis')}>
+            <KeyValueRow label={t('mSignals.contract')} value={name} />
+            <KeyValueRow label={t('mSignals.expiryLabel')} value={signal.contract.expiry} />
+            <KeyValueRow label={t('mSignals.premium')} value={inr(signal.contract.price)} valueEnd={<PriceChange value={signal.contract.change} unit="percent" size="sm" />} />
+            <KeyValueRow label={t('mSignals.lot')} value={t('mSignals.lotQty', { count: signal.contract.lot })} />
+            <KeyValueRow label={t('mSignals.lotCost')} value={inr(lotCost(signal))} />
+          </KeyValueList>
+        </Stack>
+
+        <Stack gap="16">
+          <SectionHeader title={t('mSignals.history')} description={t('mSignals.historySub', { name: signal.underlying, kind: signal.kind.toLowerCase() })} />
+          <Card variant="filled">
+            <Stack gap="12">
+              <Stack direction="horizontal" gap="16">
+                <Stack gap="04" className={styles.stat}>
+                  <span className={styles.whyName}>{t('mSignals.workedLabel')}</span>
+                  <span className={styles.statValue}>{t('mSignals.workedValue', { hits: signal.record.hits, total: signal.record.total, rate: hitRate(signal) })}</span>
+                </Stack>
+                <Stack gap="04" className={styles.stat}>
+                  <span className={styles.whyName}>{t('mSignals.avgMove')}</span>
+                  <PriceChange value={signal.record.avgMove} unit="percent" size="md" />
+                </Stack>
+              </Stack>
+              <Stack direction="horizontal" gap="08" align="center">
+                <span className={styles.whyName}>{t('mSignals.last10')}</span>
+                <OutcomeDots recent={signal.record.recent} />
+              </Stack>
+            </Stack>
+          </Card>
+          <p className={styles.fine}>{t('mSignals.disclaimer')}</p>
+        </Stack>
+      </Stack>
+    </Sheet>
+  )
+}
+```
+
+### `src/flows/fno/signals/Signals.module.css`
+
+```css
+/* Market signals (exploration). L3 Card, Tag, PriceChange, ProgressBar; this file only lays the card's lines out. */
+
+/* The rail: cards side by side, scrolling sideways, 16 from the screen edges. */
+.rail { display: flex; gap: var(--l3-spacing-12); overflow-x: auto; padding-inline: var(--l3-spacing-16); scroll-snap-type: x mandatory; scroll-padding-inline: var(--l3-spacing-16); scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
+.railHeader { padding-inline: var(--l3-spacing-16); }
+
+.card.card { flex: none; width: var(--fno-signal-card-width); scroll-snap-align: start; display: flex; flex-direction: column; gap: var(--l3-spacing-12); }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: var(--l3-spacing-08); }
+.timer { display: inline-flex; align-items: center; gap: var(--l3-spacing-04); font: var(--l3-text-label-12); color: var(--l3-content-secondary); white-space: nowrap; }
+.timer[data-warning] { color: var(--l3-content-accent-warning-default); }
+.timer[data-expired] { color: var(--l3-content-disabled); }
+
+.what { display: flex; flex-direction: column; gap: var(--l3-spacing-04); flex: 1; }
+.trigger { font: var(--l3-text-heading-14); color: var(--l3-content-primary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.recordText { font: var(--l3-text-description-12); color: var(--l3-content-secondary); }
+
+/* In the sheet: grey box for the indicator name, the last 10 outcomes as dots. */
+.whyName { font: var(--l3-text-description-12); color: var(--l3-content-secondary); }
+.whyMeaning { font: var(--l3-text-description-12); color: var(--l3-content-primary); }
+.dots { display: inline-flex; gap: var(--l3-spacing-04); }
+.dot { width: var(--l3-spacing-06); height: var(--l3-spacing-06); border-radius: var(--l3-radius-full); background: var(--l3-content-accent-indicator-up-default); }
+.dot[data-outcome='miss'] { background: var(--l3-content-accent-indicator-down-default); }
+
+.trade { display: flex; align-items: baseline; justify-content: space-between; gap: var(--l3-spacing-08); }
+.contractName { font: var(--l3-text-label-14); color: var(--l3-content-secondary); }
+.priceValue { font: var(--l3-text-label-14); color: var(--l3-content-primary); font-variant-numeric: tabular-nums; }
+.bar { width: 100%; }
+
+/* The sheet. */
+.sheetBody { padding: var(--l3-spacing-16); }
+.spot { display: inline-flex; align-items: center; gap: var(--l3-spacing-06); font: var(--l3-text-label-12); color: var(--l3-content-secondary); margin-left: auto; }
+.whyBig { font: var(--l3-text-heading-24); color: var(--l3-content-primary); font-variant-numeric: tabular-nums; }
+.stat { flex: 1; }
+.statValue { font: var(--l3-text-label-16); color: var(--l3-content-primary); }
+.fine { margin: 0; font: var(--l3-text-description-12); color: var(--l3-content-secondary); }
+```
+
+### `src/flows/fno/signals/SignalsHome.tsx`
+
+```tsx
+import { useEffect, useState, type ComponentProps } from 'react'
+import { Aerobar } from '@l3/components/Aerobar'
+import { Icon } from '@l3/components/Icon'
+import { SectionHeader } from '@l3/components/SectionHeader'
+import { Stack } from '@l3/components/Stack'
+import { msBoltFill } from '@l3/icons/material'
+import { Home } from '../screens/Home'
+import { t } from '../copy'
+import { contractName, headline, marketSignals, type MarketSignal } from './data'
+import { inr } from '../../../shared/data/format'
+import { SignalCard } from './SignalCard'
+import { SignalSheet } from './SignalSheet'
+import styles from './Signals.module.css'
+
+/**
+ * Where signals live (exploration, 1 Dec — brief: "a card on the homepage, or something more contextual like Zing"):
+ *  · 'card'   — V1: a Live signals rail at the top of the F&O home feed, compact cards.
+ *  · 'record' — V2: the same rail, each card with its track record (how often it worked, the last 10 as dots).
+ *  · 'zing'   — V3: nothing on the page; when a new signal fires a toast comes up over whatever you're on. View opens it.
+ * Any card or the toast opens the signal's sheet; Buy goes to the order pad.
+ */
+export type SignalsPlacement = 'card' | 'record' | 'zing'
+type HomeProps = Omit<ComponentProps<typeof Home>, 'feedStart' | 'sheetOverride' | 'toastOverride'>
+
+export function SignalsHome({ placement, open: initialOpen, expired = false, onBuy, ...home }: HomeProps & { placement: SignalsPlacement; open?: string; expired?: boolean; onBuy: () => void }) {
+  const find = (id?: string) => marketSignals.find((s) => s.id === id)
+  const [open, setOpen] = useState<MarketSignal | undefined>(() => {
+    const signal = find(initialOpen)
+    return signal && expired ? { ...signal, secondsLeft: 0 } : signal
+  })
+  // V3: the new signal comes up a moment after the page has settled, as it would when it fires.
+  const [toast, setToast] = useState(false)
+  useEffect(() => {
+    if (placement !== 'zing' || initialOpen) return
+    const id = window.setTimeout(() => setToast(true), 1200)
+    return () => window.clearTimeout(id)
+  }, [placement, initialOpen])
+  const fresh = marketSignals[0]
+
+  const rail = placement === 'zing' ? undefined : (
+    <Stack gap="16" data-signals="">
+      <SectionHeader className={styles.railHeader} title={t('mSignals.title')} description={t('mSignals.subtitle')} />
+      <div className={styles.rail}>
+        {marketSignals.map((signal) => <SignalCard key={signal.id} signal={signal} record={placement === 'record'} onOpen={() => setOpen(signal)} />)}
+      </div>
+    </Stack>
+  )
+  const sheet = open && <SignalSheet signal={open} onClose={() => setOpen(undefined)} onBuy={onBuy} />
+  const zing = toast && !open
+    ? <Aerobar floating type="discover" icon={<Icon icon={msBoltFill} />} duration={12000} onDismiss={() => setToast(false)}
+        heading={t('mSignals.toastHeading', { headline: headline(fresh) })}
+        paragraph={t('mSignals.toastBody', { direction: t(fresh.direction === 'bullish' ? 'mSignals.bullish' : 'mSignals.bearish'), contract: contractName(fresh), price: inr(fresh.contract.price), minutes: fresh.validMinutes })}
+        action={{ label: t('mSignals.view'), onClick: () => { setToast(false); setOpen(fresh) } }} />
+    : undefined
+  return <Home {...home} feedStart={rail} sheetOverride={sheet || undefined} toastOverride={zing} />
+}
+```
+
+### `src/flows/fno/signals/data.ts`
+
+```ts
+/**
+ * Market signals (exploration, 1 Dec): short-term moves in the market, each with the options contract to trade it.
+ * From the brief: what happened and what triggered it, why it matters (the indicator and its value), bullish or
+ * bearish, which contract (strike, expiry, price), and that it won't stay relevant for long. Sample data, not live.
+ */
+export type SignalDirection = 'bullish' | 'bearish'
+export type SignalOutcome = 'hit' | 'miss'
+
+export type MarketSignal = {
+  id: string
+  /** The underlying, as the market writes it. */
+  underlying: string
+  /** What kind of signal: one common card for all of them. */
+  kind: string
+  direction: SignalDirection
+  /** What happened, as a short phrase after the name: NIFTY “broke above today's high”. Details live in `indicator`. */
+  trigger: string
+  /** The spot price and today's move, for context. */
+  spot: number
+  spotChange: number
+  /** Why it's interesting: the indicator, its value now, and what that value means. */
+  indicator: { name: string; value: string; meaning: string }
+  /** The contract to trade. Bearish signals buy a put, so the trade is always a Buy. */
+  contract: { strike: number; type: 'CE' | 'PE'; expiry: string; price: number; change: number; lot: number }
+  /** When it fired, and how long it stays relevant. */
+  firedAgo: string
+  validMinutes: number
+  /** Seconds left when the screen opens (counts down live). */
+  secondsLeft: number
+  /** How this kind of signal on this underlying has done in the last 30 days. */
+  record: { hits: number; total: number; avgMove: number; recent: SignalOutcome[] }
+}
+
+export const marketSignals: MarketSignal[] = [
+  {
+    id: 'nifty-breakout', underlying: 'NIFTY', kind: 'Breakout', direction: 'bullish',
+    trigger: "broke above today's high", spot: 24196.35, spotChange: 0.62,
+    indicator: { name: 'RSI · 5 min', value: '71.2', meaning: 'Above 70: buyers are in control' },
+    contract: { strike: 24200, type: 'CE', expiry: '4 Dec', price: 142.5, change: 18.4, lot: 75 },
+    firedAgo: '2 min ago', validMinutes: 15, secondsLeft: 12 * 60 + 40,
+    record: { hits: 18, total: 25, avgMove: 21.4, recent: ['hit', 'hit', 'miss', 'hit', 'hit', 'hit', 'miss', 'hit', 'hit', 'hit'] },
+  },
+  {
+    id: 'banknifty-macd', underlying: 'BANKNIFTY', kind: 'Momentum', direction: 'bearish',
+    trigger: 'is losing momentum', spot: 51842.1, spotChange: -0.48,
+    indicator: { name: 'MACD · 15 min', value: '−18.6', meaning: 'Below the signal line: selling is picking up' },
+    contract: { strike: 51800, type: 'PE', expiry: '3 Dec', price: 286.4, change: 12.1, lot: 30 },
+    firedAgo: '5 min ago', validMinutes: 20, secondsLeft: 14 * 60 + 5,
+    record: { hits: 11, total: 19, avgMove: 16.8, recent: ['miss', 'hit', 'hit', 'miss', 'hit', 'miss', 'hit', 'hit', 'miss', 'hit'] },
+  },
+  {
+    id: 'reliance-volume', underlying: 'RELIANCE', kind: 'Volume spike', direction: 'bullish',
+    trigger: 'is trading 3× its usual volume', spot: 2962.4, spotChange: 1.34,
+    indicator: { name: 'Volume vs 20-day average', value: '3.1×', meaning: 'Big buyers stepping in' },
+    contract: { strike: 2980, type: 'CE', expiry: '26 Dec', price: 38.65, change: 24.7, lot: 250 },
+    firedAgo: '1 min ago', validMinutes: 30, secondsLeft: 28 * 60 + 50,
+    record: { hits: 9, total: 14, avgMove: 19.2, recent: ['hit', 'miss', 'hit', 'hit', 'hit', 'miss', 'hit', 'hit', 'miss', 'hit'] },
+  },
+  {
+    id: 'sensex-oversold', underlying: 'SENSEX', kind: 'Reversal', direction: 'bearish',
+    trigger: 'fell 0.9% in 20 min', spot: 79412.65, spotChange: -0.91,
+    indicator: { name: 'RSI · 5 min', value: '28.4', meaning: 'Under 30: sellers are in control' },
+    contract: { strike: 79400, type: 'PE', expiry: '5 Dec', price: 214.2, change: 31.6, lot: 20 },
+    firedAgo: '4 min ago', validMinutes: 10, secondsLeft: 3 * 60 + 30,
+    record: { hits: 7, total: 13, avgMove: 14.5, recent: ['hit', 'miss', 'miss', 'hit', 'hit', 'miss', 'hit', 'miss', 'hit', 'hit'] },
+  },
+]
+
+/** "NIFTY broke above today's high" — the card's and the sheet's headline. */
+export const headline = (signal: MarketSignal) => `${signal.underlying} ${signal.trigger}`
+/** "NIFTY 24200 CE" */
+export const contractName = (signal: MarketSignal) => `${signal.underlying} ${signal.contract.strike} ${signal.contract.type}`
+/** What one lot costs at today's price. */
+export const lotCost = (signal: MarketSignal) => signal.contract.price * signal.contract.lot
+export const hitRate = (signal: MarketSignal) => Math.round((signal.record.hits / signal.record.total) * 100)
 ```
 
 ### `src/flows/fno/strategies/components/Strategies.module.css`
@@ -42749,6 +43180,10 @@ export function Rail({ children, label, visible, rows = 1, snap = 'start', class
 .toast {
   position: absolute;
   inset: auto 0 0;
+}
+/* With the floating navbar the body runs on behind the pill, so the toast clears it (14 up + 56 tall). */
+.page:has(> [data-floating-nav]) .toast {
+  bottom: calc(var(--l3-spacing-14) + var(--l3-size-56));
 }
 
 /* The prototype's modal L3 sheet is portalled into this screen — lift it above the bottom bars. */
