@@ -703,6 +703,8 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 1 Dec 2026 — Hot picks: the card drops the live price; today's % move sits on top (PriceChange md, a size up) with the grey FUT tag under it.
+- 1 Dec 2026 — Hot picks: a small grey "FUT" tag (L3 Tag tertiary, sm) before each card's % change — the price shown is the future's.
 - 1 Dec 2026 — Heading in title case: "7 Signals Live" (user).
 - 1 Dec 2026 — The section heading reads "{count} Signals live" ("7 Signals live"; was "Signals flashing now (7)", user).
 - 1 Dec 2026 — Signals flashing now: the record reads "4/5 profitable" over "Past 5 signals", without the double arrow (user; TrendBadge gets `arrow={false}`).
@@ -9084,17 +9086,19 @@ import styles from './HomeParts.module.css'
  * content-secondary like the line. With `onInfo` the whole read-out (label, since, i, arrow) is one tap target that
  * opens the trend info sheet — it sits inside a tappable card, so the tap stops there and doesn't open the card too.
  */
-export function TrendBadge({ trend, label, since, largeSince = false, info, onInfo, iconStart = false }: {
+export function TrendBadge({ trend, label, since, largeSince = false, info, onInfo, iconStart = false, arrow: showArrow = true }: {
   trend: 'up' | 'down'; label: string; since: string; largeSince?: boolean
   /** The arrow on the left and the text left-aligned (the trend info sheet's top row); default arrow right, text right-aligned. */
   iconStart?: boolean
+  /** The double arrow; off = the two lines only (Signals flashing now's "4/5 profitable"). */
+  arrow?: boolean
   /** Label of the info icon after "Since"; none = no icon. */
   info?: string
   /** Opens the trend info sheet; makes the whole read-out tappable. */
   onInfo?: () => void
 }) {
   const sinceClass = largeSince ? styles.description : styles.caption
-  const arrow = <span className={styles.trendIcon} data-trend={trend}><MaskIcon src={downtrend} /></span>
+  const arrow = showArrow && <span className={styles.trendIcon} data-trend={trend}><MaskIcon src={downtrend} /></span>
   const content = <>
     {iconStart && arrow}
     <Stack gap="04" align={iconStart ? 'start' : 'end'}><span className={trend === 'up' ? styles.up : styles.down}>{label}</span>{info
@@ -10097,6 +10101,7 @@ function addMinutes(start: string, add: number) {
   "mSignals.toastBody": "{direction} · {contract} at {price} · valid for {minutes} min",
   "mSignals.view": "View",
   "mSignals.hotPicks": "{count} Signals Live",
+  "mSignals.fut": "FUT",
   "mSignals.option": "{strike} {type} · {moneyness}",
   "mSignals.profitable": "{hits}/{count} profitable",
   "mSignals.past": "Past {count} signals",
@@ -17180,12 +17185,13 @@ import { Icon } from '@l3/components/Icon'
 import { PriceChange } from '@l3/components/PriceChange'
 import { SectionHeader } from '@l3/components/SectionHeader'
 import { Stack } from '@l3/components/Stack'
+import { Tag } from '@l3/components/Tag'
 import { msInfo, msTrendingDown, msTrendingUp } from '@l3/icons/material'
-import { inr } from '../../../shared/data/format'
 import { useLiveQuote } from '../../../shared/data/live'
 import { Sheet } from '../../../shared/ui/Sheet'
+import { TrendBadge } from '../components/TrendBadge'
 import { t } from '../copy'
-import { headline, type MarketSignal } from './data'
+import { headline, hotPicksRecent, moneyness, type MarketSignal, type SignalOutcome } from './data'
 import styles from './Signals.module.css'
 
 /**
@@ -17205,11 +17211,12 @@ export function HotPickCard({ signal, onOpen }: { signal: MarketSignal; onOpen: 
         <Avatar src={signal.asset?.image} initials={name.slice(0, 2)} size={40} />
         <span className={styles.pickName}>
           <span className={styles.pickTitle}>{name}</span>
-          <span className={styles.pickFired}>{t('mSignals.fired', { ago: signal.firedAgo })}</span>
+          <span className={styles.pickFired}>{t('mSignals.option', { strike: signal.contract.strike, type: signal.contract.type, moneyness: moneyness(signal.contract.strike, signal.contract.type, live.price) })}</span>
         </span>
         <span className={styles.pickPrice}>
-          <span className={styles.pickPriceValue}>{inr(live.price)}</span>
-          <PriceChange value={live.changePct} unit="percent" size="sm" />
+          {/* 1 Dec (user): no price — today's move on top, a size up (md), the grey FUT tag under it (the move is the future's). */}
+          <PriceChange value={live.changePct} unit="percent" size="md" />
+          <Tag variant="tertiary" size="sm">{t('mSignals.fut')}</Tag>
         </span>
       </span>
       <PickLine lines={[
@@ -17252,12 +17259,29 @@ export function HotPicks({ signals, onOpen }: { signals: MarketSignal[]; onOpen:
   const [info, setInfo] = useState(false)
   return (
     <Stack gap="16" data-fno="hotpicks">
-      <SectionHeader className={styles.railHeader} title={t('mSignals.hotPicks', { count: signals.length })} onInfo={() => setInfo(true)} infoLabel={t('mSignals.hotPicksInfo')} />
+      {/* The heading on the left; how the last 5 went on the far right (1 Dec, user). FLAG (L3 gap): SectionHeader's action is
+          View all or a switcher only, so the record sits beside it in a row of its own. */}
+      <Stack direction="horizontal" align="center" justify="between" gap="08" className={styles.railHeaderRow}>
+        <SectionHeader className={styles.railHeader} title={t('mSignals.hotPicks', { count: signals.length })} onInfo={() => setInfo(true)} infoLabel={t('mSignals.hotPicksInfo')} />
+        <PastRecord recent={hotPicksRecent} />
+      </Stack>
       {info && <HotPicksInfoSheet onClose={() => setInfo(false)} />}
       <div className={styles.rail}>
         {signals.map((signal) => <HotPickCard key={signal.id} signal={signal} onOpen={() => onOpen(signal)} />)}
       </div>
     </Stack>
+  )
+}
+
+/** How the last hot picks went (1 Dec, user): "4/5 profitable" over a small "Past 5 signals", right-aligned, no arrow —
+ * the same read-out as the chart's "Strong Downtrend / Since 12:46 PM" (TrendBadge): up colour and arrow when most
+ * worked, down when most didn't. */
+function PastRecord({ recent }: { recent: SignalOutcome[] }) {
+  const hits = recent.filter((o) => o === 'hit').length
+  return (
+    <span className={styles.past}>
+      <TrendBadge trend={hits * 2 >= recent.length ? 'up' : 'down'} label={t('mSignals.profitable', { hits, count: recent.length })} since={t('mSignals.past', { count: recent.length })} arrow={false} />
+    </span>
   )
 }
 
@@ -17516,7 +17540,6 @@ export function SignalSheet({ signal, onClose, onBuy }: { signal: MarketSignal; 
 .pickFired { font: var(--l3-text-description-12); color: var(--l3-content-secondary); white-space: nowrap; }
 /* Live price over today's change, right-aligned. */
 .pickPrice { display: flex; flex-direction: column; align-items: flex-end; gap: var(--l3-spacing-02); }
-.pickPriceValue { font: var(--l3-text-label-14); color: var(--l3-content-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pickOutlook { display: flex; align-items: center; gap: var(--l3-spacing-06); padding-top: var(--l3-spacing-12); border-top: 1px solid var(--l3-border-light); color: var(--l3-content-accent-indicator-up-default); }
 .pickOutlook[data-direction='bearish'] { color: var(--l3-content-accent-indicator-down-default); }
 .pickOutlookText { font: var(--l3-text-label-12); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -17530,6 +17553,14 @@ export function SignalSheet({ signal, onClose, onBuy }: { signal: MarketSignal; 
 /* Hot picks explainer sheet: a Heading 14 line over a secondary Description 14 paragraph per part. */
 .infoTitle { margin: 0; font: var(--l3-text-heading-14); color: var(--l3-content-primary); }
 .infoText { margin: 0; font: var(--l3-text-description-14); color: var(--l3-content-secondary); }
+
+/* Hot picks heading row (1 Dec, user): the heading on the left, the record on the far right, 16 from the edges. */
+.railHeaderRow { padding-inline: var(--l3-spacing-16); }
+.railHeaderRow .railHeader { padding-inline: 0; min-width: 0; flex: 1 1 auto; }
+.past { flex: none; }
+/* On narrow phones (360) the heading and the record don't fit one line: the heading wraps rather than being cut off.
+   L3 gap: SectionHeader's title is one line with an ellipsis only. */
+.railHeaderRow .railHeader h2 { white-space: normal; }
 ```
 
 ### `src/flows/fno/signals/SignalsHome.tsx`
@@ -17744,6 +17775,13 @@ export const commoditySignals: MarketSignal[] = [
 ]
 
 /** "NIFTY broke above today's high" — the card's and the sheet's headline. */
+/** Hot picks' section record (1 Dec, PM): how the last 5 hot picks went, oldest first — hit = worked (W), miss = didn't (L). */
+export const hotPicksRecent: SignalOutcome[] = ['hit', 'hit', 'hit', 'miss', 'hit']
+
+/** Where the contract's strike sits against the live price: within 1% is at the money; a call below it (a put above it) is in the money. */
+export const moneyness = (strike: number, type: 'CE' | 'PE', spot: number): 'ATM' | 'ITM' | 'OTM' =>
+  Math.abs(strike - spot) / spot <= 0.01 ? 'ATM' : (type === 'CE') === (strike < spot) ? 'ITM' : 'OTM'
+
 export const headline = (signal: MarketSignal) => `${signal.underlying} ${signal.trigger}`
 /** "NIFTY 24200 CE" */
 export const contractName = (signal: MarketSignal) => `${signal.underlying} ${signal.contract.strike} ${signal.contract.type}`

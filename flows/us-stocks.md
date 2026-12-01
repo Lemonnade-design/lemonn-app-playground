@@ -77176,7 +77176,9 @@ export function BankRow({ bank, copy, note, onChange, onAdd }: {
 }
 
 /** “Pay from”: the linked banks as radio rows (picking one closes the sheet), then “Add another bank account”. */
-export function BankSheet({ banks, selected, copy, onSelect, onAdd, onClose }: {
+export function BankSheet({ banks, selected, copy, onSelect, onAdd, onClose, raised = true }: {
+  /** false: bank rows without the shadow. */
+  raised?: boolean
   banks: LinkedBank[]
   selected: string
   copy: BankPickerCopy
@@ -77196,7 +77198,7 @@ export function BankSheet({ banks, selected, copy, onSelect, onAdd, onClose }: {
         </ButtonGroup>
       }
     >
-      <BankOptions banks={banks} selected={selected} name={id} onPick={(bankId) => { onSelect(bankId); onClose() }} />
+      <BankOptions banks={banks} selected={selected} name={id} raised={raised} onPick={(bankId) => { onSelect(bankId); onClose() }} />
     </Sheet>
   )
 }
@@ -77205,12 +77207,14 @@ export function BankSheet({ banks, selected, copy, onSelect, onAdd, onClose }: {
  * The sheet's body alone — the linked banks as radio rows — for a screen that hosts its own L3 BottomSheet (US Stocks).
  * `card` (default): each bank a bordered card row, 8 apart (the chosen one gets border-dark); `plain`: flat rows.
  */
-export function BankOptions({ banks, selected, name, onPick, variant = 'card' }: {
+export function BankOptions({ banks, selected, name, onPick, variant = 'card', raised = true }: {
   banks: LinkedBank[]
   selected: string
   name: string
   onPick: (id: string) => void
   variant?: 'plain' | 'card'
+  /** false: card rows without the shadow (border only), L3 ListCell `raised`. */
+  raised?: boolean
 }) {
   return (
     <Stack gap={variant === 'card' ? '08' : '00'}>
@@ -77219,6 +77223,7 @@ export function BankOptions({ banks, selected, name, onPick, variant = 'card' }:
           key={bank.id}
           as="label"
           variant={variant}
+          raised={raised}
           selected={bank.id === selected}
           iconLeft={<Avatar src={bankLogo(bank)} initials={bank.bank.slice(0, 1)} shape="rounded" size={32} label={bank.bank} />}
           label={bankLine(bank)}

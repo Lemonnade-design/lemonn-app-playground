@@ -10,7 +10,7 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks · m
 
 | Id | Screen | Figma | Taps go to | Note |
 |---|---|---|---|---|
-| `stocks-01` | Home | [5714:64982]() | — | The Stocks home in the user status picked in the prototype settings (User status: US Stocks — Not active · KYC pending → … → Active —, USD wallet, US holdings — the same settings the US stock page and the wallet follow). Picking a status shows its US tab. Each state is also a screen of its own (hidden in the list), which the activation and add-money taps go to. |
+| `stocks-01` | Home | [5714:64982]() | — | The Stocks home in the user status picked in the prototype settings (User status: US Stocks — Not active · KYC pending → … → Active —, USD wallet, US holdings — the same settings the US stock page and the wallet follow). It opens on the Indian stocks tab; the US tab shows the picked status. Each state is also a screen of its own (hidden in the list), which the activation and add-money taps go to. |
 | `stocks-02` | Home · top movers & watchlists | — | `profile-01` | Same page, scrolled. |
 | `stocks-03` | Home · top losers | — | `profile-01` | The "Top losers" chip picked. |
 | `stocks-04` | Home · Smart Invest | — | `profile-01` | Same page, scrolled: managed strategies, then the announcement. |
@@ -31399,7 +31399,7 @@ function StockPageFromAnywhere({ onBack, ...props }: ComponentProps<typeof Stock
   return <StockPage {...props} onBack={() => { if (!preview.back?.()) onBack() }} />
 }
 
-const chrome = (go: Go) => ({ onStock: (sym: string) => { openStock(sym); go('stocks-32') }, onTab: (t: Parameters<typeof goToTab>[1]) => goToTab(go, t), onSearch: (m: 'in' | 'us') => go(searchFor(m)), onProfile: () => go('profile-01'), onWatchlist: () => go('market-11'), onCommodities: () => go('fno-08'), onAddMoney: () => go('deposit-01'), onIdea: (id: string) => go(ideaScreenId(id)) })
+const chrome = (go: Go) => ({ onStock: (sym: string) => { openStock(sym); go('stocks-32') }, onTab: (t: Parameters<typeof goToTab>[1]) => goToTab(go, t), onSearch: (m: 'in' | 'us') => go(searchFor(m)), onProfile: () => go('profile-01'), onWatchlist: () => go('market-11'), onCommodities: () => go('fno-08'), onAddMoney: () => go('deposit-01'), onIdea: (id: string) => go(ideaScreenId(id)), onWallet: (m: 'in' | 'us') => go(m === 'in' ? INR_WALLET : 'us-stocks-54') })
 
 /** Wallet icon on the US tab, by where the user is (screens of the US Stocks flow): Indian wallet · under review · failed · $0 · funded. */
 // The Indian stock page's Buy / Sell open the shared order pad (US Stocks flow) in its Indian version (23 Nov, the
@@ -31412,6 +31412,8 @@ const indianPad = (go: Go) => ({
   onOptionChain: () => go('fno-17'),
   onScalpPro: () => go('fno-05'),
 })
+/** The wallet icon on the IND tab opens the wallet on its Indian (INR) tab (1 Dec, user); on the US tab, the US wallet. */
+const INR_WALLET = 'us-stocks-53'
 const walletFor: Record<UsState, string> = { kyc: 'us-stocks-53', activate: 'us-stocks-53', review: 'us-stocks-55', support: 'us-stocks-57', failed: 'us-stocks-56', activated: 'us-stocks-20', onTheWay: 'us-stocks-28', ready: 'us-stocks-59', holding: 'us-stocks-59' }
 
 /** A Home screen on the US tab in one of the user's US Stocks states (Figma frames designed in the US Stocks flow). */
@@ -31427,7 +31429,7 @@ function UsTabInState({ go, state, extra }: { go: Go; state: UsState; extra: Par
   const [arrived, setArrived] = useState(false)
   useEffect(() => { setUsJourney(state); setArrived(true) }, [state])
   const shown = arrived ? live : state
-  return <Home market="us" usState={shown} {...chrome(go)} {...usNav(go)} onWallet={() => go(walletFor[shown])} {...(shown === state ? extra : stateTaps(go, shown))} />
+  return <Home market="us" usState={shown} {...chrome(go)} {...usNav(go)} onWallet={(m) => go(m === 'in' ? INR_WALLET : walletFor[shown])} {...(shown === state ? extra : stateTaps(go, shown))} />
 }
 
 /** Each state's own taps on the Home (the card's button, a US stock), as on that state's screen. */
@@ -31445,13 +31447,13 @@ const stateTaps = (go: Go, usState: UsState): Partial<ComponentProps<typeof Home
 
 /**
  * stocks-01: the Home in the user status picked in the prototype settings (src/shared/userStatus — KYC, US Stocks
- * activation, USD wallet, holdings). Picking a status shows its US tab. A US stock opens the stock page and the wallet
+ * activation, USD wallet, holdings). Opens on the IND tab; the US tab shows the picked status. A US stock opens the stock page and the wallet
  * the wallet's US tab, which follow the same status (the wallet opens on the Indian tab until US Stocks is activated).
  */
 function HomeInState({ go }: { go: Go }) {
   const usState: UsState = useUsJourney()
-  const wallet = usState === 'kyc' || usState === 'activate' ? 'us-stocks-53' : 'us-stocks-54'
-  return <Home market="us" usState={usState} {...chrome(go)} {...usNav(go)} {...stateTaps(go, usState)} onUsStock={() => go('us-stocks-13')} onWallet={() => go(wallet)} introOnOpen />
+  // Lands on the Indian stocks tab (1 Dec, user); the US tab is one tap away and shows the picked status.
+  return <Home market="in" usState={usState} {...chrome(go)} {...usNav(go)} {...stateTaps(go, usState)} onUsStock={() => go('us-stocks-13')} onWallet={(m) => go(m === 'in' ? INR_WALLET : walletFor[usState])} introOnOpen />
 }
 
 /**
@@ -31512,7 +31514,7 @@ export const stocks: Flow = {
     { id: 'switchGuide', group: 'Home', label: 'Market switch guide', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off' },
   ],
   screens: [
-    { id: 'stocks-01', name: 'Home', badge: 'changed', badgeNote: 'Header hides on scroll; DASH pill removed; back returns to the IND / US tab you left', figma: '5714:64982', group: 'ftux', note: 'The Stocks home in the user status picked in the prototype settings (User status: US Stocks — Not active · KYC pending → … → Active —, USD wallet, US holdings — the same settings the US stock page and the wallet follow). Picking a status shows its US tab. Each state is also a screen of its own (hidden in the list), which the activation and add-money taps go to.', tab: true, render: (go) => <HomeInState go={go} /> },
+    { id: 'stocks-01', name: 'Home', badge: 'changed', badgeNote: 'Header hides on scroll; DASH pill removed; back returns to the IND / US tab you left', figma: '5714:64982', group: 'ftux', note: 'The Stocks home in the user status picked in the prototype settings (User status: US Stocks — Not active · KYC pending → … → Active —, USD wallet, US holdings — the same settings the US stock page and the wallet follow). It opens on the Indian stocks tab; the US tab shows the picked status. Each state is also a screen of its own (hidden in the list), which the activation and add-money taps go to.', tab: true, render: (go) => <HomeInState go={go} /> },
     { id: 'stocks-02', hidden: true, name: 'Home · top movers & watchlists', badge: 'changed', badgeNote: 'Compact IND / US tabs under the index strip when scrolled; switching tabs keeps the scroll', figma: '', note: 'Same page, scrolled.', tab: true, render: (go) => <Home onTab={(t) => goToTab(go, t)} onSearch={(m) => go(searchFor(m))} onProfile={() => go('profile-01')} {...usNav(go)} scrollTo="movers" /> },
     { id: 'stocks-03', hidden: true, name: 'Home · top losers', figma: '', note: 'The "Top losers" chip picked.', tab: true, render: (go) => <Home onTab={(t) => goToTab(go, t)} onSearch={(m) => go(searchFor(m))} onProfile={() => go('profile-01')} {...usNav(go)} scrollTo="movers" movers="losers" /> },
     { id: 'stocks-04', hidden: true, name: 'Home · Smart Invest', figma: '', note: 'Same page, scrolled: managed strategies, then the announcement.', tab: true, render: (go) => <Home onTab={(t) => goToTab(go, t)} onSearch={(m) => go(searchFor(m))} onProfile={() => go('profile-01')} {...usNav(go)} scrollTo="invest" /> },
@@ -32622,8 +32624,8 @@ type Props = {
   onWatchlist?: () => void
   /** The profile icon opens Profile & settings (profile-01). */
   onProfile?: () => void
-  /** The wallet icon in the top bar. */
-  onWallet?: () => void
+  /** The wallet icon in the top bar: the tab it was tapped on picks the wallet (IND → Indian wallet, US → US wallet). */
+  onWallet?: (market: Market) => void
   /** V16 IND tab, the Commodities shortcut → the Commodities home. */
   onCommodities?: () => void
   /** V16 IND hero, Add money → the Add money screen (deposit-01). */
@@ -33199,7 +33201,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
     <div className={styles.cardTrack} data-market-card>
       {markets.map((m) => (
         <div key={m} className={styles.cardSlide} data-side={m === tab ? undefined : m === 'us' ? 'after' : 'before'} aria-hidden={m !== tab || undefined} inert={m !== tab || undefined}>
-          {m === 'us' && f1Hero ? (heroCards ? <UsHero onHoldings={onUsHoldings}>{oneCard ? false : cardsRail(m)}</UsHero> : <UsHero onHoldings={onUsHoldings} onBuy={onUsStock} onAddUsd={onWallet} />)
+          {m === 'us' && f1Hero ? (heroCards ? <UsHero onHoldings={onUsHoldings}>{oneCard ? false : cardsRail(m)}</UsHero> : <UsHero onHoldings={onUsHoldings} onBuy={onUsStock} onAddUsd={() => onWallet?.('us')} />)
             : m === 'in' && f1 ? (
               // IND hero (no Figma): the US hero's look with the green glow. The products are in the shortcut strip under it.
               <HoldingsHero market="in" value={inr(holdings.current)} returnPct={holdings.returnPct} onHoldings={onInHoldings}>
@@ -33213,7 +33215,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
             )
             // Money ready on V16: the holdings hero as when holding (the NVDA holding), no card; the "Your money is
             // ready" aerobar says it (8 Nov).
-            : f1 && m === 'us' && usState === 'ready' ? (heroCards ? <UsHero onHoldings={onUsHoldings}>{oneCard ? false : cardsRail(m)}</UsHero> : <UsHero onHoldings={onUsHoldings} onBuy={onUsStock} onAddUsd={onWallet} />)
+            : f1 && m === 'us' && usState === 'ready' ? (heroCards ? <UsHero onHoldings={onUsHoldings}>{oneCard ? false : cardsRail(m)}</UsHero> : <UsHero onHoldings={onUsHoldings} onBuy={onUsStock} onAddUsd={() => onWallet?.('us')} />)
             // Money on the way on V16: the activated hero at $0.00 with the "Money on the way" card in place of its buttons (8 Nov);
             // the card opens the deposits sheet over Home (20 Nov), like the other Money on the way cards.
             : f1 && m === 'us' && usState === 'onTheWay' ? (heroCards
@@ -33258,7 +33260,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
     >
       <div className={styles.header} data-animate={animate || undefined} data-white={white} data-hero-top={heroTop || undefined}>
         <div className={styles.topBar} data-hidden={scrollState === 'down' || undefined} inert={scrollState === 'down' || undefined}>
-          <TopBar scrolled={scrolled} initials={initials(user.name)} onProfile={onProfile} onSearch={() => onSearch?.(tab)} onWallet={onWallet}
+          <TopBar scrolled={scrolled} initials={initials(user.name)} onProfile={onProfile} onSearch={() => onSearch?.(tab)} onWallet={() => onWallet?.(tab)}
             compactSearch={twoHomes}
             placeholder={twoHomes && tab === 'us' ? t('search.placeholderUs') : undefined}
             market={version.place === 'picker' ? { value: tab, onSwitch: () => switchTo(tab === 'us' ? 'in' : 'us') } : undefined}

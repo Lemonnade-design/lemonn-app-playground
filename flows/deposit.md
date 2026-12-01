@@ -16,7 +16,6 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit · 
 | `deposit-08` | Add money · above maximum | — | — | ₹60,00,000: red "Maximum ₹50,00,000 per deposit", the button is off. (Between ₹5,00,000 and ₹50,00,000 the line reads "Above ₹5,00,000: you’ll pay by net banking" and Add goes to deposit-22.) |
 | `deposit-09` | Add money · from the wallet | — | — | Opened by Deposit on the INR wallet: no first-deposit perks, ₹1,100.00 available; after the receipt, Done goes back to the wallet. |
 | `deposit-10` | Add money · no bank account | — | — | No bank linked (User status → Bank accounts: None): the bank row and the button ask to add one first → Add bank account. |
-| `deposit-11` | Add money · change bank | — | — | The bank row (chevron) opens "Pay from": the linked banks as radio rows, picking one closes it; "Add another bank account" → Add bank account. |
 | `deposit-12` | Add bank account | — | `deposit-09`, `deposit-13` | From the bank row or "Pay from" — the ₹ and the US add money both come here. Verify account → the ₹1 name check. Opened from US Stocks (US add money, activation, the USD wallet) it is deposit-16; from the ₹ side any bank can be added, no check. |
 | `deposit-16` | Add bank account · for US Stocks | — | `us-stocks-21`, `deposit-13` | Not in Figma: opened from US Stocks (US add money\ |
 | `deposit-17` | Add bank account · US · bank not supported | — | `us-stocks-21`, `deposit-13` | Not in Figma: from US Stocks, an IFSC of a bank that can\ |
@@ -27,9 +26,11 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit · 
 | `deposit-03` | Payment · confirming | [5436:7953](https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7953) | — |  |
 | `deposit-04` | Payment · money added | [5436:7955](https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7955) | — | First deposit: Start investing → the Stocks home. Opened from the wallet: Done → the wallet. (The prototype remembers the entry; a screen opened straight from the list assumes the first deposit.) |
 | `deposit-05` | Payment · failed | — | `deposit-02` | Not in the live screenshots — the failure state the flow needs. Change payment method returns to the Add money screen it came from. |
-| `deposit-19` | Payment options | — | — | Not in Figma (live app “Payment Options”): after Add ₹X. “Adding ₹1,000”, the refund notice, UPI options (Google Pay, PhonePe, Paytm + More UPI apps), Net banking (the linked banks), Bank transfer card. Tapping a UPI app → the approval (deposit-02); a bank → net banking (deposit-23); Bank transfer → deposit-21. The live app selects first and pays from a Select button; here a tap pays. |
-| `deposit-20` | Payment options · more UPI apps | — | — | Not in Figma: “More UPI apps” opened — the other UPI apps on the phone as rows; tapping one → the approval (deposit-02). |
-| `deposit-22` | Payment options · above ₹5 lakh | — | — | Not in Figma: UPI is capped at ₹5,00,000, so for ₹6,00,000 the UPI section is gone and the page says to pay by net banking: pick a bank → deposit-23; Bank transfer also works. |
+| `deposit-19` | Payment options | — | — | Not in Figma (live app “Payment Options”, a whole page where the “Pay from” sheet was): opened by the method row on Add money. “Adding ₹1,000”, the refund notice; UPI options (up to ₹5,00,000): Google Pay, PhonePe, Paytm as radio cards, More UPI apps (sheet), and the bank the UPI app must pay from (“Use only this bank in your UPI app” → Pay from); Net banking: the linked banks as radio cards (one choice across both); Bank transfer card → deposit-21. Select keeps the choice and goes back: the row reads “UPI · PhonePe” or “Net banking”, and Add ₹X pays with it (UPI → deposit-02, net banking → deposit-23). Back without Select keeps the old choice. |
+| `deposit-20` | Payment options · more UPI apps | — | — | Not in Figma: “More UPI apps” opened — the other UPI apps on the phone as radio cards; picking one selects it, closes the sheet and adds it under the three. |
+| `deposit-26` | Payment options · UPI bank | — | — | The live app takes UPI only from a linked bank: the UPI bank row opens “Pay from” — the linked banks as radio cards (picking one closes it), Add another bank account → Add bank account. |
+| `deposit-27` | Payment options · no UPI apps | — | — | No UPI app on the phone (live app “No UPI apps found”): the UPI section says so, net banking is picked; bank transfer still works. |
+| `deposit-22` | Payment options · above ₹5 lakh | — | — | Not in Figma: UPI is capped at ₹5,00,000, so for ₹6,00,000 the UPI section is gone and the page says to pay by net banking: net banking is picked (on the UPI bank); Select → Add money, whose row reads “Net banking”, and Add pays by net banking (deposit-23). Bank transfer also works. |
 | `deposit-21` | Bank transfer | — | `deposit-19` | Not in Figma (live app “Bank Details”): Lemonn’s own accounts to send money to — notes (add Lemonn as a beneficiary; no UPI apps), Primary (IMPS only) and Alternate (IMPS, NEFT, RTGS) accounts, every detail copyable. The live app collapses the alternate one; here both show. Return home leaves the flow. |
 | `deposit-23` | Payment · net banking (external) | — | `deposit-05` | Handoff placeholder: the bank’s net banking page is not built by Lemonn. Moves on by itself to Confirming (deposit-03) → Money added (deposit-04). |
 | `deposit-24` | Deposit pending | — | — | Not in Figma (live app status page): “We’ll notify you when this is done.” View transaction details → the INR wallet with its “payment pending” bar (us-stocks-118); first deposit: the Stocks home (no transactions screen of its own in this flow). deposit-18 is the longer version of the same state. |
@@ -194,6 +195,127 @@ From `src/shared/data/user.ts` (fictional sample user) and `data.ts`:
 
 ## Source — this flow
 
+### `src/flows/deposit/assets/upi/amazonpay.svg`
+
+```tsx
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="#fff"/><svg x="3.36" y="3.36" width="17.28" height="17.28" viewBox="0.0 0.0 24.0 24.0"><path fill="#232F3E" d="M14.3781 4.9945c-.3732-.3227-.953-.4843-1.7401-.4843-.3895 0-.779.0355-1.1684.1054-.3901.0706-.7172.1636-.9824.2797-.0993.0418-.166.0849-.1991.1304-.0331.0456-.05.1267-.05.2422v.3352c0 .1491.0537.224.1617.224a.337.337 0 0 0 .1061-.0187c.0374-.0125.0687-.0225.093-.0312.6385-.1904 1.247-.2859 1.8275-.2859.4968 0 .8451.0912 1.0442.274.1991.1823.2984.4969.2984.9444v.8201c-.5799-.141-1.1023-.211-1.5667-.211-.729 0-1.3088.1804-1.74.5406-.4308.3601-.6467.8432-.6467 1.448 0 .5642.1741 1.013.5224 1.3488.3477.3358.8201.503 1.4168.503.3564 0 .7147-.0705 1.0754-.2109.3608-.1404.6897-.3402.988-.5967l.0625.41c.025.1574.116.236.274.236h.5343c.1654 0 .249-.083.249-.2484V6.4987c-.0006-.6797-.1872-1.1809-.5599-1.5042zm-.6091 4.6c-.2734.2072-.5593.3645-.8576.4725-.2984.108-.5842.1617-.8576.1617-.3233 0-.5717-.085-.7459-.2547-.1741-.1698-.2609-.412-.2609-.7271 0-.721.4682-1.0817 1.4044-1.0817.2153 0 .4369.015.6647.0437.2278.0293.4456.0687.6529.118zM8.7726 6.402c-.1204-.402-.292-.744-.5161-1.0255-.2235-.2815-.4969-.4975-.8202-.6466-.3227-.1492-.6834-.2235-1.0816-.2235-.3727 0-.7378.07-1.0936.211-.3563.141-.6921.3483-1.0073.6216l-.0618-.3982c-.025-.1654-.1205-.2484-.2865-.2484h-.5468c-.1654 0-.2484.083-.2484.2484v8.3662c0 .166.083.2484.2484.2484h.7334c.166 0 .2484-.083.2484-.2484v-2.9086c.5387.4887 1.181.7334 1.9268.7334.4057 0 .7746-.0811 1.106-.2422.3314-.1616.6129-.3876.845-.6778.2323-.2896.4126-.6416.5406-1.0567.1286-.4144.1929-.8788.1929-1.3925.0012-.505-.0593-.9587-.1792-1.3606zM5.982 10.1369c-.5642 0-1.111-.1985-1.6409-.5967V6.0724c.5218-.3813 1.0773-.5717 1.666-.5717 1.1271 0 1.6907.7752 1.6907 2.3243-.0006 1.5417-.5723 2.3119-1.7158 2.3119zm13.0005 1.963l2.735-6.9612c.0575-.141.0868-.2403.0868-.2984 0-.0992-.058-.1491-.1741-.1491h-.696c-.1329 0-.2234.0212-.274.0624-.0499.0418-.0992.133-.1491.274l-1.6784 4.8228-1.7401-4.8228c-.05-.141-.0993-.2322-.1492-.274-.05-.0412-.141-.0624-.274-.0624h-.7459c-.116 0-.1741.0499-.1741.1491 0 .058.0287.1573.0868.2984l2.3992 5.917-.236.6341c-.141.3982-.2983.6716-.4724.8208-.1741.1491-.4188.2234-.7334.2234-.141 0-.2528-.0087-.3352-.025-.083-.0162-.1454-.025-.1866-.025-.1242 0-.1866.0787-.1866.236v.3233c0 .1161.0206.201.0624.2547.0412.0536.1074.0936.1991.118.2066.0574.4432.0873.7084.0873.4725 0 .8557-.1242 1.1497-.3732.2952-.2478.5543-.6585.7777-1.2302m2.7113 4.4233c-2.6276 1.9393-6.4369 2.9704-9.7174 2.9704-4.5975 0-8.7375-1.6996-11.8701-4.5283-.246-.2221-.0269-.5255.269-.3532 3.3798 1.9667 7.5597 3.1513 11.877 3.1513 2.9123 0 6.1136-.6042 9.0596-1.8537.4437-.1891.8163.2921.382.6135m1.0928-1.2483c.3364.4307-.3738 2.204-.691 2.996-.096.2396.11.3364.3271.1548 1.4094-1.179 1.7739-3.65 1.4855-4.0071-.2865-.3539-2.7506-.6585-4.2548.3976-.2316.1623-.1916.387.0649.3557.847-.101 2.7325-.3276 3.0683.103Z" /></svg></svg>
+```
+
+### `src/flows/deposit/assets/upi/bhim.svg`
+
+```tsx
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/><svg x="10.00" y="40.11" width="80.00" height="19.79" viewBox="0.0 0.0 32.169999 7.9569997"><path d="m0 0 4.466-8.881-9.388-8.88z" fill="#008c44" transform="matrix(.35277777 0 0 -.35277777 30.587739 .009974)" /><path d="m0 0 4.462-8.881-9.392-8.88z" fill="#f47920" transform="matrix(.35277777 0 0 -.35277777 29.48358 .009974)" /><path d="m0 0c-.343-.722-1.036-1.245-1.863-1.35h-.612-12l1.015 3.632h9.259 2.856.618c.464-.115.828-.482.934-.947.014-.105.023-.21.023-.319 0-.055-.003-.11-.008-.164-.001-.023-.001-.045-.003-.068zm-11.478 9.387h9.25 2.897.61c.35-.086.643-.314.813-.619.062-.214.097-.439.097-.671 0-.126-.012-.247-.031-.368l-.033-.116-.123-.444c-.328-.773-1.052-1.336-1.918-1.441h-.588-11.995zm13.288-13.678c.438.337.727.754.866 1.251l1.485 5.322c.136.484.076.89-.177 1.218s-.627.492-1.121.492c.494 0 .961.168 1.401.505.437.337.725.747.86 1.231l1.483 5.315c.145.517.096.943-.145 1.282-.241.338-.618.508-1.131.508h-19.37l-4.922-17.63h19.371c.494 0 .961.169 1.4.506" fill="#6d6e71" transform="matrix(.35277777 0 0 -.35277777 7.06808 4.555754)" /><path d="m0 0-1.947-7.081h-13.974l1.948 7.081h-3.474l-4.835-17.57h3.475l1.941 7.05h13.972l-1.939-7.05h3.475l4.834 17.57z" fill="#6d6e71" transform="matrix(.35277777 0 0 -.35277777 16.557589 .034104)" /><path d="m0 0h-3.498l4.864 17.566h3.497z" fill="#6d6e71" transform="matrix(.35277777 0 0 -.35277777 18.140289 6.252135)" /><path d="m0 0-14.513-12.3-5.062 8.413-2.34 3.887h-.063l-1.102-3.992-3.732-13.523h3.475l2.616 9.479 5.543-9.502 9.176 8.41-2.301-8.387h3.476l3.391 12.293 1.442 5.222z" fill="#6d6e71" transform="matrix(.35277777 0 0 -.35277777 28.43664 .049594)" /><g fill="#414042"><path d="m0 0h.171c.213 0 .371.028.473.083.101.055.168.147.199.277.034.143.016.243-.051.3-.068.058-.216.086-.442.086h-.171zm-.274-1.148h.154c.156 0 .274.005.355.017.08.012.147.032.2.063.063.034.117.081.161.138.044.058.074.121.091.192.019.083.018.155-.003.217-.022.061-.062.109-.122.143-.038.021-.083.035-.135.045-.053.009-.123.014-.214.014h-.135-.154zm-.524-.354.622 2.6h.695c.197 0 .341-.01.431-.031.09-.019.162-.053.218-.099.071-.059.119-.137.143-.233.024-.095.022-.202-.005-.317-.035-.139-.095-.255-.185-.348-.091-.092-.204-.157-.342-.194.155-.023.265-.093.329-.207.065-.114.077-.258.035-.432-.025-.105-.069-.206-.13-.299-.062-.096-.136-.176-.224-.243-.092-.072-.197-.123-.316-.153-.119-.029-.31-.044-.573-.044z" transform="matrix(.35277777 0 0 -.35277777 .287798 7.385575)" /><path d="m0 0 .622 2.6h.447l-.229-.959h1.353l.23.959h.448l-.622-2.6h-.448l.303 1.263h-1.355l-.302-1.263z" transform="matrix(.35277777 0 0 -.35277777 1.199688 7.915445)" /><path d="m0 0h.768l-.14.593c-.008.038-.014.081-.02.131-.005.048-.01.103-.013.164-.03-.057-.057-.111-.086-.159-.029-.049-.057-.095-.084-.136zm.993-1.021-.151.669h-1.091l-.48-.669h-.47l1.98 2.702.685-2.702z" transform="matrix(.35277777 0 0 -.35277777 2.917079 7.555085)" /><path d="m0 0h.081c.237 0 .4.025.491.077.09.053.151.146.183.277.034.144.016.245-.053.303-.069.059-.217.088-.442.088h-.081zm-.106-.329-.279-1.163h-.419l.622 2.599h.624c.183 0 .323-.011.418-.033.096-.022.173-.06.232-.112.07-.063.117-.145.139-.243.023-.1.02-.208-.008-.327-.05-.208-.143-.371-.278-.49-.134-.117-.308-.188-.522-.212l.665-1.182h-.506l-.638 1.163z" transform="matrix(.35277777 0 0 -.35277777 4.219679 7.389025)" /><path d="m0 0h.768l-.14.593c-.008.038-.015.081-.02.131-.005.048-.01.103-.013.164-.03-.057-.058-.111-.086-.159-.03-.049-.058-.095-.084-.136zm.993-1.021-.151.669h-1.091l-.48-.669h-.47l1.98 2.702.684-2.702z" transform="matrix(.35277777 0 0 -.35277777 5.398239 7.555085)" /><path d="m0 0-.537-2.241h-.447l.536 2.241h-.732l.086.358h1.907l-.085-.358z" transform="matrix(.35277777 0 0 -.35277777 6.845859 7.124785)" /><path d="m0 0 .622 2.6h.447l-.622-2.6z" transform="matrix(.35277777 0 0 -.35277777 8.267309 7.915445)" /><path d="m0 0 .646 2.702 1.369-1.589c.037-.045.074-.092.11-.143.037-.051.074-.109.113-.172l.431 1.802h.414l-.646-2.701-1.397 1.618c-.038.044-.072.089-.105.138-.034.049-.064.1-.091.153l-.433-1.808z" transform="matrix(.35277777 0 0 -.35277777 9.062437 7.915445)" /><path d="m0 0-.536-2.241h-.447l.536 2.241h-.732l.086.358h1.906l-.084-.358z" transform="matrix(.35277777 0 0 -.35277777 11.066818 7.124785)" /><path d="m0 0 .622 2.6h1.536l-.086-.359h-1.089l-.156-.652h1.089l-.089-.371h-1.089l-.201-.84h1.089l-.09-.378z" transform="matrix(.35277777 0 0 -.35277777 11.665549 7.915445)" /><path d="m0 0h.081c.237 0 .4.025.491.077.09.053.151.146.183.277.034.144.016.245-.053.303-.069.059-.217.088-.442.088h-.081zm-.106-.329-.279-1.163h-.419l.622 2.599h.624c.183 0 .323-.011.418-.033.096-.022.173-.06.232-.112.07-.063.117-.145.139-.243.023-.1.02-.208-.008-.327-.05-.208-.143-.371-.278-.49-.134-.117-.308-.188-.522-.212l.665-1.182h-.506l-.638 1.163z" transform="matrix(.35277777 0 0 -.35277777 13.082519 7.389025)" /><path d="m0 0 .622 2.6h1.536l-.086-.359h-1.089l-.154-.648h1.089l-.089-.371h-1.089l-.293-1.222z" transform="matrix(.35277777 0 0 -.35277777 13.969998 7.915445)" /><path d="m0 0h.767l-.14.593c-.008.038-.014.081-.02.131-.005.048-.01.103-.013.164-.029-.057-.057-.111-.086-.159-.029-.049-.057-.095-.084-.136zm.993-1.021-.152.669h-1.091l-.479-.669h-.471l1.98 2.702.685-2.702z" transform="matrix(.35277777 0 0 -.35277777 15.336309 7.555085)" /><path d="m0 0c-.103.102-.218.178-.347.229-.129.05-.27.077-.425.077-.301 0-.569-.092-.801-.275-.232-.181-.383-.418-.452-.708-.068-.28-.031-.511.109-.694s.35-.274.63-.274c.162 0 .324.028.484.083.16.054.322.136.484.247l-.115-.479c-.14-.081-.286-.143-.437-.183s-.31-.06-.475-.06c-.211 0-.397.033-.56.098s-.297.161-.403.288c-.104.124-.171.27-.204.439-.031.168-.024.349.021.539.046.191.125.369.237.537.112.167.252.315.419.442s.347.223.539.29c.192.065.392.098.598.098.161 0 .31-.022.446-.067.136-.044.262-.111.379-.201z" transform="matrix(.35277777 0 0 -.35277777 17.276589 7.221245)" /><path d="m0 0 .622 2.6h1.536l-.086-.359h-1.089l-.155-.652h1.089l-.089-.371h-1.089l-.201-.84h1.089l-.091-.378z" transform="matrix(.35277777 0 0 -.35277777 17.716538 7.915445)" /><path d="m0 0 .622 2.6h1.536l-.086-.359h-1.089l-.155-.648h1.089l-.089-.371h-1.089l-.292-1.222z" transform="matrix(.35277777 0 0 -.35277777 19.670248 7.915445)" /><path d="m0 0c.032.131.036.256.014.374-.023.118-.07.224-.143.316-.071.091-.162.162-.272.21-.111.049-.234.075-.37.075-.134 0-.269-.025-.403-.074-.134-.048-.26-.118-.377-.211-.117-.09-.215-.196-.294-.314-.078-.118-.133-.244-.165-.376-.031-.132-.036-.256-.013-.373.022-.117.069-.222.142-.314s.165-.164.275-.211c.11-.049.233-.074.37-.074.134 0 .267.025.4.074.133.047.258.119.377.211.117.092.216.197.294.315.079.117.135.241.165.372m.467 0c-.044-.185-.122-.359-.236-.524-.112-.164-.254-.311-.425-.44-.173-.13-.357-.228-.551-.297-.194-.068-.39-.103-.585-.103-.198 0-.379.035-.542.104-.163.07-.299.168-.406.296-.11.129-.181.275-.215.438-.033.164-.028.339.017.526.044.186.122.36.235.525.112.165.254.312.426.443.17.129.353.226.547.294.195.068.391.101.59.101s.378-.033.54-.101c.161-.068.296-.165.406-.294.109-.132.18-.281.214-.446s.029-.338-.015-.522" transform="matrix(.35277777 0 0 -.35277777 21.73386 7.458635)" /><path d="m0 0h.081c.236 0 .4.025.49.077.09.053.152.146.183.277.034.144.017.245-.053.303-.069.059-.217.088-.442.088h-.081zm-.107-.329-.279-1.163h-.419l.622 2.599h.624c.183 0 .323-.011.418-.033.096-.022.173-.06.233-.112.069-.063.116-.145.138-.243.023-.1.02-.208-.008-.327-.05-.208-.143-.371-.277-.49-.134-.117-.309-.188-.523-.212l.665-1.182h-.506l-.638 1.163z" transform="matrix(.35277777 0 0 -.35277777 22.664699 7.389025)" /><path d="m0 0c0 .02.005.075.016.167.007.075.014.138.018.188-.025-.059-.055-.119-.09-.177-.035-.06-.075-.12-.122-.182l-1.051-1.385-.382 1.413c-.017.059-.029.115-.037.169-.009.055-.016.109-.02.162-.014-.054-.032-.112-.055-.171-.022-.06-.049-.122-.081-.188l-.601-1.28h-.412l1.298 2.71.42-1.641c.006-.026.015-.069.027-.13.01-.06.024-.134.039-.223.045.074.108.169.192.284.023.03.039.054.051.071l1.186 1.639.017-2.71h-.415z" transform="matrix(.35277777 0 0 -.35277777 25.272649 7.462405)" /><path d="m0 0c.031.131.036.256.014.374-.023.118-.071.224-.144.316-.071.091-.162.162-.272.21-.111.049-.234.075-.369.075s-.27-.025-.404-.074c-.134-.048-.26-.118-.377-.211-.117-.09-.215-.196-.293-.314-.079-.118-.134-.244-.166-.376-.031-.132-.036-.256-.013-.373.022-.117.069-.222.143-.314.072-.092.164-.164.275-.211.109-.049.233-.074.37-.074.133 0 .266.025.399.074.133.047.258.119.377.211.117.092.216.197.295.315.079.117.134.241.165.372m.466 0c-.044-.185-.122-.359-.236-.524-.112-.164-.253-.311-.425-.44-.172-.13-.356-.228-.551-.297-.194-.068-.389-.103-.585-.103-.198 0-.379.035-.542.104-.163.07-.299.168-.405.296-.111.129-.182.275-.215.438-.034.164-.028.339.016.526.044.186.123.36.235.525s.254.312.426.443c.17.129.354.226.548.294s.391.101.59.101.378-.033.539-.101c.161-.068.297-.165.407-.294.108-.132.179-.281.213-.446.035-.165.029-.338-.015-.522" transform="matrix(.35277777 0 0 -.35277777 26.895278 7.458635)" /><path d="m0 0 .646 2.702 1.37-1.589c.036-.045.073-.092.11-.143.036-.051.074-.109.112-.172l.432 1.802h.413l-.645-2.701-1.398 1.618c-.038.044-.072.089-.105.138-.034.049-.063.1-.091.153l-.433-1.808z" transform="matrix(.35277777 0 0 -.35277777 27.54193 7.915445)" /><path d="m0 0 .622 2.6h1.536l-.086-.359h-1.089l-.156-.652h1.089l-.089-.371h-1.089l-.201-.84h1.089l-.09-.378z" transform="matrix(.35277777 0 0 -.35277777 29.043668 7.915445)" /><path d="m0 0 .285 1.19-.59 1.41h.47l.366-.882c.008-.024.019-.053.031-.089.011-.037.023-.077.035-.119.026.041.054.08.083.117.028.036.056.069.085.102l.801.871h.448l-1.285-1.41-.286-1.19z" transform="matrix(.35277777 0 0 -.35277777 30.385878 7.915445)" /></g></svg></svg>
+```
+
+### `src/flows/deposit/assets/upi/gpay.svg`
+
+```tsx
+<svg viewBox="-1.5 -21.5 67 67"
+   fill="none"
+   version="1.1"
+   id="svg4"
+  
+  
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"><rect x="-1.5" y="-21.5" width="67" height="67" fill="#fff"/>
+  
+  <mask
+     id="mask0_7332_2569"
+     maskUnits="userSpaceOnUse"
+     x="2"
+     y="2"
+     width="20"
+     height="20">
+    <path
+       d="m 21.2993,10.1765 h -9.3605 v 3.638 h 5.385 c -0.1717,1.3369 -0.9758,2.5375 -2.0329,3.2469 -0.8855,0.6003 -2.0149,0.9641 -3.3521,0.9641 -2.58411,0 -4.77967,-1.7554 -5.56574,-4.1201 -0.19877,-0.6002 -0.31623,-1.2369 -0.31623,-1.9008 0,-0.664 0.11746,-1.3006 0.31623,-1.9009 0.78607,-2.36471 2.98163,-4.12005 5.56574,-4.12005 1.4637,0 2.7648,0.50932 3.8038,1.49159 L 18.5887,4.6103 C 16.863,2.99139 14.6222,2.00003 11.9388,2.00003 8.05362,1.99093 4.70154,4.23741 3.06616,7.51162 2.38852,8.85768 2,10.3766 2,11.9955 2,13.6144 2.38852,15.1333 3.06616,16.4793 4.70154,19.7535 8.05362,22 11.9388,22 c 2.6834,0 4.9332,-0.8913 6.5776,-2.4193 1.8794,-1.7462 2.9636,-4.311 2.9636,-7.3579 0,-0.7094 -0.0632,-1.3915 -0.1807,-2.0463 z"
+       fill="#ffffff"
+       id="path1" />
+  </mask>
+  <g
+     mask="url(#mask0_7332_2569)"
+     id="g1"
+     transform="translate(-2,-2.0000025)">
+    <rect
+       x="1.09668"
+       y="1.08154"
+       width="21.684601"
+       height="21.8281"
+       fill="url(#pattern0_7332_2569)"
+       id="rect1" />
+  </g>
+  <path
+     d="M 26,18.669498 V 0.99999755 h 5.998 c 1.0566,0 2.0156,0.23032995 2.8771,0.69098995 0.8615,0.4442 1.5442,1.07761 2.0481,1.90021 0.5202,0.80615 0.7802,1.74392 0.7802,2.81331 0,1.05293 -0.26,1.99069 -0.7802,2.81329 -0.5039,0.8226005 -1.1866,1.4642005 -2.0481,1.9249005 -0.8615,0.4442 -1.8205,0.6663 -2.8771,0.6663 h -3.316 v 6.8605 z m 2.682,-9.4270005 h 3.3892 c 0.6339,0 1.1703,-0.1316 1.6092,-0.3949 0.4389,-0.2796 0.7721,-0.6334 0.9997,-1.06112 0.2438,-0.44421 0.3657,-0.90486 0.3657,-1.38197 0,-0.47711 -0.1219,-0.92955 -0.3657,-1.3573 -0.2276,-0.42775 -0.5608,-0.78147 -0.9997,-1.06116 -0.4389,-0.27968 -0.9753,-0.41953 -1.6092,-0.41953 H 28.682 Z"
+     fill="#202124"
+     id="path2" />
+  <path
+     d="m 43.4403,19.064398 c -0.9103,0 -1.7067,-0.181 -2.3895,-0.5429 -0.6827,-0.362 -1.2272,-0.8556 -1.6336,-1.4807 -0.3901,-0.6417 -0.5851,-1.3738 -0.5851,-2.1964 0,-0.9048 0.2275,-1.6699 0.6827,-2.295 0.4714,-0.6252 1.089,-1.1023 1.853,-1.4314 0.7802,-0.329 1.6418,-0.4935 2.5845,-0.4935 0.5364,0 1.0241,0.0411 1.463,0.1234 0.4388,0.0658 0.829,0.148 1.1703,0.2467 0.3414,0.0987 0.6096,0.2057 0.8046,0.3209 v -0.6664 c 0,-0.8226005 -0.2926,-1.4806005 -0.8777,-1.9742005 -0.5852,-0.4936 -1.3411,-0.74035 -2.2676,-0.74035 -0.6339,0 -1.2353,0.14805 -1.8043,0.44425 -0.5689,0.2796 -1.0321,0.6663 -1.3898,1.1598 l -1.7798,-1.4066 c 0.3576,-0.51004 0.7883,-0.94602 1.2922,-1.30797 0.5202,-0.36194 1.0972,-0.64163 1.7311,-0.83905 0.634,-0.19743 1.3086,-0.29614 2.0238,-0.29614 1.788,0 3.1696,0.45243 4.1449,1.3573 0.9753,0.88841 1.463,2.13876 1.463,3.7510605 v 7.8723 h -2.5358 v -1.5547 h -0.1463 c -0.2275,0.329 -0.5283,0.6416 -0.9021,0.9378 -0.3576,0.2961 -0.7802,0.5347 -1.2679,0.7156 -0.4876,0.1975 -1.0322,0.2962 -1.6336,0.2962 z m 0.4633,-2.1717 c 0.6827,0 1.2841,-0.1645 1.8042,-0.4936 0.5202,-0.329 0.9266,-0.7568 1.2192,-1.2832 0.3088,-0.5429 0.4632,-1.127 0.4632,-1.7522 -0.3738,-0.2138 -0.8127,-0.3866 -1.3166,-0.5182 -0.5039,-0.1481 -1.0485,-0.2221 -1.6336,-0.2221 -1.0566,0 -1.8124,0.2139 -2.2676,0.6416 -0.4551,0.4278 -0.6827,0.9625 -0.6827,1.6041 0,0.5923 0.2113,1.0776 0.634,1.456 0.4388,0.3784 1.0321,0.5676 1.7799,0.5676 z"
+     fill="#202124"
+     id="path3" />
+  <path
+     d="m 56.5878,23.382998 c -0.0487,0.1152 -0.1056,0.2304 -0.1707,0.3455 -0.0487,0.1317 -0.0812,0.2221 -0.0975,0.2715 h -2.8039 c 0.0812,-0.181 0.195,-0.436 0.3413,-0.765 0.1626,-0.3291 0.317,-0.6581 0.4633,-0.9871 0.0975,-0.2139 0.195,-0.4443 0.2926,-0.691 0.1137,-0.2468 0.2275,-0.5018 0.3413,-0.7651 0.1301,-0.2632 0.252,-0.5182 0.3657,-0.765 l 0.9266,-2.0483 -5.1934,-11.8948105 h 2.9258 l 3.5598,8.5880105 h 0.1219 L 61.0985,6.0836875 H 64 L 57.5631,21.087998 c -0.1138,0.2797 -0.2438,0.5758 -0.3901,0.8884 -0.13,0.3126 -0.252,0.5923 -0.3657,0.839 -0.0976,0.2633 -0.1707,0.4525 -0.2195,0.5676 z"
+     fill="#202124"
+     id="path4" />
+  <defs
+     id="defs4">
+    <pattern
+       id="pattern0_7332_2569"
+       patternContentUnits="objectBoundingBox"
+       width="1"
+       height="1">
+      <use
+         xlink:href="#image0_7332_2569"
+         transform="scale(0.0416667)"
+         id="use4" />
+    </pattern>
+    <image
+       id="image0_7332_2569"
+       width="24"
+       height="24"
+       preserveAspectRatio="none"
+       xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsSAAALEgHS3X78AAAD/klEQVRIiYWVT28cRRDFf9XdszuzXsd2HMlOiCUQAiFuHLjnykfig/EJOCEu/BESQkAgCthx/N+7O7sz0/U4zHp3HcmhpNbUzPS8qnr1qsf09cfiuoQmQja4qaALvd8kEIDB3UUAATAUBkBGGFiAWGHKyBKWGwQk9uf9x3WCeYKy6YHbCNlBBm5LcOujWAQiRsBjiSz0AQBZxDCUKoSR2JuDA+0W7C2DXQUovAfOoc94Bb7M1iJYgpD6b0LBnQkQhrkTVuVvL1YbqNq1f/f+fbbM/l1TSCSezCC1PT11hOgwG8DMl31Qv9q44h7rC9IKeJ2EVveGLBB43MLBHJLD0xoOakiCJ3N41EAUVLl/tmRJK1ix0fnVc4BsARFY17a/QdFdLwDKbu0H3WdM78Let2xGYhQhASNBmyHVMGugriG2+MkT3qZDTqpnXGoXp1eQLPJR/WaloJfV0UZVAAFZIJESBIcOGAG5gyJDU8CjBW3nvFw855vBV/wWPqFhsOK4z38pYYwgEXBMIilz0FySVvWMgAaoBFGozsxvh3TbNdfDxOtwyF92RGPDBykxCaNfyTOvyqckebPUM1hp4KAhXEwe80f5Od8tXnASP+SMPTrig+B33dCyuhwCBn0AC6kv2QIKgiyuy11+Lr7gx/Alpzznkv0l/+8xe2dmpA2KNsyTYaOW43TE23TIaX5G6w9T82BFZiQBpg4RcDkNQgqcy6h2f2IvBurZp1zffkbbPEYqlnQ4mxNh9/S79pMAl+OImcSNYCaYFceMdr7lg+3vmV++YN5WtO0OqNgAF/93lCSATk63IT2Aebhhu5yy7yXH1VNimGHowbG6H2p9lyZuTCVqxFxwIiMT+MWHXGjIhVecquRm/DsTG+Bekn0ASlgeYV5gKujMKXLFIA8BEdS3N506XEiUBn87TAVXGHNl/vWSS9/iZDDhYvcHbnd/JWtAbg6g28YWh1g3JnZjYt4i+IStxS6YGLZbBIW1is58eVXgUpErCs685EolF7GhHr2i06hf0aG7hcEtVh8R24bYZar5Pk2qGeSyb7UC6aWLM8FExhTjlVdcMeRaJSd6xNTHZCVayr5lKghpipQgzsGH5LDA44IiD4k40zjHzamaMelPwZmMIcZrDflHY0TgjXa58h1EpGGMNEREUmjJbuSwIJjj6QbaHRhcUqtAYY/OAjk4QbY+ri+0ntKJ1kPVbPhhQ0MhbBzpxdV6f5qvdtXFhHTsxjkDpiqYqeBMY6YaLdcWLSWdBkvVByQw67AgkKOwANuCOEOxRkq4TehyQcBJ5yTONUQErhhzo21aFdR6xEIVIi3PoP7PZSZMwkkEy5AmuCJSQdYAzGmVyBjejvkPWPkXjnWLlXgAAAAASUVORK5CYII=" />
+  </defs>
+</svg>
+```
+
+### `src/flows/deposit/assets/upi/paytm.svg`
+
+```tsx
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/><svg x="5.00" y="35.88" width="90.00" height="28.25" viewBox="0.0 0.0 16.837998 5.2849998"><defs id="defs392" />
+  <g id="layer1">
+    <g transform="matrix(0.35277777,0,0,-0.35277777,16.777056,1.5610286)" id="g52">
+      <path id="path54" style="fill:#54c1f0;fill-opacity:1;fill-rule:nonzero;stroke:none" d="M 0,0 C -0.433,1.238 -1.613,2.127 -2.999,2.127 H -3.028 C -3.929,2.127 -4.741,1.752 -5.319,1.15 -5.898,1.752 -6.71,2.127 -7.61,2.127 h -0.029 c -0.792,0 -1.516,-0.29 -2.072,-0.77 V 1.601 C -9.73,1.844 -9.93,2.035 -10.177,2.035 h -2.126 c -0.26,0 -0.47,-0.21 -0.47,-0.471 V -9.981 c 0,-0.261 0.21,-0.471 0.47,-0.471 h 2.126 c 0.237,0 0.432,0.177 0.463,0.406 l -10e-4,8.288 c 0,0.029 10e-4,0.056 0.004,0.083 0.034,0.37 0.305,0.674 0.733,0.712 h 0.079 0.223 0.09 c 0.179,-0.016 0.33,-0.079 0.449,-0.174 0.185,-0.147 0.288,-0.373 0.288,-0.621 l 0.008,-8.247 c 0,-0.261 0.211,-0.472 0.47,-0.472 h 2.126 c 0.251,0 0.455,0.2 0.467,0.449 l -0.001,8.281 c -0.001,0.272 0.125,0.518 0.346,0.664 0.109,0.07 0.24,0.117 0.391,0.131 h 0.079 0.223 0.09 c 0.46,-0.04 0.738,-0.389 0.737,-0.795 l 0.008,-8.236 c 0,-0.261 0.211,-0.471 0.47,-0.471 h 2.126 c 0.259,0 0.47,0.21 0.47,0.471 v 8.858 C 0.161,-0.521 0.093,-0.264 0,0" />
+    </g>
+    <g transform="matrix(0.35277777,0,0,-0.35277777,11.699676,0.85374862)" id="g56">
+      <path id="path58" style="fill:#54c1f0;fill-opacity:1;fill-rule:nonzero;stroke:none" d="m 0,0 h -1.216 v 1.97 0 c 0,0.002 0,0.004 0,0.006 0,0.237 -0.192,0.429 -0.429,0.429 C -1.673,2.405 -1.7,2.401 -1.726,2.396 -3.074,2.026 -2.804,0.159 -5.265,0 H -5.32 -5.504 c -0.036,0 -0.07,-0.005 -0.103,-0.012 h -0.002 l 0.002,-10e-4 C -5.817,-0.06 -5.975,-0.246 -5.975,-0.47 v -2.126 c 0,-0.259 0.211,-0.47 0.471,-0.47 h 1.283 l -0.002,-9.015 c 0,-0.257 0.208,-0.465 0.465,-0.465 h 2.102 c 0.256,0 0.464,0.208 0.464,0.465 l 10e-4,9.015 H 0 c 0.259,0 0.47,0.211 0.47,0.47 V -0.47 C 0.47,-0.211 0.259,0 0,0" />
+    </g>
+    <g transform="matrix(0.35277777,0,0,-0.35277777,9.0012361,0.85374862)" id="g60">
+      <path id="path62" style="fill:#233266;fill-opacity:1;fill-rule:nonzero;stroke:none" d="M 0,0 H -2.126 C -2.385,0 -2.595,-0.211 -2.595,-0.47 V -4.866 C -2.6,-5.138 -2.82,-5.356 -3.093,-5.356 h -0.89 c -0.276,0 -0.499,0.222 -0.499,0.498 L -4.49,-0.47 C -4.49,-0.211 -4.701,0 -4.96,0 h -2.126 c -0.26,0 -0.47,-0.211 -0.47,-0.47 v -4.818 c 0,-1.83 1.305,-3.135 3.136,-3.135 0,0 1.374,0 1.416,-0.008 0.248,-0.028 0.441,-0.236 0.441,-0.492 0,-0.253 -0.189,-0.46 -0.434,-0.491 -0.012,-0.002 -0.023,-0.005 -0.036,-0.007 l -3.109,-0.011 c -0.26,0 -0.47,-0.211 -0.47,-0.47 v -2.125 c 0,-0.26 0.21,-0.47 0.47,-0.47 h 3.476 c 1.832,0 3.136,1.304 3.136,3.135 V -0.47 C 0.47,-0.211 0.26,0 0,0" />
+    </g>
+    <g transform="matrix(0.35277777,0,0,-0.35277777,1.7417071,2.2279886)" id="g64">
+      <path id="path66" style="fill:#233266;fill-opacity:1;fill-rule:nonzero;stroke:none" d="m 0,0 v -0.992 -0.32 c 0,-0.275 -0.223,-0.499 -0.498,-0.499 l -1.349,-0.001 v 2.629 h 1.349 C -0.223,0.817 0,0.595 0,0.319 Z M 0.187,3.896 H -4.46 c -0.255,0 -0.461,-0.207 -0.461,-0.461 V 1.352 c 0,-0.004 0.001,-0.008 0.001,-0.012 0,-0.01 -0.001,-0.02 -0.001,-0.029 V -5.37 -8.117 c 0,-0.256 0.192,-0.465 0.43,-0.471 h 0.04 2.126 c 0.259,0 0.47,0.21 0.47,0.47 l 0.008,3.231 h 2.034 c 1.702,0 2.888,1.181 2.888,2.89 v 2.999 c 0,1.709 -1.186,2.894 -2.888,2.894" />
+    </g>
+    <g transform="matrix(0.35277777,0,0,-0.35277777,4.8535941,3.9887686)" id="g68">
+      <path id="path70" style="fill:#233266;fill-opacity:1;fill-rule:nonzero;stroke:none" d="M 0,0 V -0.332 C 0,-0.359 -0.004,-0.385 -0.008,-0.41 -0.013,-0.434 -0.02,-0.457 -0.028,-0.479 -0.094,-0.665 -0.28,-0.8 -0.501,-0.8 h -0.885 c -0.276,0 -0.501,0.21 -0.501,0.468 v 0.401 c 0,0.005 -10e-4,0.01 -10e-4,0.015 l 10e-4,1.067 v 0.002 0.118 0.214 l 0.001,0.003 c 10e-4,0.257 0.224,0.465 0.5,0.465 h 0.885 C -0.224,1.953 0,1.744 0,1.485 Z m -0.338,8.875 h -2.95 C -3.549,8.875 -3.76,8.677 -3.76,8.434 V 7.607 c 0,-0.005 10e-4,-0.011 10e-4,-0.016 0,-0.006 -10e-4,-0.012 -10e-4,-0.018 V 6.44 c 0,-0.257 0.224,-0.467 0.5,-0.467 h 2.809 c 0.222,-0.035 0.398,-0.197 0.423,-0.45 V 5.249 C -0.053,5.008 -0.227,4.832 -0.439,4.812 H -1.83 c -1.85,0 -3.168,-1.229 -3.168,-2.955 v -2.409 -0.063 c 0,-1.716 1.133,-2.937 2.97,-2.937 h 3.855 c 0.692,0 1.253,0.524 1.253,1.169 v 8.067 c 0,1.956 -1.008,3.191 -3.418,3.191" />
+    </g>
+  </g>
+</svg></svg>
+```
+
+### `src/flows/deposit/assets/upi/phonepe.svg`
+
+```tsx
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="#fff"/><svg x="1.92" y="1.92" width="20.16" height="20.16" viewBox="0.0 0.0 24.0 24.0"><path fill="#5F259F" d="M10.206 9.941h2.949v4.692c-.402.201-.938.268-1.34.268-1.072 0-1.609-.536-1.609-1.743V9.941zm13.47 4.816c-1.523 6.449-7.985 10.442-14.433 8.919C2.794 22.154-1.199 15.691.324 9.243 1.847 2.794 8.309-1.199 14.757.324c6.449 1.523 10.442 7.985 8.919 14.433zm-6.231-5.888a.887.887 0 0 0-.871-.871h-1.609l-3.686-4.222c-.335-.402-.871-.536-1.407-.402l-1.274.401c-.201.067-.268.335-.134.469l4.021 3.82H6.386c-.201 0-.335.134-.335.335v.67c0 .469.402.871.871.871h.938v3.217c0 2.413 1.273 3.82 3.418 3.82.67 0 1.206-.067 1.877-.335v2.145c0 .603.469 1.072 1.072 1.072h.938a.432.432 0 0 0 .402-.402V9.874h1.542c.201 0 .335-.134.335-.335v-.67z" /></svg></svg>
+```
+
+### `src/flows/deposit/assets/upi/whatsapp.svg`
+
+```tsx
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="#fff"/><svg x="3.36" y="3.36" width="17.28" height="17.28" viewBox="0.0 0.0 24.0 24.0"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" /></svg></svg>
+```
+
 ### `src/flows/deposit/copy.json`
 
 ```json
@@ -298,6 +420,15 @@ From `src/shared/data/user.ts` (fictional sample user) and `data.ts`:
   "options.transferDescription": "IMPS, NEFT & RTGS transfer accepted",
   "options.beneficiary": "Add Lemonn as a beneficiary or payee in your registered bank account to transfer funds",
   "options.noUpiApps": "Do not deposit using UPI apps",
+  "options.select": "Select",
+  "options.upiBank": "Use only this bank in your UPI app",
+  "options.upiBankLabel": "UPI bank: {bank}. Change",
+  "method.upi": "UPI · {app}",
+  "method.netbanking": "Net banking",
+  "addMoney.upiNote": "Use UPI for payments ",
+  "addMoney.upiLimit": "up to {max} only",
+  "addMoney.netNote": "Use net banking for payments ",
+  "addMoney.netLimit": "above {max}",
   "moreUpi.title": "UPI options",
   "moreUpi.description": "Select one of the UPI apps available on your phone to complete the payment",
   "transfer.title": "Bank details",
@@ -355,6 +486,12 @@ export const t = makeCopy('deposit', copy)
 ```ts
 import type { LinkedBank } from '../../shared/data/user'
 import { addBankForUs } from '../../shared/userStatus'
+import gpayLogo from './assets/upi/gpay.svg'
+import phonepeLogo from './assets/upi/phonepe.svg'
+import paytmLogo from './assets/upi/paytm.svg'
+import bhimLogo from './assets/upi/bhim.svg'
+import amazonpayLogo from './assets/upi/amazonpay.svg'
+import whatsappLogo from './assets/upi/whatsapp.svg'
 
 /** First deposit (and any "Add money"). */
 export const MIN_DEPOSIT = 100
@@ -371,26 +508,40 @@ export const walletBalance = 1100
 /** Welcome offer shown on the first deposit (live app copy, reworded). */
 export const firstDepositPerks = ['No account maintenance charges for a year', 'Lifetime free demat AMC on your first deposit']
 
-export type PaymentMethod = { id: string; name: string; detail: string }
-export const upiApp: PaymentMethod = { id: 'phonepe', name: 'PhonePe', detail: 'HDFC Bank ••7821' }
+/** `logo`: the app's real mark (square, on white; the live app shows the icon the phone gives it). None = initials. */
+export type PaymentMethod = { id: string; name: string; detail: string; logo?: string }
+export const upiApp: PaymentMethod = { id: 'phonepe', name: 'PhonePe', detail: 'HDFC Bank ••7821', logo: phonepeLogo }
 
 /** UPI apps on the phone (the live app lists the installed ones; three show, the rest sit behind "More UPI apps"). */
 export const upiApps: PaymentMethod[] = [
-  { id: 'gpay', name: 'Google Pay', detail: 'HDFC Bank ••7821' },
+  { id: 'gpay', name: 'Google Pay', detail: 'HDFC Bank ••7821', logo: gpayLogo },
   upiApp,
-  { id: 'paytm', name: 'Paytm', detail: 'HDFC Bank ••7821' },
+  { id: 'paytm', name: 'Paytm', detail: 'HDFC Bank ••7821', logo: paytmLogo },
 ]
 export const moreUpiApps: PaymentMethod[] = [
-  { id: 'bhim', name: 'BHIM', detail: 'HDFC Bank ••7821' },
-  { id: 'amazonpay', name: 'Amazon Pay', detail: 'HDFC Bank ••7821' },
+  { id: 'bhim', name: 'BHIM', detail: 'HDFC Bank ••7821', logo: bhimLogo },
+  { id: 'amazonpay', name: 'Amazon Pay', detail: 'HDFC Bank ••7821', logo: amazonpayLogo },
   { id: 'cred', name: 'CRED', detail: 'HDFC Bank ••7821' },
   { id: 'navi', name: 'Navi', detail: 'HDFC Bank ••7821' },
-  { id: 'whatsapp', name: 'WhatsApp Pay', detail: 'HDFC Bank ••7821' },
+  { id: 'whatsapp', name: 'WhatsApp Pay', detail: 'HDFC Bank ••7821', logo: whatsappLogo },
 ]
 /** The method being paid with, for the screens after the payment options (the prototype's memory, see index.tsx). */
 let chosen: PaymentMethod = upiApp
 export const setPaymentMethod = (m: PaymentMethod) => { chosen = m }
 export const paymentMethod = () => chosen
+
+/**
+ * How Add money pays (the method row on its dock; picked on Payment options, kept until changed — the prototype's
+ * memory). UPI: an app, and the linked bank the UPI app must pay from (the live app only accepts that one). Net banking:
+ * a linked bank. `bankId` undefined = the first linked bank.
+ */
+export type DepositMethod = { kind: 'upi'; appId: string; bankId?: string } | { kind: 'netbanking'; bankId?: string }
+let method: DepositMethod = { kind: 'upi', appId: upiApp.id }
+export const depositMethod = () => method
+export const setDepositMethod = (m: DepositMethod) => { method = m }
+/** Every UPI app the prototype knows: the three shown, then the ones behind "More UPI apps". */
+export const allUpiApps = [...upiApps, ...moreUpiApps]
+export const findUpiApp = (id: string) => allUpiApps.find((a) => a.id === id) ?? upiApp
 
 /** Lemonn's own accounts for "Bank transfer" (live app, static). The primary takes IMPS only. */
 export type BeneficiaryAccount = { id: string; beneficiary: string; bankName: string; accountNumber: string; ifsc: string; accountType: string }
@@ -458,11 +609,12 @@ import { AddBank } from './screens/AddBank'
 import { AddMoney } from './screens/AddMoney'
 import { BankAdded, BankFailed, VerifyingBank } from './screens/BankVerify'
 import { useFlowOption, usePreview } from '../../shared/prototype'
-import { addBankForUs, addBankReturnScreen, startAddBank } from '../../shared/userStatus'
+import { addBankForUs, addBankReturnScreen, newlyLinkedBank, startAddBank } from '../../shared/userStatus'
 import { BankTransfer } from './screens/BankTransfer'
 import { DepositError, DepositPending, Failed, NetBankingHandoff, Pending, Processing, Success, UpiHandoff } from './screens/Payment'
 import { PaymentOptions } from './screens/PaymentOptions'
-import { defaultAmount, firstBalance, newBank, setBankBeingAdded, setPaymentMethod, UPI_LIMIT, walletBalance, type PaymentMethod } from './data'
+import { defaultAmount, findUpiApp, firstBalance, newBank, setBankBeingAdded, setDepositMethod, setPaymentMethod, UPI_LIMIT, walletBalance, type DepositMethod } from './data'
+import { linkedBanks } from '../../shared/data/user'
 import { t } from './copy'
 
 /** The INR wallet (Wallet · Indian tab) in the US Stocks flow: where "Deposit" there comes from and returns to. */
@@ -476,19 +628,34 @@ let paying = defaultAmount
 const home = (go: Go) => go(origin === 'wallet' ? WALLET : 'stocks-01')
 
 /** Payment options in one state (₹ amount from Add money; the default is the sample amount). */
-const paymentOptions = (go: Go, amount: number, state: { aboveUpi?: boolean; moreOpen?: boolean } = {}) => (
-  <PaymentOptions
-    {...state}
-    amount={amount}
-    onBack={() => go(origin === 'wallet' ? 'deposit-09' : 'deposit-01')}
-    onUpi={(app: PaymentMethod) => { setPaymentMethod(app); go('deposit-02') }}
-    onNetBanking={(bank) => { setPaymentMethod({ id: 'netbanking', name: 'Net banking', detail: bank.bank }); go('deposit-23') }}
-    onTransfer={() => go('deposit-21')}
-  />
-)
+const paymentOptions = (go: Go, amount: number, state: { aboveUpi?: boolean; moreOpen?: boolean; bankOpen?: boolean; noUpiApps?: boolean } = {}) => {
+  const toAddMoney = () => go(origin === 'wallet' ? 'deposit-09' : 'deposit-01')
+  return (
+    <PaymentOptions
+      {...state}
+      amount={amount}
+      onBack={toAddMoney}
+      onSelect={setDepositMethod}
+      onAddBank={() => go('deposit-12')}
+      onTransfer={() => go('deposit-21')}
+    />
+  )
+}
+
+/** Add ₹X: pays with the method picked on Payment options — the UPI app's approval, or the bank's net banking. */
+const pay = (go: Go, method: DepositMethod) => {
+  if (method.kind === 'upi') {
+    setPaymentMethod(findUpiApp(method.appId))
+    go('deposit-02')
+  } else {
+    const bank = [...linkedBanks, newlyLinkedBank()].find((b) => b?.id === method.bankId)
+    setPaymentMethod({ id: 'netbanking', name: t('method.netbanking'), detail: bank?.bank ?? '' })
+    go('deposit-23')
+  }
+}
 
 /** The Add money screen in one state: `from` decides the perks, the balance, where back goes and where the receipt ends. */
-const addMoney = (go: Go, from: 'first' | 'wallet', initial?: string, state: { banksOpen?: boolean; noBank?: boolean } = {}) => (
+const addMoney = (go: Go, from: 'first' | 'wallet', initial?: string, state: { noBank?: boolean } = {}) => (
   <AddMoney
     {...state}
     initial={initial}
@@ -496,7 +663,8 @@ const addMoney = (go: Go, from: 'first' | 'wallet', initial?: string, state: { b
     first={from === 'first'}
     balance={from === 'first' ? firstBalance : walletBalance}
     onBack={() => go(from === 'first' ? 'kyc-20' : WALLET)}
-    onPay={(amount) => { origin = from; paying = amount; go(amount > UPI_LIMIT ? 'deposit-22' : 'deposit-19') }}
+    onMethod={(amount) => { origin = from; paying = amount; go(amount > UPI_LIMIT ? 'deposit-22' : 'deposit-19') }}
+    onPay={(amount, method) => { origin = from; paying = amount; pay(go, method) }}
   />
 )
 
@@ -532,7 +700,6 @@ export const deposit: Flow = {
     { id: 'deposit-08', name: 'Add money · above maximum', figma: '', note: '₹60,00,000: red "Maximum ₹50,00,000 per deposit", the button is off. (Between ₹5,00,000 and ₹50,00,000 the line reads "Above ₹5,00,000: you’ll pay by net banking" and Add goes to deposit-22.)', render: (go) => addMoney(go, 'first', '6000000') },
     { id: 'deposit-09', name: 'Add money · from the wallet', figma: '', note: 'Opened by Deposit on the INR wallet: no first-deposit perks, ₹1,100.00 available; after the receipt, Done goes back to the wallet.', render: (go) => addMoney(go, 'wallet', String(defaultAmount)) },
     { id: 'deposit-10', name: 'Add money · no bank account', figma: '', note: 'No bank linked (User status → Bank accounts: None): the bank row and the button ask to add one first → Add bank account.', render: (go) => addMoney(go, 'wallet', '', { noBank: true }) },
-    { id: 'deposit-11', stateOf: 'deposit-01', name: 'Add money · change bank', figma: '', note: 'The bank row (chevron) opens "Pay from": the linked banks as radio rows, picking one closes it; "Add another bank account" → Add bank account.', render: (go) => addMoney(go, 'wallet', String(defaultAmount), { banksOpen: true }) },
     { id: 'deposit-12', name: 'Add bank account', figma: '', note: 'From the bank row or "Pay from" — the ₹ and the US add money both come here. Verify account → the ₹1 name check. Opened from US Stocks (US add money, activation, the USD wallet) it is deposit-16; from the ₹ side any bank can be added, no check.', render: (go) => <AddBankBack usStocks={addBankForUs()} fallback={() => go('deposit-09')} onVerify={() => go('deposit-13')} /> },
     { id: 'deposit-16', name: 'Add bank account · for US Stocks', figma: '', note: 'Not in Figma: opened from US Stocks (US add money\'s "Add another bank account", activation\'s Add bank). A card on top shows the five banks that can send money abroad (ICICI, HDFC, Kotak, IDFC FIRST, Axis); only their IFSCs are taken (e.g. KKBK0000958). Verify account → the ₹1 name check, then back to where it was opened.', render: (go) => <AddBankBack usStocks fallback={() => go('us-stocks-21')} onVerify={() => go('deposit-13')} /> },
     { id: 'deposit-17', stateOf: 'deposit-16', name: 'Add bank account · US · bank not supported', figma: '', note: 'Not in Figma: from US Stocks, an IFSC of a bank that can\'t send money abroad (State Bank of India here). The IFSC is found but the field turns red: "State Bank of India can\'t send money abroad for US Stocks. Use an account at ICICI, HDFC, Kotak, IDFC FIRST or Axis Bank." Verify account stays off.', render: (go) => <AddBankBack usStocks initial={{ account: newBank.accountNumber, ifsc: newBank.ifsc }} fallback={() => go('us-stocks-21')} onVerify={() => go('deposit-13')} /> },
@@ -545,9 +712,11 @@ export const deposit: Flow = {
       <Success amount={paying} cta={origin === 'wallet' ? t('success.done') : undefined} onStart={() => go(origin === 'wallet' ? WALLET : 'stocks-01')} />
     ) },
     { id: 'deposit-05', name: 'Payment · failed', figma: '', note: 'Not in the live screenshots — the failure state the flow needs. Change payment method returns to the Add money screen it came from.', render: (go) => <Failed onRetry={() => go('deposit-02')} onChange={() => go(origin === 'wallet' ? 'deposit-09' : 'deposit-01')} /> },
-    { id: 'deposit-19', name: 'Payment options', figma: '', badge: 'new', badgeNote: 'From the live app', note: 'Not in Figma (live app “Payment Options”): after Add ₹X. “Adding ₹1,000”, the refund notice, UPI options (Google Pay, PhonePe, Paytm + More UPI apps), Net banking (the linked banks), Bank transfer card. Tapping a UPI app → the approval (deposit-02); a bank → net banking (deposit-23); Bank transfer → deposit-21. The live app selects first and pays from a Select button; here a tap pays.', render: (go) => paymentOptions(go, paying) },
-    { id: 'deposit-20', stateOf: 'deposit-19', name: 'Payment options · more UPI apps', figma: '', badge: 'new', note: 'Not in Figma: “More UPI apps” opened — the other UPI apps on the phone as rows; tapping one → the approval (deposit-02).', render: (go) => paymentOptions(go, paying, { moreOpen: true }) },
-    { id: 'deposit-22', name: 'Payment options · above ₹5 lakh', figma: '', badge: 'new', note: 'Not in Figma: UPI is capped at ₹5,00,000, so for ₹6,00,000 the UPI section is gone and the page says to pay by net banking: pick a bank → deposit-23; Bank transfer also works.', render: (go) => paymentOptions(go, 600000, { aboveUpi: true }) },
+    { id: 'deposit-19', name: 'Payment options', figma: '', badge: 'new', badgeNote: 'From the live app', note: 'Not in Figma (live app “Payment Options”, a whole page where the “Pay from” sheet was): opened by the method row on Add money. “Adding ₹1,000”, the refund notice; UPI options (up to ₹5,00,000): Google Pay, PhonePe, Paytm as radio cards, More UPI apps (sheet), and the bank the UPI app must pay from (“Use only this bank in your UPI app” → Pay from); Net banking: the linked banks as radio cards (one choice across both); Bank transfer card → deposit-21. Select keeps the choice and goes back: the row reads “UPI · PhonePe” or “Net banking”, and Add ₹X pays with it (UPI → deposit-02, net banking → deposit-23). Back without Select keeps the old choice.', render: (go) => paymentOptions(go, paying) },
+    { id: 'deposit-20', stateOf: 'deposit-19', name: 'Payment options · more UPI apps', figma: '', badge: 'new', note: 'Not in Figma: “More UPI apps” opened — the other UPI apps on the phone as radio cards; picking one selects it, closes the sheet and adds it under the three.', render: (go) => paymentOptions(go, paying, { moreOpen: true }) },
+    { id: 'deposit-26', stateOf: 'deposit-19', name: 'Payment options · UPI bank', figma: '', badge: 'new', note: 'The live app takes UPI only from a linked bank: the UPI bank row opens “Pay from” — the linked banks as radio cards (picking one closes it), Add another bank account → Add bank account.', render: (go) => paymentOptions(go, paying, { bankOpen: true }) },
+    { id: 'deposit-27', stateOf: 'deposit-19', name: 'Payment options · no UPI apps', figma: '', badge: 'new', note: 'No UPI app on the phone (live app “No UPI apps found”): the UPI section says so, net banking is picked; bank transfer still works.', render: (go) => paymentOptions(go, paying, { noUpiApps: true }) },
+    { id: 'deposit-22', name: 'Payment options · above ₹5 lakh', figma: '', badge: 'new', note: 'Not in Figma: UPI is capped at ₹5,00,000, so for ₹6,00,000 the UPI section is gone and the page says to pay by net banking: net banking is picked (on the UPI bank); Select → Add money, whose row reads “Net banking”, and Add pays by net banking (deposit-23). Bank transfer also works.', render: (go) => paymentOptions(go, 600000, { aboveUpi: true }) },
     { id: 'deposit-21', name: 'Bank transfer', figma: '', badge: 'new', note: 'Not in Figma (live app “Bank Details”): Lemonn’s own accounts to send money to — notes (add Lemonn as a beneficiary; no UPI apps), Primary (IMPS only) and Alternate (IMPS, NEFT, RTGS) accounts, every detail copyable. The live app collapses the alternate one; here both show. Return home leaves the flow.', render: (go) => <BankTransfer onBack={() => go('deposit-19')} onHome={() => home(go)} /> },
     { id: 'deposit-23', name: 'Payment · net banking (external)', figma: '', badge: 'new', note: 'Handoff placeholder: the bank’s net banking page is not built by Lemonn. Moves on by itself to Confirming (deposit-03) → Money added (deposit-04).', render: (go) => <NetBankingHandoff amount={paying} next="deposit-03" onCancel={() => go('deposit-05')} /> },
     { id: 'deposit-24', name: 'Deposit pending', figma: '', badge: 'new', note: 'Not in Figma (live app status page): “We’ll notify you when this is done.” View transaction details → the INR wallet with its “payment pending” bar (us-stocks-118); first deposit: the Stocks home (no transactions screen of its own in this flow). deposit-18 is the longer version of the same state.', render: (go) => <DepositPending onDetails={() => go(origin === 'wallet' ? 'us-stocks-118' : 'stocks-01')} /> },
@@ -710,6 +879,14 @@ export function AddBank({ usStocks = false, initial, onBack, onVerify }: {
 }
 ```
 
+### `src/flows/deposit/screens/AddMoney.module.css`
+
+```css
+/* Prod's deposit footer note above the method row (deposit_footer.dart): which method suits which amount. */
+.methodNote { margin: 0; padding: var(--l3-spacing-12) var(--l3-spacing-16) 0; font: var(--l3-text-description-12); color: var(--l3-content-secondary); }
+.methodNote strong { font: var(--l3-text-label-12); color: var(--l3-content-primary); }
+```
+
 ### `src/flows/deposit/screens/AddMoney.tsx`
 
 ```tsx
@@ -726,21 +903,27 @@ import { msCelebration, msCheckCircle } from '@l3/icons/material'
 import { inr } from '../../../shared/data/format'
 import { usePreview } from '../../../shared/prototype'
 import { AmountDock, AmountEntry, amountValue, typeAmount } from '../../../shared/ui/AmountEntry'
-import { BankRow, BankSheet, type BankPickerCopy } from '../../../shared/ui/BankPicker'
+import { BankRow, type BankPickerCopy } from '../../../shared/ui/BankPicker'
 import { Screen } from '../../../shared/ui/Screen'
 import { newlyLinkedBank, startAddBank, useLinkedBanks } from '../../../shared/userStatus'
-import { firstDepositPerks, MAX_DEPOSIT, MIN_DEPOSIT, quickAmounts, UPI_LIMIT } from '../data'
+import { depositMethod, findUpiApp, firstDepositPerks, MAX_DEPOSIT, MIN_DEPOSIT, quickAmounts, UPI_LIMIT, type DepositMethod } from '../data'
 import { t } from '../copy'
 import styles from './Deposit.module.css'
+import noteStyles from './AddMoney.module.css'
+
+/** The amount typed when the method row opened Payment options: read again when back lands on the same screen. */
+let resume: { screen: string; text: string } | undefined
 
 /**
  * deposit-01 and its states · Add money: one big amount typed on the app's keypad, the limits (or the error) under it,
  * "+" chips that add to it, the bank it's paid from, and "Add ₹X". Empty, below ₹100 or above ₹50,00,000 → the button
  * is off; outside the limits the line under the amount turns red. Above the UPI limit (₹5,00,000) the line says it goes by net banking.
- * The bank row (shared BankRow) opens "Pay from" to change the bank; with no bank linked (User status → Bank accounts)
- * the row and the button ask to add one first.
+ * The method row (shared BankRow: “UPI · PhonePe” or “Net banking”, the bank under it) opens Payment options, the live
+ * app's whole page for how to pay (deposit-19); Select there comes back here with the amount still typed. Above the UPI
+ * limit a UPI choice pays by net banking on the same bank. With no bank linked (User status → Bank accounts) the row
+ * and the button ask to add one first.
  */
-export function AddMoney({ initial = '', first = true, balance = 0, banksOpen = false, noBank = false, onBack, onPay, onAddBank }: {
+export function AddMoney({ initial = '', first = true, balance = 0, noBank = false, onBack, onPay, onMethod, onAddBank }: {
   /** The amount already typed, as typed ("1000"). */
   initial?: string
   /** First deposit: shows the perks. */
@@ -748,28 +931,32 @@ export function AddMoney({ initial = '', first = true, balance = 0, banksOpen = 
   /** The wallet balance shown as "available" in the top bar. */
   balance?: number
   onBack?: () => void
-  onPay?: (amount: number) => void
-  /** Opens with the "Pay from" sheet up. */
-  banksOpen?: boolean
+  /** Add ₹X: the amount and how it's paid. */
+  onPay?: (amount: number, method: DepositMethod) => void
+  /** The method row: Payment options for this amount. */
+  onMethod?: (amount: number) => void
   /** Shows the no-bank state whatever the User status says (its own screen in the list). */
   noBank?: boolean
   onAddBank?: () => void
 }) {
-  const [text, setText] = useState(initial)
   const { screenId, back } = usePreview()
+  // Back from Payment options lands here again: the amount typed before is kept.
+  const [text, setText] = useState(() => { const kept = resume; return kept && kept.screen === screenId ? kept.text : initial })
   // Back returns to the page it was opened from (the wallet, KYC done); `onBack` only when there's none (opened from the list).
-  const leave = () => { if (!back?.()) onBack?.() }
+  const leave = () => { resume = undefined; if (!back?.()) onBack?.() }
   // "Add bank account" comes back here once the account is verified.
   const addBank = () => { startAddBank(screenId); onAddBank?.() }
   const linked = useLinkedBanks()
   // Just added on "Add bank account": it counts even on the no-bank state, and it's the one picked.
   const added = newlyLinkedBank()
   const banks = noBank ? (added ? [added] : []) : linked
-  const [bankId, setBankId] = useState(added?.id ?? banks[0]?.id)
-  const [sheet, setSheet] = useState(banksOpen)
-  const bank = banks.find((b) => b.id === bankId) ?? banks[0]
-  const bankCopy: BankPickerCopy = { method: t('bank.method'), addTitle: t('bank.addTitle'), addDescription: t('bank.addDescription'), sheetTitle: t('bank.sheetTitle'), addAnother: t('bank.addAnother') }
   const amount = amountValue(text)
+  // How it's paid (Payment options' Select). Above the UPI limit, UPI turns into net banking on the same bank.
+  const chosen = depositMethod()
+  const method: DepositMethod = amount > UPI_LIMIT && chosen.kind === 'upi' ? { kind: 'netbanking', bankId: chosen.bankId } : chosen
+  const bank = (added && (noBank || !method.bankId) ? added : banks.find((b) => b.id === method.bankId)) ?? banks[0]
+  const methodLabel = method.kind === 'upi' ? t('method.upi', { app: findUpiApp(method.appId).name }) : t('method.netbanking')
+  const bankCopy: BankPickerCopy = { method: methodLabel, addTitle: t('bank.addTitle'), addDescription: t('bank.addDescription'), sheetTitle: t('bank.sheetTitle'), addAnother: t('bank.addAnother') }
   const tooLow = text !== '' && amount < MIN_DEPOSIT
   const tooHigh = amount > MAX_DEPOSIT
   const error = tooLow || tooHigh
@@ -783,17 +970,23 @@ export function AddMoney({ initial = '', first = true, balance = 0, banksOpen = 
   return (
     <Screen
       top={<Actionbar title={t('addMoney.title')} description={t('addMoney.available', { amount: inr(balance) })} onBack={leave} />}
-      sheet={sheet && bank && (
-        <BankSheet banks={banks} selected={bank.id} copy={bankCopy} onSelect={setBankId} onAdd={() => { setSheet(false); addBank() }} onClose={() => setSheet(false)} />
-      )}
       bottom={
         <AmountDock
-          method={<BankRow bank={bank} copy={bankCopy} onChange={() => setSheet(true)} onAdd={addBank} />}
+          method={
+            <Stack gap="08">
+              {/* Prod's footer note (deposit_footer.dart): UPI up to the limit, net banking above it. */}
+              <p className={noteStyles.methodNote}>
+                {t(method.kind === 'upi' ? 'addMoney.upiNote' : 'addMoney.netNote')}
+                <strong>{t(method.kind === 'upi' ? 'addMoney.upiLimit' : 'addMoney.netLimit', { max: inr(UPI_LIMIT, 0) })}</strong>
+              </p>
+              <BankRow bank={bank} copy={bankCopy} onChange={() => { resume = { screen: screenId ?? '', text }; onMethod?.(amount) }} onAdd={addBank} />
+            </Stack>
+          }
           onKey={(k) => setText((v) => typeAmount(v, k, { decimals: 0, maxDigits: 7 }))}
           action={
             <ButtonGroup aria-label={t('addMoney.title')}>
               {bank ? (
-                <Button variant="brand" size="lg" fullWidth disabled={amount === 0 || error} onClick={() => onPay?.(amount)}>
+                <Button variant="brand" size="lg" fullWidth disabled={amount === 0 || error} onClick={() => { resume = undefined; onPay?.(amount, { ...method, bankId: bank?.id }) }}>
                   {amount > 0 && !error ? t('addMoney.cta', { amount: inr(amount, 0) }) : t('addMoney.title')}
                 </Button>
               ) : (
@@ -818,7 +1011,7 @@ export function AddMoney({ initial = '', first = true, balance = 0, banksOpen = 
         }
       />
       {/* The limits per way of paying, two check lines as in the live app (1 Dec, user). */}
-      <Section paddingBlock="16" paddingInline="16">
+      <Section paddingBlock="00" paddingInline="16">
         <Stack gap="08" aria-label={t('addMoney.limitsTitle')}>
           {[t('addMoney.limitUpi', { min: inr(MIN_DEPOSIT, 0), max: inr(UPI_LIMIT, 0) }), t('addMoney.limitNet', { min: inr(MIN_DEPOSIT, 0), max: inr(MAX_DEPOSIT, 0) })].map((line) => (
             <Stack key={line} direction="horizontal" align="start" gap="08">
@@ -1218,6 +1411,25 @@ export function DepositError({ onRetry }: { onRetry?: () => void }) {
 }
 ```
 
+### `src/flows/deposit/screens/PaymentOptions.module.css`
+
+```css
+/* Payment options (deposit-19). L3 Card + ListCell; this file only draws what L3 has no option for. */
+
+/* The UPI card: the rows split by hairlines. L3 gap: ListCell has no divider between rows of one list (its USAGE.md
+   marks it PENDING), so a 1px border-light line sits between rows. */
+.group { overflow: hidden; }
+.rows > * + *,
+.rows + .rows > :first-child { border-top: 1px solid var(--l3-border-light); }
+
+/* Bank transfer: a clickable L3 Card without its shadow (1 Dec, user: "remove shadows from all the cards").
+   L3 gap: Card has no raised={false}; keep only the card's own border. */
+.flat.flat { box-shadow: var(--card-border); }
+
+/* The refund notice under Select: plain Description 12, secondary (1 Dec, user). */
+.dockNote { margin: 0; font: var(--l3-text-description-12); color: var(--l3-content-secondary); text-align: center; }
+```
+
 ### `src/flows/deposit/screens/PaymentOptions.tsx`
 
 ```tsx
@@ -1226,7 +1438,10 @@ import { Actionbar } from '@l3/components/Actionbar'
 import { Aerobar } from '@l3/components/Aerobar'
 import { Avatar } from '@l3/components/Avatar'
 import { BottomSheetHeader } from '@l3/components/BottomSheet'
+import { Button } from '@l3/components/Button'
+import { ButtonGroup } from '@l3/components/ButtonGroup'
 import { Card } from '@l3/components/Card'
+import { Radio } from '@l3/components/Checkbox'
 import { Icon } from '@l3/components/Icon'
 import { ListCell } from '@l3/components/ListCell'
 import { Section } from '@l3/components/Section'
@@ -1237,88 +1452,126 @@ import { inr } from '../../../shared/data/format'
 import { usePreview } from '../../../shared/prototype'
 import { bankLogoUrl } from '../../../shared/data/usBanks'
 import type { LinkedBank } from '../../../shared/data/user'
+import { BankOptions, BankSheet, bankLine, type BankPickerCopy } from '../../../shared/ui/BankPicker'
 import { Screen } from '../../../shared/ui/Screen'
 import { Sheet } from '../../../shared/ui/Sheet'
 import { useLinkedBanks } from '../../../shared/userStatus'
-import { moreUpiApps, upiApps, UPI_LIMIT, type PaymentMethod } from '../data'
+import { depositMethod, findUpiApp, moreUpiApps, upiApps, UPI_LIMIT, type DepositMethod, type PaymentMethod } from '../data'
 import { t } from '../copy'
 import styles from './Deposit.module.css'
+import rowStyles from './PaymentOptions.module.css'
 
-/** A UPI app's row: its mark (L3 has no UPI logos: initials stand in), the name, a chevron. Tapping pays with it. */
-function UpiAppRow({ app, onPick }: { app: PaymentMethod; onPick: (app: PaymentMethod) => void }) {
+const bankAvatar = (bank: LinkedBank, size: 24 | 32 = 32) => <Avatar src={bankLogoUrl(bank.logoSymbol)} initials={bank.bank.slice(0, 1)} shape="rounded" size={size} label={bank.bank} />
+
+/** A UPI app as a radio row: its real logo (initials when we have none), the name, the radio. `card`: a bordered card
+ * of its own, flat (the More UPI apps sheet); otherwise a plain row inside the page's one UPI card. */
+function UpiOption({ app, name, checked, onPick, card = false }: { app: PaymentMethod; name: string; checked: boolean; onPick: () => void; card?: boolean }) {
   return (
     <ListCell
-      as="button"
-      iconLeft={<Avatar initials={app.name} shape="rounded" size={32} />}
+      as="label"
+      variant={card ? 'card' : 'plain'}
+      size={card ? 'md' : 'sm'}
+      raised={false}
+      selected={checked}
+      iconLeft={<Avatar src={app.logo} initials={app.name} shape="rounded" size={card ? 32 : 24} label={app.name} />}
       label={app.name}
-      iconRight={<Icon icon={msChevronRight} />}
-      onClick={() => onPick(app)}
-    />
-  )
-}
-
-/** A linked bank's row for net banking: logo, bank and account, a chevron. */
-function NetBankRow({ bank, onPick }: { bank: LinkedBank; onPick: (bank: LinkedBank) => void }) {
-  return (
-    <ListCell
-      as="button"
-      iconLeft={<Avatar src={bankLogoUrl(bank.logoSymbol)} initials={bank.bank.slice(0, 1)} shape="rounded" size={32} />}
-      label={bank.bank}
-      description={`${bank.type} ••${bank.last4}`}
-      iconRight={<Icon icon={msChevronRight} />}
-      onClick={() => onPick(bank)}
+      trailing={<Radio name={name} checked={checked} onChange={onPick} />}
     />
   )
 }
 
 /**
- * deposit-19 / deposit-22 · Payment options, after the amount. Top: "Adding ₹X" and the refund notice. UPI options: the
- * UPI apps on the phone (three) and "More UPI apps" (sheet, deposit-20). Net banking: the user's linked banks. Bank
- * transfer: Lemonn's account details (deposit-21), with the do / don't notes. Above the UPI limit (`aboveUpi`) the UPI
- * section is gone and the page says to use net banking.
- * Tapping a UPI app or a bank pays straight away (the live app selects it first, then goes back to a Pay button).
+ * deposit-19 and its states · Payment options — the live app's “Payment Options” page, opened from the method row on
+ * Add money (it replaces the old “Pay from” sheet: in the live app this is a whole page). Pick how to pay, then Select
+ * goes back to Add money with it; “Add ₹X” there pays.
+ *  · The refund notice (money from an unverified UPI ID or account comes back in 7–10 working days).
+ *  · UPI (up to ₹5,00,000): the three UPI apps on the phone as radio cards, “More UPI apps” (a sheet: picking one selects
+ *    it and adds it to the list), then the bank the UPI app must pay from — “Use only this bank in your UPI app” — which
+ *    opens “Pay from” (the linked banks, Add another bank account). No UPI app on the phone: one line says so.
+ *  · Net banking: the linked banks as radio cards (one choice across UPI and net banking).
+ *  · Bank transfer: a card to Lemonn's account details (deposit-21), with its do / don't notes.
+ * Above the UPI limit (`aboveUpi`) the UPI section is gone, net banking is picked, and the notice says why.
  */
-export function PaymentOptions({ amount, aboveUpi = false, moreOpen = false, onBack, onUpi, onNetBanking, onTransfer }: {
+export function PaymentOptions({ amount, aboveUpi = false, moreOpen = false, bankOpen = false, noUpiApps = false, onBack, onSelect, onAddBank, onTransfer }: {
   amount: number
   /** The amount is over the UPI limit: net banking and bank transfer only. */
   aboveUpi?: boolean
-  /** Opens with "More UPI apps" up. */
+  /** Opens with “More UPI apps” up. */
   moreOpen?: boolean
+  /** Opens with “Pay from” (the bank for UPI) up. */
+  bankOpen?: boolean
+  /** No UPI app on the phone (the live app's “No UPI apps found”). */
+  noUpiApps?: boolean
   onBack?: () => void
-  onUpi?: (app: PaymentMethod) => void
-  onNetBanking?: (bank: LinkedBank) => void
+  /** Select: the method picked; then back to Add money. */
+  onSelect?: (method: DepositMethod) => void
+  onAddBank?: () => void
   onTransfer?: () => void
 }) {
   const { back } = usePreview()
   const leave = () => { if (!back?.()) onBack?.() }
-  const [more, setMore] = useState(moreOpen)
   const banks = useLinkedBanks()
+  const name = useId()
   const sheetId = useId()
+  // The choice being made (kept on Select only). Above the UPI limit a UPI choice turns into net banking on its bank;
+  // with no UPI app on the phone, the first bank's net banking.
+  const [draft, setDraft] = useState<DepositMethod>(() => {
+    const now = depositMethod()
+    return (aboveUpi || noUpiApps) && now.kind === 'upi' ? { kind: 'netbanking', bankId: now.bankId } : now
+  })
+  const [sheet, setSheet] = useState<'more' | 'bank' | null>(moreOpen ? 'more' : bankOpen ? 'bank' : null)
+  const chosenBank = banks.find((b) => b.id === draft.bankId) ?? banks[0]
+  // An app picked from “More UPI apps” joins the three.
+  const picked = draft.kind === 'upi' ? findUpiApp(draft.appId) : undefined
+  const shown = picked && !upiApps.some((a) => a.id === picked.id) ? [...upiApps, picked] : upiApps
+  const pickUpi = (appId: string) => setDraft({ kind: 'upi', appId, bankId: chosenBank?.id })
   const max = inr(UPI_LIMIT, 0)
+  const bankCopy: BankPickerCopy = { method: t('bank.method'), addTitle: t('bank.addTitle'), addDescription: t('bank.addDescription'), sheetTitle: t('bank.sheetTitle'), addAnother: t('bank.addAnother') }
+
   return (
     <Screen
       top={<Actionbar title={t('options.title')} description={t('options.adding', { amount: inr(amount, 0) })} onBack={leave} />}
-      sheet={more && (
-        <Sheet labelledBy={sheetId} onClose={() => setMore(false)} header={<BottomSheetHeader heading={t('moreUpi.title')} description={t('moreUpi.description')} headingId={sheetId} />}>
-          <Stack gap="00">
-            {moreUpiApps.map((app) => <UpiAppRow key={app.id} app={app} onPick={(a) => { setMore(false); onUpi?.(a) }} />)}
-          </Stack>
-        </Sheet>
-      )}
+      bottom={
+        <ButtonGroup aria-label={t('options.title')}>
+          <Button size="lg" fullWidth disabled={banks.length === 0} onClick={() => { onSelect?.({ ...draft, bankId: chosenBank?.id }); leave() }}>{t('options.select')}</Button>
+          <p className={rowStyles.dockNote}>{t('options.info')}</p>
+        </ButtonGroup>
+      }
+      sheet={
+        sheet === 'more' ? (
+          <Sheet labelledBy={sheetId} onClose={() => setSheet(null)} header={<BottomSheetHeader heading={t('moreUpi.title')} description={t('moreUpi.description')} headingId={sheetId} />}>
+            <Stack gap="08">
+              {moreUpiApps.map((app) => <UpiOption key={app.id} app={app} name={`${name}-more`} checked={draft.kind === 'upi' && draft.appId === app.id} onPick={() => { pickUpi(app.id); setSheet(null) }} card />)}
+            </Stack>
+          </Sheet>
+        ) : sheet === 'bank' && chosenBank ? (
+          <BankSheet raised={false} banks={banks} selected={chosenBank.id} copy={bankCopy} onSelect={(id) => setDraft({ ...draft, bankId: id })} onAdd={() => { setSheet(null); onAddBank?.() }} onClose={() => setSheet(null)} />
+        ) : undefined
+      }
     >
       <Section paddingBlock="24" paddingInline="16" gap="24">
-        <Aerobar floating placement="inline" type={aboveUpi ? 'discover' : 'primary'} icon={<Icon icon={msInfo} />} heading={aboveUpi ? t('options.netNoteAbove', { max }) : t('options.info')} />
+        {/* The refund notice now sits under Select (1 Dec, user); above the UPI limit this one still says why UPI is gone. */}
+        {aboveUpi && <Aerobar floating placement="inline" type="discover" icon={<Icon icon={msInfo} />} heading={t('options.netNoteAbove', { max })} />}
 
         {!aboveUpi && (
           <Stack as="section" gap="16" aria-label={t('options.upiTitle')}>
             <SectionHeader className={styles.heading} title={t('options.upiTitle')} description={t('options.upiNote', { max })} />
-            {upiApps.length === 0 ? (
+            {noUpiApps ? (
               <p className={styles.fine}>{t('options.noUpi')}</p>
             ) : (
-              <Stack gap="00" role="group" aria-label={t('options.upiLabel')}>
-                {upiApps.map((app) => <UpiAppRow key={app.id} app={app} onPick={(a) => onUpi?.(a)} />)}
-                <ListCell as="button" iconLeft={<Avatar icon={<Icon icon={msPayments} />} shape="rounded" size={32} />} label={t('options.moreUpi')} iconRight={<Icon icon={msChevronRight} />} onClick={() => setMore(true)} />
-              </Stack>
+              // One card, the rows split by hairlines (1 Dec, user: "all the cards in one card … just a separator").
+              <Card padding="none" className={rowStyles.group}>
+                <div role="radiogroup" aria-label={t('options.upiLabel')} className={rowStyles.rows}>
+                  {shown.map((app) => <UpiOption key={app.id} app={app} name={name} checked={draft.kind === 'upi' && draft.appId === app.id} onPick={() => pickUpi(app.id)} />)}
+                </div>
+                <div className={rowStyles.rows}>
+                  <ListCell as="button" size="sm" iconLeft={<Avatar icon={<Icon icon={msPayments} />} shape="rounded" size={24} />} label={t('options.moreUpi')} iconRight={<Icon icon={msChevronRight} />} onClick={() => setSheet('more')} />
+                  {/* The live app only takes UPI from the bank on record: which one, and a way to change it. */}
+                  {chosenBank && draft.kind === 'upi' && (
+                    <ListCell as="button" size="sm" iconLeft={bankAvatar(chosenBank, 24)} label={bankLine(chosenBank)} description={t('options.upiBank')} iconRight={<Icon icon={msChevronRight} />} onClick={() => setSheet('bank')} aria-label={t('options.upiBankLabel', { bank: bankLine(chosenBank) })} />
+                  )}
+                </div>
+              </Card>
             )}
           </Stack>
         )}
@@ -1326,13 +1579,13 @@ export function PaymentOptions({ amount, aboveUpi = false, moreOpen = false, onB
         {banks.length > 0 && (
           <Stack as="section" gap="16" aria-label={t('options.netTitle')}>
             <SectionHeader className={styles.heading} title={t('options.netTitle')} description={aboveUpi ? undefined : t('options.netNote', { max })} />
-            <Stack gap="00" role="group" aria-label={t('options.netLabel')}>
-              {banks.map((bank) => <NetBankRow key={bank.id} bank={bank} onPick={(b) => onNetBanking?.(b)} />)}
-            </Stack>
+            <div role="radiogroup" aria-label={t('options.netLabel')}>
+              <BankOptions banks={banks} name={name} raised={false} selected={draft.kind === 'netbanking' ? (chosenBank?.id ?? '') : ''} onPick={(bankId) => setDraft({ kind: 'netbanking', bankId })} />
+            </div>
           </Stack>
         )}
 
-        <Card onClick={onTransfer} aria-label={t('options.transferTitle')}>
+        <Card onClick={onTransfer} aria-label={t('options.transferTitle')} className={rowStyles.flat}>
           <Stack gap="12">
             <Stack direction="horizontal" align="center" gap="12">
               <Avatar icon={<Icon icon={msAccountBalance} />} shape="rounded" size={32} />
@@ -17273,7 +17526,9 @@ export function BankRow({ bank, copy, note, onChange, onAdd }: {
 }
 
 /** “Pay from”: the linked banks as radio rows (picking one closes the sheet), then “Add another bank account”. */
-export function BankSheet({ banks, selected, copy, onSelect, onAdd, onClose }: {
+export function BankSheet({ banks, selected, copy, onSelect, onAdd, onClose, raised = true }: {
+  /** false: bank rows without the shadow. */
+  raised?: boolean
   banks: LinkedBank[]
   selected: string
   copy: BankPickerCopy
@@ -17293,7 +17548,7 @@ export function BankSheet({ banks, selected, copy, onSelect, onAdd, onClose }: {
         </ButtonGroup>
       }
     >
-      <BankOptions banks={banks} selected={selected} name={id} onPick={(bankId) => { onSelect(bankId); onClose() }} />
+      <BankOptions banks={banks} selected={selected} name={id} raised={raised} onPick={(bankId) => { onSelect(bankId); onClose() }} />
     </Sheet>
   )
 }
@@ -17302,12 +17557,14 @@ export function BankSheet({ banks, selected, copy, onSelect, onAdd, onClose }: {
  * The sheet's body alone — the linked banks as radio rows — for a screen that hosts its own L3 BottomSheet (US Stocks).
  * `card` (default): each bank a bordered card row, 8 apart (the chosen one gets border-dark); `plain`: flat rows.
  */
-export function BankOptions({ banks, selected, name, onPick, variant = 'card' }: {
+export function BankOptions({ banks, selected, name, onPick, variant = 'card', raised = true }: {
   banks: LinkedBank[]
   selected: string
   name: string
   onPick: (id: string) => void
   variant?: 'plain' | 'card'
+  /** false: card rows without the shadow (border only), L3 ListCell `raised`. */
+  raised?: boolean
 }) {
   return (
     <Stack gap={variant === 'card' ? '08' : '00'}>
@@ -17316,6 +17573,7 @@ export function BankOptions({ banks, selected, name, onPick, variant = 'card' }:
           key={bank.id}
           as="label"
           variant={variant}
+          raised={raised}
           selected={bank.id === selected}
           iconLeft={<Avatar src={bankLogo(bank)} initials={bank.bank.slice(0, 1)} shape="rounded" size={32} label={bank.bank} />}
           label={bankLine(bank)}

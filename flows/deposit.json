@@ -61,14 +61,6 @@
       "figmaUrl": ""
     },
     {
-      "id": "deposit-11",
-      "name": "Add money · change bank",
-      "figma": "",
-      "note": "The bank row (chevron) opens \"Pay from\": the linked banks as radio rows, picking one closes it; \"Add another bank account\" → Add bank account.",
-      "goesTo": [],
-      "figmaUrl": ""
-    },
-    {
       "id": "deposit-12",
       "name": "Add bank account",
       "figma": "",
@@ -167,7 +159,7 @@
       "id": "deposit-19",
       "name": "Payment options",
       "figma": "",
-      "note": "Not in Figma (live app “Payment Options”): after Add ₹X. “Adding ₹1,000”, the refund notice, UPI options (Google Pay, PhonePe, Paytm + More UPI apps), Net banking (the linked banks), Bank transfer card. Tapping a UPI app → the approval (deposit-02); a bank → net banking (deposit-23); Bank transfer → deposit-21. The live app selects first and pays from a Select button; here a tap pays.",
+      "note": "Not in Figma (live app “Payment Options”, a whole page where the “Pay from” sheet was): opened by the method row on Add money. “Adding ₹1,000”, the refund notice; UPI options (up to ₹5,00,000): Google Pay, PhonePe, Paytm as radio cards, More UPI apps (sheet), and the bank the UPI app must pay from (“Use only this bank in your UPI app” → Pay from); Net banking: the linked banks as radio cards (one choice across both); Bank transfer card → deposit-21. Select keeps the choice and goes back: the row reads “UPI · PhonePe” or “Net banking”, and Add ₹X pays with it (UPI → deposit-02, net banking → deposit-23). Back without Select keeps the old choice.",
       "goesTo": [],
       "figmaUrl": ""
     },
@@ -175,7 +167,23 @@
       "id": "deposit-20",
       "name": "Payment options · more UPI apps",
       "figma": "",
-      "note": "Not in Figma: “More UPI apps” opened — the other UPI apps on the phone as rows; tapping one → the approval (deposit-02).",
+      "note": "Not in Figma: “More UPI apps” opened — the other UPI apps on the phone as radio cards; picking one selects it, closes the sheet and adds it under the three.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "deposit-26",
+      "name": "Payment options · UPI bank",
+      "figma": "",
+      "note": "The live app takes UPI only from a linked bank: the UPI bank row opens “Pay from” — the linked banks as radio cards (picking one closes it), Add another bank account → Add bank account.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "deposit-27",
+      "name": "Payment options · no UPI apps",
+      "figma": "",
+      "note": "No UPI app on the phone (live app “No UPI apps found”): the UPI section says so, net banking is picked; bank transfer still works.",
       "goesTo": [],
       "figmaUrl": ""
     },
@@ -183,7 +191,7 @@
       "id": "deposit-22",
       "name": "Payment options · above ₹5 lakh",
       "figma": "",
-      "note": "Not in Figma: UPI is capped at ₹5,00,000, so for ₹6,00,000 the UPI section is gone and the page says to pay by net banking: pick a bank → deposit-23; Bank transfer also works.",
+      "note": "Not in Figma: UPI is capped at ₹5,00,000, so for ₹6,00,000 the UPI section is gone and the page says to pay by net banking: net banking is picked (on the UPI bank); Select → Add money, whose row reads “Net banking”, and Add pays by net banking (deposit-23). Bank transfer also works.",
       "goesTo": [],
       "figmaUrl": ""
     },
@@ -234,16 +242,24 @@
   ],
   "files": [
     "src/flows/deposit/README.md",
+    "src/flows/deposit/assets/upi/amazonpay.svg",
+    "src/flows/deposit/assets/upi/bhim.svg",
+    "src/flows/deposit/assets/upi/gpay.svg",
+    "src/flows/deposit/assets/upi/paytm.svg",
+    "src/flows/deposit/assets/upi/phonepe.svg",
+    "src/flows/deposit/assets/upi/whatsapp.svg",
     "src/flows/deposit/copy.json",
     "src/flows/deposit/copy.ts",
     "src/flows/deposit/data.ts",
     "src/flows/deposit/index.tsx",
     "src/flows/deposit/screens/AddBank.tsx",
+    "src/flows/deposit/screens/AddMoney.module.css",
     "src/flows/deposit/screens/AddMoney.tsx",
     "src/flows/deposit/screens/BankTransfer.tsx",
     "src/flows/deposit/screens/BankVerify.tsx",
     "src/flows/deposit/screens/Deposit.module.css",
     "src/flows/deposit/screens/Payment.tsx",
+    "src/flows/deposit/screens/PaymentOptions.module.css",
     "src/flows/deposit/screens/PaymentOptions.tsx"
   ],
   "shared": [

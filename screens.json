@@ -13,7 +13,7 @@
    "title": "First deposit",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit",
-   "screens": 25
+   "screens": 26
   },
   {
    "id": "fno",
@@ -553,7 +553,7 @@
   "deposit-01": {
    "flow": "deposit",
    "name": "Add money",
-   "defined": "src/flows/deposit/index.tsx:74",
+   "defined": "src/flows/deposit/index.tsx:91",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7952",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-01",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
@@ -561,50 +561,42 @@
   "deposit-06": {
    "flow": "deposit",
    "name": "Add money · empty",
-   "defined": "src/flows/deposit/index.tsx:75",
+   "defined": "src/flows/deposit/index.tsx:92",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-06",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
   },
   "deposit-07": {
    "flow": "deposit",
    "name": "Add money · below minimum",
-   "defined": "src/flows/deposit/index.tsx:76",
+   "defined": "src/flows/deposit/index.tsx:93",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-07",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
   },
   "deposit-08": {
    "flow": "deposit",
    "name": "Add money · above maximum",
-   "defined": "src/flows/deposit/index.tsx:77",
+   "defined": "src/flows/deposit/index.tsx:94",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-08",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
   },
   "deposit-09": {
    "flow": "deposit",
    "name": "Add money · from the wallet",
-   "defined": "src/flows/deposit/index.tsx:78",
+   "defined": "src/flows/deposit/index.tsx:95",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-09",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
   },
   "deposit-10": {
    "flow": "deposit",
    "name": "Add money · no bank account",
-   "defined": "src/flows/deposit/index.tsx:79",
+   "defined": "src/flows/deposit/index.tsx:96",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-10",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
-  },
-  "deposit-11": {
-   "flow": "deposit",
-   "name": "Add money · change bank",
-   "defined": "src/flows/deposit/index.tsx:80",
-   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-11",
-   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
-   "stateOf": "deposit-01"
   },
   "deposit-12": {
    "flow": "deposit",
    "name": "Add bank account",
-   "defined": "src/flows/deposit/index.tsx:81",
+   "defined": "src/flows/deposit/index.tsx:97",
    "component": "AddBankBack",
    "file": "src/flows/deposit/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-12",
@@ -617,7 +609,7 @@
   "deposit-16": {
    "flow": "deposit",
    "name": "Add bank account · for US Stocks",
-   "defined": "src/flows/deposit/index.tsx:82",
+   "defined": "src/flows/deposit/index.tsx:98",
    "component": "AddBankBack",
    "file": "src/flows/deposit/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-16",
@@ -630,7 +622,7 @@
   "deposit-17": {
    "flow": "deposit",
    "name": "Add bank account · US · bank not supported",
-   "defined": "src/flows/deposit/index.tsx:83",
+   "defined": "src/flows/deposit/index.tsx:99",
    "component": "AddBankBack",
    "file": "src/flows/deposit/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-17",
@@ -644,7 +636,7 @@
   "deposit-13": {
    "flow": "deposit",
    "name": "Add bank account · verifying",
-   "defined": "src/flows/deposit/index.tsx:84",
+   "defined": "src/flows/deposit/index.tsx:100",
    "component": "VerifyingStep",
    "file": "src/flows/deposit/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-13",
@@ -653,7 +645,7 @@
   "deposit-14": {
    "flow": "deposit",
    "name": "Add bank account · added",
-   "defined": "src/flows/deposit/index.tsx:85",
+   "defined": "src/flows/deposit/index.tsx:101",
    "component": "BankAdded",
    "file": "src/flows/deposit/screens/BankVerify.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-14",
@@ -662,7 +654,7 @@
   "deposit-15": {
    "flow": "deposit",
    "name": "Add bank account · not added",
-   "defined": "src/flows/deposit/index.tsx:86",
+   "defined": "src/flows/deposit/index.tsx:102",
    "component": "BankFailed",
    "file": "src/flows/deposit/screens/BankVerify.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-15",
@@ -674,7 +666,7 @@
   "deposit-02": {
    "flow": "deposit",
    "name": "Payment · approve in UPI app (external)",
-   "defined": "src/flows/deposit/index.tsx:87",
+   "defined": "src/flows/deposit/index.tsx:103",
    "component": "UpiHandoff",
    "file": "src/flows/deposit/screens/Payment.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7954",
@@ -688,7 +680,7 @@
   "deposit-03": {
    "flow": "deposit",
    "name": "Payment · confirming",
-   "defined": "src/flows/deposit/index.tsx:88",
+   "defined": "src/flows/deposit/index.tsx:104",
    "component": "Processing",
    "file": "src/flows/deposit/screens/Payment.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7953",
@@ -701,7 +693,7 @@
   "deposit-04": {
    "flow": "deposit",
    "name": "Payment · money added",
-   "defined": "src/flows/deposit/index.tsx:89",
+   "defined": "src/flows/deposit/index.tsx:105",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7955",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-04",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
@@ -712,7 +704,7 @@
   "deposit-05": {
    "flow": "deposit",
    "name": "Payment · failed",
-   "defined": "src/flows/deposit/index.tsx:92",
+   "defined": "src/flows/deposit/index.tsx:108",
    "component": "Failed",
    "file": "src/flows/deposit/screens/Payment.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-05",
@@ -726,29 +718,45 @@
   "deposit-19": {
    "flow": "deposit",
    "name": "Payment options",
-   "defined": "src/flows/deposit/index.tsx:93",
+   "defined": "src/flows/deposit/index.tsx:109",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-19",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
   },
   "deposit-20": {
    "flow": "deposit",
    "name": "Payment options · more UPI apps",
-   "defined": "src/flows/deposit/index.tsx:94",
+   "defined": "src/flows/deposit/index.tsx:110",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-20",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
+   "stateOf": "deposit-19"
+  },
+  "deposit-26": {
+   "flow": "deposit",
+   "name": "Payment options · UPI bank",
+   "defined": "src/flows/deposit/index.tsx:111",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-26",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
+   "stateOf": "deposit-19"
+  },
+  "deposit-27": {
+   "flow": "deposit",
+   "name": "Payment options · no UPI apps",
+   "defined": "src/flows/deposit/index.tsx:112",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-27",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
    "stateOf": "deposit-19"
   },
   "deposit-22": {
    "flow": "deposit",
    "name": "Payment options · above ₹5 lakh",
-   "defined": "src/flows/deposit/index.tsx:95",
+   "defined": "src/flows/deposit/index.tsx:113",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-22",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
   },
   "deposit-21": {
    "flow": "deposit",
    "name": "Bank transfer",
-   "defined": "src/flows/deposit/index.tsx:96",
+   "defined": "src/flows/deposit/index.tsx:114",
    "component": "BankTransfer",
    "file": "src/flows/deposit/screens/BankTransfer.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-21",
@@ -760,7 +768,7 @@
   "deposit-23": {
    "flow": "deposit",
    "name": "Payment · net banking (external)",
-   "defined": "src/flows/deposit/index.tsx:97",
+   "defined": "src/flows/deposit/index.tsx:115",
    "component": "NetBankingHandoff",
    "file": "src/flows/deposit/screens/Payment.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-23",
@@ -773,7 +781,7 @@
   "deposit-24": {
    "flow": "deposit",
    "name": "Deposit pending",
-   "defined": "src/flows/deposit/index.tsx:98",
+   "defined": "src/flows/deposit/index.tsx:116",
    "component": "DepositPending",
    "file": "src/flows/deposit/screens/Payment.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-24",
@@ -786,7 +794,7 @@
   "deposit-25": {
    "flow": "deposit",
    "name": "Deposit error",
-   "defined": "src/flows/deposit/index.tsx:99",
+   "defined": "src/flows/deposit/index.tsx:117",
    "component": "DepositError",
    "file": "src/flows/deposit/screens/Payment.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-25",
@@ -799,7 +807,7 @@
   "deposit-18": {
    "flow": "deposit",
    "name": "Payment · pending",
-   "defined": "src/flows/deposit/index.tsx:100",
+   "defined": "src/flows/deposit/index.tsx:118",
    "component": "Pending",
    "file": "src/flows/deposit/screens/Payment.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-18",
@@ -2935,7 +2943,7 @@
   "stocks-01": {
    "flow": "stocks",
    "name": "Home",
-   "defined": "src/flows/stocks/index.tsx:153",
+   "defined": "src/flows/stocks/index.tsx:155",
    "component": "HomeInState",
    "file": "src/flows/stocks/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-01",
@@ -2944,7 +2952,7 @@
   "stocks-02": {
    "flow": "stocks",
    "name": "Home · top movers & watchlists",
-   "defined": "src/flows/stocks/index.tsx:154",
+   "defined": "src/flows/stocks/index.tsx:156",
    "component": "Home",
    "file": "src/flows/stocks/screens/Home.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-02",
@@ -2956,7 +2964,7 @@
   "stocks-03": {
    "flow": "stocks",
    "name": "Home · top losers",
-   "defined": "src/flows/stocks/index.tsx:155",
+   "defined": "src/flows/stocks/index.tsx:157",
    "component": "Home",
    "file": "src/flows/stocks/screens/Home.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-03",
@@ -2968,7 +2976,7 @@
   "stocks-04": {
    "flow": "stocks",
    "name": "Home · Smart Invest",
-   "defined": "src/flows/stocks/index.tsx:156",
+   "defined": "src/flows/stocks/index.tsx:158",
    "component": "Home",
    "file": "src/flows/stocks/screens/Home.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-04",
@@ -2980,7 +2988,7 @@
   "stocks-05": {
    "flow": "stocks",
    "name": "Home · sectors & highlights",
-   "defined": "src/flows/stocks/index.tsx:157",
+   "defined": "src/flows/stocks/index.tsx:159",
    "component": "Home",
    "file": "src/flows/stocks/screens/Home.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-05",
@@ -2992,7 +3000,7 @@
   "stocks-06": {
    "flow": "stocks",
    "name": "Home · highlights & idea baskets",
-   "defined": "src/flows/stocks/index.tsx:158",
+   "defined": "src/flows/stocks/index.tsx:160",
    "component": "Home",
    "file": "src/flows/stocks/screens/Home.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-06",
@@ -3004,7 +3012,7 @@
   "stocks-07": {
    "flow": "stocks",
    "name": "Home · idea baskets & disclosure",
-   "defined": "src/flows/stocks/index.tsx:159",
+   "defined": "src/flows/stocks/index.tsx:161",
    "component": "Home",
    "file": "src/flows/stocks/screens/Home.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-07",
@@ -3016,7 +3024,7 @@
   "stocks-21": {
    "flow": "stocks",
    "name": "Home · US tab · KYC not done",
-   "defined": "src/flows/stocks/index.tsx:160",
+   "defined": "src/flows/stocks/index.tsx:162",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-21",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
    "goesTo": [
@@ -3027,21 +3035,21 @@
   "stocks-09": {
    "flow": "stocks",
    "name": "Home · US Stocks tab",
-   "defined": "src/flows/stocks/index.tsx:161",
+   "defined": "src/flows/stocks/index.tsx:163",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-09",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md"
   },
   "stocks-10": {
    "flow": "stocks",
    "name": "Home · US Stocks tab · scrolled",
-   "defined": "src/flows/stocks/index.tsx:162",
+   "defined": "src/flows/stocks/index.tsx:164",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-10",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md"
   },
   "stocks-11": {
    "flow": "stocks",
    "name": "Home · US Stocks intro (FTUX) sheet",
-   "defined": "src/flows/stocks/index.tsx:163",
+   "defined": "src/flows/stocks/index.tsx:165",
    "component": "Home",
    "file": "src/flows/stocks/screens/Home.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-11",
@@ -3054,7 +3062,7 @@
   "stocks-13": {
    "flow": "stocks",
    "name": "Home · US tab · activation under review",
-   "defined": "src/flows/stocks/index.tsx:164",
+   "defined": "src/flows/stocks/index.tsx:166",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-13",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
    "goesTo": [
@@ -3064,7 +3072,7 @@
   "stocks-22": {
    "flow": "stocks",
    "name": "Home · US tab · activation approved sheet",
-   "defined": "src/flows/stocks/index.tsx:165",
+   "defined": "src/flows/stocks/index.tsx:167",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-22",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
    "goesTo": [
@@ -3075,14 +3083,14 @@
   "stocks-14": {
    "flow": "stocks",
    "name": "Home · US tab · activation failed",
-   "defined": "src/flows/stocks/index.tsx:166",
+   "defined": "src/flows/stocks/index.tsx:168",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-14",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md"
   },
   "stocks-15": {
    "flow": "stocks",
    "name": "Home · US tab · activated · add money",
-   "defined": "src/flows/stocks/index.tsx:167",
+   "defined": "src/flows/stocks/index.tsx:169",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-15",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
    "goesTo": [
@@ -3092,7 +3100,7 @@
   "stocks-16": {
    "flow": "stocks",
    "name": "Home · US tab · money ready",
-   "defined": "src/flows/stocks/index.tsx:168",
+   "defined": "src/flows/stocks/index.tsx:170",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-16",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
    "goesTo": [
@@ -3102,7 +3110,7 @@
   "stocks-17": {
    "flow": "stocks",
    "name": "Home · US tab · activated · holding",
-   "defined": "src/flows/stocks/index.tsx:169",
+   "defined": "src/flows/stocks/index.tsx:171",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-17",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
    "goesTo": [
@@ -3113,14 +3121,14 @@
   "stocks-19": {
    "flow": "stocks",
    "name": "Home · US tab · under review · Contact Support",
-   "defined": "src/flows/stocks/index.tsx:170",
+   "defined": "src/flows/stocks/index.tsx:172",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-19",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md"
   },
   "stocks-20": {
    "flow": "stocks",
    "name": "Home · US tab · money on the way",
-   "defined": "src/flows/stocks/index.tsx:171",
+   "defined": "src/flows/stocks/index.tsx:173",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-20",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
    "goesTo": [
@@ -3131,7 +3139,7 @@
   "stocks-18": {
    "flow": "stocks",
    "name": "Home · activation submitted sheet",
-   "defined": "src/flows/stocks/index.tsx:172",
+   "defined": "src/flows/stocks/index.tsx:174",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-18",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
    "goesTo": [
@@ -3141,7 +3149,7 @@
   "stocks-29": {
    "flow": "stocks",
    "name": "Top analyst picks · Stocks",
-   "defined": "src/flows/stocks/index.tsx:173",
+   "defined": "src/flows/stocks/index.tsx:175",
    "component": "AnalystPicksPage",
    "file": "src/flows/stocks/screens/AnalystPicksPage.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-29",
@@ -3153,7 +3161,7 @@
   "stocks-30": {
    "flow": "stocks",
    "name": "Top analyst picks · History",
-   "defined": "src/flows/stocks/index.tsx:174",
+   "defined": "src/flows/stocks/index.tsx:176",
    "component": "AnalystPicksPage",
    "file": "src/flows/stocks/screens/AnalystPicksPage.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-30",
@@ -3165,7 +3173,7 @@
   "stocks-31": {
    "flow": "stocks",
    "name": "Brands You Know · View all",
-   "defined": "src/flows/stocks/index.tsx:175",
+   "defined": "src/flows/stocks/index.tsx:177",
    "component": "BrandsPage",
    "file": "src/flows/stocks/screens/BrandsPage.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-31",
@@ -3219,7 +3227,7 @@
   "stocks-32": {
    "flow": "stocks",
    "name": "Stock · Overview",
-   "defined": "src/flows/stocks/index.tsx:190",
+   "defined": "src/flows/stocks/index.tsx:192",
    "component": "StockPageFromAnywhere",
    "file": "src/flows/stocks/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-32",
@@ -3233,7 +3241,7 @@
   "stocks-33": {
    "flow": "stocks",
    "name": "Stock · depth & about",
-   "defined": "src/flows/stocks/index.tsx:191",
+   "defined": "src/flows/stocks/index.tsx:193",
    "component": "StockPage",
    "file": "src/flows/stocks/screens/StockPage.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-33",
@@ -3247,7 +3255,7 @@
   "stocks-34": {
    "flow": "stocks",
    "name": "Stock · shareholding & financials",
-   "defined": "src/flows/stocks/index.tsx:192",
+   "defined": "src/flows/stocks/index.tsx:194",
    "component": "StockPage",
    "file": "src/flows/stocks/screens/StockPage.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-34",
@@ -3261,7 +3269,7 @@
   "stocks-35": {
    "flow": "stocks",
    "name": "Stock · Events",
-   "defined": "src/flows/stocks/index.tsx:193",
+   "defined": "src/flows/stocks/index.tsx:195",
    "component": "StockPage",
    "file": "src/flows/stocks/screens/StockPage.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-35",
@@ -3276,7 +3284,7 @@
   "stocks-36": {
    "flow": "stocks",
    "name": "Stock · event details",
-   "defined": "src/flows/stocks/index.tsx:194",
+   "defined": "src/flows/stocks/index.tsx:196",
    "component": "StockPage",
    "file": "src/flows/stocks/screens/StockPage.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-36",
@@ -3291,7 +3299,7 @@
   "stocks-37": {
    "flow": "stocks",
    "name": "Stock · event filters",
-   "defined": "src/flows/stocks/index.tsx:195",
+   "defined": "src/flows/stocks/index.tsx:197",
    "component": "StockPage",
    "file": "src/flows/stocks/screens/StockPage.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-37",
@@ -3306,7 +3314,7 @@
   "stocks-50": {
    "flow": "stocks",
    "name": "Stock · F&O",
-   "defined": "src/flows/stocks/index.tsx:196",
+   "defined": "src/flows/stocks/index.tsx:198",
    "component": "StockPage",
    "file": "src/flows/stocks/screens/StockPage.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-50",
@@ -3321,7 +3329,7 @@
   "stocks-51": {
    "flow": "stocks",
    "name": "Stock · no F&O",
-   "defined": "src/flows/stocks/index.tsx:197",
+   "defined": "src/flows/stocks/index.tsx:199",
    "component": "StockPage",
    "file": "src/flows/stocks/screens/StockPage.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-51",
@@ -3336,7 +3344,7 @@
   "stocks-38": {
    "flow": "stocks",
    "name": "Stock · Performance (ⓘ)",
-   "defined": "src/flows/stocks/index.tsx:198",
+   "defined": "src/flows/stocks/index.tsx:200",
    "component": "Glossary",
    "file": "src/flows/stocks/screens/Glossary.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-38",
@@ -3348,7 +3356,7 @@
   "stocks-39": {
    "flow": "stocks",
    "name": "Stock · Glossary · Fundamentals (ⓘ)",
-   "defined": "src/flows/stocks/index.tsx:199",
+   "defined": "src/flows/stocks/index.tsx:201",
    "component": "Glossary",
    "file": "src/flows/stocks/screens/Glossary.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-39",
@@ -3360,7 +3368,7 @@
   "stocks-40": {
    "flow": "stocks",
    "name": "Splash",
-   "defined": "src/flows/stocks/index.tsx:201",
+   "defined": "src/flows/stocks/index.tsx:203",
    "component": "SplashScreen",
    "file": "src/shared/ui/Splash.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-40",
