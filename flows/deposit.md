@@ -956,6 +956,9 @@ export function AddMoney({ initial = '', first = true, balance = 0, noBank = fal
   const method: DepositMethod = amount > UPI_LIMIT && chosen.kind === 'upi' ? { kind: 'netbanking', bankId: chosen.bankId } : chosen
   const bank = (added && (noBank || !method.bankId) ? added : banks.find((b) => b.id === method.bankId)) ?? banks[0]
   const methodLabel = method.kind === 'upi' ? t('method.upi', { app: findUpiApp(method.appId).name }) : t('method.netbanking')
+  // UPI: the paying app's logo (PhonePe…) leads the row; net banking keeps the bank's.
+  const upiApp = method.kind === 'upi' ? findUpiApp(method.appId) : undefined
+  const upiLogo = upiApp?.logo ? { src: upiApp.logo, label: upiApp.name } : undefined
   const bankCopy: BankPickerCopy = { method: methodLabel, addTitle: t('bank.addTitle'), addDescription: t('bank.addDescription'), sheetTitle: t('bank.sheetTitle'), addAnother: t('bank.addAnother') }
   const tooLow = text !== '' && amount < MIN_DEPOSIT
   const tooHigh = amount > MAX_DEPOSIT
@@ -979,7 +982,7 @@ export function AddMoney({ initial = '', first = true, balance = 0, noBank = fal
                 {t(method.kind === 'upi' ? 'addMoney.upiNote' : 'addMoney.netNote')}
                 <strong>{t(method.kind === 'upi' ? 'addMoney.upiLimit' : 'addMoney.netLimit', { max: inr(UPI_LIMIT, 0) })}</strong>
               </p>
-              <BankRow bank={bank} copy={bankCopy} onChange={() => { resume = { screen: screenId ?? '', text }; onMethod?.(amount) }} onAdd={addBank} />
+              <BankRow bank={bank} copy={bankCopy} logo={upiLogo} onChange={() => { resume = { screen: screenId ?? '', text }; onMethod?.(amount) }} onAdd={addBank} />
             </Stack>
           }
           onKey={(k) => setText((v) => typeAmount(v, k, { decimals: 0, maxDigits: 7 }))}
@@ -17492,12 +17495,14 @@ export const bankLine = (bank: LinkedBank) => `${bank.bank} ••${bank.last4}`
  * a chevron — tapping it opens `BankSheet` to change the bank. With no bank linked it asks to add one instead.
  * Each flow passes its own words (its copy.json).
  */
-export function BankRow({ bank, copy, note, onChange, onAdd }: {
+export function BankRow({ bank, copy, note, logo, onChange, onAdd }: {
   /** The bank money comes from; undefined = none linked. */
   bank?: LinkedBank
   copy: BankPickerCopy
   /** Extra after the bank, e.g. “lands by Thu 8 PM”. */
   note?: string
+  /** The method's own logo in place of the bank's (e.g. the UPI app paying: PhonePe). */
+  logo?: { src: string; label: string }
   onChange?: () => void
   onAdd?: () => void
 }) {
@@ -17516,7 +17521,7 @@ export function BankRow({ bank, copy, note, onChange, onAdd }: {
   return (
     <ListCell
       as="button"
-      iconLeft={<Avatar src={bankLogo(bank)} initials={bank.bank.slice(0, 1)} shape="rounded" size={32} label={bank.bank} />}
+      iconLeft={logo ? <Avatar src={logo.src} initials={logo.label.slice(0, 1)} shape="rounded" size={32} label={logo.label} /> : <Avatar src={bankLogo(bank)} initials={bank.bank.slice(0, 1)} shape="rounded" size={32} label={bank.bank} />}
       label={copy.method}
       description={note ? `${bankLine(bank)} · ${note}` : bankLine(bank)}
       iconRight={<Icon icon={msChevronRight} />}
@@ -18556,7 +18561,7 @@ export const userStatusOptions: FlowOption[] = [
     label: 'Indian stocks',
     values: [{ value: 'some', label: 'Holdings & orders' }, { value: 'none', label: 'Empty' }],
     default: 'some',
-    floatOn: ['us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92'],
+    floatOn: ['us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92', 'us-stocks-100'],
   },
   {
     // Bank accounts linked to Lemonn (KYC adds the first). None = the add-money screens ask for one first.

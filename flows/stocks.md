@@ -62070,7 +62070,7 @@ export const userStatusOptions: FlowOption[] = [
     label: 'Indian stocks',
     values: [{ value: 'some', label: 'Holdings & orders' }, { value: 'none', label: 'Empty' }],
     default: 'some',
-    floatOn: ['us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92'],
+    floatOn: ['us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92', 'us-stocks-100'],
   },
   {
     // Bank accounts linked to Lemonn (KYC adds the first). None = the add-money screens ask for one first.

@@ -22846,6 +22846,7 @@ export function UsMainNav({ value }: { value: Section }) {
   "help.topic.smartInvest.label": "Smart invest",
   "help.topic.smartInvest.description": "Know more about Smart Invest",
   "balanceDetails.help": "Help",
+  "transactions.help": "Help",
   "balanceDetails.walletSwitch": "Wallet",
   "balanceDetails.walletInr": "INR Wallet",
   "balanceDetails.walletUsd": "USD Wallet",
@@ -22885,6 +22886,8 @@ export function UsMainNav({ value }: { value: Section }) {
   "transactions.details.from": "From",
   "transactions.details.to": "To",
   "transactions.details.ref": "Transaction ID",
+  "transactions.details.method": "Payment method",
+  "transactions.details.utr": "UTR number",
   "transactions.details.gotIt": "Got it",
   "transactions.details.support": "Contact support",
   "transactions.details.supportSubject": "My {kind} on {when} ({ref})",
@@ -22953,7 +22956,7 @@ export function UsMainNav({ value }: { value: Section }) {
   "wallet.error.retry": "Retry",
   "transactions.empty.inrTitle": "Build your wealth",
   "transactions.empty.inrDescription": "You don't have any transactions yet. Check out top stocks to transact and build wealth.",
-  "transactions.empty.inrAction": "Explore stocks",
+  "transactions.empty.inrAction": "Explore analyst picks",
   "transactions.error.title": "Data not found",
   "transactions.error.description": "This usually doesn't happen. Give us some time and try again.",
   "transactions.error.retry": "Retry",
@@ -23535,7 +23538,7 @@ export const registry: UsScreenEntry[] = [
   { figma: '9001:66', id: 'us-stocks-102', badge: 'new', badgeNote: "From the live app's Balance details", section: 'inr-wallet', name: "Balance Details · Indian wallet (INR)", note: "The INR wallet's View details: Available balance (opening balance, Credits, Debits) and Withdrawable balance (Settlement pending), as in the live app. Groups open in place." },
   { figma: '9001:67', id: 'us-stocks-103', badge: 'new', badgeNote: "From the live app's Balance details", section: 'inr-wallet', name: "Balance Details · Indian wallet (INR) · expanded", note: "Every group open: Deposits, Stocks Sell, Stocks Pledge, Equity / Commodity Options Cfs; Withdrawals, Stocks, F&O, MTF, Stocks & MTF PnL, MTM PnL; Deposit and Net Credit." },
   { figma: '9001:64', id: 'us-stocks-100', badge: 'new', badgeNote: "Design from Kuber Spot → V2 (5219:109907), rows as the Market list", section: 'inr-wallet', name: "All transactions · Indian wallet (INR)", note: "The wallet's All Transactions link, from the INR tab. Deposits and withdrawals newest first under month headings, in every state (completed, in progress, failed, refunded); rows drawn as the Market page's stock rows. A row opens its details sheet (amount, bank, date, transaction ID, a note for anything not done, Got it + Contact support). The INR / USD switch stays under the top bar." },
-  { figma: '9001:95', id: 'us-stocks-131', badge: 'new', badgeNote: "Not in Figma: from the production Flutter app", section: 'inr-wallet', name: "All transactions · Indian wallet (INR) · none yet", note: "\"Build your wealth\" with Explore stocks (→ Home) when the INR wallet has no transactions (production: Explore Analyst Picks; the app has no analyst page yet)." },
+  { figma: '9001:95', id: 'us-stocks-131', badge: 'new', badgeNote: "Not in Figma: from the production Flutter app", section: 'inr-wallet', name: "All transactions · Indian wallet (INR) · none yet", note: "\"Build your wealth\" with Explore analyst picks (→ Top analyst picks, stocks-29) when the INR wallet has no transactions (production: Explore Analyst Picks). Also shown on us-stocks-100 when User status → Indian stocks is Empty." },
   { figma: '9001:96', id: 'us-stocks-132', badge: 'new', badgeNote: "Not in Figma: from the production Flutter app", section: 'inr-wallet', name: "All transactions · Indian wallet (INR) · couldn't load", note: "\"Data not found\" with Retry (production TransactionDataNotFoundWidget). Retry shows loading rows, then the list." },
   { figma: '9001:97', id: 'us-stocks-133', badge: 'new', badgeNote: "Not in Figma: from the production Flutter app", section: 'inr-wallet', name: "All transactions · Indian wallet (INR) · trade details", note: "A trade's debit opened from the list: Amount, Segment, Transaction ID and View contract note, which shows \"Use your PAN (in caps) as the password\" (production TransactionDetailsCreditDebitCard). Credits and debits sit in the list with the deposits and withdrawals." },
   { figma: '9001:1', id: 'us-stocks-71', badge: 'new', badgeNote: "ETF list: Regular / Boosted tabs", section: 'activated', name: "ETFs · Regular & Boosted", note: "The ETF list from the ETFs quick action. Regular: the Country / Sector filter under the tabs and fund cards named in plain words. Boosted (leveraged): a line on what 3x means that opens How Boosted ETFs work, then the long and short funds with their leverage (eight looks in the prototype settings)." },
@@ -47643,7 +47646,7 @@ import { lmSwitchArrowVertical } from '@l3/icons/lemonnade'
 import { msErrorFill } from '@l3/icons/material'
 import { Phone } from '../../components/Phone'
 import { useUsNav } from '../../nav'
-import { useUsJourney } from '../../../../shared/userStatus'
+import { useInPortfolioEmpty, useUsJourney } from '../../../../shared/userStatus'
 import { useDepositsOnTheWay } from '../../../../shared/data/usDeposit'
 import { Usd, formatInr } from '../../../../shared/money'
 import { TransactionListCard } from '../../../../shared/ui/TransactionListCard'
@@ -47666,6 +47669,8 @@ const filterOf = (status: TransactionStatus): StatusFilter => (status === 'delay
 
 /** The INR list's page states: the list, none yet (production "Build your wealth"), couldn't load ("Data not found" · Retry), loading. */
 type ListView = 'list' | 'empty' | 'error' | 'loading'
+/** Production's empty state opens Analyst picks (Routes.analystPage): the Stocks flow's Top analyst picks page. */
+const ANALYST_PICKS = 'stocks-29'
 
 /**
  * `view`: the INR wallet's list state it opens in (30 Nov). `openId`: a transaction whose details sheet is open on arrival.
@@ -47684,7 +47689,9 @@ export function AllTransactionsScreen({ tab = 'usd', backdrop = false, view: ini
     return () => window.clearTimeout(timer)
   }, [view])
   // The page states are the INR wallet's; flipping to the USD wallet shows its own list.
-  const state: ListView = active === 'inr' ? view : 'list'
+  // "Indian stocks: Empty" (User status) = no Indian activity, so the INR wallet has no transactions either.
+  const inrNone = useInPortfolioEmpty()
+  const state: ListView = active === 'inr' ? (view === 'list' && inrNone ? 'empty' : view) : 'list'
   const [filter, setFilter] = useState<StatusFilter>('all')
 
   const all = active === 'inr' ? (state === 'list' ? INR_TRANSACTIONS : []) : usdTransactions(journey, onTheWay)
@@ -47699,6 +47706,7 @@ export function AllTransactionsScreen({ tab = 'usd', backdrop = false, view: ini
     <Actionbar
       onBack={() => back(FIGMA.walletUsActivate)}
       title={t('transactions.title')}
+      actions={<Button variant="ghost" size="sm" onClick={() => open(FIGMA.help)}>{t('transactions.help')}</Button>}
       bottom={
         <Stack direction="horizontal" align="center" className={styles.filterRow}>
           {/* One pill, one tap (as the Market page's IN / US picker): the wallet on screen with ↕; the whole block around it
@@ -47759,7 +47767,7 @@ export function AllTransactionsScreen({ tab = 'usd', backdrop = false, view: ini
         description={inrEmpty ? t('transactions.empty.inrDescription') : journey === 'activated' ? t('transactions.empty.activated') : t('transactions.empty.inactive')}
         action={
           inrEmpty ? (
-            <Button variant="primary" size="sm" onClick={() => { if (!backdrop) go(FIGMA.homeInd) }}>
+            <Button variant="primary" size="sm" onClick={() => { if (!backdrop) go(ANALYST_PICKS) }}>
               {t('transactions.empty.inrAction')}
             </Button>
           ) : journey === 'activated' ? (
@@ -51202,8 +51210,10 @@ export function TransactionSheet({ transaction: tx, onClose }: { transaction: Tr
           )}
           {tx.segment && <KeyValueRow label={t('transactions.details.segment')} value={tx.segment} />}
           {tx.narration && <KeyValueRow label={t('transactions.details.narration')} value={tx.narration} />}
+          {tx.method && <KeyValueRow label={t('transactions.details.method')} value={tx.method} />}
           {tx.bank && <KeyValueRow label={tx.kind === 'deposit' ? t('transactions.details.from') : t('transactions.details.to')} value={tx.bank} />}
           <KeyValueRow label={t('transactions.details.ref')} value={tx.ref} copy />
+          {tx.utr && tx.status === 'completed' && <KeyValueRow label={t('transactions.details.utr')} value={tx.utr} copy />}
         </KeyValueList>
         {message && <Aerobar floating placement="inline" type={message.type} paragraph={message.text} />}
         {panNote && <Aerobar floating placement="inline" type="discover" paragraph={t('transactions.details.panPassword')} />}
@@ -51504,6 +51514,10 @@ export type Transaction = {
   month: string
   /** Reference number shown (and copyable) in the details. */
   ref: string
+  /** INR deposit: how it was paid (production "Payment Method": UPI · Net banking). */
+  method?: string
+  /** Completed deposit or withdrawal: the bank's UTR number (production "UTR Number"). */
+  utr?: string
   /** In progress or delayed: when it should be done ("by Thu 8 PM", "by tomorrow, 11 AM"). */
   eta?: string
   /** A US deposit still on its way: the row opens the deposit progress sheet instead of the details. */
@@ -51524,15 +51538,15 @@ const OCT = 'October 2026'
 /** The INR wallet's history, newest first (₹). */
 export const INR_TRANSACTIONS: Transaction[] = [
   { id: 'i9', wallet: 'inr', kind: 'credit', status: 'completed', amount: 8312.5, title: 'Sold TCS · 2 shares', segment: 'Equity delivery', when: 'Today, 10:05 AM', month: NOV, ref: 'ORD 2611300518', contractNote: true },
-  { id: 'i1', wallet: 'inr', kind: 'deposit', status: 'completed', amount: 25000, bank: 'HDFC Bank ••7821', when: 'Today, 9:42 AM', month: NOV, ref: 'UPI 432918765021' },
+  { id: 'i1', wallet: 'inr', kind: 'deposit', status: 'completed', amount: 25000, bank: 'HDFC Bank ••7821', when: 'Today, 9:42 AM', month: NOV, ref: 'UPI 432918765021', method: 'UPI', utr: '432918765021' },
   { id: 'i2', wallet: 'inr', kind: 'withdrawal', status: 'inProgress', amount: 5232, bank: 'HDFC Bank ••7821', when: 'Yesterday, 4:10 PM', month: NOV, ref: 'WD 2611190042', eta: 'by today, 6 PM' },
   { id: 'i4', wallet: 'inr', kind: 'debit', status: 'completed', amount: 14250, title: 'Bought RELIANCE · 10 shares', segment: 'Equity delivery', when: '19 Nov, 10:12 AM', month: NOV, ref: 'ORD 2611190204', contractNote: true },
   { id: 'i3', wallet: 'inr', kind: 'withdrawal', status: 'failed', amount: 583, bank: 'HDFC Bank ••7821', when: '18 Nov, 3:01 PM', month: NOV, ref: 'WD 2611180117' },
-  { id: 'i5', wallet: 'inr', kind: 'deposit', status: 'failed', amount: 2000, bank: 'ICICI Bank ••4410', when: '15 Nov, 9:16 AM', month: NOV, ref: 'UPI 431987600213' },
+  { id: 'i5', wallet: 'inr', kind: 'deposit', status: 'failed', amount: 2000, bank: 'ICICI Bank ••4410', when: '15 Nov, 9:16 AM', month: NOV, ref: 'UPI 431987600213', method: 'UPI' },
   { id: 'i10', wallet: 'inr', kind: 'debit', status: 'completed', amount: 295, title: 'Account maintenance charges', when: '3 Nov, 8:00 AM', month: NOV, ref: 'LED 2611030011', narration: 'AMC for October 2026, including GST' },
-  { id: 'i6', wallet: 'inr', kind: 'deposit', status: 'completed', amount: 10000, bank: 'HDFC Bank ••7821', when: '28 Oct, 11:05 AM', month: OCT, ref: 'UPI 430112874560' },
-  { id: 'i7', wallet: 'inr', kind: 'withdrawal', status: 'completed', amount: 1500, bank: 'HDFC Bank ••7821', when: '21 Oct, 6:20 PM', month: OCT, ref: 'WD 2610210311' },
-  { id: 'i8', wallet: 'inr', kind: 'deposit', status: 'refunded', amount: 3000, bank: 'ICICI Bank ••4410', when: '12 Oct, 10:48 AM', month: OCT, ref: 'UPI 428870015532' },
+  { id: 'i6', wallet: 'inr', kind: 'deposit', status: 'completed', amount: 10000, bank: 'HDFC Bank ••7821', when: '28 Oct, 11:05 AM', month: OCT, ref: 'UPI 430112874560', method: 'Net banking', utr: 'HDFCR52026102811050' },
+  { id: 'i7', wallet: 'inr', kind: 'withdrawal', status: 'completed', amount: 1500, bank: 'HDFC Bank ••7821', when: '21 Oct, 6:20 PM', month: OCT, ref: 'WD 2610210311', utr: 'N295262110213119' },
+  { id: 'i8', wallet: 'inr', kind: 'deposit', status: 'refunded', amount: 3000, bank: 'ICICI Bank ••4410', when: '12 Oct, 10:48 AM', month: OCT, ref: 'UPI 428870015532', method: 'UPI' },
 ]
 
 /** The USD wallet's history once money has moved, newest first ($). */
@@ -77142,12 +77156,14 @@ export const bankLine = (bank: LinkedBank) => `${bank.bank} ••${bank.last4}`
  * a chevron — tapping it opens `BankSheet` to change the bank. With no bank linked it asks to add one instead.
  * Each flow passes its own words (its copy.json).
  */
-export function BankRow({ bank, copy, note, onChange, onAdd }: {
+export function BankRow({ bank, copy, note, logo, onChange, onAdd }: {
   /** The bank money comes from; undefined = none linked. */
   bank?: LinkedBank
   copy: BankPickerCopy
   /** Extra after the bank, e.g. “lands by Thu 8 PM”. */
   note?: string
+  /** The method's own logo in place of the bank's (e.g. the UPI app paying: PhonePe). */
+  logo?: { src: string; label: string }
   onChange?: () => void
   onAdd?: () => void
 }) {
@@ -77166,7 +77182,7 @@ export function BankRow({ bank, copy, note, onChange, onAdd }: {
   return (
     <ListCell
       as="button"
-      iconLeft={<Avatar src={bankLogo(bank)} initials={bank.bank.slice(0, 1)} shape="rounded" size={32} label={bank.bank} />}
+      iconLeft={logo ? <Avatar src={logo.src} initials={logo.label.slice(0, 1)} shape="rounded" size={32} label={logo.label} /> : <Avatar src={bankLogo(bank)} initials={bank.bank.slice(0, 1)} shape="rounded" size={32} label={bank.bank} />}
       label={copy.method}
       description={note ? `${bankLine(bank)} · ${note}` : bankLine(bank)}
       iconRight={<Icon icon={msChevronRight} />}
@@ -79724,7 +79740,7 @@ export const userStatusOptions: FlowOption[] = [
     label: 'Indian stocks',
     values: [{ value: 'some', label: 'Holdings & orders' }, { value: 'none', label: 'Empty' }],
     default: 'some',
-    floatOn: ['us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92'],
+    floatOn: ['us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92', 'us-stocks-100'],
   },
   {
     // Bank accounts linked to Lemonn (KYC adds the first). None = the add-money screens ask for one first.
