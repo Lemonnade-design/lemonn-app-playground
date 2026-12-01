@@ -305,6 +305,7 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 2026-12-01 — Indian pad: "Advance options" (Disclosed quantity) on the Buy pad too, not only Sell (the user: "missing in the buy flow"); the Buy / Sell button says "qty" in small case at the same size ("Sell 25 qty").
 - 2026-11-30 — INR wallet states from production: withdraw failed, gate sheets, blocked / zero Withdraw, wallet loading and error, transaction empty / error / trade rows (`us-stocks-124`-`133`).
 - 2026-11-30 — Setting "Orders by day" archived (the user's call): B · one card per day is how Portfolio → Orders groups orders; A · rows between hairlines is archived (its styles stay in OrderCard.module.css).
 - 2026-11-30 — Indian orders: the DASH strip is a rounded grey box (radius 12, padding 12) inset 16 from the card's left, right and bottom, not edge to edge (FLAG L3 gap: Card footer is full-bleed only); the three DASH cases (RELIANCE, HDFCBANK, TATASTEEL) move to the bottom of 24 Nov; the SIP tab starts 16 under the tabs (no heading-row gap); tags are tertiary (SIP status, order details side / status tags).
@@ -42784,7 +42785,7 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
    round like the tab track, border only, no fill (23 Nov, the user's call; L3 gap: no outline-only icon button). */
 .tpslSettings.tpslSettings { --btn-surface: transparent; --btn-radius: var(--l3-radius-full); }
 .ctaInr { font: var(--l3-text-heading-14); white-space: pre; } /* 2 smaller than the label (Heading/16), same weight */
-/* "QTY" after the share count, smaller than the label (30 Nov, user: "make QTY small"). */
+/* "qty" after the share count, smaller than the label (30 Nov, user: "make QTY small"; 1 Dec: small case, same size). */
 .qty { font: var(--l3-text-heading-12); white-space: pre; }
 
 /* "Req." opens the fee sheet: secondary text, underlined like a link (L3 gap: no link-style Button). */
@@ -43209,8 +43210,8 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   const affordableShares = unitPrice > 0 ? (india ? Math.floor(balance / required(unitPrice)) : Math.floor((balance / required(unitPrice)) * 10000) / 10000) : 0
   const affordableAmount = Math.floor((balance / required(1)) * 100) / 100
   const partial = short && balance > 0 && (mode === 'shares' ? affordableShares > 0 : affordableAmount > 0)
-  // 30 Nov, the user: "QTY" smaller than the count (styles.qty).
-  const partialLabel = mode === 'shares' ? <>Buy {affordableShares.toLocaleString('en-IN')}<span className={styles.qty}> QTY</span></> : `Buy ${money(affordableAmount)}`
+  // 30 Nov, the user: "QTY" smaller than the count (styles.qty); 1 Dec, the user: in small case, "qty".
+  const partialLabel = mode === 'shares' ? <>Buy {affordableShares.toLocaleString('en-IN')}<span className={styles.qty}> qty</span></> : `Buy ${money(affordableAmount)}`
   const onPartial = () => {
     setValue(config.mode === 'amount' ? (mode === 'shares' ? affordableShares * unitPrice : affordableAmount) : mode === 'shares' ? affordableShares : affordableAmount / unitPrice)
     // The pad's own order target; a pad whose button is always Add money (T04 Short of money) places it via Order processing.
@@ -43456,7 +43457,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
             {partial ? partialLabel : (
               <>
                 {ctaLabel}
-                {ctaQty && <>{` ${ctaQty}`}<span className={styles.qty}> QTY</span></>}
+                {ctaQty && <>{` ${ctaQty}`}<span className={styles.qty}> qty</span></>}
                 {/* The order's value in ₹ after the label ("Buy · ₹9,345"), same weight as the label, 2 smaller. */}
                 {ctaInr && <span className={styles.ctaInr}> · {ctaInr}</span>}
               </>
@@ -43878,9 +43879,9 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
             blockRef={tpslBlock}
             onSetChange={setTpslSet}
           />
-          {/* Indian sell pad: "Advance options" at the far bottom, under the prices and TP/SL (27 Nov, user) → Disclosed
-              quantity (DisclosedQty.tsx): the sheet, then an applied card in the pill's place. */}
-          {sellTpslPad && <DisclosedQtyControl orderQty={Number(amountText) || 0} />}
+          {/* Indian pad, Buy and Sell (Sell 27 Nov; Buy too 1 Dec, the user): "Advance options" at the far bottom, under the
+              prices and TP/SL → Disclosed quantity (DisclosedQty.tsx): the sheet, then an applied card in the pill's place. */}
+          {india && <DisclosedQtyControl orderQty={config.mode === 'shares' ? Number(amountText) || 0 : Math.floor(tpslOrder.qty)} />}
         </Stack>
           </Stack>
         )}
