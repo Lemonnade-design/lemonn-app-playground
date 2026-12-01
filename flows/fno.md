@@ -703,6 +703,21 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 1 Dec 2026 — Hot pick layout V3: a subtle tertiary Tag (sm) beside the asset name says when the signal flashed ("3 min ago").
+- 1 Dec 2026 — Hot pick layout V3: the line under the name is in Description 12 (was Label 12), still green / red.
+- 1 Dec 2026 — Hot pick layout V3: the big picture (Avatar 40) is back; the asset name and the taking-turns line stack beside it, the line starting right under the name.
+- 1 Dec 2026 — Hot pick layout V3: the move on the right reads "Since last signal +0.91%" — a grey Description/12 label before the %, so it's clear the move is since the signal flashed.
+- 1 Dec 2026 — Hot pick layout V3 rebuilt after the user's reference card (now "V3 · Option + move"): a 24 picture beside the asset name; under it the trigger line standing still, its arrow under the picture, in the up / down colour; below the divider the option (Label/12) on the left and the move since the signal (PriceChange sm, live) on the right. Replaces the stacked V3.
+- 1 Dec 2026 — Hot pick layout: new V3 · Stacked — the 40 picture as in V1, beside it the asset name, what set the signal off (the taking-turns line's first, standing still, Label/12 in the up / down colour) and the option; no divider or bottom line. The right side still follows "Hot pick card".
+- 1 Dec 2026 — Hot picks taking-turns line: only the text takes turns; the arrow stays put, in the signal's direction. Layout V2: the arrow sits centred under the picture (same 24 column) and the line's text starts where the name does.
+- 1 Dec 2026 — Hot picks: new setting "Hot pick layout" (floats on fno-08). V1 (default) as before; V2 · Compact = a 24 picture beside the asset name (L3 gap: no Avatar under 24), the taking-turns line right under the name (no divider), and the option ("5950 CE · ATM", Label/12) below the divider in its place. The right side still follows "Hot pick card".
+- 1 Dec 2026 — Hot pick card V5: the margin value is 12 (Label/12) instead of 14.
+- 1 Dec 2026 — Hot pick card: the grey line under the value ("Margin per lot", "Old") is Description/12, not Label/12.
+- 1 Dec 2026 — Hot pick card: new V5 · Margin per lot — the margin for one lot of the suggested option (its price × lot size, e.g. ₹11,840.00) over "Margin per lot" (Label/12, secondary).
+- 1 Dec 2026 — Hot pick card: V4 · Price + age removed; Nothing is now V4 (four versions: % + FUT · signal age · price + % · nothing).
+- 1 Dec 2026 — Hot pick card setting grows to five versions: V1 % + FUT (default) · V2 signal age ("3 Min" / "Old") · V3 live price over FUT + % · V4 live price over "3 Min old" · V5 nothing on the right (name and option only).
+- 1 Dec 2026 — F&O home V1 archived: the "F&O home" setting is gone, V2 · Stocks-style top only (Home.tsx keeps the V1 branches, switched off).
+- 1 Dec 2026 — Hot picks: new setting "Hot pick card" (floats on fno-08). V1 (default) = today's % over the grey FUT tag; V2 = the signal's age instead, "3 Min" (Label/14, primary) over "Old" (Label/12, secondary), from the signal's fired time.
 - 1 Dec 2026 — Hot picks: the card drops the live price; today's % move sits on top (PriceChange md, a size up) with the grey FUT tag under it.
 - 1 Dec 2026 — Hot picks: a small grey "FUT" tag (L3 Tag tertiary, sm) before each card's % change — the price shown is the future's.
 - 1 Dec 2026 — Heading in title case: "7 Signals Live" (user).
@@ -10102,6 +10117,10 @@ function addMinutes(start: string, add: number) {
   "mSignals.view": "View",
   "mSignals.hotPicks": "{count} Signals Live",
   "mSignals.fut": "FUT",
+  "mSignals.age.value": "{count} Min",
+  "mSignals.age.label": "Old",
+  "mSignals.marginPerLot": "Margin per lot",
+  "mSignals.sinceSignal": "Since last signal",
   "mSignals.option": "{strike} {type} · {moneyness}",
   "mSignals.profitable": "{hits}/{count} profitable",
   "mSignals.past": "Past {count} signals",
@@ -10131,6 +10150,7 @@ function addMinutes(start: string, add: number) {
   "mSignals.badge.supertrend.up": "5m Supertrend flipped to buy",
   "mSignals.badge.supertrend.down": "5m Supertrend flipped to sell",
   "mSignals.fired": "Fired {ago}",
+  "mSignals.minAgo": "{count} min ago",
   "mSignals.movedSince": "Moved {move} since this signal flashed"
 }
 ```
@@ -10516,11 +10536,17 @@ export const fno: Flow = {
   description: 'Equity F&O home: P&L, indices, chart metrics, watchlists, Smart Options, Futures Heatmap and Smart Futures.',
   figmaFile: 'nLs24dTJdPz9A5pu3AWMbe',
   options: [
-    // F&O home V2 (30 Nov, for testing): the Stocks home's top — profile · DASH · search · wallet, the products as
-    // underline tabs, and the P&L hero (Total ⇄ Today, Zing chip, index ticker). Below the hero: unchanged.
-    { id: 'homeVersion', group: 'Home', label: 'F&O home', values: [{ value: 'v1', label: 'V1' }, { value: 'v2', label: 'V2 · Stocks-style top' }], default: 'v2', floatOn: ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'fno-08', 'fno-09', 'fno-10', 'fno-11', 'fno-15', 'fno-16'] },
+    // F&O home V1 is archived (1 Dec, user): V2 · Stocks-style top only, no setting (screens/Home.tsx).
     // The hero's last row on F&O home V2 (30 Nov, the user): V1 = the Zing chip + index ticker capsule; V2 = F&O home
     // V1's big cards as they are (Zing card + index cards rail).
+    // Hot picks card layout (1 Dec, user): V1 = the picture (40) beside the name over the option, the taking-turns line below
+    // the divider; V2 · Compact = a 24 picture beside the name, the taking-turns line under it, the option below the divider;
+    // V3 · Option + move = as V2 but the trigger line stands still; below the divider the option and, right, the move since the signal.
+    { id: 'hotPickLayout', group: 'Home', label: 'Hot pick layout', values: [{ value: 'v1', label: 'V1' }, { value: 'v2', label: 'V2 · Compact' }, { value: 'v3', label: 'V3 · Option + move' }], default: 'v1', floatOn: ['fno-08'] },
+    // Hot picks card, right side (1 Dec, user): V1 = today's % over a grey FUT tag; V2 = the signal's age, "3 Min" over "Old";
+    // V3 = the live price over FUT + %; V4 = nothing (name and option only); V5 = margin per lot
+    // (the option's price × lot size) over "Margin per lot". Price + age was removed (1 Dec, user).
+    { id: 'hotPickRight', group: 'Home', label: 'Hot pick card', values: [{ value: 'v1', label: 'V1 · % + FUT' }, { value: 'v2', label: 'V2 · Signal age' }, { value: 'v3', label: 'V3 · Price + %' }, { value: 'v4', label: 'V4 · Nothing' }, { value: 'v5', label: 'V5 · Margin per lot' }], default: 'v1', floatOn: ['fno-08'] },
     // The breakeven sheet (fno-36): Version 2 (default) = What is breakeven line? + the charges table,
     // no info lines; Version 1 = the sheet as it first shipped (How breakeven works, two info lines, no table).
     { id: 'breakevenSheet', group: 'Scalper', label: 'Breakeven sheet', values: [{ value: 'v1', label: 'Version 1' }, { value: 'v2', label: 'Version 2' }], default: 'v2', floatOn: ['fno-36'] },
@@ -14538,7 +14564,6 @@ import { Stack } from '@l3/components/Stack'
 import { Tabs } from '@l3/components/Tabs'
 import { Screen } from '../../../shared/ui/Screen'
 import { neighbour, useSwipeBetween } from '../../../shared/ui/useSwipeBetween'
-import { useFlowOption } from '../../../shared/prototype'
 import { user } from '../../../shared/data/user'
 import { ContractSection, type Choose } from '../components/ContractSection'
 import { Shortcuts, Watchlists } from '../components/Discovery'
@@ -14678,8 +14703,9 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
     if (body && target && scrollTo !== 'top') body.scrollTop += target.getBoundingClientRect().top - body.getBoundingClientRect().top
   }, [scrollTo])
   const sheet = modal?.kind === 'detail' ? <DetailSheet title={modal.title} contract={modal.contract} onClose={close} /> : modal?.kind === 'choice' ? <ChoiceSheet {...modal} onClose={close} /> : modal?.kind === 'picker' ? <ContractPickerSheet segment={modal.segment} value={instrument} onPick={setInstrument} onClose={close} /> : modal?.kind === 'trend' ? <TrendInfoSheet contract={modal.contract} onClose={close} /> : modal?.kind === 'create' ? <CreateWatchlistSheet onClose={close} onCreate={(name) => { setLists((ls) => [...ls, { id: `custom-${ls.length}`, name, count: 0 }]); close(); setCreated(true) }} /> : undefined
-  // Setting "F&O home": V2 = the Stocks home's top (top bar, underline product tabs, P&L hero with the ticker); below it all the same.
-  const v2 = useFlowOption('fno', 'homeVersion', 'v2') === 'v2'
+  // F&O home is V2 (the Stocks home's top: top bar, underline product tabs, P&L hero with the ticker). V1 (the old Header
+  // and its own top) is archived (1 Dec, user): no setting any more; its branches stay below, switched off.
+  const v2: boolean = true
   const initials = user.name.split(' ').map((name) => name[0]).join('')
   const top = v2
     ? <><TopBarV2 initials={initials} onSearch={onSearch} onProfile={onProfile} onWallet={onWallet} onDash={onDash} /><ProductTabsV2 value={product} onChange={(p) => onProduct(p)}>{product !== 'strategies' && <ScrollTicker product={product} shown={tickerOn} onTicker={open} />}</ProductTabsV2></>
@@ -17187,7 +17213,9 @@ import { SectionHeader } from '@l3/components/SectionHeader'
 import { Stack } from '@l3/components/Stack'
 import { Tag } from '@l3/components/Tag'
 import { msInfo, msTrendingDown, msTrendingUp } from '@l3/icons/material'
+import { inr } from '../../../shared/data/format'
 import { useLiveQuote } from '../../../shared/data/live'
+import { useFlowOption } from '../../../shared/prototype'
 import { Sheet } from '../../../shared/ui/Sheet'
 import { TrendBadge } from '../components/TrendBadge'
 import { t } from '../copy'
@@ -17203,26 +17231,105 @@ export function HotPickCard({ signal, onOpen }: { signal: MarketSignal; onOpen: 
   const up = signal.direction === 'bullish'
   const name = signal.asset?.name ?? signal.underlying
   const live = useLiveQuote(signal.underlying, signal.spot, signal.spotChange)
+  // Hot pick card setting (1 Dec, user): what the card's right side shows (V1–V5, below).
+  const right = useFlowOption('fno', 'hotPickRight', 'v1')
+  const layout = useFlowOption('fno', 'hotPickLayout', 'v1')
+  const age = parseInt(signal.firedAgo, 10)
   // How far the price has moved since the signal fired: from the price then (sample) to the live price now.
   const moved = signal.movedSince === undefined ? undefined : (live.price / (signal.spot / (1 + signal.movedSince / 100)) - 1) * 100
+  const option = t('mSignals.option', { strike: signal.contract.strike, type: signal.contract.type, moneyness: moneyness(signal.contract.strike, signal.contract.type, live.price) })
+  const lines = [
+    { up, text: signal.badge ? t(`mSignals.badge.${signal.badge}.${up ? 'up' : 'down'}`) : headline(signal) },
+    ...(moved === undefined ? [] : [{ up: moved >= 0, text: t('mSignals.movedSince', { move: `${moved >= 0 ? '+' : '−'}${Math.abs(moved).toFixed(2)}%` }) }]),
+  ]
+  const rightSide = <>
+    {/* Hot pick card setting (1 Dec, user), the card's right side: V1 = today's % over the FUT tag; V2 = the signal's age
+        ("3 Min" over "Old"); V3 = the live price over FUT + %; V4 = nothing (price + age, the old V4, removed 1 Dec);
+        V5 = the margin for one lot over "Margin per lot". */}
+    {right !== 'v4' && <span className={styles.pickPrice}>
+      {right === 'v2' && <>
+        <span className={styles.pickAge}>{t('mSignals.age.value', { count: age })}</span>
+        <span className={styles.pickAgeLabel}>{t('mSignals.age.label')}</span>
+      </>}
+      {right === 'v3' && <>
+        <span className={styles.pickAge}>{inr(live.price)}</span>
+        <span className={styles.pickChange}>
+          <Tag variant="tertiary" size="sm">{t('mSignals.fut')}</Tag>
+          <PriceChange value={live.changePct} unit="percent" size="sm" />
+        </span>
+      </>}
+      {right === 'v5' && <>
+        {/* Buying the option needs its premium for one lot: price × lot size. */}
+        <span className={`${styles.pickAge} ${styles.pickMargin}`}>{inr(signal.contract.price * signal.contract.lot)}</span>
+        <span className={styles.pickAgeLabel}>{t('mSignals.marginPerLot')}</span>
+      </>}
+      {(right === 'v1' || !['v2', 'v3', 'v5'].includes(right)) && <>
+        <PriceChange value={live.changePct} unit="percent" size="md" />
+        <Tag variant="tertiary" size="sm">{t('mSignals.fut')}</Tag>
+      </>}
+    </span>}
+  </>
+  // Hot pick layout V3 (1 Dec, user, after their reference card): a 24 picture beside the asset name; under it what set
+  // the signal off, standing still, its arrow under the picture, in the up / down colour; below the divider the option on
+  // the left and, on the right, how far the price has moved since the signal fired.
+  if (layout === 'v3') return (
+    <Card onClick={onOpen} className={styles.pick} aria-label={name}>
+      <span className={styles.pickTop}>
+        <span className={styles.pickName}>
+          {/* 1 Dec (user): the big picture (40) again, with the name and the line under it stacked beside it — the line
+              starts right under the name. */}
+          <span className={styles.pickNameRow}>
+            <Avatar src={signal.asset?.image} initials={name.slice(0, 2)} size={40} />
+            <span className={`${styles.pickName} ${styles.pickNameCol}`}>
+              {/* 1 Dec (user): a subtle tag beside the name for how long ago the signal flashed ("3 min ago"). */}
+              <span className={styles.pickTitleRow}>
+                <span className={styles.pickTitle}>{name}</span>
+                {!Number.isNaN(age) && <Tag variant="tertiary" size="sm">{t('mSignals.minAgo', { count: age })}</Tag>}
+              </span>
+              <PickLine lines={lines.slice(0, 1)} bare />
+            </span>
+          </span>
+        </span>
+        {rightSide}
+      </span>
+      <span className={styles.pickFoot}>
+        <span className={styles.pickFootOption}>{option}</span>
+        {/* 1 Dec (user): say what the % is — the move since the signal flashed. */}
+        {moved !== undefined && <span className={styles.pickFootMove}>
+          <span className={styles.pickAgeLabel}>{t('mSignals.sinceSignal')}</span>
+          <PriceChange value={moved} unit="percent" size="sm" />
+        </span>}
+      </span>
+    </Card>
+  )
+  // Hot pick layout setting (1 Dec, user). V2 · Compact: a small picture (24, L3's smallest Avatar) beside the asset name,
+  // the taking-turns line right under it, and the option ("5950 CE · ATM") below the divider where that line was.
+  if (layout === 'v2') return (
+    <Card onClick={onOpen} className={styles.pick} aria-label={name}>
+      <span className={styles.pickTop}>
+        <span className={styles.pickName}>
+          <span className={styles.pickNameRow}>
+            <Avatar src={signal.asset?.image} initials={name.slice(0, 2)} size={24} />
+            <span className={styles.pickTitle}>{name}</span>
+          </span>
+          <PickLine lines={lines} bare />
+        </span>
+        {rightSide}
+      </span>
+      <span className={styles.pickOption}>{option}</span>
+    </Card>
+  )
   return (
     <Card onClick={onOpen} className={styles.pick} aria-label={name}>
       <span className={styles.pickTop}>
         <Avatar src={signal.asset?.image} initials={name.slice(0, 2)} size={40} />
         <span className={styles.pickName}>
           <span className={styles.pickTitle}>{name}</span>
-          <span className={styles.pickFired}>{t('mSignals.option', { strike: signal.contract.strike, type: signal.contract.type, moneyness: moneyness(signal.contract.strike, signal.contract.type, live.price) })}</span>
+          <span className={styles.pickFired}>{option}</span>
         </span>
-        <span className={styles.pickPrice}>
-          {/* 1 Dec (user): no price — today's move on top, a size up (md), the grey FUT tag under it (the move is the future's). */}
-          <PriceChange value={live.changePct} unit="percent" size="md" />
-          <Tag variant="tertiary" size="sm">{t('mSignals.fut')}</Tag>
-        </span>
+        {rightSide}
       </span>
-      <PickLine lines={[
-        { up, text: signal.badge ? t(`mSignals.badge.${signal.badge}.${up ? 'up' : 'down'}`) : headline(signal) },
-        ...(moved === undefined ? [] : [{ up: moved >= 0, text: t('mSignals.movedSince', { move: `${moved >= 0 ? '+' : '−'}${Math.abs(moved).toFixed(2)}%` }) }]),
-      ]} />
+      <PickLine lines={lines} />
     </Card>
   )
 }
@@ -17230,9 +17337,9 @@ export function HotPickCard({ signal, onOpen }: { signal: MarketSignal; onOpen: 
 /**
  * The card's bottom line, taking turns (1 Dec, user): what set the signal off, then "Moved +0.82% since this signal
  * flashed", every 3 s, the next rising in as the last leaves (reduced motion: it just swaps). Each line in its own
- * up / down colour and arrow. Screen readers get both at once.
+ * up / down colour; the arrow stays put (the signal's direction). Screen readers get both at once.
  */
-function PickLine({ lines }: { lines: { up: boolean; text: string }[] }) {
+function PickLine({ lines, bare = false }: { lines: { up: boolean; text: string }[]; /** Layout V2: under the name, no divider above. */ bare?: boolean }) {
   const [at, setAt] = useState(0)
   useEffect(() => {
     if (lines.length < 2) return
@@ -17241,10 +17348,13 @@ function PickLine({ lines }: { lines: { up: boolean; text: string }[] }) {
   }, [lines.length])
   const line = lines[at % lines.length]
   return (
-    <span className={styles.pickOutlook} data-direction={line.up ? 'bullish' : 'bearish'}>
+    <span className={styles.pickOutlook} data-direction={line.up ? 'bullish' : 'bearish'} data-bare={bare || undefined}>
       <span className={styles.srOnly}>{lines.map((l) => l.text).join('. ')}</span>
+      {/* 1 Dec (user): only the text takes turns — the arrow stays put, in the signal's direction (the first line's). */}
+      <span className={styles.pickLineIcon} data-direction={lines[0].up ? 'bullish' : 'bearish'} aria-hidden="true">
+        <Icon icon={lines[0].up ? msTrendingUp : msTrendingDown} size={16} />
+      </span>
       <span key={at} className={styles.pickOutlookLine} aria-hidden="true">
-        <Icon icon={line.up ? msTrendingUp : msTrendingDown} size={16} />
         <span className={styles.pickOutlookText}>{line.text}</span>
       </span>
     </span>
@@ -17539,6 +17649,12 @@ export function SignalSheet({ signal, onClose, onBuy }: { signal: MarketSignal; 
 /* When the signal fired: says the move is fresh (1 Dec, user). */
 .pickFired { font: var(--l3-text-description-12); color: var(--l3-content-secondary); white-space: nowrap; }
 /* Live price over today's change, right-aligned. */
+/* Hot pick card (1 Dec, user): the right side's top line — the age (V2) or the live price (V3, V4) — Label/14 primary; the
+   line under it Description/12 secondary (1 Dec, user: description font, not label). */
+.pickAge { font: var(--l3-text-label-14); color: var(--l3-content-primary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pickAge.pickMargin { font: var(--l3-text-label-12); } /* V5's margin value at 12 (1 Dec, user) */
+.pickAgeLabel { font: var(--l3-text-description-12); color: var(--l3-content-secondary); }
+.pickChange { display: inline-flex; align-items: center; gap: var(--l3-spacing-04); } /* V3: FUT + % */
 .pickPrice { display: flex; flex-direction: column; align-items: flex-end; gap: var(--l3-spacing-02); }
 .pickOutlook { display: flex; align-items: center; gap: var(--l3-spacing-06); padding-top: var(--l3-spacing-12); border-top: 1px solid var(--l3-border-light); color: var(--l3-content-accent-indicator-up-default); }
 .pickOutlook[data-direction='bearish'] { color: var(--l3-content-accent-indicator-down-default); }
@@ -17548,6 +17664,13 @@ export function SignalSheet({ signal, onClose, onBuy }: { signal: MarketSignal; 
 .pickOutlookLine { display: flex; align-items: center; gap: var(--l3-spacing-06); flex: 1; min-width: 0; animation: pick-line-in var(--l3-motion-duration-medium) var(--l3-motion-easing-standard); }
 @keyframes pick-line-in { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pickOutlookLine { animation: none; } }
+/* The arrow stays put while the text takes turns (1 Dec, user), in the signal's colour. */
+.pickLineIcon { display: flex; flex: none; color: var(--l3-content-accent-indicator-up-default); }
+.pickLineIcon[data-direction='bearish'] { color: var(--l3-content-accent-indicator-down-default); }
+/* Layout V2: the arrow sits in the picture's 24 column (centred), so the arrow lines up under the picture and the line's
+   text starts where the name does (8 after the column). */
+.pickOutlook[data-bare] { gap: var(--l3-spacing-08); }
+.pickOutlook[data-bare] .pickLineIcon { width: var(--l3-size-24); justify-content: center; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Hot picks explainer sheet: a Heading 14 line over a secondary Description 14 paragraph per part. */
@@ -17561,6 +17684,25 @@ export function SignalSheet({ signal, onClose, onBuy }: { signal: MarketSignal; 
 /* On narrow phones (360) the heading and the record don't fit one line: the heading wraps rather than being cut off.
    L3 gap: SectionHeader's title is one line with an ellipsis only. */
 .railHeaderRow .railHeader h2 { white-space: normal; }
+
+/* Hot pick layout V2 · Compact (1 Dec, user): a 24 picture beside the name (L3 gap: no Avatar smaller than 24, to match
+   the name's 20 line), the taking-turns line under it with no divider, and the option below the divider. */
+.pickNameRow { display: flex; align-items: center; gap: var(--l3-spacing-08); min-width: 0; }
+.pickOutlook[data-bare] { padding-top: 0; border-top: none; }
+/* Layout V3 (1 Dec, user): the line sits under the name beside the 40 picture, so its arrow starts at the name's left
+   edge (no 24 column). */
+.pickNameCol .pickOutlook[data-bare] { gap: var(--l3-spacing-04); }
+.pickNameCol .pickOutlook[data-bare] .pickLineIcon { width: auto; }
+/* 1 Dec (user): the line under the name in the description font (Description 12), keeping its green / red. */
+.pickNameCol .pickOutlookText { font: var(--l3-text-description-12); }
+.pickOption { padding-top: var(--l3-spacing-12); border-top: 1px solid var(--l3-border-light); font: var(--l3-text-label-12); color: var(--l3-content-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Hot pick layout V3 (1 Dec, user): below the divider, the option on the left and the move since the signal on the right. */
+.pickFoot { display: flex; align-items: center; justify-content: space-between; gap: var(--l3-spacing-08); padding-top: var(--l3-spacing-12); border-top: 1px solid var(--l3-border-light); }
+.pickFootOption { font: var(--l3-text-label-12); color: var(--l3-content-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.pickFootMove { display: inline-flex; align-items: baseline; gap: var(--l3-spacing-04); flex: none; white-space: nowrap; } /* "Since signal" + the % */
+/* Layout V3: the name with the "3 min ago" tag beside it (1 Dec, user). */
+.pickTitleRow { display: flex; align-items: center; gap: var(--l3-spacing-08); min-width: 0; }
+.pickTitleRow .pickTitle { min-width: 0; }
 ```
 
 ### `src/flows/fno/signals/SignalsHome.tsx`
