@@ -305,6 +305,8 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 1 Dec: Indian pad — the applied Disclosed quantity card sits 16 below the card above, the same as Boost → TP/SL (the Advance options pill keeps 12).
+- 2026-12-01 — Indian pad: Disclosed quantity sits 12 under the card above it with or without the TP/SL card (the empty TP/SL row gives back its 16 gap: Tpsl.tsx data-empty). The TP/SL guide's "Tap here to set your TP/SL" hint is centred on the screen, its arrow in the middle (FLAG L3 gap: Tooltip mis-centres under CSS zoom, getBoundingClientRect vs offsetWidth).
 - 2026-12-01 — Indian pad: the Disclosed quantity card sits 12 under the TP/SL card again (it overlapped it by 4: the pull-up made room for a TP/SL row that's gone). Preview: the flow id / screen id / Link chips over the stage are hidden (the user: "hide all pills"; SHOW_CODES in Preview.tsx).
 - 2026-12-01 — Indian pad: "Advance options" (Disclosed quantity) on the Buy pad too, not only Sell (the user: "missing in the buy flow"); the Buy / Sell button says "qty" in small case at the label's own size ("Sell 25 qty", no longer the smaller Heading 12).
 - 2026-11-30 — INR wallet states from production: withdraw failed, gate sheets, blocked / zero Withdraw, wallet loading and error, transaction empty / error / trade rows (`us-stocks-124`-`133`).
@@ -41353,7 +41355,9 @@ export const IN_DETAILS_STATES: { value: string; label: string }[] = [
 .pill[data-action] { --tab-surface: transparent; --tab-border: transparent; }
 
 /* 12 above the pill or the card (27 Nov, user: "keep 12px"): the Stack's 16 less 4. 1 Dec (the user: "card colliding with
-   TP/SL card"): the TP/SL control no longer has a 0-high row taking its own 16, so the old pull-up of 16 + 4 overlapped. */
+   TP/SL card"): the TP/SL control no longer has a 0-high row taking its own 16, so the old pull-up of 16 + 4 overlapped.
+   1 Dec (the user: "3 cards not equally spaced"): only the pill keeps 12; the applied card takes the Stack's 16, like
+   Boost → TP/SL above it. */
 .tight.tight[data-open] { margin-top: calc(-1 * var(--l3-spacing-04)); }
 
 /* The applied card: one PriceField-style row (12 padded), label over the value, Edit · Remove at the right. */
@@ -41414,7 +41418,7 @@ export function DisclosedQtyControl({ orderQty }: { orderQty: number }) {
           Advance options
         </Tab>
       </Reveal>
-      <Reveal show={disclosed !== null} space="16" className={styles.tight}>
+      <Reveal show={disclosed !== null} space="16">
         <Stack gap="04">
           <PriceFieldBox error={Boolean(error)}>
             <Stack direction="horizontal" justify="between" align="center" gap="08" className={styles.row}>
@@ -45033,6 +45037,17 @@ export function useSellTpsl({ ltp, avg, held }: { ltp: number; avg: number; held
 @media (prefers-reduced-motion: reduce) {
   .spot, .spot::after { animation: none; }
 }
+
+/* The hint centred on the card, so on the screen (1 Dec, the user: "center align to screen"), its arrow in the middle.
+   FLAG (L3 gap): Tooltip measures the target with getBoundingClientRect (zoomed) but the bubble with offsetWidth (not
+   zoomed), so under CSS zoom (the preview's fitted phone) it lands off centre. Here it's placed by CSS, not the measure. */
+.anchor.anchor [role='tooltip'] {
+  left: 50%;
+  translate: -50% 0;
+}
+.anchor.anchor [role='tooltip']::after {
+  left: calc(50% - var(--tt-arrow-w) / 2);
+}
 ```
 
 ### `src/flows/us-stocks/screens/trade/SlGuide.tsx`
@@ -45124,6 +45139,8 @@ export function SlGuide({ title, onClose }: { title: string; onClose: () => void
 
 /* The control: the pad card + the "not on fractional shares" line under it (US). The line's 8 rides in its collapse. */
 .control { align-self: stretch; }
+/* Empty (no card, no red line): it takes back the pad's 16 gap in front of it, so it adds no space at all. */
+.control[data-empty] { margin-top: calc(-1 * var(--l3-spacing-16)); }
 .blocked { padding-top: var(--l3-spacing-08); }
 /* A tap on the card while blocked shakes the line (side to side, 4 each way, settling; L3's long duration). The first
    time it waits for the line to finish opening (medium). L3 gap: no shake / error-attention motion. */
@@ -45502,7 +45519,9 @@ export function TpslControl({ order, features = TPSL_INDIA, fractional = false, 
   }, [noFractions, hasSet, viaSettings, v7 && on]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     // gap 00: the 8 above the red line rides inside its collapse, so none shows while it's closed.
-    <Stack gap="00" className={styles.control}>
+    // data-empty: no card here (V3 / V4, not set yet) and no red line — a 0-high row that gives back the gap in front of
+    // it, so what follows (Disclosed quantity) keeps its own spacing (1 Dec, the user: "spacing … if the tp sl card is not there").
+    <Stack gap="00" className={styles.control} data-empty={!set && !(v7 && on) && viaSettings && !(blocked && noFractions) ? '' : undefined}>
       {set ? (
         <TpslCard tpsl={set} ltp={ltp} title={features.title} onEdit={open} />
       ) : v7 && on ? (
