@@ -616,6 +616,16 @@
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11695-26269"
     },
     {
+      "id": "fno-96",
+      "name": "Option chain · from a hot pick",
+      "figma": "",
+      "note": "Tapping a hot pick on the Commodities tab (fno-08) lands here: the option chain of that commodity (e.g. Crude Oil, strikes 50 apart), on the pick’s expiry, with its contract already selected to Buy — B badge, green wash, the order dock (as fno-18). Back returns to F&O home. Opened directly it shows the first pick (Crude Oil 5,950 Call).",
+      "goesTo": [
+        "fno-21"
+      ],
+      "figmaUrl": ""
+    },
+    {
       "id": "fno-20",
       "name": "Option chain · illiquid contract",
       "figma": "",
@@ -901,6 +911,7 @@
     "src/flows/fno/signals/SignalSheet.tsx",
     "src/flows/fno/signals/Signals.module.css",
     "src/flows/fno/signals/SignalsHome.tsx",
+    "src/flows/fno/signals/chainPick.ts",
     "src/flows/fno/signals/data.ts",
     "src/flows/fno/strategies/components/Strategies.module.css",
     "src/flows/fno/strategies/components/StrategiesFeed.tsx",

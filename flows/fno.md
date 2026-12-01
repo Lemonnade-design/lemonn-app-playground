@@ -79,6 +79,7 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/fno · mach
 | `fno-17` | Option chain | [11630:16785](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11630-16785) | `fno-21` | From Option chain on the F&O chart (any product tab), the Expiry calendar’s option-chain button or the Option Chain bottom-nav tab; Back → the page it was opened from (F&O home when opened directly). Opens scrolled to the spot pill. BankNifty ▾ and Expiry ▾ open sheets; Σ shows delta instead of the day change; the basket and Zing tile open the explanatory sheet. Column heads: Call / Put metric (LTP, OI, OI Chg, IV) and the strike range (All, ±5, ±10). Tap a price to Buy, tap it again to Sell, a third time to clear. |
 | `fno-18` | Option chain · Buy selected | [11630:16184](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11630-16184) | `fno-21` | A put price tapped once: B badge, green wash, the order dock with the contract, Balance / Req, quantity in lots and Buy (brand). Buy places a sample order (toast) and clears the selection. |
 | `fno-19` | Option chain · Sell selected | [11695:26269](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11695-26269) | `fno-21` | The same put tapped again: S badge, red wash, Sell (secondary) in the dock; Req becomes the margin per lot. |
+| `fno-96` | Option chain · from a hot pick | — | `fno-21` | Tapping a hot pick on the Commodities tab (fno-08) lands here: the option chain of that commodity (e.g. Crude Oil, strikes 50 apart), on the pick’s expiry, with its contract already selected to Buy — B badge, green wash, the order dock (as fno-18). Back returns to F&O home. Opened directly it shows the first pick (Crude Oil 5,950 Call). |
 | `fno-20` | Option chain · illiquid contract | — | `fno-21` | Illiquid contracts (deep in-the-money calls, far out-of-the-money puts) carry a block icon beside the price, like Groww. Unlike Groww, a tap never selects them: a tooltip opens just above — “ILLIQUID contract” / “Can’t be traded” ⓘ; tapping away closes it, ⓘ opens a sheet with why it’s blocked, its traded lots and buy–sell gap, and a tip. Opens on the 25,700 put with the tooltip up. |
 | `fno-21` | Asset page · Gold MINI | [6754:61613](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-61613) | `fno-17` | A commodity contract page. Entry (one of several): the contract name in the option chain order dock (“25,400 Put ›”). Back returns where it came from; Option chain → fno-17; Buy / Sell open the sample sheet. Equity contracts get their own (similar) page later. |
 | `fno-22` | Asset page · illiquid | [6754:61613](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-61613) | `fno-17` | Product rule (commodities only): an illiquid contract’s page shows the ILLIQUID tag next to its name and Buy / Sell greyed out, with “Trading is not allowed as this contract is illiquid” above them — whatever screen it was opened from. |
@@ -703,6 +704,8 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 1 Dec 2026 — Hot picks: a line too long for its card scrolls left in a loop like a marquee (about 30 px/s, 32 gap between copies); short lines stay still; reduced motion → cut off with …. L3 gap: no marquee text. Also: the V3 picture is back, the footer shimmer tried and removed.
+- 1 Dec 2026 — Hot picks: a tap lands on the option chain with the pick's contract already selected to Buy (new screen fno-96 · Option chain · from a hot pick): that commodity's chain (strikes ~1% apart, e.g. Crude Oil 50), the pick's expiry, B badge + order dock. The chain's sample strikes now centre on any underlying's spot (indices unchanged, 24,700–25,900).
 - 1 Dec 2026 — Hot pick layout V3: the arrow comes off the picture and sits at the end of the line, right after its text.
 - 1 Dec 2026 — Hot pick layout V3 badge moves to the picture's bottom-left.
 - 1 Dec 2026 — Hot pick layout V3 badge: no border, arrow 16 (was 12), the white disc hugs it with no padding.
@@ -5378,6 +5381,7 @@ import { UpcomingEventsSection } from './AllEvents'
 import { PopularCommodities } from './PopularCommodities'
 import { HotPicks } from '../../signals/HotPicks'
 import { commoditySignals } from '../../signals/data'
+import { pickForChain } from '../../signals/chainPick'
 import parts from '../../components/HomeParts.module.css'
 
 type Props = {
@@ -5392,6 +5396,8 @@ type Props = {
   onDestination: (name: string) => void
   onAddWatchlist: () => void
   onChain: () => void
+  /** A hot pick → the option chain with its contract selected (fno-96); the plain chain when not wired. */
+  onHotPick?: () => void
   onScalper: () => void
   /** Expiring This Week's View all → the Upcoming expiries timeline. */
   onExpiries: () => void
@@ -5400,11 +5406,11 @@ type Props = {
 }
 
 /** The Commodities tab of F&O home (Figma 6754:63637), under the shared header, P&L, indices and product tabs. */
-export function CommoditiesFeed({ instrument, lists, onCommodity, onAsset, onPicker, onChoose, onContract, onDestination, onAddWatchlist, onChain, onScalper, onExpiries, onTrendInfo }: Props) {
+export function CommoditiesFeed({ instrument, lists, onCommodity, onAsset, onPicker, onChoose, onContract, onDestination, onAddWatchlist, onChain, onHotPick, onScalper, onExpiries, onTrendInfo }: Props) {
   // Expiring This Week is the final V5 · Timeline (user, 26 Nov); the other versions are archived (commodities/archive/).
   return <Stack gap="32" className={parts.feed}>
     <CommodityShortcuts onOpen={onCommodity} />
-    <HotPicks signals={commoditySignals} onOpen={onChain} />
+    <HotPicks signals={commoditySignals} onOpen={(signal) => { pickForChain(signal); (onHotPick ?? onChain)() }} />
     <UpcomingEventsSection onAsset={onAsset} onOptionChain={onChain} onScalper={onScalper} onViewAll={onExpiries} />
     <TradingChart instrument={instrument} onInstrument={onPicker} onChoose={onChoose} onDestination={onDestination} onChain={onChain} onScalper={onScalper} />
     <div className={parts.divider} />
@@ -10498,6 +10504,7 @@ import { AssetPage } from './commodities/screens/AssetPage'
 import { CommodityCalendar } from './commodities/screens/CommodityCalendar'
 import { goldMiniAsset, illiquidAsset } from './commodities/data'
 import { OptionChain } from './option-chain/screens/OptionChain'
+import { chainPick } from './signals/chainPick'
 import { OrderPad } from './order-pad/screens/OrderPad'
 import { tpslGoldm, tpslPositionSet } from './order-pad/data'
 import type { Segment } from './strategies/data'
@@ -10527,7 +10534,7 @@ const backOr = (go: Go, fallback: string) => { if (window.history.length > 1) wi
 
 const tabScreen = (product: Product, segment?: Segment) => product === 'equity' ? 'fno-01' : product === 'commodities' ? 'fno-08' : segment === 'commodities' ? 'fno-16' : 'fno-15'
 type HomeOptions = { scrollTo?: HomePart; product?: Product; segment?: Segment; picker?: 'equity' | 'commodities' }
-const home = (go: Go, scrollTo?: HomePart, options: HomeOptions = {}) => <Home scrollTo={scrollTo} product={options.product} segment={options.segment} picker={options.picker} onProduct={(product, segment) => go(tabScreen(product, segment))} onCommodity={() => go('fno-12')} onAsset={() => go('fno-21')} onExpiries={() => go('fno-38')} onHome={() => go('stocks-01')} onSearch={() => go('search-25')} onProfile={() => go('profile-01')} onWallet={() => go('deposit-01')} onDash={() => go('dash-02')} onUsStocks={() => go('stocks-09')} onOptions={() => go('search-26')} onFutures={() => go('search-27')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onPositions={() => go('fno-48')} />
+const home = (go: Go, scrollTo?: HomePart, options: HomeOptions = {}) => <Home scrollTo={scrollTo} product={options.product} segment={options.segment} picker={options.picker} onProduct={(product, segment) => go(tabScreen(product, segment))} onCommodity={() => go('fno-12')} onAsset={() => go('fno-21')} onExpiries={() => go('fno-38')} onHome={() => go('stocks-01')} onSearch={() => go('search-25')} onProfile={() => go('profile-01')} onWallet={() => go('deposit-01')} onDash={() => go('dash-02')} onUsStocks={() => go('stocks-09')} onOptions={() => go('search-26')} onFutures={() => go('search-27')} onChain={() => go('fno-17')} onHotPick={() => go('fno-96')} onScalper={() => openScalper(go)} onPositions={() => go('fno-48')} />
 
 /** Market signals exploration (1 Dec): the Equity home with signals as a home rail (V1 / V2) or a Zing-style toast (V3). */
 const signalsHome = (go: Go, placement: SignalsPlacement, open?: string, expired?: boolean) => <SignalsHome placement={placement} open={open} expired={expired} onBuy={() => go('fno-25')} onProduct={(product, segment) => go(tabScreen(product, segment))} onCommodity={() => go('fno-12')} onAsset={() => go('fno-21')} onExpiries={() => go('fno-38')} onHome={() => go('stocks-01')} onSearch={() => go('search-25')} onProfile={() => go('profile-01')} onWallet={() => go('deposit-01')} onDash={() => go('dash-02')} onUsStocks={() => go('stocks-09')} onOptions={() => go('search-26')} onFutures={() => go('search-27')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onPositions={() => go('fno-48')} />
@@ -10639,6 +10646,7 @@ export const fno: Flow = {
     { id: 'fno-17', section: 'chain', group: 'chain', name: 'Option chain', figma: '11630:16785', note: 'From Option chain on the F&O chart (any product tab), the Expiry calendar’s option-chain button or the Option Chain bottom-nav tab; Back → the page it was opened from (F&O home when opened directly). Opens scrolled to the spot pill. BankNifty ▾ and Expiry ▾ open sheets; Σ shows delta instead of the day change; the basket and Zing tile open the explanatory sheet. Column heads: Call / Put metric (LTP, OI, OI Chg, IV) and the strike range (All, ±5, ±10). Tap a price to Buy, tap it again to Sell, a third time to clear.', render: (go) => <OptionChain onBack={() => backOr(go, 'fno-01')} onAsset={() => go('fno-21')} /> },
     { id: 'fno-18', section: 'chain', group: 'chain', name: 'Option chain · Buy selected', figma: '11630:16184', note: 'A put price tapped once: B badge, green wash, the order dock with the contract, Balance / Req, quantity in lots and Buy (brand). Buy places a sample order (toast) and clears the selection.', render: (go) => <OptionChain initialSelection={{ strike: 25400, side: 'put', action: 'buy', ltp: 160.54 }} onBack={() => backOr(go, 'fno-01')} onAsset={() => go('fno-21')} /> },
     { id: 'fno-19', section: 'chain', group: 'chain', name: 'Option chain · Sell selected', figma: '11695:26269', note: 'The same put tapped again: S badge, red wash, Sell (secondary) in the dock; Req becomes the margin per lot.', render: (go) => <OptionChain initialSelection={{ strike: 25400, side: 'put', action: 'sell', ltp: 160.54 }} onBack={() => backOr(go, 'fno-01')} onAsset={() => go('fno-21')} /> },
+    { id: 'fno-96', section: 'chain', group: 'chain', name: 'Option chain · from a hot pick', badge: 'new', figma: '', note: 'Tapping a hot pick on the Commodities tab (fno-08) lands here: the option chain of that commodity (e.g. Crude Oil, strikes 50 apart), on the pick’s expiry, with its contract already selected to Buy — B badge, green wash, the order dock (as fno-18). Back returns to F&O home. Opened directly it shows the first pick (Crude Oil 5,950 Call).', render: (go) => { const pick = chainPick(); return <OptionChain key={pick.underlying.id} pick={pick} onBack={() => backOr(go, 'fno-08')} onAsset={() => go('fno-21')} /> } },
     { id: 'fno-20', section: 'chain', group: 'chain', name: 'Option chain · illiquid contract', figma: '', note: 'Illiquid contracts (deep in-the-money calls, far out-of-the-money puts) carry a block icon beside the price, like Groww. Unlike Groww, a tap never selects them: a tooltip opens just above — “ILLIQUID contract” / “Can’t be traded” ⓘ; tapping away closes it, ⓘ opens a sheet with why it’s blocked, its traded lots and buy–sell gap, and a tip. Opens on the 25,700 put with the tooltip up.', render: (go) => <OptionChain initialIlliquid={{ strike: 25700, side: 'put' }} onBack={() => backOr(go, 'fno-01')} onAsset={() => go('fno-21')} /> },
     { id: 'fno-21', section: 'asset', group: 'asset', name: 'Asset page · Gold MINI', figma: '6754:61613', note: 'A commodity contract page. Entry (one of several): the contract name in the option chain order dock (“25,400 Put ›”). Back returns where it came from; Option chain → fno-17; Buy / Sell open the sample sheet. Equity contracts get their own (similar) page later.', render: (go) => <AssetPage asset={goldMiniAsset} onBack={() => backOr(go, 'fno-18')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onOrder={(side) => go(side === 'buy' ? 'fno-25' : 'fno-29')} /> },
     { id: 'fno-22', section: 'asset', group: 'asset', name: 'Asset page · illiquid', figma: '6754:61613', note: 'Product rule (commodities only): an illiquid contract’s page shows the ILLIQUID tag next to its name and Buy / Sell greyed out, with “Trading is not allowed as this contract is illiquid” above them — whatever screen it was opened from.', render: (go) => <AssetPage asset={illiquidAsset} onBack={() => backOr(go, 'fno-17')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onOrder={(side) => go(side === 'buy' ? 'fno-25' : 'fno-29')} /> },
@@ -10769,7 +10777,11 @@ export type OptionQuote = {
 }
 export type StrikeRow = { strike: number; call: OptionQuote; put: OptionQuote }
 
-export type Underlying = { id: string; name: string; spot: number; change: number; lotSize: number; maxPain: number; pcr: number; atmIv: number }
+export type Underlying = {
+  id: string; name: string; spot: number; change: number; lotSize: number; maxPain: number; pcr: number; atmIv: number
+  /** Gap between strikes (100 for the indices; a hot pick's commodity sets its own, e.g. 50 for Crude Oil). */
+  step?: number
+}
 export const underlyings: Underlying[] = [
   { id: 'banknifty', name: 'BankNifty', spot: 25300.4, change: 5.56, lotSize: 35, maxPain: 25400, pcr: 0.68, atmIv: 26.1 },
   { id: 'nifty', name: 'Nifty 50', spot: 25300.4, change: 0.42, lotSize: 75, maxPain: 25300, pcr: 0.92, atmIv: 12.4 },
@@ -10786,11 +10798,15 @@ const callOi = [8, 9, 11, 14, 18, 26, 31, 35, 58, 24, 19, 12, 9]
 const putOi = [14, 21, 28, 33, 54, 38, 22, 16, 11, 8, 6, 5, 4]
 
 export function chainFor(underlying: Underlying): StrikeRow[] {
+  // 13 strikes, `step` apart, centred on the strike nearest the spot (indices: 24,700 – 25,900); premiums scale with the step.
+  const step = underlying.step ?? 100
+  const scale = step / 100
+  const first = Math.round(underlying.spot / step) * step - 6 * step
   return Array.from({ length: 13 }, (_, i) => {
-    const strike = 24700 + i * 100
+    const strike = first + i * step
     const callIntrinsic = Math.max(underlying.spot - strike, 0)
     const putIntrinsic = Math.max(strike - underlying.spot, 0)
-    const time = 160 * Math.exp(-Math.abs(strike - underlying.spot) / 420)
+    const time = 160 * scale * Math.exp(-Math.abs(strike - underlying.spot) / (420 * scale))
     return {
       strike,
       call: { ltp: round(callIntrinsic + time), change: round(19 - i * 2.6), oi: callOi[i] * 100000, oiChange: round(4 + (i % 4) * 3.1), iv: round(underlying.atmIv + Math.abs(i - 6) * 0.6), illiquid: i < 3, volume: i < 3 ? 4 + i * 3 : 1800 + i * 240, spread: i < 3 ? round(9.4 - i * 1.7) : round(0.4 + Math.abs(i - 6) * 0.08) },
@@ -10926,7 +10942,7 @@ import { msAdd, msArrowBack, msBlock, msBoltFill, msFunctions, msInfo, msShoppin
 import { Screen } from '../../../../shared/ui/Screen'
 import { ChoiceSheet, DetailSheet } from '../../sheets/HomeSheets'
 import { t } from '../../copy'
-import { chainFor, expiries, ranges, underlyings, type Action, type Metric, type OptionQuote, type Range, type Side } from '../data'
+import { chainFor, expiries as indexExpiries, ranges, underlyings as indexUnderlyings, type Action, type Metric, type OptionQuote, type Range, type Side, type Underlying } from '../data'
 import { OrderDock, type Selection } from '../components/OrderDock'
 import { IlliquidSheet } from '../../sheets/IlliquidSheet'
 import styles from './OptionChain.module.css'
@@ -10937,6 +10953,8 @@ type Modal = { kind: 'choice'; title: string; values: string[]; value: string; o
 type Props = {
   /** Open with a contract already selected (fno-18 Buy, fno-19 Sell). */
   initialSelection?: Selection
+  /** Open on another underlying with its contract selected (a hot pick → fno-96): its chain, expiry and contract, Buy. */
+  pick?: { underlying: Underlying; expiry: string; selection: Selection }
   /** Open with the illiquid tooltip up on this contract (fno-20). */
   initialIlliquid?: { strike: number; side: Side }
   onBack: () => void
@@ -10955,13 +10973,16 @@ const lakh = (n: number) => `${(n / 100000).toFixed(1)}L`
  * chain opens scrolled to it. A price tap selects that contract to Buy, a second tap on it switches to Sell, a third
  * clears it; the order dock rises while a contract is selected.
  */
-export function OptionChain({ initialSelection, initialIlliquid, onBack, onAsset }: Props) {
-  const [underlyingId, setUnderlyingId] = useState(underlyings[0].id)
-  const [expiry, setExpiry] = useState(expiries[0])
+export function OptionChain({ initialSelection, initialIlliquid, pick, onBack, onAsset }: Props) {
+  // A hot pick adds its underlying (and expiry) to the pickers and opens on it.
+  const underlyings = pick ? [pick.underlying, ...indexUnderlyings] : indexUnderlyings
+  const expiries = pick && !indexExpiries.includes(pick.expiry) ? [pick.expiry, ...indexExpiries] : indexExpiries
+  const [underlyingId, setUnderlyingId] = useState(pick?.underlying.id ?? underlyings[0].id)
+  const [expiry, setExpiry] = useState(pick?.expiry ?? expiries[0])
   const [metric, setMetric] = useState<Metric>('ltp')
   const [range, setRange] = useState<Range>(0)
   const [greeks, setGreeks] = useState(false)
-  const [selection, setSelection] = useState<Selection | null>(initialSelection ?? null)
+  const [selection, setSelection] = useState<Selection | null>(pick?.selection ?? initialSelection ?? null)
   // The illiquid contract whose tooltip is up ("25,700 put"); an illiquid tap shows it instead of selecting.
   const [tip, setTip] = useState<string | null>(initialIlliquid ? `${initialIlliquid.strike}-${initialIlliquid.side}` : null)
   // The tooltip goes away by itself after 5 s (or when another contract is tapped).
@@ -10972,8 +10993,12 @@ export function OptionChain({ initialSelection, initialIlliquid, onBack, onAsset
   }, [tip])
   const [modal, setModal] = useState<Modal | null>(null)
   const [placed, setPlaced] = useState<string | null>(null)
-  const underlying = underlyings.find((u) => u.id === underlyingId)!
-  const allRows = useMemo(() => chainFor(underlying), [underlying])
+  // Falls back to the first when the chosen one isn't in the list (a different hot pick was opened since).
+  const underlying = underlyings.find((u) => u.id === underlyingId) ?? underlyings[0]
+  // A hot pick's contract shows the price its card showed.
+  const allRows = useMemo(() => chainFor(underlying).map((row) => pick && underlying.id === pick.underlying.id && row.strike === pick.selection.strike
+    ? { ...row, [pick.selection.side]: { ...row[pick.selection.side], ltp: pick.selection.ltp } }
+    : row), [underlying, pick])
   const spotIndex = allRows.findIndex((row) => row.strike > underlying.spot)
   const rows = range === 0 ? allRows : allRows.slice(Math.max(0, spotIndex - range), spotIndex + range)
   const maxOi = Math.max(...allRows.flatMap((r) => [r.call.oi, r.put.oi]))
@@ -14610,12 +14635,12 @@ type Props = {
   onExpiries: () => void
   /** Market signals exploration (signals/SignalsHome): a block at the top of the Equity feed, and its sheet / toast. */
   feedStart?: ReactNode; sheetOverride?: ReactNode; toastOverride?: ReactNode
-  scrollTo?: HomePart; onHome: () => void; onSearch: () => void; onProfile: () => void; onWallet: () => void; onDash: () => void; onUsStocks?: () => void; onOptions: () => void; onFutures: () => void; onChain: () => void; onScalper: () => void; onPositions: () => void }
+  scrollTo?: HomePart; onHome: () => void; onSearch: () => void; onProfile: () => void; onWallet: () => void; onDash: () => void; onUsStocks?: () => void; onOptions: () => void; onFutures: () => void; onChain: () => void; onScalper: () => void; onPositions: () => void; /** A hot pick → the option chain with its contract selected. */ onHotPick?: () => void }
 type Modal = { kind: 'detail'; title: string; contract?: Contract } | { kind: 'create' } | { kind: 'choice'; title: string; values: string[]; value: string; onPick: (v: string) => void } | { kind: 'picker'; segment: 'equity' | 'commodities' } | { kind: 'trend'; contract: ExpiringContract }
 
 
 /** fno-01 … 04 · one scrollable Equity home, with board frames for the lower sections. */
-export function Home({ product = 'equity', segment = 'equity', picker, onProduct, onCommodity, onAsset, onExpiries, scrollTo = 'top', onHome, onSearch, onProfile, onWallet, onDash, onUsStocks, onOptions, onFutures, onChain, onScalper, onPositions, feedStart, sheetOverride, toastOverride }: Props) {
+export function Home({ product = 'equity', segment = 'equity', picker, onProduct, onCommodity, onAsset, onExpiries, scrollTo = 'top', onHome, onSearch, onProfile, onWallet, onDash, onUsStocks, onOptions, onFutures, onChain, onScalper, onPositions, onHotPick, feedStart, sheetOverride, toastOverride }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const [modal, setModal] = useState<Modal | null>(picker ? { kind: 'picker', segment: picker } : null)
   const [instrument, setInstrument] = useState('Gold')
@@ -14730,7 +14755,7 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
         <div data-fno="heatmap"><Heatmap onOpen={open} onViewAll={() => open(t('heatmap.title'))} /></div>
         <div data-fno="futures"><ContractSection kind="futures" onChoose={choose} onContract={(contract) => setModal({ kind: 'detail', title: contract.name, contract })} onViewAll={onFutures} /></div>
       </Stack>}
-      {p === 'commodities' && <CommoditiesFeed instrument={instrument} lists={lists} onCommodity={onCommodity} onAsset={onAsset} onPicker={() => setModal({ kind: 'picker', segment: 'commodities' })} onChoose={choose} onContract={(contract) => setModal({ kind: 'detail', title: contract.name, contract })} onDestination={open} onAddWatchlist={() => setModal({ kind: 'create' })} onChain={onChain} onScalper={onScalper} onExpiries={onExpiries} onTrendInfo={(contract) => setModal({ kind: 'trend', contract })} />}
+      {p === 'commodities' && <CommoditiesFeed instrument={instrument} lists={lists} onCommodity={onCommodity} onAsset={onAsset} onPicker={() => setModal({ kind: 'picker', segment: 'commodities' })} onChoose={choose} onContract={(contract) => setModal({ kind: 'detail', title: contract.name, contract })} onDestination={open} onAddWatchlist={() => setModal({ kind: 'create' })} onChain={onChain} onHotPick={onHotPick} onScalper={onScalper} onExpiries={onExpiries} onTrendInfo={(contract) => setModal({ kind: 'trend', contract })} />}
       {p === 'strategies' && <StrategiesFeed stocksLook={v2} segment={segment} onSegment={(next) => onProduct('strategies', next)} onChoose={choose} onDestination={open} onWatchlist={() => open(t('shortcut.watchlist'))} />}
     </div>
   </>
@@ -17204,7 +17229,7 @@ function formatInr(value: number, digits: number) {
 ### `src/flows/fno/signals/HotPicks.tsx`
 
 ```tsx
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Aerobar } from '@l3/components/Aerobar'
 import { Avatar } from '@l3/components/Avatar'
 import { BottomSheetHeader } from '@l3/components/BottomSheet'
@@ -17343,6 +17368,41 @@ export function HotPickCard({ signal, onOpen }: { signal: MarketSignal; onOpen: 
  * flashed", every 3 s, the next rising in as the last leaves (reduced motion: it just swaps). Each line in its own
  * up / down colour; the arrow stays put (the signal's direction). Screen readers get both at once.
  */
+/**
+ * The line's text; when it doesn't fit (1 Dec, user), it scrolls sideways like a marquee — the text twice in a row, gliding
+ * left in a loop at an even reading speed. Fits → plain text. Reduced motion → it stays put, cut off with "…".
+ */
+function MarqueeText({ text }: { text: string }) {
+  const box = useRef<HTMLSpanElement>(null)
+  const [loop, setLoop] = useState<number | null>(null)
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el) return
+    const measure = () => {
+      // The text's own width (one copy, also while it's scrolling) against the room it has.
+      const copy = el.firstElementChild?.firstElementChild as HTMLElement | null
+      const width = copy ? copy.offsetWidth : el.scrollWidth
+      const overflow = width > el.clientWidth + 1
+      // About 30 px a second of the text's width: slow enough to read.
+      setLoop(overflow ? Math.max(6, width / 30) : null)
+    }
+    setLoop(null)
+    measure()
+    const watch = new ResizeObserver(measure)
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [text])
+  return (
+    <span ref={box} className={styles.pickOutlookText} data-marquee={loop !== null || undefined}>
+      {loop === null ? text : (
+        <span className={styles.pickMarquee} style={{ animationDuration: `${loop}s` }}>
+          <span>{text}</span><span>{text}</span>
+        </span>
+      )}
+    </span>
+  )
+}
+
 function PickLine({ lines, bare = false }: { lines: { up: boolean; text: string }[]; /** Layout V2: under the name, no divider above. */ bare?: boolean }) {
   const [at, setAt] = useState(0)
   useEffect(() => {
@@ -17359,7 +17419,7 @@ function PickLine({ lines, bare = false }: { lines: { up: boolean; text: string 
         <Icon icon={lines[0].up ? msTrendingUp : msTrendingDown} size={16} />
       </span>
       <span key={at} className={styles.pickOutlookLine} aria-hidden="true">
-        <span className={styles.pickOutlookText}>{line.text}</span>
+        <MarqueeText text={line.text} />
       </span>
     </span>
   )
@@ -17712,6 +17772,16 @@ export function SignalSheet({ signal, onClose, onBuy }: { signal: MarketSignal; 
 .pickNameCol .pickLineIcon { order: 2; }
 .pickNameCol .pickOutlookLine,
 .pickNameCol .pickOutlookText { flex: 0 1 auto; }
+/* The line's marquee (1 Dec, user): a text too long for its room scrolls left in a loop — two copies, a 32 gap after each,
+   the track moving by one copy (-50%). FLAG (L3 gap): L3 has no marquee / ticker text. */
+.pickOutlookText[data-marquee] { text-overflow: clip; }
+.pickMarquee { display: inline-flex; animation: pick-marquee linear infinite; }
+.pickMarquee > span { flex: none; padding-right: var(--l3-spacing-32); }
+@keyframes pick-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .pickMarquee { animation: none; display: block; overflow: hidden; text-overflow: ellipsis; }
+  .pickMarquee > span + span { display: none; }
+}
 ```
 
 ### `src/flows/fno/signals/SignalsHome.tsx`
@@ -17772,6 +17842,42 @@ export function SignalsHome({ placement, open: initialOpen, expired = false, onB
         action={{ label: t('mSignals.view'), onClick: () => { setToast(false); setOpen(fresh) } }} />
     : undefined
   return <Home {...home} feedStart={rail} sheetOverride={sheet || undefined} toastOverride={zing} />
+}
+```
+
+### `src/flows/fno/signals/chainPick.ts`
+
+```ts
+import type { Underlying } from '../option-chain/data'
+import type { Selection } from '../option-chain/components/OrderDock'
+import { commoditySignals, type MarketSignal } from './data'
+
+/**
+ * Hot pick → option chain (1 Dec, user): tapping a hot pick lands on the option chain with its contract already selected
+ * to Buy (fno-96). The prototype moves between screens by id only, so the tapped pick is remembered here; opened
+ * directly, fno-96 shows the first pick.
+ */
+let picked: MarketSignal | undefined
+export const pickForChain = (signal: MarketSignal) => { picked = signal }
+
+/** A round strike gap about 1% of the strike that the pick's strike sits on: Crude Oil 5,950 → 50, Gold 1,28,500 → 500,
+ * Gold Mini 1,28,000 → 1,000, Natural Gas 360 → 5. */
+function strikeStep(strike: number) {
+  const raw = strike / 100
+  const power = 10 ** Math.floor(Math.log10(raw))
+  const steps = [power / 10, power / 5, power / 2, power, 2 * power, 5 * power, 10 * power].filter((s) => s >= 1 && strike % s === 0)
+  return steps.reduce((best, s) => (Math.abs(s - raw) < Math.abs(best - raw) ? s : best))
+}
+
+/** The picked signal as the chain needs it: its underlying (sample chain stats), expiry and the contract selected, Buy. */
+export function chainPick(signal: MarketSignal = picked ?? commoditySignals[0]): { underlying: Underlying; expiry: string; selection: Selection } {
+  const { contract } = signal
+  const step = strikeStep(contract.strike)
+  const underlying: Underlying = {
+    id: signal.underlying, name: signal.asset?.name ?? signal.underlying, spot: signal.spot, change: signal.spotChange,
+    lotSize: contract.lot, maxPain: Math.round(signal.spot / step) * step, pcr: 0.86, atmIv: 24.6, step,
+  }
+  return { underlying, expiry: contract.expiry, selection: { strike: contract.strike, side: contract.type === 'CE' ? 'call' : 'put', action: 'buy', ltp: contract.price } }
 }
 ```
 
