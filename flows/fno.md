@@ -704,6 +704,8 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 1 Dec 2026 — Hot picks defaults: layout V3 · Option + move and card V4 · Nothing (the other versions stay in the settings).
+- 1 Dec 2026 — Hot pick layout V3 footer: "Since last signal" → "Since signal".
 - 1 Dec 2026 — Hot picks: a line too long for its card scrolls left in a loop like a marquee (about 30 px/s, 32 gap between copies); short lines stay still; reduced motion → cut off with …. L3 gap: no marquee text. Also: the V3 picture is back, the footer shimmer tried and removed.
 - 1 Dec 2026 — Hot picks: a tap lands on the option chain with the pick's contract already selected to Buy (new screen fno-96 · Option chain · from a hot pick): that commodity's chain (strikes ~1% apart, e.g. Crude Oil 50), the pick's expiry, B badge + order dock. The chain's sample strikes now centre on any underlying's spot (indices unchanged, 24,700–25,900).
 - 1 Dec 2026 — Hot pick layout V3: the arrow comes off the picture and sits at the end of the line, right after its text.
@@ -10130,7 +10132,7 @@ function addMinutes(start: string, add: number) {
   "mSignals.age.value": "{count} Min",
   "mSignals.age.label": "Old",
   "mSignals.marginPerLot": "Margin per lot",
-  "mSignals.sinceSignal": "Since last signal",
+  "mSignals.sinceSignal": "Since signal",
   "mSignals.option": "{strike} {type} · {moneyness}",
   "mSignals.profitable": "{hits}/{count} profitable",
   "mSignals.past": "Past {count} signals",
@@ -10553,11 +10555,11 @@ export const fno: Flow = {
     // Hot picks card layout (1 Dec, user): V1 = the picture (40) beside the name over the option, the taking-turns line below
     // the divider; V2 · Compact = a 24 picture beside the name, the taking-turns line under it, the option below the divider;
     // V3 · Option + move = as V2 but the trigger line stands still; below the divider the option and, right, the move since the signal.
-    { id: 'hotPickLayout', group: 'Home', label: 'Hot pick layout', values: [{ value: 'v1', label: 'V1' }, { value: 'v2', label: 'V2 · Compact' }, { value: 'v3', label: 'V3 · Option + move' }], default: 'v1', floatOn: ['fno-08'] },
+    { id: 'hotPickLayout', group: 'Home', label: 'Hot pick layout', values: [{ value: 'v1', label: 'V1' }, { value: 'v2', label: 'V2 · Compact' }, { value: 'v3', label: 'V3 · Option + move' }], default: 'v3', floatOn: ['fno-08'] },
     // Hot picks card, right side (1 Dec, user): V1 = today's % over a grey FUT tag; V2 = the signal's age, "3 Min" over "Old";
     // V3 = the live price over FUT + %; V4 = nothing (name and option only); V5 = margin per lot
     // (the option's price × lot size) over "Margin per lot". Price + age was removed (1 Dec, user).
-    { id: 'hotPickRight', group: 'Home', label: 'Hot pick card', values: [{ value: 'v1', label: 'V1 · % + FUT' }, { value: 'v2', label: 'V2 · Signal age' }, { value: 'v3', label: 'V3 · Price + %' }, { value: 'v4', label: 'V4 · Nothing' }, { value: 'v5', label: 'V5 · Margin per lot' }], default: 'v1', floatOn: ['fno-08'] },
+    { id: 'hotPickRight', group: 'Home', label: 'Hot pick card', values: [{ value: 'v1', label: 'V1 · % + FUT' }, { value: 'v2', label: 'V2 · Signal age' }, { value: 'v3', label: 'V3 · Price + %' }, { value: 'v4', label: 'V4 · Nothing' }, { value: 'v5', label: 'V5 · Margin per lot' }], default: 'v4', floatOn: ['fno-08'] },
     // The breakeven sheet (fno-36): Version 2 (default) = What is breakeven line? + the charges table,
     // no info lines; Version 1 = the sheet as it first shipped (How breakeven works, two info lines, no table).
     { id: 'breakevenSheet', group: 'Scalper', label: 'Breakeven sheet', values: [{ value: 'v1', label: 'Version 1' }, { value: 'v2', label: 'Version 2' }], default: 'v2', floatOn: ['fno-36'] },
@@ -17261,8 +17263,8 @@ export function HotPickCard({ signal, onOpen }: { signal: MarketSignal; onOpen: 
   const name = signal.asset?.name ?? signal.underlying
   const live = useLiveQuote(signal.underlying, signal.spot, signal.spotChange)
   // Hot pick card setting (1 Dec, user): what the card's right side shows (V1–V5, below).
-  const right = useFlowOption('fno', 'hotPickRight', 'v1')
-  const layout = useFlowOption('fno', 'hotPickLayout', 'v1')
+  const right = useFlowOption('fno', 'hotPickRight', 'v4')
+  const layout = useFlowOption('fno', 'hotPickLayout', 'v3')
   const age = parseInt(signal.firedAgo, 10)
   // How far the price has moved since the signal fired: from the price then (sample) to the live price now.
   const moved = signal.movedSince === undefined ? undefined : (live.price / (signal.spot / (1 + signal.movedSince / 100)) - 1) * 100
