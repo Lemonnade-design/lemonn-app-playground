@@ -109,6 +109,18 @@
       "figmaUrl": ""
     },
     {
+      "id": "market-18",
+      "name": "Filters · no results",
+      "figma": "",
+      "note": "Filters that match nothing (Nifty Pvt Bank + IT): the list is the L3 EmptyState, centred under the filter bar, \"No stocks match\" with a Small secondary Clear filters (empties the filters, the list comes back). Without filters it has no button.",
+      "goesTo": [
+        "search-24",
+        "us-stocks-13",
+        "stocks-32"
+      ],
+      "figmaUrl": ""
+    },
+    {
       "id": "market-09",
       "name": "Market · US stocks",
       "figma": "",

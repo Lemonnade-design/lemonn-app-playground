@@ -18,6 +18,7 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/market · m
 | `market-06` | Filters · indices | — | `search-24`, `us-stocks-13`, `stocks-32` | Indices open — Nifty 500 picked (one choice); its side tab shows 1. |
 | `market-07` | Filters · sectors | — | `search-24`, `us-stocks-13`, `stocks-32` | Sectors open — Banking picked (one, as prod); sort and index picked too. |
 | `market-08` | Filters · applied | — | `search-24`, `us-stocks-13`, `stocks-32` | The title reads "Filtered stocks (n)"; the filter button gets a red dot. |
+| `market-18` | Filters · no results | — | `search-24`, `us-stocks-13`, `stocks-32` | Filters that match nothing (Nifty Pvt Bank + IT): the list is the L3 EmptyState, centred under the filter bar, "No stocks match" with a Small secondary Clear filters (empties the filters, the list comes back). Without filters it has no button. |
 | `market-09` | Market · US stocks | — | `search-24`, `us-stocks-13`, `stocks-32` | The picker left of the tabs is on US: $ prices, US logos; tapping a stock opens its US stock page (us-stocks-13, which follows the user status). |
 | `market-10` | Market · US · S&P 500 filter | — | `search-24`, `us-stocks-13`, `stocks-32` | US list with the S&P 500 index applied (the US Stocks flow\ |
 | `market-11` | Watchlist | — | — | An L2 page built like Market: the IN / US picker at the left of pill tabs, one per watchlist (each market has its own). Opens on the market of the Home tab it was opened from (IND → Indian lists, US → US lists). "+ New" opens Create watchlist; a swipe or a tab moves between lists. Under the tabs, the list\ |
@@ -408,6 +409,8 @@ export function StockRow({ stock, onOpen }: { stock: MarketStock; onOpen?: (symb
   "filterBar.appliedCount": "{count} applied",
   "empty.title": "No stocks match",
   "empty.description": "Try removing a filter, or pick another list.",
+  "empty.descriptionNoFilters": "Nothing here right now. Pick another list.",
+  "empty.clearFilters": "Clear filters",
   "sheet.title": "Filters",
   "sheet.groupsLabel": "Filter groups",
   "group.sort": "Sort by",
@@ -896,6 +899,7 @@ export const market: Flow = {
     { id: 'market-06', stateOf: 'market-01', section: 'filters', name: 'Filters · indices', figma: '', note: 'Indices open — Nifty 500 picked (one choice); its side tab shows 1.', tab: true, render: (go) => <Market sheet sheetSection="index" filters={{ index: 'nifty-500' }} onTab={(t) => goToTab(go, t)} onSearch={() => go('search-24')} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} /> },
     { id: 'market-07', stateOf: 'market-01', section: 'filters', name: 'Filters · sectors', figma: '', note: 'Sectors open — Banking picked (one, as prod); sort and index picked too.', tab: true, render: (go) => <Market sheet sheetSection="sector" filters={{ sort: 'price-desc', index: 'nifty-500', sector: 'banking' }} onTab={(t) => goToTab(go, t)} onSearch={() => go('search-24')} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} /> },
     { id: 'market-08', stateOf: 'market-01', section: 'filters', name: 'Filters · applied', figma: '', note: 'The title reads "Filtered stocks (n)"; the filter button gets a red dot.', tab: true, render: (go) => <Market filters={{ sort: 'price-desc', index: 'nifty-500', sector: 'banking' }} onTab={(t) => goToTab(go, t)} onSearch={() => go('search-24')} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} /> },
+    { id: 'market-18', stateOf: 'market-01', section: 'filters', name: 'Filters · no results', figma: '', note: 'Filters that match nothing (Nifty Pvt Bank + IT): the list is the L3 EmptyState, centred under the filter bar, "No stocks match" with a Small secondary Clear filters (empties the filters, the list comes back). Without filters it has no button.', tab: true, render: (go) => <Market filters={{ index: 'nifty-pvt-bank', sector: 'it' }} onTab={(t) => goToTab(go, t)} onSearch={() => go('search-24')} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} /> },
     { id: 'market-09', section: 'lists', name: 'Market · US stocks', figma: '', note: 'The picker left of the tabs is on US: $ prices, US logos; tapping a stock opens its US stock page (us-stocks-13, which follows the user status).', tab: true, render: (go) => <Market market="us" tab="all" onTab={(t) => goToTab(go, t)} onSearch={() => go('search-24')} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} /> },
     { id: 'market-10', section: 'lists', name: 'Market · US · S&P 500 filter', figma: '', note: 'US list with the S&P 500 index applied (the US Stocks flow\'s E3 entry point). Filter options are the US ones.', tab: true, render: (go) => <Market market="us" filters={{ index: 'sp-500' }} onTab={(t) => goToTab(go, t)} onSearch={() => go('search-24')} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} /> },
     // ---- Watchlist (24 Nov, the user's brief; no Figma yet): Home's Watchlist shortcut opens it.
@@ -1148,6 +1152,8 @@ export function EditWatchlist({ confirmingDelete = false, onBack }: Props) {
 /* Tabs as pages: the track (a swipe drags it sideways) holds the current tab with the ones before and after just off
    either side. FLAG: hand-made swipe (shared/ui/useSwipeBetween) — L3 has no swipeable pages. */
 .viewport {
+  display: flex; /* the chain viewport → track → current panel → page fills the body, so an empty state can centre */
+  flex-direction: column;
   flex-shrink: 0;
   min-height: 100%;
   overflow: clip; /* both ways: a longer tab beside never stretches the page */
@@ -1155,7 +1161,26 @@ export function EditWatchlist({ confirmingDelete = false, onBack }: Props) {
 
 .track {
   position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   min-height: 100%;
+}
+
+.panel[data-side='current'] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* No stocks: the page takes the whole height and the L3 EmptyState sits in the middle of what's under the filter bar. */
+.page[data-empty] {
+  flex: 1;
+  justify-content: center;
+}
+
+.empty {
+  margin-block: auto;
 }
 
 .panel[data-side='before'],
@@ -1326,13 +1351,20 @@ export function Market({ market: initialMarket, tab: initialTab = 'all', filters
   const page = (id: MarketTab) => {
     const stocks = applyFilters(listFor(id, market), filters, market)
     return (
-      <div className={styles.page}>
+      <div className={styles.page} data-empty={stocks.length ? undefined : ''}>
         {stocks.length ? (
           <Section as="ul" aria-label={t(`tab.${id}`, { currency })}>
             {stocks.map((stock) => <li key={stock.symbol}><StockRow stock={stock} onOpen={stock.market === 'us' ? onOpenUs : onOpenStock} /></li>)}
           </Section>
         ) : (
-          <EmptyState title={t('empty.title')} description={t('empty.description')} />
+          // Centred in the space under the filter bar (1 Dec). When filters emptied the list, the way out is right
+          // here: Clear filters (Small, as L3 "Empty state"); otherwise the list itself is empty — pick another tab.
+          <EmptyState
+            className={styles.empty}
+            title={t('empty.title')}
+            description={t(applied.length ? 'empty.description' : 'empty.descriptionNoFilters')}
+            action={applied.length ? <Button variant="secondary" size="sm" onClick={() => setFilters({})}>{t('empty.clearFilters')}</Button> : undefined}
+          />
         )}
       </div>
     )
