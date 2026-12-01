@@ -703,6 +703,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 1 Dec: Hot picks heading drops its description — only "Hot picks" and its ⓘ, which opens "What are hot picks?": what they are, what sets them off, how fresh they are, what a tap does, and that they show what's moving, not what to buy (Got it).
 - 1 Dec: Hot picks rail shows 1.2 cards — each card is (rail − gap) / 1.2 wide (290 at 392), so a fifth of the next one peeks.
 - 1 Dec: F&O home hero label is one phrase — "Total Equity P&L" / "Today's Equity P&L" (Commodity the same) — instead of "Equity F&O • Total P&L".
 - 2026-12-01 · **Market signals exploration** (fno-90 … 95, `signals/`): signal card, sheet, home rail ± track record, Zing-style toast. Shared: toasts now clear the floating navbar (Screen.module.css).
@@ -9862,7 +9863,17 @@ function addMinutes(start: string, add: number) {
   "mSignals.toastBody": "{direction} · {contract} at {price} · valid for {minutes} min",
   "mSignals.view": "View",
   "mSignals.hotPicks": "Hot picks",
-  "mSignals.hotPicksSub": "Commodities on the move right now",
+  "mSignals.hotPicksInfo": "What are hot picks?",
+  "mSignals.info.what.title": "What they are",
+  "mSignals.info.what.text": "Commodities making a notable move right now. We watch prices all day; when one sets off a signal, it shows up here.",
+  "mSignals.info.why.title": "What sets them off",
+  "mSignals.info.why.text": "A move like crossing yesterday's high, the busiest 5 minutes of the day or a trend turning. The line at the bottom of each card says which, in green for up and red for down.",
+  "mSignals.info.when.title": "How fresh they are",
+  "mSignals.info.when.text": "Each card says when its signal fired. Picks come and go as the market moves, and the price on the card is live.",
+  "mSignals.info.tap.title": "Tap a card",
+  "mSignals.info.tap.text": "It opens that commodity's option chain, so you can see its contracts.",
+  "mSignals.info.note": "Hot picks show what's moving, not what to buy. Always decide for yourself.",
+  "mSignals.info.ok": "Got it",
   "mSignals.badge.volume.up": "Busiest 5 min of the day",
   "mSignals.badge.volume.down": "Busiest 5 min of the day",
   "mSignals.badge.candle.up": "Biggest 5-min move today",
@@ -16972,7 +16983,11 @@ function formatInr(value: number, digits: number) {
 ### `src/flows/fno/signals/HotPicks.tsx`
 
 ```tsx
+import { useId, useState } from 'react'
 import { Avatar } from '@l3/components/Avatar'
+import { BottomSheetHeader } from '@l3/components/BottomSheet'
+import { Button } from '@l3/components/Button'
+import { ButtonGroup } from '@l3/components/ButtonGroup'
 import { Card } from '@l3/components/Card'
 import { Icon } from '@l3/components/Icon'
 import { PriceChange } from '@l3/components/PriceChange'
@@ -16981,6 +16996,7 @@ import { Stack } from '@l3/components/Stack'
 import { msChevronRight, msTrendingDown, msTrendingUp } from '@l3/icons/material'
 import { inr } from '../../../shared/data/format'
 import { useLiveQuote } from '../../../shared/data/live'
+import { Sheet } from '../../../shared/ui/Sheet'
 import { t } from '../copy'
 import { headline, type MarketSignal } from './data'
 import styles from './Signals.module.css'
@@ -17016,15 +17032,44 @@ export function HotPickCard({ signal, onOpen }: { signal: MarketSignal; onOpen: 
   )
 }
 
-/** Hot picks (1 Dec, user): a section of the Commodities feed, a rail of simple cards. A card opens the option chain. */
+/**
+ * Hot picks (1 Dec, user): a section of the Commodities feed, a rail of simple cards. A card opens the option chain.
+ * The heading has no description (1 Dec, user): only "Hot picks" and its ⓘ, which opens the explainer sheet.
+ */
 export function HotPicks({ signals, onOpen }: { signals: MarketSignal[]; onOpen: (signal: MarketSignal) => void }) {
+  const [info, setInfo] = useState(false)
   return (
     <Stack gap="16" data-fno="hotpicks">
-      <SectionHeader className={styles.railHeader} title={t('mSignals.hotPicks')} description={t('mSignals.hotPicksSub')} />
+      <SectionHeader className={styles.railHeader} title={t('mSignals.hotPicks')} onInfo={() => setInfo(true)} infoLabel={t('mSignals.hotPicksInfo')} />
+      {info && <HotPicksInfoSheet onClose={() => setInfo(false)} />}
       <div className={styles.rail}>
         {signals.map((signal) => <HotPickCard key={signal.id} signal={signal} onOpen={() => onOpen(signal)} />)}
       </div>
     </Stack>
+  )
+}
+
+/** What hot picks are (the ⓘ by the heading): what they are, what sets them off, how fresh they are, what a tap does, and that they aren't advice. */
+function HotPicksInfoSheet({ onClose }: { onClose: () => void }) {
+  const headingId = useId()
+  const parts = ['what', 'why', 'when', 'tap'] as const
+  return (
+    <Sheet
+      labelledBy={headingId}
+      onClose={onClose}
+      header={<BottomSheetHeader size="sm" headingId={headingId} heading={t('mSignals.hotPicksInfo')} />}
+      footer={<ButtonGroup aria-label={t('mSignals.hotPicksInfo')}><Button size="lg" fullWidth onClick={onClose}>{t('mSignals.info.ok')}</Button></ButtonGroup>}
+    >
+      <Stack gap="24">
+        {parts.map((part) => (
+          <Stack key={part} gap="04">
+            <h3 className={styles.infoTitle}>{t(`mSignals.info.${part}.title`)}</h3>
+            <p className={styles.infoText}>{t(`mSignals.info.${part}.text`)}</p>
+          </Stack>
+        ))}
+        <p className={styles.infoText}>{t('mSignals.info.note')}</p>
+      </Stack>
+    </Sheet>
   )
 }
 ```
@@ -17263,6 +17308,10 @@ export function SignalSheet({ signal, onClose, onBuy }: { signal: MarketSignal; 
 .pickOutlook[data-direction='bearish'] { color: var(--l3-content-accent-indicator-down-default); }
 .pickOutlookText { font: var(--l3-text-label-12); flex: 1; }
 .pickChevron { color: var(--l3-content-secondary); }
+
+/* Hot picks explainer sheet: a Heading 14 line over a secondary Description 14 paragraph per part. */
+.infoTitle { margin: 0; font: var(--l3-text-heading-14); color: var(--l3-content-primary); }
+.infoText { margin: 0; font: var(--l3-text-description-14); color: var(--l3-content-secondary); }
 ```
 
 ### `src/flows/fno/signals/SignalsHome.tsx`
