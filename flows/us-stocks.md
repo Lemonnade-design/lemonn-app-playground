@@ -305,6 +305,7 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 1 Dec: Indian orders — "Load more" is a Small secondary button (the user's call; differs from the app's Large-button rule). 12 more space above "Active SIPs (n)".
 - 1 Dec: DASH note strip has no right margin — it runs to the card's right edge; Place at market stays 16 in, in line with the figures above.
 - 1 Dec: Indian order card DASH note — the green tint now fades into surface default instead of the grey footer fill, so it blends with the card.
 - 1 Dec: Indian pad — the boost "x4" is secondary Label 14 text at the bottom right of the quantity (was a tag), the quantity stays centred; the buy button reads "Buy 26 qty (x4)".
@@ -30631,6 +30632,8 @@ export function MaskImg({ src, w, h = w, className }: { src: string; w: number; 
   );
 }
 
+/* 1 Dec (user): 12 more above "Active SIPs (n)", so it sits 28 under the Total SIP amount card. */
+.sipHeading { padding-top: var(--l3-spacing-12); }
 /* "Active SIPs (n)" at Heading 16 (the app's section heading size). FLAG (L3 gap): SectionHeader has no size prop. */
 .sipHeading h2, .sipHeading h3 { font: var(--l3-text-heading-16); }
 ```
@@ -39418,7 +39421,7 @@ export function OrderDateGroups<T extends { id: string; placedAt: string }>({
       })}
       {hasMore && more === 'button' && (
         <Stack align="center">
-          <Button variant="secondary" size="lg" loading={loading} onClick={loadMore}>Load more</Button>
+          <Button variant="secondary" size="sm" loading={loading} onClick={loadMore}>Load more</Button>
         </Stack>
       )}
       {hasMore && more === 'scroll' && (

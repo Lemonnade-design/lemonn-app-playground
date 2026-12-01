@@ -703,6 +703,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 1 Dec: F&O home hero label is one phrase — "Total Equity P&L" / "Today's Equity P&L" (Commodity the same) — instead of "Equity F&O • Total P&L".
 - 2026-12-01 · **Market signals exploration** (fno-90 … 95, `signals/`): signal card, sheet, home rail ± track record, Zing-style toast. Shared: toasts now clear the floating navbar (Screen.module.css).
 - 30 Nov: Commodity calendar, All events (fno-38): a pre-release event's bulb note is two lines taking turns every 2 s (e.g. "Higher US inflation expected" → "Historically brings volatility to GoldM"; sample copy in data.ts eventNoteLines); after the release it stays the move since.
 - 2026-11-30 · **F&O Order Details** (fno-67 … 77, `positions/screens/OrderDetails.tsx`): every order card in Orders opens it. Lots × lot size (qty in units, MCX in the contract's unit), contract titles, facts by status, TP / TSL read only, trade history sheet for multi-fill orders, cancel confirmation → Order cancelled (back to Orders · Open) / Cancel failed, expired contracts without logo or dock. Order sample data extended (`FnoOrder`, o9 expired, o10 partly filled).
@@ -7626,7 +7627,7 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
   position: relative;
 }
 
-/* "EQUITY F&O • TOTAL P&L ⇕": a button — a tap switches Total ⇄ Today. */
+/* "TOTAL EQUITY P&L ⇕" (1 Dec, the user: one label, no dot): a button — a tap switches Total ⇄ Today. */
 .overline {
   display: inline-flex;
   align-items: center;
@@ -7648,13 +7649,6 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
   outline: 2px solid var(--l3-content-primary);
   outline-offset: var(--l3-spacing-04);
   border-radius: var(--l3-radius-04);
-}
-
-.dot {
-  width: var(--l3-size-04);
-  height: var(--l3-size-04);
-  border-radius: var(--l3-radius-full);
-  background: currentColor;
 }
 
 /* The P&L and its tag: one tap target (→ Positions), L3's press scale. */
@@ -8005,17 +7999,16 @@ export function PnlHero({ product, onPositions, onSignals, onTicker }: HeroProps
   const up = pnl.pct >= 0
   const pct = `${Math.abs(pnl.pct).toFixed(2)}%`
   const name = t(`v2.hero.${product}`)
-  const period = t(today ? 'v2.hero.today' : 'v2.hero.total')
+  // 1 Dec (user): one label, "Total Equity P&L" / "Today's Equity P&L" (Commodity the same), in place of "Equity F&O • Total P&L".
+  const period = t(today ? 'v2.hero.today' : 'v2.hero.total', { name })
   const open = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPositions() }
   }
   return (
-    <section className={styles.hero} data-product={product} aria-label={`${name} ${period}`}>
+    <section className={styles.hero} data-product={product} aria-label={period}>
       <span className={styles.wash} aria-hidden="true" />
       <Stack gap="12" align="center" className={styles.value}>
-        <button type="button" className={styles.overline} aria-label={t('v2.hero.switch', { period: t(today ? 'v2.hero.total' : 'v2.hero.today') })} onClick={() => setToday(!today)}>
-          {name}
-          <span className={styles.dot} aria-hidden="true" />
+        <button type="button" className={styles.overline} aria-label={t('v2.hero.switch', { period: t(today ? 'v2.hero.total' : 'v2.hero.today', { name }) })} onClick={() => setToday(!today)}>
           {period}
           <Icon icon={lmSwitchArrowVertical} size={16} />
         </button>
@@ -9732,10 +9725,10 @@ function addMinutes(start: string, add: number) {
   "order.lotsN": "{lots} lots",
   "order.lot1": "1 lot",
   "v2.tabs": "F&O products",
-  "v2.hero.equity": "Equity F&O",
-  "v2.hero.commodities": "Commodities",
-  "v2.hero.total": "Total P&L",
-  "v2.hero.today": "Today's P&L",
+  "v2.hero.equity": "Equity",
+  "v2.hero.commodities": "Commodity",
+  "v2.hero.total": "Total {name} P&L",
+  "v2.hero.today": "Today's {name} P&L",
   "v2.hero.switch": "Show {period}",
   "v2.hero.open": "{value}, {pct}. View positions",
   "v2.zing": "Zing signals: 2 new",
