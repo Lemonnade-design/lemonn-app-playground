@@ -305,6 +305,8 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 1 Dec: DASH note strip has no right margin — it runs to the card's right edge; Place at market stays 16 in, in line with the figures above.
+- 1 Dec: Indian order card DASH note — the green tint now fades into surface default instead of the grey footer fill, so it blends with the card.
 - 1 Dec: Indian pad — the boost "x4" is secondary Label 14 text at the bottom right of the quantity (was a tag), the quantity stays centred; the buy button reads "Buy 26 qty (x4)".
 - 1 Dec: Indian SIP card matches prod's (SipInvestmentCardV2): "5th of every month", a Boosted SIP • 4X tag and the status, then the stock and amount — no instalments, next date or "Regular SIP".
 - 1 Dec: Indian SIPs, checked against prod (ActiveStockSipsList): Total SIP amount shows only the label and amount (active SIPs' instalments added up; prod's API sends it), "Active SIPs (n)" heading above the list, and every sample SIP is monthly (prod has no weekly SIP).
@@ -38058,15 +38060,16 @@ export function CancelOrderSheet({ open, order, onKeep, onCancel }: { open: bool
 /* The DASH look (1 Dec, the user: "match prod's aesthetics, so it feels like a DASH thing"). The note box is a soft
    lime-green tint fading to the card's grey, with a thin green edge fading out to the right; "Place at market" gets the
    DASH green → yellow edge. Colours are the DASH palette (--app-dash-*), mixed with L3 surfaces so dark mode follows.
+   1 Dec (user): the tint fades into surface default (not the grey strip), so it blends with the card.
    FLAG (L3 gap): no AI / DASH accent family, no gradient surface for Card's footer strip, no gradient-bordered button. */
 .dashCard[data-footer] > :last-child {
   border: 1px solid transparent; /* 1px: the green edge */
   background:
     linear-gradient(
         90deg,
-        color-mix(in srgb, var(--app-dash-glow-1) 22%, var(--l3-surface-secondary)),
-        color-mix(in srgb, var(--app-dash-union-edge-3) 10%, var(--l3-surface-secondary)) 55%,
-        var(--l3-surface-secondary)
+        color-mix(in srgb, var(--app-dash-glow-1) 22%, var(--l3-surface-default)),
+        color-mix(in srgb, var(--app-dash-union-edge-3) 10%, var(--l3-surface-default)) 55%,
+        var(--l3-surface-default)
       )
       padding-box,
     linear-gradient(
@@ -39174,7 +39177,8 @@ function Cancelled({ order, fromLoader, onDone }: { order: CancelledOrder; fromL
 }
 /* A card with a footer strip (the Indian card's DASH note, 30 Nov, the user): the body keeps its 16; the grey strip is a
    rounded box (radius 12) inset 16 from the left, right and bottom, like the rest of the card's content — not edge to
-   edge. FLAG (L3 gap): L3's Card footer strip is full-bleed only; no inset / rounded option. */
+   edge. 1 Dec (user): no right margin — the strip runs to the card's right edge (its tint fades out there), the button
+   keeps 16 to the edge so it lines up with the figures above. FLAG (L3 gap): L3's Card footer strip is full-bleed only; no inset / rounded option. */
 .dayGroups[data-look='card'] .dayList > li > [data-interactive][data-variant][data-footer] {
   padding: 0;
 }
@@ -39182,9 +39186,9 @@ function Cancelled({ order, fromLoader, onDone }: { order: CancelledOrder; fromL
   padding: var(--l3-spacing-16);
 }
 .dayGroups[data-look='card'] .dayList > li > [data-footer] > :last-child {
-  margin: 0 var(--l3-spacing-16) var(--l3-spacing-16);
-  padding: var(--l3-spacing-12);
-  border-radius: var(--l3-radius-12);
+  margin: 0 0 var(--l3-spacing-16) var(--l3-spacing-16);
+  padding: var(--l3-spacing-12) var(--l3-spacing-16) var(--l3-spacing-12) var(--l3-spacing-12);
+  border-radius: var(--l3-radius-12) 0 0 var(--l3-radius-12);
 }
 
 @media (prefers-reduced-motion: reduce) {
