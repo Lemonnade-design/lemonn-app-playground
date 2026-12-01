@@ -10088,7 +10088,7 @@ function addMinutes(start: string, add: number) {
   "mSignals.toastHeading": "{headline}",
   "mSignals.toastBody": "{direction} · {contract} at {price} · valid for {minutes} min",
   "mSignals.view": "View",
-  "mSignals.hotPicks": "Hot picks",
+  "mSignals.hotPicks": "Hot picks ({count})",
   "mSignals.hotPicksInfo": "What are hot picks?",
   "mSignals.info.what.title": "What they are",
   "mSignals.info.what.text": "Commodities making a notable move on the 5m chart right now.",
@@ -17233,13 +17233,13 @@ function PickLine({ lines }: { lines: { up: boolean; text: string }[] }) {
 
 /**
  * Hot picks (1 Dec, user): a section of the Commodities feed, a rail of simple cards. A card opens the option chain.
- * The heading has no description (1 Dec, user): only "Hot picks" and its ⓘ, which opens the explainer sheet.
+ * The heading has no description (1 Dec, user): only "Hot picks (N)" — how many cards the rail holds — and its ⓘ, which opens the explainer sheet.
  */
 export function HotPicks({ signals, onOpen }: { signals: MarketSignal[]; onOpen: (signal: MarketSignal) => void }) {
   const [info, setInfo] = useState(false)
   return (
     <Stack gap="16" data-fno="hotpicks">
-      <SectionHeader className={styles.railHeader} title={t('mSignals.hotPicks')} onInfo={() => setInfo(true)} infoLabel={t('mSignals.hotPicksInfo')} />
+      <SectionHeader className={styles.railHeader} title={t('mSignals.hotPicks', { count: signals.length })} onInfo={() => setInfo(true)} infoLabel={t('mSignals.hotPicksInfo')} />
       {info && <HotPicksInfoSheet onClose={() => setInfo(false)} />}
       <div className={styles.rail}>
         {signals.map((signal) => <HotPickCard key={signal.id} signal={signal} onOpen={() => onOpen(signal)} />)}
