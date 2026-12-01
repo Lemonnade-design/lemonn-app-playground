@@ -894,6 +894,7 @@
     "src/flows/fno/sheets/SignalStrip.tsx",
     "src/flows/fno/sheets/SignalsSheet.module.css",
     "src/flows/fno/sheets/SignalsSheet.tsx",
+    "src/flows/fno/signals/HotPicks.tsx",
     "src/flows/fno/signals/SignalCard.tsx",
     "src/flows/fno/signals/SignalSheet.tsx",
     "src/flows/fno/signals/Signals.module.css",

@@ -703,8 +703,10 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 1 Dec: Hot picks rail shows 1.2 cards — each card is (rail − gap) / 1.2 wide (290 at 392), so a fifth of the next one peeks.
 - 1 Dec: F&O home hero label is one phrase — "Total Equity P&L" / "Today's Equity P&L" (Commodity the same) — instead of "Equity F&O • Total P&L".
 - 2026-12-01 · **Market signals exploration** (fno-90 … 95, `signals/`): signal card, sheet, home rail ± track record, Zing-style toast. Shared: toasts now clear the floating navbar (Screen.module.css).
+- 2026-12-01 · **Hot picks on the Commodities tab** (fno-08, `signals/HotPicks.tsx`): a section right under the commodity shortcuts: a rail of simple cards for everyday users (commodity picture, name, the contract, today's move; then the badge line: which of the 7 triggers fired, in plain words (busiest 5 min, biggest 5-min move, usual range, today's / yesterday's high or low, RSI 70 / 30, trend turned), in the up / down colour, chevron). MCX commodities (`commoditySignals`: CRUDEOIL, GOLDM, SILVERM, NATURALGAS). A card opens the option chain (fno-17).
 - 30 Nov: Commodity calendar, All events (fno-38): a pre-release event's bulb note is two lines taking turns every 2 s (e.g. "Higher US inflation expected" → "Historically brings volatility to GoldM"; sample copy in data.ts eventNoteLines); after the release it stays the move since.
 - 2026-11-30 · **F&O Order Details** (fno-67 … 77, `positions/screens/OrderDetails.tsx`): every order card in Orders opens it. Lots × lot size (qty in units, MCX in the contract's unit), contract titles, facts by status, TP / TSL read only, trade history sheet for multi-fill orders, cancel confirmation → Order cancelled (back to Orders · Open) / Cancel failed, expired contracts without logo or dock. Order sample data extended (`FnoOrder`, o9 expired, o10 partly filled).
 - 2026-11-30 · F&O home V2: 8 above the product tabs, so they don't crowd the top bar.
@@ -4980,6 +4982,8 @@ import { CommodityHeatmap } from './CommodityHeatmap'
 import { CommodityShortcuts } from './CommodityShortcuts'
 import { UpcomingEventsSection } from './AllEvents'
 import { PopularCommodities } from './PopularCommodities'
+import { HotPicks } from '../../signals/HotPicks'
+import { commoditySignals } from '../../signals/data'
 import parts from '../../components/HomeParts.module.css'
 
 type Props = {
@@ -5006,6 +5010,7 @@ export function CommoditiesFeed({ instrument, lists, onCommodity, onAsset, onPic
   // Expiring This Week is the final V5 · Timeline (user, 26 Nov); the other versions are archived (commodities/archive/).
   return <Stack gap="32" className={parts.feed}>
     <CommodityShortcuts onOpen={onCommodity} />
+    <HotPicks signals={commoditySignals} onOpen={onChain} />
     <UpcomingEventsSection onAsset={onAsset} onOptionChain={onChain} onScalper={onScalper} onViewAll={onExpiries} />
     <TradingChart instrument={instrument} onInstrument={onPicker} onChoose={onChoose} onDestination={onDestination} onChain={onChain} onScalper={onScalper} />
     <div className={parts.divider} />
@@ -9855,7 +9860,24 @@ function addMinutes(start: string, add: number) {
   "mSignals.disclaimer": "Worked means the premium rose 10% or more before the signal expired. Past results don't promise future ones.",
   "mSignals.toastHeading": "{headline}",
   "mSignals.toastBody": "{direction} · {contract} at {price} · valid for {minutes} min",
-  "mSignals.view": "View"
+  "mSignals.view": "View",
+  "mSignals.hotPicks": "Hot picks",
+  "mSignals.hotPicksSub": "Commodities on the move right now",
+  "mSignals.badge.volume.up": "Busiest 5 min of the day",
+  "mSignals.badge.volume.down": "Busiest 5 min of the day",
+  "mSignals.badge.candle.up": "Biggest 5-min move today",
+  "mSignals.badge.candle.down": "Biggest 5-min move today",
+  "mSignals.badge.bollinger.up": "Broke above its usual range",
+  "mSignals.badge.bollinger.down": "Broke below its usual range",
+  "mSignals.badge.dayHighLow.up": "Crossed today's high",
+  "mSignals.badge.dayHighLow.down": "Fell below today's low",
+  "mSignals.badge.rsi.up": "Strong buying · RSI above 70",
+  "mSignals.badge.rsi.down": "Strong selling · RSI below 30",
+  "mSignals.badge.prevHighLow.up": "Crossed yesterday's high",
+  "mSignals.badge.prevHighLow.down": "Fell below yesterday's low",
+  "mSignals.badge.supertrend.up": "Trend turned up",
+  "mSignals.badge.supertrend.down": "Trend turned down",
+  "mSignals.fired": "Fired {ago}"
 }
 ```
 
@@ -16947,6 +16969,66 @@ function formatInr(value: number, digits: number) {
 }
 ```
 
+### `src/flows/fno/signals/HotPicks.tsx`
+
+```tsx
+import { Avatar } from '@l3/components/Avatar'
+import { Card } from '@l3/components/Card'
+import { Icon } from '@l3/components/Icon'
+import { PriceChange } from '@l3/components/PriceChange'
+import { SectionHeader } from '@l3/components/SectionHeader'
+import { Stack } from '@l3/components/Stack'
+import { msChevronRight, msTrendingDown, msTrendingUp } from '@l3/icons/material'
+import { inr } from '../../../shared/data/format'
+import { useLiveQuote } from '../../../shared/data/live'
+import { t } from '../copy'
+import { headline, type MarketSignal } from './data'
+import styles from './Signals.module.css'
+
+/**
+ * One hot pick, kept simple for everyday users (1 Dec, user): which asset is moving (picture, name, when the signal fired, live price and today's
+ * move) and what set it off: the badge line ("Crossed yesterday's high", "Trend turned down"), in the up / down colour. No indicator, timer or track
+ * record here. The whole card opens the option chain (1 Dec, user).
+ */
+export function HotPickCard({ signal, onOpen }: { signal: MarketSignal; onOpen: () => void }) {
+  const up = signal.direction === 'bullish'
+  const name = signal.asset?.name ?? signal.underlying
+  const live = useLiveQuote(signal.underlying, signal.spot, signal.spotChange)
+  return (
+    <Card onClick={onOpen} className={styles.pick} aria-label={name}>
+      <span className={styles.pickTop}>
+        <Avatar src={signal.asset?.image} initials={name.slice(0, 2)} size={40} />
+        <span className={styles.pickName}>
+          <span className={styles.pickTitle}>{name}</span>
+          <span className={styles.pickFired}>{t('mSignals.fired', { ago: signal.firedAgo })}</span>
+        </span>
+        <span className={styles.pickPrice}>
+          <span className={styles.pickPriceValue}>{inr(live.price)}</span>
+          <PriceChange value={live.changePct} unit="percent" size="sm" />
+        </span>
+      </span>
+      <span className={styles.pickOutlook} data-direction={signal.direction}>
+        <Icon icon={up ? msTrendingUp : msTrendingDown} size={16} />
+        <span className={styles.pickOutlookText}>{signal.badge ? t(`mSignals.badge.${signal.badge}.${up ? 'up' : 'down'}`) : headline(signal)}</span>
+        <Icon icon={msChevronRight} size={16} className={styles.pickChevron} />
+      </span>
+    </Card>
+  )
+}
+
+/** Hot picks (1 Dec, user): a section of the Commodities feed, a rail of simple cards. A card opens the option chain. */
+export function HotPicks({ signals, onOpen }: { signals: MarketSignal[]; onOpen: (signal: MarketSignal) => void }) {
+  return (
+    <Stack gap="16" data-fno="hotpicks">
+      <SectionHeader className={styles.railHeader} title={t('mSignals.hotPicks')} description={t('mSignals.hotPicksSub')} />
+      <div className={styles.rail}>
+        {signals.map((signal) => <HotPickCard key={signal.id} signal={signal} onOpen={() => onOpen(signal)} />)}
+      </div>
+    </Stack>
+  )
+}
+```
+
 ### `src/flows/fno/signals/SignalCard.tsx`
 
 ```tsx
@@ -17132,6 +17214,8 @@ export function SignalSheet({ signal, onClose, onBuy }: { signal: MarketSignal; 
 .rail { display: flex; gap: var(--l3-spacing-12); overflow-x: auto; padding-inline: var(--l3-spacing-16); scroll-snap-type: x mandatory; scroll-padding-inline: var(--l3-spacing-16); scrollbar-width: none; }
 .rail::-webkit-scrollbar { display: none; }
 .railHeader { padding-inline: var(--l3-spacing-16); }
+/* Section headings at 16, like Upcoming Events. L3 gap: SectionHeader has no 16 size. */
+.railHeader.railHeader h2 { font: var(--l3-text-heading-16); }
 
 .card.card { flex: none; width: var(--fno-signal-card-width); scroll-snap-align: start; display: flex; flex-direction: column; gap: var(--l3-spacing-12); }
 
@@ -17157,12 +17241,28 @@ export function SignalSheet({ signal, onClose, onBuy }: { signal: MarketSignal; 
 .bar { width: 100%; }
 
 /* The sheet. */
-.sheetBody { padding: var(--l3-spacing-16); }
+/* No padding of its own: the L3 sheet content already brings 16 (1 Dec, user: fix the double padding). */
+.sheetBody { padding: 0; }
 .spot { display: inline-flex; align-items: center; gap: var(--l3-spacing-06); font: var(--l3-text-label-12); color: var(--l3-content-secondary); margin-left: auto; }
 .whyBig { font: var(--l3-text-heading-24); color: var(--l3-content-primary); font-variant-numeric: tabular-nums; }
 .stat { flex: 1; }
 .statValue { font: var(--l3-text-label-16); color: var(--l3-content-primary); }
 .fine { margin: 0; font: var(--l3-text-description-12); color: var(--l3-content-secondary); }
+
+/* Hot picks' simple card (Commodities tab): asset row, then what may happen next. */
+.pick.pick { flex: none; width: calc((100% - var(--l3-spacing-12)) / 1.2); /* 1 Dec (user): 1.2 cards in view — one card, the gap, a fifth of the next */ scroll-snap-align: start; display: flex; flex-direction: column; gap: var(--l3-spacing-12); }
+.pickTop { display: flex; align-items: center; gap: var(--l3-spacing-12); }
+.pickName { display: flex; flex-direction: column; gap: var(--l3-spacing-02); flex: 1; min-width: 0; }
+.pickTitle { font: var(--l3-text-label-14); color: var(--l3-content-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* When the signal fired: says the move is fresh (1 Dec, user). */
+.pickFired { font: var(--l3-text-description-12); color: var(--l3-content-secondary); white-space: nowrap; }
+/* Live price over today's change, right-aligned. */
+.pickPrice { display: flex; flex-direction: column; align-items: flex-end; gap: var(--l3-spacing-02); }
+.pickPriceValue { font: var(--l3-text-label-14); color: var(--l3-content-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pickOutlook { display: flex; align-items: center; gap: var(--l3-spacing-06); padding-top: var(--l3-spacing-12); border-top: 1px solid var(--l3-border-light); color: var(--l3-content-accent-indicator-up-default); }
+.pickOutlook[data-direction='bearish'] { color: var(--l3-content-accent-indicator-down-default); }
+.pickOutlookText { font: var(--l3-text-label-12); flex: 1; }
+.pickChevron { color: var(--l3-content-secondary); }
 ```
 
 ### `src/flows/fno/signals/SignalsHome.tsx`
@@ -17234,8 +17334,19 @@ export function SignalsHome({ placement, open: initialOpen, expired = false, onB
  * From the brief: what happened and what triggered it, why it matters (the indicator and its value), bullish or
  * bearish, which contract (strike, expiry, price), and that it won't stay relevant for long. Sample data, not live.
  */
+import crudeOil from '../commodities/assets/crude-oil.png'
+import gold from '../commodities/assets/gold.png'
+import naturalGas from '../commodities/assets/natural-gas.png'
+import silver from '../commodities/assets/silver.png'
+
 export type SignalDirection = 'bullish' | 'bearish'
 export type SignalOutcome = 'hit' | 'miss'
+/**
+ * The seven signal triggers (PM's list, 1 Dec): biggest 5-min volume · biggest 5-min candle · Bollinger band (20, 2) ·
+ * today's high / low · RSI (14) 70 / 30 · yesterday's high / low · Supertrend (10, 3). Each has a short badge line in
+ * plain words (copy `mSignals.badge.<trigger>.up|down`); the direction comes from the signal.
+ */
+export type SignalTrigger = 'volume' | 'candle' | 'bollinger' | 'dayHighLow' | 'rsi' | 'prevHighLow' | 'supertrend'
 
 export type MarketSignal = {
   id: string
@@ -17260,6 +17371,10 @@ export type MarketSignal = {
   secondsLeft: number
   /** How this kind of signal on this underlying has done in the last 30 days. */
   record: { hits: number; total: number; avgMove: number; recent: SignalOutcome[] }
+  /** Hot picks' simple card: the asset as people know it, with its picture. */
+  asset?: { name: string; image: string }
+  /** Hot picks' badge line: which of the seven triggers fired. */
+  badge?: SignalTrigger
 }
 
 export const marketSignals: MarketSignal[] = [
@@ -17294,6 +17409,42 @@ export const marketSignals: MarketSignal[] = [
     contract: { strike: 79400, type: 'PE', expiry: '5 Dec', price: 214.2, change: 31.6, lot: 20 },
     firedAgo: '4 min ago', validMinutes: 10, secondsLeft: 3 * 60 + 30,
     record: { hits: 7, total: 13, avgMove: 14.5, recent: ['hit', 'miss', 'miss', 'hit', 'hit', 'miss', 'hit', 'miss', 'hit', 'hit'] },
+  },
+]
+
+/** Hot picks on the Commodities tab (1 Dec, user): the same signal card, on MCX commodities. Sample data, not live. */
+export const commoditySignals: MarketSignal[] = [
+  {
+    id: 'crude-breakout', badge: 'prevHighLow', asset: { name: 'Crude Oil', image: crudeOil }, underlying: 'CRUDEOIL', kind: 'Breakout', direction: 'bullish',
+    trigger: "broke above this week's high", spot: 5912, spotChange: 1.84,
+    indicator: { name: 'RSI · 15 min', value: '68.9', meaning: 'Close to 70: buyers are taking over' },
+    contract: { strike: 5950, type: 'CE', expiry: '16 Dec', price: 118.4, change: 22.6, lot: 100 },
+    firedAgo: '3 min ago', validMinutes: 20, secondsLeft: 16 * 60 + 20,
+    record: { hits: 14, total: 21, avgMove: 18.7, recent: ['hit', 'hit', 'miss', 'hit', 'miss', 'hit', 'hit', 'hit', 'miss', 'hit'] },
+  },
+  {
+    id: 'gold-reversal', badge: 'supertrend', asset: { name: 'Gold Mini', image: gold }, underlying: 'GOLDM', kind: 'Reversal', direction: 'bearish',
+    trigger: 'turned down after a 3-day rise', spot: 128450, spotChange: -0.62,
+    indicator: { name: 'RSI · 1 hour', value: '73.5', meaning: 'Above 70 and falling: the rise is running out' },
+    contract: { strike: 128000, type: 'PE', expiry: '24 Dec', price: 842, change: 9.8, lot: 10 },
+    firedAgo: '6 min ago', validMinutes: 30, secondsLeft: 23 * 60 + 45,
+    record: { hits: 10, total: 16, avgMove: 15.2, recent: ['miss', 'hit', 'hit', 'hit', 'miss', 'hit', 'miss', 'hit', 'hit', 'hit'] },
+  },
+  {
+    id: 'silver-volume', badge: 'volume', asset: { name: 'Silver Mini', image: silver }, underlying: 'SILVERM', kind: 'Volume spike', direction: 'bullish',
+    trigger: 'is trading 2.6× its usual volume', spot: 162300, spotChange: 1.12,
+    indicator: { name: 'Volume vs 20-day average', value: '2.6×', meaning: 'Big buyers stepping in' },
+    contract: { strike: 163000, type: 'CE', expiry: '24 Dec', price: 1265, change: 14.3, lot: 5 },
+    firedAgo: '2 min ago', validMinutes: 25, secondsLeft: 22 * 60 + 10,
+    record: { hits: 8, total: 13, avgMove: 17.9, recent: ['hit', 'miss', 'hit', 'hit', 'miss', 'hit', 'hit', 'miss', 'hit', 'hit'] },
+  },
+  {
+    id: 'natgas-momentum', badge: 'rsi', asset: { name: 'Natural Gas', image: naturalGas }, underlying: 'NATURALGAS', kind: 'Momentum', direction: 'bearish',
+    trigger: 'is losing momentum', spot: 362.4, spotChange: -1.46,
+    indicator: { name: 'MACD · 15 min', value: '−2.8', meaning: 'Below the signal line: selling is picking up' },
+    contract: { strike: 360, type: 'PE', expiry: '22 Dec', price: 14.6, change: 11.5, lot: 1250 },
+    firedAgo: '4 min ago', validMinutes: 15, secondsLeft: 4 * 60 + 15,
+    record: { hits: 9, total: 17, avgMove: 13.4, recent: ['miss', 'hit', 'miss', 'hit', 'hit', 'miss', 'hit', 'miss', 'hit', 'hit'] },
   },
 ]
 
