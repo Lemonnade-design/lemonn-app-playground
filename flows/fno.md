@@ -703,6 +703,10 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 1 Dec 2026 — Hot pick layout V3: the arrow comes off the picture and sits at the end of the line, right after its text.
+- 1 Dec 2026 — Hot pick layout V3 badge moves to the picture's bottom-left.
+- 1 Dec 2026 — Hot pick layout V3 badge: no border, arrow 16 (was 12), the white disc hugs it with no padding.
+- 1 Dec 2026 — Hot pick layout V3: the green / red arrow moves off the line onto the picture's bottom-right as a badge on a white disc (like an avatar status dot); the line under the name is text only. L3 gap: Avatar has no badge slot.
 - 1 Dec 2026 — Hot pick layout V3: a subtle tertiary Tag (sm) beside the asset name says when the signal flashed ("3 min ago").
 - 1 Dec 2026 — Hot pick layout V3: the line under the name is in Description 12 (was Label 12), still green / red.
 - 1 Dec 2026 — Hot pick layout V3: the big picture (Avatar 40) is back; the asset name and the taking-turns line stack beside it, the line starting right under the name.
@@ -17703,6 +17707,11 @@ export function SignalSheet({ signal, onClose, onBuy }: { signal: MarketSignal; 
 /* Layout V3: the name with the "3 min ago" tag beside it (1 Dec, user). */
 .pickTitleRow { display: flex; align-items: center; gap: var(--l3-spacing-08); min-width: 0; }
 .pickTitleRow .pickTitle { min-width: 0; }
+/* Layout V3 (1 Dec, user): the arrow sits at the end of the line, right after the text (not on the picture, not before
+   the text). */
+.pickNameCol .pickLineIcon { order: 2; }
+.pickNameCol .pickOutlookLine,
+.pickNameCol .pickOutlookText { flex: 0 1 auto; }
 ```
 
 ### `src/flows/fno/signals/SignalsHome.tsx`
