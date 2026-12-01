@@ -703,6 +703,14 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 1 Dec 2026 — Heading in title case: "7 Signals Live" (user).
+- 1 Dec 2026 — The section heading reads "{count} Signals live" ("7 Signals live"; was "Signals flashing now (7)", user).
+- 1 Dec 2026 — Signals flashing now: the record reads "4/5 profitable" over "Past 5 signals", without the double arrow (user; TrendBadge gets `arrow={false}`).
+- 1 Dec 2026 — Signals flashing now: the W / L pills are gone (user). On the far right of the heading, the same read-out as the chart's "Strong Downtrend / Since …" (TrendBadge): "4 out of 5 profitable" in up / down colour over "Past 5 signals", with the double arrow. At 360 the heading wraps to two lines instead of being cut off (L3 gap: SectionHeader title is one line only).
+- 1 Dec 2026 — Signals flashing now: the record reads "Previous 5" (was "Past 5", user).
+- 1 Dec 2026 — Signals flashing now: the Past 5 W / L tags are full circles, 1:1, 20 across (user). L3 gap: Tag has no round shape.
+- 1 Dec 2026 — Hot picks → "Signals flashing now (N)" (PM mock): under the heading, "Past 5" and the last five outcomes as L3 Tags (tertiary sm, profit W / loss L; `hotPicksRecent` in signals/data.ts). In the PM mock the record sat right of the heading, but at heading 16 it cuts the title off at 360–392, so it sits in SectionHeader's description line. Card subtitle: the contract with its moneyness ("5950 CE · ATM", within 1% of the live price = ATM) in place of "Fired 3 min ago". ⓘ / sheet title: "What are these signals?".
+- 1 Dec 2026 — Hot picks explainer sheet: new copy from the user — "How fresh they are" now reads "Picks appear the moment a signal fires; prices are live."; a fourth part "When are they removed" — "After 10 minutes, since these signals capture short-term momentum." (`mSignals.info.removed.*`).
 - 1 Dec: Hot picks heading drops its description — only "Hot picks" and its ⓘ, which opens "What are hot picks?": what they are, what sets them off, how fresh they are, what a tap does, and that they show what's moving, not what to buy (Got it).
 - 1 Dec: F&O home V2 is the default ("F&O home" setting). Its hero ends in the big cards (Zing card + index cards) for good: the "Hero cards" setting is gone and V1 · Ticker (Zing chip + running ticker capsule, pinned under the tabs on scroll) is archived in `archive/HeroTickerV1.tsx` (+ its CSS, the heroTicker data and the sticky hook).
 - 1 Dec: Hot picks rail shows 1.2 cards — each card is (rail − gap) / 1.2 wide (290 at 392), so a fifth of the next one peeks.
@@ -10088,14 +10096,19 @@ function addMinutes(start: string, add: number) {
   "mSignals.toastHeading": "{headline}",
   "mSignals.toastBody": "{direction} · {contract} at {price} · valid for {minutes} min",
   "mSignals.view": "View",
-  "mSignals.hotPicks": "Hot picks ({count})",
-  "mSignals.hotPicksInfo": "What are hot picks?",
+  "mSignals.hotPicks": "{count} Signals Live",
+  "mSignals.option": "{strike} {type} · {moneyness}",
+  "mSignals.profitable": "{hits}/{count} profitable",
+  "mSignals.past": "Past {count} signals",
+  "mSignals.hotPicksInfo": "What are these signals?",
   "mSignals.info.what.title": "What they are",
   "mSignals.info.what.text": "Commodities making a notable move on the 5m chart right now.",
   "mSignals.info.why.title": "What sets them off",
   "mSignals.info.why.text": "A 5m move like a new day high, the busiest 5 minutes or a trend flip. Green means up, red means down.",
   "mSignals.info.when.title": "How fresh they are",
-  "mSignals.info.when.text": "Picks appear as signals fire and drop off as the market moves; prices are live.",
+  "mSignals.info.when.text": "Picks appear the moment a signal fires; prices are live.",
+  "mSignals.info.removed.title": "When are they removed",
+  "mSignals.info.removed.text": "After 10 minutes, since these signals capture short-term momentum.",
   "mSignals.info.note": "Shows what's happening on charts, not what to buy or sell. Always decide for yourself.",
   "mSignals.info.ok": "Got it",
   "mSignals.badge.volume.up": "Price rose with highest volume in 5m",
@@ -17251,7 +17264,7 @@ export function HotPicks({ signals, onOpen }: { signals: MarketSignal[]; onOpen:
 /** What hot picks are (the ⓘ by the heading): what they are, what sets them off, how fresh they are, what a tap does, and that they aren't advice. */
 function HotPicksInfoSheet({ onClose }: { onClose: () => void }) {
   const headingId = useId()
-  const parts = ['what', 'why', 'when'] as const
+  const parts = ['what', 'why', 'when', 'removed'] as const
   return (
     <Sheet
       labelledBy={headingId}

@@ -185,6 +185,30 @@
       "figmaUrl": ""
     },
     {
+      "id": "market-19",
+      "name": "Watchlist · add stocks",
+      "figma": "",
+      "note": "From the + in the list header (on All: the market\\",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "market-20",
+      "name": "Watchlist · add stocks · typed",
+      "figma": "",
+      "note": "Typing narrows the list by symbol or name: \"Stocks (N)\". ✕ clears the field. No match: the L3 empty state with a Small Clear search.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "market-21",
+      "name": "Watchlist · add stocks · pick list",
+      "figma": "",
+      "note": "From \"Adding to\": the market\\",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
       "id": "market-16",
       "name": "Watchlist · edit",
       "figma": "",
@@ -207,6 +231,8 @@
   ],
   "files": [
     "src/flows/market/README.md",
+    "src/flows/market/components/AddStockList.module.css",
+    "src/flows/market/components/AddStockList.tsx",
     "src/flows/market/components/SideTabs.module.css",
     "src/flows/market/components/SideTabs.tsx",
     "src/flows/market/components/StockRow.tsx",
@@ -220,10 +246,13 @@
     "src/flows/market/screens/Market.tsx",
     "src/flows/market/screens/Watchlist.module.css",
     "src/flows/market/screens/Watchlist.tsx",
+    "src/flows/market/screens/WatchlistSearch.module.css",
+    "src/flows/market/screens/WatchlistSearch.tsx",
     "src/flows/market/sheets/CreateWatchlistSheet.module.css",
     "src/flows/market/sheets/CreateWatchlistSheet.tsx",
     "src/flows/market/sheets/FilterSheet.module.css",
     "src/flows/market/sheets/FilterSheet.tsx",
+    "src/flows/market/sheets/PickWatchlistSheet.tsx",
     "src/flows/market/sheets/SortWatchlistSheet.module.css",
     "src/flows/market/sheets/SortWatchlistSheet.tsx"
   ],

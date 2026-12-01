@@ -26,6 +26,9 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/market · m
 | `market-13` | Watchlist · another list | — | — | The second tab (Banking Giants) picked. |
 | `market-14` | Watchlist · create | — | — | From "+ New": the name field (typing, keyboard up) and Create, off until something is typed. Create adds the list as the last tab and opens it. |
 | `market-15` | Watchlist · sort by | — | — | From the header\ |
+| `market-19` | Watchlist · add stocks | — | — | From the + in the list header (on All: the market\ |
+| `market-20` | Watchlist · add stocks · typed | — | — | Typing narrows the list by symbol or name: "Stocks (N)". ✕ clears the field. No match: the L3 empty state with a Small Clear search. |
+| `market-21` | Watchlist · add stocks · pick list | — | — | From "Adding to": the market\ |
 | `market-16` | Watchlist · edit | — | `market-11` | From the header\ |
 | `market-17` | Watchlist · edit · delete watchlist | — | `market-11` | Delete watchlist asks first: a sheet with the large header (a bin icon, "Delete Momentum Plays?" and what happens), then Cancel · Delete. |
 
@@ -163,6 +166,8 @@ card is used by every stock list in the app.
 - **List divider** — ListCell has no divider option; the stock rows draw their own 1px hairline (`StockListCard` `look="list"`).
 
 ### Changelog
+- 1 Dec 2026 — Watchlist (market-11): the list header's + (add stocks to this list) is hidden for now (user); `SHOW_ADD_STOCKS` in Watchlist.tsx brings it back. Add stocks stays reachable from the empty state.
+- 1 Dec 2026 — Watchlist (market-11): the top bar's + reads "+ New" (L3 Button tertiary sm, icon + label) instead of the icon-only action (user).
 - 1 Dec: Filter sheet content matched to prod (the user's real-app screenshots): groups in prod's order (Quick filters, Indices, Market cap, Sectors, Sort by); Indices, Market cap, Sectors and Sort pick one (radio); no stock counts, no "Pick one / any" hint, dock Cancel · Apply; prod's index list (+ Nifty100 Liq 15) and sector order (+ Agriculture, Consumer discretionary); long names wrap.
 - 2026-11-28 · Screens reached only inside another screen (a tab, filter, sheet or setting) are marked `stateOf` that screen, so `npm run where -- --unlinked` lists only screens no tap reaches.
 - Screen notes for Watchlist, Edit watchlist and Delete brought up to date (header, star, toast, large delete header).
@@ -226,6 +231,114 @@ card is used by every stock list in the app.
 
 
 ## Source — this flow
+
+### `src/flows/market/components/AddStockList.module.css`
+
+```css
+/* As Search's result rows (search/components/ResultList.module.css), Figma "search stock listing": the row (Info) and, on the right, the 56 wide bookmark column (16 · 24 · 16). The
+   row is a horizontal Stack; it stays positioned for its separator line. */
+.row {
+  position: relative;
+}
+
+/* Figma "sepe": a 1px border/light line under each row, 16 in from both edges. */
+.row::after {
+  content: '';
+  position: absolute;
+  inset: auto var(--l3-spacing-16) 0;
+  height: 1px; /* hairline */
+  background: var(--l3-border-light);
+  pointer-events: none;
+}
+
+.cell {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* The row's own 16 right padding, the 24 icon, then 16 to the screen edge = Figma's 56 CTA column. */
+.bookmark {
+  flex: none;
+  margin-inline-end: var(--l3-spacing-16);
+}
+
+/* Price over its detail, right-aligned. 2 apart: the layout blocks' spacing steps start at 4. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--l3-spacing-02);
+}
+
+.value {
+  font: var(--l3-text-label-12); /* L3/Label/12 */
+  color: var(--l3-content-primary);
+  white-space: nowrap;
+}
+```
+
+### `src/flows/market/components/AddStockList.tsx`
+
+```tsx
+import { Avatar } from '@l3/components/Avatar'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { ListCell } from '@l3/components/ListCell'
+import { PriceChange } from '@l3/components/PriceChange'
+import { Stack } from '@l3/components/Stack'
+import { lmWatchlistAdd, lmWatchlistAdded } from '@l3/icons/lemonnade'
+import { useLiveQuote } from '../../../shared/data/live'
+import { inr } from '../../../shared/data/format'
+import { Usd } from '../../../shared/money'
+import type { MarketStock } from '../data'
+import { t } from '../copy'
+import styles from './AddStockList.module.css'
+
+/**
+ * The watchlist search's results, drawn as Search's result rows (L3 ListCell plain, small, breathable, a hairline under
+ * each, 16 in): logo · name + symbol · price over change · the bookmark (L3 Ghost icon button, the L3 custom icons
+ * watchlist_add / watchlist_added). The bookmark adds the stock to the list being filled, or takes it out.
+ */
+export function AddStockList({ stocks, label, listName, inList, onToggle, onOpen }: { stocks: MarketStock[]; label: string; listName: string; inList: string[]; onToggle: (stock: MarketStock) => void; onOpen?: (stock: MarketStock) => void }) {
+  return (
+    <Stack as="ul" aria-label={label}>
+      {stocks.map((stock) => <Row key={stock.symbol} stock={stock} listName={listName} added={inList.includes(stock.symbol)} onToggle={() => onToggle(stock)} onOpen={() => onOpen?.(stock)} />)}
+    </Stack>
+  )
+}
+
+function Row({ stock, listName, added, onToggle, onOpen }: { stock: MarketStock; listName: string; added: boolean; onToggle: () => void; onOpen: () => void }) {
+  const live = useLiveQuote(stock.symbol, stock.price, stock.changePct)
+  return (
+    <Stack as="li" direction="horizontal" align="center" className={styles.row}>
+      <ListCell
+        className={styles.cell}
+        size="sm"
+        density="breathable"
+        as="button"
+        iconLeft={<Avatar initials={stock.initials} src={stock.logoUrl} size={32} />}
+        label={stock.name}
+        description={stock.symbol}
+        trailing={
+          <span className={styles.stack}>
+            <span className={styles.value}>{stock.market === 'us' ? <Usd value={live.price} layout="inline" /> : inr(live.price)}</span>
+            <PriceChange value={live.changePct} size="sm" />
+          </span>
+        }
+        onClick={onOpen}
+      />
+      <Button
+        className={styles.bookmark}
+        variant="ghost"
+        iconLeft={<Icon icon={added ? lmWatchlistAdded : lmWatchlistAdd} />}
+        aria-label={t(added ? 'watchlist.search.remove' : 'watchlist.search.add', { stock: stock.name, list: listName })}
+        aria-pressed={added}
+        onClick={onToggle}
+      />
+    </Stack>
+  )
+}
+```
 
 ### `src/flows/market/components/SideTabs.module.css`
 
@@ -431,8 +544,8 @@ export function StockRow({ stock, onOpen }: { stock: MarketStock; onOpen?: (symb
   "sheet.show": "Show {count} stocks",
   "watchlist.title": "Watchlist",
   "watchlist.back": "Back",
-  "watchlist.new": "New",
   "watchlist.newLabel": "Create a new watchlist",
+  "watchlist.new": "New",
   "watchlist.tabsLabel": "Your watchlists",
   "watchlist.empty.title": "No stocks in {name} yet",
   "watchlist.empty.description": "Search for a stock and tap its bookmark to add it here.",
@@ -465,7 +578,24 @@ export function StockRow({ stock, onOpen }: { stock: MarketStock; onOpen?: (symb
   "watchlist.delete.title": "Delete {name}?",
   "watchlist.delete.description": "The watchlist and its stocks go. The stocks stay in your other watchlists.",
   "watchlist.delete.cancel": "Cancel",
-  "watchlist.delete.confirm": "Delete"
+  "watchlist.delete.confirm": "Delete",
+  "watchlist.addStocksLabel": "Add stocks to this watchlist",
+  "watchlist.search.field": "Search stocks to add",
+  "watchlist.search.clear": "Clear search",
+  "watchlist.search.addingTo": "Adding to",
+  "watchlist.search.pickLabel": "Adding to {list}. Change watchlist",
+  "watchlist.search.pickTitle": "Add to",
+  "watchlist.search.stocksCount": "{count} stocks",
+  "watchlist.search.popular": "Popular stocks",
+  "watchlist.search.results": "Stocks ({count})",
+  "watchlist.search.resultsLabel": "Matching stocks",
+  "watchlist.search.add": "Add {stock} to {list}",
+  "watchlist.search.remove": "Remove {stock} from {list}",
+  "watchlist.search.added": "{stock} added to {list}",
+  "watchlist.search.removed": "{stock} removed from {list}",
+  "watchlist.search.empty.title": "No stocks found",
+  "watchlist.search.empty.description": "Try another name or symbol",
+  "watchlist.search.empty.clear": "Clear search"
 }
 ```
 
@@ -801,7 +931,7 @@ export const watchlistStocks = (list: Watchlist, market: Market): MarketStock[] 
  * Editing a list (Edit watchlist page). API: PATCH /watchlists/:id { name, symbols } → Watchlist;
  * DELETE /watchlists/:id. In the prototype the lists above change in place, for as long as the app is open.
  */
-const findWatchlist = (id: string): { market: Market; list: Watchlist } | undefined => {
+export const findWatchlist = (id: string): { market: Market; list: Watchlist } | undefined => {
   for (const market of ['in', 'us'] as const) {
     const list = watchlistsFor(market).find((l) => l.id === id)
     if (list) return { market, list }
@@ -851,6 +981,34 @@ export function sortWatchlistStocks(stocks: MarketStock[], sort: WatchlistSort):
   if (sort === 'name') sorted.sort((a, b) => a.symbol.localeCompare(b.symbol))
   return sorted
 }
+
+/**
+ * Adding stocks from the Watchlist's + (1 Dec, the user's brief): a search of its own that adds straight to the list it
+ * was opened from (switchable at the top). API: POST /watchlists/:id/symbols { symbol } · DELETE /watchlists/:id/symbols/:symbol.
+ * In the prototype the list changes in place, like Edit.
+ */
+let addingTo = sampleWatchlists.in[0].id
+/** The list the watchlist search opens on (set by the Watchlist's +). */
+export const searchForWatchlist = (id: string) => { addingTo = id }
+export const watchlistSearchTarget = () => findWatchlist(addingTo) ?? { market: 'in' as Market, list: sampleWatchlists.in[0] }
+
+/** Adds a stock to the end of a list, or takes it out if it's already there. Returns whether it's in the list now. */
+export function toggleInWatchlist(id: string, symbol: string): boolean {
+  const found = findWatchlist(id)
+  if (!found) return false
+  const { list } = found
+  if (list.symbols.includes(symbol)) { list.symbols = list.symbols.filter((s) => s !== symbol); return false }
+  list.symbols = [...list.symbols, symbol]
+  return true
+}
+
+/** The market's stocks matching a query (symbol or name, any case). '' = the market's popular stocks (its first ten). */
+export function searchStocks(market: Market, query: string): MarketStock[] {
+  const all = market === 'us' ? usUniverse : indiaUniverse()
+  const q = query.trim().toLowerCase()
+  if (!q) return all.slice(0, 10)
+  return all.filter((x) => x.symbol.toLowerCase().includes(q) || x.name.toLowerCase().includes(q))
+}
 ```
 
 ### `src/flows/market/index.tsx`
@@ -863,6 +1021,8 @@ import type { Flow } from '../types'
 import { Market } from './screens/Market'
 import { Watchlist } from './screens/Watchlist'
 import { EditWatchlist } from './screens/EditWatchlist'
+import { WatchlistSearch } from './screens/WatchlistSearch'
+import { findWatchlist, returnToWatchlist, searchForWatchlist } from './data'
 import { usePreview } from '../../shared/prototype'
 import type { Go } from '../types'
 
@@ -872,9 +1032,15 @@ import type { Go } from '../types'
  * (shared 2026-10-17; no Figma yet), with the filter sheet redesigned in L3.
  */
 /** Back from Watchlist: wherever it was opened from (Home's IND / US tab), else the Stocks home. */
-function WatchlistPage({ go, ...props }: { go: Go } & Omit<Parameters<typeof Watchlist>[0], 'onBack' | 'onEdit' | 'onAddStocks' | 'onOpenUs' | 'onOpenStock'>) {
+function WatchlistPage({ go, ...props }: { go: Go } & Omit<Parameters<typeof Watchlist>[0], 'onBack' | 'onEdit' | 'onAddStocks' | 'onSearch' | 'onOpenUs' | 'onOpenStock'>) {
   const { back } = usePreview()
-  return <Watchlist {...props} onEdit={() => go('market-16')} onBack={() => { if (!back?.()) go('stocks-01') }} onAddStocks={(m) => go(m === 'us' ? 'search-29' : 'search-01')} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} />
+  return <Watchlist {...props} onEdit={() => go('market-16')} onBack={() => { if (!back?.()) go('stocks-01') }} onAddStocks={(m) => go(m === 'us' ? 'search-29' : 'search-01')} onSearch={(id) => { searchForWatchlist(id); go('market-19') }} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} />
+}
+
+/** The watchlist search: back lands on the Watchlist, on the list being filled. */
+function WatchlistSearchPage({ go, ...props }: { go: Go } & Omit<Parameters<typeof WatchlistSearch>[0], 'onBack' | 'onOpen'>) {
+  const { back } = usePreview()
+  return <WatchlistSearch {...props} onBack={(id) => { returnToWatchlist({ market: findWatchlist(id)?.market ?? 'in', list: id }); if (!back?.()) go('market-11') }} onOpen={(s) => { if (s.market === 'us') { viewUsStock(s.symbol); go('us-stocks-13') } else { openStock(s.symbol); go('stocks-32') } }} />
 }
 
 export const market: Flow = {
@@ -908,6 +1074,9 @@ export const market: Flow = {
     { id: 'market-13', stateOf: 'market-11', section: 'watchlist', name: 'Watchlist · another list', badge: 'new', figma: '', note: 'The second tab (Banking Giants) picked.', render: (go) => <WatchlistPage go={go} market="in" list="in-banks" /> },
     { id: 'market-14', stateOf: 'market-11', section: 'watchlist', name: 'Watchlist · create', badge: 'new', figma: '', note: 'From "+ New": the name field (typing, keyboard up) and Create, off until something is typed. Create adds the list as the last tab and opens it.', render: (go) => <WatchlistPage go={go} market="in" creating="Dividend stocks" /> },
     { id: 'market-15', stateOf: 'market-11', section: 'watchlist', name: 'Watchlist · sort by', badge: 'new', figma: '', note: 'From the header\'s Sort: one choice as L3 Radio rows — As added (default), Market price, Day change % (highest first), Stock name (A → Z). Apply sorts every list on the page; a dot on Sort while it isn\'t As added.', render: (go) => <WatchlistPage go={go} market="in" list="in-momentum" sorting /> },
+    { id: 'market-19', stateOf: 'market-11', section: 'watchlist', name: 'Watchlist · add stocks', badge: 'new', figma: '', note: 'From the + in the list header (on All: the market\'s first list). Search\'s design for one watchlist: the top bar is the field (keyboard up), under it "Adding to [Momentum Plays ⇅]" — an L3 Select that opens a sheet of this market\'s lists to switch. Before typing: Popular stocks. Each row\'s bookmark adds the stock straight to that list (filled) or takes it out; a success toast says which (3 s). Only that market\'s stocks. Back: the Watchlist, on the list being filled, with the new stocks in it. An empty list\'s "Add stocks" opens it too.', render: (go) => <WatchlistSearchPage go={go} /> },
+    { id: 'market-20', stateOf: 'market-19', section: 'watchlist', name: 'Watchlist · add stocks · typed', badge: 'new', figma: '', note: 'Typing narrows the list by symbol or name: "Stocks (N)". ✕ clears the field. No match: the L3 empty state with a Small Clear search.', render: (go) => <WatchlistSearchPage go={go} query="bank" /> },
+    { id: 'market-21', stateOf: 'market-19', section: 'watchlist', name: 'Watchlist · add stocks · pick list', badge: 'new', figma: '', note: 'From "Adding to": the market\'s watchlists as L3 Radio rows with their counts. Picking one switches where the bookmarks add and closes the sheet.', render: (go) => <WatchlistSearchPage go={go} picking /> },
     { id: 'market-16', section: 'watchlist', name: 'Watchlist · edit', badge: 'new', figma: '', note: 'From the header\'s Edit (not on All): the name in an L3 TextField, an "All stocks" heading, then the stocks as flat cards, each with a filled star (24). A tap unfills the star but the stock stays; a second tap fills it again. Only Save takes the unstarred stocks off. Dock: Delete watchlist (asks first) · Save (off until something changed). Back to the list after Save (with a "Watchlist updated" toast), to All after Delete.', render: (go) => <EditWatchlist onBack={() => go('market-11')} /> },
     { id: 'market-17', stateOf: 'market-16', section: 'watchlist', name: 'Watchlist · edit · delete watchlist', badge: 'new', figma: '', note: 'Delete watchlist asks first: a sheet with the large header (a bin icon, "Delete Momentum Plays?" and what happens), then Cancel · Delete.', render: (go) => <EditWatchlist confirmingDelete onBack={() => go('market-11')} /> },
   ],
@@ -1511,6 +1680,9 @@ import { t } from '../copy'
 import marketStyles from './Market.module.css'
 import styles from './Watchlist.module.css'
 
+/** The list header's + (add stocks to this list). Hidden for now (1 Dec, the user). */
+const SHOW_ADD_STOCKS = false
+
 /** The "All" tab's id for a market. */
 const allId = (market: MarketId) => `${market}-all`
 
@@ -1528,6 +1700,8 @@ type Props = {
   onBack?: () => void
   /** An empty list's "Add stocks": Search, to find a stock and bookmark it. */
   onAddStocks?: (market: MarketId) => void
+  /** The header's +: the watchlist search, adding to this list (on All: the market's first list). */
+  onSearch?: (listId: string) => void
   onOpenUs?: (symbol: string) => void
   onOpenStock?: (symbol: string) => void
 }
@@ -1538,7 +1712,7 @@ type Props = {
  * list under them is that watchlist's stocks, the same live rows as Market. "+ New" in the top bar opens Create
  * watchlist; the new, empty list becomes the last tab and opens. A swipe moves between lists, as on Market.
  */
-export function Watchlist({ market: initialMarket, list: initialList, creating, sorting = false, onEdit, onBack, onAddStocks, onOpenUs, onOpenStock }: Props) {
+export function Watchlist({ market: initialMarket, list: initialList, creating, sorting = false, onEdit, onBack, onAddStocks, onSearch, onOpenUs, onOpenStock }: Props) {
   // Back from Edit: the market and list it was editing (or All, after Delete).
   const [returned] = useState(takeWatchlistReturn)
   const [market, setMarket] = useState<MarketId>(returned?.market ?? initialMarket ?? lastStocksMarket() ?? 'in')
@@ -1624,7 +1798,7 @@ export function Watchlist({ market: initialMarket, list: initialList, creating, 
           <EmptyState
             title={t('watchlist.empty.title', { name: list.name })}
             description={t('watchlist.empty.description')}
-            action={<Button variant="secondary" size="sm" iconLeft={<Icon icon={msAdd} />} onClick={() => onAddStocks?.(market)}>{t('watchlist.empty.action')}</Button>}
+            action={<Button variant="secondary" size="sm" iconLeft={<Icon icon={msAdd} />} onClick={() => (onSearch ? onSearch(current.id) : onAddStocks?.(market))}>{t('watchlist.empty.action')}</Button>}
           />
         </div>
       )
@@ -1649,7 +1823,7 @@ export function Watchlist({ market: initialMarket, list: initialList, creating, 
           title={t('watchlist.title')}
           onBack={onBack}
           backLabel={t('watchlist.back')}
-          actions={<Button variant="tertiary" size="sm" iconLeft={<Icon icon={msAdd} />} aria-label={t('watchlist.newLabel')} onClick={() => setSheet('')}>{t('watchlist.new')}</Button>}
+          actions={<Button variant="tertiary" size="sm" iconLeft={<Icon icon={msAdd} />} title={t('watchlist.newLabel')} onClick={() => setSheet('')}>{t('watchlist.new')}</Button>}
           bottom={
             // Sticky: the picker and the watchlist tabs, then the list's header — they stay put while the list scrolls
             // or slides to another list.
@@ -1679,6 +1853,11 @@ export function Watchlist({ market: initialMarket, list: initialList, creating, 
                 <Inset paddingInline="16" paddingBlock="12">
                   <Stack direction="horizontal" align="center" gap="08">
                     <p className={marketStyles.filterHint} aria-live="polite">{t('watchlist.heading', { name: current.name, count: shown })}</p>
+                    {/* + : add stocks to this list (the watchlist search). On All, to the market's first list.
+                        Hidden for now (1 Dec, the user); flip SHOW_ADD_STOCKS to bring it back. */}
+                    {SHOW_ADD_STOCKS && <span className={marketStyles.filterButton}>
+                      <Button variant="tertiary" size="sm" iconLeft={<Icon icon={msAdd} />} aria-label={t('watchlist.addStocksLabel')} onClick={() => onSearch?.(current.id === all.id ? (lists[0]?.id ?? all.id) : current.id)} />
+                    </span>}
                     {/* All is every list at once, not a list of its own: nothing to edit there. */}
                     {current.id !== all.id && (
                       <span className={marketStyles.filterButton}>
@@ -1713,6 +1892,122 @@ export function Watchlist({ market: initialMarket, list: initialList, creating, 
           ))}
         </div>
       </div>
+    </Screen>
+  )
+}
+```
+
+### `src/flows/market/screens/WatchlistSearch.module.css`
+
+```css
+/* Watchlist search (WatchlistSearch.tsx): layout is L3 Actionbar / Section / Stack; only text styles live here. */
+
+/* "Adding to" before the list picker (L3 Select). */
+.addingTo {
+  font: var(--l3-text-label-14);
+  color: var(--l3-content-secondary);
+}
+
+/* "Popular stocks" / "Stocks (12)": a section heading at 16, 16 in (as Search's group headers). */
+.groupTitle {
+  margin: 0;
+  padding-inline: var(--l3-spacing-16);
+  font: var(--l3-text-heading-16);
+  color: var(--l3-content-primary);
+}
+
+/* No match: the L3 empty state fills the space above the keyboard and centres itself. */
+.fill {
+  flex: 1;
+}
+```
+
+### `src/flows/market/screens/WatchlistSearch.tsx`
+
+```tsx
+import { useState } from 'react'
+import { Actionbar, ActionbarAction } from '@l3/components/Actionbar'
+import { Aerobar } from '@l3/components/Aerobar'
+import { Button } from '@l3/components/Button'
+import { EmptyState } from '@l3/components/EmptyState'
+import { Icon } from '@l3/components/Icon'
+import { Inset } from '@l3/components/Inset'
+import { Section } from '@l3/components/Section'
+import { Select } from '@l3/components/Select'
+import { Stack } from '@l3/components/Stack'
+import { msCheckCircle, msClose, msDeleteForever } from '@l3/icons/material'
+import { useMarketSnapshot } from '../../../shared/data/companies'
+import { usePreview } from '../../../shared/prototype'
+import { Screen } from '../../../shared/ui/Screen'
+import { TextKeyboard, typeText } from '../../../shared/ui/TextKeyboard'
+import { AddStockList } from '../components/AddStockList'
+import { searchStocks, toggleInWatchlist, watchlistSearchTarget, watchlistsFor, type MarketStock } from '../data'
+import { PickWatchlistSheet } from '../sheets/PickWatchlistSheet'
+import { t } from '../copy'
+import styles from './WatchlistSearch.module.css'
+
+/**
+ * Add stocks to a watchlist (1 Dec, the user's brief) — from the + in the Watchlist's header. Search's design (the top bar
+ * is the field, the keyboard stays up, result rows with a bookmark), but for one watchlist: under the field, "Adding to
+ * Momentum Plays ⇅" (an L3 Select) says where the bookmarks go and switches the list. A bookmark adds the stock straight
+ * to that list (filled) or takes it out again; a toast says so. Before typing: the market's popular stocks.
+ * Only that market's stocks (the IN or US list it came from). Back returns to the Watchlist on the list being filled.
+ */
+export function WatchlistSearch({ query: initialQuery = '', picking = false, onBack, onOpen }: { query?: string; picking?: boolean; onBack: (listId: string) => void; onOpen?: (stock: MarketStock) => void }) {
+  const { interactive } = usePreview()
+  useMarketSnapshot()
+  const start = watchlistSearchTarget()
+  const market = start.market
+  const lists = watchlistsFor(market)
+  const [listId, setListId] = useState(start.list.id)
+  const list = lists.find((l) => l.id === listId) ?? start.list
+  const [query, setQuery] = useState(initialQuery)
+  const [pickerOpen, setPickerOpen] = useState(picking)
+  // Re-render after a bookmark (the list changes in place).
+  const [, setVersion] = useState(0)
+  const [toast, setToast] = useState<{ added: boolean; stock: string; key: number } | null>(null)
+  const stocks = searchStocks(market, query)
+  const toggle = (stock: MarketStock) => {
+    const added = toggleInWatchlist(list.id, stock.symbol)
+    setVersion((v) => v + 1)
+    setToast({ added, stock: stock.name, key: Date.now() })
+  }
+
+  return (
+    <Screen
+      top={
+        <Actionbar
+          onBack={() => onBack(list.id)}
+          search={{ value: query, onChange: setQuery, placeholder: t('watchlist.search.field'), label: t('watchlist.search.field'), autoFocus: interactive && !pickerOpen }}
+          actions={query ? <ActionbarAction variant="ghost" icon={msClose} label={t('watchlist.search.clear')} onClick={() => setQuery('')} /> : undefined}
+          bottom={
+            <Inset paddingInline="16" paddingBlock="12">
+              <Stack direction="horizontal" align="center" gap="08">
+                <span className={styles.addingTo}>{t('watchlist.search.addingTo')}</span>
+                <Select size="sm" icon="swap" aria-label={t('watchlist.search.pickLabel', { list: list.name })} expanded={pickerOpen} onClick={() => setPickerOpen(true)}>{list.name}</Select>
+              </Stack>
+            </Inset>
+          }
+        />
+      }
+      bottom={pickerOpen ? undefined : <TextKeyboard onKey={(k) => setQuery((q) => typeText(q, k))} />}
+      toast={toast && <Aerobar key={toast.key} type="success" floating icon={<Icon icon={msCheckCircle} />} heading={t(toast.added ? 'watchlist.search.added' : 'watchlist.search.removed', { stock: toast.stock, list: list.name })} duration={3000} onDismiss={() => setToast(null)} />}
+      sheet={pickerOpen && <PickWatchlistSheet lists={lists} value={list.id} onPick={(id) => { setListId(id); setPickerOpen(false) }} onClose={() => setPickerOpen(false)} />}
+    >
+      {stocks.length ? (
+        <Section paddingBlock="16" gap="12">
+          <h2 className={styles.groupTitle}>{query.trim() ? t('watchlist.search.results', { count: stocks.length }) : t('watchlist.search.popular')}</h2>
+          <AddStockList stocks={stocks} label={query.trim() ? t('watchlist.search.resultsLabel') : t('watchlist.search.popular')} listName={list.name} inList={list.symbols} onToggle={toggle} onOpen={onOpen} />
+        </Section>
+      ) : (
+        <Stack direction="horizontal" className={styles.fill}>
+          <EmptyState
+            title={t('watchlist.search.empty.title')}
+            description={t('watchlist.search.empty.description')}
+            action={<Button size="sm" variant="secondary" iconLeft={<Icon icon={msDeleteForever} />} onClick={() => setQuery('')}>{t('watchlist.search.empty.clear')}</Button>}
+          />
+        </Stack>
+      )}
     </Screen>
   )
 }
@@ -1942,6 +2237,42 @@ export function FilterSheet({ market = 'in', initial, section, onApply, onClose 
             })}
           </Stack>
         </section>
+      </div>
+    </Sheet>
+  )
+}
+```
+
+### `src/flows/market/sheets/PickWatchlistSheet.tsx`
+
+```tsx
+import { useId } from 'react'
+import { BottomSheetHeader } from '@l3/components/BottomSheet'
+import { Radio } from '@l3/components/Checkbox'
+import { ListCell } from '@l3/components/ListCell'
+import { Sheet } from '../../../shared/ui/Sheet'
+import type { Watchlist } from '../data'
+import { t } from '../copy'
+import styles from './SortWatchlistSheet.module.css'
+
+/**
+ * "Add to" — from the watchlist search's list picker: the market's watchlists as L3 Radio rows, each with its count.
+ * Picking one switches where the bookmarks add, and closes the sheet (one choice, nothing to confirm).
+ */
+export function PickWatchlistSheet({ lists, value, onPick, onClose }: { lists: Watchlist[]; value: string; onPick: (id: string) => void; onClose: () => void }) {
+  const id = useId()
+  return (
+    <Sheet className={styles.sheet} labelledBy={id} onClose={onClose} header={<BottomSheetHeader headingId={id} heading={t('watchlist.search.pickTitle')} />}>
+      <div className={styles.list} role="radiogroup" aria-label={t('watchlist.search.pickTitle')}>
+        {lists.map((list) => (
+          <ListCell
+            key={list.id}
+            as="label"
+            label={list.name}
+            description={t('watchlist.search.stocksCount', { count: list.symbols.length })}
+            trailing={<Radio name={`${id}-list`} checked={value === list.id} onChange={() => onPick(list.id)} />}
+          />
+        ))}
       </div>
     </Sheet>
   )
