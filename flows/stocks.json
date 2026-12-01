@@ -415,6 +415,8 @@
     "src/flows/stocks/assets/us/instruments/fractional.svg",
     "src/flows/stocks/assets/us/instruments/themes-dark.svg",
     "src/flows/stocks/assets/us/instruments/themes.svg",
+    "src/flows/stocks/assets/us/logos/anthropic.svg",
+    "src/flows/stocks/assets/us/logos/spacex.svg",
     "src/flows/stocks/assets/us/movers/gainers.svg",
     "src/flows/stocks/assets/us/movers/losers.svg",
     "src/flows/stocks/assets/us/movers/most-traded.svg",

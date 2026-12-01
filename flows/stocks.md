@@ -20824,6 +20824,18 @@ h��ha�E�  @����=O������S��m���㡦8�
 </svg>
 ```
 
+### `src/flows/stocks/assets/us/logos/anthropic.svg`
+
+```tsx
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" fill="#F0EEE6"/><g transform="translate(9 9) scale(0.9166)"><path fill="#141413" d="M17.3041 3.541h-3.6718l6.696 16.918H24Zm-10.6082 0L0 20.459h3.7442l1.3693-3.5527h7.0052l1.3693 3.5528h3.7442L10.5363 3.5409Zm-.3712 10.2232 2.2914-5.9456 2.2914 5.9456Z"/></g></svg>
+```
+
+### `src/flows/stocks/assets/us/logos/spacex.svg`
+
+```tsx
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" fill="#0B0B0B"/><path d="M22.5 15.2c4.6-2.9 9.5-3.9 13.5-3.1-4.3.2-8.9 1.7-13.1 4.4z" fill="#FFFFFF"/><text x="20" y="23.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="7.4" font-weight="700" letter-spacing="0.3" fill="#FFFFFF">SPACEX</text></svg>
+```
+
 ### `src/flows/stocks/assets/us/movers/gainers.svg`
 
 ```tsx
@@ -26679,7 +26691,7 @@ export function UsActivationCard({ state, spec: specOverride, holdings, onCta }:
 }
 /* V2 (setting "Coming soon flag", 25 Nov, user): the white circle stays, and the flag melts into it — as the Minted
    app's waving flags (minted-source, Global ETF cards): tilted a touch, fading away at the hoist (left) and the bottom
-   (two fades, intersected), with a soft white blur over the hoist so the cloth seems to come out of the circle. The
+   (two fades, intersected; 1 Dec: the hoist fade runs to 62%, was 48%), with a soft white blur over the hoist so the cloth seems to come out of the circle. The
    blur stays inside the circle. */
 .sun[data-merged='true'] {
   position: relative;
@@ -26689,11 +26701,11 @@ export function UsActivationCard({ state, spec: specOverride, holdings, onCta }:
   width: 88%;
   transform: rotate(-4deg);
   -webkit-mask:
-    linear-gradient(90deg, transparent 0, rgb(0 0 0 / 0.6) 22%, #000 48%),
+    linear-gradient(90deg, transparent 0, rgb(0 0 0 / 0.15) 14%, rgb(0 0 0 / 0.55) 34%, #000 62%),
     linear-gradient(0deg, transparent 0, rgb(0 0 0 / 0.6) 20%, #000 45%);
   -webkit-mask-composite: source-in;
   mask:
-    linear-gradient(90deg, transparent 0, rgb(0 0 0 / 0.6) 22%, #000 48%),
+    linear-gradient(90deg, transparent 0, rgb(0 0 0 / 0.15) 14%, rgb(0 0 0 / 0.55) 34%, #000 62%),
     linear-gradient(0deg, transparent 0, rgb(0 0 0 / 0.6) 20%, #000 45%);
   mask-composite: intersect;
 }
@@ -26702,13 +26714,13 @@ export function UsActivationCard({ state, spec: specOverride, holdings, onCta }:
   position: absolute;
   left: 0;
   top: 50%;
-  width: var(--l3-size-32);
-  height: var(--l3-size-64);
+  width: var(--l3-size-40);
+  height: var(--l3-size-80);
   translate: 0 -50%;
   rotate: -4deg;
   border-radius: var(--l3-radius-full);
   background: var(--l3-surface-primary);
-  filter: blur(var(--l3-spacing-08));
+  filter: blur(var(--l3-spacing-12)); /* 1 Dec (user): more blur at the hoist — wider (32 → 40) and softer (8 → 12) */
   pointer-events: none;
 }
 
@@ -26791,6 +26803,8 @@ import { msCheckCircle, msHourglassTop } from '@l3/icons/material'
 import { useFlowOption } from '../../../../shared/prototype'
 import { usLogo } from '../../../../shared/data/usStocks'
 import flag from '../../assets/us/ftux/flag.webp'
+import anthropicLogo from '../../assets/us/logos/anthropic.svg'
+import spacexLogo from '../../assets/us/logos/spacex.svg'
 import bloomBlue from '../../assets/us/ftux/bloom-blue.svg'
 import bloomRed from '../../assets/us/ftux/bloom-red.svg'
 import { t } from '../../copy'
@@ -26798,16 +26812,24 @@ import { activatedStates, type UsState } from './data'
 import styles from './UsComingSoon.module.css'
 
 /** The inner ring (40 logos) and the outer ring (32 logos), the biggest US names. */
-const INNER = ['AAPL', 'NVDA', 'TSLA', 'MSFT'].filter((s) => usLogo(s))
-const OUTER = ['GOOGL', 'AMZN', 'META', 'NFLX', 'AMD', 'COST'].filter((s) => usLogo(s))
+/** A logo on the orbit: a listed stock's logo, or a company's own mark (not listed: Anthropic, SpaceX). */
+type Planet = { key: string; src: string; label: string }
+const stock = (sym: string): Planet[] => { const src = usLogo(sym); return src ? [{ key: sym, src, label: sym }] : [] }
+const INNER: Planet[] = ['AAPL', 'NVDA', 'TSLA', 'MSFT'].flatMap(stock)
+// 1 Dec (user): Anthropic in Costco's place and SpaceX in AMD's (their own marks, assets/us/logos/).
+const OUTER: Planet[] = [
+  ...['GOOGL', 'AMZN', 'META', 'NFLX'].flatMap(stock),
+  { key: 'SPACEX', src: spacexLogo, label: 'SpaceX' },
+  { key: 'ANTHROPIC', src: anthropicLogo, label: 'Anthropic' },
+]
 
-function Ring({ symbols, ring, size }: { symbols: string[]; ring: 'inner' | 'outer'; size: 32 | 40 }) {
+function Ring({ symbols, ring, size }: { symbols: Planet[]; ring: 'inner' | 'outer'; size: 32 | 40 }) {
   return (
     <div className={styles.ring} data-ring={ring}>
-      {symbols.map((sym, i) => (
-        <span key={sym} className={styles.planet} style={{ '--angle': `${(360 / symbols.length) * i}deg` } as CSSProperties}>
+      {symbols.map((p, i) => (
+        <span key={p.key} className={styles.planet} style={{ '--angle': `${(360 / symbols.length) * i}deg` } as CSSProperties}>
           <span className={styles.upright}>
-            <Avatar size={size} src={usLogo(sym)} label={sym} className={styles.logo} />
+            <Avatar size={size} src={p.src} label={p.label} className={styles.logo} />
           </span>
         </span>
       ))}
