@@ -2235,7 +2235,7 @@
   },
   "market-07": {
    "flow": "market",
-   "name": "Filters · sectors (several)",
+   "name": "Filters · sectors",
    "defined": "src/flows/market/index.tsx:42",
    "component": "Market",
    "file": "src/flows/market/screens/Market.tsx",

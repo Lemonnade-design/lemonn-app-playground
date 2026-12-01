@@ -14,9 +14,9 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/market · m
 | `market-02` | Market · Top gainers | — | `search-24`, `us-stocks-13`, `stocks-32` | Same layout — only the list changes. |
 | `market-03` | Market · Top losers | — | `search-24`, `us-stocks-13`, `stocks-32` |  |
 | `market-04` | Market · Under ₹100 | — | `search-24`, `us-stocks-13`, `stocks-32` |  |
-| `market-05` | Filters | — | `search-24`, `us-stocks-13`, `stocks-32` | Side tabs on the left (grey rail, the open one connected to the pane); only the open group on the right. Opens on Sort by. |
-| `market-06` | Filters · indices | — | `search-24`, `us-stocks-13`, `stocks-32` | Indices open — Nifty 500 picked (one choice); its side tab shows 1. Each option says how many stocks it gives. |
-| `market-07` | Filters · sectors (several) | — | `search-24`, `us-stocks-13`, `stocks-32` | Sectors open — Banking and IT picked (any number); sort and index picked too. Sectors with no stocks in Nifty 500 are off. |
+| `market-05` | Filters | — | `search-24`, `us-stocks-13`, `stocks-32` | Side tabs on the left, in prod\ |
+| `market-06` | Filters · indices | — | `search-24`, `us-stocks-13`, `stocks-32` | Indices open — Nifty 500 picked (one choice); its side tab shows 1. |
+| `market-07` | Filters · sectors | — | `search-24`, `us-stocks-13`, `stocks-32` | Sectors open — Banking picked (one, as prod); sort and index picked too. |
 | `market-08` | Filters · applied | — | `search-24`, `us-stocks-13`, `stocks-32` | The title reads "Filtered stocks (n)"; the filter button gets a red dot. |
 | `market-09` | Market · US stocks | — | `search-24`, `us-stocks-13`, `stocks-32` | The picker left of the tabs is on US: $ prices, US logos; tapping a stock opens its US stock page (us-stocks-13, which follows the user status). |
 | `market-10` | Market · US · S&P 500 filter | — | `search-24`, `us-stocks-13`, `stocks-32` | US list with the S&P 500 index applied (the US Stocks flow\ |
@@ -162,6 +162,7 @@ card is used by every stock list in the app.
 - **List divider** — ListCell has no divider option; the stock rows draw their own 1px hairline (`StockListCard` `look="list"`).
 
 ### Changelog
+- 1 Dec: Filter sheet content matched to prod (the user's real-app screenshots): groups in prod's order (Quick filters, Indices, Market cap, Sectors, Sort by); Indices, Market cap, Sectors and Sort pick one (radio); no stock counts, no "Pick one / any" hint, dock Cancel · Apply; prod's index list (+ Nifty100 Liq 15) and sector order (+ Agriculture, Consumer discretionary); long names wrap.
 - 2026-11-28 · Screens reached only inside another screen (a tab, filter, sheet or setting) are marked `stateOf` that screen, so `npm run where -- --unlinked` lists only screens no tap reaches.
 - Screen notes for Watchlist, Edit watchlist and Delete brought up to date (header, star, toast, large delete header).
 - Edit watchlist: the star is a Large ghost button, so it really draws at 24 (Small ghost forced its icon to 16).
@@ -418,6 +419,8 @@ export function StockRow({ stock, onOpen }: { stock: MarketStock; onOpen?: (symb
   "sheet.pickAny": "Pick any",
   "sheet.picked": "picked",
   "sheet.clearAll": "Clear all",
+  "sheet.cancel": "Cancel",
+  "sheet.apply": "Apply",
   "sheet.noStocks": "No stocks",
   "sheet.oneStock": "1 stock",
   "sheet.stocks": "{count} stocks",
@@ -502,8 +505,8 @@ export type MarketStock = Stock & {
   indices: IndexId[]
 }
 
-export type IndexId = 'sp-500' | 'nasdaq-100' | 'dow-30' | 'nifty-50' | 'nifty-500' | 'nifty-midcap-100' | 'nifty-auto' | 'nifty-pvt-bank' | 'nifty-fin-25-50' | 'nifty100-lowvol30' | 'finnifty' | 'nifty-growsect-15'
-export type SectorId = 'oil-gas' | 'metals' | 'power' | 'telecom' | 'pharma' | 'auto' | 'infra' | 'building-materials' | 'engineering' | 'it' | 'banking' | 'fmcg' | 'finance' | 'consumer'
+export type IndexId = 'sp-500' | 'nasdaq-100' | 'dow-30' | 'nifty-50' | 'nifty-500' | 'nifty-midcap-100' | 'nifty-auto' | 'nifty-pvt-bank' | 'nifty-fin-25-50' | 'nifty100-lowvol30' | 'finnifty' | 'nifty-growsect-15' | 'nifty100-liq-15'
+export type SectorId = 'oil-gas' | 'metals' | 'power' | 'telecom' | 'pharma' | 'auto' | 'infra' | 'building-materials' | 'engineering' | 'it' | 'banking' | 'fmcg' | 'finance' | 'consumer' | 'agriculture'
   | 'technology' | 'semiconductors' | 'communication' | 'consumer-disc' | 'consumer-staples' | 'financials' | 'industrials'
 
 /**
@@ -621,9 +624,9 @@ export const listFor = (tab: MarketTab, market: Market = 'in'): MarketStock[] =>
 }
 
 /**
- * Filters: five groups. Sort and Indices take one choice (radio); Quick filters, Market cap and Sectors take any number
- * (checkbox) — a stock matches a group if it matches any choice in it. Groups combine (all must match); sort orders the
- * result.
+ * Filters: five groups, in prod's order (Quick filters, Indices, Market cap, Sectors, Sort by). Indices, Market cap,
+ * Sectors and Sort take one choice (radio, as prod — 1 Dec, the user's real-app screenshots); Quick filters take any
+ * number (checkbox; not in those screenshots). Groups combine (all must match); sort orders the result.
  */
 export type FilterGroupId = 'sort' | 'quick' | 'index' | 'cap' | 'sector'
 /** `markets`: where the option applies (left out = both). Option ids are unique across markets. */
@@ -638,14 +641,6 @@ const inSector = (id: SectorId) => (x: MarketStock) => x.sector === id
 
 export const filterGroups: FilterGroup[] = [
   {
-    id: 'sort', select: 'one', options: [
-      { id: 'mcap-asc', label: 'Market cap: low to high' },
-      { id: 'mcap-desc', label: 'Market cap: high to low' },
-      { id: 'price-asc', label: 'Price: low to high' },
-      { id: 'price-desc', label: 'Price: high to low' },
-    ],
-  },
-  {
     id: 'quick', select: 'any', options: [
       { id: 'nifty-midcap-100', label: 'NIFTY Midcap 100', markets: IN, test: inIndex('nifty-midcap-100') },
       { id: 'banking', label: 'Banking stocks', markets: IN, test: inSector('banking') },
@@ -658,21 +653,23 @@ export const filterGroups: FilterGroup[] = [
   },
   {
     id: 'index', select: 'one', options: [
-      { id: 'nifty-50', label: 'Nifty 50', markets: IN, test: inIndex('nifty-50') },
-      { id: 'nifty-500', label: 'Nifty 500', markets: IN, test: inIndex('nifty-500') },
+      // Prod's list and order (1 Dec, real-app screenshot); Nifty 50 follows the ones it shows.
       { id: 'nifty-auto', label: 'Nifty Auto', markets: IN, test: inIndex('nifty-auto') },
       { id: 'nifty-pvt-bank', label: 'Nifty Pvt Bank', markets: IN, test: inIndex('nifty-pvt-bank') },
-      { id: 'nifty-fin-25-50', label: 'Nifty Fin Services 25/50', markets: IN, test: inIndex('nifty-fin-25-50') },
+      { id: 'nifty-fin-25-50', label: 'NIFTY FINANCIAL SERVICES 25/50', markets: IN, test: inIndex('nifty-fin-25-50') },
+      { id: 'nifty-500', label: 'Nifty 500', markets: IN, test: inIndex('nifty-500') },
       { id: 'nifty100-lowvol30', label: 'NIFTY100 LowVol30', markets: IN, test: inIndex('nifty100-lowvol30') },
       { id: 'finnifty', label: 'FINNIFTY', markets: IN, test: inIndex('finnifty') },
       { id: 'nifty-growsect-15', label: 'Nifty GrowSect 15', markets: IN, test: inIndex('nifty-growsect-15') },
+      { id: 'nifty100-liq-15', label: 'Nifty100 Liq 15', markets: IN, test: inIndex('nifty100-liq-15') },
+      { id: 'nifty-50', label: 'Nifty 50', markets: IN, test: inIndex('nifty-50') },
       { id: 'sp-500', label: 'S&P 500', markets: US, test: inIndex('sp-500') },
       { id: 'nasdaq-100', label: 'Nasdaq 100', markets: US, test: inIndex('nasdaq-100') },
       { id: 'dow-30', label: 'Dow 30', markets: US, test: inIndex('dow-30') },
     ],
   },
   {
-    id: 'cap', select: 'any', options: [
+    id: 'cap', select: 'one', options: [
       { id: 'small', label: 'Small cap', description: 'Less than ₹5,000 Cr', markets: IN, test: (x) => x.cap === 'small' },
       { id: 'mid', label: 'Mid cap', description: '₹5,000 Cr to ₹20,000 Cr', markets: IN, test: (x) => x.cap === 'mid' },
       { id: 'large', label: 'Large cap', description: 'More than ₹20,000 Cr', markets: IN, test: (x) => x.cap === 'large' },
@@ -683,17 +680,20 @@ export const filterGroups: FilterGroup[] = [
     ],
   },
   {
-    id: 'sector', select: 'any', options: [
+    id: 'sector', select: 'one', options: [
+      // Prod's order (1 Dec, real-app screenshot) for the ones it shows; ours after.
       { id: 'oil-gas', label: 'Oil and gas', markets: IN, test: inSector('oil-gas') },
-      { id: 'metals', label: 'Metals and mining', markets: IN, test: inSector('metals') },
-      { id: 'power', label: 'Power', markets: IN, test: inSector('power') },
-      { id: 'telecom', label: 'Telecom', markets: IN, test: inSector('telecom') },
+      { id: 'agriculture', label: 'Agriculture', markets: IN, test: inSector('agriculture') },
       { id: 'pharma', label: 'Pharma', markets: IN, test: inSector('pharma') },
       { id: 'auto', label: 'Auto', markets: IN, test: inSector('auto') },
       { id: 'infra', label: 'Infra', markets: IN, test: inSector('infra') },
       { id: 'building-materials', label: 'Building materials', markets: IN, test: inSector('building-materials') },
       { id: 'engineering', label: 'Engineering', markets: IN, test: inSector('engineering') },
       { id: 'it', label: 'IT', markets: IN, test: inSector('it') },
+      { id: 'in-consumer-disc', label: 'Consumer discretionary', markets: IN, test: inSector('consumer') },
+      { id: 'metals', label: 'Metals and mining', markets: IN, test: inSector('metals') },
+      { id: 'power', label: 'Power', markets: IN, test: inSector('power') },
+      { id: 'telecom', label: 'Telecom', markets: IN, test: inSector('telecom') },
       { id: 'banking', label: 'Banking', markets: IN, test: inSector('banking') },
       { id: 'finance', label: 'Finance', markets: IN, test: inSector('finance') },
       { id: 'technology', label: 'Technology', markets: US, test: inSector('technology') },
@@ -705,14 +705,22 @@ export const filterGroups: FilterGroup[] = [
       { id: 'industrials', label: 'Industrials', markets: US, test: inSector('industrials') },
     ],
   },
+  {
+    id: 'sort', select: 'one', options: [
+      { id: 'mcap-asc', label: 'Market cap: low to high' },
+      { id: 'mcap-desc', label: 'Market cap: high to low' },
+      { id: 'price-asc', label: 'Price: low to high' },
+      { id: 'price-desc', label: 'Price: high to low' },
+    ],
+  },
 ]
 
 /** The filter groups as one market shows them: only the options that apply to it (ids never repeat across markets). */
 export const groupsFor = (market: Market): FilterGroup[] =>
   filterGroups.map((g) => ({ ...g, options: g.options.filter((o) => !o.markets || o.markets.includes(market)) }))
 
-/** What's picked: one id for Sort and Indices, a list for the others. A group with nothing picked isn't applied. */
-export type Filters = Partial<{ sort: string; index: string; quick: string[]; cap: string[]; sector: string[] }>
+/** What's picked: one id per group, a list for Quick filters. A group with nothing picked isn't applied. */
+export type Filters = Partial<{ sort: string; index: string; quick: string[]; cap: string; sector: string }>
 
 export const groupOf = (id: FilterGroupId) => filterGroups.find((g) => g.id === id)!
 export const optionOf = (group: FilterGroupId, id: string | undefined) => groupOf(group).options.find((o) => o.id === id)
@@ -884,10 +892,10 @@ export const market: Flow = {
     { id: 'market-02', stateOf: 'market-01', section: 'lists', name: 'Market · Top gainers', figma: '', note: 'Same layout — only the list changes.', tab: true, render: (go) => <Market tab="gainers" onTab={(t) => goToTab(go, t)} onSearch={() => go('search-24')} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} /> },
     { id: 'market-03', stateOf: 'market-01', section: 'lists', name: 'Market · Top losers', figma: '', tab: true, render: (go) => <Market tab="losers" onTab={(t) => goToTab(go, t)} onSearch={() => go('search-24')} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} /> },
     { id: 'market-04', stateOf: 'market-01', section: 'lists', name: 'Market · Under ₹100', figma: '', tab: true, render: (go) => <Market tab="under-100" onTab={(t) => goToTab(go, t)} onSearch={() => go('search-24')} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} /> },
-    { id: 'market-05', stateOf: 'market-01', section: 'filters', name: 'Filters', figma: '', note: 'Side tabs on the left (grey rail, the open one connected to the pane); only the open group on the right. Opens on Sort by.', tab: true, render: (go) => <Market sheet onTab={(t) => goToTab(go, t)} onSearch={() => go('search-24')} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} /> },
-    { id: 'market-06', stateOf: 'market-01', section: 'filters', name: 'Filters · indices', figma: '', note: 'Indices open — Nifty 500 picked (one choice); its side tab shows 1. Each option says how many stocks it gives.', tab: true, render: (go) => <Market sheet sheetSection="index" filters={{ index: 'nifty-500' }} onTab={(t) => goToTab(go, t)} onSearch={() => go('search-24')} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} /> },
-    { id: 'market-07', stateOf: 'market-01', section: 'filters', name: 'Filters · sectors (several)', figma: '', note: 'Sectors open — Banking and IT picked (any number); sort and index picked too. Sectors with no stocks in Nifty 500 are off.', tab: true, render: (go) => <Market sheet sheetSection="sector" filters={{ sort: 'price-desc', index: 'nifty-500', sector: ['banking', 'it'] }} onTab={(t) => goToTab(go, t)} onSearch={() => go('search-24')} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} /> },
-    { id: 'market-08', stateOf: 'market-01', section: 'filters', name: 'Filters · applied', figma: '', note: 'The title reads "Filtered stocks (n)"; the filter button gets a red dot.', tab: true, render: (go) => <Market filters={{ sort: 'price-desc', index: 'nifty-500', sector: ['banking', 'it'] }} onTab={(t) => goToTab(go, t)} onSearch={() => go('search-24')} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} /> },
+    { id: 'market-05', stateOf: 'market-01', section: 'filters', name: 'Filters', figma: '', note: 'Side tabs on the left, in prod\'s order; only the open group on the right. Opens on Quick filters.', tab: true, render: (go) => <Market sheet onTab={(t) => goToTab(go, t)} onSearch={() => go('search-24')} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} /> },
+    { id: 'market-06', stateOf: 'market-01', section: 'filters', name: 'Filters · indices', figma: '', note: 'Indices open — Nifty 500 picked (one choice); its side tab shows 1.', tab: true, render: (go) => <Market sheet sheetSection="index" filters={{ index: 'nifty-500' }} onTab={(t) => goToTab(go, t)} onSearch={() => go('search-24')} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} /> },
+    { id: 'market-07', stateOf: 'market-01', section: 'filters', name: 'Filters · sectors', figma: '', note: 'Sectors open — Banking picked (one, as prod); sort and index picked too.', tab: true, render: (go) => <Market sheet sheetSection="sector" filters={{ sort: 'price-desc', index: 'nifty-500', sector: 'banking' }} onTab={(t) => goToTab(go, t)} onSearch={() => go('search-24')} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} /> },
+    { id: 'market-08', stateOf: 'market-01', section: 'filters', name: 'Filters · applied', figma: '', note: 'The title reads "Filtered stocks (n)"; the filter button gets a red dot.', tab: true, render: (go) => <Market filters={{ sort: 'price-desc', index: 'nifty-500', sector: 'banking' }} onTab={(t) => goToTab(go, t)} onSearch={() => go('search-24')} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} /> },
     { id: 'market-09', section: 'lists', name: 'Market · US stocks', figma: '', note: 'The picker left of the tabs is on US: $ prices, US logos; tapping a stock opens its US stock page (us-stocks-13, which follows the user status).', tab: true, render: (go) => <Market market="us" tab="all" onTab={(t) => goToTab(go, t)} onSearch={() => go('search-24')} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} /> },
     { id: 'market-10', section: 'lists', name: 'Market · US · S&P 500 filter', figma: '', note: 'US list with the S&P 500 index applied (the US Stocks flow\'s E3 entry point). Filter options are the US ones.', tab: true, render: (go) => <Market market="us" filters={{ index: 'sp-500' }} onTab={(t) => goToTab(go, t)} onSearch={() => go('search-24')} onOpenUs={(sym) => { viewUsStock(sym); go('us-stocks-13') }} onOpenStock={(s) => { openStock(s); go('stocks-32') }} /> },
     // ---- Watchlist (24 Nov, the user's brief; no Figma yet): Home's Watchlist shortcut opens it.
@@ -1396,7 +1404,6 @@ export function Market({ market: initialMarket, tab: initialTab = 'all', filters
           initial={filters}
           section={sheetSection}
           market={market}
-          resultCount={(f) => applyFilters(base, f, market).length}
           onApply={(f) => { setFilters(f); setOpen(false) }}
           onClose={() => setOpen(false)}
         />
@@ -1737,40 +1744,65 @@ export function CreateWatchlistSheet({ name: initialName = '', onCreate, onClose
 
 ```css
 /*
- * Filters body: side tabs (left, grey rail) and the open group's options (right, scrolls on its own), edge to edge in
- * the sheet — it steps out of the sheet content's padding (16 sides and top, 24 below) so the two columns meet the
- * sheet edges and the dock. A fixed height, so switching groups never makes the sheet jump.
+ * Filters (1 Dec, user: "same as the order history page's filter sheet"): the layout of
+ * us-stocks/screens/orders/OrderFilterSheet.module.css, copied here because a flow can't import another flow's files.
  */
-.split {
+
+/* The sheet brings its own layout: no content padding, edge to edge. */
+.sheet.sheet [data-sheet-content] {
+  padding: 0;
+}
+
+/* A 96 side-nav column with a hairline on its right; the panel beside it scrolls. 4½ tiles tall, as Orders: the half
+   tile says more groups scroll below. 16 above + 4 × (80 tile + 10 gap) + half a tile = 416. A fixed height, so
+   switching groups never makes the sheet jump. */
+.body {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  /* The body's height plus the sheet's 16 top and 24 bottom spaces, which this sheet drops (below). */
-  height: calc(var(--app-size-filter-body) + var(--l3-spacing-16) + var(--l3-spacing-24));
-  margin: 0 calc(-1 * var(--l3-spacing-16));
+  grid-template-columns: var(--l3-size-96) minmax(0, 1fr);
+  height: calc(var(--l3-spacing-16) + 4 * (var(--l3-size-80) + var(--l3-spacing-10)) + var(--l3-size-40));
+  max-height: 100%;
+  box-shadow: inset 0 1px 0 var(--l3-border-light); /* the line under the sheet's header (1px: Figma stroke weight) */
 }
 
-/* 18 Nov fix: the split used to pull itself over the sheet's top / bottom spaces with negative margins, but the sheet
-   body scrolls and clips, so those strips stayed white above and below the grey rail. The sheet's spaces go (L3 2.4:
-   they're the content's top / bottom padding) and the split takes their height, so the rail is grey from the header
-   line to the dock. */
-.sheet > [data-sheet-content] {
-  padding-block: 0;
+/* Selected tile: L3's neutral grey plus a dark edge. L3 gap: SideNav's selected tile has no outline. */
+.nav.nav [aria-selected='true'] {
+  box-shadow: inset 0 0 0 1px var(--l3-border-dark); /* 1px: Figma stroke weight has no variable */
 }
 
-.pane {
-  min-height: 0;
-  padding-block: var(--l3-spacing-08) var(--l3-spacing-16);
+/* Tile labels at Label/12 so "Quick filters" fits the 80 tile. L3 gap: SideNav has no label size. */
+.nav.nav [role='tab'] > span:last-child {
+  font: var(--l3-text-label-12);
+}
+
+.nav {
+  padding: var(--l3-spacing-16) var(--l3-spacing-08);
+  overflow-y: auto;
+  box-shadow: inset -1px 0 0 var(--l3-border-light); /* 1px: Figma stroke weight has no variable */
+}
+
+.panel {
+  height: 0; /* adds nothing to the row's height (the nav sets it), then fills it */
+  min-height: 100%;
+  overflow-x: clip;
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding: var(--l3-spacing-16) var(--l3-spacing-16) var(--l3-spacing-24);
 }
 
-/* "Pick one" / "Pick any": says radio or checkbox before the first tap. */
-.hint {
-  margin: 0;
-  padding: var(--l3-spacing-08) var(--l3-spacing-16) var(--l3-spacing-04);
-  font: var(--l3-text-description-12); /* L3/Description/12 */
-  color: var(--l3-content-secondary);
+
+/* Option cards, as Orders: the control's own touch area pads the right, so the card's right padding is 12; a picked
+   card is grey with a dark edge, as the selected tile. L3 gap: ListCell's selected card has no fill. */
+.panel.panel [data-variant='card'][data-interactive] {
+  padding-inline-end: var(--l3-spacing-12);
 }
+
+.panel.panel [data-variant='card'][data-interactive][data-flat][data-selected] {
+  background-color: var(--l3-surface-secondary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-dark); /* 1px: Figma stroke weight has no variable */
+}
+
+/* A long option ("NIFTY FINANCIAL SERVICES 25/50") wraps, as prod, instead of ListCell's one-line … (1 Dec). */
+.optionLabel { white-space: normal; }
 ```
 
 ### `src/flows/market/sheets/FilterSheet.tsx`
@@ -1781,35 +1813,43 @@ import { BottomSheetHeader } from '@l3/components/BottomSheet'
 import { Button } from '@l3/components/Button'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
 import { Checkbox, Radio } from '@l3/components/Checkbox'
+import { Icon } from '@l3/components/Icon'
 import { ListCell } from '@l3/components/ListCell'
+import { SideNav } from '@l3/components/SideNav'
+import { Stack } from '@l3/components/Stack'
+import { msBolt, msFactory, msPieChart, msShowChart, msSort } from '@l3/icons/material'
 import { Sheet } from '../../../shared/ui/Sheet'
-import { SideTabs } from '../components/SideTabs'
-import { groupsFor, pickedIn, picks, withPicks, type FilterGroupId, type FilterOption, type Filters, type Market } from '../data'
+import { groupsFor, pickedIn, picks, withPicks, type FilterGroupId, type Filters, type Market } from '../data'
 import { t } from '../copy'
 import styles from './FilterSheet.module.css'
 
 type Props = {
   /** Which market's options the sheet lists (Indian or US). */
   market?: Market
-  /** The filters applied now (the sheet edits a copy until "Show n stocks"). */
+  /** The filters applied now (the sheet edits a copy until Apply). */
   initial: Filters
-  /** Open on this group (board frames); otherwise the first group with picks, else Sort by. */
+  /** Open on this group (board frames); otherwise the first group with picks, else Quick filters. */
   section?: FilterGroupId
-  /** How many stocks a set of filters would show — the dock button and every option's count say it. */
-  resultCount: (filters: Filters) => number
   onApply: (filters: Filters) => void
   onClose: () => void
 }
 
+/** One icon per group on the side-nav tiles. */
+const ICON: Record<FilterGroupId, typeof msSort> = { sort: msSort, quick: msBolt, index: msShowChart, cap: msPieChart, sector: msFactory }
+
 /**
- * market-05 … 07 · Filters — the split sheet food and grocery apps use for long filter lists (Zomato, Blinkit,
- * Swiggy): side tabs for the groups on the left (grey rail, the open one connected to the pane, a count of picks on
- * each), and on the right ONLY the open group, scrolling on its own. Sort by and Indices take one choice (radio);
- * Quick filters, Market cap and Sectors take any number (checkbox). Every option says how many stocks it would give;
- * one that would give none is off, so there are no dead ends. Dock: Clear all · "Show n stocks" (applies). Close by
- * backdrop or dragging down (L3 sheets).
+ * market-05 … 07 · Filters — 1 Dec (user): "the design should be same as the bottom sheet of the order history page",
+ * layout and UI only, Market's own filters and content. So it is Portfolio → Orders' filter sheet
+ * (us-stocks/screens/orders/OrderFilterSheet): header "Filters" · Clear all; an L3 SideNav of icon tiles on the left
+ * (the open group grey with a dark edge, a group's pick count in its corner flag); on the right ONLY the open group, its
+ * options as bordered card rows (picked = grey with a dark edge), scrolling on its own; dock Cancel · Apply.
+ * Content as prod (1 Dec, the user's real-app screenshots): prod's group order, radio for Indices, Market cap, Sectors
+ * and Sort; no stock counts, no "pick one / any" hint, only Market cap's ranges as descriptions. A pick that gives no
+ * stocks shows the Market page's empty state.
+ * FLAG (L3 gap, as Orders): SideNav has no count badge (the count rides in the corner flag), no selected outline and no
+ * label size; ListCell's selected card has no fill.
  */
-export function FilterSheet({ market = 'in', initial, section, resultCount, onApply, onClose }: Props) {
+export function FilterSheet({ market = 'in', initial, section, onApply, onClose }: Props) {
   const filterGroups = groupsFor(market)
   const headingId = useId()
   const idBase = useId().replace(/:/g, '')
@@ -1817,7 +1857,6 @@ export function FilterSheet({ market = 'in', initial, section, resultCount, onAp
   const [active, setActive] = useState<FilterGroupId>(section ?? filterGroups.find((g) => pickedIn(initial, g.id).length)?.id ?? filterGroups[0].id)
   const group = filterGroups.find((g) => g.id === active)!
   const picked = pickedIn(draft, active)
-  const total = resultCount(draft)
   const nothingPicked = picks(draft).length === 0
 
   const toggle = (id: string) => {
@@ -1828,45 +1867,49 @@ export function FilterSheet({ market = 'in', initial, section, resultCount, onAp
     })
   }
 
-  // What this option alone would give, with the other groups as they are (facet count). Sort options don't filter.
-  const countFor = (o: FilterOption) => (active === 'sort' ? undefined : resultCount(withPicks(draft, active, [o.id])))
-
   return (
     <Sheet
       className={styles.sheet}
       labelledBy={headingId}
       onClose={onClose}
-      header={<BottomSheetHeader headingId={headingId} heading={t('sheet.title')} />}
+      header={
+        <BottomSheetHeader
+          headingId={headingId}
+          heading={t('sheet.title')}
+          trailing={<Button variant="ghost" size="sm" disabled={nothingPicked} onClick={() => setDraft({})}>{t('sheet.clearAll')}</Button>}
+        />
+      }
       footer={
         <ButtonGroup aria-label={t('sheet.title')} direction="horizontal">
-          <Button variant="secondary" disabled={nothingPicked} onClick={() => setDraft({})}>{t('sheet.clearAll')}</Button>
-          <Button disabled={total === 0} onClick={() => onApply(draft)}>{total === 0 ? t('sheet.noStocks') : total === 1 ? t('sheet.showOne') : t('sheet.show', { count: total })}</Button>
+          <Button variant="secondary" size="lg" onClick={onClose}>{t('sheet.cancel')}</Button>
+          <Button size="lg" onClick={() => onApply(draft)}>{t('sheet.apply')}</Button>
         </ButtonGroup>
       }
     >
-      <div className={styles.split}>
-        <SideTabs
+      <div className={styles.body}>
+        <SideNav
+          selectedTone="neutral"
           aria-label={t('sheet.groupsLabel')}
-          idBase={idBase}
-          items={filterGroups.map((g) => ({ value: g.id, label: t(`group.${g.id}`), count: pickedIn(draft, g.id).length }))}
+          aria-controls={`${idBase}-panel`}
           value={active}
-          onChange={setActive}
+          onChange={(v) => setActive(v as FilterGroupId)}
+          className={styles.nav}
+          items={filterGroups.map((g) => {
+            const n = pickedIn(draft, g.id).length
+            return { value: g.id, label: t(`group.${g.id}`), icon: <Icon icon={ICON[g.id]} />, flag: n ? String(n) : undefined }
+          })}
         />
-        <div key={active} id={`${idBase}-panel`} className={styles.pane} role="tabpanel" aria-labelledby={`${idBase}-tab-${active}`}>
-          <p className={styles.hint}>{group.select === 'one' ? t('sheet.pickOne') : t('sheet.pickAny')}</p>
-          <div role={group.select === 'one' ? 'radiogroup' : 'group'} aria-label={t(`group.${group.id}`)}>
+        <section key={active} id={`${idBase}-panel`} className={styles.panel} role="tabpanel" aria-label={t(`group.${group.id}`)}>
+          <Stack gap="12" role={group.select === 'one' ? 'radiogroup' : 'group'} aria-label={t(`group.${group.id}`)}>
             {group.options.map((o) => {
               const on = picked.includes(o.id)
-              const n = countFor(o)
-              const off = n === 0 && !on
-              const description = [o.description, n === undefined ? undefined : n === 0 ? t('sheet.noStocks') : n === 1 ? t('sheet.oneStock') : t('sheet.stocks', { count: n })].filter(Boolean).join(' · ')
               const control = group.select === 'one'
-                ? <Radio name={`${idBase}-${active}`} checked={on} disabled={off} onChange={() => toggle(o.id)} />
-                : <Checkbox checked={on} disabled={off} onChange={() => toggle(o.id)} />
-              return <ListCell key={o.id} as="label" size="sm" multiline label={o.label} description={description || undefined} trailing={control} />
+                ? <Radio name={`${idBase}-${active}`} checked={on} onChange={() => toggle(o.id)} />
+                : <Checkbox checked={on} onChange={() => toggle(o.id)} />
+              return <ListCell key={o.id} as="label" variant="card" raised={false} multiline selected={on} label={<span className={styles.optionLabel}>{o.label}</span>} description={o.description} trailing={control} />
             })}
-          </div>
-        </div>
+          </Stack>
+        </section>
       </div>
     </Sheet>
   )
@@ -17857,7 +17900,7 @@ export type MarketHandoff = {
   /** A Market list tab id ('all', 'gainers', 'losers', 'under-100', 'under-500'). */
   tab?: string
   /** Market filters, by group: 'sort' and 'index' take one id, the others a list (see src/flows/market/data.ts). */
-  filters?: Partial<{ sort: string; index: string; quick: string[]; cap: string[]; sector: string[] }>
+  filters?: Partial<{ sort: string; index: string; quick: string[]; cap: string; sector: string }>
 }
 
 let pending: MarketHandoff | null = null

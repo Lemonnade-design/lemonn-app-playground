@@ -323,6 +323,8 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 - 2026-11-30 — Indian orders: the DASH strip is a rounded grey box (radius 12, padding 12) inset 16 from the card's left, right and bottom, not edge to edge (FLAG L3 gap: Card footer is full-bleed only); the three DASH cases (RELIANCE, HDFCBANK, TATASTEEL) move to the bottom of 24 Nov; the SIP tab starts 16 under the tabs (no heading-row gap); tags are tertiary (SIP status, order details side / status tags).
 - 2026-11-30 — Indian orders: every card case now also sits under 24 Nov (the user: "all different states on the 24th November"). Open adds AMO (BEL), GTT (ADANIPORTS), SL-M trigger pending (EICHERMOT), a NIFTY future; History adds Failed with "1 rule violated" (ADANIENT), Cancelled by a strategy (GRASIM), Partially executed IOC (NESTLEIND), a NIFTY 25900 PE, a cancelled SL leg ("TP/SL order"), MTF 4x (ULTRACEMCO), Boosted MTF (BAJAJ-AUTO), Regular SIP (SHRIRAMFIN), Boosted SIP (DIVISLAB) and an expired GTT (BEL). Older days keep their orders.
 - 2026-11-30 — Indian order card follows the prod card in every case (InOrderCard.tsx, the user: "covered all cases"): tags on top ("2 rules violated", the strategy's name); prod's subtext ("TP/SL order", "Regular SIP" / "Boosted SIP 4x", the GTT line, "MTF 4x" / "Boosted MTF 4x", else the product; History adds " • time") in place of type · product · validity; prod's statuses (Open for every open state, Partially executed, Executed in blue, Cancelled / Failed in red); filled/total quantity ("0/5"); F&O titles ("NIFTY 30 Dec - 26000 CE", a future without strike); History footer "Avg. ₹x" / "At ₹x" / "At Market" with no LTP; the TP/SL summary on the right ("TP (Lmt) 4% • TSL 2%" open, ₹ once closed); DASH's note as the card's grey footer strip with "Place at market" (→ the Indian market pad). SIP cards say "Regular SIP" / "Boosted SIP 4x". New samples: a NIFTY option, a BANKNIFTY future, a TP leg, TP/SL on LT and ITC, MTF on TITAN / BHARTIARTL, DASH notes on RELIANCE / HDFCBANK / TATASTEEL. FLAG (L3 gap): prod's DASH strip is a lime gradient; L3's Card footer strip is grey only. The GTT subtext is ours (prod's text wasn't in the code shared).
+- 1 Dec: Indian order details, the stock row: an F&O contract shows its full name ("CRUDEOILM 16 Dec 26 - 7800 Call", Call / Put spelled out), wrapping to two lines with the chevron after the last word. MCX orders say MCX (row, Exchange, trades, timeline) and count in the contract's unit (barrels). Sample: in-h17.
+- 1 Dec: Indian order details, Trade history sheet: the line under the heading says the quantity with its unit, "Bought 42 shares in 2 trades" (QA found the dev build showing "Bought 42  in 2 trades"). Shares = sum of the trades' qty; F&O = qty × lot size (prod's fnoShares); MCX = the contract's unit (prod's quantityUnitLabel), never "shares".
 - 30 Nov: Indian order details, Trade history sheet: no trade times and no avg. price (prod's trade has price, shares and total only); Total row = total price + shares.
 - 30 Nov: Indian order details: a failed TP/SL leg's reason moves from the red "Failure reason" row to the header Aerobar (danger), as other statuses; Order status steps lose their times (prod's stepper gets labels only).
 - 30 Nov: Indian order details: the last Order status step follows the status: check (executed, partly executed), red cross (rejected), grey cross (cancelled, expired; FLAG L3 gap: no neutral ended step). App-wide: grey Aerobars on surface/secondary, not tertiary (src/local-tokens.css; FLAG L3 gap).
@@ -30971,7 +30973,6 @@ function InOrders({
   const groups = inFilterGroups(list)
   const shown = applyFilters(narrowed, filters, groups)
   const activeFilters = filterCount(filters, groups)
-  const productWord = product === 'all' ? '' : ` ${product === 'MTF' ? product : product.toLowerCase()}`
 
   let content: ReactNode
   if (shown.length) {
@@ -30989,8 +30990,8 @@ function InOrders({
     content = list === 'open'
       ? <Stack gap="12"><p className={styles.expiryNote}>{t('orders.expiryNote')}</p>{cards}</Stack>
       : cards
-  } else if (orders.length && (activeFilters || product !== 'all')) {
-    // Empty only because of what's picked (filters or the All orders picker): one generic state, Clear filters resets both.
+  } else if (orders.length && activeFilters) {
+    // Empty only because of the filters: one generic state, Clear filters resets them and the category.
     content = (
       <EmptyState
         className={styles.empty}
@@ -31003,7 +31004,8 @@ function InOrders({
       <EmptyState
         key={`${list}${product}`}
         className={styles.empty}
-        title={list === 'open' ? `You do not have any pending${productWord} Indian orders` : `No${productWord} Indian orders in your history yet`}
+        // One empty state for every category (All orders, Delivery, Intraday, MTF; 1 Dec, user).
+        title={list === 'open' ? 'You do not have any pending Indian orders' : 'No Indian orders in your history yet'}
         action={<Button size="sm" onClick={() => toMarket(go, 'in')}>{t('orders.findStocks')}</Button>}
       />
     )
@@ -38364,8 +38366,9 @@ import { Skeleton, SkeletonListRow } from '@l3/components/Skeleton'
 import { Stack } from '@l3/components/Stack'
 import { Steps, type StepItem } from '@l3/components/Steps'
 import { Tag, type TagColor } from '@l3/components/Tag'
-import { msChevronRight } from '@l3/icons/material'
+import { msChevronRight, msEdit, msHistory } from '@l3/icons/material'
 import { getCompany } from '../../../../shared/data/companies'
+import { openStock as openInStock } from '../../../../shared/data/openStock'
 import { useLiveQuote } from '../../../../shared/data/live'
 import { formatInr } from '../../../../shared/money'
 import { setPadMarket } from '../../../../shared/padMarket'
@@ -38378,7 +38381,7 @@ import { PadCurrencyProvider } from '../trade/padMoney'
 import { TPSL_INDIA, type Tpsl, type TpslLeg } from '../trade/Tpsl'
 import { TpslSheetB } from '../trade/TpslSheetB'
 import {
-  IN_OPEN_STATUSES, IN_STATUS_TAG, IN_TYPE_LABEL, getCurrentInOrder, inOrderById, inOrderId, inStatusLabel, inTimeline,
+  IN_OPEN_STATUSES, IN_STATUS_TAG, IN_TYPE_LABEL, getCurrentInOrder, inOrderById, inOrdersReturn, inOrderId, inStatusLabel, inTimeline,
   inTpslLine, type InOrder, type InOrderStatus, type InTpsl, type InTpslLeg,
 } from './indianOrders'
 import { OrderCancelled } from './OrderCancelled'
@@ -38386,6 +38389,11 @@ import styles from './OrderDetails.module.css'
 
 /** Portfolio on its Orders tab — where back and a confirmed cancel land (it opens on the IND side, inOrdersReturn). */
 const PORTFOLIO_ORDERS = '9001:31'
+/** Back goes to the screen the page was opened from; opened straight, it lands on Orders, IND side, the order's list. */
+function returnToInOrders(order: InOrder) {
+  inOrdersReturn.pending = true
+  inOrdersReturn.list = IN_OPEN_STATUSES.includes(order.status) ? 'open' : 'history'
+}
 /** Buy pads by order type (T01 Buy · Amount, T07 Buy · Limit, T08 Buy · SL); SL-M opens the SL pad. */
 const BUY_PAD_FOR = { market: BUY_PAD, limit: '5837:95972', sl: '5837:95888', 'sl-m': '5837:95888' } as const
 
@@ -38460,6 +38468,13 @@ function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order
   const statusTone = IN_STATUS_TAG[order.status].tone
   const statusLabel = inStatusLabel(order)
   const sideLabel = order.side === 'buy' ? 'Buy' : 'Sell'
+  const name = order.contract ? contractName(order) : company?.name ?? order.sym
+  const exchange = order.exchange ?? 'NSE'
+  // The chevron stays with the name's last word, so a long name never leaves it alone on a line.
+  const cut = name.lastIndexOf(' ') + 1
+  const nameHead = name.slice(0, cut)
+  const nameTail = name.slice(cut)
+  const unitWord = order.unit ?? 'shares'
   const open = IN_OPEN_STATUSES.includes(order.status)
   const filledAny = order.filled > 0 && order.avgPrice !== undefined
   const leg = order.leg?.of
@@ -38469,6 +38484,8 @@ function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order
   }))
 
   const act = (fn: () => void) => () => { if (!backdrop) fn() }
+  // The stock row opens the stock's page (1 Dec, user), as the US order details' row does.
+  const openAsset = act(() => { openInStock(order.sym); go('stocks-32') })
   const openPad = act(() => {
     setPadMarket('india')
     go(order.side === 'buy' ? BUY_PAD_FOR[order.type] : SELL_PAD_HOLDING)
@@ -38552,7 +38569,7 @@ function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order
       label={`Order details: ${sideLabel} ${order.sym}, ${statusLabel}`}
       header={
         <Actionbar
-          onBack={act(() => back(PORTFOLIO_ORDERS))}
+          onBack={act(() => { returnToInOrders(order); back(PORTFOLIO_ORDERS) })}
           title="Order details"
           actions={<Button variant="tertiary" size="sm" onClick={act(() => setHelpOpen(true))}>Help</Button>}
         />
@@ -38566,9 +38583,10 @@ function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order
           <ListCell
             density="breathable"
             iconLeft={<Avatar src={company?.logoUrl} initials={company?.initials ?? order.sym.slice(0, 2)} size={40} />}
-            label={company?.name ?? order.sym}
-            description={`${order.sym} · NSE`}
+            label={<span className={styles.nameLink}>{nameHead}<span className={styles.nameTail}>{nameTail}<span className={styles.nameChevron}><Icon icon={msChevronRight} size={20} /></span></span></span>}
+            description={order.contract ? exchange : `${order.sym} · ${exchange}`}
             trailing={<Tag variant="tertiary" color={order.side === 'buy' ? 'profit' : 'loss'} size="sm">{sideLabel}</Tag>}
+            onClick={openAsset}
           />
           <Section paddingInline="16" paddingBlock="08" gap="12">
             <Stack direction="horizontal" justify="between" align="center" gap="12">
@@ -38576,7 +38594,7 @@ function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order
                 <span className={styles.statusDot} aria-hidden="true" />
                 {statusLabel}
               </span>
-              <span className={styles.filled}>{order.filled}/{order.qty} shares</span>
+              <span className={styles.filled}>{order.filled}/{order.qty} {unitWord}</span>
             </Stack>
             {banner}
           </Section>
@@ -38596,19 +38614,10 @@ function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order
             <KeyValueRow label="Validity" value={validity} />
             <KeyValueRow label="Placed on" value={order.placedAt} />
             {order.doneAt && !open && <KeyValueRow label={doneLabel} value={order.doneAt} />}
-            <KeyValueRow label="Exchange" value="NSE" />
+            <KeyValueRow label="Exchange" value={exchange} />
             <KeyValueRow label="Order ID" value={inOrderId(order)} copy />
             {AT_EXCHANGE.includes(order.status) && <KeyValueRow label="Exchange order ID" value={exchOrderId(order)} copy />}
           </KeyValueList>
-          {order.fills && order.fills.length > 0 && (
-            <ListCell
-              variant="card"
-              label="Trade history"
-              description={`${order.fills.length} ${order.fills.length === 1 ? 'trade' : 'trades'} on NSE`}
-              iconRight={<Icon icon={msChevronRight} size={20} />}
-              onClick={act(() => setTradesOpen(true))}
-            />
-          )}
         </Section>
 
         {tpsl && (
@@ -38618,9 +38627,10 @@ function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order
               <Card>
               <Stack gap="12">
               {/* Edit as Tertiary Small (30 Nov, the user). FLAG (L3 gap): SectionHeader's action is only Ghost "view all". */}
-              <Stack direction="horizontal" align="center" gap="12">
+              {/* 1 Dec (user): Edit sits in the card's top-right corner, as far from the top as from the right, with the edit icon. */}
+              <Stack direction="horizontal" align="start" gap="12">
                 <SectionHeader className={styles.grow} title="TP/SL" description={inTpslLine(tpsl)} />
-                {tpslEditable && !backdrop && <Button variant="tertiary" size="sm" onClick={openTpsl}>Edit</Button>}
+                {tpslEditable && !backdrop && <Button variant="tertiary" size="sm" iconLeft={<Icon icon={msEdit} />} onClick={openTpsl}>Edit</Button>}
               </Stack>
               <KeyValueList aria-label="Target and stop loss">
                 {tpsl.tp && <TpslRows leg={tpsl.tp} name="Target" short="TP" sign="+" />}
@@ -38639,6 +38649,18 @@ function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order
           <div className={styles.timeline} data-tone={tone(order)}>
             <Steps label="Order status" steps={steps} />
           </div>
+          {/* 1 Dec (user): at the bottom of the page, "View trade history" with the history icon, no description, no shadow, 24 below the timeline. */}
+          {order.fills && order.fills.length > 0 && (
+            <ListCell
+              variant="card"
+              raised={false}
+              className={styles.tradesRow}
+              iconLeft={<Icon icon={msHistory} />}
+              label="View trade history"
+              iconRight={<Icon icon={msChevronRight} size={20} />}
+              onClick={act(() => setTradesOpen(true))}
+            />
+          )}
         </Section>
       </div>
 
@@ -38765,28 +38787,47 @@ function InCancelSheet({ open, order, onKeep, onCancel }: { open: boolean; order
   )
 }
 
-/** Trade history: each trade NSE filled the order in, and the total. */
+/** Trade history: each trade NSE filled the order in, and the total. The line under the heading always names the count
+ * with its unit — "Bought 42 shares in 2 trades" (1 Dec, QA on the dev build: "Bought 42  in 2 trades" left the unit
+ * out). Shares = the sum of the trades' qty (F&O: qty × lot size, as prod's fnoShares). */
+/** The contract in full on the details page (1 Dec, user): "CRUDEOILM 16 Dec 26 - 7800 Call", "NIFTY 30 Dec - FUT". */
+function contractName(o: InOrder): string {
+  const { expiry, strike, kind } = o.contract!
+  const kindWord = kind === 'CE' ? 'Call' : kind === 'PE' ? 'Put' : 'FUT'
+  return `${o.sym} ${expiry} -${strike === undefined ? '' : ` ${strike}`} ${kindWord}`
+}
+
 function TradesSheet({ open, order, onClose }: { open: boolean; order: InOrder; onClose: () => void }) {
   const layer = useSheetLayer()
   const fills = order.fills ?? []
   const shares = fills.reduce((n, f) => n + f.qty, 0)
   const total = fills.reduce((n, f) => n + f.qty * f.price, 0)
+  // Prod: F&O counts shares (qty × lot); MCX names the contract's unit (barrels for crude oil).
+  const unit = order.unit ? order.unit[0].toUpperCase() + order.unit.slice(1) : 'Shares'
   return (
     <BottomSheet
       open={open}
       onClose={onClose}
       container={layer}
       aria-labelledby="in-trades-title"
-      header={<BottomSheetHeader size="sm" heading="Trade history" headingId="in-trades-title" description={`${order.side === 'buy' ? 'Bought' : 'Sold'} ${shares} ${order.sym} in ${fills.length} ${fills.length === 1 ? 'trade' : 'trades'}`} />}
+      header={<BottomSheetHeader heading="Trade history" headingId="in-trades-title" />}
     >
-      <KeyValueList
-        aria-label="Trades"
-        total={{ label: 'Total', value: inr(total), caption: `${shares} shares` }}
-      >
-        {fills.map((f, i) => (
-          <KeyValueRow key={i} label={`${f.qty} × ${inr(f.price)}`} value={inr(f.qty * f.price)} />
-        ))}
-      </KeyValueList>
+      {/* Prod's table (1 Dec, user: "match the design exactly"): Price per share | Shares | Total price, one row per
+          trade, a line, then Total with the shares and the amount. FLAG (L3 gap): L3 has no table, so a plain
+          <table> laid out with L3 type and colour tokens. */}
+      <table className={styles.trades} aria-label="Trades">
+        <thead>
+          <tr><th scope="col">Price per share</th><th scope="col">{unit}</th><th scope="col">Total price</th></tr>
+        </thead>
+        <tbody>
+          {fills.map((f, i) => (
+            <tr key={i}><td>{inr(f.price)}</td><td>{f.qty}</td><td>{inr(f.qty * f.price)}</td></tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr><th scope="row">Total</th><td>{shares}</td><td>{inr(total)}</td></tr>
+        </tfoot>
+      </table>
     </BottomSheet>
   )
 }
@@ -39543,6 +39584,49 @@ export function OrderDateGroups<T extends { id: string; placedAt: string }>({
 
 /* TP/SL header: the title takes the row, Edit hugs the end. */
 .grow{flex:1;min-width:0}
+
+/* Trade history (Indian, 1 Dec): prod's three-column table in L3's key-value type (KeyValueList): column titles
+   Description/14 secondary, trades Label/14 primary, Total Label/14 + amounts Label/16 under a border/light line.
+   Price left, shares centred, total right. L3 gap: no table component. */
+.trades {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.trades th,
+.trades td {
+  padding: var(--l3-spacing-06) 0;
+  text-align: center;
+  font: var(--l3-text-label-14);
+  color: var(--l3-content-primary);
+}
+.trades :is(th, td):first-child { text-align: left; }
+.trades :is(th, td):last-child { text-align: right; }
+.trades thead th {
+  padding-top: 0;
+  font: var(--l3-text-description-14);
+  color: var(--l3-content-secondary);
+}
+.trades tfoot :is(th, td) {
+  padding-top: var(--l3-spacing-12);
+  box-shadow: inset 0 1px 0 var(--l3-border-light); /* 1px divider, as KeyValueList's total */
+}
+.trades tfoot td { font: var(--l3-text-label-16); }
+
+/* The name with a chevron right after its last word (1 Dec, user): the row opens the stock page. A long contract name
+   ("CRUDEOILM 16 Dec 26 - 7800 Call") wraps to a second line rather than cutting the strike and Call / Put, then ends
+   in … past two lines. */
+.nameLink {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal; /* ListCell keeps its label to one line */
+  overflow: hidden;
+}
+.nameChevron { display: inline-flex; vertical-align: middle; margin-left: var(--l3-spacing-02); }
+.nameTail { white-space: nowrap; }
+/* View trade history: 24 below the Order status timeline (the section's 16 + 8; 1 Dec, user). */
+.tradesRow { margin-top: var(--l3-spacing-08); }
 ```
 
 ### `src/flows/us-stocks/screens/orders/OrderDetailsScreen.tsx`
@@ -41250,6 +41334,10 @@ export type InOrder = {
   contract?: { expiry: string; strike?: number; kind: 'CE' | 'PE' | 'FUT' }
   /** The last price when `sym` isn't a listed company (an F&O contract). */
   ltp?: number
+  /** Where it trades, when not NSE (a commodity contract on MCX). */
+  exchange?: 'MCX'
+  /** What the quantity counts, when not shares (MCX: the contract's unit, prod's quantityUnitLabel). */
+  unit?: string
 }
 
 /** One trade: shares filled at a price, at a time. */
@@ -41309,6 +41397,8 @@ export const inHistoryOrders: InOrder[] = [
   { id: 'in-h9', sym: 'ADANIENT', side: 'buy', type: 'limit', product: 'Intraday', qty: 20, filled: 0, limitPrice: 2540, status: 'rejected', validity: 'Day', placedAt: '24 Nov, 12:10 PM', doneAt: '24 Nov, 12:10 PM', violations: 1, reason: 'Not enough margin: ₹50,800.00 needed, ₹32,410.55 available.' },
   { id: 'in-h10', sym: 'GRASIM', side: 'sell', type: 'limit', product: 'Delivery', qty: 4, filled: 0, limitPrice: 2930, status: 'cancelled', validity: 'Day', placedAt: '24 Nov, 11:48 AM', doneAt: '24 Nov, 12:02 PM', source: 'strategy', strategyName: 'Momentum breakout' },
   { id: 'in-h11', sym: 'NESTLEIND', side: 'buy', type: 'limit', product: 'Delivery', qty: 15, filled: 9, limitPrice: 1188, avgPrice: 1187.6, status: 'partial-executed', validity: 'IOC', placedAt: '24 Nov, 11:20 AM', doneAt: '24 Nov, 11:20 AM', reason: 'An IOC order: 9 of 15 shares filled at once, the rest was cancelled.', fills: [{ qty: 9, price: 1187.6 }] },
+  // MCX (1 Dec, user): a crude oil option with a long name, "CRUDEOILM 16 Dec 26 - 7800 Call".
+  { id: 'in-h17', sym: 'CRUDEOILM', side: 'buy', type: 'market', product: 'Intraday', qty: 10, filled: 10, avgPrice: 214.6, ltp: 221.3, status: 'executed', validity: 'Day', placedAt: '24 Nov, 7:42 PM', doneAt: '24 Nov, 7:42 PM', contract: { expiry: '16 Dec 26', strike: 7800, kind: 'CE' }, exchange: 'MCX', unit: 'barrels', fills: [{ qty: 10, price: 214.6 }] },
   { id: 'in-h12', sym: 'NIFTY', side: 'buy', type: 'market', product: 'Intraday', qty: 75, filled: 75, avgPrice: 96.4, ltp: 101.2, status: 'executed', validity: 'Day', placedAt: '24 Nov, 10:55 AM', doneAt: '24 Nov, 10:55 AM', contract: { expiry: '2 Dec', strike: 25900, kind: 'PE' }, fills: [{ qty: 75, price: 96.4 }] },
   { id: 'in-h14', sym: 'ULTRACEMCO', side: 'buy', type: 'market', product: 'Delivery', qty: 2, filled: 2, avgPrice: 10962.5, status: 'executed', validity: 'Day', placedAt: '24 Nov, 10:20 AM', doneAt: '24 Nov, 10:20 AM', mtf: { x: 4 }, fills: [{ qty: 2, price: 10962.5 }] },
   { id: 'in-h15', sym: 'BAJAJ-AUTO', side: 'buy', type: 'market', product: 'Delivery', qty: 2, filled: 2, avgPrice: 10148, status: 'executed', validity: 'Day', placedAt: '24 Nov, 10:02 AM', doneAt: '24 Nov, 10:02 AM', mtf: { x: 4, boosted: true }, fills: [{ qty: 2, price: 10148 }] },
@@ -41379,7 +41469,7 @@ export type InStep = { label: string; done: boolean }
 /** The timeline, from the status (the API would send it). */
 export function inTimeline(o: InOrder): InStep[] {
   const received = { label: 'Request received', done: true }
-  const placed = { label: 'Order placed with NSE', done: true }
+  const placed = { label: `Order placed with ${o.exchange ?? 'NSE'}`, done: true }
   const price = o.limitPrice ?? o.triggerPrice
   switch (o.status) {
     case 'open': return [received, placed, { label: `Waiting for ₹${price?.toLocaleString('en-IN', { minimumFractionDigits: 2 })} or ${o.side === 'buy' ? 'lower' : 'higher'}`, done: false }]
@@ -67032,7 +67122,7 @@ export type MarketHandoff = {
   /** A Market list tab id ('all', 'gainers', 'losers', 'under-100', 'under-500'). */
   tab?: string
   /** Market filters, by group: 'sort' and 'index' take one id, the others a list (see src/flows/market/data.ts). */
-  filters?: Partial<{ sort: string; index: string; quick: string[]; cap: string[]; sector: string[] }>
+  filters?: Partial<{ sort: string; index: string; quick: string[]; cap: string; sector: string }>
 }
 
 let pending: MarketHandoff | null = null

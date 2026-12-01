@@ -64,7 +64,7 @@
       "id": "market-05",
       "name": "Filters",
       "figma": "",
-      "note": "Side tabs on the left (grey rail, the open one connected to the pane); only the open group on the right. Opens on Sort by.",
+      "note": "Side tabs on the left, in prod\\",
       "goesTo": [
         "search-24",
         "us-stocks-13",
@@ -76,7 +76,7 @@
       "id": "market-06",
       "name": "Filters · indices",
       "figma": "",
-      "note": "Indices open — Nifty 500 picked (one choice); its side tab shows 1. Each option says how many stocks it gives.",
+      "note": "Indices open — Nifty 500 picked (one choice); its side tab shows 1.",
       "goesTo": [
         "search-24",
         "us-stocks-13",
@@ -86,9 +86,9 @@
     },
     {
       "id": "market-07",
-      "name": "Filters · sectors (several)",
+      "name": "Filters · sectors",
       "figma": "",
-      "note": "Sectors open — Banking and IT picked (any number); sort and index picked too. Sectors with no stocks in Nifty 500 are off.",
+      "note": "Sectors open — Banking picked (one, as prod); sort and index picked too.",
       "goesTo": [
         "search-24",
         "us-stocks-13",

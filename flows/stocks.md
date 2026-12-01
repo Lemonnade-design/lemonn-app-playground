@@ -27904,7 +27904,7 @@ export function UsHome({ usState = 'activate', onActivate, onStock, onMarket, on
   // "View all" opens the app's Market page on the US list with this rail's choice: Top Movers → its list (gainers /
   // losers; the other movers have no Market list, so All) and the cap picked here.
   const openMarketForMovers = () => {
-    handToMarket({ market: 'us', tab: filter === 'gainers' || filter === 'losers' ? filter : 'all', filters: { cap: [`us-${cap}`] } })
+    handToMarket({ market: 'us', tab: filter === 'gainers' || filter === 'losers' ? filter : 'all', filters: { cap: `us-${cap}` } })
     onMarket?.()
   }
   const openMarket = () => {
@@ -50289,7 +50289,7 @@ export type MarketHandoff = {
   /** A Market list tab id ('all', 'gainers', 'losers', 'under-100', 'under-500'). */
   tab?: string
   /** Market filters, by group: 'sort' and 'index' take one id, the others a list (see src/flows/market/data.ts). */
-  filters?: Partial<{ sort: string; index: string; quick: string[]; cap: string[]; sector: string[] }>
+  filters?: Partial<{ sort: string; index: string; quick: string[]; cap: string; sector: string }>
 }
 
 let pending: MarketHandoff | null = null
