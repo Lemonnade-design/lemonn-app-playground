@@ -375,7 +375,7 @@
       "id": "fno-116",
       "name": "Avg position · Exit options sheet",
       "figma": "7130:18935",
-      "note": "Exit option on an order (not the order pad): the Exit options sheet over Positions — header “Exit options”, the order (“Order 1 : NIFTY 25600 Put” · its P&L; “150 Qty @₹133.10” · “LTP: ₹131.85”); a Limit Price card (the price, −/+ % over the LTP, 1.5% to start, 0.5% steps); “Exit when price reached +x% pts” (from what the order was bought at); Set Sell Limit → the sheet closes and the green toast at the top: “Sell limit has been set successfully”.",
+      "note": "Exit option on an order (not the order pad): the Exit options sheet over Positions — header “Exit options”, the order (“Order 1 : NIFTY 25600 Put” · its P&L; “150 Qty @₹133.10” · “LTP: ₹131.85”); a Limit Price card (the price, −/+ % over the LTP, 1.5% to start, 0.5% steps); “Exit when price reached +x%” (from what the order was bought at); Set Sell Limit → the sheet closes and the green toast at the top: “Sell limit has been set successfully”.",
       "goesTo": [],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7130-18935"
     },
