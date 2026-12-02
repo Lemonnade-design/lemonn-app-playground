@@ -10383,6 +10383,7 @@ function addMinutes(start: string, add: number) {
   "mSignals.badge.supertrend.down": "5m Supertrend flipped to sell",
   "mSignals.fired": "Fired {ago}",
   "mSignals.minAgo": "{count} min ago",
+  "mSignals.inTime": "In {time}m",
   "mSignals.movedSince": "Moved {move} since this signal flashed",
   "banners.label": "Offers",
   "banners.slide": "Banner {index} of {count}",
@@ -17573,7 +17574,7 @@ export function HotPickCard({ signal, onOpen }: { signal: MarketSignal; onOpen: 
             <span className={styles.srOnly}>{t('mSignals.sinceSignal')}</span>
             <PriceChange value={moved} unit="percent" size="md" className={styles.v4Move} />
           </>}
-          {!Number.isNaN(age) && <span className={styles.pickAgeLabel}>{t('mSignals.minAgo', { count: age })}</span>}
+          {!Number.isNaN(age) && <SinceSignal minutes={age} />}
         </span>
       </span>
       <span className={styles.v4Strip}>
@@ -17647,6 +17648,22 @@ export function HotPickCard({ signal, onOpen }: { signal: MarketSignal; onOpen: 
 }
 
 /**
+ * How long the move took (V4, 2 Dec, user, Figma "In 2:33m"): the time since the signal fired as minutes:seconds, ticking
+ * every second — "+2.36%" over "In 2:33m". Starts from the sample's minutes when the card appears.
+ */
+function SinceSignal({ minutes }: { minutes: number }) {
+  const [start] = useState(() => Date.now() - minutes * 60_000)
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const tick = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(tick)
+  }, [])
+  const seconds = Math.max(0, Math.floor((now - start) / 1000))
+  const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+  return <span className={styles.pickAgeLabel}>{t('mSignals.inTime', { time })}</span>
+}
+
+/**
  * The card's bottom line, taking turns (1 Dec, user): what set the signal off, then "Moved +0.82% since this signal
  * flashed", every 3 s, the next rising in as the last leaves (reduced motion: it just swaps). Each line in its own
  * up / down colour; the arrow stays put (the signal's direction). Screen readers get both at once.
@@ -17712,6 +17729,8 @@ function PickLine({ lines, bare = false }: { lines: { up: boolean; text: string 
  * Hot picks (1 Dec, user): a section of the Commodities feed, a rail of simple cards. A card opens the option chain.
  * The heading has no description (1 Dec, user): only "Hot picks (N)" — how many cards the rail holds — and its ⓘ, which opens the explainer sheet.
  */
+const SHOW_PAST_RECORD = false
+
 export function HotPicks({ signals, onOpen }: { signals: MarketSignal[]; onOpen: (signal: MarketSignal) => void }) {
   const [info, setInfo] = useState(false)
   return (
@@ -17720,7 +17739,8 @@ export function HotPicks({ signals, onOpen }: { signals: MarketSignal[]; onOpen:
           View all or a switcher only, so the record sits beside it in a row of its own. */}
       <Stack direction="horizontal" align="center" justify="between" gap="08" className={styles.railHeaderRow}>
         <SectionHeader className={styles.railHeader} title={t('mSignals.hotPicks', { count: signals.length })} onInfo={() => setInfo(true)} infoLabel={t('mSignals.hotPicksInfo')} />
-        <PastRecord recent={hotPicksRecent} />
+        {/* 2 Dec (user): "4/5 profitable · Past 5 signals" removed; set SHOW_PAST_RECORD to bring it back. */}
+        {SHOW_PAST_RECORD && <PastRecord recent={hotPicksRecent} />}
       </Stack>
       {info && <HotPicksInfoSheet onClose={() => setInfo(false)} />}
       <div className={styles.rail}>
