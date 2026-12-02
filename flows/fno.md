@@ -8247,28 +8247,13 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
   position: relative;
 }
 
-/* "TOTAL EQUITY P&L ⇕" (1 Dec, the user: one label, no dot): a button — a tap switches Total ⇄ Today. */
+/* "EQUITY P&L" / "COMMODITY P&L" (2 Dec, the user: a plain label, no Total ⇄ Today switcher). */
 .overline {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--l3-spacing-08);
-  padding: 0;
-  border: 0;
-  background: none;
+  margin: 0;
   color: var(--l3-content-secondary);
   font: var(--l3-text-label-12);
   letter-spacing: 0.1em; /* as Stocks' hero overline (Figma: 1.2 on 12) */
   text-transform: uppercase;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.overline > :last-child {
-  margin-inline-start: calc(-1 * var(--l3-spacing-04));
-}
-.overline:focus-visible {
-  outline: 2px solid var(--l3-content-primary);
-  outline-offset: var(--l3-spacing-04);
-  border-radius: var(--l3-radius-04);
 }
 
 /* The P&L and its tag: one tap target (→ Positions), L3's press scale. */
@@ -8460,7 +8445,6 @@ import { Stack } from '@l3/components/Stack'
 import { Tabs } from '@l3/components/Tabs'
 import { Tag } from '@l3/components/Tag'
 import { msArrowDropDown, msArrowDropUp, msArrowOutward } from '@l3/icons/material'
-import { lmSwitchArrowVertical } from '@l3/icons/lemonnade'
 import { DashEntry } from '../../../shared/ui/dash/DashEntry'
 import { MarketIndices } from './Overview'
 import { SearchWalletActions } from '../../../shared/ui/TopBarAction'
@@ -8564,7 +8548,6 @@ type HeroProps = {
 }
 
 export function PnlHero({ product, peek = false, onPositions, onTicker }: HeroProps) {
-  const [today, setToday] = useState(false)
   // The Zing card is hidden by default: on landing on a product's page (opening the home, a tab tap or a swipe) it
   // slides in from the left after a beat and pushes the index cards right (2 Dec, the user). Never on a swipe's peek,
   // so the page being swiped in shows it hidden until it lands. `zingFor` is the product it has come in for.
@@ -8584,12 +8567,12 @@ export function PnlHero({ product, peek = false, onPositions, onTicker }: HeroPr
     watch.observe(zingCard)
     return () => watch.disconnect()
   }, [])
-  const pnl = heroPnl[product][today ? 'today' : 'total']
+  const pnl = heroPnl[product].total
   const up = pnl.pct >= 0
   const pct = `${Math.abs(pnl.pct).toFixed(2)}%`
   const name = t(`v2.hero.${product}`)
-  // 1 Dec (user): one label, "Total Equity P&L" / "Today's Equity P&L" (Commodity the same), in place of "Equity F&O • Total P&L".
-  const period = t(today ? 'v2.hero.today' : 'v2.hero.total', { name })
+  // 2 Dec (user): no Total / Today switcher — just "Equity P&L" / "Commodity P&L" (the total P&L).
+  const period = t('v2.hero.label', { name })
   const open = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPositions() }
   }
@@ -8597,10 +8580,7 @@ export function PnlHero({ product, peek = false, onPositions, onTicker }: HeroPr
     <section className={styles.hero} data-product={product} aria-label={period}>
       <span className={styles.wash} aria-hidden="true" />
       <Stack gap="12" align="center" className={styles.value}>
-        <button type="button" className={styles.overline} aria-label={t('v2.hero.switch', { period: t(today ? 'v2.hero.total' : 'v2.hero.today', { name }) })} onClick={() => setToday(!today)}>
-          {period}
-          <Icon icon={lmSwitchArrowVertical} size={16} />
-        </button>
+        <p className={styles.overline}>{period}</p>
         <Stack gap="08" align="center" className={styles.pressable} role="button" tabIndex={0} aria-label={t('v2.hero.open', { value: pnl.value, pct: `${up ? '+' : '−'}${pct}` })} onClick={onPositions} onKeyDown={open}>
           <span className={styles.amount}>
             {pnl.value}
@@ -10240,6 +10220,7 @@ function addMinutes(start: string, add: number) {
   "v2.hero.equity": "Equity",
   "v2.hero.commodities": "Commodity",
   "v2.hero.total": "Total {name} P&L",
+  "v2.hero.label": "{name} P&L",
   "v2.hero.today": "Today's {name} P&L",
   "v2.hero.switch": "Show {period}",
   "v2.hero.open": "{value}, {pct}. View positions",
@@ -10797,7 +10778,7 @@ export const fno: Flow = {
     // Hot picks card layout (1 Dec, user): V1 = the picture (40) beside the name over the option, the taking-turns line below
     // the divider; V2 · Compact = a 24 picture beside the name, the taking-turns line under it, the option below the divider;
     // V3 · Option + move = as V2 but the trigger line stands still; below the divider the option and, right, the move since the signal.
-    { id: 'hotPickLayout', group: 'Home', label: 'Hot pick layout', values: [{ value: 'v1', label: 'V1' }, { value: 'v2', label: 'V2 · Compact' }, { value: 'v3', label: 'V3 · Option + move' }], default: 'v3', floatOn: ['fno-08'] },
+    { id: 'hotPickLayout', group: 'Home', label: 'Hot pick layout', values: [{ value: 'v1', label: 'V1' }, { value: 'v2', label: 'V2 · Compact' }, { value: 'v3', label: 'V3 · Option + move' }, { value: 'v4', label: 'V4 · Signal strip' }], default: 'v4', floatOn: ['fno-08'] },
     // Hot picks card, right side (1 Dec, user): V1 = today's % over a grey FUT tag; V2 = the signal's age, "3 Min" over "Old";
     // V3 = the live price over FUT + %; V4 = nothing (name and option only); V5 = margin per lot
     // (the option's price × lot size) over "Margin per lot". Price + age was removed (1 Dec, user).
@@ -17539,7 +17520,7 @@ export function HotPickCard({ signal, onOpen }: { signal: MarketSignal; onOpen: 
   const live = useLiveQuote(signal.underlying, signal.spot, signal.spotChange)
   // Hot pick card setting (1 Dec, user): what the card's right side shows (V1–V5, below).
   const right = useFlowOption('fno', 'hotPickRight', 'v4')
-  const layout = useFlowOption('fno', 'hotPickLayout', 'v3')
+  const layout = useFlowOption('fno', 'hotPickLayout', 'v4')
   const age = parseInt(signal.firedAgo, 10)
   // How far the price has moved since the signal fired: from the price then (sample) to the live price now.
   const moved = signal.movedSince === undefined ? undefined : (live.price / (signal.spot / (1 + signal.movedSince / 100)) - 1) * 100
@@ -17575,6 +17556,31 @@ export function HotPickCard({ signal, onOpen }: { signal: MarketSignal; onOpen: 
       </>}
     </span>}
   </>
+  // Hot pick layout V4 (2 Dec, user, Figma 12385:74479 "Event"): a bordered card with no outer padding. The header (12 in):
+  // a 32 picture, the name over the option ("5950 CE · ATM"), and on the right the move since the signal (Heading 14, up /
+  // down colour) over how long ago it fired. Below, a 36 strip shaded surface-secondary → primary carries what set the
+  // signal off, its arrow right after the text (the same marquee when it doesn't fit).
+  if (layout === 'v4') return (
+    <Card onClick={onOpen} className={`${styles.pick} ${styles.pickV4}`} padding="none" aria-label={name}>
+      <span className={styles.v4Head}>
+        <Avatar src={signal.asset?.image} initials={name.slice(0, 2)} size={32} />
+        <span className={styles.pickName}>
+          <span className={styles.pickTitle}>{name}</span>
+          <span className={styles.pickFired}>{option}</span>
+        </span>
+        <span className={styles.pickPrice}>
+          {moved !== undefined && <>
+            <span className={styles.srOnly}>{t('mSignals.sinceSignal')}</span>
+            <PriceChange value={moved} unit="percent" size="md" className={styles.v4Move} />
+          </>}
+          {!Number.isNaN(age) && <span className={styles.pickAgeLabel}>{t('mSignals.minAgo', { count: age })}</span>}
+        </span>
+      </span>
+      <span className={styles.v4Strip}>
+        <PickLine lines={lines.slice(0, 1)} bare />
+      </span>
+    </Card>
+  )
   // Hot pick layout V3 (1 Dec, user, after their reference card): a 24 picture beside the asset name; under it what set
   // the signal off, standing still, its arrow under the picture, in the up / down colour; below the divider the option on
   // the left and, on the right, how far the price has moved since the signal fired.
@@ -18073,6 +18079,23 @@ export function SignalSheet({ signal, onClose, onBuy }: { signal: MarketSignal; 
 .infoNote p { color: var(--l3-content-primary); }
 /* 2 Dec (the user): no border on this note. L3 gap: the inline Aerobar has no borderless option. */
 .infoNote.infoNote { --ab-border: transparent; }
+/* Hot pick layout V4 (2 Dec, user, Figma 12385:74479): no outer padding and no gap — the header and the strip bring their
+   own 12; the card's border is L3 Card's. */
+.pick.pickV4 { gap: 0; overflow: hidden; }
+.v4Head { display: flex; align-items: center; gap: var(--l3-spacing-12); padding: var(--l3-spacing-12); }
+.v4Head .pickName { gap: var(--l3-spacing-04); }
+/* The move since the signal at Heading 14 (Figma). L3 gap: PriceChange has no heading size. */
+.v4Move.v4Move { font: var(--l3-text-heading-14); }
+/* The signal strip: 36 tall, 12 in, shaded surface-secondary → surface-primary at 135° (Figma). L3 gap: no gradient
+   surface token. */
+.v4Strip { display: flex; align-items: center; min-height: calc(var(--l3-size-32) + var(--l3-size-04)); /* 36 (Figma); no 36 size token */ padding-inline: var(--l3-spacing-12); background: linear-gradient(135deg, var(--l3-surface-secondary) 2%, var(--l3-surface-primary) 94%); }
+.v4Strip .pickOutlook[data-bare] { flex: 1; min-width: 0; gap: var(--l3-spacing-04); }
+.v4Strip .pickLineIcon { order: 2; }
+.v4Strip .pickOutlookLine,
+.v4Strip .pickOutlookText { flex: 0 1 auto; }
+/* The card's border is an inset 1px ring painted under its children, so the strip stops 1 short of the edges to keep the
+   ring visible round it (hairline). */
+.v4Strip { margin: 0 1px 1px; border-radius: 0 0 calc(var(--l3-radius-12) - 1px) calc(var(--l3-radius-12) - 1px); }
 ```
 
 ### `src/flows/fno/signals/SignalsHome.tsx`
