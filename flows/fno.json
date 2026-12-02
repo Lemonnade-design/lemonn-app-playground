@@ -756,6 +756,7 @@
     "src/flows/fno/archive/BreakevenExplainerV2.tsx",
     "src/flows/fno/archive/HeroTickerV1.module.css",
     "src/flows/fno/archive/HeroTickerV1.tsx",
+    "src/flows/fno/archive/HotPickCardV1toV3.tsx",
     "src/flows/fno/assets/banners/referral.webp",
     "src/flows/fno/assets/breakeven-info.svg",
     "src/flows/fno/assets/breakeven-tile-arrow.svg",

@@ -704,6 +704,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2 Dec 2026 — Hot picks: the earlier card versions are archived (fno/archive/HotPickCardV1toV3.tsx); V4 · Signal strip is the only card, and the "Hot pick layout" and "Hot pick card" settings are gone.
 - 1 Dec 2026 — Hot picks defaults: layout V3 · Option + move and card V4 · Nothing (the other versions stay in the settings).
 - 1 Dec 2026 — Hot pick layout V3 footer: "Since last signal" → "Since signal".
 - 1 Dec 2026 — Hot picks: a line too long for its card scrolls left in a loop like a marquee (about 30 px/s, 32 gap between copies); short lines stay still; reduced motion → cut off with …. L3 gap: no marquee text. Also: the V3 picture is back, the footer shimmer tried and removed.
@@ -2181,189 +2182,304 @@ function TickerCapsule({ items, label, onItem }: { items: TickerItem[]; label: s
 }
 ```
 
+### `src/flows/fno/archive/HotPickCardV1toV3.tsx`
+
+```tsx
+// ARCHIVED 2026-12-02 — not in the app (user: "archive hotpicks version"; V4 · Signal strip is the only hot pick card now).
+// The hot pick card's earlier versions, as they were in signals/HotPicks.tsx under two prototype settings:
+// "Hot pick layout" V1 (default then) · V2 Compact · V3 Option + move, and "Hot pick card" (the right side) V1 % + FUT ·
+// V2 Signal age · V3 Price + % · V4 Nothing · V5 Margin per lot. Here they're props instead of settings. To bring one
+// back: render <HotPickCardV1toV3 layout right> in HotPicks' rail and restore the two options in fno/index.tsx (git
+// history has them). Their CSS stays in signals/Signals.module.css.
+import { Avatar } from '@l3/components/Avatar'
+import { Card } from '@l3/components/Card'
+import { PriceChange } from '@l3/components/PriceChange'
+import { Tag } from '@l3/components/Tag'
+import { inr } from '../../../shared/data/format'
+import { useLiveQuote } from '../../../shared/data/live'
+import { t } from '../copy'
+import { PickLine } from '../signals/HotPicks'
+import { headline, moneyness, type MarketSignal } from '../signals/data'
+import styles from '../signals/Signals.module.css'
+
+/**
+ * One hot pick, kept simple for everyday users (1 Dec, user): which asset is moving (picture, name, when the signal fired, live price and today's
+ * move) and what set it off: the badge line ("Crossed yesterday's high", "Trend turned down"), in the up / down colour. No indicator, timer or track
+ * record here. The whole card opens the option chain (1 Dec, user).
+ */
+export function HotPickCardV1toV3({ signal, layout, right, onOpen }: { signal: MarketSignal; layout: 'v1' | 'v2' | 'v3'; right: 'v1' | 'v2' | 'v3' | 'v4' | 'v5'; onOpen: () => void }) {
+  const up = signal.direction === 'bullish'
+  const name = signal.asset?.name ?? signal.underlying
+  const live = useLiveQuote(signal.underlying, signal.spot, signal.spotChange)
+  const age = parseInt(signal.firedAgo, 10)
+  // How far the price has moved since the signal fired: from the price then (sample) to the live price now.
+  const moved = signal.movedSince === undefined ? undefined : (live.price / (signal.spot / (1 + signal.movedSince / 100)) - 1) * 100
+  const option = t('mSignals.option', { strike: signal.contract.strike, type: signal.contract.type, moneyness: moneyness(signal.contract.strike, signal.contract.type, live.price) })
+  const lines = [
+    { up, text: signal.badge ? t(`mSignals.badge.${signal.badge}.${up ? 'up' : 'down'}`) : headline(signal) },
+    ...(moved === undefined ? [] : [{ up: moved >= 0, text: t('mSignals.movedSince', { move: `${moved >= 0 ? '+' : '−'}${Math.abs(moved).toFixed(2)}%` }) }]),
+  ]
+  const rightSide = <>
+    {/* Hot pick card setting (1 Dec, user), the card's right side: V1 = today's % over the FUT tag; V2 = the signal's age
+        ("3 Min" over "Old"); V3 = the live price over FUT + %; V4 = nothing (price + age, the old V4, removed 1 Dec);
+        V5 = the margin for one lot over "Margin per lot". */}
+    {right !== 'v4' && <span className={styles.pickPrice}>
+      {right === 'v2' && <>
+        <span className={styles.pickAge}>{t('mSignals.age.value', { count: age })}</span>
+        <span className={styles.pickAgeLabel}>{t('mSignals.age.label')}</span>
+      </>}
+      {right === 'v3' && <>
+        <span className={styles.pickAge}>{inr(live.price)}</span>
+        <span className={styles.pickChange}>
+          <Tag variant="tertiary" size="sm">{t('mSignals.fut')}</Tag>
+          <PriceChange value={live.changePct} unit="percent" size="sm" />
+        </span>
+      </>}
+      {right === 'v5' && <>
+        {/* Buying the option needs its premium for one lot: price × lot size. */}
+        <span className={`${styles.pickAge} ${styles.pickMargin}`}>{inr(signal.contract.price * signal.contract.lot)}</span>
+        <span className={styles.pickAgeLabel}>{t('mSignals.marginPerLot')}</span>
+      </>}
+      {(right === 'v1' || !['v2', 'v3', 'v5'].includes(right)) && <>
+        <PriceChange value={live.changePct} unit="percent" size="md" />
+        <Tag variant="tertiary" size="sm">{t('mSignals.fut')}</Tag>
+      </>}
+    </span>}
+  </>
+  // Hot pick layout V3 (1 Dec, user, after their reference card): a 24 picture beside the asset name; under it what set
+  // the signal off, standing still, its arrow under the picture, in the up / down colour; below the divider the option on
+  // the left and, on the right, how far the price has moved since the signal fired.
+  if (layout === 'v3') return (
+    <Card onClick={onOpen} className={styles.pick} aria-label={name}>
+      <span className={styles.pickTop}>
+        <span className={styles.pickName}>
+          {/* 1 Dec (user): the big picture (40) again, with the name and the line under it stacked beside it — the line
+              starts right under the name. */}
+          <span className={styles.pickNameRow}>
+            <Avatar src={signal.asset?.image} initials={name.slice(0, 2)} size={40} />
+            <span className={`${styles.pickName} ${styles.pickNameCol}`}>
+              {/* 1 Dec (user): a subtle tag beside the name for how long ago the signal flashed ("3 min ago"). */}
+              <span className={styles.pickTitleRow}>
+                <span className={styles.pickTitle}>{name}</span>
+                {!Number.isNaN(age) && <Tag variant="tertiary" size="sm">{t('mSignals.minAgo', { count: age })}</Tag>}
+              </span>
+              <PickLine lines={lines.slice(0, 1)} bare />
+            </span>
+          </span>
+        </span>
+        {rightSide}
+      </span>
+      <span className={styles.pickFoot}>
+        <span className={styles.pickFootOption}>{option}</span>
+        {/* 1 Dec (user): say what the % is — the move since the signal flashed. */}
+        {moved !== undefined && <span className={styles.pickFootMove}>
+          <span className={styles.pickAgeLabel}>{t('mSignals.sinceSignal')}</span>
+          <PriceChange value={moved} unit="percent" size="sm" />
+        </span>}
+      </span>
+    </Card>
+  )
+  // Hot pick layout setting (1 Dec, user). V2 · Compact: a small picture (24, L3's smallest Avatar) beside the asset name,
+  // the taking-turns line right under it, and the option ("5950 CE · ATM") below the divider where that line was.
+  if (layout === 'v2') return (
+    <Card onClick={onOpen} className={styles.pick} aria-label={name}>
+      <span className={styles.pickTop}>
+        <span className={styles.pickName}>
+          <span className={styles.pickNameRow}>
+            <Avatar src={signal.asset?.image} initials={name.slice(0, 2)} size={24} />
+            <span className={styles.pickTitle}>{name}</span>
+          </span>
+          <PickLine lines={lines} bare />
+        </span>
+        {rightSide}
+      </span>
+      <span className={styles.pickOption}>{option}</span>
+    </Card>
+  )
+  return (
+    <Card onClick={onOpen} className={styles.pick} aria-label={name}>
+      <span className={styles.pickTop}>
+        <Avatar src={signal.asset?.image} initials={name.slice(0, 2)} size={40} />
+        <span className={styles.pickName}>
+          <span className={styles.pickTitle}>{name}</span>
+          <span className={styles.pickFired}>{option}</span>
+        </span>
+        {rightSide}
+      </span>
+      <PickLine lines={lines} />
+    </Card>
+  )
+}
+```
+
 ### `src/flows/fno/assets/banners/referral.webp`
 
 ```tsx
-RIFF��  WEBPVP8X
+RIFFv�  WEBPVP8X
    0   � � ICCP�    �    0  mntrRGB XYZ �        acsp                             ��     �-                                                   	desc   �   $rXYZ     gXYZ  (   bXYZ  <   wtpt  P   rTRC  d   (gTRC  d   (bTRC  d   (cprt  �   <mluc          enUS       s R G BXYZ       o�  8�  �XYZ       b�  ��  �XYZ       $�  �  ��XYZ       ��     �-para        ff  �  Y  �  
-[        mluc          enUS        G o o g l e   I n c .   2 0 1 6ALPHN  $i����o���� �K�zPJ
-Z��/j��B�(K��2�L������v�.���nuw�ڄ�P�'@	K(��1|s�͉�	`I��܅�s#![@)�H$Iθ�<�N���r��#���::::\�����\��UK�U�����e�eeeeN����=	��$��_W�I��*gr]��V���/?*���Z�k��Qk�Z���؍)/�*-$��_7��}�|�3(bꚊ�\����jfɀ��y�He65#<�mF��4�m1�DH�2+�O�;����1����ԸR�#؝^^_��cKXL�?������O~�.��/	��,���o�0�?A���>�#�O��h���+�YãaB�ڇJ?;RG�Y<���j�"�67�*�����k����NY��aB�Y�h�<Nլ������$_�Mń˧/��~(��I	�׬yߓ\�#C��s�k�咉}�M�<{��.y�GxF슢w�dQ?��3�
-û���~�K�aױ�%��&)���#�'�UB8=wU��p�d�S�W/>z"�I�r���7u�	�Y>�h�v�`"�
-	�+���J��I��3�=p&~��b�Y��+n� �5��y���e�ێ�G{/�������V?l��)�ð�p{�=;.�&��Hw�[7bZ� �2^7ǒ�0ݨh��c��!�>q�]^K�Ѹ�ި�B����Ѩ����*�͞(*X�����HʉA G�cl7"�k	�g7v^�Pk�pL���4G��V��'�;���� ���u�D�UG(^Uo����ь6�����q�N���㳊/�HU��h	��ʵ]��K*	�+��$�P���L�r坌�U�r�\a�^a~ܤ��8��;��*�u�c㜬Ҝ�Js����������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������Cr072�s���q��Z0����@_��p�9k��4�]B9����@�A�U����S�\����U��eF�����D�V#�3��(� 
-](΂qN;C$8�`\{>�6�Q��k�W�8�U�/��o*������N#����r[��!���"v�����Jgc6��u(#ݰ��p��e��1��-�h<��
-�v���>�o� o!���@�8���N1��'�C�P�'��N-�n}G)f�u�
-��v�c����:�����xaǽi������ɵ��|1>�g_�mΏ)��l�� [�}���ƹ�m����^W�ڷQ��'�]�T��ж�{`��$�:�I��=Ib��M�ӡ���(���U���e����U�0�����0��Ȇ,���QJI9�>��e ����Q�z�5�`x&p�S�r��`��g%1��am68�����{W�>��~rS�{�YU���.����{�4Xvx��R0��h�b$�vRF)>�I{O �~�Q��;6��U��>ϓP����EsUP,��W9C),��V���}q�R��q۽- �oy�Dq�'���f ����$��o~�}A�|�zLߒ����R_"^�Kg�HIT�[vd�ԗ��.��MA���mb
-�2�ﵝ�N'Qv�-��zj	]�N��I�=�O9JfUj`V఩7w�z��v���jjm>�:s����Q��j9�����*x�d�5�%4J�^����k�u�s�Uo��cW2�
-�FU!�ϵ��Ι��]}���@�p�]�^R)dR�RVP8 L�  ��*��>1�C�!���� ��}�m����5W�ˍ}���;��s�qd��t���Վ}�/�_���j������f���_�o����u����}�{��7����������[���_����l���c���_���@_�������;��O��8��?�{�������?� ���g���o��������_�>}�u�������?�_��~�b���&������+���/g�����������;���?�������������o����@�}���� �W��/�����w�������G��?����%�������Y���/��c������?�?������W����ڏ8�]�y�?�k���/����k�������/�~����'���� ���_�o�����|[|���H��������{����o����t�z����_��������n���������?E�/�s���_���?�?���?�������{?���~���U������s����~���?�t��"��)� ��e�c�=]�p5�纚��4��M��^�M=]Q+�9v������ktF�`z+\Aѥ��Z6�T7�)C��'�H��B�N3S�e��O���(�^[��5>
-�\��fk���ذPw�e�=���m�b�<f��q��ڟBl\z$��z2N��"�b5yJ���<P�R.��ɫ��<�b>�r��v�K�e���0�Qe��]���8ܒ� T��UBbM�V[������{ΩD^D��?�b���voH�N��J�=ȄѦ��S$������Ikɬ%���a��s]�m�˿(Ju�Z�. 0�~��w�n�[+��� ���}DBŴ��l�c���*1ӺT��JK�P	��,PBϑ��ԙ&ƒ�6$�����
-(���эj����гO{J��d�d��P���'絥�wwQ�WS��9<�B'�L_�m�j���Ş^����.�m5����E*oǆ=��d@�7���L(�`�	�#+���3C��NkK?�Ř(��f��&�y�{�6�c�������ϊ�S�Y��&Rܤ��Z�˳���hM���`\06Ƅ�$_'���iJ��}�f&�9�\ԯ�'XQj�����ը m' ��X0��xU���Z��տ~����󇨏��,�������p��W��^[Mh�VS'2W>,,!mDJ��	-����?����Mզ<����g�"�p<BQ���F��J)L��2V�	����4t�`�=XW�k��O����hh�]8QӠ��y���Zb�"�7�������awܽ�&$0svbW�%�1_+Ρ��3�;��P����@=�r�
-kS��wC�O���u�G�2sSzRU�$ܠ�ҥ��qd l��q�(����,�X9�ᦖsP��vB��g(V�u���Z�j��������f*;RJ�ąG��y/F�@|�y�Ǳ�ɇ��+o����~��j����A�g�Aw�̷��b�<�-�Oؼm||N���q�~�n%S�uMg5F	�o_�/m-����偦�#�%tR�lKV��b�0�ގ�	E�e�f���:��-�!}q9�������A�Z�>g\	�\1[�qmsDy�Wƻ~ޘ�a�(���\v��a%,��xpZr!3/��Sa?I`)}6����u-��w7fZZ�<��6�,����o�U.$�R��P��H����5���3r�B����9o��>|S�T��T
-���jY�"��ћħw��b���R	�lP�����M.���i��+��--�6wl��M�^/A_�����B|��7����ou���l��&�w1:I6���y)�s`�}�:�G�,�IE~ޤ�D��I?���]���u��#`�m������N�f4����
-��xú��d�T�u٤p��$�rǛcL#Z�6-���X��)�b�f� W��ϒi/��p~A��Y��X`-�GG�,=��ʣ�AqR��I|�#=p��!�mH������'�)Hi�VE���/h�G�jW~�k_v�Ns ���i5��C����C�H����{8��u����-�����i�J6����>����hM��UWK�����ͺU�'='	��"�!��BE��һ�W���ڲ>MC_Yq�!�[Y�FQ-xu0����^"�0j�=A����\1"6�������ר����h54ɍ��� G���jdx�!����p�V��f_"!S��8�ܨ��}�E��)1�b���8��^D��քg���Z�q�O�pq���j+w�X���x��1d��������]87����6�G0�@�%"%bm
-o��9������.uU/��0GZI�$�>L���VDY8��֮,���W����越�O;Qx�������������2���Jc	E���^kJ����R�V�A윤�q/ɤ��Ę%��l�#�Od3��G5:)����Z^��][� H6�#Ծ��_�����҇؞'nN�M�l+�Q���.(�$��9�<���.r�M#K���m���G���Sϒ&T��32�|?ՓQЏ'�D�!Jk�[�i�hT����t�iU��,�ۊ[�%<~��6�}�G���,�Fj�+R���̾�3�����?�*Qi�nJ��In����Z���D>�T�X��x�a�&��f0ԡ��>�ş��zrvEEI�~6�d_ؚn���hO�O����ŽB�y?�;띏���[����N=���?����f^v�S���B~�R�����j]@��H�yu@�՗��0��`պ:����qͮi	;��`��=n��_�,I�yTj#Y� p0�_�8TѬ� i�@�q�b����W�d���u���CX�-��̓Aj�@O� ��dCEV.�� y�w�����p[������ZG�l�_�ުJ���D�fC:����"��m{��%�@i��a�6e/f���<�D�0{���oG�����T��Chr�+��)��{Q��i�.��.��A�l�C+��z��C���l����."����XP�1��T�Z�"������%|�d�ޮ���vO�ʀ��=�q��Ş0ʅ�tCq��;��C�m@Wl͇,^$�.���05@�'#��;KE�_+���Ie��-<�&3�K�_zی�n;��fd4i��_��
-9a��J�Dr�\�?�H@�{�*p����Qϣz�_���b�R�|��������n��ߟ�s��
-j��˄��rV�s�L�op
-;Jg�����2�lv����x���P�>�z�	��Б�U�B�����A�X�|�v��:jr�n)+�[��i��N͊;N����-OW^�o�I+N�i,E��W@}�ȘdG�=̃ʰh�9��<V\�+��˔y;�����¢{6QC+TV��י����iIq`�/Jo��G�ex���&V,Rc/��,3����,U�_�=y��W���p_x����`k�8�@:8���a���5V_����F{nL��]���݆̾/����#N-��򪞴�0A(l�'��j����ځ>����D1BA=�u����C���%�6�Ƴ��I�˳an�T�_�9�k���T+��k�_9�Ȋ�^�^P�z�2=Ջs�fM���B �J����!��n�q�nm�jWq+ʕ�R���-�휓���FC�N��?o7��������!�e���F����F����C$Gsڕ�f��g��]	E��kFi��yޥ�S��"<�O��UĚrt^7~�S��1��Hnm?�W�<����~�o�[��BЂ��J��QL%�u�Z��W,�W�"���((��D;����M[�8crd�շʨƿn�D�9,���St�i�3�X��7�n�8��Qk��"����Qmc�|&�o�P�����h㖖�g�A!4�vGo�	��oqlA��{�˲�w���~'`j��̏�e!Ԯy��6�Q�����|��C�S��?��G���KI����oeY�Y�0� ��\@�^#��	qR����ȸY\`���֠��$�T�����$�ւ��K�|����e�o<�k��Y�:W�.���#^J�ICG�7�M�b�m�$tA�_�&�e�6�6��fg����wj\qu���`�Ps�[�v�'&O�LvZ��S �.�|,
-hC��2�l�3���'ͪQ���7P���R{��Nč�fUjJ��,���l��X���3Ԗ썉�������ÿRs�pX�gt.\l�|פ�YS�(ͧܲÓ{Y��"�>�����<{�z��8wfr|`�B�~�K����6�!bG��s*�7��}e�܌@)G��W����#۲�Pp
-���qHt���K�)`sά�~ �?���x�j�������A��z����{�pJ���@�ˢ�ə��Y�W��t�p_�H�}H�n��.� 2jXĀ��^-���t�X|���J�4,z�:脈�*�}`�?d��ˎ��?��?� ׁ�UQ���v['�OC@�}����z`���v�4�
-���KU�����GIg$�۱_M���J*H]�Ĳ{v#���+l�Fxo�Ϗa�8�c�H�Qƈ���t+�Zm>����%M�cO�vS�A���fxvd��BA���8���@�Ƿ�1��2n��j�ݟ��K�FQ�^�K��Ƭ��h���H�x`��
-g��7B�3�'0���&xN,�6�8Ӎ>˰E�JjB���%�V]�V�xY:0�G��R�M~����m�d����������.��9`G����
-��eA�n
-0�Kɷ�%d(����r0O�ԑ���B��q����}8��7�"(�0�ICY��U�֯M�d�7��I�o�h�P(���f:���)@ӞQɺaJ�6�̾˨Tmפ	�K�!0m�I�=]�i𬨷;	r)��B�8	�[V��}�,0I$Em��݀���n�q�m�V ������mLt�� �%�Z�룭9�CZI:(��r��W����#�9�C��p0�(�5�5� t!Gp!w�B�	4r�z�AW�}*�j	a��-U2X$;U˘��<�wIk|�69�(䔕{���E,���)05��X9���k	�P+�P4��f"�`�d�l�J$� 2X��9F�]�l��� ����/`��#��H���������AU�m8�1�	��:��?��2f9���b�]B��9�!%���f�����vQz����֯0Lb��.��i�%�tubŞ/;ө���ˁ��2���R#�J�'�s�\C�����I���vP@oA�Gp���N�������
-������=s�r�&V,R��E��b�+��@�mI�����oS=,T]X8���&7��~�1�c[����#�5
-qd^~D��3M��7��t˚�ҍC�I��,�'1iaqy�D��M.tW+4��¢7���)o�̛Jȴ=�+"�6^j���u�~���m5��0-�ljW�<����¨��[x�Hw�G���*�
-�\��$�.������E��ަ8Z�箢�S�%���yN����������~�De�"(�5���=+0Hh�k�+o���8�PY��B����V�R.���1���c|%��+o��9�����o�,�er־�+c�`  �������r�����|�^������\]� �
-�j>�/o6.�aI)���<�4�7����Ex�9C6���/�#W�K��L%q�@[z﵅'j8^S
-!	=���"�\�Y���E�`��/�����N�ITa�sZ�o��5
-H���oA��R����	Ai3v9AP���O�Ќ�1���w0{�'��g8dۈ�!��_Z�G���`x�����I0փ!�Lk4)|���s�?�g6�ۼ��$
-
-�>�ew���g��R	����SP�N5:Fi4��ᴉj�������^rHrg
-��a�q��+vQn��Ꚕ�n*�zb2���Ru5����t,*C8�|�0Y�:aa�$Y�`7�cl��w&�f����=1�
-��� NU6 �J��c�Hz=k=��_��x�_Rlc  ��C�q�:Tk�8����e� �4.�^%�K �0��PIȾu��Ӯؽ(��t��	�  �Bv�M�^�T1}%��;����
-�p�б;Yɯl����D�p���X1��#�B�c����ùL֡
-ڐ=�\Y/���#�Ĉ�A���ty5iX7�I��2� �P���X�	t��	Z��b��`З���3�/q��+���j�4?N���yP��a�Xz�D
-�0I�Ҙ�s�\�Zȥ =b�΋)�ɽ��Լ�
-D�OQ��,pۙ-K�k��<0� *BW�p���Ӗ�����5�?oJ<'5�*�wZ�N��*�CP��V#��[���|Ӏ�p����eDKi)��ӫ�e�;���O�hO�t/>ڳǼ8�WW�Gҏ��Ǝ����_5�N�6kK���U���l�c�2:�MX|sK]VMB:�*��r�ve-J�ӵ���b)�e�V�o�~N�=�N �ě�H�{��U|c�^[�����,�a�o�4�����K���l��������0g������;�����J��^^�6�������?q�%%1��u�ܥ�W5��˥0&Y8QKO]��!�A5a�$���f��.��B���c�Sk�?�L7Q�;c���<;,~b���gA ��:�9��%I����/]��x�B(�(L��X/6�*"y^~x�̅F[��s���aY�rA��?_R��l�N��1�1�״�v��/�T�/)�y�U�8I�p�Q�Jҩ�vȼx�Z�ƾ��]+�cdyS�G�"��M��a������%:�3�u���&b��oͷ���u17��/J䀴8���n?)�cKNa�%�m���zXR
-Ɇ�-�S�n������o�Tx�����IE�q�Z[> jw����[q*s1P�c!$II�Q��fM��τ �����يkI_�~(���2[�X"}:�]�G�������{(�!���`.������$U��N'�Ԣ�%aq�R0(����v��:JO�=k�*�����ڕ-2�>걝���=p�Ê� �4�������\�%����fRJ��������ˀ����g'��m���H�#4x���q-B�1�YU	�@%�~�ϲ���w�Y�F����)_�*�V�Jk8��A�hbƌ�v�16��B��\�L�Ѩ�c��m[��]s�4$��&H�,�JW�|���lL��g����,BD���:���!'�7��#F�.��xټP�<|X�#�	��d�@�>�v/e���N�q�H�.;I���,uĥu�
-�ƹ�_�����%��ACQ��N�+�V�w��q1����U�6Ӌ*^����N�+ZQ��y�c�9C8X���y�����Oi�n�~hΫ�`�^gq��r�&�.
-
-�Z u�U������8�:�� �KE1e�&��{������mAo5'Qm�η@���!��!X
-��ْ����ПR߮=-���ml#�I�f�-�U��v�/ �Q�S	b���Y1!*q���w���bU�{��0��"eҍ�V��VWg��a�K��BbY.}�~0��ඍ\�I�V�E���~wd��'��~X�̒��-���/�e-A�������ף�R�y9�'$�?u��Q��ߒ7�}�6m}�Q�5�#��st��^��!�̓r!k�~e��Q�HG��y�$W��T���r{+O��j5~Xq����
-ɦ��i��J�.�g��\�zb�ҹC~rjeM������T>�@p����l�� ���g�p���E�wl>���>��xwЌ�+�a��+p[ܔ9�-A+5/��g��&������3�O��b3^����|n{oNj��4���ر�j9�YLB�MH��m�[��Θg�N�,&cg4�^PRKQ������uu?uH�U�qԪ}DT�W'�
-|d�,��R��^zʄ(5�@~���z�^:���8<��C��C^���trPjk��z������t۵(Jo���*~�سZ#ޏ�l<��x�-�l�B�[V��!�&�'"u��h�u�����ŌM>���N�j�ނE�c�-������_˗��]A;�QN|�~�&t��TTd��B;E�ޗ������ �}�/���}h=@iL��P���AS�~0:]QI.�Q�Ã���ج+��������Y�aɃڎd/W���>3)�O'Jv��v�ź�}�ߴf!��^��G�	%G���Ki� D���
-㻚��׋�w\9$�dQ���*�LW*f.F���c3�+f?�|r����r:�xl�}�-�@e^e�9������u�$+�k��o�{F�ʑs9���� ��)'S���8���?�2�:At�s�4��{^�'k?`�]��r��Z�"](;?�EkM�E�V�_�Qt׆X*\�$�*z3�0����7��T��]GL�}X�bF�&T��C}P��RW��]R�d�b�y_}�j��𕟍}_@�/�{��>���N-�����|������FA���H}��f+�,������BN�����@8Q���<��{��~�&`:�� �i�ȝ�{'b ThS>��R�)���d��QG�P��;��{M�� �j�1]������D5�VYƄC�����j�\&]��u�+��;;փZ	dwtT�w�0��*��H�m�{��ߙ?�~��چ>sO/����)uq��}�.D�%�G.�Dʔ�@s:�'�jN�r-��F�Ew�Gg���k�-)�74��(�lu=� �N$��UO��q��>T�M�Kwϐ$Q�??����@�'R��-�h7�0C��oJ�B� ������!9q���Sh�;u���p䰲ǀQ0$�~^pˉ��{sw�X�A)2�;R��܍���$��I��GO�w�c�d�w�1�����Z���p�}O�6��Y��I�Ɋ�8LA�	��B*_V`�P?���jI��n��PHyA�e����1��E4y��y%h�PFn�z�T��&��XB���k�쓀�m�w����2^4�l�(�BQ�n�s~, H5{�X���P�`����MK5d��ɗFj�d���@v�3���r�Zc���!�`U7"���;4�,R�h���o�Є���u�|vW ���'p���(���������U쳇95Z�/��j?:��ՂM��=�W@�P��Jo�(��/Τ�~�f�[{�ez��;��*�2���"���uZKq�	͡B6�e,t>���c��$Zq�|7��[c�3��粨J,ӼT%����`�6 �SY�ձ�������s:�^-��8�E�u��Ms�i`B��q|>N��}C��y}j��UN� !����@&~���X"~ogei�`�!��e0�%9�W�(Zf�C��%nR�w��*�_w�'"Y�֭�V�W����o�1�����U�'`L��V�f_!s�	�X5����e��j����Gd�������V�X'YyK�	/W�.�E�D�sV̈;����u�V��@���~+���� ��%b�tm&��@� =�˿Γ����5˳�:�y��B��ۋ� �8�1�h:֡/x% �)i��6Lj?�b��� �_��A?���T��!|ugi߻Ԟ!OD��Ά��YR�+����Vj�h'mY_#�&��Ɖ�(e���*� �[?��NV"g{�HU��r���ť��1&k�~�}�)_�H/����+�rBB�����W-���,g˼�r��Z���A��<���Ҧ��� Q�<,0�}�4��b�X�� ~�o�������]�����B�v�ˬ�֤W;�x�՞�p�dx������~�(���"���cC��&y�zYa���ϙ�?C��|�*
-Xb$�;�NEL�`�L� �+hw֍_z�=�0ϙ�l�=_���a�H�M��1QRi�6���}(�p<6XԀ��"_@b�:��Ru�D>(`� 5@EkBqL�Z
-�ϓ��Ld\@;�/����=�BwKD{ ���s[1��_��������8$��������zx��T �y��	�v��	b�+�4���z��Y6pڰ��ׂͪ��\�Ӈ�/w�( �[]�/8Q���n�#>�'ιB8���&g�����\�>���4���i�_��m(}f�%���������f.7���ww��L*��։"sH톽�:��(�h�럦�i��i�����/�&�R�ŷ/{@f�g(Q�=��5Tl?����-�2etu��3��xo|��^B�p<��g���g5xef��/ֱW�n*�d��>e����a����D����r}��|ٺ�x5����kDg�;Y�B�t?z�ߩRy�-��-�� @S���.�G�h�5���E,�����T�R�y��1�wuwO�����0/M%��8}��]om����[�~,.Z��0�_o�v��8��s�'u�὞Cu`M@J�_3�?`T�;ζKk�������\{ѳ@��~��� ��"<�?{7ĕ�im��;`B1Ω(�e��O�{�\>s�E�S׿\�P~��K��c�+����5���<��)ս)9c�'�V����a#�,`UN��p��ϖ��%Z�&
-�q��f+@@��:|]�n�_T�K�H�"�DU�/�ʺQ�i!pP�k�0���9>Q0Iuz�>N�|��;����+4a~z���%q탐N6r�Б�T�̗��ʴ�,��ADh� -¿2���x�}M7�!��/���v��Ԅ�>kQ<�V���v� �L�I|$k���E�Q����c� /*���w�Tv�uM��t�NF������E����#N�8όw��M����^���''@Aê�'�ԫ1rgynk>35��"���µ,�ᰤ�%��$�r����$�V�Vz�Atk����q���lmؗ9]L���;%o�}�l���ZVrTT4}� bY�G�c��;���%�NQ~#��$�n�h�	���0�p�P��^�)��VZ~�8+�;z�}�9�N5sܢmc��ti,Z�M $cP���r��'N�p�%���� ���~b t����D@a�Or���.��ӫ���?�ݥ8����������u�t���`���,X���*�f�����z̤[>����I��,�Q<�B���2��44���dL�㇈@���X�,gE܅��\@�@�*uzv��i�Z�q�c�5	��y!do�F��]f/�_܃I��*O/I�q��v�a4M�d�  ॅ�������a꩜�I�K�|���<7B�ך�<�Py�����N��}q�d���<�z&-�E���h���۝���]-��K�0��RQ��_/?>	7��[����!��[TB�,���jge����GC0��h
-�A3[j�g3����w/�I�4RLy�nQ��+(�W�s��(Qy�Q����R�^���x��Y#ߖ�(Ӣ�x�aM���m��l����zE�Ko ���2 w{��K���>��a�W��z��wR��Ψ���C1	���/{u�q��CRWl~��YϪ�J1�-X�&�
-�jb{k���t��FiB y|�,G(u^�N����:�M�x/�f��l�B�U��:��.�z��5K%#���}T�I���(�S���f�f����ؔD�i{��L�S��;+�-_w䦈�J��]��jЇ-�G��',�&�e�(������=��q?1�P�^cD�� ��������A�?��u�P��`H�k��{6<t�-������_�N݇-�;wru�m��0v8��a�����P� bx�+蒤)E$8�ߟ<�/�c��ٱm��Ju M�Z1�W-^�,�O(�1�P�hF��y��y��N���<~�n��Pp�cV"=�Sj<�B��u /3���x�c�ŋ�����	�	���4!�ɍ'�]����u�(��&���~��u�-fh!���|�Q�{�I9j��6��/Hr�J��c�+=�	)[���3���M^��h�ӿ���5�Ⱦ��+d��!����R����
-V�o�JJ���[����|y)�|�SD(-��̍SLc�Y�߅�Ia�H���=7�w6�im��Fq���IH ��$!��c�{(V�iuVs>+n���nOH�~�Y3��ƹ���V���a��U$Dr5`���&�e��	�E޲�`��������jo����������/84�I�'^~����*��� ;�zt>N��^(<�ki0A���u|w���m���7�v�����m���HX5�E�.3�!I��.�ɚ�)&��"!.�f�C92Ps�1B|eg?J�������d�,���ߪm@���c0:~���m�����$8�vl��?i�j��Û�	G�R����
-�%�6&�L�f^��A �f��)��ʥ�m{��f���%`XѥK-�[��1b���괵;��G��X��u$���IQ} ����g���ok_
-36�CdW!���V��/�3j�py���*L)��0N�[�ry��U�l4w�-PC���{��Z/�PTZ�O�{�@>*n�zP��Z@d���f.��bj[Ihy"�?���wE��8��@0��fl����.t��DaEM�N@�8O7������G7-��sdXuy�]%�m.�I1-��QqW3��JF]�4�Y����_#�ꣂ���AJ����R<��E1l/o���iH��<7��w]����0��5`�%�c�H�(����ʽ�� ��k�z1�����_���&�N���������5�M-h�[�'a�,Z���݀5��Á(rz'$|�u�,�[��B��&�tK�T&w�>�̢�=�L��*�@�ʓ-� V*�D�?���5d�At)�1�B#n��s�6Q�:�_P�BP��C8*���Q�lV��V��:�f҃\��PS�oLg�����-%Ɓr��RX�~=' J����x�̞�Z�*����]LQ����Ϣb��ô��Ć����p��A���<�q��� ˭MkW�߈���=Z�
-j��N)n�W1���B�T�	�w0E�x�z�$������j���L�m�$�{�mv��}��������i���N��� r}�ru�7>��
-108�~�V
-�g��
-�Wd�Jǖ�'vX������M�}Zm�o�*M��.��ڋ�O�7������#?��'<� �=(�Pc�I�	�ڱv�a�ϥ,�k�֬cN�f�.'E��8&�X�cJ�����TN���G����>�p�����qY�$�����s���u땕�l,�Hf�.q�>;|�p�l�s��^�v��)�f�w�H���@J�$� F��t�����Jݐovu��h�o����:+G��܍<� ��1��<���Z<f��11N�/�IN�{Qک4��l�Pl�
-����c�P]Y�
-�W�]a�-���-�91� hc�L�%sM��r�wX��?�U̪e�Q�'0F��e���h7ʓ\P�$��]?F礽�6�0}�>{�/�.L4Rl:�X�\�r���%(_�ͼ�rY-H>��p^G߽��:j�Wq��p^i�W.=SX�j��s�q��dX͖'�/���M�\�^��&��=8�*�(��pOha翏�9�o>%;6;��r'˝M��H�n��0�^�~�Zƕ�h�5e��� j�$L-I��(mI�����IPI�
-��[nP)-����ĵH�z�Qy� ��N�0$h��Z��S��~-��T4�t�c�x��V��&�v�]L�t���.���{�)�U�ޞoL8�S���o�".�W5M�>�e�}�DL��M1݌���5ڸww�Ch��C�Oq��.G����*�!�Y�3x�w�a��+�I����5�5����(xFy�b�kG>���}��+0H$��Sӡ	^��
-ζH�O��L���q����4���'�ܫ�2f�h0~�Dٖ�bv�2���XPk'�I�V��=�h��>w��
-8����@[�+�hzvhߴ����_���ù:����VR«�>��_�ˤ���&�O��)��4u�"= {#�ɕ@��?�{ۅ!���	���~?����XSI�M��B�e�|�zC��U��~���EM��-�-�P�2�"��;g��܎��$;!f��V���z%%�¹�!��_���e���"/k{辩�#�t��N ��>b�{��#Sl����AG~H�g߳ؐ���M��'	��?9�Xf&�!b��8:�ޞW�Ug�v��j����?���-�Z�ұY�+] 8|���yr��*�..H��ج��@vz�Y7���~�����%�pnGc*g�L�]����8��e�TYx���|2�j5�����!���?�!���p�,:��<6}�뛸3H4bV�W���C�p���-`B�D�L�C����^��?�x�t)�ӈ0ݟ��%�fϞ[9��Mo o`�������Nq�����������l�tv��5�����tQ�8�7�M ȣO��G��M�7�=�!��*J���������U�G�|;�[$�&��3DGN��*���K�Gvu��s��+��� ᷝ�v �[\�ߡ�|�0շ�|	f���i�ߍ���"���/�q@�Ջ�_(�H3Wg��U)c�1`�����.Z <߮�f���t�VT`���Z'�#����6-	&gE�=��8E~~�=��3�}��J���C���*%�C���+}he�����K;��Z��;��m�7+6�qS�if�p�@��K�����K�E3� �����WpO�[�a�c�d��{h�����&�s�oܭr���\.���鼇#���U/[��:����g�w�+��]t.~��zOxGzh�M�~\��D����d�C-���6�`.����i��Rm`�/P�u+"��i�nC���B��τ������D�XϤ��D��<�d(����9��ԫ��u�7M*�l�Jz����]w*��}�c	��D���gz��g/ɕX��+��C����&I��t��@e��W�Y�K�
-,�#m����1���b )��L�O��*F���V�`e��\����f�]�LĴ#2n���:���Wa��0�Y`�N�TQ�c�-_P�~���	c~�W2�؝g�Z����[)���������g��0���vj��=��P��_�Q��H����`~#�c��#ύҜ4�G�
-t���{�Q)I�����̂�6�������	��r�t�MVF��>Z䧀��Yr-�3*�?w�}�"�c��ȼ&�;_��/'�E�'a�-n�?��
-�p3U�1Qz 239.o�4�L����� �î�~�)��<�������]i<�����`�#r�,�nw�B�#^�Q6@r�,��E�ۖuc%9EH�pA`��k���/ Z�I�C �y��˴��\0e��HAa���̯E��v�(_9�.�N[�[�X���F�v_KS�Y�nD�	�����X�	���I}	-�g���g�J]q6`?��ފ`���cJ�h��a,�&��x�vc%SZ��~7\\)�a]^NG�T�P���f�$W8����NL���5�ʟV'��hԊ�+�C:{�s6�C�)�&o�w�eY �\�N��f8�U��DӮ�S`�DzV�{�)��Q_X�?�{61yGZA^"���!������_���1���Fh�A�=�x�7���r���z��t�}@��*�8�4{�C*$���-����ƒi�>�G�!��8��t�\u�2V^؃hH�m����O��~%��2�^VW�E�H��T�x���#Q��
-���#�iUES��"ւkUR9(KH��r^�zHZ�o��-E�Z��gYX]�2����k���~L��Dr�x=wx[�g�#����2�Y�@QH�K�Pe%?N"�n�v�l�OIB$]�TZ*}����?`��6J*q9�4k�#~U��`"�$�|�. Q��� �q��6�Ãv��:+Ff�ơ`��",ME����ِ$7����:퇟iV�C�Ұ��B�?}将p-��ͼ�k��y�;=x��H��4ow�W�᪝(�M�V
-��R<����:L�%�6e ݐE�&*(1���]�g�OpZaQ岍��m��B�"��'�_��&��y�yq-�x�i����cJVu|�r� 6�~�ӵ��F��
-�g�^���%E���1�b�-Л8�x@H�L,�v�[V�2%� 64��o�@S&�ν�`7�Ԫㄆ
-1��  !Ё�y�1%&�D��n��~z)��O!D�[3G]l5���;��"̙�8��Ԅ�5E�?��Ҋ�b*��%߮U��ZSGyE�`>100���XƬg'm/4���v�����N��Wȷ�V*zwrt����=C���M�?�T���p�v���q�M(�B�m�09�Ӑ�S���=���V��L6`�-�<��v�3ݶ�zq��h(G�̰܀2<L�9�^v������,��ٞ�ږY,�-�����"4]�6�̗��j%���;W��]�(!ݯ9�Y!�7�?4r��)�Q_��x̹����;�	�|��t�,�t�8AJ	�Ҩ�%vlN}�v�K4
-�b�i�?����R#���Ys=��2����ֺ��#�����9�͛ \�i��([��vʺ�����Z���g#g�����.ݏ���ZN�+�;?������J�`�0�Y+[r|�9C�(�SQ�|�s6g����l�q�PY�7+U'�=�NP�+vUo}�%�1/�qF��ռ����!�� s��MRȁ�H��vDi��[���p�Ͽ�WGQǪ��A�P�M�+��'r��3�n��/ k������~,�xQ���{�N���fT�(�����f<b1�4�π�(E&�ٵ�o��]RY p�~>L�����{��uu�\�`���1�}�c���[�u�K�����A��Y��S.�#��)���W�⩐��pf�n���\ce$�C�uS���1�lBI�)�ջ��
-)���E �a(��Bp\��{�(�_H!���&7��pE�� ��4�sph����t�3����<zs>}.Gc�r#7���zv�}���v�F4�T�Ә�����e�⢱�����D�oxG(,�u/8�rd�M����i�Zh'��x���li�$�w�}rm���'C����!�����N�"l|�w�O��8��%��X?�]T�w�嗹�Y�G�L��@�1�W�r�:�À�BO�]i��5r,Nq���c�UK4�z�����ۤ��;� �^C����^7�tV.�#���5�k�"�g�ꪭ�~|MϣXP���{,ow�o��� ^(�1g^Qhw%"G�ȝr�?QU2��hI�1�8��55�-�g1ړ���;�Q����Ѵ ֧0чG��Beo<�+uR<�wi>q��]�4�^.����v��M�����QK_w���\M�r��uw=��S����@$w��"c����q��`���!S�;V�{��-�V�Qjk����З���1ή�G��rLl�v��"�v:���ݒ\>Tx)s/�Z�zb��S-|y�����/��3�5�ݺB�{�[�@��h<�ܥ����i��`ʛup+;H���s�_�O|�1�sg�rf@�f� �K�n����̅�h�����Ԓ�#����;U�h�C�4rrd!Z��'�3���`��QͿ抖�P��ߛ�Wu���͵]�W�$`�+tІ�3���m�w��´�Z!�y�f7�.�IJy�V�G2���򠓓�`�aB�hA��%��sZ����pEW��C��6�Y�aCbԻN����F	�c�Z=,��X&C��b�8>�ڲ�ڀ;(ˠ*���Os��	ޕ�1H�e�nͯ�-#����.��A�j�Ǣ�����kU-0N�
-��|j/&��o���ů�� =����V�(���0����+�	���e$I��,Q|�΁�����C&��܆��=���F5�1�#�3��(��%Z�|�qo,ݳ���6��Ru�=Y|T`?��.�\K�.�ly�sPTl��cÈ�V���m��x��o;��x�YW���s���A��X�5�@r�X�p�t{|��sP�,�	��1��G���2އ��-23k��)���:���ӱ|Iݨ��IK��6��w�yC)O�nF��7w�m�,^*��b�-n��k�s�\�)���Zm�vOj{|���}�-�@���
-�J��p�(2Sh��b�!M!�4Р��Jc���g� �e��E�?�Z5��4iB�� �C�w� ����K��E,�~"4|���r�͵u|9�p4�Xٖ*O$�����+���Х�:Ւ�A�l�3�8��VOB)Hy��˟���MM���0_�t���a��]� ���?NďG)J	����[�`��b�P��X��o�P:�����������'Ӿ���{�o�_�M�?�z~ �ı�w��=����p�[5� �w�3JB� � ��7�����+X�ڽ���!�ͪ�;b�Ԇ����y�m�E�F�m� ���O'[�Jb���y�nH��:���a�=Z�C��"�|�7���=��w��o��3���3�D�0I���1b�%��`��w莢��Gj��i���8�	;�*�� R��*�:'uoM���=��G���Bϰ�kX&�C����եe�2jE��F"Q����Qh�@�$E>�Ųl/D��\��%@�	�6�o��� *xM�V��8���M�3�j!F�e�OOΧs[��;S=+@5�؍;,�\ŌP��N�1�)�.a��@�L�<`E��#K��J����;�sK��o�AZ�T�^�r��?����,���S��k��uV�la3:30^d����@a����9�\�Y�K��L/�,7�/��$�{�NW�P?�p����v�491+�X4��h~v�~I��U�>b�������|Jܰ����|�|�3��bK_)
-Ӿ}��_1J�0=9	 	�r}������,��U���8�+���{��TcR=��K(�ţP	�r!L��u��7��_����"�3z���B?_;�@�C�`���G�\��ь�lŰ�h43��u�,Sէf��J�cpZ��jkk�Ga�ɴ��5�8��VI��A~�rǄ Hn�^ƒ��tW��}g���B�@$��I���pE���zp<f��$|E|�m���`���>,���@�� �t>O�k�qkk���]��ζ�d?�d��4�[\�����������dх�aS�LRT����,��7oD`c�'-^̒6����R .��Bh9~a8^03��.Ӡ���]��n����\8%�F�*}�s�E��J�=I�-�/�ff,��th�Ͱo��Mf<A�1�2Oq�'~6������ i�&�Ҳ}祓�]hEp���:7�� ��>�O2vP��
-1���4M������<���I�� �����B�e �:���bi�n;�8 ���Z�eyB)�YWs���^����,Ǆ��	������X�W��BVO��ʕ��	�h�F�Ld{�^^t|)�8�q��S�K�Q6�f����p���������)[��n��ȇ���{��������+�3��&ɬƗQ�es���r'dy�4	ҝUc7m�)���1fi��+��,�z3t����7�����Z��+Ǭ�P��s�������|���@��M�3���{�P�	��E��[E�I��0#���-�����&���L�6 �] ?3���ݯ����3#+��š
-ר�� ��Mc�0 c=!AL�&%��7�����X[ݸ����	i@>�A���|QO�i��˘��W懸Pu���s�@L|��*1YH!-���Lmn��X:[�S��FK��oXS�{��T�ALe�4@k����M����"�y�e�0��������r�H{�V)�dH�M�g(��qM
-�_�Yf�8�ݹ�w��ǒ��K��WF�(N.Atr���n���ט�F(���K8Ң��x�m�_���ʀ����Tt���Ñ����{D�����-���m����en��������J��f��(�;�nC�9�i�滸�ާ�3�n��{���k]{t.K܂�d����j�}�3���z�A�H���? x�>e���C�l�m��/��X�c,����E��Х�{7Oh�`�b+ξ�����lp ��v�?LYG�gZ����7hr���G{j�1�3ɯ�>V>9y�����x�mmW��&��s~Е{������� ��xt��&<�IT���Z�т���`�b�d�����S��V2��{Wr�6Y~ �oR���~\�E)˯g���`��C$��7M�Jd>�a@�V�W<x�*�fg�t�Rzh��a"%�
-�,��7S �Ӂ�NK���Il>D�m����F�%q�'o`F9J�� ��C��"My��A�LI�1���q�r�^����'��kJ�y�@IM��hU[�R��K/�U6�g�V�T���|�Z���W��!��ọ��%r0�3���Q�`��̓\�f�#�]g����
-9�η�5;㱂��G+#�0]pK�k���ø���yM�!�����Z�L7`�����o��%n�*��E�=��ӊ��CWn� ��1�lO6s׸pz���x.R��UЌ��se�BVw��2)�������<6�F6��MQ ���V㘚�ڸյ1[	S":����H}
-�G%�X��<G5��ү��J5��Ǯ)!�X��D���;��\f6"b hJ\}Ԛ�2y�U&0z_�fg��HR-)�O�j�u���jj�׊j�
-��j {�����F�/6��K������v��	��q_��+���~�k�G����Z��jd$�[$���S�H��[�VA|z�+{t��&9��lB$!�������Wڴ}&}����/�8��両��g�ʥ9%���Ө���@8F[$���fb�K)#y,L-'��W�q/jT;������"?�۟�2_��=.��'���:��i�g��|�W3<���.��jI9���J��pQ��Q.�o^��,�&���X�]��MKF $`c��(���X�X�d��H!�UX%쐫��2�t��}.�&tO�	���bo��U
-�@�]����{�w����°4ۗ{�� �E���u%@���R%��M\�dq�m��b��t�C���ݘ
-+K�e�\��iu�j$62ßi�',W��h=�M��$������0�|"��)�20EW@�&+X<����+�QHk�>e�cɂ���z�8���⛌¾�DF�Y�N�퓢��v_r���թ|��p)�Bt��z	��@��'_���n3m���`�2&�e�AR�'9�̜�bTi�~B�c�?��]'cdx�}�9k�l=�A��E���WK���DS-��[���f�M�h��U���h����
-'�C�#����jd��m�� �]
-�_|��=I��q-���#�)�V�vc���$1d�f�MIszq����i@����}���S��ׅE�#�?Z9�b��51���Ƴ��B������m�{��F�8�C�_��w�U����E	rw�=���Ȏz-R����m���0M�*ۊ!3^���}HL�x��Ҥ�+3���������W���i���?�F�T���i��Ł�Κ#l.W��ƹ���h�M�,9�.X��x���-y��#^��] <Jl^��$��|�#�/�T�8�Wŭ���}�":#ϣ��U�V�%ʹ�[�?i�6�\ zd�'��?��gFR#ڱ��q��n��):C$��F��A��n�f�y���!�Z�����}��:�I�Y��������F3ѹ���t����Qo�%��G��UfB����f`lJ�,
-�*����T����g�f��J��^b�:͒�#������A�����ZD�/���/���-=4��h�8!	���;kU��'nD�R�0�@78�bn�J��|9}H�[�?���k��~�=�v�v܅���k�����t9u���o�'%����ʒ%h�#�#=�=J!)��ض���D����$�SF/��eh��4�+Tl�F�(��`�k��e��q���#��d[��IN�A����ik��@C�$��A�SF�6�$-�Fa��N8�g��%i����5�+3u�~��>9��y�A�9w�j�\k��Ɓ|�E~��aG�Cv�Q����B�VH�
-0����`lk��s|��)�H_$��ԠN�t�ą���v��鷒*t��Ī�9RQ�kxŋf������r�Il�]�:�"3r��˃^|?JJ�����N��默O�{�����Ki����`�Eʯꓷ�w4��Is?�\.��\-C�Ŷj�íV:�ˮ��]*���b=���U�wlw�JH���/���A��M��~/��1��"43Pb=EQ�W�����YH��Q�;� 4���ULsN���W�Oma}����[��l*V�7�\]�p'���X�n-ds�k��?��O?>l����5�7a˵����Ö�(A�".��X��+�3͛�������R����F��X���`��ɦt�������y�ˬ0�滉>ᭈҜ��|A�ce0ڶ��]j4������H�(���T4�Y�| 3ɔDkJ8Zȣ�.Z(� T��=䓝���#��W�Cdb��/J�;�u�6g"늬j�#<�US��R��Y	.I�I��;�Y�0T�<}WqK 4��^b#y��'~��o��֣cT܎�-������-�6vf��؁�����)�WB��OȢA꽨ںM֌�C:�J'�%FbgPP�
-����V�k-�j �z>ۊ6�_�"r+&��ޟ�lƘtncX ��X��XE�.Z�e�*T[�R���C&�����Y���ѭ
-���0�jR�y&}.U7&b�8!�_{�M��˺���c�@Tc���R��PF$��f�Ɠѫ?��2�����u����PUZ�{��Y�:HB�� ����*��DW�ygx�;8��q_�,��x�W5��EJ+\))��_�X\�T&��U鲏Yr��n;z��x����¡fn�U"���]�r��v�R��_�)�YG��Uy�I��V��w"�cu񚹦����Y�޽�J��3*��3�(�_�Ee�	۳�VQ�n�R,����&.;NY8���UU^�p ynA���`.���e�d�VK���-.Zo�e���ep`����	�z�Rq�p�!Ʈ��&9��mm8P�����\awN�8'	]Jw���L3N�m&����ٓڍ�P��Ϟ���?4΃ItMPu��aGf����nǵ��}�����zc��s&:�ȅ#�B��vOiT4�E��hl�{��s������Q�	g7�	XLo�<UV~����,�Ñ���h;u>�u0����G%��Xbq�-�!�|cG_���� �x���{���	�1�])Yz���0���]$ i8��,��G LSI�E�&%��>'���mf��ܥػS���ˏ�2�'�4_۴�fz�WFw�YX��)�9.��|���bWy���P����H���fe��ܡ���(��6��r���T������y��Q��v�V�YY��}n������xॹ?�0�����?y���/�Q����e������M�}�����7������{5I�ًJ�MA�.��uJk�2��x���|��l?��:4���q���D��
-~�����AD��^GzN���k%�����pєNh�|q@n����~�$U���n�jME�FP�� �o�{���O�z�����&`D%,��;�,ɢu�wf1���VHX/�uB�/���	8�I���2��E9C����$�P�T��`ׄ.�'w/H"��iɊF����� 	@S�Br�kF��n � �ɟ�u�/�����[V%��%��b�"q�&J�=;��d?bv���\��]��<��I6ɞ`��ЮG��;}QA/�%z�����1�kaXW���a>�ˋR�w,��\y�H-9$q4�Ϛ�'��
-������Q�P�������)��]��(��/[�;�a~rW��p���琩�ՔD �mk��d0�f17Q�Y89W��]�f�?�����b?r������K'�(=�D�9�8 ��*�ݓa�PS�>�ŉq��}�D��Li~��:oU�C1��m_����d��R�>`�zSdP��~ד_u�ԗ�� �c��|��I*5��۱/l?�@��8 �#�-����2E��y�i�:�"���j%9�ȊvJ��e7\�r��Mk�o�Xlz;Rx�MM��k'J] ��8�F�1��q��`��bFX����Ҡ߬����Va����Jǰ�>I�))�d�N�L�]��あ�R�7��-�E��͇?6ɌW�́|X� �u̥c�*�9I#��E�Z���i�cd1�:��)	
-�馓�3��6�F� ���C��{@*(�c�EA�~�c���A��4�6�C���*�֭��~���U��a���b5"���8z�%��8ME3Y��W�q�o8a�YQ�4�~rj8{Dq�|� �,Ư�	�ٱ��K�����o��2�w �,��"�@թ�.y�{3��fܾ^ �Ȫpl�r��� ��M���&mE�.���i�CY�/K3~�&q��܈�&U��f�Ŏus���K-��ml��U\b����ޅAf)3e���Qs��d�Nt�; �*"�;�=�l�7qz���Ѩ�Y������nc?=�xy�
-_3�céQ`#~Y�%��jƇ��/+�p���|�F`��$
-�R��#$Kyiy��kQZ�C  )�d�tb�Ŗ�\9�{����������gκ��?y�jJ%e�'�oDj ��=�fI����*Q�s�-�t�&�X�	�i�{��;�h����Bv�{��b�,\�U�p�M�5 ����_H;�e��1�hh��!�+��n����������զ2+����Ȝ�[>켺�p
-A���3E�K�B�� ;��"�ߡ$���8f����4��ۃ�`}�`To)��̴''�4�xH�c����)`�)���cWF¼ޛ����)�t���2v�|Mn.��#�$# sV��l���vk����^����b6�
-�ۿ�+0��G�	�������(�TI���>D�6z$��앪_�����;�Nʺ0E�4r�_�}���4Tf��$&�J�����$� ���y.M���|������cق##����L�i�˙�z��/!�	�z�j�������W1K��v0����E����t[|��|]����� '(��E
-0���{/,��o��fo�a,�X_�0ܧ��ss��:��4Ѻ��bD���EaW��K��|\ڏV<[�w�(	\��t�H�k�����%���4�@ fN]�q��M��<a@?ԥ ���y�!쿚�<���S�p��.�f��Y�'�������@����QvJ���!y �T(�6k>����+C�9-1��A䜛�l�����7m�~.6���𨣴�����H��O�?��~�?=ɶ���~,����L�7�]��H���nu�Z�1�g�e����fm1���Y���h*-�G�~�*�%���G>f�@ss�����r��3W��!1z�ՈƑE6K���+bPP�-����A��2�����@�]�K;�B��݉8�^�>:P���)����\�8�Z�8���H�U�n��=Ꞃ�ף�-h���Q��[��N �`b�d5$���K�6Q�S�
-�����6��	]�t�����̶[�xx۔���� ����Ķ��&Rb��Pf�{���]��dt�a��*�MT҇��q+a$3&�տg�YFҘn� �ON����]Ќ#�>g�G������y�88�'p����)*0�fI����۽�X�Q���#�C��*d��as���臤b�iؒ ��7��&ş*G!�^s��VB�h�N��\�Ǭn�d�7�V��G��r��q��t5�C��b����)^�ۏ������6Ξ�ЀG�M��~\I�%?��F�ܤ��lcO1�������r�Z�=϶y;ܴna�:�`@�&1�¾j�n�~���.rnӕQ��g�'��9*W���q�K��t���s�<�	�.����
-���5O��R�9�8}k�&Tk�s-�N�d��WϫG�B���:+�D�����rQ�f��V���V�@[�L��-���,��o�%�jAC\�J��Gpph�
-hN:���ᎇ3�#�v�3Y��	���P��ӈ�A ����s�j!st��ߋ���Ӡ�,�K�B��%��@�9����uֽj���#so���=�&�EV�km,�E�./���?A߈HJ�c. �֗tҍ�|���YH[���!�7��N\d�5bQh̭:�r����%k����W����p�#-Ǉ&�6�)����Țe��3jF�g�uN)��$}k>s�ʄ�ӮuͶ;�m
-^თ�:c!�� ���}@��L˗:� t��'�7�w@������}W�nޕ�@�n�-��:�����{mP|�fQ����P~m�I00R8�DW�~�����*�k��s���d?N8�;�~hw��-QyuxˎAXç��br�1��߻Ҙ�׭o������� ��Hb�2e��l�]�?��u�ἥ�*�nkP�&�(C�	tc
-�$I���e	0�P`LIv����?�Yd���er�︺$L����Ӌ\}�xv}�$9��HH$��$^�V]��Ó����ia4J�]ٹ��gir�% �+�'Wr�2]Lŗ>ѓ���P�A2E��F�=kG��z�U�|�F�I�k/�X�l^�W䈿 >�I��[�h���f�Ns{�\}Fzd��В+	E.dSL#�G�
-�5�{m�s�e�	��(%�O>9�SJ��ImڅC�(�Q��X�	�<}.=7��u�v��1ŉ(��,���2Zkk(ݪ��ٔ�'f�'�b��AG*,�^���m�f�r�;8�M�˘P/(�tu��k`6�6���{]7��\�]H�;�OԸ��cT�)�y,�a�ב�w�B�K�b��ҍ�y���ŝ�W�<{d�ރ�q�����Oҩ������S�����<9�#y�sDβ�(AJ!�� ]�j�7D���g���Ǭ��=,N��3�k�z���]��&��6� J��"�����c��Z��6��9�u(h,ok�zP-?T��om^�f����5@>(C��\�ُS���o� s���55.M�Fe��mCغh�>��z:�a[N1�s�E�G��յO���.?Q�gu����Cc;��ߎr�i�ܫ��e-ۥ�}?8<q4XT�V����X1�ڰ��7����:F��JF#fPrq�n�H@tRy.��ٔ�y�P��1W/��n�>�p�>ɇF�&��ҍ��ȯ93�3�A꟩ƍ4R����A{�H�'	�֊�8[�Ŀ���ԓ偣�3��4�U�<�u��q�t�DnWFY� �I���h�w�MC<6]7|ʧ4���l�i�Zի�t޹��4�	<��)h���d�S.:-�0���_$�`.�?�������XU̞��+��d���ػz�IEr�_=���Շ뫢X��r~���n�S�)�ϖ۝35D�Y��X#�\�����5G}�x
-kE%��>ap��N�K~�]�ϰ��#z�Ĺ�k�N|������̢��pMc�J��5y H\I��=�L��]����wk�e���[ ��g1@ T�4vT�e~�Ι 1� WH=��}D��\�+8���oא�K�DS�x|Y>o����(�1-���j�f��1��[$�2{C�,�������Ӵu�w+:>�)E&ky\!'�,��2���-D/2�D
-�>��[�!#F�z��[�V�����#=�w�C{�|�Su�<]���\�+" ��i��(�8we?���5driG����������̔��/"�����b���ůKK��v;���_0�d��,➽?��{������ǖ�UJj2(m�n�t<1N��U$�曇Z��#��o���|�7%��S���Oޅ̞P����C�XM�����V̎N�	[��<[{�fC�8���D�i�d��v��q��������
-�(g�X������y7Wg��W#]���L�9-�k�����g�c��{T�ξ�9�&��<�� ���2Q�,��Js�Gn��HI�ݾB~�\��r�~x#�߳�s��-���Y�[/�(|��a�{�q�� �-�od.�7X8U��5 �7�rG&/��K�6$��TR�pư0 ��]Ӫ����p�T�C��_��Pӷ���e��$M�#�� V��W��I��1�XE֬w=�ĎY�k���H�F��M1�*���@��i�G�Qw�~G�T�g�����<C)�������G旳�Lk�U��s<�̂M��O�U���}n��9����6C�k13�`Ts(v�G��ܬ���d�Х
-My���=�g�k`@a�P1H�=�� L�Ih� ��S�qc\�n���Z�S&�W�Vb�b�?7��@0m=[�9�b-����Nw?���ϓ�oKcx^��s*�t�(�bQ�(���)x�"5O�+W�Ѱ2k@��V>�<h"��Mi�����{J� _����'ff=��DE;����dP��ߗ4n�����%$���yO�f�x�K��.��,��
-��g�eݤ�7h���<�'�se�O���Å��a?���K�������UBV*�Z�\U8�f����g��C��$*<�㡨�L+���	��U�JA���j�O��
-^_�MIf�^!x0�]pTQ��g��_��T��.iV3�{t+�䓤R����n����ج�yK��*+�e#d\���B�l��i�x
-ւ�9�8�Ɖ��9�t�9��~�]d	�V���w!/�ta�O�XKf� �9?�t�`��E�\�65A �G].� ��ȻT�a�}qM{)�磐s˿7���̯����iRd�#bD��D+��-}���Q�q�v ԙ���!'GTC��lFDaKe��C�P�l��2�����dM� �X��^�o>������}�v���t_��p;Z��r��[Dn���r�����cإ���O��-����擌>^�HE��|���؀h[~�/l�\�r�;�N%�Q�1��@1xL�y�����ۯ��٩�6�P�)��'A3\�%���"�_�����<^��Zyc'9�gť����������%N�6ܷ�����=��������a�{��.V�BOu��o������� ��'C �N�#�
-���������"��b���}��XC���ڏ�B�
-���Ma��K����~��5�6�[N��b\��a�+���M�O
-5�D���AF�wځE&���_����%�����Q�=~�A��yaѽ�ODU����)�*�� �{���6CΚ���(3>��Z��Yv%�����S0M�k��)��]�t�����ge�QT8S?�<�>#�0�3YU����O;y�5��P'=|�]B
-�4�>��~�|���6肥<S�l]8�s3��5�J˳Y�p����0�[�`�y��l�u�`�>�%=�Y�)��)�Bie�m]��gV�h�n2g@-� ��jh]��,��9�y�݀�h:�T.:�k�*2�Q�+ׁ�%;��i%��r2F}a��/p<��v!�C����󁋨)�ܓ���v��'��:�y[x/�@2=(�ȴWR��!�nd�wsp9����on7��c���4&]���L�U���3ؚ�7t�ou
-��H���۴@\Y��Gp��!�]싄ꫝ�n����^WJ�ǧ,[}{��mE@z2�Ӱ�yV�/Z��asd�/�M�d>��3�3��@�*�t��A�^��a
-12���y��ߓ�<=�8i���Bİ?h��E��%_�z'��߀T�;N�sG!�z.�6SQ��H=��B�Q� �;\�Y/���?q�ī�v,����RQ���;��ZTC�Q�մ�]J��A���j��x��g����6�'�8�9K�����:�T̒�o��-�����r7N �D<wk������M��;A��O�������<�u��ʹӵ��+�w�!}��G���}�� �K�����ROH4Kv<(d�u��2'p�;�S�$�.B0J����!CHp�\��(^m7S��̗"��'zU$�?�XL��U}C�{��A]��	lI�@%��t�������&�����V��b7�3 �
-�{z���8�9d]�<_\��#��M�P*l$9C��6�/,�\�����$���(���1�)�nԍۢ�Ew" wz�J9j�����M�" %Ćh�!��<_-��3�-�������׋pP?:�_6������f= �����FCIx4�0���|&��*f*��� t�Tt����18�ح�����G:��s���y4�^Ji8��F���� �X���/e_X��$z�֓��/�jD�T��`ه�O�Ť��kح�KN��+Qm%:RJ�}�^Z��|�~�� ��Y���ęw��K[Hu}c/,U��w�l����#��B�mq�8����9�ǜ'y�
-�J��z��=��pT!4��2�=�'m,��G���h����xg��ļ�V'�u>B�J[��krC��CA�hO��~E�ck[���+�r*�]Ξz��L%�x�@� ��~����r�o�����=ި�\�BC�Lx��g�� ��jDOH$����@�<GƮ��F�c��FVh��� s6���* ��gJ\���fϕM��$K�?�J(�A�V"91?�*ݭƖ�j����x�ofv7�@�Y�{�ꐙM�/�X@��2v�[�2V�'Y#k�3	�>�s)Q�ARE�Z�g��mk��b�'}p���a��7��+9�\o}�T�<m*��^	Iߴ�aL��L}DV�:!��'@�V�L��E��a.�ޚR�����0��uE�F��o/�  ����o�ZSr�D�ݐb��s��ٟ�]87Zy������]�%"q �gz�iwq+�^�FW�U�p�ݭfʛ��#�a�6��/����Z��σ4 �6X�Gq/��=��q�,/��c�
-���#�$P\�5�@�����Q �XI��W����NhD��[�&��@�1l�(�%��P)��頿c�øbrA)>0g�O�r���gcA��:Җ
-B>,HtF�<�?���+�Nú^�'�-���غ�ޚ���u�D�K6�>�Y�$�u��|�N��FpV���/7���B*3!o*����h��;g�'�g�z �4:����Ly�8��<�l]4xd<-\�x`�$6C�r%�G2���4�<��f�pħ�ńG( �w}�f�k���>�?Ѵ�E}Bx��W���}�h�Sx���g`ՓJ~Xw�}�K��6Ƭ�ԠϦ�Fz<�T���4G &>$["�y}��ȵ[
-�D�(�E��y�2B�r1�e�Zo@�g7�ꌑ2���BY2M}o\�T�S�.ԛ�bm� �������I�߻ϫ�-A�M�[ +7,5�g��ZU���S@�+�1�y�ͅ땿C)�č�á�U�=`Q�vj��Ǩ�˥=�A�ٴ�_q>��>ǟbG���2vQ���t���5���@��̕���5��ul�wim>�H�w\5�X���YAs�5�b�1��]:u��VN&=��T�|�=�L<�~�L�֫��widy����<B�#��!��[v�m��O��x������j춾)�|Տ�j,��4G�H��%vL3/�ku�����L"�{׹����;7���Rj@gςw�՚*|:�te?�7]�����3�ȆX�(��RvU�sҋի�4�o�N
-�`�/f�lŏ��fen�5��7�ق�
-. �98�Baƃ�`��p��N{.��Uͭx�S%Sm�,Ўb�Yv��2v����N�x��T	;0n�g�cw{�9`6�n��IY�)ą�%\����^&�+�w�4G�����?��@�5�ʶF?��O�	���t��s�L���¸v�@�� �&�i���Fz����TL\`�U�rhq�X���[�*�Ou���Puw���|��;������1ah~z���+6U���y$��T��x�A�a�#�~�(��A�v��o���՜8T�6E���օ,�9����P���~
-��Z�����gf���M@ZE��_8��ٻ�V(��4
-4��6��}Œ�K�B�w�f>�K�n{�$�MhX�g���(Ů�hf��Ȇ��Fo^^�+��r(j�\Q+:;C7��YҸR3p���e�E�WL��Pg�Ӝ����0.;�� w���`UWh�J o��0}vr�i�K�ee�LaIy�]-/��P�,M���z����w���ʯvyt���ȹ=B�f���l�j� t�%�B�W�/cq$V7{�.5 j���4�[�����a������&�0 k�H�ڼ�gAv�PS���H�4آ�c���f{��I,��g�x
-}��e�cj<��wɡzq���c��˭��a[<t�;,Mw8�a�u���� ��D��I��]�q+��������uwN�Hu��xQ.|�� �7>ڳ�����_�ψvT$��0s�cM;.���0�oƸ���g��b��ٞ=�|��?��B)U��z��B;�:�m5I�n��Xѝ�i���X��<<u�d�[y��o�"��
-�"	��j}Q3��m� e�~�!�I�ۛ	V86�bx#�
-T�D��=e���Z!P�0 R�w�B�5��eI�o����&�d�;�\�>���q;E{o*�@�
-��C��V�����C�F��e�<c���Y¿D n���$�f0.<���Uۦ�=RDgC����
-Z���1�K"�t3htm}�F7=��?�i՜�X6�5��1�EP��c�nF 7�\)lr��<�G�����b[�����K�6�h�wO��#�AQ[(��`'��(p�b�Ī�/���S����r%�r��������|↤��NsXt�=���+�M���}諠o�c�����s��w���R�i*�PM�y9��$�̜��Q2�ITw$��9�(k���n?pM9O/���4� �3�!�&�  %��9o�S8Q�e�=Y� ��@%�	\����p<�X*@0�����6�y��GC"X%_�n�M����0Sg4��ӣ�Ws�p��cn_~|g�e�VA��DPe�GC��+����2 ���^�=d�0����@�r��(4F,t���鿠mN�i���� h}[�0#{}n�GwWrO:W���2�6��ky���!� �� ���gI���G�Q#��{;˫�a+x���YqBw���I�[?��?��/���'Er&D����ⴗN��)�;�Y����HN��� T?�kg�ķ�~
-D "��렡����!��-h�"s)k�B� �*�1����z����S��ж��pQ�!�0�VQO���0�(Ju��^9���3h�""�'���F>���뮚.9{"�;�cz�fĬr��E�^�
-=�ȸ�2�|��G��k��Rm���gk)߸�������;�\�F�T��:��O�Y�ϑ|�Iӱh���kj�'��z���x�VB�b��9�w�`*�\"���N�#ՂH�Ԧ~9��$�V�#N�u���0�@�%�-aUE�$�cypv��^�� ө � �0�Y.�>>c��ŝO�V	�o���}v�����GL�
-9��W�#^];��n���:��Dn80O�܂���ܔ��Ε�DJ�b�ӑ���y���DR0�p���w��I,/�)b}�O� p-�[�s����.�����J�iI�<��c��k�I|o��e�����Z����$TL^�^�^eZ�6�s���$@5?�U&�^yV@��!�v�7�4=#�����Y�a��ZT��;W�ש�")peV�:5)���E�1!饆F/=���Q��]
-��Q8d�gו��F,D��?�ĉړ�����T^J�m�5D��?�!Zҕ������wؠ��j��JT5lmA���pX�
-���	<]�Z���]��j�Q�@>ް�����9r%�)ĸM�ov_~)�����SA �+�@W�ϐR��ս�:ؚg��%��d�.7�{�M>���=��q�e�ì���{?#�p�(vO���H�;���k4 ���i!B��})� ��7��*���k#7��y���'f�Mu0����3ڌ���v��'	RD�[�f��� Q��7̡
-�%4��zpj=D�u�7�<��sj��*�?m���f��G�A��M�M�3��_���,<��P {5Ķ�Pi�?n���HurͬzV$�I0�uϩ��[a�	�u�<��ddѦ���5f��-�.���h=d�`�K��[3Фz	uc��l��5F�� L3?�N���գ��3�Ղ���+S-V�m�hb�����/R/�@�?-��k�j�!܊ �@�����w=U��*���G(�g��8�{�p��w$m"����8�WaQ�͚a����|X�3�	�J���Y�C|
-/��Q�A]MR� \�a��>�5�A��;�4x�!J/��Hi�K�V,�X���Ze^�ll#�Z�0�JO�G�f9.,��z�l�����lZ �*��� �ߋ��N���ظ�T�� �#���)q�p� i�/h��j�(���<��]ռ��h�4P�.	4��js���j_�����"�0�٨�F���6?>���jܰ�H�/}�X��v���[n1�kGq�(_hRU�ˣ����V̂gϏN��\� ���P��zSs�ȳ�3{6�J���{��{�yq�^SM��������co��pU	�3��dˁa XC�l9��
-��eD���#e"���>*1��?4�������6�qrZ��)�|�;�Z�^9N ���۱� �j��ȍ�OZ��ml�mט�<\w�u��D����e:��ܫ��B٫��5`N�?3����ȭu�r��x�b$a�v�z��Yg�B�7�x�*��#�cĎ��T�D� bx�-���|ƙ!L����99'�����M��	��y8�_��$�+٤���(�"vpy������~*���W��V�@�2�)w��D��aӐgsTM¶�i)}��.�-�B��Tɓ�c'今6:[
-�%6N��yc	�,3�y����5�����$,�,����ٹ�+	Imӛ�/�6�QS$D[��e�)x���͂���"'/1z����v�д�� �x�u.�'dT�!_��<�f����n~���eH��"e���l�w��Ӓ���khg&��5b����(�I�z{��nH���aPGIE�e��y���gJI����֬��U�Л�@���.b�N�YB�<�Hn)��YO�������<Y\����D*�yjZF_(	>+��e�R�F�#�ςJ�{�ݮ�Ì�w��y=�
-�\��y�e���
-(�xi�m��+����WR�ߚ�����c�����/���{��U��u��oޚ�F�`��τe�<�����ǈ�p��n��(p�5����/d����0g��(��  �ˠ�%~�	�v e�^��>$z/��y�/�������r>�C~�ȥ��md}��g*1����em2��_�y����S&Y:E{HX�����|��, ��{7�mIЗ��2fD��&?Lqo�W����/<'c�I���W1��ƴdq��)�i��N[J���g��D04��d<}pC�l�"ӭ@��X��[���퇃Fk~XlM=�gw�zq���<�a��f!ߩ[��3^�y�2	�=�k��"0�cК�_��6� +2k���Rͧ]��b�C��\,-J-��}�e�nk���#��$��|�+�-�%�7?s[�Z
-㓓��S��f��?�5��^km���S�:�~�����`8�lᖖ��l* *t��Vk$@�h�_.�����D��1 =����*@���~4��qFX9)�S/�*�D��1}��?&����)�Ò�T����1T����q���u�i,l����@�yӺPN�*�q+��5�-�(�G'��y$�ȅ� �`p���ۦ��)1�mgO�|���ۗ��K{�lq�s&��C�.��������~�`�܈lR:���1  m�M���1�t�a�@[����0G̡ÃC5[����;wL�J��B(_�M��>����LY��]Q����z��.kt��V��aXp�0KH'K`[�%�w/��q���� k�b�\�r_~t��c:�V���9BvpM�m��5�\s\_����.����JYn�,���G�U����\��.h/sbWK{�~��.��'|�<�~X��e����&��&�7>���� �"�/P�L,�O�V�j�L� �,zu[nR��Ϙfj
-����̅[�X]���9:"8_���-p�Ѽ��w�Xx-)+{t����pK�e�5�v*���-[�Q��̾�*g�w�˸� ��+�O�Z�½%}*��Ū�"tC���¢�?�)��^	!Y~��/N����m�C���hb3�d,���|�*l�5�m��|�.�U4j��xWmL��y�Est�l�q~��q�7�Jl���ͩ�mĆ�W�S�2E7,�".1�.�%@�C�g���l��Tp��̢dZ��1���X��H>m��4}g���kO ���9���O{:�`��1n��
-��ʑm�!�y�%~�!-Ȍ���5h۹Hb�i��~[��w�D�����g;V"��i���?�8,�B�!���,��2s����i�6�C/wr#��s��rQ�����3�~v��f��ÄXd��-YF�p�T��.�n õ#�%�/�s�ģ-���	���*�MP$�u���.�.��(*�կv ��L��8"^L���]��Y�H�D�����~I��;��%+�G�����슬:Bz;�{
-ܘjt�����cpLג̲ԝ[!FŶ�
-_�d�`�Gwn���~�����{��(v�?��/Ai�.Q�a���������zUD�����1�����d�*T���Od}��
-���fk>jL�\�v�2��Z�x/q�*��6��\�ܫ�(&��&eR�r��'�jjq�X����B\ǧ�g|��3*�/c2o�rqʥ[��������U���y���x���9�"������.�ߥ������R
-ՒG�����׎4y`o��{�SM͘��#�Ewr?��2�U�9T��g�q��᝱��'�/r[�����b����Y�B(��3��! �����h�;V*L��lT(�B�ʸ��]�[ ��@T)���l~b�V�!��V�%fM�7����zs��t%m�}�<W�tw���)$��I��6��2\�q	;}���e� �N��k�-��ʺ����M&��\���2���v�Cl��v��='>3����S��[m~�\���%O8��Ē�39b4Q�?���#����.�X�0:0`<�5f�s��m�uT~�	#�����N���7�e���CӍ��>K�w�' ��l�t�j��a��jV-�Pu9Cf�ɔ��QB��S�Z���P�S�P.���_��m��+�n������d*}�h�˾�A;F���ҙ@�,R�# ��8��C��[����ly�wQR��>J#�D"_���̐y�1��E��P'�z�]ź�>@�\��?F��o��T�?;?�A#eV��4T�@�+tP��Hϓ!h����`������d�47Ry�l6�	�VSf���ɰM��k4���n��J�㽀a��)c~�=��&���Xo��������\B��/bv��ʓ�	��7�]|X-{�~(������l�#����1����(�^k�s�_gQ^؄�@�d!���~PL�2&O�r���L�ug��SY,FQ�9k��oXļ��u�	� ��{���]���%<D�����)�M#[��Q�w�^Si�*��e�c2�^6��CU~�P���t�����n���!�D1�_,~lv���;崠�5k�"{֡�VE2������� !�0�kҮ��%��O��e7lG��n�����Rx�(r�m,Rt�B���Q�rh⭂��}�[��	]cysc�3;�����q eM�����J�{���P�M-_ʾ�c�I��c�����-�y�w�@r�X9X76�t]㡔쳞�-��W���[P�@���=y.�<�n���=�=�4���ө����͟�yC/��[j
-��H(<Zng��P��[%�wxJ;@S�.q4�V��G�ܳ<�������V�s���#ʟ�m��ݳ'�Y~(��#���\		��O^����ҙ�)��M~���O��u[n1�Q|��6�h���Ѧ#�-�+�p��iQ)E�I�/e�����-��+�q�w&9���*�*!>�� qZBY��d ">D7�V��Ak��NB��X�Q��E��!ĕ̘���T�����cW6� �3H^�����[@�Vyո��Z�%���(�~É,���	 �#�-M�W��;� hw�^����u7��܄�ыN��������=�$k��fQ�^gS�g�O�FNza��κ���?�
-|�\�p��I�	5�pc� �;���s�m��0�g����_x���' רբ)�W�%5�����@Vu����"���h��Q��hCf�!Z��%�����9��I7h�C�(�5<�<�bF�MU�ĐV���3�ھ1��r?�R��	b�]+�4��[���◺$��٫�}�,o�r�T��p��4����Gջ�VHh&��[�o�� �����}�&c&|��7bͨ���z�M�C2�G�|�ѥ�۵!q�2��O���m��I��M)K#���%�<Ӌ���!٠�,�"��'U@@�g�@�b�E���,�lnjT�c ��u^�$B\�Tvf�i��m9ü��(96�n��4-:��E�h\�mA!��&�
-����za �@IW�3��L�����<��m�@U���|<����v+�Wl�3ӇŶ�,�Qb�����@{�Ť�{�,��,Ѻx&�)��c��`�ग़���&�{�Ep��c��n�C����WE%w��޵����$6����S�YxLb����}���Gpv�а>�P�>D7�,Bm�~L��"��KdD��X�]������;��]���Ğ=��-��0��v�'�K��F'�ف%C��b,�zĉv_���H�4|@����w�M�g�}De�Zz���2`C��c���9gɈ~�Wm ([�z��������:f�;F���z��5W���[�b�L�uF�ty6�����܈Ng����y�e�l��bdR��Y�*���b�pѣ�A�N��~����?�uz�u-�v�L�v�A(�K��������������uuA����163 �������*��m<A(���� �BV">��H�P�{kTg���פ$��!W����mL�,�� ���Cf�%S��]�ރ�����b4O�P1��/Iڎ�*��oX����D��Èmڶ�V�Z/�t:Ǟ��S>+�>�$H�G.�%��te���P2��Bw#­����	Z��G�rL	r��82n��n�m�<��+�1�H]����J�k�%�èΥ�c�i|*]�]ꞑuN)������2����|��ZA���-�D�B1��ͥ7"�)��é��{���ۥ��Ĳp��@�l��o=������%r�]���z��gbJ=��G�+�z�+4����Ե`��_���{���;Q��Ʋ�~<�f�6�D��N��Չ,\��ݿc��D�m�4�������ܕ�B�zu�,��h#�ԟG�@�LrӉQ�&�k*t�:�6a��h>�$����Et�`�]X6~ޡ�|�l����I�����חO{ �NE�ዅ�L��^4�k��:�,u��@F�F�ϵ![��>��&W"�iV�z8� ��V�x� m:��yP�}�i����aH;��*�V�}����9�_ZNM�A?�E�����P^�N���(����q��1�,An��Pj������*��\�M]�+|��lO�Ek b������Z��i���*���V�#{4��w��@)���HXJ+tT� �CZg�]��L�h
-^�vo�����!$dы���'A6z�Wї��V-YY���(�8�7��fV��+�S���y�<1���9�Ƃ�|��RK�|(�?x[T�fTw+�V�>ߑ!EH8��ف�^�"ڞ��z�ַ�٣��O��#"�������s��_��E୳�>��L�9>R@[�Vt�Gd��-�)�Z:�uc���hN���]��i�B&�!��od��Lz��H���^Th������-ˆ�Q��>�����@�?D��C�SAP2�W�:JjEg��U��Tnj�6�LG$F%&c��t:���R��N�-~����}X&�����S���.]Ʌt��a���� �=0:���[�zA�rMK��VH0o�F�g�`��I(�F��2F~�������^^��m����X����s��Yu1�C�Ɍ��8F�T^
-�#q\Ť[rQ�������ԁ�8�2	�����t<�"$�(�;"��9,�û��l��F0ѯ�IZj�xU��ѷ
-�l�c��TJ�-�����l1|����əSU:�Y�nD�g!�����f�`Yn5}��c���މh�|�k�l	�/0�<�j)�4(�1^F�
-q�vq�b���퍍�uۦ���pC� ��ܻ��hD��P'�}�Q��%Y)u�e "��.	o���v��ҝ<Ny��\R�����Hg��Ww
-AV�[���|����%r�4���H��;먈����\���ܳC�����`}�?臓������%�Q�	��`'W�:�(���Wnj�2:���Dlʪ�����mt� �I�� ���8��6�4�".N�޳=5rs��C��i�'`�#'�?����w���V�k� �'�HX�Ӊ�V���w��e[�]����o���IZ�S�,gi���pgC��ZS;����~�� �JJ�����d��[B�֮�y^/�<�p*�E�0�]�f��rEh�;c��x���\�0-���+X<�T�C�`i�mK߳^
-�+6"����R��N��3"]g�|]<�Pb=�`M��G��ih���m6��{tՖ�f�4e��(����d�6{�U��6��B�K5u�\0�sU���!:�$22�ӝr*�'��xgL�������^8Y0�;y�[c�,�y<�.^}ࡧލ�Z�������?A������Ypa{��g����G̻���Ώe��ţ���D�ì�i�"=�8�I�[R�fy:%�1�Ug���)A����-�W��Uwf�
-�-X�N1"��\�Pm���˴w��L��{Ѥ�m�2�#*�"q��a���.p@�������%���&���u�7��]_���Y+$����.� I;�ڟ1�s8��7��*5n)Q��s�$�XVy��c��>5q�O��3�Х�[K�h���d�3
-�A��*��)Ѥ��ܚ�`NEMΙP��-:D�������\8>�[(>���=�U��&�P���/����)l镑Pl0�}�Пk�Q��_�_ǽ@;���R���\�ҹ��i�gR���k�h�J�`ٻ�C�^���pD@O��;��鮽�
-��G�vOv���|tj�޺�����n.�߹��H�l��y�}N��(0��O{4A�g�&�
-{%2Q��H�M͓�%�-�@Ex��48�2Lk�I����f�r۰+c�HY�Nm ��Vn�g��M8,�E����U��W+��؊^�� 	pz=h���+��b� a���L}=M�P �ab&�c.`�Is#t=ښ��<� ^�sD�n��?�I�R
-/#� �s"U��%���0�)�
-�����±4���Q�%�qj�$sCJ�����O3D\�j��*�i�&ia|a�&�c_�  1�n�
-ᕯ�I�Ɂ��2\��A�"��GgS7�I8��-r��M<ca,C��N�����4�պ��i���9֓�o���e�{ҷ=�bG1�Љ� �ȑ�w�D�Ie�.5�����������L��}[Kr&�U��?$��fb���,v.K�3�0��^,/�"2-4H��&��QZ�rH�LB�����c�����zn*pY2L��t~	q��H�{g����h�3��h�&�J���W��Jpig��qo���:��{�E-�ܕ
-�p��B܍ �]`R�&K*�5����5��r���C�m�O��K6��?ZÙ�k���\�S�i5P�#jٷvҸ�mna-�,�a�3�ap��7	5�F32%wo�)�>�mM?;�#���Qe|�/�tuG����]Xp�
-e~���]�כ<b>�0��%JJ���
-nuAp�֭��o���W�ҁ�s��I�{w�)�� |�bV�A!R��R�\c�܌�Ơy�iT ���&����N�Y['H�WQ�>(he�?���
-��/X�2���>&$įJ݇��$�Z#���( �� �F��Y�a��N�?����m���{���9������r������S�v�Uϯ�Bw�o���~+i}cM�3�W��<UI�PV��N�.��$�?:��V���	:v��=S�2���%jL�Z[�I|�B�EZ����+Ȏa;=�g^8������޵�	��N�-wK�ދ�^g��&�)b\��=�N�OɅ���b�d	��mdL8�v�n��*jݹ��\|p�:ŒS��BPD4�c�e���I!U����]�S����$�,�Is���[㉰�v�ty�)�6晎^��IO�쵘D_>��
-�J]GW�5������IiJ�d�igѻ'z(�j/J���E����U cY� /+�)�~��>��@K�Ms�BZ߶$�b�+��Fu9-�[cR�편� ������˗�"a��T��%1�C�Q�����Q����;N��_��D���t�E(1&�ի�Β�Pv��_�V$<����@��Ae,��Vhņ�rcP��$ۯ�����m�BP���в�i��{;MZ�H��^�]��{<�������2���P��AD����Ґ���,)}'�^�>	��|28�ؾ��� �$��<N��yP��	s�_ ����7�y�7���X��2���0�%HH��!��>7�A ]�n2◬�G��ڷJg����r8W�ى��C]�$��x�(�+�M�e�4J�85�m�"R���^��VB�N�b���ʧ��� �?��ܹ�)؎���
-�9̖ m˳�'�}��qb�;ERd����
-�g5@�Ӭ���P�@-?�;��eP���DʕۚUR�>x��i'5��˼�s]����z;)f'�*|3~8���][�c=��PǴ�Y*�0����2����Ts��lt�nC_�~�NL��e>z�#(�CW��B~����y�ɈmP�z��#�0�6y��D��p!���8��|{[{e\y�6�r]��2��+3c�N�!��
-!i�C�J�"��Ji��="i@��S��wsݎ�G�\M��¡�ڷ��"X	�;�+�̱i��s'�8�l,���*أ��c�dh��O�fϐ\F ��k��4���tW��Ǘ��U��ul��o�Ze�Y�~#�:���<�T��}����ڋ[1+1�KB�/Z�7<=�b��:"�yn��U�MZB�PBE][UrH\�%��=�c.�E�a�2�R�W�a��H@K�r���ľ���:q�1��nw>m�9 *�/��D�P'FC{�S_�N2��&�v#��+���pN4��z��#hz�����-W����*���7�U�0��3�3*�������q[�	��c/B^G��
-�E��;��bk#Ĵ�ʲ�eM��z9�/�&
-����Z XdL���N�|W��ZnVP�pQ{�f"�疘UE{��t����_\����p�A�7��>�$����o��ɑ�i?��d�ERf�y�-�Js'��3b�����t~8'q&���|�O����e,\�_����1�	��3���k�zEGP����D8�J��7m�� �����@�B�����	�Mm� %�o�* ��;�R��5'���{O}��|�PL2-4}��U�ϰ��&��/��w�1��F�l�Ps�@�?j�
-H�ttOk������̇N�ym_8 c_��xprA
-'zd�����H[���0b�'DRH�`�P�t|)�coF�P���$R���*3*+�n��:Jl8R^�NU�xś��?�O�G�z�GUD,�u�w�o�A�H�BCSrЈP��/p��w_ߨ҅�k���ޔ��v��� j� ���P��o�؁�*�z��5"(H?�Y\�E��0~���RC/ 
-cb��N�@�D*B��ZGȠ����Q�]�u/t���@>kE�;՟�����u����sU��|h&2�$H����*�DT���t*�e6�/���� �x8��U`si���R��}��+:{"��81ovj�1�퉇~់�p@��'K:t��!�"��75w���n�=��������c�Zh�,�Y��s��|�Z��	�ܗ�Jf��g+�LG�D��.ng���B"��9�m�-7����OkX�`*�,3��d1�����9bv�:�K�8d;5�.{�D/��[TO��VQ���'HԼ���Wz�k`"N �X��!*s�Fs�Z�]�����pm���O��_v���Own�K�v���\F��%�Ms��s�/()�5���`��4g�1��1um��A`J`64,���h�N0.dЂ��@GT����p��V�~����ԃ޸�P���X��������<�E]N2�<��(1/��9&��3gC^�,�|�����8�[��8a��P�+���M����+��P��OniF�3!�!���,Br���Q���no�H�>� ���c�OL��p_v�(:w�A�rGSc�!-B�� �%��q���Bm��vE�XU�w �)YX�?"\b�ݏ���ux��I&pX��!��vfŃ�N:Ҭd?��o~t�ꔅ���,=�����A-?�O�rk�B���<bε�fW��T�t�?��:�ew;���K듋<K{�e<oQ[3|S5�������   
+[        mluc          enUS        G o o g l e   I n c .   2 0 1 6ALPH�  $��_D��G�b�{��mU�m��9a�HB�� g��S��~�����������%��QR�
+�H��`��#���6Έ� �@��G�T���
+}O�^�W��j	7ߍ��H$���[i?f$���4��QIZ�V��z�Ѡ�������4/�/�����q5�i�T?�m�]��^N&���U�7m$`�h�N��s��>PR[��A�������l���X��:��zB٪�G��\��U6�/!��y�����)RS�a�c����h�tu���M�=�h�)?ܣK�f�O5�m�E�kեz��G�v�f��}���o��Q��Ѣ !��z�;m�L^���w	�s��{n��+0i��9�p���Xj<�)�COZ&(�5�u�˚*�ʧ��	�W�<��j�T��L <Ι���륂`���$g�Y�㈐l�;��UOz�+!ߘ����o��_̳�/���%-�y���2���9���ׄ�i�6�s�O��E��)B�Ư~�����>�Q��?����at��5��C���ҥ���l!w����+�X�ە\x������O�F:�$@5�{�s&'��OVgM�7��#+�ֹ���-fO�@	�u�}��ͬ�4�Ƃ�l���%�F�|v�cav�}��tVښӠ��}Ao6�B��h�y-}:���O_ݛn(	ܨGs}yO�B�%O��r�C�n�Y�Z�CGaw�S|��5�z�q���5�7z�3(�Bu��I{5���p�ԫѝd&�k©T]��O>���D��h :�o�<N���Rb��AG���o�h�Qܱ�i��dC��e��G�\�$b�⸾�H�.��e���r4|�1�*$�_`L��e��L7��a+3��o2�X��S��r�Uay���׀��F4�ס�J5�kT�9�+U�9��U�c���������������������������������������������������������������������������������������������������������������������������������������HK�`.�P���F)���UhnZ��V4`n*�s��̅��`.nd�?��j�rnN�tB�E�x��Y$�u�M�����%o1�B���ˈ2����EN��� 9�(�>T�V�"q9��i��6/<��*�$�2wH��Ӌ�@����]�>č�� �V������ ��K=��x��
+wA�S*,�8��ى�W�
+��մ��U�	�y�݈A�s����������_�=�|O�B7�����n3nڳk������no��5=���m�����+`��9E6�̥�,hK[yʪ7اmS���O
+�)![��Q���n	`K;B�u{p� ئ.˳�9��O�VΗP��z9��vz)���=db���=)�M�|�IuPm�_(ǩ��}������������
+���������뗂���,�e蛯ia!�����so�h7>*�<�}������Pފ�7�D�"�����;M4o�����?�"f|�L���O��_��ﰔ���+=Q���>�R
+��=��d����@�~��d����R���-�HO[��8@����s��b|��OJ�	���X�
+�ݽ~����;u�8�� >[FE09iNw� X�r��e����Q9�JM�����ۢ�Gu,�J�N��SQM\��MO�2�Kp�{ECE7���0A.�V4T��g���1����}����L��3�,Њ��Y�����zݏ�TA��m⦮������/[�}��U��uǄ����}Q�X��٣ڑ�6�J�-�p�RB�(�L.�/^����M�ʄ�A[�L.eh��tf����hFC�Z�R+��B�N<��N�pR	�PA VP8 ��  ���*��>1�C�!���� ��岳ӆ��?K�j���n5��� � �N��!������OP��_p���U�������o���o��?��������/<z���ݧ�o��������_������������?���E�F��������[�w�����������i�����Pҿ���3���o�����߽��|�c���W�ϐ/����~x|p��)��������׳�����������H�������O�?�����|���U�������kO���@=Q��������~hV�����G�o���=������r�������~�����C��}��w���?�~����o�g���J6�G�G���?�� ��)�����g�o�ߵ�f�ړ�������O������'��?�z������^�?��������������_��2^��i�����o���n�������������������9���7����?�?���E��������t����=׿i����	��O�gܙ��#�1�;��V�����p�X�������m��|D`�C��s_+%�QY�	t)�./E(���eV�����)UQ�z�X?��\�AM���~��b�9����Kz��)Dfs���:�����j����*sL$�U��@����>O�,�ux�C?6����/rT�I����e��J��&��CG��rl$�y[v�X����1�?<�{�ׇP�Դֵ�`_a���Zֵ��'9�l<�9d�z���4�|�Ym�UU��qL>���.3}�>��HUW�/��f�υG��}�z�P�Xɛ���FG �@@ ��/�yvA�(ร�U6C�Q��M<q�رc�֖f2�gyt��B� �|!�?�i$E��-kZֵ�iPx}��9���=��Xmq�Z��p B���Yt�'x233335�g���X�}DŨ��PPP���/GllQ:���T�񔈋C�Ը�0ɐ�߹�[�}�αv�b�!����1kf(N(* Z��R�C��A ���y��:7�7,����W�ͭ������i5�Pzn����ffq�7�hE��p=C�X����} ����0H�X}�G.l}F��n$���������M�q��~0!��W1��j�-7�~�r�?�s5�*�&�R7��/����y��~�㲈S ���gwwww�
+��򆙉9eVz����}ұ/��0�XP��7��?C��k�<O��"��� z�'P{�
+Gt~z﷮&X�����wwwd_@�Rcz���_xEX�dqD���{"�y��d��:DX\Xg1FF�ؖg;�]5d�����<33337��7ʩt����W~���<�2X!D(\�0C�v2����O����C��4�$@����gN��sє��C���C�&�Sp��jmlCQ	ekڶ{_�^���n�%���֬M_+��RZ=Ɏj:�so��7�ّ)� t�b3y}b�u>8)���ڑ7ww�*�|��ʬ���ϯ��}����O%��{�X~�oc�<�����N��S��BB�'�ͳh�`������US�wf�[/��f;.T�癙��@���I��R����bk�:�d�^��+�X�O}z������)��\�H��[�g/M �@o���@Q��?�I���S����.>��h�r�T,�"gC^uՖ�Sz /.?! ���Cj���x���� �,.�5np.�V�����pm�c!����i#�v'F4��,�E�����F��V�����>�_�/�D�   !U��yS<.]<Q�t�`>B���O}�j�x�"�H���1R5 �s��0��N���&D M������^�6�h| +j�n�d�8����Pa�f��1a#�nQ:��h�>�����t�Q=p�O1�i~e�#;ӂ���A�|�!��Q�P�Py��F�.����Ϧ�E��[��(�7&�1X;>��J{=xG�E�� P>����X�^Ʃ�u��d�%�xBm��0��j��w��אI��u�YQPO��y���/<8P:�:��k���L6�jU�1Y�O�=d��_�r�<4&YY�A	5H�����0���P� �e%��W|]���PF'��gFB�Y���)l    ۢ��T��>Q�ev�"�Vl}v?&�gf�~�k ��S���T�N�k��� R��0(�_O�	4K��j���i�Wre���Zċ�%�/!��ޔ]�xX��� �/��5��e.O��!��¯�7�{���O+Q44��`�O�����XߦQ����$�JB�|�2J�Z��6�ix��Osh�}�i��k�/kW�81h
+��ط���-�Se��ѕbC
+0�IR�$a��l%?.{�Go�����;sZ-cCS�P�`68A_Nm�ߌf�xwz�{���>2�7�K���|58O�S+������`[��+R�@b����S.�@(X��j�p6rĕ�b/O�=vJǮ5 �V�Z��dP�R�~ӦF�P�B�ᇃ�6�K�#ô���,)��ai�t�lY����ٙ��"��xA(�(W���E��,4-d/�@���(�iƁ?��8��� L2�_`lˈ�(W)翖�9��*�?�� �X���tK��Z,5�v���gH�.��T����Ro��(*���\�C6V�o�O"@L�O�G_c5�e�o�W�=_;���y-&�4���v)�u���$�w��{eM°�[��U>XY�g���f`ӧW�$,��;�i:���S�����{�47����	h�qC�"�[%�(�6���ro�����=�^4�@Q\�D< #a���OGp�)�{�T�������K�F�2=�#N���b��;๬�`����?�p����0��x�K�Fwr�dh�    )�#����ͻƨԎ7�!hcue��儠�X�#@W"O�_�xk�R�c�Tf6,d��8��@��]�ę��� �����Y,U��@��_W��f{2ָĝ�������f��ׅ}7��Й#]��9�B�H�9 ���������4BP����4lFS���B��>�=6Kk��9��ws��٘5�ٽ��v�#���)�%�%�k�e��?�=��CC:�� [��F:5�48q�R?��Z�G�G�9^��[،�0��={,^���=קVu@�:��\�<R��:��"�G��r���Fi�m�2�c�0NG�H���0����ߋ�ю�Ȉ��F�oD�gn��l0mTe��>�����L�W�*Y�Z����������NSg"NA��&$I���k A�Ha�����\K������T�>�1���u�D�� c��@�Cvq��⼒�夰�S�K4��H���Σ��b,5U;�0UUUURd��,_��5�f�333G����� f�wmA;y����9�]�����/�s�˙��!L���$�-�����XӖ��!������u��De��Z��c�˟/�������7]�z�$7�q���`Mt;��G֫33332s��wv�\N69���g$�\eUUUC�ëQ@ �xmUWYewu��0;~��[�U��)
+3��MH�W����u"�d��S���1]����x�T%.	��v����]�@5Y��W*Z-����$+V�s7�4Xh�T���wvpL�v�g����6��fbجd�}��BV#f�CB����T�v���N*�"�����4��M��pSҥKR�[�X� �u	�n%:��j�^S�3qE�pS�q�U�"�bu�p*��3Ǳ��=��݅Z��A�%"ҏS���P��I�X�"�m�\��+J�|μp����H�Е�����m|�¿�Pď7|�51Q�E�[cn���g��[e�⓺מ��Z�Z�����61��Ƣ���EQ��4ϡ-Y�=|g�c$���\R2E������u�tF�>�/�"K����GzO�%8�0&����""�G��3���@�[�֦���x쯽���*Hn�b�B��'�1O�� ��{d�u��1��h�oڈ!��w�/S%������ty���1�t����(�i�>���.S��:,�(�;J�bo(
+EW��A� ?��>I/�z�4&ژ�0��r���D�+�v%G�e��#�<v!�2����~�d0�e�8���P�1���3{d/6?�oţu����_���R`gWϾ��aVbg�Q_��W15�f8����fl�3����,��)�|�=��A/��T�n�xo��{;����S�
+Z�>�<����a�-HI����!:��W��q��d�y��t��8J!�)}��o���W�u$,�����g]���4�F锝�Է��V��V�����Q���`�Q\�N/A" ���;q��؏�7wfӎ�k��������o���'�d&|�$�o fۿ�I������,*�U=ų_y��ui!(���$9�C�߇,biY�>�/5�LԽ9�r�^)z峍:.���Z��&������O���_̢��~���+M2�S2̀�c�����u���#Bl�&D68lW+��L+��4�^>9[��އι�Q� �Bh��?��US�ns���dF~(��9%z�޳��v�̕ _�U����b�k�rkW�i�RR1��)�"����Fk���w��?\x����?������;�w��P�>��ҷZ1|�ڮ����n�Q�C{#1%�'=~q`���ʵ�RJLݛX��C.(Ã�j����6:uS����J�����L��V���c�a�O��z��3"K�)�\r�p���Pِ�%���P,d�=R:0ણZ�3*o�2��0 ]�b6�����rL��QBx:��!�[D�ζ����2�N	�s)Uݡ��'��8�
+_�D��a$"E#�f���՛��44�K+ �߂��$XE/f,�C(sWW!��
+E�}���)��� ��b�5��q-"lH9�4�Eщ��[@[G�S��Y:U孰��8w�`%�]1�歴w{�}������>���(ހ:q����F�-E�ߍ�(K����gn^uA�}g6����z��˵�,����E���"�����˩%v����5P��]R�o ���z���ff�B0��UWG�W�<�������n�ݭ�����2�fC�y��*8�f\S���Z�4�,�V�'j�����T��/G���c���G-c]?���_ #-h�y\E+pN�5�o�:+�A
+��UUD`fG�m�?��f�;H��b""""",����ʰڽ���332	��3��V�j^Tʠ���/t���qs��!����3���f;�ނ��%0=�4_Ȉ{�}���O�P+��E��ަ���c  B��ܩQ�{"@� ���vWwg��33�	�ffq鵫���E�?;�ە15ճ{��� e3��?��#��G���jo����h�����B�Dr��<	�]��UC�l�����""""""$��"�ձ��f`a`_VUX��;��wx^Tʠ����>^�R_�=�X�=�]GAgp��)�CǍ��wo����n]0��]�m�C���P�V'�2N@����3�y�� � �����)�3Gxp�]��
+�7��N��UUUW�H�[�M��������UT��%-��Uf�^� �/�^�Z˟�;��DEeU(�ٙa�Zڮ2�F�s�;y�s�������j��n(����xzZ[330	v�xl�w3�%?=a��*�-�\���"�@�Y����O��J*��/5��]%E�_�S��`�Vg�}J�z���5t��|�IEfF%�.VK���>
+�&���Ո}��C<�	3R������S�a&j����*sLU�2���!�i���JFPW�ؘ��P2�v2ݶr�k�W1 ��{�x%+�x4�,��c1��aD� �3�e��L��	�`OMq5p#��O�=���A��=!1��Dis�M�p��@�I���ߓv�SB��Tൕ�]���/�Q�߯l(�T�ޱ ���5� �`�u�����8B����/�������^�#«���;1���|5%$�����C���26�M`��_T�������@(�����o���-��nFl.Q�����?^D���Y9W��5t1�#~ﮫ�<�9:I��;?�I�6l�=�G��^�$6{�?���X��L	��� *co� �������sk��]XYo���!���`�E/۝��*��N�I#(*f�F?�z1d�H��DI� ���v�8���N� ����V0�x�t.����!�'t%��Ի��J3(�(�l<�	��|��*�)Vb�*�S�#���i]�/f)��6Q�$��B`݁+�з����HKrj�EY�)�:[R�<nE��	�?O�F�	V���GC��dE�P�X$���83���q'_�'mMLZ�S�"H�e����V��v˲O,H����X���$�sc ��'�'���n6vf?���<����%�#aT����'i.�����N��T`<4�n������;��VOf"D��J�.i��훽:\���\: ��6�>�"�0�A.��g���C?�-�v��3c>�.�|���Ƌ�_��Lܞի&Ǫ�;p�t@� �zSm�ݐ����(�����=�q9Z��ڭt� ���(0�j��ȧMF���V���vmt3<V��u�{��'��㳇B�ʵ���s�ݤG���x��%��WWZ�/I����g��o6ЎK�rp�Vm�V]�1!�I�cw�	�12����9'���hm�c�� �ZH|�nr����*�ƲߗC@��g@_B��zg��Rه�Ӆ ep�����k��Q�4�xgz�U<,Ir�o��Mzjy��G�Z���IߗF��u�Ʀ�`^�s:��[�:Q�w_	�O$�q޸˘�X݌0*G�]h1�y>>���-m$S�?�:T�<��F��(��w ����� ���9��.|�A�qCgS�L���8���q9���
+�Th�Ȏ�:�9�_�{Cc�+�Is4�v�67�V=�����z^vj��$JD����lꓗ�k�M��r���i��ؚ���9]A�;�.o��A�w���?Ldgޅ�HSk����J0�V߾h�r$��ZV�Aa5H0�sf8 P@��FP	���F�0Y4e��@.p����[�W�L��mPE�|�������#��V�kgw𷐚h�U��vD�`�֊i�=5�W��T8~9ҙ��r�t�Bg.��Q�9�UP:) d)�q}��n{���V�����M0�6�O�oq\�{곌j� "�0D3��c��\h?l��󴶞�nfC�iY��k���,oG�����S�oR䇈��fN1"u	�[R&=ݵ�A@�C-��4y�z;4�f�6�b!^{H�X���GnT� ��1H�G4s_��\�qK�S�G��s?��3�d�GY���j�*}&%���ްw+�w��=�����D/�bׇRIEN�]i�]1��%Q~�E��ht��������G��N���!���0	�S M��~K��g��UF���!׈�s.e��$�T������L��z��}�f�:��yj�!����M�j�H�>��`�N%�_��Z/0_q�ż8ɏMjvu����i�{�m+}*1ʴ��i��l��~�)�Y�2~k ��EY��(���-���-���F��ux�FZ� 5t/���lS�<�5�Pk�Ө����{�_��y�S�1@������5	|<d�b3鳮QĨk�X���V���t�,b(24)��1�`�f�$�J-����u���^��<��;�OmHg��;���[UZ��K����ߐ,p�
+K�=�|8� K�ÿ���/=��@�U�@���Ձ�/`#ի�s���]6�x��I&&B&bJ��T[�����Tk��龜{mE�!�"9����`1�	T�tS��)hm�$�nԃZa畊��]A=�����)�{Tx��ՠ���m{����~�Ԟ~�;��� 6�X&���3����qd-l�O�BK��6�20��oٸG��6}��6��x�Z�1XT0���O0�������>gp[A�i}���U�P������1��ڄ����|�S�� �vy�Ualz�zy���g���pg4[��3�6�[:Rb���UlT�}�72$Ac��#�K>}b��P��g������YE6�Ш��׺n\���S��M�}dǄ�<܍�}��	-��IN����*)�\i"ӳ8y����*��ſ� u��hԜ�]��B�z������]5 8�*�&K��N�|jϬhQ{|g)����[´ 1�k�#7��T���=���կ��!)��H�`\;��CiWT|�j( �z{��-_����{8![h��͑b��,���؀�]a2�6kɕ��@�EFyoZ���.<I� ���ƉH7�2OU͑b�b���Z8�&(�V�:�&���̓/lp�F�pJ�J�p� �&�u�ld}���~?�(PޱX�ɯ�{��$�=��������Ic
+<�)�Mq�X)�]x�G�A�w��3�pC�|F""�~�~Ä́�xwk�݄.x�H��g_nG�!T������F��I�L�is&����?R��f��^l�(��ݻg��l�4�Y���5u�%��d�d�oQu���ԗ{��&�{Z��PȎԍp�?Z���n������}�fC�+�8Ӧ�L?��c�x����3�k�ܱ�!��M��д��F���iie"�/��x�E�E+z�Z,�����`
+�+�Km��ir��ȁ�{�Ȇ�;x��9H6��{��ֶ����z�A%�x�����y��V���Ǫ1[�B��ܚ�1������3���q=�~�8��V}�%��k#IE��mh��qWx��|�0���!�������,/���7�E��Bca�3Lx���7th�&���$%B�-�����өyG*ɬG-Q%���N�^ڸ�j ���[���6į��9��R㩵����k�-�,�{G�£��L���ԎΨ�{�q/�����r��O��
+(Ŭ�w�!���ʅnb�j����SC�������)Sy��
+Z�(]D�C�F�+�f��^د٩�G~��l��-�lM�6�E�A�l���VM�%0@ŏ����J�2���٦���~)��M�����t�v6��=$��	����abT	�}�)�6w���`
+[����uȀ>q>i&4��9���s9�JZ��E�71�������8�d�>w�P��Tc�Z���lC��2�e+�8���~���ѫd��e�]O!��v���M7=@+Z�Qҝ���UT�L���I��%v��N0�I
+%���F�6)�֡����;��؛����L
+(�o/x�OZ�1��u�h��*>Y��s"���ᖽ��h��@ye�p��j;�,��=��n-c���Gd/6��Q�ыb%/�]���\�Fh�o��0T8�j��Z�Kژ����L@F#�a�-�(����u�ڕR6�0N�������k(I�?�(��{Z�W��I�[.^��"��[Q���y��4I�6�+~��d(2Л�$p8'������}��X��0&._���)9t�4� vDcC9ú��s&����"��;=j�.OU�Jk���鶪���aE���l0O����ޢ�/�h�����,�$#Q<����kx*<eVB�:B	K)y��Ky�Y�w#� �$X&SX�	H���q�"z��U���85SW-q�u�%Hտ��U����q�GTC1�l�,ip_YE�L�.j;C�	9�|2_�����������}9�VN{I>Y"�(Ng�����չUhP(e�DE�����ҫL#q/V�[��N�U�8�rU���7��	��il���b@�'�TF�Lhcc�� Q�G�"���u����Ee�3}1�t#R	5��l���m(��H��[�V.�{��1	������� x��J�'�/�*NMV�e�-�M�ċ��ڝ�xG:�3���xՅ-J��I�u��m��'���h��3���f'S��}t0&<�,�'8�q2J�&�%i3�~���
+��6��x�%es"�{�̴IO�.[ߠ�xh0�TK����;HUl�L�,��ř¨���'�ٰƲ����Y�Q"����Ek�;��k���2vJҠ��q����3�U�9�nm��HK�!+����^d4��`�m��v*��X��{�M����)��1K�>����6K_D�I�"�Y��p��0a�t'�2Q���������w��Οѹ��-Nh�O�e��o���j�`�}�?ąh�Hb�6�ٕ%G�1z@�,>"xOwS�??��ҏ�S]o<��VL���2[æh�߿
+�=���.ǣ�����@ӊ��M�q���4x�o�V�nX�N*���%�Z<ދ����-�L��e���?)b��W��MHOF�t�*�7�3����UAB8����U�)iy��XTo@3�xJk�-�i)"B�(o,?��#�F��/З_�HJ���k4�����#�'�L+�e)a��.�h��ki)�s ��#��T�R ���z~�dIG�����pI`a`��D&@x�˪OڠuYH7e���_b��R"�qA�b�wx*:ɩ9
+�ss^'$�d�y"��j�֟�,��~$I4���`��)�8��P�D�rHA�ie��2�R���1-�Td���!��ĥ)�}��q��� q ga\]S~j�
+s�Et%ps�S�0�\]Eȩy	� 8�=%[�G��3�V��e�RopQ�������q	�T��ؔo�k���-�v�m��<ؽqh�mI�Gt�%_�د��e�a�~$9�����yC��<�ՠ�����Aoğ �P�]�-�o�Y�5n������e#g��G�&P!��}W��9:��@_l�X�g�yUg�^DI�$��L�݃��ܢF�)�@+M0�VgZBN�a�(��Z�(���e|���(��(*���vu��-�ʨ��a�ޥ�{��>u�e��8��0�c����q�n_��R��I�(�K��/S��'<�j�ǖ��_	U���&Wİ���P���Ţ���=��ߘ�Q�ǯTn��']�����*rU�)x̶�.��g�R���;d��	yN�A[�+D:�~�T���j`V�h���;/�d� 5��Wr�e�qD�iI��3�4�j.�%ܷE��O���#mG���8
+F/�ő����QT}	�\��c��cA=��Y�[,*=@�w�I�����V�;�Oޜ��0�����K .�I6��lμ�ѳ�/��΄
+�5ѐ��� xb�����TE�8i��9����"Vl��y��KX�Tu�E���;2���wq�\xH�dD�e��Τ>��<B��0NEӊ��=S͙�8SL^Po����lo�BC�к	��A|��A�L*#A�u��T��(!�7�Q%8�;?\�p��J��<�,u�3v��&ѐ껏��[(:��\�~���w2�*&�|�ۯ��+f~�:��r�`�v�����k HT��R��W�^88k�$�!g��bw�V� �>}nU���+�KI@�>c�>D.���Ô��Ȼ���"��$� ��!�]Ӂ������htB��|���L� �D�9Պ�tۏU��x_U$.��(�)cq�#}������{e�2���Ae(o���Jr���r���b9�e�`�\��w=��ɲʃ�����	{ ���Z���Y�H����_��T�Т_����蕤u�R'��g6�v`O1�i=o�UkT,��f\1��&���L��m
+P��n�z����%˘�Tk�_g�t�/d�x3������]�h�l��uk�y"��  ׷��2֟P��p�,����=��e`"�? K���Й��g`����Gk6*�(3����2t$�*�V�0��Π�}e�b1>�H��4��dm-{�{��7N�W^�$�#�!q����6�t���y�=�Mn�8pL�H������q"͛sCɣ��<�=���xB������X���NbEΤ\����"֨a�A���/ � sX�z�'(O�%Sfy����-�_��ΰ�`���9,���8���o8nz�u�l��^��_��Q�n��ƽ�k�]�]ٲ�Ntλ���Y_��p�u��\�Q&����� TŻ���,Z��=o]7w���Hcc�^����nP�(��+���K6�_��O�x'��t��ԝ@�\l}��Uˡ4���ː��Y��ɧ{�y�d� xf�5h]Ċ���m�l��� ݏ7d����c�8(4�GX�T:8������|XȤ)�Sn'�p5����Y&���a��.Wm7Ī'W&�ϏƎa�I���b�d|����7�~���2�j8�V6��y�c��� /��OjC Knm�����Z���ӌ���u`6߁�������͝������V�g ����i����3]	�8��ƗB؏ƫR�;r#\��AGTV�;�0K���B�a{D����4>�:����K�Mz(�e�l��9�5��n3��e��������0�I�S�KK�yT���R���
+qN�e��o�[K�@R�.�/�̏�wU2��G�.��d�s�C�r��� e�t(j���(tf��È��E�#)���9��ؿ�&M�i7��vnМI#��Zu��煩�[GG�.b|R��b_j4�.����Y�W�_C��OE�2I���{��y�Xt�XЅe��@3�6c�6mBNڲ�(�eQ��u��8�K�K��Y����)3�K��Ҹ �q"`$U��&�L鍲\<��\G�ap6N���\f�K{�-`�?0�:�jnQKT����-�,��X#@���NP���i��s����?�Xך�_�h�KE���J^�q� �u��p�+ʪ�7 `�Hz��eP,`�+d��~����_̵��P	U.�>9f45�/���pq�LSV�X(�V��������%lal�뻆0��a��^��z����/q:�t�D�6�sRزaN)
+cǁ��s�<�5>`���$e��I#�W<����oY!a�mjuR�;^Ø�Pc(6LY�ְ�u�+��T"]: y�q �͜������U
+��=x�X�݂\�M8J�O�ǋ��q[t��{�+�H���*��$�m^�V�E��?�b�����������B0��ֿ٘[�X kW�l��T�mO������%A�LJ-��S���6�{U�X�������SD���opg���YL���>dڟ�DT�JInS%��Ip��`��M���=w%:Lh^�߆u��gO��B�JՎt���� �Ƈ@�m�+q�F����q��@���Ze�g��ޝ�1���&*CCGK�a�r���˫��[':vm��'��HTz�IS�uNa���T�6����v���KF:�O��F
+�Q3��x@b�5ޞv����D�+����䤘�$�{.��f�Z��XLd1e�(�Q��\�r��E�z�Aq\G�+�ʏz��n q%�G0j[f��޲�Uܬ��­-�*~��TQ�����
+�b��p�**�Ѻ��O���Hu��R��;�oN�宒>�j�^�9n��bL�
+"/�*;�<�(�_j�9b9+��軭ihYU��b����<t(�ީ��)�If	�-�x��@�+�Sz^Ҧ�d�j����C4L�Zȭ�i]��(�&�S�M"��l���d�����\�DU4��x�{B��d$�9�r�6�ۑڂ�^l����i��R�i��]�l���#E��1�O;��e>�g���}d�BG��QT�1x�� <Ti��ʉU"��W�`��}Hk!��g��4k��8p���*K��8�߼�S��;S)���S��l���=����nzrˀ����"܁ga/�n:��xD�$����ԃ�f���iu�x���(��%�J�L�7u@5��:��P�È������������r��5�ѹ>=q�FJS�&~���V}�{��V���k��
+g)we4��7�zc�D���l��+3�ꀚ���T�D�~���=\�
+#�,{׿�8��]
+aD��}:S	�"ю�I
+% {_g@󇊪}�__��"�^�];���`�ު��\wi�WWU��� h�,��R#C)3B����@I�+��IW��&Ն���zFQ*�S%�Ӿ_�//�_����^%s���J���9+��r���~�Z��9���.'���bDUB��}\��*\��i��7.�����>�������V���p͂D�n�prdWң�P@Wx,e8�;K���ˀ�-��l�nd.�8_��V���c]#���ʧ�gS?	2�,!$�SC0I���Sξ�g����+���E`�	���j�O�k�8)��+ш���[q�G$�Ws��)��/{���A�搶N�3��i䋲ζ0[umt�)���W��`��7���O�����.��!�qU�D���h6l�5u��VC�r>WM.���R#L�ˑ��꺕}��Z�-��]oW��\oz��@�b!����%+�?��	־c�iy�����?Y �se�eím�/eV�}Z��=H��6)���r�/�v���5��|�A-��ElE�����F�`�Z�}�B�10z1D��,�찋f.����M�Y��K��L�z�y�GF[�@N8)e6\/R'Xq.��M���QY����;rvi��n�f��I��A��$�����aa��L']���H�&�(��
+�U��F�9��O��������x��e��{}�fHhbO TF�5u�5}��!8��6l��oG��T����v��L���scǸ�	Ĵ8&%��Ysn��9tH�6{)���걲��dI2 ��}��eˏ���~,Cc������!�q?��;�ok�-�(�gG�f<IrQk8h�L���d��������Iym�KY|��&u�:n=�vU326c�md�y7@��{�`������|H���Q�{ʧz8��cl�>���o8|����"���Z�KV+�׾Α��)σ�X�i.r �,D�����rPi~�9S�������u�#ik�BC�=/�~S�iaz��w�4��?G��x�;�z5r�GƱ��|�f�6gUA��sK�������w���٢ŷ��r�0���l���ֶ^`w'��S.	h�)���:�E����$�ۤ�(��KԚ��vh�
+gCd���e����}QĚ9i>��-T7�
+ؤ�B��`���|�QFx���j�L�b��$�mQ�"mk�����_�~"n�?h��
+�1bT���Q�V����YK�(߆�^�>���Fյ�[6Q���\��l#� �{89������������5#l ���eW¸/�E����OV)��2)s�O[LС �q><- �
+r)��@s���!�TԻ4C�E���Χe+.�(�T�!���jBo"Z�e5�"��.����|��J2���m�1:u�]����M�e��Q�C$������!"G7�^K��c�O��쀤��]��>1f�r1��Jq|�]#o�mX���Kۖ��~PE��k��PfP�r�
+���0K���md�H�%&�j���r�ƛ��x�����$��&�/�Z��0�� �/�tƔ(�t���
+[~%?ӹDa���}S�/)�q�ɤي���ʃ�+8g�:�0j���ӏ˒�� �T�Ӊ����"
+*�W��+:�#����{�	9��ev/lUǩ��m,X0
+���_��=v��;qF�j؏�r�D&N�\������`���`K�-)�B�����P]�h����P���6��ZGۭDV%�+�7}��UO�
+~j�2-��f��#R���w_@M	����h��h��t�M�`5p6sf�h�%w�.��et3:�xm��:o��(�#�6��C�;��E��p�k���
+ȸU�������F;d�Xܬ�8b���򛷝	k�@CB>��e>.Τڍx�9�9"��~���f[�̤������ᰫ�8*�D4!A� ��ccV�}���6��s����T��@Z��KN���Ό�o�v+F��͇�:kDI�Q��T����D�|=g�g��?�z��\/p���@X��n��U����~�e����5l=r��>�+�ud]cWٹFo����.s�F�����V�Y���g\㻣m���X�@8<�+�.�8��M_n���r���g�B}x�ųO�:��;����=A[^j�=[����y�m*��׽ذ�3C7O]/��*��Y��/E��g��*���Sw
+�ә�]�}�K|J�n��w��T��Ui&���m�U�<O�|Y� =����s<24ܪC�sǀx�������:�~�p+�o�����ZtC!�a�b��8���6.�h�����VNypjDb�P�@�c�!�14�j[W>���B���^�
+�&�}l!ҭ�敖2�¤��w������3Oק�EV5���@zc2k��
+��=zκ�OI�����s�mO�q�����#.��^R����[�l�,7�($A%;	�p�w��V����T� ����S�m������s��FR�Ԃvi��x=�R&��eD�GQ`�ܔ
+6/J>���r�(/#�]l�߶�����&!���k6M�)�Y�ӗ�Ϝbut�\E�y�e�u��Tj����O	�%�fl�|`�L8iUBzJ�������H18�Q&!p�KL�$�q��&�y����,����0��*�Ѯj��$��x*[�7`C��\���� ����;Ǵ[�2���m��v3�r��A��cwm�u�bGa��#���ߙ����/C�:��&l���X#Z��ķ�k�&�Y����aG���R`ޤI��5t�L�>�y=ք�*��i�o�"/�$e����T�3����U�w5*q}�
+�.w/q�c���c��H�sP��6��z����-#�DBW�#�yӆ�h��"+یA������߇2(��9v11;6��5ϲ��a6�ᳲ9���^Y��S��$X���2FRh�w�?oj)�ő��
+y�	>�L��c���-֟��N-��nF}8��dkE���Qv>�4������*�Ȅ���>��?��91�j
+18���^pL 1�p��:���{4�?(�R�y���q[^�׳ ��>� �Xx~s��A�9�c���g��\5�����2�-ǣ2�h�����)+��Pw<�����P+K��6,�rjgk�KȂ:��M+@��MP���Q/T6KB��� i��cP;���\����:���j怬��}�gw�+�w�p?qY��+���:��7y2��q~H�+�ȁ ���k`ƣ�hU���HWc�-�	�NE��oLO$mũ�qW�@"$ y��By��+C� Ӄn��'��iFZ����<<a�{��j��}R�f ���^�h�'4~�9�l06��`��+T?vILk?m��d-��F�?� �2�Eq-��ܛ�kb��p'=,-�e�L6���IBhkjL�������{g�>7�N��O
+n+���I�Y�����|ܘ�w���YŐ``���+��t��!�-j%����J��8�(@�4�N8����p�:`p��>8hu��EI6.9�j��蚰��67��������>�6\ Цκҡg"g���g}���������� �i�����#��vB�1Y�oB#!ղ~�Vt�ݛ����B_��!�b�i�*r>A��u��H>���;�t$������4/�N�6����v�sQ�#�&���=��w��{W\�ȼ�1��FgQ��7;7D�R{3�H0���j'�I��p8�
+s\�^�ш�a����^��Ɏ:s����#�d�oW��A����MYX�bP���L�4ׇ��,1h���7�����t�������u�j\���g�0�9*d�����u�NB:��7�����?
+���y�RPB�%��BZ`�8��G'�MۣJ=��B�Y"rTL@R�� �*����Ra����B�~y:�̩5g�a������*Fɽ��p�MU���I�;�H��b��u���Љ�-i�%� ��ڙ݆����I��u�E"��ϔ�
+�8XE���^��x�� �� �Aa����^�p3,2�`f��.��	kWm/Er�Ww$=1��(&it�!%�r�����6�̎"�c�#��:�b<�z���i���=���Dypx�����<��HN�y-���d ���,��{�A\�T��z�6`
+�t�V�i��Q�)������K%���!� ���*�W{��O|�������oн���z���2�>���fO���|����H�	��"F݁l�7�b3n�M�Q/�Ѯ,O���� gR�U4LQ*%���w�$A�4�O�Dۙ��VE���D'u�����*/fy�T���6��_�[ʭ���Xӌ�1��Ay�G�RL ��PsMl`���U���n?r[*��3�:��FQ�RO���p�u�˝L���P�x�֋�o��B��s=�%|]�L��|<G�(o�@�0��j�H��ߵ��ו�i���R�[8��03�5�#rS�BW��$������ɝ���-߮?�<*�U�����<�e�}�U�-`J�_��3�ߋi�4�`Y�����-�ϒi�n��?�V���醬������S嬤h��9�$PᓬG����f�A�S>7�o�m����m��-�n�s����)�w��4BۣP]K�ź�J1�ޓ�~�􃘿���[��D0��<aR`?ap7̀A5��{wa�)�Ó)c���i��?� ��{���bA�~b(��cФ��"J2�n����?�"������b�n��HDƮ!�c�zu=����%<S�A�,�1��>�E\+:4Y�����S�ɻ����c�E�����c������0���]�X��:0�ݰ�yq�,��"~���8è�M�Q���F|�%���b�E�齱�<�����ٙ��$@�����x^��!8K����~]�X.��A4�Z����q�X���~�v�jahM���0�!̦���!?}������C*����F���[n���*�I��aЫN�$О�m^3O�d�Xt��M)�v
+>fS 6� ̍�V�DN���D3D&��)�̤���n�m��2��t���tuk:�=�<��G�Kr�k������*����}��}��l���ؐ�q_l�>���%�S���8z����45J��Kq^����o�h(�8���w����"U�_9�))���+��
+U��{QXn����)"�I}Y��r����5����K��g1����Y1֑,��ㅁ�\��c�ƴ.�D��O�\��W�t��$R�s$��z/,�02i���i��3dI�M��O�#:�>#aN�i���b}�B�m]5�.�o��z�B��V�`�%��0ot����u��]|S�S x����������+c���b�^������G�b~�e�^:]q;���>F(&���{�;��F�$����"�w����6�_Å%q%e7�(�V>*�Te��JxJ��L_��"e��|��cv'wQR]5�[�yn:�7�����TO�k%Ս�)嶊�����=
+U�?�U��H:h�U��ֲ֘��À ��%�\-�8u4��r#^Ń�R��PAt�O-�K��T�︓���d�+��$���c��k*{1�~�`��L2q���g@�z��pn7�.qI�.���z ��Tn�q*/�����0J�0�ne|�~M!�P����[v�dZ��c@?~&]�r����=�Z7Bnq������f�9D.�
+Y��44E;홧}�ŻS����V��[k� X��w��낪f��b_�-�;X4_�����j{�x�-�O w���lb��[�md�^0��P��R��}qPS־Fp9�N�i�|W�W��:�s�u����S��r�9�����Hː��DbO�.��C�W���:����7N-/�[��D�T] �~�d�pDI�w�K��>��TT�uhRz�eiP�� 9^���`�ފ���Z���Oy���)���0��yJ����R�TդL���{s1�/H�o��\;���ʴӣ�/��K�&��~��4ׯ��%��&�k���:�0��\��C�
+�ߚ>\1�C�A���=z*�;O�>sm�8����U�����"N��v1�-�Fu���GB`1�]�@&�g����zF���M��W5�!<d�� �s,�6�Yj0��~��̔���}~ڷ��9hMR�e��~d����i�p��j"-�����М3�갞�W�D��?��[X7��j s׿�mh��p��ϝ$��u�oяiv�H��H5��Hm:�37��eLx�3���S�wF>-X3����ZS1ܬ&�D|4�g3���Yg��Fx`��46��wiJ2��D���p��h��d�5����I�����5-4�
+�`s��=1&�Gƿ)�����S�-(0��2�3z��쪎�>9��\˙I��G���j.�<��Vě���O?���c8j5��j�vYA�b�9q�DZ��r	ͪ���a�iPr"�����f�ۆzg��4)Dv��2I4�Lo�n��0��G�Ǌ�Ю�q�WI�N?���ј|�'݅�X���!_����m��x��@04�}=U�\��b�;Q~f��*��d�j�* '��r<�ۥ�RU�̓")�S{��ma�}X
+�%�A|�&����� +�J�W}"1>��N�Й;�B��QvK8@;x�b{��vȂݒ0KA�������|�y���2���D��(��:�?�`���X��i��-�Hѹ��7	��,3�L'ww�8<#�퀗c_)Wo��p���G=����"���ɧ��/�ͥ!wyK�A��� �F�T���i1�z@q'0�	[��,�s���S��Z��2O�<!��J2b�TNV��|����;($O-�7�+����4hef#��k����?�~e�s)��Fa�^sU�=�Y�}��[s�x|䂛P$F���z��s��)|�<��oc��Y[�@�Ov8w���=�.8�FF�$8�ya����Q��g	��ڦv��I~p��`UYfsH�A�<?ˏ����
++-�ί��7X����yg�~y�dB�⟌�tO��~ë۬B�
+ϖq ���\swWXN�����sh-�a���Fz�m׫`z!~Ob�ɺ�lR��լ�l�$~�nq$x*�U(�#��}�}� �m��U��2�+�
+�	A3�!M_$}v���뛳 �_�>�G`���X���S��'�]>PzPQ���� ��9F1D�ܻ�M��55��Ov�s��^��Mz2b�'�~P�Xk��	7+25����6%�g��㔀�sLpg�텊��.Wp9-�~���4�\���>^�-�U|�4{i+Ծ2��I�V�{-����� �o�ٞ�9 �A4CԲ0�p_q|ڮ�|{$��H\S��O������lv4�������jޕ��MDZW�����M�[����Jo���vc	�i�.���^Z:���.Z!S�-����ty�Q�41���!I���]�W�+�ޤ�	$��a�
+o��	נ�QG��,}���〚P��8�QIO(�ݵ����-&!Z9:�j*NA�w�겟���ļ��P�,T��eAⳞˬ��F�$1����4�:�Q�˜πI�1�z�yv����Hj�O��@i.;��ڡ̐�qdؼ:�!�¯\6�59Ai��MQW�A\'�&Z���)xb�#>��X�`h�ʟ���ۈ��t`�6l|��\�֦vW�㣌Aϙ<�ʛe�R�ђ �J��یm���ra�L"@ �X��M�MJ��J�_d���4.����"I�Kp�D�y
+�y���������̸q�9{O�������>Y/u���4��?���D��J��� �? R�j�����h�H�tus��e�L]�8�`m�2�>��`T7�o�f��_��F������V��(�Yq*2\USĒ�{=�7�I���Nw���?����C�tB~�V���}�5R�ԹK1���XV���w�ɼ��#�ޔqv4��� �q�����ծ�"�w$����̨�J��U5�����-���=h鞠��|<;���=�������X8���7�����W�ׁ�CR��e�6�y᳗�U�g�E�����r��V|Ţ26�'�"%[*(	����J ���^�V:uk�&�ɰ���^9��u@@�_W�\�/C����98o��̐��9ӂ�,�C_��~	Dq`�;q�53&���"a����Ѧm�UQƦ4��tbЖ���ݼ1T��q���V~%���$�y��R&J�1ga~�.�H���tM�˒Gg�"^7�E5�'�z��������O��� �޲.�d2) �%Q{֊���'��a�TF�����h�ϑ@�*��O�!W���#~���\x��f���GN�O���pŵ��W�4z���ԇR	��֪11��l����m������	�6��GzH���L?�k,aw�kGt��Ֆ�eJ݉�aS��~�ޮZ�R&��-�5]�����%C�dJ;��ؑ�x>�����u���z@��09�0�Q���8��ǚ��}Y4u�oJOF�"/:R,mXp��S��d�Q�LrP���@�2�̨v�0��+^��i �,&��-�y�.���'���d�g�;�dѕVb�@���A���%�C|E;�x�?���U�1ȹ�nZb	��!o���(9�����V%SH�g�T�RN����nl���xߪ����:�u�Z�����Lb��i�܏
+�g�9�I:��\�6c��Oi���\���l��������
+q�p�)y����"����� ��)c<W:���[�A�˄��ђ;mᩤ)�|��l&�>o �tR�9�����B��|���8��t�S�3Anޱ�T���񰫜}�����{�x�p~U�De�2�n{>�k��#� #�wK/��
+��A�r�r��͡|�m��\�{�� 7t���V ���jU���	&�1������q1C�SH�G�(�M/˜�B��uN6k�����4˅�-9"�*�@D�Z�(���h��B	��W��c��6Ygk��m����lS�#��Z+����w㋥�>Y�:����}Ӹ'��]%f�4��L;�0j��N���~P�B��`��@��W(�>���́��+�ۡ���C+�7���~�J\���4!"��ƱW��,�,�+^��W��X����m^�~�a����5.4��B�R��h�y�l����0��OF�/����dt![مP���]5�[��KRk�_��}e�t0�������̯D�4�<J6��07�vB�Vv�m}=�Ge	+`��Z�/���&�!�bw�=Ĵ�Ak#��Y�6JB��u�x=�rwTw2D'ڏW��'/]�3Hgn�,4ԑ���a!,?P�v�W���LvNz��ץ%�WN��f������@kF{e�v�$�9g�W������`w��"L�ݟ��x�0X����Ӿ5��bU�S�V̘�oppX٤sPx�y����� \��rk�d|���n��dP����1,�/њp�et��%�I�4�`1r¹�3�m�ӭ���HY;�!S)�]�*<��e�2:���0�1�K��y��:�{u12��J�ݣH���B��Y&E�I �dQ��a+�!���LB$��fq��X�ՙѻYfF8���z�bcmxZTY�ro�+̞�g[�L��MV�*ƅP�`�}5�l���V�h����������R����J1��HEP*�>9����M��H$/�Vm�*���7�fx .��δݚl�&�cW�1�~:o+Gk�y�/�\������6���Mw����ug�Ga�j
+��^�;���F����+3���3�*aH��@%�����Y ��ƹY�Q�|>bN�����B���J��L�!��"eH� .BNg��.6y�s:D�`þ`�qJ�����u���a�b�5��0@C�D�0�SgN���J{�+�(�'`Z���I�$��k��{����u����R�ki�ݰ �%�WY�]��8g��L8!��C?� 3�Xۀ����p�R����/�|=�a��G�xghKa�����*�u4�A��!�l��Yw�Rp?8���. ��v0����v��. i���d(?E����ʹ�����H�~��r�i-4��k?/v����SU��g�"��|�5���[���DNTBad���M�����f)�\�`�I*���խ�dB�`��R��`o����s\܇>��b5�f���^A�=������Ϧ{��+R��9�	�Û���qi�KC���U�F��~�QmX��D��H}�s�k��ւ}U��32��D���������P�}��@_K�o4��z7�k���T6�;k�� ��d_Ll����ð�3�8X9���͏�Y����]H_I�|������j����Դ�k�*����?M�ʭ<�!xT
+A�ه{`V��nzT?�Y��ܷ�z�F�ʽ�B�2C�n�Rqa�C��P,�X�5eyE^�{@��/?�o�9f礪6��E�[�@u��5�p��0�
+K+�|E���;Ǯ��d���`�T��Z657!�~��D��`���VRHJu��ڕ���<��[~��̓	��,$�]�W����<R�w�v���+<��J�m�|��쁞�zd@�L�K���g��.%�S1	�œmCH�{�e3�epr�9���>�:LDI	8�I5���-���M��"0��*r���8?���Ŷh`Ǚ�5�Y�:@h�|�	;����<��=�l����G�Tj П޽n9s����o����mo�3auN���u���薼-� ��[�Іg"X� K�=�K��	���'O�Y�*��[��2��&�|�b��G��~	1 �IK��uF��jЛ�}F_H�h�s,��U�������*�-2�*��y涁Y��w?��DO�M��1V=[<�D��C/�e���߻�o��W���Tm����b �ˬ�������t��(~G��T���ךغZ��YWX>Ew�.䶠��c#�.��L��;��4���?;�,�(���8��1��3lɸ�xĭ�1ƅt��a�n�I��u���K�n����C-q입Z
+nz=�t%K�Ӭy�ו��B��,'�����D����&KfT�A���`���܈��M�8��d��5��x��~a$�Q��1����#�0z��JMY��v΃�O�_
+&���pٖ}�R�w�c\��"=��@�SW϶������iH�d�+��(�*Aq)i��4�^x���5�~L�>�
+m9�xUEeɒא�&I�ß����[�Ib��']�o�,�=�l E�@����b�Z�(p�4���ME�ų�l�N�^�␏�h��:P���_Ӓ�#-Li��x��Q����MP�bBE�/UN=�F�'=őx����t:>-�%���u������l2;�I+�C��[Pk+���*������������o�<!�������.��mZ�C�==�-[i����H�)ۃ��@�2zs�r��ґ)���脿|����r�#i�x�y��"n��S� Q���C���o�����#��V�L�H�Wh|.���y;��_8�XUz���T)��qb~�h �b��=;�h�UF�9��	�1*�r�H5;`� ��S���ϝB5`I�l��K�H7�1���������r�E���B	�[�����3H�$^�m"���JJ��Ͼ��H�wa�,�'Iu�W#9�B�?���ۭ��=fg"�Y�{��^���(m��5��V�ֿ&Lӫb�<j���˸�-��xq;��Je��Je�F���> FE&7g
+`\ � ���y�vd�+` /��JQ���J����z���#�
+6x��f ���+������l0D~�5��������lGU��h�1F�D�i�A�k�F�h�Z�0� -􉝸E�W#6�B��_EbC±�G=�&���Pؕ��ˀ
+�[��$!�_��t-�W>#4�5�� �t5	�y^��S��u����E�`%��I�����6��	8�
+�g��ȧK2���BU`�<SݨU���P���t����K��⟏
+�'�����l��#�P�ZT!#�&�w��4O�6N���������(R"y�0���aoù���pŇ���ց�5�}�U۩�yPG}��{��Ǩ�I���|��G��H1��Hh5�!�;���pj1.�5r�����u��3�Q�hI�+.���8��;x�����u
+2U���ݜEcJ(�bኬp]r��&�p��H��:��I��Y��޳7�rFO�j�S���5�cO� �\��6�rǱ��h�OpyWL�;{����4[?���O����o
+�"ω���c�ͩe�ҫ��>hvE�/埥6�,+5���"�k�������r��?v7���qPK�^ޔ�0�$�n�.<���Cj>�qYP����'U9���c��+��Hy�3W�q��!+�6��$*1E	� 'k�d�^�{!�� r�=�O�+o��w�Y���*��T�zDV��a?H}��eGM�D�7Sv��T�
+T��ɒ�˘I��k�/dXS,=������g�	%���:�w�ޒ���:~F��yZ�ʲ��s�:��ف��(����Cp928��&�=��	t��%8����;h%B�F�Z����C�(��UCeL�^v,~�`��x��((�`�x&<�ɃJ d�h`�L�d���^�o����T�|��!�(�&����1E���@ꌿ�L/T�d�&�Xϐ=5d���+@
+\fL	�O�Kػ�ňf�Wr�hC]��yD�Jx�M��v:KZ�Yۘ�)K�N2�>�R��߅���� �#�������	qv�Di������ν~�bjW���^��r����h�R�X;�y?p��O�M�C�V >�{�5�k3�ڔY���vnf�0[�I>�|��������0��o��r�/D�n�c���GNc�l���Nv���Ʌ���D�9xT.z�����!lUL�Į3�:�t�Gs%�Ɏei�m��=ԝ�Ђ�4ƥ�ź����{Uћ�"�S�)�c�dH;Dօ�m#_�-|��mYKz�'���6���Y�o#DL���V!1�n��c�M��~[�h,�-3q�.��W�9����O����7�A-��~���h8�ag��Iܕ �*oh�~%�`?E�Z���'�rr7�(��&s��{�q�hl��*��U�ZF;����H��Wg�s3i*��,�lࠬ�y^�LO\@=���(��ƪ!T�M.�y��{U+�jWYO�|қ�����G[eeTl�:�Z�<{=��.J9"\Y���
+أ��A0�m�>�w)D�-�1ä�)���	�/���f���$�2f(4�/�t�A��UR"�e�(��Fe����Im�v7	}]��Bӎ�:
+��͸oS�PoL��Q�y�#Z�4�{�}��y�k�g�K�	��/h��J����^�
+F(FZ�s���Pk�]�`�	��>�]���t�Q��C���?����)l�o��Oׅ��Cڮ���}+ꄊ�J�����;���٪L廎A1=���FM�$w~��"�V nK|��Lb[�$>@��#MIi}:�:��5!YVQB�H�L�'t5�;B��`  k���#�����F���oG=ń��J#��&���g�z{n�"��V�G���*5j��4����tˮJ6�Ü�@�η�ٜ:ϓi�.�Е�`Gӽ��e,L *�l?ͬV�]�2+�κ+�sֵ�����o�"��m�B�P��^5@*���Ѐ�VE(���;�'�q$���qN�=u�>�>q_23���z.tw���.
+k[B��E"�B"��L�{��Ι�'�\-�Y����ő{թ�Q����"��S\�nZ���+��G$�����{G��2TðOGp�8��݀e�q��ɷ"���-Q��O<p�@�T5!�ٖa�Q��$��=hm�ĝQةV��%2u����7�Q֩Tή:�f*;�K)pWaϴ8D���0�����&�?�����Q8Ĝ����T��%m���®��܍�W�3�mHPq��/41�����h�@�v�ԡp�$��s��n�?���A��|Y�PŴ��JPD�Q�������Vf��IXyF��ފ����@ި3�u�� 0)AI��������l�"�՝�x'9��rvF�@L��ly�����&���v��Sh�0jQ[�~a<C��X�����}����ՉI�����@z�+'��A�o�h����Grп|�x���o�f�I�~W����|+����"�L̫٭�k�y�K8E[���Smg������b��� �+��X5��Εg�s{X*�{��H�����)ou�ÁS�R/FRZ>�g���u�m�'�?'�z5'��!E�[����:����/�q��k�ЭU����{ {���:�p2"�Z�6iK'�ٍ���j�����6�J$���.���3�3���Hkڒ��T�1,����:��8�/�I��'�B�#�k�X���a�4�Q]��ߤҡ�T)����fe�2�Xt	�� � 7)���$vz�.�0S�q&�����-�ӎ�W=C܎��q���O�|�CS8-�_X8p�hP0�����]Jn��P�fo����Q�2�*r%�Dsf��N�������.�q-������\lb��_�@q�\	�lW��<�ޟCP��$~�쫜-i��8��������3�¯<�|{����`C�K/�`��8�d�C��ǿL|GTtj��q7�oF�}�!IJ��M��"�G��l�ыTK�E���V
+��%�:�u�9FtMjw���X���A��,iVϷ�>�0����x`���9:��$���nR�=���4;g��ю��$>u1m�u�h�w����P�ab�l���^�\�/15�K	���i��N�!�ま��+"C��B�8W����\ս��eӐ>b!���A������
+^�}.��97U������\ZŅi�5��U׫�"O���l�Ϊ���0����#����23J��:�����8��(5Zyz1	K��5N�[��X�$���ᩦI'�0��}{s2s�W-�ϫ�dS�h�+g ��)�۲�+[��	J�y�����$S��ڗ��,"�5��x�?~s(�>�����: 6�Wc�BΉ��ܮK�Pl	��le��k�G���c�k��
+u��@���*I����s6{� ��w&%m������>��nbUi��٪���iI-��nqD'�sj��I=R������xa]���#ig+#��H��[�Z�t�Q�;��O-�ʐ��������d���3c�v{�W.2�r/RS�=��5t�q���IV��!qY#ܰ��l�L#2�l�I�޻��k��8��w)�ws���K��A���'�4��`�-��y�(�9;&�焍�$�����!��|��g�JO !kټ�����S��B*�x��ZF��sMq4�Q��n����޳�����;Coۣ��\s��_�[�Pw88Y+t"�y��]��FZ� |1���S{���w����Y��A��?��_F\�v���lwӓh��U�� R����w��2A!�h�����8�w-�c= �psS����Hd��1��8�s�Pj��z�QY����J��z�(�"�7����V�B�Q��$��@�	@�I��6w��Ӱ��M�(\*�g�4��Ԕ��8�'��o���n��)�:G�X:W_��F<h��P��T�华�BL�6���i�C"�'�C��P����	�KE��F~�h���D�n�I<�.��E��T��z��_�n��V�>��k��l0����&kvo>V?��<�s�t>����٧�;�\>�$���C����X��:_|ҟ�Ë���'��p:_���X�5�@��װK�0�S�?6� p_��֘��%�<�jAI(�$�h��Q�O :�lo�ˆڀ�n���F�M�M� J`�(E�M7��EY��,k�RQ:a-*E�)w����L#�n!7|���*6\f�c���9]E��b�������qt�SWܵ�
+#JDK�ZE�@Z��)�D�qw��}_��y����dt�<�(�zV��J�&�_��Mߛ�1T*�����	�V�e�?�|��t�=	!q48�Y^���� R�S�PO���h��ڼ	��ҷ�	�&��r2 ���б�v�M������N�\��o�K�:7���j*À�5V�`�u^��z�KC�Z���c���X�7Q��p^;TM�߇�:j�"��v����i��G���^1�c��JO� ~-��mqJǆm�[� ����&�^m�w�$ky)=��4�����e8j|1� ���*�U�H��C+����泇�uXC~�'�98�ڊv�3���^3(V����c>��`[��n,O�ѻO���(�O%�^g�֠@�@�a����)[V�$��������nX�c4���D@��[oT��r�q6溰�s��ˁ���wl�I�}ߤ8-b��!7���5y
+�f�p��R�qY߅.!PEEu�\p7҇��?�2�̆	oSM@��Ϟ�����?�Ŝ4������>$��-֨��������q^a4z��t��w��c��j�ְ%,� �����t�7Np�&%��4Uy G�h� ��S�{�鷫o�p�I���%oT� ���p����7)���Ӓ�z���W���+g{��o�c}��qwrX㤕�ho*ݡ�O�G�;�x�MT�|�}� ���?c����*,���P��/r�yYuX�NK���O#ɿ,��|���c������Qk{Y�����%�,g,aS3ZlP��X����u^|/�bh_�����,� +EF���F�3�u4�ε�#Z��9D��t#����ˉ��C��D^�����7��y���R�P�%��CS<����)CA�d~���p=���#����4�?jP2:N�r��?S{l�@+#1N�R��R�g^ ����p�M�nv�J >�X�J��=!�����K��H�f-��U�t��0������S3�� ��W7%����Ua>��]u���@`h�+��m	N����
+P{Bu)8����V�l�2�Z�mG6�P�̶*��{X*S�*(�Ea��so^�8�V�	9��N4�l��Y>�Y��8,�ca��~�����
+��]�/�H��x]�F��Z���ͼʫ�!�iE�8� y�Q�!oL��21QЮ:`>���Mm�&H�<I9_P��8Q�i��C��X�������)�����,V�����j-#��+��{Kv�H��p-�d�?c�
+���V'j����n�L5iHR�a-�=�SS>�#^��x�Y]�Y�������K�6CX����;�����4
+�z����'.���/N��6:�"6^�x�7�U6&�H�W1�Ƚr/P�im����@��6�M��Y�[p+�7{�j_M}�9�P̐$#v�wƞ�
+ ھ�`�P��zۏLO>�7��g���YF���cB��������$t]�귲eW"[�ƶ�����q-�օ�I͘+H�3���T>z��G�n$������(�q�<��C&���F��􅰊4_���J��T�Շ��d�����;chQ$�#~onʐ3����Ew+P^r����JfUI������K�!��z�s�� �����1�`%����������6��a3��ä�m��b��4�����']��^a@��O_�X$�%��h>�;:Ľ�2!)���"�7.A\f}|b�D��(<п����&�e��\����d�s�>+�6<X^�msdJ����Mp`ȳlX9+}e��j�����\�� �9���IaZ�)��&�t�H&�{��%�G��z�L�(���;Y�������� �����ȧѿ��������J��h�U�&���Fؖ��O��Jr�8.6H��:)Z���~=,��(Eb�D`��TF��1�{��W�D��B�U 	[?R�7���O_�Ҁ���&M@��Ӊ���4�b'��R-�6��6��.�����I��Nm���lm:i �o�^8�4$yP�+�W��\dMh����Ę�����<mer�ֶ���(�����V����d��ʙ���0,G����c,y&JE�e7�|��Ji�(�(�ML:7�
+F����ۇ��3�[Ҳ�wÚ�%�60$�H�����6��'
+'�� df��t��Vj8H��/�:k^�@G�Kp�ܵa���V�ލ�HD)²�$�43@�a0d�Nݥ{A�:{~�~XNN|�ٲ~���%�n���ѕy,X��e蟮�|Ӯ�e��2�nd}�^ɭ�*�����N��Tm�^L�~AbI��6��f�fC��,gn����:��޹fe��z|!y������`P:G�5���ɺ���C*r\��}@j�U^�V�y�%��h+3ÕR-ʊ��J�s�˕A�Ǽ�y*���IE��͘��N%
+�&__����T 	*��ʕ%�|��q�|gt	a�j��#~ ��`�ߗ�&����P�;�}'���7�9�������s@���Ry���{���Y��d}R�m�߄}��*	v~>0�'�s}
+�NV�?X8x`nM�9������lZ}�6m�ct��,ĦY�!�zg�=:y�����o�dw�+�M(��Y#����|lp�(6�V�5�W�f� U�� ����M6dl�Z�J�x&���ʭ|����fu$ю2�>3p�<j�"�,�]��-)^��1��iB�K�R�2E}�~9��T=����g���,�b8����K���`��E�0���y�
+���@�����V�bσ�|���A�������`K}
+���,}�E�F��l����}��Ƿ������oA�0�y���w3���F���Oq�f��ۃ+^���P�u�nH���Ȯ�s7�p;��b ��Y�mT��p�L��c�B���hy�.!T���)�ӁY-��$>�%�P~�\�?�U�
+)C�G��E���D�v��� AN)�+a,4�Si� "����k��D���ԉgq��&H\��0 ��j����{8('��ۿ&j�b��� ʳ]�g�P� �]���C��ƚ��{�qQ���:��M2d�=��>A�8��s9-P:ź�w ��'?��u� ��gK)�����<2w^�������t��]���	�"��TpB���Á.�	1;���2���b���s��d��[�M�(-J�����a�vf��||�����N.�%E�������/��~���
+�d���l!�} M�b�8��[{p��(�R�]���N.��*��?|�8�p?R��um5�:r|K����=pH�
+{a3ߊ-ݫ�R�]�ͳeN<���{���`���*	��0�qaMj�_*i��wy���Ϯ$��2��&2ƭQ�/y��д$ڥfɟWL�ѷBs�	|zGC��t\��Ρ�t��G�[ͪ����`G��~��+���Q��?w��ǿҔIu�!�!��nے��/dg2%��.�EBB5\�*'u!k�`M���R4�*����0�|l����������7�reAo\��v��ۏ���z&�E�"�3�
+X�$a���C�YޱmW������*��_�eyu���p9�,�,?���X*vɃ���B.q�+N84��+���a}�~����)"j0�5���T��0cNK�vCg�kh�s��Ht���,��m���5�M�*�f]R���BX�9u#m�:��.��tiLD�)���#�_�IeT��2�jT���hF�S~\���y�R�g{=�e+��*#Ā���>a �`S�܎���h��k����筷?���k>��$T�8��/��=1��;�$kG肸���C�2�&.��������\�c��\�~�9�������1U�>ɉxL�����K Z�h�$;��ȹ͊:���ӌM��W�{;�;�	n^�<] ������@#
+@?Vӯ�1���?��*k��U��li�3GC0nd$�	-�̈́��?9�����x�S�������6��3{x�o6�SV�h�2B�}��'��q���n��*��)�Wk�F�H��n�]��na ]�qd�ցo�[9�K�@�����G*+)�XEB�J�H�j\H��d�?�Ν\���y���x-	���j� �(�6|�mOx�5����fӕ��g��d�D���t�$3�\/Ĩ��W��?�D�2c�b���[Kح�����n����xJ�$��+|A��ů����^cm)�^��.�X�#�Z���bL�גc��S�@��sЋu�k�3��ݭm�n�	x�o
+�<p���Es"|t�i�b<S�M��<���7;��~hL�����0�&4��=XXC��n��5��c�;�m���=^��Z�\$ #��Ѩ�2����ݰ�������&���[��J�̌23�|`赗�NQ�O�?�����r\R�����R95��MT�b�> A��j��@t���_|3l�?���0��c2�̈́\����9��l��wԾq�Eo�WiT�Ӓ���#�����gPf�z�����D�F9z��N�����ITF�����hU�&YQc�f����[��Z��q��#���c�1*l*��3�������§k���ro���m6f*(��٢Y�EUp�&�"�������>󎧖V<!H�9�d[Q�����W��X���O��Y�|n�zd#�;�b 4��U�bX�/;�rw��d�n�����*ְ�`���C�0抱�i�w]rs����M�8ɐ�Dg���u��zu|�s�r&]��}ȀU�r]s��]�ą9��ǈ�����J���8A��(���4��ܴ�l킇��!aۊ#n!�k��{�*�0��$�!�f'�i= onׁ��1��d<���z7cLe�[���T�4	P�z��&��Z�9��aT�f���J�Ͼ��W:��Pd
+��gL�=�Lؼ��c�]9�:r(�i���a���OY�~�[J�7��k�ި&�=�v�59���1�a�kQw=N�6�$[��������GB�+E�}�`��պ�\�M@h�C�ʭ��Z�����Kk�#�W��+S�O3C� <�<Q{���S�a�Ey�ֺ���(i|�&:�n4��Wږ\rg$_u`"&Py�@Z���JH�ȳZZ<����~7�:Cl�:�k���W�i@�j^K#��p�э�KA��������ٗ.���	��V��B����PMF�L�g3b�D�J�Vu]��!���0��m��C�L�D�ԏ|-G��s��ƹ������y�d����19�&��G��1�1Av��aGP���7j�0z��J
+�e�x ��͟��h�[�t[�Nc�Xx4��5���5���XbA	<�]��ކ��Y�#�#�d��fX��,�W��k��y�tgw�c�?�݅��a��'���q��	zд�B/��>h (d���į27z�z9���2{�/� ��/���vxW�:|g�V�c�^xs%^�J�Q]�+�T�Ys����5�ʋ�=g��aS��۩��*/�����a<��+\�w�%E�+鵬#}��%��ܽ�q��(�(Ϩ;T��lZNt^�:1�9�lЌ�K�	����B?�����]���v�����ڢy�<�׋"^{Rۤ���n�Sz�	2�)����h���6���d���ν���f'�(*�[����ť��#��?B�pܔ�r�KSDB�\����?��
+Z�`�2\"�X�����hx�$�|l"��5ް�]�B�j�����r����>,�6��_%�`Ó�#�B��F�nn����Z}�:�mUL�@NJ�N�c�h�.!od�2��(.L/VH>��p�v:js��:�W+oA�	�y��\�w�}���� �[E�^,r�B�b*�W��YI�n�?s�H�����/��8h-7��dOHx�!j����q[ЍF�������R{���� 
+`�`xn���-D ��t (s�0���0�(���9MpH�������x��oA�a=�N��s��;��Rʕ�(���h*Z'�/&<x� A�j�|�#dG�r/�g�)v�^z�,�F]Le�J�lmF�,�f�_� �"����~��?�5.���Zu
+�|��a�:?d	��d݃��������e�
+��Y\��U����Cu�n+p�K]	Ĳ�ʗԋ ���)^Bv
+�AW>d��P�׊n
+�2�yȌ^�覡���C��s�G�j�e�<�(���Fav�����}���#I���-ͫ�-�_涠��	���^�����li�oᮟ�*��\�f���Qޑh|�?I������b�#i|�.���H5�ϙ.��5 �e�m#���H.GD	���3F��1�Q%���fgP�I�N��VNK���a�[b4$�zL*$�,�����c��k0��^r�ި^�g؄��Z��#W�2I�,�*�z+L���|�m4�J��w,�.�H�z?�A�J�?���3Β��ӎ�Y��r>YW���I▘��Kt��%m|\��Ĩ���`�H013��Z�g!�>��/D�m��#!Qo���'�5z������a�>.�櫐�_�?��<����LV�1��n�c�d_�!讣6a�	V⡐�
+�.�v=W�+�Ĳ�p�}\?-�L�%��a���.�c��3��p�u�2<�Y&j����������!��;��	0dYZ�3w�$� �4����p��`aY/�{S��2c�K	����m};��ɧ�*u�r�s�������M1�eLmq}S�tE�6E�0�f�I���_\H��6.J�\���OhFdG�z��>���)�
+ 7��K�SI���p�y�Eޢ��z��΢���<�w<c)K_�A�0D��c.R_ \�	�v�D�����C�T'3��B��Z�B�	5��8b�<���z�=wM���ʊo�5/vӜ�d�8���b��6�Y��jl��V�r^ɺO�=���"tc�B��X7�v1�	z�?g���λ	�鿖�B��\�/�%ȱ�$����Ξ�m�PLn�7ڊ$�jDܠw�y�V�]%_,����;�hs
+�m�^��C[@�Qj��_�W��e{o*���_�]��R�ؼ�h-Y�/\P�d�����V�Ct�Q�������e��P����?�4�����c��k��h�#��)q�ҭ�sܑ���6/H=����G4z7��Nڛ����>�g�"�M��'�q$Vp1F<U���O�&��2Cg7�F�1x-�6�5><L�P�����h�>G�R0�����LYd������A�	ըKM����]�:�W�]�>����4�%���u;��ƀx"8{��6��V�d̚�š�Q� �����K�Y��m^$f�Y3	F��u������Y"b9�ݸ��M��~���g��y[�[c�Qy�ϰmK����;�#ԻIW���T�0;`)���x�B���[N�是�h�f#%&����h�;��fcw�n�Rs���5j���_)[�7L��Nh��.�tCM2�S����6Ӑ\��3�{ �����l%����yp�1&|��ӽ��L[���5�����-��y��)�ua����X�s����&�6�	]X��&��)��{��H�U{�����ᬬl�"ڮL�w9�4�� fT�l�N��'��:z��65s�
+*��+'�o���>�����g���Lqy?�C�χ��X$��/Q�XZ���\��E��ɜ��[k;K�`����X��ωߐjϽ�XAyj`�����4ԭJs����I'V���WQ����Ϝ6L(�9��H��V���J1.:�5��D-�:�ޝ�R��f��-��劧����b��VC�닭��̞m��ċwv�Ԕ�c)yܯ����קHI���C�;����Y �.�{��W���n�;�U��:��K����G�!4G��_��Ҙ���"�����2�c����c1����9��+R�&X�[ָ�Ǉ<���]P������ԛ���t8���V2]³�r���_�jY�xJ��ć�������(ݜR��.x#�	�u����:��z���40err��xs��{1���j�姯	4�rs�oi�Ԇ���|��QW����~
+k�%mf�7E��f�;�x�kTK D���ƪ�!��m�Q�j��U7�紲�
+��OQ�d���y���v���F/��S��i,L��q��1
+���o�vH�E@���V%��"����ճjo�݈�Y	5�x�tC��+8��p�u!j�3wb�Z�=�/(n�|Є; �0ܴD8���@�a��	q�x����V�>&R����K�CC�[�9�"�'_ƹK©�L>��3\b �S���٫U���2�a��lWjŹN]~ۃ�M27&c��_񩅱ݢ؂� Z��Q�w�z_օT	=�o�y�pUů+?�#�M���g^�$o�Hp�~.�F; ����P���Hui	e�w�S�&���	R-(��K>�������K��8�*@�/�=���g�RP�qM;A���`����[=��E�!��A}9����
+W;X��Lx�B����Ձ�B[�~E�6#O���m5ű�Ww�����4#���v���Q�(�ا�kjY-	D�}X@��� ?�Z��tIx����*1Hҽ*����,n}>OJ;}��T�t����d��/��A�'K�E�7����(��
+��'(��+iT�&�Oց�nt������	SY:\�H�n��E���h���T}i$� \edP,L�;��W�|��!��DT�®�����yVWؗi�ӏe�� �KJ�J�Sjã��s��o�n������խ���r�U�fƢ�֘4� �O��^���q{$¨�Zӣ�	�<<3.���x5,j��$������Ֆq�#.u�W~��rh��Lu�>��Ө�H;���U6V��>�G��}xJ�m��M�����H��;����oI��/���������/�M��l�<+L�Ƃ�]M�6���5K�c��o�0 ����v��X.	��R��pV}(jRp\�=8��?���nd���a�� s�m<\����ϓ�[�N���������5�a�ƍ���S�90�I7l$��rl��{�	�j,&7x��Ȅ���'T� ��k�*!~��}{��A8�!�z<?�3�v���� �{q��P N=?�ʰ��������k��a��</9�I�+*CI�8�����yأ��n��7�*[�|�ZnU<���yoV�g�)�L���l�%	��*�Ԋ)�U�!`	��WE��X4�e�';N3d?���g�L���}獇�@�@��&1�'�MoO+�1[�"-�lm�J��fsҟ�Q��d���T
+�nmq�Rg�J�?�=崬6�΂A�h�����i5�mݐ�-2�Crx�W�\Fo�Ɵ9q��N;�C���\$�q*n����"E�1_�m&
+�a�m����%��u[���KVI~��"��*�7_��������Z~g�.���*��bQ�G�;�\���L���u�L��Ц8y��Ѷ��$�*?�~%��n[,Gam���NN��d\�`,.d||۬5��J�ߘ��_��~��|�&��Ɉ30��򠨓��?��c\��K�&v�d�m�$BV?��}��ݐ�s���*S)��g��mXK~P����bȇ��� +��c1�g& �4T���%��/��)����w�ߨ�,���.�� @/���	�L��[�p�"�Y8�_Bo%��)#������3`��<�)���Lַu>z�_��,���"Z��s�(��ws}��{�ړ=(D��@A��!pz19�SX����S)s�@�goB�yW|���`����H�=w@��8��th���C�H�]o�{_�v���eL��-05�Q��)�FYIt��Y�6�zƙ�+���.۹ˤ�@`�����q���Уʙ���Cy�\�ݎ���	Y���$�L�qn#�}��~���lGW58��X7at'����3��Q ��8(���6E�01��������c��A�Z���xh	�$�H��㩟T��/OwM,A0>aC{���jU;����q���{0�Q����VXɕ��L��83"	�[�"�؄iZd�w��R�p�o���u�P�n4�aS,��:�y�I��	/]x�F8�+��F�e"j�ѷ�@���6�=���!H?D�6��s��ਐA�y���Y�!�K,��!B�Vg��!�a�u��(�X#�4�ߪ�䑀mu���Qj��%�GB���������AH�i*�/�=�j�OY���5�f�����'��Ѹ+�ad�Oc�H(@�zD��-$�?En�)?�C�WAf����$d�6��<1�	����t��b�n�ǽ8��q!���[S�E�x#������3kc��}3i]k�@�m�D�"�ֵ�O�N�lZZ�^�]�/���[�Ӧ���)�)��>�|�ּ�Tζ��|IzAJ\hB	I(����g����f`g-�?W�t��x����sz�����1���D`R�X����tj\�*A@Ψ$)ʵD��``h���X��I.$/Щ4fgΠ�@�L�z��_����l�6F�Ia���{�az=)�}�K���w�O9"�v��i-�Տ�G�����f�6��Up��vh��E�\������u[�Ų�kaƾ�V%�V�)T\��!�\M�x��)gK
+�Vg��t�Hbz`�f��@ ��K/{�{Ga�>*U��������m��/b	ֲ�C���uEBn�/mk��Pឥ�=+A����q�����Q�4��Oz\<���Pri<��$�[f�f�qd �� �Ɛ�Kʅ�3=��hx���s�q���1!z��z�"���I�b��J(ܸ�w[���Z)��#��&5��b���l���}/���S5��Qwg����#���QY@#�m�rnޢ�Ħ���{d
+	{���+�qAg2�,EL����@˘1:B�&��ŪFW�i5�ba,v���$�S�i tCO�$������(�_���RU����(RM:	����n�����,�' �C�~pZ��W>Y����l��3ɨa�r�)r�2'&�����l=8�n�"7N�\6�J!5��	���oI�;t��;�_���71�>
+U���&�59�Nms݊n^�ȺXt\�U�%�#��b�MWS��q���ؿ�}�v��Ӳ2`ptt�s$��#�Ǖ���%�@G�6SNܪ,݋��9.�y��M(W;4�<�w�q���5D�����[�o�xwh���(Kz�X[���=x'�B�s�F5�s0 ��|��W����á�����m�5��O/V�?���2��~��9�� S�9�\�����)�-J(a���9���1;)��<?7�`��
+��p���=8����	4��������L��Kns��%�	i'r�b�e��O$�~��KSYV�b��[�$U3�~�(��&0-����>{�n��A�BC���o��X�N��\&)���r��r�<=nZ��D�ˑ�:v܏��S�1>�K�!+&���d#j<�``ƀ0�v���#���r	ײ�?������m;G(������^H�G�B�z-�]6�-��y;�\˚���;h3���K��L��̀a�� �,<n�ş��J ��C�#�tй3Q�)��6+�G� =V��KrC����Lf��#�������%m��/ژ9�N���9, $ɂN�.׋��+~��q
+p�Fj�ٝ�;M�Cd�w���G���$+��&�z^*�܋��0(�@��51�4����r\9�A3����&�"��e���X��۲��}N2)}@\�N#���gSj˜��|�6V�2�{���֒F�"���c,�o�JK�Dbw����n��iC����������ip���=��6�d�bv���jO����?��3�c�8i����&W�-�����4^����+�@��!+��x��� %7�쫿P;�J�z�6�f��F*��X�����pղ�����q�z��єH��T�7vI�g��t.��Kƛ$,h��\L'��Ƚ)	{v�~�:4���(%�����6ɑϿLws����2���g�n�GZ�����c����\��s�-z������EX�oX���N�k�� ��t2��L���~��s�)�8}��Xifg>��ڐh�,v��^)�f5+�������{�t<��2M ����k�u`$�e�.�7[KԂ���[��U��������b��zqK e������M�+��Y	rp+8/:���N� ���+�ث��l�P��߅���l!Țv�݀�rY���v����6�x�[b��Pq��2���O���5	���X������S��^RY��"�hH�#ڀ���ڱ$d�(ـd? _	�r��R1,#SW�bsN�e������D�:(m�ͲQ����7����z��^yb2E&�`�u��x8=Ֆ��]rQYNHv��ai	�N�����+�������P�������l�Ic		��o�Y�o ��1�Q�^�i�  OW�q�Jv#:��������4 ����Z�O�
+��Ϭ:3�3]����:T�9㗄�f˩e��18����cԍG\'�՟2���@������h��W�Ay���M"[ܾV�/�� ��z��kE��.�Sp�	�:��nr����qM�8�Z���륥e�H8���P�ufF���.Kܡ;о.m�?��Ȋ�pO�~����ѹ�x�M�U���I�@�A��f��/�;ä�>�tٮ�k��N7��Ԩ0/�r��{�}���g��<�Q9M�(5ڵ�CA��=�	Z;�k�׸3^�ϸ�vXk��C�r$'�w�\��hÀ 9�
+�<WP�J_��U�sd�2	v�g���H�~���4!�ga���W���~f��r�Ydghg��@�4E0M���s¹!��C�ϵ�I�B�_68�(���z��Kw��D�1�@3Z���
+�WPF�2u�S�F�6IL�� ��U��]	X�6to�dH	�)���a-D."�͔�L�fJ���@s���_±���c�YQ�e.���k�$�t)��l�C��W�U�:�$�����3`��n�dh�[���'t_�x�Z��Eaa�̍����m�:≪w��h� �o�C�@��A#��m��L�t�* �z�^[�ʦ~�A�E}���#s����n"���S M�C�/M�.��;���s��%��h�,�/L�UP��E�e�f�����(��)��/Ky^R��eTpx��m�g�s"����zDJ��;jΕ��"��j�P�& ���<-�"	�I-�I����fO�d��M���V�Q'v�"͐y!�h��^w$��Ѣ-M[�a�^�#â��#�`�I��j@�.賸����p��J�N�'p2�;��o�E�c79�/��훤E��~��h�I�[P�O�HNq�����9�����䕠3b�;����X���ը[4�l���o�*�$~�91A%c$����E��.P�w��a��ER2������ ��t8;K�(��7I�}�HU� F]�	�ң׊�`޽	�%��Kyϡ�l��~^�����s�Cj��ݛD��P�+c�m3v��/��ת�G�������ÈX���,<�ď�����l͋]��*��?U�����������F�K�c�pμ8�uy�m �)PR�!7���w٘�R�jG]���Y�&)Z7�uL8QD/�/�a׀F-3��\��}^@�:�)υ ��D� cz���Q:�s@u���e�`���5;̝hQ''�+ٹ��|i4{"�{�7�����Z��YM�&>Ÿľ{G�s���ȴ�m #+ِ��!��`�*�RNVv��H�[�%� =���sA�������D�|ZhѪ�'�^����ׁ��;��9Fnxq��<�w�N@�HB\�(խ��'�ֈʟ�K�냚���!����Q�Ug���y�֩�~=k���jG��M�u�5Fح��h�`����Q�}�%>��ˮ��&��E���3�@C̊o#'M	Tj����bg?eտi"zz���f���<t�^Qf���u�rXR�l%� �r�[~Hػ�Z����{�o�ȡ��)�z�ZH��I���)�"޹=��y���Q
+�XUtf#���N�M{��6��/R�&S*����Я�Ir�Ր;�}0 `Z��HX�n�E��o�r=�:?5B0�+�0>�q�8-N���%�eY9�fK6YG#6L��<�(�6��q�-ڕoڟ�q{`*��!�Mu�JJ�/o� %��{b!��d��v�9PT��!^��#<y��e~���0^�^$�8L09C0R����S�xw�)y��5��m�#��̻:0�W���!-4�[��a�>;�x[��Y:C��"��Z�}�0�.9��i=0o�����u4�A�8��l��ݓ3�cZ��jQ�ך��Z�WtE,߳Z����;�����k��d��(��jJ1ѭ�r�E��,=�b��h��ii���ʋ���3�Ñ����RZ[��h�sn�P:#��ez$'�
+��͡.&~&�9t�Qy���e *���O4�=����}�J]�<�.�Iт��d�����&U�爻��+`�,ۮ}�ė�9Y*����G]>*��`�<���9���)��s�#^ؠ��X�]s���f�b�x��`n���x=�S���:
+��	�C�-�A��G��-�O/�� ش^�����DO�� �	��"N�In6�N���$y��}�̪���^f7���E���%��NrsB�$����S"�"�K��~e���8�ˍ(�-HV���@i|Gw\'�^��B��o���L님!�wr���ȵ4�l�i�h�g�|�.�4ʶv�Qy���C�h�p.�8m���x{�r,���@�-W��������<�Z�x���DQ�1N�Ö��b� Gz�+?�8]�P���:#;&/C�M�6dC�+z�7��]\�X�Tu��~T� ��L��d �?��H79�ĝ!�9vG9��Ht��cI��������Y�HCņ.�|���������a���>7������;�M+l�1TK%R���m��&Bn�>�gw�8�^]7��0�,�)�"�����v{�\!$�Mˣ���2�?7�~B�'��U�V/�i�	���0oM!qͭ"S��)�B�\	�ThL�������B�R�Ձ*	`n��-�D"e�1��6��U����lO����f�~%��)WM���q
+���V����p�|���؃�%���[�Z�g�&į��MMVS�Q袢Ny`<�\�
+C`�ēq�(d
+�!�;��@���8kK�T�z���
+�%z�{2�ó�c,[����RPtk�yϬp�S��Rw�7�EܳE�Q]ˋ��:B/�%��)L'�^�_��_��%�!��"�S�]HK�V�0�@�@����E$a��[)�wְT>��R�ho�����
+YL�xH����ۛd�5en�h 08�C�X�B9"�4�;��Б�K
+o�@�5IF?K9cX�y�l۫e*���x��1�F��b�Ϙx�\���:�KkLMUp��Ȕ#zQV�oC���S�Ȓ�]<��z(�y��*�@c?��O
+?\T�%G��P�3:O�����    
 ```
 
 ### `src/flows/fno/assets/breakeven-info.svg`
@@ -5070,13 +5186,19 @@ import { Icon } from '@l3/components/Icon'
 import { MaskIcon } from '@l3/components/MaskIcon'
 import { PriceChange } from '@l3/components/PriceChange'
 import { Stack } from '@l3/components/Stack'
-import { msArrowDownward, msArrowUpward, msEvent, msLink, msTrendingDown, msTrendingUp } from '@l3/icons/material'
+import { msArrowDownward, msArrowUpward, msEvent, msTrendingDown, msTrendingUp } from '@l3/icons/material'
 import { useFlowOption } from '../../../../shared/prototype'
 import { Tag } from '@l3/components/Tag'
 import { t } from '../../copy'
 import type { ExpiryDay, ExpiryEntry } from '../data'
 import scalper from '../../assets/scalppro.svg'
+import { fnoOptionChain } from '@l3/components/BottomNavbar/glyphs'
 import styles from './Commodities.module.css'
+
+/** The navbar's Option Chain icon, so the two match (2 Dec, the user). The navbar glyph is drawn at 40% (its idle
+ * look), so the opacity comes off here and the button's colour shows at full strength, as the Scalper icon beside it.
+ * L3 gap: the option chain glyph isn't in L3's icon set, only inside BottomNavbar. */
+const optionChainGlyph = fnoOptionChain.replace(/(fill|stroke)-opacity='0\.4'/g, '')
 
 /** The day `inDays` from today. */
 export function dayFrom(inDays: number) {
@@ -5214,12 +5336,12 @@ export function RowActions({ name, chain, compact, labelled, onOptionChain, onSc
       </span>
     )
     return <Stack direction="horizontal" gap="16" align="center" className={`${styles.rowActions} ${styles.labelledActions}`}>
-      {chain && action(t('timeline.options'), t('expiryAll.chain', { name }), <Icon icon={msLink} size={16} />, onOptionChain)}
+      {chain && action(t('timeline.options'), t('expiryAll.chain', { name }), <span className={styles.calendarIcon}><MaskIcon src={optionChainGlyph} /></span>, onOptionChain)}
       {action(t('timeline.scalper'), t('expiryAll.scalper', { name }), <span className={styles.calendarIcon}><MaskIcon src={scalper} /></span>, onScalper)}
     </Stack>
   }
   return <Stack direction="horizontal" gap="08" align="center" className={[styles.rowActions, compact && styles.compactActions].filter(Boolean).join(' ')}>
-    {chain && <Button variant="tertiary" size={compact ? 'sm' : 'md'} raised="none" aria-label={t('expiryAll.chain', { name })} iconLeft={<Icon icon={msLink} size={compact ? 16 : 20} />} onClick={(ev) => { ev.stopPropagation(); onOptionChain() }} />}
+    {chain && <Button variant="tertiary" size={compact ? 'sm' : 'md'} raised="none" aria-label={t('expiryAll.chain', { name })} iconLeft={<span className={compact ? styles.calendarIcon : styles.calendarIconMd}><MaskIcon src={optionChainGlyph} /></span>} onClick={(ev) => { ev.stopPropagation(); onOptionChain() }} />}
     <Button variant="tertiary" size={compact ? 'sm' : 'md'} raised="none" aria-label={t('expiryAll.scalper', { name })} iconLeft={<span className={compact ? styles.calendarIcon : styles.calendarIconMd}><MaskIcon src={scalper} /></span>} onClick={(ev) => { ev.stopPropagation(); onScalper() }} />
   </Stack>
 }
@@ -5415,7 +5537,7 @@ export function RowActions({ name, chain, compact, labelled, onOptionChain, onSc
 /* The timeline card's labelled buttons (Figma 12379:65870): 28 round (16 icon, 6 in), the name on a white pill 8 over
    the bottom edge. L3 gap: Button has no 28 size or caption; the caption is Label 10 (Figma 9, not in L3). */
 .labelledActions.labelledActions button[data-size='sm'] { --btn-height: var(--l3-size-28); --btn-padding-block: var(--l3-spacing-06); --btn-padding-inline: var(--l3-spacing-06); }
-.labelledAction { position: relative; display: inline-flex; }
+.labelledAction { position: relative; display: inline-flex; translate: 0 calc(-1 * var(--l3-spacing-04)); } /* 4 up: the pill under the circle made it read low (user, 2 Dec) */
 .actionLabel { position: absolute; bottom: calc(-1 * var(--l3-spacing-08)); left: 50%; translate: -50% 0; padding-inline: var(--l3-spacing-02); border-radius: var(--l3-radius-full); background: var(--l3-surface-primary); font: var(--l3-text-label-10); color: var(--l3-content-secondary); white-space: nowrap; pointer-events: none; }
 ```
 
@@ -6807,7 +6929,7 @@ export function AutoTpSlIcon() {
 ### `src/flows/fno/components/BannerCarousel.module.css`
 
 ```css
-/* F&O home banners (BannerCarousel.tsx): one at a time, 16 from the screen edges, snapping; dots under them.
+/* F&O home banners (BannerCarousel.tsx): 1.1 in view (the next one peeks in), 16 from the screen edges, snapping; dots under them.
    L3 gap: no carousel or carousel indicator in L3. */
 .carousel {
   display: flex;
@@ -6817,7 +6939,9 @@ export function AutoTpSlIcon() {
 
 .track {
   display: grid;
-  grid-auto-columns: 100%;
+  /* 1.1 banners in view (2 Dec, the user): the next banner peeks in by a tenth of its width, up to the screen's right
+     edge — slide × 1.1 + gap = the content width + the 16 right inset. */
+  grid-auto-columns: calc((100% + var(--l3-spacing-16) - var(--l3-spacing-12)) / 1.1);
   grid-auto-flow: column;
   gap: var(--l3-spacing-12);
   padding-inline: var(--l3-spacing-16);
@@ -6837,9 +6961,21 @@ export function AutoTpSlIcon() {
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
+/* The last banner can't reach the left inset, so it settles 16 from the right edge. */
+.slide:last-child {
+  scroll-snap-align: end;
+}
 .slide > * {
   flex: 1;
   min-width: 0;
+}
+/* Every banner takes the referral art's proportions (2000 × 425), so the US Markets banner is exactly as tall; one
+   corner radius for both (the referral art's own corner is ≈ 12 at this width), and no outline on the US Markets banner
+   (2 Dec, the user — the shared UsBanner keeps its hairline elsewhere). */
+.slide button {
+  aspect-ratio: 2000 / 425;
+  border-radius: var(--l3-radius-12);
+  box-shadow: none;
 }
 
 /* Referral: the campaign art fills the banner, same height as the US Markets banner at this width. */
@@ -8335,7 +8471,7 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
 }
 
 
-/* The index bar under the product tabs (ScrollTicker): edge to edge, 12 above and below, a hairline at its foot. Hidden
+/* The index bar under the product tabs (ScrollTicker): edge to edge, 8 above and below (8 shorter, 2 Dec, the user), a hairline at its foot. Hidden
    behind the tabs' foot until the hero's cards have scrolled away, then it slides down into place. */
 /* The clip under the tabs' foot: the bar slides out from behind the action bar (1 Dec, the user), never over it. */
 .scrollTickerClip {
@@ -8347,8 +8483,10 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
   pointer-events: none;
 }
 .scrollTicker {
+  display: flex;
+  align-items: center;
   pointer-events: auto;
-  padding-block: var(--l3-spacing-12);
+  padding-block: var(--l3-spacing-08);
   background: var(--l3-surface-primary);
   border-bottom: 1px solid var(--l3-border-light); /* 1px hairline */
   translate: 0 -100%;
@@ -8361,9 +8499,55 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
   transition: translate var(--l3-motion-duration-medium) var(--l3-motion-easing-decelerate), visibility 0s;
 }
 .tickerView {
+  flex: 1;
+  min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
   mask-image: linear-gradient(to right, transparent, #000 var(--l3-spacing-16), #000 calc(100% - var(--l3-spacing-16)), transparent);
+}
+/* The pinned Zing chip (2 Dec, the user): attached to the screen's left edge — no border, square on the left, round on
+   the right — so it reads as coming out of the side (as the hero's Zing card). Logo + count in honey; the ticker fades out
+   under its right side. Edge to edge in height too: it fills the bar top to bottom (the bar's 8 padding pulled back).
+   FLAG (L3 gap): Tag has no honey count style; Card has no half-pill shape. */
+.scrollTicker .tickerZing.tickerZing.tickerZing[data-interactive] {
+  flex: none;
+  width: auto;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--l3-spacing-06);
+  align-self: stretch;
+  margin-block: calc(-1 * var(--l3-spacing-08));
+  margin-inline: 0 var(--l3-spacing-04);
+  padding: 0 var(--l3-spacing-08) 0 var(--l3-spacing-16);
+  border: 0; /* no outline (2 Dec, the user) */
+  border-radius: 0 var(--l3-radius-full) var(--l3-radius-full) 0;
+  background: linear-gradient(90deg, var(--l3-surface-primary), var(--l3-surface-accent-zing-light)); /* surface on the left, zing gold on the right (2 Dec, the user) */
+  box-shadow: none;
+}
+/* V2 · Pill (2 Dec, the user): a whole round tag with a little room on every side — off the edge, inside the bar's height. */
+.scrollTicker .tickerZing.tickerZingPill.tickerZingPill[data-interactive] {
+  align-self: center;
+  margin: 0 var(--l3-spacing-04) 0 var(--l3-spacing-08);
+  padding: var(--l3-spacing-04) var(--l3-spacing-04) var(--l3-spacing-04) var(--l3-spacing-10);
+  border-radius: var(--l3-radius-full);
+}
+/* V2 sits right on the screen's left edge, no margin (2 Dec, the user); V3 keeps the 8 inset. */
+.scrollTicker .tickerZing.tickerZingPill.tickerZingPill:not(.tickerZingGold)[data-interactive] {
+  margin-inline-start: 0;
+}
+/* V3 (2 Dec, the user): V2 with a gold hairline border. */
+.scrollTicker .tickerZing.tickerZingGold.tickerZingGold[data-interactive] {
+  border: 1px solid var(--l3-border-accent-zing-default);
+}
+.tickerZing img {
+  display: block;
+  width: auto;
+}
+.tickerZingCount {
+  border-radius: var(--l3-radius-full);
+  background-color: var(--l3-base-hue-honey-300);
+  color: var(--l3-base-hue-honey-900);
 }
 .tickerView::-webkit-scrollbar {
   display: none;
@@ -8438,6 +8622,7 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
 //   card and the index (or commodity) cards.
 import { useCallback, useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Card } from '@l3/components/Card'
+import { useFlowOption } from '../../../shared/prototype'
 import { Icon } from '@l3/components/Icon'
 import { MaskIcon } from '@l3/components/MaskIcon'
 import { PriceChange } from '@l3/components/PriceChange'
@@ -8455,6 +8640,7 @@ import equity from '../assets/equity-tab.svg'
 import commodities from '../assets/commodities-tab.svg'
 import strategies from '../assets/strategies-tab.svg'
 import type { Product } from '../screens/Home'
+import zing from '../assets/zing.svg'
 import styles from './HomeTopV2.module.css'
 
 type TopBarProps = { initials: string; onProfile: () => void; onSearch: () => void; onWallet: () => void; onDash: () => void }
@@ -8506,6 +8692,7 @@ export function ProductTabsV2({ value, onChange, children }: { value: Product; o
  */
 export function ScrollTicker({ product, shown, onTicker }: { product: Exclude<Product, 'strategies'>; shown: boolean; onTicker: (name: string) => void }) {
   const items = heroIndices[product]
+  const zingStyle = useFlowOption('fno', 'tickerZing', 'v2')
   const row = (copy: boolean) => (
     <div className={styles.tickerRow} aria-hidden={copy || undefined}>
       {items.map((item) => (
@@ -8525,6 +8712,11 @@ export function ScrollTicker({ product, shown, onTicker }: { product: Exclude<Pr
   return (
     <div className={styles.scrollTickerClip}>
     <div className={styles.scrollTicker} data-on={shown || undefined} inert={!shown || undefined} aria-hidden={!shown || undefined} role="region" aria-label={t(product === 'commodities' ? 'v2.ticker.commodities' : 'v2.ticker.equity')}>
+      {/* Zing signals, pinned at the bar's left while the items run under it (2 Dec, the user): logo + the count. */}
+      <Card variant="flat" padding="none" className={[styles.tickerZing, zingStyle !== 'v1' && styles.tickerZingPill, zingStyle === 'v3' && styles.tickerZingGold].filter(Boolean).join(' ')} onClick={() => onTicker(t('signals'))} aria-label={t('v2.zing')}>
+        <img src={zing} alt="" height={16} />
+        <Tag color="zing" size="sm" className={styles.tickerZingCount}>{t('v2.zingCount')}</Tag>
+      </Card>
       <div className={styles.tickerView}>
         <div key={product} className={styles.tickerTrack}>
           {row(false)}
@@ -10779,13 +10971,14 @@ export const fno: Flow = {
     // Hot picks card layout (1 Dec, user): V1 = the picture (40) beside the name over the option, the taking-turns line below
     // the divider; V2 · Compact = a 24 picture beside the name, the taking-turns line under it, the option below the divider;
     // V3 · Option + move = as V2 but the trigger line stands still; below the divider the option and, right, the move since the signal.
-    { id: 'hotPickLayout', group: 'Home', label: 'Hot pick layout', values: [{ value: 'v1', label: 'V1' }, { value: 'v2', label: 'V2 · Compact' }, { value: 'v3', label: 'V3 · Option + move' }, { value: 'v4', label: 'V4 · Signal strip' }], default: 'v4', floatOn: ['fno-08'] },
     // Hot picks card, right side (1 Dec, user): V1 = today's % over a grey FUT tag; V2 = the signal's age, "3 Min" over "Old";
     // V3 = the live price over FUT + %; V4 = nothing (name and option only); V5 = margin per lot
     // (the option's price × lot size) over "Margin per lot". Price + age was removed (1 Dec, user).
-    { id: 'hotPickRight', group: 'Home', label: 'Hot pick card', values: [{ value: 'v1', label: 'V1 · % + FUT' }, { value: 'v2', label: 'V2 · Signal age' }, { value: 'v3', label: 'V3 · Price + %' }, { value: 'v4', label: 'V4 · Nothing' }, { value: 'v5', label: 'V5 · Margin per lot' }], default: 'v4', floatOn: ['fno-08'] },
     // The breakeven sheet (fno-36): Version 2 (default) = What is breakeven line? + the charges table,
     // no info lines; Version 1 = the sheet as it first shipped (How breakeven works, two info lines, no table).
+    // Zing chip on the fixed ticker (2 Dec, user): V1 = attached to the left edge, round on the right only, full height;
+    // V2 (default) = a full pill with a little margin on every side; V3 = V2 with a gold hairline border.
+    { id: 'tickerZing', group: 'Home', label: 'Ticker Zing chip', values: [{ value: 'v1', label: 'V1 · Edge' }, { value: 'v2', label: 'V2 · Pill' }, { value: 'v3', label: 'V3 · Pill + gold border' }], default: 'v2', floatOn: ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'fno-08', 'fno-09'] },
     { id: 'breakevenSheet', group: 'Scalper', label: 'Breakeven sheet', values: [{ value: 'v1', label: 'Version 1' }, { value: 'v2', label: 'Version 2' }], default: 'v2', floatOn: ['fno-36'] },
     // Expiring This Week has no setting any more: the final V5 · Timeline only (user, 26 Nov). Its earlier versions and the
     // settings Expiring This Week (V1–V5), Timeline (V5 / V6) and Event phase are archived (commodities/archive/).
@@ -17499,11 +17692,8 @@ import { Icon } from '@l3/components/Icon'
 import { PriceChange } from '@l3/components/PriceChange'
 import { SectionHeader } from '@l3/components/SectionHeader'
 import { Stack } from '@l3/components/Stack'
-import { Tag } from '@l3/components/Tag'
 import { msBolt, msCandlestickChart, msInfo, msTimer, msTrendingDown, msTrendingUp } from '@l3/icons/material'
-import { inr } from '../../../shared/data/format'
 import { useLiveQuote } from '../../../shared/data/live'
-import { useFlowOption } from '../../../shared/prototype'
 import { Sheet } from '../../../shared/ui/Sheet'
 import { TrendBadge } from '../components/TrendBadge'
 import { t } from '../copy'
@@ -17511,7 +17701,7 @@ import { headline, hotPicksRecent, moneyness, type MarketSignal, type SignalOutc
 import styles from './Signals.module.css'
 
 /**
- * One hot pick, kept simple for everyday users (1 Dec, user): which asset is moving (picture, name, when the signal fired, live price and today's
+ * One hot pick (V4 · Signal strip; the earlier versions are in fno/archive/HotPickCardV1toV3.tsx), kept simple for everyday users (1 Dec, user): which asset is moving (picture, name, when the signal fired, live price and today's
  * move) and what set it off: the badge line ("Crossed yesterday's high", "Trend turned down"), in the up / down colour. No indicator, timer or track
  * record here. The whole card opens the option chain (1 Dec, user).
  */
@@ -17519,9 +17709,6 @@ export function HotPickCard({ signal, onOpen }: { signal: MarketSignal; onOpen: 
   const up = signal.direction === 'bullish'
   const name = signal.asset?.name ?? signal.underlying
   const live = useLiveQuote(signal.underlying, signal.spot, signal.spotChange)
-  // Hot pick card setting (1 Dec, user): what the card's right side shows (V1–V5, below).
-  const right = useFlowOption('fno', 'hotPickRight', 'v4')
-  const layout = useFlowOption('fno', 'hotPickLayout', 'v4')
   const age = parseInt(signal.firedAgo, 10)
   // How far the price has moved since the signal fired: from the price then (sample) to the live price now.
   const moved = signal.movedSince === undefined ? undefined : (live.price / (signal.spot / (1 + signal.movedSince / 100)) - 1) * 100
@@ -17530,38 +17717,11 @@ export function HotPickCard({ signal, onOpen }: { signal: MarketSignal; onOpen: 
     { up, text: signal.badge ? t(`mSignals.badge.${signal.badge}.${up ? 'up' : 'down'}`) : headline(signal) },
     ...(moved === undefined ? [] : [{ up: moved >= 0, text: t('mSignals.movedSince', { move: `${moved >= 0 ? '+' : '−'}${Math.abs(moved).toFixed(2)}%` }) }]),
   ]
-  const rightSide = <>
-    {/* Hot pick card setting (1 Dec, user), the card's right side: V1 = today's % over the FUT tag; V2 = the signal's age
-        ("3 Min" over "Old"); V3 = the live price over FUT + %; V4 = nothing (price + age, the old V4, removed 1 Dec);
-        V5 = the margin for one lot over "Margin per lot". */}
-    {right !== 'v4' && <span className={styles.pickPrice}>
-      {right === 'v2' && <>
-        <span className={styles.pickAge}>{t('mSignals.age.value', { count: age })}</span>
-        <span className={styles.pickAgeLabel}>{t('mSignals.age.label')}</span>
-      </>}
-      {right === 'v3' && <>
-        <span className={styles.pickAge}>{inr(live.price)}</span>
-        <span className={styles.pickChange}>
-          <Tag variant="tertiary" size="sm">{t('mSignals.fut')}</Tag>
-          <PriceChange value={live.changePct} unit="percent" size="sm" />
-        </span>
-      </>}
-      {right === 'v5' && <>
-        {/* Buying the option needs its premium for one lot: price × lot size. */}
-        <span className={`${styles.pickAge} ${styles.pickMargin}`}>{inr(signal.contract.price * signal.contract.lot)}</span>
-        <span className={styles.pickAgeLabel}>{t('mSignals.marginPerLot')}</span>
-      </>}
-      {(right === 'v1' || !['v2', 'v3', 'v5'].includes(right)) && <>
-        <PriceChange value={live.changePct} unit="percent" size="md" />
-        <Tag variant="tertiary" size="sm">{t('mSignals.fut')}</Tag>
-      </>}
-    </span>}
-  </>
   // Hot pick layout V4 (2 Dec, user, Figma 12385:74479 "Event"): a bordered card with no outer padding. The header (12 in):
   // a 32 picture, the name over the option ("5950 CE · ATM"), and on the right the move since the signal (Heading 14, up /
   // down colour) over how long ago it fired. Below, a 36 strip shaded surface-secondary → primary carries what set the
   // signal off, its arrow right after the text (the same marquee when it doesn't fit).
-  if (layout === 'v4') return (
+  return (
     <Card onClick={onOpen} className={`${styles.pick} ${styles.pickV4}`} padding="none" aria-label={name}>
       <span className={styles.v4Head}>
         <Avatar src={signal.asset?.image} initials={name.slice(0, 2)} size={32} />
@@ -17580,69 +17740,6 @@ export function HotPickCard({ signal, onOpen }: { signal: MarketSignal; onOpen: 
       <span className={styles.v4Strip}>
         <PickLine lines={lines.slice(0, 1)} bare />
       </span>
-    </Card>
-  )
-  // Hot pick layout V3 (1 Dec, user, after their reference card): a 24 picture beside the asset name; under it what set
-  // the signal off, standing still, its arrow under the picture, in the up / down colour; below the divider the option on
-  // the left and, on the right, how far the price has moved since the signal fired.
-  if (layout === 'v3') return (
-    <Card onClick={onOpen} className={styles.pick} aria-label={name}>
-      <span className={styles.pickTop}>
-        <span className={styles.pickName}>
-          {/* 1 Dec (user): the big picture (40) again, with the name and the line under it stacked beside it — the line
-              starts right under the name. */}
-          <span className={styles.pickNameRow}>
-            <Avatar src={signal.asset?.image} initials={name.slice(0, 2)} size={40} />
-            <span className={`${styles.pickName} ${styles.pickNameCol}`}>
-              {/* 1 Dec (user): a subtle tag beside the name for how long ago the signal flashed ("3 min ago"). */}
-              <span className={styles.pickTitleRow}>
-                <span className={styles.pickTitle}>{name}</span>
-                {!Number.isNaN(age) && <Tag variant="tertiary" size="sm">{t('mSignals.minAgo', { count: age })}</Tag>}
-              </span>
-              <PickLine lines={lines.slice(0, 1)} bare />
-            </span>
-          </span>
-        </span>
-        {rightSide}
-      </span>
-      <span className={styles.pickFoot}>
-        <span className={styles.pickFootOption}>{option}</span>
-        {/* 1 Dec (user): say what the % is — the move since the signal flashed. */}
-        {moved !== undefined && <span className={styles.pickFootMove}>
-          <span className={styles.pickAgeLabel}>{t('mSignals.sinceSignal')}</span>
-          <PriceChange value={moved} unit="percent" size="sm" />
-        </span>}
-      </span>
-    </Card>
-  )
-  // Hot pick layout setting (1 Dec, user). V2 · Compact: a small picture (24, L3's smallest Avatar) beside the asset name,
-  // the taking-turns line right under it, and the option ("5950 CE · ATM") below the divider where that line was.
-  if (layout === 'v2') return (
-    <Card onClick={onOpen} className={styles.pick} aria-label={name}>
-      <span className={styles.pickTop}>
-        <span className={styles.pickName}>
-          <span className={styles.pickNameRow}>
-            <Avatar src={signal.asset?.image} initials={name.slice(0, 2)} size={24} />
-            <span className={styles.pickTitle}>{name}</span>
-          </span>
-          <PickLine lines={lines} bare />
-        </span>
-        {rightSide}
-      </span>
-      <span className={styles.pickOption}>{option}</span>
-    </Card>
-  )
-  return (
-    <Card onClick={onOpen} className={styles.pick} aria-label={name}>
-      <span className={styles.pickTop}>
-        <Avatar src={signal.asset?.image} initials={name.slice(0, 2)} size={40} />
-        <span className={styles.pickName}>
-          <span className={styles.pickTitle}>{name}</span>
-          <span className={styles.pickFired}>{option}</span>
-        </span>
-        {rightSide}
-      </span>
-      <PickLine lines={lines} />
     </Card>
   )
 }
@@ -17703,7 +17800,7 @@ function MarqueeText({ text }: { text: string }) {
   )
 }
 
-function PickLine({ lines, bare = false }: { lines: { up: boolean; text: string }[]; /** Layout V2: under the name, no divider above. */ bare?: boolean }) {
+export function PickLine({ lines, bare = false }: { lines: { up: boolean; text: string }[]; /** Layout V2: under the name, no divider above. */ bare?: boolean }) {
   const [at, setAt] = useState(0)
   useEffect(() => {
     if (lines.length < 2) return
