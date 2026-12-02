@@ -17896,6 +17896,7 @@ export function KeypadSlide({ open, children }: { open: boolean; children: React
 }
 
 .page {
+  position: relative;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -17948,6 +17949,12 @@ export function KeypadSlide({ open, children }: { open: boolean; children: React
   position: absolute;
   inset: auto 0 0;
 }
+/* Top toast (toastAt="top"): under the Actionbar's 48 title row, over its tabs, 16 in from the sides. */
+.toastTop {
+  position: absolute;
+  inset: var(--l3-size-48) var(--l3-spacing-16) auto;
+  z-index: var(--app-layer-scrim);
+}
 /* With the floating navbar the body runs on behind the pill, so the toast clears it (14 up + 56 tall). */
 .page:has(> [data-floating-nav]) .toast {
   bottom: calc(var(--l3-spacing-14) + var(--l3-size-56));
@@ -17974,6 +17981,9 @@ type ScreenProps = {
   bottom?: ReactNode
   /** A floating Aerobar toast — shown just above `bottom`. */
   toast?: ReactNode
+  /** Where the toast shows: above `bottom` (default, the L3 rule) or at the top, over the Actionbar's bottom slot
+   *  (tabs), under its title row — the live app's "order executed" toast. */
+  toastAt?: 'bottom' | 'top'
   /** A Sheet over the screen. */
   sheet?: ReactNode
   /** Screen content: scrolls when taller than the space between `top` and `bottom`. */
@@ -17990,7 +18000,7 @@ type ScreenProps = {
  * between two sheets). Mark a bottom part with data-surface="primary" | "secondary" if the navigation bar should take
  * its colour (the button dock and the bottom navbar are recognised already).
  */
-export function Screen({ top, bottom, toast, sheet, children, className }: ScreenProps) {
+export function Screen({ top, bottom, toast, toastAt = 'bottom', sheet, children, className }: ScreenProps) {
   const [el, setEl] = useState<HTMLDivElement | null>(null)
   const { screenId } = usePreview()
   return (
@@ -17998,9 +18008,10 @@ export function Screen({ top, bottom, toast, sheet, children, className }: Scree
       <SheetHost container={el}>
         <div className={styles.page} data-part="page">
           {top}
+          {toast && toastAt === 'top' && <div className={styles.toastTop}>{toast}</div>}
           <div className={styles.middle}>
             <div className={styles.body}>{children}</div>
-            {toast && <div className={styles.toast}>{toast}</div>}
+            {toast && toastAt === 'bottom' && <div className={styles.toast}>{toast}</div>}
           </div>
           {bottom}
         </div>

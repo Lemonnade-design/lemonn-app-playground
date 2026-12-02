@@ -232,7 +232,7 @@
       "id": "fno-52",
       "name": "Order pad · TPSL sheet (Set)",
       "figma": "",
-      "note": "Set TPSL on an open position (GOLDM FEB FUT) lands on the F&O order pad — the position’s contract, Sell to exit it — with the TPSL sheet open (live app, 27 Nov; no Figma frame). F&O TP/SL is set per quantity, in whole lots: Order (Avg. Buy) with Quantity ⇕ (lot hint, stepper of one lot), Take Profit at Mkt ⇄ Lmt and Stop Loss (price typed or a % from the average buy, Est. Profit / Est. Loss), + Add new TP/SL for another order on part of the position (Remove from Order 2), “Combined qty exceeds total qty” when the orders cover more than is held, TP above / SL below the LTP, Trailing stop loss. Laid out like the stocks TP/SL sheet (header, one price card per leg with its Switch, prices typed from the keypad). Footer: Apply (needs a valid qty and a TP or SL on every order). Closing the sheet leaves the pad; Set TPSL reopens it.",
+      "note": "Set TPSL on an open position (GOLDM FEB FUT) lands on the F&O order pad — the position’s contract, Sell to exit it — on its TP/SL tab (live app; earlier a sheet). F&O TP/SL is set per quantity, in whole lots: Order (Avg. Buy) with Quantity ⇕ (lot hint, stepper of one lot), Take Profit at Mkt ⇄ Lmt and Stop Loss (price typed or a % from the average buy, Est. Profit / Est. Loss), + Add new TP/SL for another order on part of the position (Remove from Order 2), “Combined qty exceeds total qty” when the orders cover more than is held, TP above / SL below the LTP, Trailing stop loss. Laid out like the stocks TP/SL sheet (header, one price card per leg with its Switch, prices typed from the keypad). Footer: Apply (needs a valid qty and a TP or SL on every order). Closing the sheet leaves the pad; Set TPSL reopens it.",
       "goesTo": [],
       "figmaUrl": ""
     },
@@ -245,6 +245,14 @@
       "figmaUrl": ""
     },
     {
+      "id": "fno-105",
+      "name": "Order pad · TP/SL tab (from a position card)",
+      "figma": "",
+      "note": "Set / Manage / Edit TP/SL on any position card (fno-48, the Avg position card, the Buy journey card) opens the order pad on its TP/SL tab for that position, as the live app (recording, 2 Dec) — not a bottom sheet. Market · Limit · TP/SL pills; the TP/SL form (Order 1 · Avg. Buy, Cancel; Quantity; Take Profit at Mkt ▾ with its % stepper, Est. Profit, Clear; Stop Loss the same; + Add new TP/SL; Trailing stop loss); dock “TP/SL Qty: 150/150 · Est. P/L: +x/−y” and Modify (Apply when none is set yet).",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
       "id": "fno-51",
       "name": "Orders · Open",
       "figma": "",
@@ -253,108 +261,131 @@
       "figmaUrl": ""
     },
     {
-      "id": "fno-54",
-      "name": "Avg position · Option 1 · 3 Positions + TPSL nudge",
-      "figma": "6980:11985",
+      "id": "fno-97",
+      "name": "Avg position · closed",
+      "figma": "7098:14359",
       "note": "",
       "goesTo": [],
-      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6980-11985"
+      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7098-14359"
     },
     {
-      "id": "fno-55",
-      "name": "Avg position · Option 1 · TPSL set (green strip)",
-      "figma": "6980:12730",
+      "id": "fno-98",
+      "name": "Avg position · open · TP/SL set",
+      "figma": "7098:14955",
       "note": "",
       "goesTo": [],
-      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6980-12730"
+      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7098-14955"
     },
     {
-      "id": "fno-56",
-      "name": "Avg position · Option 1 · orders sheet (list)",
-      "figma": "6980:12777",
+      "id": "fno-99",
+      "name": "Avg position · open · no TP/SL",
+      "figma": "7098:14955",
       "note": "",
       "goesTo": [],
-      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6980-12777"
+      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7098-14955"
     },
     {
-      "id": "fno-57",
-      "name": "Avg position · Option 1 · orders sheet (timeline)",
-      "figma": "6980:16681",
-      "note": "",
+      "id": "fno-101",
+      "name": "Avg position · all orders exited",
+      "figma": "",
+      "note": "After the last order (or Exit All): the averaged position is the page’s Exited card like the others — the Exited tag, Qty.225, Buy price ₹127.20 (all three orders’ average), Sell price ₹131.85 and Returns, the P&L booked. Not in Figma.",
       "goesTo": [],
-      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6980-16681"
+      "figmaUrl": ""
     },
     {
-      "id": "fno-58",
-      "name": "Avg position · Option 1 · TPSL inside card (+ Add)",
-      "figma": "6994:20194",
-      "note": "",
+      "id": "fno-102",
+      "name": "Buy journey · Positions after a buy",
+      "figma": "",
+      "note": "The live app (screen recording, 2 Dec): Buy on the order pad (fno-25) lands on Positions with the green L3 floating Aerobar “Your order for GOLD 19400 Call has been executed successfully” and the new position on top (running positions always come first). Its name is a link (›) to Position details (fno-103). After Buy More (fno-104) the same card is the averaged card (Order 1, Order 2 …). Opened directly: one sample buy of GOLD 19400 Call at ₹417. Prototype: the position lives in memory (positions/journey.ts) until the page reloads.",
       "goesTo": [],
-      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6994-20194"
+      "figmaUrl": ""
     },
     {
-      "id": "fno-59",
-      "name": "Avg position · Option 1 · TPSL inside card (set)",
-      "figma": "7012:20238",
-      "note": "",
-      "goesTo": [],
-      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7012-20238"
+      "id": "fno-103",
+      "name": "Buy journey · Position details",
+      "figma": "",
+      "note": "A position card’s name opens Position details (the live app): back · “Position details” · Help; the contract (logo, “GOLD 19400 Call ›”, MCX · Delivery · expiry tags, qty over LTP); Buy (Quantity, Avg. price, Total); Orders (an averaged position: each buy); TPSL when set; Returns (Realised, Unrealised, Total). Dock: Buy More (secondary) → the order pad for the same contract (fno-104) · Exit Position (primary) → the whole position at market, back to Positions (Exited card). Help and the name open the explanatory sheet.",
+      "goesTo": [
+        "fno-104",
+        "fno-102"
+      ],
+      "figmaUrl": ""
     },
     {
-      "id": "fno-60",
-      "name": "Avg position · Option 2 · 3 suborders (closed)",
-      "figma": "6980:14707",
-      "note": "",
-      "goesTo": [],
-      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6980-14707"
+      "id": "fno-104",
+      "name": "Buy journey · Buy More (order pad)",
+      "figma": "",
+      "note": "Buy More on Position details: the F&O order pad for the same contract at today’s price (the sample market has slipped 3% since the first buy, so buying more averages down). Buy → Positions (fno-102): the card is now the averaged card — Order 1 and Order 2 on its timeline, Qty and Avg. price worked out from both.",
+      "goesTo": [
+        "fno-102"
+      ],
+      "figmaUrl": ""
     },
     {
-      "id": "fno-61",
-      "name": "Avg position · Option 2 · 3 suborders (open)",
-      "figma": "6980:16096",
-      "note": "",
+      "id": "fno-113",
+      "name": "Residue · A note on the timeline",
+      "figma": "7130:18335",
+      "note": "Residue (Figma 7118:18307): NIFTY 25600 Put bought as Order 1 (150 at ₹133.10), Order 2 (75 at ₹121.30) and Order 3 (75 at ₹127.20); then 75 sold from the whole position — 225 held, and the 75 left of Order 1 is no longer an order you can exit on its own. A · Orders 2 and 3 as usual; the timeline runs on, dashed, to a grey dot and one line: “75 Qty can only be exited with all positions ⓘ” (ⓘ → the why sheet). The first residue screen shows the “Remaining positions” coach mark on that line, once.",
       "goesTo": [],
-      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6980-16096"
+      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7130-18335"
     },
     {
-      "id": "fno-62",
-      "name": "Avg position · Option 3 · orders bar (closed)",
-      "figma": "7012:22662",
-      "note": "",
+      "id": "fno-114",
+      "name": "Residue · B Remaining Orders row",
+      "figma": "7133:31592",
+      "note": "B · after Orders 2 and 3, a “Remaining Orders” row — 75 Qty @₹133.10, its P&L and % — whose exits are one warning line: “This you can exit only with Exit all positions ⓘ”. The footer counts it (3 orders).",
       "goesTo": [],
-      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7012-22662"
+      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7133-31592"
     },
     {
-      "id": "fno-63",
-      "name": "Avg position · Option 3 · orders bar (open)",
-      "figma": "6994:18730",
-      "note": "",
+      "id": "fno-115",
+      "name": "Residue · C tagged order",
+      "figma": "7133:32245",
+      "note": "C · Order 1 stays, tagged “75/150 Qty left” before @₹133.10, with “Note: Exits only with Exit All ⓘ” under a hairline in place of its exits; Orders 2 and 3 as usual.",
       "goesTo": [],
-      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6994-18730"
+      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7133-32245"
     },
     {
-      "id": "fno-64",
-      "name": "Avg position · Option 3 · orders bar (open, timeline)",
-      "figma": "6994:19335",
-      "note": "",
+      "id": "fno-108",
+      "name": "Residue · V3 note above Exit All",
+      "figma": "",
+      "note": "V3 (kept, ours) · the part-sold order leaves the list (Orders 2 and 3) and a warning line sits right above the buttons, open or closed: “1 lot (75 qty) exits only with Exit All ⓘ”. With one order left beside the leftover lot it is a single card with Exit (no line).",
       "goesTo": [],
-      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6994-19335"
+      "figmaUrl": ""
     },
     {
-      "id": "fno-65",
-      "name": "Avg position · Option 4 · orders bar (closed)",
-      "figma": "6994:18235",
-      "note": "",
-      "goesTo": [],
-      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6994-18235"
+      "id": "fno-110",
+      "name": "Position details · any position",
+      "figma": "",
+      "note": "Any position card’s name (›) opens Position details for that position, as in the live app (screen recording, 2 Dec): back · “Position details” · Help; the contract; Buy (Quantity, Avg. price, Total); Orders (an averaged position: each buy); TPSL when set; Returns. Dock: Buy More → the order pad for the same contract (fno-111) · Exit Position → the whole position at market, back to Positions. Opened directly: the residue sample, NIFTY 25600 Put, 150.",
+      "goesTo": [
+        "fno-111"
+      ],
+      "figmaUrl": ""
     },
     {
-      "id": "fno-66",
-      "name": "Avg position · Option 4 · orders open (timeline)",
-      "figma": "7012:22060",
-      "note": "",
+      "id": "fno-111",
+      "name": "Position details · Buy More (order pad)",
+      "figma": "",
+      "note": "Buy More on Position details (fno-110): the F&O order pad as a Buy for the same contract at today’s price, in steps of its lot. Buy → back to Positions with the green “Your order for NIFTY 25600 Put has been executed successfully” banner, and the card is now the averaged card (Order 1 = what was held, Order 2 = this buy; Qty added up, Avg. price weighted). The first time a position is averaged, its card is introduced once with L3 coach marks (fno-112). Prototype: the buys live in memory (positions/buyMore.ts) until the page reloads.",
       "goesTo": [],
-      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7012-22060"
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-112",
+      "name": "Avg position · first-time coach marks",
+      "figma": "",
+      "note": "The first time a position is averaged (Buy More on Position details, or a second buy in the buy journey), Positions shows the green “order executed” banner and walks through the averaged card with coach marks as in Figma 7133:30071 (the screen dims, the target is lit in a lime ring, a dark tooltip with ✕): 1/3 the “orders in this position” strip (“Your buys are now one position”), 2/3 TP/SL (“One TP/SL for the whole position”), 3/3 Exit All (“Exit everything, or one order”) — Next, Next, Got it. Got it or ✕ ends it for good, until the prototype restarts (reload). Opened directly: NIFTY 25600 Put bought again (75 more at ₹131.85). Not in Figma.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-116",
+      "name": "Avg position · Exit options sheet",
+      "figma": "7130:18935",
+      "note": "Exit option on an order (not the order pad): the Exit options sheet over Positions — header “Exit options”, the order (“Order 1 : NIFTY 25600 Put” · its P&L; “150 Qty @₹133.10” · “LTP: ₹131.85”); a Limit Price card (the price, −/+ % over the LTP, 1.5% to start, 0.5% steps); “Exit when price reached +x% pts” (from what the order was bought at); Set Sell Limit → the sheet closes and the green toast at the top: “Sell limit has been set successfully”.",
+      "goesTo": [],
+      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7130-18935"
     },
     {
       "id": "fno-67",
@@ -681,8 +712,10 @@
       "id": "fno-25",
       "name": "Order pad · Buy · Market",
       "figma": "8671:18433",
-      "note": "Commodity option chain order pad (other order pads differ a little). From Buy on the commodity asset page or the Gold Summary Buy / Sell sheet. Delivery / Intraday tabs, Market / Limit / SL pills, Quantity (⇕ lots) in steps of one lot, Set TPSL, Avail. · Req, Buy. Placing shows a sample toast; no order is sent.",
-      "goesTo": [],
+      "note": "Commodity option chain order pad (other order pads differ a little). From Buy on the commodity asset page or the Gold Summary Buy / Sell sheet. Delivery / Intraday tabs, Market / Limit / SL pills, Quantity (⇕ lots) in steps of one lot, Set TPSL, Avail. · Req, Buy. Shows the contract tapped on the Buy / Sell sheet (GOLD 19400 Call when opened directly). Buy places it (prototype: in memory) and lands on Positions with the new position on top and the green “order executed” banner (fno-102).",
+      "goesTo": [
+        "fno-102"
+      ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433"
     },
     {
@@ -874,25 +907,28 @@
     "src/flows/fno/order-pad/screens/TpslSheet.module.css",
     "src/flows/fno/order-pad/screens/TpslSheet.tsx",
     "src/flows/fno/positions/Positions.module.css",
-    "src/flows/fno/positions/assets/avg-add.svg",
-    "src/flows/fno/positions/assets/avg-arrow-fwd.svg",
     "src/flows/fno/positions/assets/avg-chevron-down.svg",
-    "src/flows/fno/positions/assets/avg-chevron-up.svg",
     "src/flows/fno/positions/assets/avg-edit-02.svg",
     "src/flows/fno/positions/assets/avg-exit.svg",
     "src/flows/fno/positions/assets/avg-layers.svg",
-    "src/flows/fno/positions/assets/avg-shield-plus.svg",
-    "src/flows/fno/positions/assets/avg-tick.svg",
+    "src/flows/fno/positions/buyMore.ts",
     "src/flows/fno/positions/components/AvgPositionCard.module.css",
     "src/flows/fno/positions/components/AvgPositionCard.tsx",
     "src/flows/fno/positions/components/Cards.tsx",
+    "src/flows/fno/positions/components/CoachTip.module.css",
+    "src/flows/fno/positions/components/CoachTip.tsx",
+    "src/flows/fno/positions/components/ExitOptionsSheet.module.css",
+    "src/flows/fno/positions/components/ExitOptionsSheet.tsx",
+    "src/flows/fno/positions/components/ResidueNote.module.css",
+    "src/flows/fno/positions/components/ResidueNote.tsx",
     "src/flows/fno/positions/components/TotalReturns.tsx",
     "src/flows/fno/positions/data.ts",
+    "src/flows/fno/positions/journey.ts",
     "src/flows/fno/positions/screens/OrderDetails.module.css",
     "src/flows/fno/positions/screens/OrderDetails.tsx",
+    "src/flows/fno/positions/screens/PositionDetails.module.css",
+    "src/flows/fno/positions/screens/PositionDetails.tsx",
     "src/flows/fno/positions/screens/Positions.tsx",
-    "src/flows/fno/positions/sheets/OrdersSheet.module.css",
-    "src/flows/fno/positions/sheets/OrdersSheet.tsx",
     "src/flows/fno/screens/Home.tsx",
     "src/flows/fno/screens/Scalper.module.css",
     "src/flows/fno/screens/Scalper.tsx",

@@ -97,7 +97,9 @@
       "name": "Order pad · close to the limit",
       "figma": "",
       "note": "₹21,000 of ₹25,000 used: the bar and the line turn warning. Still no interruption.",
-      "goesTo": [],
+      "goesTo": [
+        "dash-14"
+      ],
       "figmaUrl": ""
     }
   ],
@@ -123,6 +125,8 @@
     "src/flows/nudges/options.ts",
     "src/flows/nudges/screens/OrderPad.module.css",
     "src/flows/nudges/screens/OrderPad.tsx",
+    "src/flows/nudges/sheets/DashRuleSheet.module.css",
+    "src/flows/nudges/sheets/DashRuleSheet.tsx",
     "src/flows/nudges/sheets/GaugeMeter.module.css",
     "src/flows/nudges/sheets/GaugeMeter.tsx",
     "src/flows/nudges/sheets/GuardrailSheets.module.css",
