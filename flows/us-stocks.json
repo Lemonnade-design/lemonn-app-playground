@@ -342,6 +342,9 @@
     "src/flows/us-stocks/screens/wallet/transactions.ts"
   ],
   "shared": [
+    "src/shared/assets/us-banner/us-flag.png",
+    "src/shared/assets/us-banner/us-glow-2.svg",
+    "src/shared/assets/us-banner/us-glow.svg",
     "src/shared/copy.ts",
     "src/shared/data/assets/idfcfirstb.png",
     "src/shared/data/companies.ts",
@@ -397,6 +400,8 @@
     "src/shared/ui/TopBarAction.tsx",
     "src/shared/ui/TransactionListCard.module.css",
     "src/shared/ui/TransactionListCard.tsx",
+    "src/shared/ui/UsBanner.module.css",
+    "src/shared/ui/UsBanner.tsx",
     "src/shared/ui/assets/floating-nav/fno-selected.svg",
     "src/shared/ui/assets/floating-nav/fno.svg",
     "src/shared/ui/assets/floating-nav/market-selected.svg",
