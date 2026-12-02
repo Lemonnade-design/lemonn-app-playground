@@ -1218,7 +1218,7 @@
   },
   "fno-108": {
    "flow": "fno",
-   "name": "Residue · V3 note above Exit All",
+   "name": "Residue · C note above Exit All",
    "defined": "src/flows/fno/index.tsx:170",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-108",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",

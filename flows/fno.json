@@ -339,9 +339,9 @@
     },
     {
       "id": "fno-108",
-      "name": "Residue · V3 note above Exit All",
+      "name": "Residue · C note above Exit All",
       "figma": "",
-      "note": "V3 (kept, ours) · the part-sold order leaves the list (Orders 2 and 3) and a warning line sits right above the buttons, open or closed: “1 lot (75 qty) exits only with Exit All ⓘ”. With one order left beside the leftover lot it is a single card with Exit (no line).",
+      "note": "C (was V3, ours) · the part-sold order leaves the list (Orders 2 and 3) and a warning line sits right above the buttons, open or closed: “1 lot (75 qty) exits only with Exit All ⓘ”. With one order left beside the leftover lot it is a single card with Exit (no line).",
       "goesTo": [],
       "figmaUrl": ""
     },
