@@ -635,6 +635,16 @@
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11630-16785"
     },
     {
+      "id": "fno-118",
+      "name": "Option chain · Sell a held put (NIFTY 25600)",
+      "figma": "",
+      "note": "Selling a contract you hold (3 Dec): Nifty 50, the 25,600 put selected to Sell. Sell sells those lots from your NIFTY 25600 Put position — as bought this session (Buy More on Position details makes it Order 1 · 2 lots + Order 2 · 1 lot …) — oldest order first, and lands on Positions (fno-48) with the green “order executed” banner and the card open: a sale that ends inside an order leaves a residue, whose line slides in (“75 Qty can only be exited with all positions ⓘ”) and gets the “Remaining positions” coach mark the first time. On a plain (unaveraged) position the lots just come off its Qty. The same works from the Option Chain tab (fno-17) on Nifty 50. Opened directly, the position is first bought twice more (Order 1 · 2 lots, Order 2 · 1, Order 3 · 1), so Sell 1 lot leaves 75 of Order 1 beside two whole orders. With one order left beside a residue the card is a single card (no residue line), as before. If the averaged card’s first-time intro is still due it shows first, then the residue’s.",
+      "goesTo": [
+        "fno-21"
+      ],
+      "figmaUrl": ""
+    },
+    {
       "id": "fno-18",
       "name": "Option chain · Buy selected",
       "figma": "11630:16184",

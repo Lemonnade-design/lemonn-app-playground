@@ -81,6 +81,7 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/fno · mach
 | `fno-15` | Strategies · Equity | [6754:64178](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-64178) | — | The Strategies product tab with Equity selected in the pill group: shortcuts, Zing Trades, Smart Invest, Pre-build Strategies (Nifty 50 ⇕, Bullish / Bearish / Neutral / Volatile), Quick Trade. Card footer buttons stay Small (32) as in Figma. |
 | `fno-16` | Strategies · Commodities | [6754:64607](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-64607) | — | The same tab with Commodities selected: commodity Smart Invest baskets, GOLD as the underlying. |
 | `fno-17` | Option chain | [11630:16785](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11630-16785) | `fno-21` | From Option chain on the F&O chart (any product tab), the Expiry calendar’s option-chain button or the Option Chain bottom-nav tab; Back → the page it was opened from (F&O home when opened directly). Opens scrolled to the spot pill. BankNifty ▾ and Expiry ▾ open sheets; Σ shows delta instead of the day change; the basket and Zing tile open the explanatory sheet. Column heads: Call / Put metric (LTP, OI, OI Chg, IV) and the strike range (All, ±5, ±10). Tap a price to Buy, tap it again to Sell, a third time to clear. |
+| `fno-118` | Option chain · Sell a held put (NIFTY 25600) | — | `fno-21` | Selling a contract you hold (3 Dec): Nifty 50, the 25,600 put selected to Sell. Sell sells those lots from your NIFTY 25600 Put position — as bought this session (Buy More on Position details makes it Order 1 · 2 lots + Order 2 · 1 lot …) — oldest order first, and lands on Positions (fno-48) with the green “order executed” banner and the card open: a sale that ends inside an order leaves a residue, whose line slides in (“75 Qty can only be exited with all positions ⓘ”) and gets the “Remaining positions” coach mark the first time. On a plain (unaveraged) position the lots just come off its Qty. The same works from the Option Chain tab (fno-17) on Nifty 50. Opened directly, the position is first bought twice more (Order 1 · 2 lots, Order 2 · 1, Order 3 · 1), so Sell 1 lot leaves 75 of Order 1 beside two whole orders. With one order left beside a residue the card is a single card (no residue line), as before. If the averaged card’s first-time intro is still due it shows first, then the residue’s. |
 | `fno-18` | Option chain · Buy selected | [11630:16184](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11630-16184) | `fno-21` | A put price tapped once: B badge, green wash, the order dock with the contract, Balance / Req, quantity in lots and Buy (brand). Buy places a sample order (toast) and clears the selection. |
 | `fno-19` | Option chain · Sell selected | [11695:26269](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11695-26269) | `fno-21` | The same put tapped again: S badge, red wash, Sell (secondary) in the dock; Req becomes the margin per lot. |
 | `fno-96` | Option chain · from a hot pick | — | `fno-21` | Tapping a hot pick on the Commodities tab (fno-08) lands here: the option chain of that commodity (e.g. Crude Oil, strikes 50 apart), on the pick’s expiry, with its contract already selected to Buy — B badge, green wash, the order dock (as fno-18). Back returns to F&O home. Opened directly it shows the first pick (Crude Oil 5,950 Call). |
@@ -582,6 +583,15 @@ coach mark on the residue line, once.
   Exit option order pad (fno-100).
 
 
+**Sell from the option chain (fno-118, fno-17).** Selling a contract you hold on the option chain — Nifty 50, the 25,600
+put, Sell N lots — sells those lots from your NIFTY 25600 Put position as it stands this session (Buy More makes it
+averaged), oldest order first (`sellFromChain` / `withSells` in positions/buyMore.ts, `sellLots` in data.ts), and lands
+on Positions (fno-48): the green "order executed" banner, the card open, and — when the sale ends inside an order — the
+residue line sliding in with its warning glow, then the "Remaining positions" coach mark the first time (after the
+averaged card's intro if that is still due). One order left beside a residue → a single card (no residue line); a plain
+position just holds less; all of it → exited. Any other chain order keeps the "placed" toast. fno-118 opened directly
+first buys the position twice more (Order 1 · 2 lots, Orders 2 and 3 · 1 lot), so Sell 1 lot shows the residue.
+
 **Sell lots from the position (fno-117).** Buys of different sizes, always whole lots (NIFTY: 75): Order 1 2 lots
 (150) at ₹133.10, Order 2 3 lots (225) at ₹121.30, Order 3 1 lot (75) at ₹127.20, Order 4 2 lots (150) at ₹129.40 —
 8 lots, 600, averaged to ₹127.01 (`mixedPosition`). Exit All opens the **Exit position** sheet (`SellLotsSheet`):
@@ -825,6 +835,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-03 — **Sell a held put from the option chain** (fno-118; fno-17 on Nifty 50): the lots come off the NIFTY 25600 Put position oldest order first; Positions opens with the banner, the residue slides in and its coach mark shows once. Coach marks: new step 1 / 2 copy (“Manage TP/SL from here!”), Previous on steps 2–3 (16 to the pill), thin targets lit at least 40 tall.
 - 2026-12-03 — Residue B: the Remaining Orders row's “75 Qty @₹133.10” is Description/12 content secondary, like every order row (was Description/10 muted), so its type and spacing match.
 - 2026-12-03 — Two rows down to one (an order exited, or lots sold, leaving one order beside a residue): the card merges smoothly — the orders block slides shut, the orders strip folds away, the grey frame melts into a plain card (0.4 s) — before the data changes, no jump. Every position card (plain and Avg) sits on L3 elevation low. Residue A: dashes border/intense, the grey dot centred on its line.
 - 2026-12-03 — **Sell lots from the position** (fno-117): orders of different sizes (2, 3, 1, 2 lots of 75); Exit All opens an Exit position sheet to pick the lots (oldest order first); the sale plays on the card and the residue it leaves slides in, then its coach mark. `exitOrder` / `exitAll` now count only what's held of a part-sold order.
@@ -10769,9 +10780,9 @@ function addMinutes(start: string, add: number) {
   "residue.qty": "{qty} Qty",
   "residue.tailText": "can only be exited with all positions",
   "coach.avg1.heading": "Your buys are now one position",
-  "coach.avg1.body": "You bought this again, so we averaged it: one Qty and Avg. price. Tap here to see each order.",
-  "coach.avg2.heading": "One TP/SL for the whole position",
-  "coach.avg2.body": "TP/SL covers every order in this position, not one order.",
+  "coach.avg1.body": "Now you can see all your averaged positions here.",
+  "coach.avg2.heading": "Manage TP/SL from here!",
+  "coach.avg2.body": "You can manage TP/SL on all the quantities from here.",
   "coach.avg3.heading": "Exit everything, or one order",
   "coach.avg3.body": "Exit All sells the whole position. To sell one order, open the orders and use its Exit.",
   "coach.residue.heading": "Remaining positions",
@@ -10798,7 +10809,8 @@ function addMinutes(start: string, add: number) {
   "sell.share": "{sold}/{held} lots",
   "sell.residue": "{qty} Qty left of {order} will then exit only with Exit All.",
   "sell.button": "Exit {lots}",
-  "sell.partSold": "{lots} of {order} sold"
+  "sell.partSold": "{lots} of {order} sold",
+  "coach.previous": "Previous"
 }
 ```
 
@@ -11154,8 +11166,8 @@ import type { FnoPosition } from './positions/data'
 import { chooseContract, ensureJourney, exitJourney, journeyContract, journeyPosition, placeBuy } from './positions/journey'
 import type { Contract } from './data'
 import { OrderDetails, OrderDetailsFor } from './positions/screens/OrderDetails'
-import { openOrder, positions as positionList, residuePosition } from './positions/data'
-import { boughtMore, buyMore, introduceAvg } from './positions/buyMore'
+import { isExited, openOrder, positions as positionList, residuePosition } from './positions/data'
+import { boughtMore, buyMore, introduceAvg, seedForChainSell, sellFromChain, withBuys, withSells } from './positions/buyMore'
 import { SignalsHome, type SignalsPlacement } from './signals/SignalsHome'
 import { SplashScreen } from '../../shared/ui/Splash'
 import { markMove } from '../../shared/prototype'
@@ -11182,6 +11194,18 @@ const home = (go: Go, scrollTo?: HomePart, options: HomeOptions = {}) => <Home s
 const signalsHome = (go: Go, placement: SignalsPlacement, open?: string, expired?: boolean) => <SignalsHome placement={placement} open={open} expired={expired} onBuy={() => go('fno-25')} onProduct={(product, segment) => go(tabScreen(product, segment))} onCommodity={() => go('fno-12')} onAsset={() => go('fno-21')} onExpiries={() => go('fno-38')} onHome={() => go('stocks-01')} onSearch={() => go('search-25')} onProfile={() => go('profile-01')} onWallet={() => go('deposit-01')} onDash={() => go('dash-02')} onUsStocks={() => go('stocks-09')} onOptions={() => go('search-26')} onFutures={() => go('search-27')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onPositions={() => go('fno-48')} />
 
 /** F&O Positions: the navbar's Positions tab — Positions or Orders, one page. */
+/** Option chain → Sell a contract you hold (3 Dec): NIFTY 25600 Put — the Positions page's p1, as bought this session —
+ *  sells those lots from the whole position (oldest order first) and lands on Positions, where a residue it leaves slides
+ *  in and gets its coach mark once. Any other order keeps the chain's "placed" toast. (The sample chain's expiries don't
+ *  match the position's; strike and side decide.) */
+const sellHeld = (go: Go) => (o: { underlying: string; strike: number; side: string; action: string; lots: number }) => {
+  const p = positionList[0]
+  if (o.action !== 'sell' || o.underlying !== 'nifty' || o.strike !== 25600 || o.side !== 'put' || isExited(withSells(withBuys(p)))) return false
+  sellFromChain(p, o.lots)
+  go('fno-48')
+  return true
+}
+
 /** Buy → Positions → Buy more (positions/journey.ts): a Buy / Sell sheet's Buy remembers its contract for the order pad. */
 const orderFromSheet = (go: Go) => (side: 'buy' | 'sell', c?: Contract) => {
   if (side === 'buy' && c) {
@@ -11326,7 +11350,8 @@ export const fno: Flow = {
     { id: 'fno-14', section: 'asset', group: 'lot', name: 'Gold Summary · margin per lot', figma: '6754:65444', note: 'Sorted by margin per lot: each option shows the margin for one lot, no change.', render: (go) => <LotSummary sort="margin" onBack={() => go('fno-08')} onChain={() => go('fno-17')} onAsset={(illiquid) => go(illiquid ? 'fno-22' : 'fno-21')} onOrder={orderFromSheet(go)} /> },
     { id: 'fno-15', section: 'home', group: 'home', name: 'Strategies · Equity', figma: '6754:64178', tab: true, note: 'The Strategies product tab with Equity selected in the pill group: shortcuts, Zing Trades, Smart Invest, Pre-build Strategies (Nifty 50 ⇕, Bullish / Bearish / Neutral / Volatile), Quick Trade. Card footer buttons stay Small (32) as in Figma.', render: (go) => home(go, undefined, { product: 'strategies', segment: 'equity' }) },
     { id: 'fno-16', section: 'home', group: 'home', name: 'Strategies · Commodities', figma: '6754:64607', tab: true, note: 'The same tab with Commodities selected: commodity Smart Invest baskets, GOLD as the underlying.', render: (go) => home(go, undefined, { product: 'strategies', segment: 'commodities' }) },
-    { id: 'fno-17', section: 'chain', group: 'chain', name: 'Option chain', figma: '11630:16785', note: 'From Option chain on the F&O chart (any product tab), the Expiry calendar’s option-chain button or the Option Chain bottom-nav tab; Back → the page it was opened from (F&O home when opened directly). Opens scrolled to the spot pill. BankNifty ▾ and Expiry ▾ open sheets; Σ shows delta instead of the day change; the basket and Zing tile open the explanatory sheet. Column heads: Call / Put metric (LTP, OI, OI Chg, IV) and the strike range (All, ±5, ±10). Tap a price to Buy, tap it again to Sell, a third time to clear.', render: (go) => <OptionChain onBack={() => backOr(go, 'fno-01')} onAsset={() => go('fno-21')} /> },
+    { id: 'fno-17', section: 'chain', group: 'chain', name: 'Option chain', figma: '11630:16785', note: 'From Option chain on the F&O chart (any product tab), the Expiry calendar’s option-chain button or the Option Chain bottom-nav tab; Back → the page it was opened from (F&O home when opened directly). Opens scrolled to the spot pill. BankNifty ▾ and Expiry ▾ open sheets; Σ shows delta instead of the day change; the basket and Zing tile open the explanatory sheet. Column heads: Call / Put metric (LTP, OI, OI Chg, IV) and the strike range (All, ±5, ±10). Tap a price to Buy, tap it again to Sell, a third time to clear.', render: (go) => <OptionChain onOrder={sellHeld(go)} onBack={() => backOr(go, 'fno-01')} onAsset={() => go('fno-21')} /> },
+    { id: 'fno-118', section: 'chain', group: 'chain', badge: 'new', name: 'Option chain · Sell a held put (NIFTY 25600)', figma: '', note: 'Selling a contract you hold (3 Dec): Nifty 50, the 25,600 put selected to Sell. Sell sells those lots from your NIFTY 25600 Put position — as bought this session (Buy More on Position details makes it Order 1 · 2 lots + Order 2 · 1 lot …) — oldest order first, and lands on Positions (fno-48) with the green “order executed” banner and the card open: a sale that ends inside an order leaves a residue, whose line slides in (“75 Qty can only be exited with all positions ⓘ”) and gets the “Remaining positions” coach mark the first time. On a plain (unaveraged) position the lots just come off its Qty. The same works from the Option Chain tab (fno-17) on Nifty 50. Opened directly, the position is first bought twice more (Order 1 · 2 lots, Order 2 · 1, Order 3 · 1), so Sell 1 lot leaves 75 of Order 1 beside two whole orders. With one order left beside a residue the card is a single card (no residue line), as before. If the averaged card’s first-time intro is still due it shows first, then the residue’s.', render: (go) => { seedForChainSell(positionList[0]); return <OptionChain initialUnderlying="nifty" initialSelection={{ strike: 25600, side: 'put', action: 'sell', ltp: 131.85 }} onOrder={sellHeld(go)} onBack={() => backOr(go, 'fno-48')} onAsset={() => go('fno-21')} /> } },
     { id: 'fno-18', section: 'chain', group: 'chain', name: 'Option chain · Buy selected', figma: '11630:16184', note: 'A put price tapped once: B badge, green wash, the order dock with the contract, Balance / Req, quantity in lots and Buy (brand). Buy places a sample order (toast) and clears the selection.', render: (go) => <OptionChain initialSelection={{ strike: 25400, side: 'put', action: 'buy', ltp: 160.54 }} onBack={() => backOr(go, 'fno-01')} onAsset={() => go('fno-21')} /> },
     { id: 'fno-19', section: 'chain', group: 'chain', name: 'Option chain · Sell selected', figma: '11695:26269', note: 'The same put tapped again: S badge, red wash, Sell (secondary) in the dock; Req becomes the margin per lot.', render: (go) => <OptionChain initialSelection={{ strike: 25400, side: 'put', action: 'sell', ltp: 160.54 }} onBack={() => backOr(go, 'fno-01')} onAsset={() => go('fno-21')} /> },
     { id: 'fno-96', section: 'chain', group: 'chain', name: 'Option chain · from a hot pick', badge: 'new', figma: '', note: 'Tapping a hot pick on the Commodities tab (fno-08) lands here: the option chain of that commodity (e.g. Crude Oil, strikes 50 apart), on the pick’s expiry, with its contract already selected to Buy — B badge, green wash, the order dock (as fno-18). Back returns to F&O home. Opened directly it shows the first pick (Crude Oil 5,950 Call).', render: (go) => { const pick = chainPick(); return <OptionChain key={pick.underlying.id} pick={pick} onBack={() => backOr(go, 'fno-08')} onAsset={() => go('fno-21')} /> } },
@@ -11391,7 +11416,7 @@ import styles from './OrderDock.module.css'
 /** The contract picked in the chain and whether it's a buy or a sell. */
 export type Selection = { strike: number; side: Side; action: Action; ltp: number }
 
-type Props = { selection: Selection; lotSize: number; onContract: () => void; onOptions: () => void; onPlace: (action: Action) => void }
+type Props = { selection: Selection; lotSize: number; onContract: () => void; onOptions: () => void; onPlace: (action: Action, lots: number) => void }
 
 /**
  * Order dock (Figma 11630:16715): B / S badge + contract (opens its details) · Set Limit • TP/SL; Balance and the funds
@@ -11416,7 +11441,7 @@ export function OrderDock({ selection, lotSize, onContract, onOptions, onPlace }
       </div>
       <div className={styles.actions}>
         <div className={styles.stepperBox}><Stepper label={t('chain.quantity')} value={quantity} onChange={setQuantity} min={lotSize} step={lotSize} size="lg" fullWidth sublabel={lots === 1 ? t('chain.lot') : t('chain.lots', { count: lots })} /></div>
-        <Button variant={selection.action === 'buy' ? 'brand' : 'secondary'} size="lg" fullWidth onClick={() => onPlace(selection.action)}>{t(selection.action === 'buy' ? 'chain.buy' : 'chain.sell')}</Button>
+        <Button variant={selection.action === 'buy' ? 'brand' : 'secondary'} size="lg" fullWidth onClick={() => onPlace(selection.action, lots)}>{t(selection.action === 'buy' ? 'chain.buy' : 'chain.sell')}</Button>
       </div>
     </div>
   </div>
@@ -11639,6 +11664,11 @@ type Props = {
   pick?: { underlying: Underlying; expiry: string; selection: Selection }
   /** Open with the illiquid tooltip up on this contract (fno-20). */
   initialIlliquid?: { strike: number; side: Side }
+  /** Open on this underlying (its id, e.g. 'nifty'). */
+  initialUnderlying?: string
+  /** An order placed from the dock: return true when it was handled (the app moves on, e.g. a sale of a held position
+   *  → Positions), false to show the usual "placed" toast. */
+  onOrder?: (order: { underlying: string; strike: number; side: Side; action: Action; lots: number }) => boolean
   onBack: () => void
   /** The contract name in the order dock opens its asset page. */
   onAsset: () => void
@@ -11655,11 +11685,11 @@ const lakh = (n: number) => `${(n / 100000).toFixed(1)}L`
  * chain opens scrolled to it. A price tap selects that contract to Buy, a second tap on it switches to Sell, a third
  * clears it; the order dock rises while a contract is selected.
  */
-export function OptionChain({ initialSelection, initialIlliquid, pick, onBack, onAsset }: Props) {
+export function OptionChain({ initialSelection, initialIlliquid, initialUnderlying, pick, onOrder, onBack, onAsset }: Props) {
   // A hot pick adds its underlying (and expiry) to the pickers and opens on it.
   const underlyings = pick ? [pick.underlying, ...indexUnderlyings] : indexUnderlyings
   const expiries = pick && !indexExpiries.includes(pick.expiry) ? [pick.expiry, ...indexExpiries] : indexExpiries
-  const [underlyingId, setUnderlyingId] = useState(pick?.underlying.id ?? underlyings[0].id)
+  const [underlyingId, setUnderlyingId] = useState(pick?.underlying.id ?? initialUnderlying ?? underlyings[0].id)
   const [expiry, setExpiry] = useState(pick?.expiry ?? expiries[0])
   const [metric, setMetric] = useState<Metric>('ltp')
   const [range, setRange] = useState<Range>(0)
@@ -11768,7 +11798,7 @@ export function OptionChain({ initialSelection, initialIlliquid, pick, onBack, o
   </div>
 
   return <Screen className={flat.flatCards} top={top} sheet={sheet}
-    bottom={selection ? <OrderDock key={`${selection.strike}-${selection.side}`} selection={selection} lotSize={underlying.lotSize} onContract={onAsset} onOptions={() => setModal({ kind: 'detail', title: `${t('chain.orderOptions')} · ${t('chain.tpsl')}` })} onPlace={(action: Action) => { setPlaced(t('chain.placed', { action: t(action === 'buy' ? 'chain.buy' : 'chain.sell'), contract: t('chain.contract', { strike: selection.strike.toLocaleString('en-IN'), side: t(`chain.${selection.side}`) }) })); setSelection(null) }} /> : undefined}
+    bottom={selection ? <OrderDock key={`${selection.strike}-${selection.side}`} selection={selection} lotSize={underlying.lotSize} onContract={onAsset} onOptions={() => setModal({ kind: 'detail', title: `${t('chain.orderOptions')} · ${t('chain.tpsl')}` })} onPlace={(action: Action, lots: number) => { if (onOrder?.({ underlying: underlying.id, strike: selection.strike, side: selection.side, action, lots })) return; setPlaced(t('chain.placed', { action: t(action === 'buy' ? 'chain.buy' : 'chain.sell'), contract: t('chain.contract', { strike: selection.strike.toLocaleString('en-IN'), side: t(`chain.${selection.side}`) }) })); setSelection(null) }} /> : undefined}
     toast={placed ? <Aerobar floating type="success" heading={placed} onDismiss={() => setPlaced(null)} /> : undefined}>
     <div className={styles.chain} data-chain role="list" aria-label={t('chain.title')}>
       {rows.map((row, i) => {
@@ -13189,7 +13219,7 @@ export function TpslSheet({ position: p, onApply, onClose }: { position: TpslPos
 //
 // The first time any position is averaged (here or in the buy journey), the Positions page introduces the averaged card
 // once with L3 coach marks (`takeAvgIntro`).
-import { isExited, type FnoPosition, type PositionOrder } from './data'
+import { isExited, NIFTY_LOT, sellLots, type FnoPosition, type PositionOrder } from './data'
 
 const buys: Record<string, PositionOrder[]> = {}
 const times = ['Today, 2:45 PM', 'Today, 3:05 PM', 'Today, 3:20 PM']
@@ -13225,6 +13255,47 @@ export function withBuys(p: FnoPosition): FnoPosition {
   const tpslQty = p.tp !== undefined ? p.tpslQty ?? p.qty : p.tpslQty
   return { ...p, qty, buyPrice, tpslQty, orders: [...baseOrders(p), ...extra] }
 }
+
+// ── Selling from the option chain (3 Dec): a Sell of a contract you hold (NIFTY 25600 Put) on the option chain sells
+// those lots from the whole position — oldest order first, so an averaged position can be left with a residue. In
+// memory, like the buys. ──
+const sold: Record<string, number> = {}
+let justSold: string | null = null
+
+/** A Sell of `lots` of this position's contract (the option chain's dock): remembered, and Positions told once. */
+export function sellFromChain(p: FnoPosition, lots: number) {
+  sold[p.id] = (sold[p.id] ?? 0) + lots
+  justSold = p.id
+  const kind = (p.contract ?? '').split(' | ')[0]
+  banner = `${p.name} ${kind}`.trim()
+}
+
+/** fno-118 opened directly: the position bought twice more (no banner, no intro), so a 1-lot sale leaves a residue beside
+ *  two whole orders — with only one, the card would merge into a single card and the residue line wouldn't show. */
+export function seedForChainSell(p: FnoPosition) {
+  if (buys[p.id]?.length) return
+  buys[p.id] = [
+    { id: `${p.id}-o2`, label: 'Order 2', time: times[0], qty: 75, price: 131.85 },
+    { id: `${p.id}-o3`, label: 'Order 3', time: times[1], qty: 75, price: 129.6 },
+  ]
+}
+
+/** Lots sold so far from this position on the option chain. */
+export const soldLots = (id: string) => sold[id] ?? 0
+
+/** The position after what was sold on the option chain: an averaged one loses lots oldest order first (a residue when
+ *  the sale ends inside an order); a plain one just holds less; all of it → exited at the LTP. */
+export function withSells(p: FnoPosition): FnoPosition {
+  const lots = sold[p.id]
+  if (!lots || isExited(p)) return p
+  if (p.orders) return sellLots(p, lots)
+  const qty = p.qty - lots * NIFTY_LOT
+  if (qty <= 0) return { ...p, sellPrice: p.ltp ?? p.buyPrice, ltp: undefined, tp: undefined, tsl: undefined, tpslQty: undefined }
+  return { ...p, qty, tpslQty: p.tpslQty === undefined ? undefined : Math.min(p.tpslQty, qty) }
+}
+
+/** Positions page: the position sold from just now (its residue slides in, then its coach mark), once. */
+export function takeJustSold() { const id = justSold; justSold = null; return id }
 
 // ── Coach marks (once): the averaged card's intro, and the residue line's. Got it or ✕ ends one for good — until the
 // prototype restarts (a reload), as the module's memory goes with it. ──
@@ -14051,6 +14122,8 @@ type Props = {
    *  in. `n` tells one sale from the next. */
   sell?: { lots: number; n: number }
   onSold?: () => void
+  /** The residue was just made elsewhere (a sale on the option chain): its line slides in as the page opens. */
+  residueEnter?: boolean
 }
 
 /** An order's % return at the LTP: (LTP − its price) / its price. */
@@ -14073,7 +14146,7 @@ function OrderHead({ title, meta, r, pct: percent }: { title: string; meta: Reac
   )
 }
 
-export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExitAll, onExitOption, onExitOrder, onOpen, residueVersion = 'note', onExitAllPress, sell, onSold }: Props) {
+export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExitAll, onExitOption, onExitOrder, onOpen, residueVersion = 'note', onExitAllPress, sell, onSold, residueEnter = false }: Props) {
   const residue = p.residue
   // With a residue, the part-sold order isn't an order you can exit any more: shown as its own row, kept and marked, or
   // left out (by version).
@@ -14120,7 +14193,8 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
   }
   // A sale of some lots (fno-117): band, fold, then the data — and the residue line, if the sale left one, slides in.
   const [soldText, setSoldText] = useState<Record<string, { text: string; qty: number }>>({})
-  const [residueIn, setResidueIn] = useState(false)
+  const [residueIn, setResidueIn] = useState(residueEnter)
+  useEffect(() => { if (residueEnter) later(RESIDUE_IN_MS + 400, () => setResidueIn(false)) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!sell || !onSold) return
     const shares = sellShares(p, sell.lots).filter((s) => s.sold > 0)
@@ -14525,6 +14599,24 @@ export function OrderCard({ order, onOpen }: { order: FnoOrder; onOpen: () => vo
   min-height: var(--l3-size-28);
 }
 
+/* "Previous" left of the pill: a nude text button (L3 ghost), Label/12 in secondary content — on the dark tip that is
+   content/inverted-secondary (content/secondary would vanish on surface/inverted). */
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--l3-spacing-14); /* + the L3 label's own 2 = 16 from the "Previous" text to the pill (design ask) */
+}
+
+.back.back[data-size] {
+  --btn-height: var(--l3-size-28);
+  --btn-surface: transparent;
+  --btn-content: var(--l3-content-inverted-secondary);
+  --btn-border: transparent;
+  --btn-padding-inline: 0; /* nude: the text alone, so the 16 gap is what shows */
+  --btn-font: var(--l3-text-label-12);
+  min-height: var(--l3-size-28);
+}
+
 /* The arrow: a 16-wide triangle on the edge facing the target. */
 .arrow {
   position: absolute;
@@ -14585,14 +14677,18 @@ type Props = {
   /** The pill: "Next" in a tour, "Got it" at the end. */
   primary: string
   onPrimary: () => void
+  /** "Previous" (a tour past its first step): back one step. */
+  onBack?: () => void
   /** ✕: ends it for good. */
   onClose: () => void
 }
 
 const PAD = 4
+/** The lit box is never shorter than this (L3 size 40). */
+const MIN_H = 40
 const GAP = 12
 
-export function CoachTip({ target, heading, body, step, primary, onPrimary, onClose }: Props) {
+export function CoachTip({ target, heading, body, step, primary, onPrimary, onBack, onClose }: Props) {
   const [rect, setRect] = useState<Rect | null>(null)
   const [host, setHost] = useState<HTMLElement | null>(null)
   const shown = useRef(false)
@@ -14607,7 +14703,10 @@ export function CoachTip({ target, heading, body, step, primary, onPrimary, onCl
       const p = page.getBoundingClientRect()
       const r = el.getBoundingClientRect()
       const scale = p.width / page.offsetWidth || 1
-      setRect({ x: (r.left - p.left) / scale - PAD, y: (r.top - p.top) / scale - PAD, w: r.width / scale + 2 * PAD, h: r.height / scale + 2 * PAD, pw: page.offsetWidth, ph: page.offsetHeight })
+      // A thin target (the "orders in this position" strip, 16 high) gets a box at least MIN_H tall, centred on it.
+      const h = Math.max(r.height / scale + 2 * PAD, MIN_H)
+      const y = (r.top - p.top) / scale + r.height / scale / 2 - h / 2
+      setRect({ x: (r.left - p.left) / scale - PAD, y, w: r.width / scale + 2 * PAD, h, pw: page.offsetWidth, ph: page.offsetHeight })
     }
     // Wait for the target (the page may still be mounting), bring it to the middle (smoothly after the first step),
     // then follow it while the page slides in or scrolls — and on scroll / resize after that.
@@ -14649,7 +14748,10 @@ export function CoachTip({ target, heading, body, step, primary, onPrimary, onCl
           <p className={styles.body}>{body}</p>
           <div className={styles.foot}>
             <span className={styles.step}>{step}</span>
-            <Button size="sm" variant="tertiary" raised="none" className={styles.pill} onClick={onPrimary} autoFocus>{primary}</Button>
+            <span className={styles.actions}>
+              {onBack && <Button size="sm" variant="ghost" raised="none" className={styles.back} onClick={onBack}>{t('coach.previous')}</Button>}
+              <Button size="sm" variant="tertiary" raised="none" className={styles.pill} onClick={onPrimary} autoFocus>{primary}</Button>
+            </span>
           </div>
         </div>
         <span className={styles.arrow} style={{ left: arrowX - 16 - 8 }} aria-hidden="true" />
@@ -16356,7 +16458,7 @@ import { FnoNav } from '../../components/FnoNav'
 import { MarketIndices } from '../../components/Overview'
 import { DetailSheet } from '../../sheets/HomeSheets'
 import { t } from '../../copy'
-import { avgIntroFor, boughtMore, finishAvgIntro, finishResidueCoach, residueCoachDue, takeBuyBanner, withBuys } from '../buyMore'
+import { avgIntroFor, boughtMore, finishAvgIntro, finishResidueCoach, residueCoachDue, takeBuyBanner, takeJustSold, withBuys, withSells } from '../buyMore'
 import { CoachTip } from '../components/CoachTip'
 import { ExitOptionsSheet } from '../components/ExitOptionsSheet'
 import { SellLotsSheet } from '../components/SellLotsSheet'
@@ -16442,7 +16544,11 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
   const withResidue = (ps: FnoPosition[]) => (residue ? ps.map((x) => (x.id === residuePosition.id ? residuePosition : x))
     : sellLots ? ps.map((x) => (x.id === mixedPosition.id ? mixedPosition : x)) : ps)
   const withJourney = (ps: FnoPosition[]) => { const j = journey ? journeyPosition() : null; return j ? [j, ...ps] : ps }
-  const [list, setList] = useState<FnoPosition[]>(() => withJourney(withResidue(avg ? avgList(avgTpsl, avgExited) : positions.map(withBuys))))
+  // The page's own positions carry this session's buys (Buy More) and option-chain sells.
+  const held = (p: FnoPosition) => withSells(withBuys(p))
+  const [list, setList] = useState<FnoPosition[]>(() => withJourney(withResidue(avg ? avgList(avgTpsl, avgExited) : positions.map(held))))
+  // Just back from selling on the option chain: that position's card opens, its residue slides in, then its coach mark.
+  const [arrived] = useState(() => takeJustSold())
   const [exitOpt, setExitOpt] = useState<{ position: FnoPosition; order: PositionOrder } | null>(() => {
     const p = exitOption ? list.find((x) => x.orders?.length) : undefined
     return p?.orders ? { position: p, order: p.orders[0] } : null
@@ -16455,7 +16561,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
     return () => window.clearTimeout(id)
   }, [banner])
   const averaged = () => list.find((p) => p.orders)?.id ?? null
-  const [open, setOpen] = useState<string | null>(avgExpanded || residue || sellLots ? averaged() : null)
+  const [open, setOpen] = useState<string | null>(avgExpanded || residue || sellLots ? averaged() : arrived && list.find((p) => p.id === arrived)?.orders ? arrived : null)
   // Sell lots (fno-117): the sheet for a position, then the sale the card plays before the data changes.
   const [sellSheet, setSellSheet] = useState<FnoPosition | null>(null)
   const [selling, setSelling] = useState<{ id: string; lots: number; n: number } | null>(null)
@@ -16468,17 +16574,31 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
     if (id) return { kind: 'avg', id, step: 0 }
     return residue && residueCoachDue() ? { kind: 'residue', id: residuePosition.id } : null
   })
+  // After a sale on the option chain left a residue: its "Remaining positions" coach mark, once, once the line is in.
+  useEffect(() => {
+    if (!arrived || coach || !residueCoachDue() || !list.find((p) => p.id === arrived)?.residue) return
+    const id = window.setTimeout(() => setCoach({ kind: 'residue', id: arrived }), 1600)
+    return () => window.clearTimeout(id)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const AVG_STEPS = ['orders', 'tpsl', 'exit'] as const
   const coachTarget = coach ? (coach.kind === 'avg' ? AVG_STEPS[coach.step] : 'residue') : null
   const findTarget = useCallback(() => (coach && coachTarget ? document.querySelector<HTMLElement>(`[data-avg-id="${coach.id}"] [data-coach-target="${coachTarget}"]`) ?? null : null), [coach, coachTarget])
-  const endCoach = () => { if (coach?.kind === 'avg') finishAvgIntro(); else finishResidueCoach(); setCoach(null) }
+  const endCoach = () => {
+    if (coach?.kind === 'avg') {
+      finishAvgIntro()
+      // Back from an option-chain sale with both due: the residue's coach mark follows the averaged card's intro.
+      const sold = arrived ? list.find((p) => p.id === arrived) : undefined
+      if (sold?.residue && residueCoachDue()) { setCoach({ kind: 'residue', id: sold.id }); return }
+    } else finishResidueCoach()
+    setCoach(null)
+  }
   const coachNext = () => (coach?.kind === 'avg' && coach.step < 2 ? setCoach({ ...coach, step: coach.step + 1 }) : endCoach())
   // The Avg position screens are one page: picking another resets the card to that screen's start state.
   useEffect(() => {
-    const next = withJourney(withResidue(avg ? avgList(avgTpsl, avgExited) : positions.map(withBuys)))
+    const next = withJourney(withResidue(avg ? avgList(avgTpsl, avgExited) : positions.map(held)))
     setList(next)
     const id = next.find((p) => p.orders)?.id ?? null
-    setOpen(avgExpanded || residue || sellLots ? id : null)
+    setOpen(avgExpanded || residue || sellLots ? id : arrived && next.find((p) => p.id === arrived)?.orders ? arrived : null)
     setSelling(null); setSellSheet(null)
   }, [avg, avgTpsl, avgExpanded, avgExited, journey, residue, sellLots]) // eslint-disable-line react-hooks/exhaustive-deps
   // Exit in place: the card has already shown the green "exited" band; the data follows (the last order → Exited card).
@@ -16594,7 +16714,8 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
             body={t((coach.kind === 'avg' ? COACH_COPY.avg[coach.step] : COACH_COPY.residue)[1])}
             step={coach.kind === 'avg' ? t('coach.step', { n: coach.step + 1 }) : undefined}
             primary={t(coach.kind === 'avg' && coach.step < 2 ? 'coach.next' : 'coach.gotIt')}
-            onPrimary={coachNext} onClose={endCoach} />
+            onPrimary={coachNext} onClose={endCoach}
+            onBack={coach.kind === 'avg' && coach.step > 0 ? () => setCoach({ ...coach, step: coach.step - 1 }) : undefined} />
         )}
         {tab === 'positions' ? (
           <Stack gap="00" className={styles.top}>
@@ -16637,6 +16758,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
                               onOpen={onOpenPosition && !isExited(p) ? () => onOpenPosition(p) : undefined}
                               residueVersion={residue}
                               onExitAllPress={sellLots ? () => setSellSheet(p) : undefined}
+                              residueEnter={arrived === p.id && Boolean(p.residue)}
                               sell={selling?.id === p.id ? selling : undefined}
                               onSold={selling?.id === p.id ? () => sold(p, selling.lots) : undefined}
                             />
