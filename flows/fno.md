@@ -4932,7 +4932,7 @@ function TimelineCard({ item, onAsset, onOptionChain, onScalper }: Actions & { i
           </div>
         </div>
       </div>
-      {item.actions && <RowActions name={item.name} chain compact onOptionChain={onOptionChain} onScalper={onScalper} />}
+      {item.actions && <RowActions name={item.name} chain onOptionChain={onOptionChain} onScalper={onScalper} />}
     </div>
   </Card>
 }
@@ -4976,7 +4976,7 @@ function EventCard({ item, onOptionChain, onScalper }: Actions & { item: AllEven
             })()}
           </div>
         </div>
-        {item.actions && <RowActions name={item.name} chain compact onOptionChain={onOptionChain} onScalper={onScalper} />}
+        {item.actions && <RowActions name={item.name} chain onOptionChain={onOptionChain} onScalper={onScalper} />}
       </div>
       {item.note && <div className={styles.footer}>
         <span className={styles.rule} />
@@ -5141,11 +5141,11 @@ export function CalendarEntry({ entry: c, showKind, eventDetails = true, showTim
 }
 
 /** The row's two icon buttons: option chain (when `chain`) and ScalpPro. They stop the tap so the row doesn't open too. */
-/** `compact`: 24 × 24 buttons (16 icon, 4 in), as the V5 timeline's Figma (7076:26456) draws them — L3's smallest is 32. */
+/** Medium (40, 20 icon) by default (2 Dec, the user). `compact`: 24 × 24 buttons (16 icon, 4 in), as the V5 timeline's Figma (7076:26456) draws them — L3's smallest is 32. Round (2 Dec, the user). */
 export function RowActions({ name, chain, compact, onOptionChain, onScalper }: { name: string; chain: boolean; compact?: boolean; onOptionChain: () => void; onScalper: () => void }) {
-  return <Stack direction="horizontal" gap="08" align="center" className={compact ? styles.compactActions : undefined}>
-    {chain && <Button variant="tertiary" size="sm" raised="none" aria-label={t('expiryAll.chain', { name })} iconLeft={<Icon icon={msLink} size={16} />} onClick={(ev) => { ev.stopPropagation(); onOptionChain() }} />}
-    <Button variant="tertiary" size="sm" raised="none" aria-label={t('expiryAll.scalper', { name })} iconLeft={<span className={styles.calendarIcon}><MaskIcon src={scalper} /></span>} onClick={(ev) => { ev.stopPropagation(); onScalper() }} />
+  return <Stack direction="horizontal" gap="08" align="center" className={[styles.rowActions, compact && styles.compactActions].filter(Boolean).join(' ')}>
+    {chain && <Button variant="tertiary" size={compact ? 'sm' : 'md'} raised="none" aria-label={t('expiryAll.chain', { name })} iconLeft={<Icon icon={msLink} size={compact ? 16 : 20} />} onClick={(ev) => { ev.stopPropagation(); onOptionChain() }} />}
+    <Button variant="tertiary" size={compact ? 'sm' : 'md'} raised="none" aria-label={t('expiryAll.scalper', { name })} iconLeft={<span className={compact ? styles.calendarIcon : styles.calendarIconMd}><MaskIcon src={scalper} /></span>} onClick={(ev) => { ev.stopPropagation(); onScalper() }} />
   </Stack>
 }
 ```
@@ -5263,6 +5263,7 @@ export function RowActions({ name, chain, compact, onOptionChain, onScalper }: {
 .calendarEventBody { padding-inline-start: calc(var(--l3-size-24) + var(--l3-spacing-12)); }
 .calendarExchange { font: var(--l3-text-description-12); color: var(--l3-content-secondary); }
 .calendarIcon { display: inline-flex; width: var(--l3-size-16); height: var(--l3-size-16); }
+.calendarIconMd { display: inline-flex; width: var(--l3-size-20); height: var(--l3-size-20); }
 
 /* Commodity icon without L3 Avatar's 1px edge (the art has its own shape). L3 gap: Avatar has no borderless option. */
 .calendarAvatar::after { box-shadow: none; }
@@ -5332,6 +5333,9 @@ export function RowActions({ name, chain, compact, onOptionChain, onScalper }: {
 /* V5 timeline cards (Figma 7076:26456): the option chain / ScalpPro buttons are 24 × 24 — a 16 icon, 4 in. L3 Button's
    smallest size is 32 (Small); this sets the same Tertiary Small button's own size variables. L3 gap: no 24 icon button. */
 .compactActions.compactActions button[data-size='sm'] { --btn-height: var(--l3-size-24); --btn-padding-block: var(--l3-spacing-04); --btn-padding-inline: var(--l3-spacing-04); }
+
+/* The row's icon buttons are round (2 Dec, the user). L3 gap: Button has no round icon-only shape. */
+.rowActions.rowActions button { --btn-radius: var(--l3-radius-full); }
 ```
 
 ### `src/flows/fno/commodities/components/CommoditiesFeed.tsx`
@@ -10290,14 +10294,12 @@ function addMinutes(start: string, add: number) {
   "mSignals.profitable": "{hits}/{count} profitable",
   "mSignals.past": "Past {count} signals",
   "mSignals.hotPicksInfo": "What are these signals?",
-  "mSignals.info.what.title": "What they are",
-  "mSignals.info.what.text": "Commodities making a notable move on the 5m chart right now.",
-  "mSignals.info.why.title": "What sets them off",
-  "mSignals.info.why.text": "A 5m move like a new day high, the busiest 5 minutes or a trend flip. Green means up, red means down.",
-  "mSignals.info.when.title": "How fresh they are",
-  "mSignals.info.when.text": "Picks appear the moment a signal fires; prices are live.",
-  "mSignals.info.removed.title": "When are they removed",
-  "mSignals.info.removed.text": "After 10 minutes, since these signals capture short-term momentum.",
+  "mSignals.info.what.title": "Big moves, right now",
+  "mSignals.info.what.text": "Commodities moving sharply on the 5m chart.",
+  "mSignals.info.why.title": "Set off by the chart",
+  "mSignals.info.why.text": "A new day high, a volume spike or a trend flip. Green is up, red is down.",
+  "mSignals.info.when.title": "Live for 10 minutes",
+  "mSignals.info.when.text": "They show up the moment a signal fires, then drop off.",
   "mSignals.info.note": "Shows what's happening on charts, not what to buy or sell. Always decide for yourself.",
   "mSignals.info.ok": "Got it",
   "mSignals.badge.volume.up": "Price rose with highest volume in 5m",
@@ -17432,7 +17434,7 @@ import { PriceChange } from '@l3/components/PriceChange'
 import { SectionHeader } from '@l3/components/SectionHeader'
 import { Stack } from '@l3/components/Stack'
 import { Tag } from '@l3/components/Tag'
-import { msInfo, msTrendingDown, msTrendingUp } from '@l3/icons/material'
+import { msBolt, msCandlestickChart, msInfo, msTimer, msTrendingDown, msTrendingUp } from '@l3/icons/material'
 import { inr } from '../../../shared/data/format'
 import { useLiveQuote } from '../../../shared/data/live'
 import { useFlowOption } from '../../../shared/prototype'
@@ -17650,10 +17652,16 @@ function PastRecord({ recent }: { recent: SignalOutcome[] }) {
   )
 }
 
-/** What hot picks are (the ⓘ by the heading): what they are, what sets them off, how fresh they are, what a tap does, and that they aren't advice. */
+/** What hot picks are (the ⓘ by the heading): three short rows, each with its icon — what they are, what sets them off,
+ * how long they stay — then the not-advice note. Made lighter (2 Dec, the user: "a bit text heavy"). */
+const INFO_ROWS = [
+  { part: 'what', icon: msBolt },
+  { part: 'why', icon: msCandlestickChart },
+  { part: 'when', icon: msTimer },
+] as const
+
 function HotPicksInfoSheet({ onClose }: { onClose: () => void }) {
   const headingId = useId()
-  const parts = ['what', 'why', 'when', 'removed'] as const
   return (
     <Sheet
       labelledBy={headingId}
@@ -17662,14 +17670,17 @@ function HotPicksInfoSheet({ onClose }: { onClose: () => void }) {
       footer={<ButtonGroup aria-label={t('mSignals.hotPicksInfo')}><Button size="lg" fullWidth onClick={onClose}>{t('mSignals.info.ok')}</Button></ButtonGroup>}
     >
       <Stack gap="24">
-        {parts.map((part) => (
-          <Stack key={part} gap="04">
-            <h3 className={styles.infoTitle}>{t(`mSignals.info.${part}.title`)}</h3>
-            <p className={styles.infoText}>{t(`mSignals.info.${part}.text`)}</p>
+        {INFO_ROWS.map(({ part, icon }) => (
+          <Stack key={part} direction="horizontal" gap="12" align="start">
+            <span className={styles.infoIcon} aria-hidden="true"><Icon icon={icon} size={20} /></span>
+            <Stack gap="04">
+              <h3 className={styles.infoTitle}>{t(`mSignals.info.${part}.title`)}</h3>
+              <p className={styles.infoText}>{t(`mSignals.info.${part}.text`)}</p>
+            </Stack>
           </Stack>
         ))}
         {/* The footer line as a note (1 Dec, user): an inline L3 Aerobar with the info icon. */}
-        <Aerobar floating placement="inline" type="primary" icon={<Icon icon={msInfo} />} paragraph={t('mSignals.info.note')} />
+        <Aerobar floating placement="inline" type="primary" className={styles.infoNote} icon={<Icon icon={msInfo} />} paragraph={t('mSignals.info.note')} />
       </Stack>
     </Sheet>
   )
@@ -17929,6 +17940,7 @@ export function SignalSheet({ signal, onClose, onBuy }: { signal: MarketSignal; 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Hot picks explainer sheet: a Heading 14 line over a secondary Description 14 paragraph per part. */
+.infoIcon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--l3-size-40); height: var(--l3-size-40); border-radius: var(--l3-radius-full); background: var(--l3-surface-secondary); color: var(--l3-content-primary); }
 .infoTitle { margin: 0; font: var(--l3-text-heading-14); color: var(--l3-content-primary); }
 .infoText { margin: 0; font: var(--l3-text-description-14); color: var(--l3-content-secondary); }
 
@@ -17973,6 +17985,10 @@ export function SignalSheet({ signal, onClose, onBuy }: { signal: MarketSignal; 
   .pickMarquee { animation: none; display: block; overflow: hidden; text-overflow: ellipsis; }
   .pickMarquee > span + span { display: none; }
 }
+/* The explainer's note text in content/primary (2 Dec, the user). L3 gap: Aerobar's paragraph is always secondary. */
+.infoNote p { color: var(--l3-content-primary); }
+/* 2 Dec (the user): no border on this note. L3 gap: the inline Aerobar has no borderless option. */
+.infoNote.infoNote { --ab-border: transparent; }
 ```
 
 ### `src/flows/fno/signals/SignalsHome.tsx`
