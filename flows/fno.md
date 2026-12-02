@@ -4762,12 +4762,15 @@ h�Ҝÿ}�`l��&0:s9Ї�Guw�,�H&��Z�qؒ~�y�Jot��
 @media (prefers-reduced-motion: reduce) { .tlLive::before { animation: none; } }
 /* The card: 12 in; art 20 and its text 8 apart, the buttons 12 to the right. */
 .tlBody { display: flex; align-items: center; gap: var(--l3-spacing-12); padding: var(--l3-spacing-12); }
+/* Figma 12379:65870: the name row (art 20, 8, name) 6 over the tags. */
+.tlHead { display: flex; align-items: center; gap: var(--l3-spacing-08); max-width: 100%; min-width: 0; }
 .tlBody[data-tappable] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tlBody[data-tappable]:active { background: var(--l3-surface-secondary); }
 @media (hover: hover) { .tlBody[data-tappable]:hover { background: var(--l3-surface-secondary); } }
 .tlMain { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--l3-spacing-08); }
 .tlText { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--l3-spacing-04); }
-.tlTags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--l3-spacing-04) var(--l3-spacing-08); }
+.tlTags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--l3-spacing-04); }
+.tlBody > .tlText:first-child { gap: var(--l3-spacing-06); }
 /* Option 2: the name (Label 14) and its tag 8 apart, over the day and time. */
 .tlTitle { display: flex; align-items: center; gap: var(--l3-spacing-08); max-width: 100%; }
 .tlName { margin: 0; min-width: 0; font: var(--l3-text-label-14); color: var(--l3-content-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -4914,25 +4917,25 @@ function TimelineDays({ days, sameDates, page = false, ...actions }: Actions & {
 }
 
 /**
- * The timeline card: art 20, 8 to the name (Label 12) over its tags 4 below — Options Expiry / Event (grey), plus Live
- * (green) or “In 2 hours” (yellow, clock) on home; option chain + ScalpPro (24 × 24) on the right. An expiry opens its
- * asset page.
+ * The timeline card (Figma 12379:65870): art 20 and the name (Label 12) 8 apart, the tags 6 under them from the left
+ * edge — OPT Expiry / Event (grey), plus Live (green) or “In 2 hr” (yellow, clock) on home; 4 apart. Option chain +
+ * ScalpPro on the right as labelled round buttons. An expiry opens its asset page.
  */
 function TimelineCard({ item, onAsset, onOptionChain, onScalper }: Actions & { item: AllEventsItem }) {
   return <Card padding="none" className={styles.card}>
     <div className={styles.tlBody} data-tappable={item.kind === 'expiry' || undefined} onClick={item.kind === 'expiry' ? onAsset : undefined}>
-      <div className={styles.tlMain}>
-        <img src={item.image} alt="" className={styles.art} />
-        <div className={styles.tlText}>
+      <div className={styles.tlText}>
+        <div className={styles.tlHead}>
+          <img src={item.image} alt="" className={styles.art} />
           <p className={styles.name}>{item.name}</p>
-          <div className={styles.tlTags}>
-            <Tag variant="tertiary" size="sm" className={styles.greyTag}>{item.kind === 'expiry' ? t('upcomingEvents.optionsExpiry') : t('eventsToday.event')}</Tag>
-            {item.live && <Tag variant="tertiary" size="sm" color="profit">{t('timeline.live')}</Tag>}
-            {item.startsIn && <Tag variant="tertiary" size="sm" color="warning" iconLeft={<Icon icon={msSchedule} />}>{t('timeline.startsIn', { hours: item.startsIn })}</Tag>}
-          </div>
+        </div>
+        <div className={styles.tlTags}>
+          <Tag variant="tertiary" size="sm" className={styles.greyTag}>{item.kind === 'expiry' ? t('timeline.optExpiry') : t('eventsToday.event')}</Tag>
+          {item.live && <Tag variant="tertiary" size="sm" color="profit">{t('timeline.live')}</Tag>}
+          {item.startsIn && <Tag variant="tertiary" size="sm" color="warning" iconLeft={<Icon icon={msSchedule} />}>{t('timeline.startsInShort', { hours: item.startsIn })}</Tag>}
         </div>
       </div>
-      {item.actions && <RowActions name={item.name} chain onOptionChain={onOptionChain} onScalper={onScalper} />}
+      {item.actions && <RowActions name={item.name} chain labelled onOptionChain={onOptionChain} onScalper={onScalper} />}
     </div>
   </Card>
 }
@@ -5001,6 +5004,7 @@ function EventCard({ item, onOptionChain, onScalper }: Actions & { item: AllEven
 ### `src/flows/fno/commodities/components/CalendarDay.tsx`
 
 ```tsx
+import type { ReactNode } from 'react'
 import { Avatar } from '@l3/components/Avatar'
 import { Button } from '@l3/components/Button'
 import { Card } from '@l3/components/Card'
@@ -5141,8 +5145,22 @@ export function CalendarEntry({ entry: c, showKind, eventDetails = true, showTim
 }
 
 /** The row's two icon buttons: option chain (when `chain`) and ScalpPro. They stop the tap so the row doesn't open too. */
-/** Medium (40, 20 icon) by default (2 Dec, the user). `compact`: 24 × 24 buttons (16 icon, 4 in), as the V5 timeline's Figma (7076:26456) draws them — L3's smallest is 32. Round (2 Dec, the user). */
-export function RowActions({ name, chain, compact, onOptionChain, onScalper }: { name: string; chain: boolean; compact?: boolean; onOptionChain: () => void; onScalper: () => void }) {
+/** Medium (40, 20 icon) by default (2 Dec, the user). `compact`: 24 × 24 buttons (16 icon, 4 in), as the V5 timeline's Figma (7076:26456) draws them — L3's smallest is 32. Round (2 Dec, the user).
+ * `labelled` (the timeline card, Figma 12379:65870): 28 round buttons (16 icon, 6 in), 16 apart, each with its name
+ * (“Options”, “Scalper”) on a white pill over its bottom edge. */
+export function RowActions({ name, chain, compact, labelled, onOptionChain, onScalper }: { name: string; chain: boolean; compact?: boolean; labelled?: boolean; onOptionChain: () => void; onScalper: () => void }) {
+  if (labelled) {
+    const action = (label: string, aria: string, icon: ReactNode, onTap: () => void) => (
+      <span className={styles.labelledAction}>
+        <Button variant="tertiary" size="sm" raised="none" aria-label={aria} iconLeft={icon} onClick={(ev) => { ev.stopPropagation(); onTap() }} />
+        <span className={styles.actionLabel} aria-hidden="true">{label}</span>
+      </span>
+    )
+    return <Stack direction="horizontal" gap="16" align="center" className={`${styles.rowActions} ${styles.labelledActions}`}>
+      {chain && action(t('timeline.options'), t('expiryAll.chain', { name }), <Icon icon={msLink} size={16} />, onOptionChain)}
+      {action(t('timeline.scalper'), t('expiryAll.scalper', { name }), <span className={styles.calendarIcon}><MaskIcon src={scalper} /></span>, onScalper)}
+    </Stack>
+  }
   return <Stack direction="horizontal" gap="08" align="center" className={[styles.rowActions, compact && styles.compactActions].filter(Boolean).join(' ')}>
     {chain && <Button variant="tertiary" size={compact ? 'sm' : 'md'} raised="none" aria-label={t('expiryAll.chain', { name })} iconLeft={<Icon icon={msLink} size={compact ? 16 : 20} />} onClick={(ev) => { ev.stopPropagation(); onOptionChain() }} />}
     <Button variant="tertiary" size={compact ? 'sm' : 'md'} raised="none" aria-label={t('expiryAll.scalper', { name })} iconLeft={<span className={compact ? styles.calendarIcon : styles.calendarIconMd}><MaskIcon src={scalper} /></span>} onClick={(ev) => { ev.stopPropagation(); onScalper() }} />
@@ -5336,6 +5354,12 @@ export function RowActions({ name, chain, compact, onOptionChain, onScalper }: {
 
 /* The row's icon buttons are round (2 Dec, the user). L3 gap: Button has no round icon-only shape. */
 .rowActions.rowActions button { --btn-radius: var(--l3-radius-full); }
+
+/* The timeline card's labelled buttons (Figma 12379:65870): 28 round (16 icon, 6 in), the name on a white pill 8 over
+   the bottom edge. L3 gap: Button has no 28 size or caption; the caption is Label 10 (Figma 9, not in L3). */
+.labelledActions.labelledActions button[data-size='sm'] { --btn-height: var(--l3-size-28); --btn-padding-block: var(--l3-spacing-06); --btn-padding-inline: var(--l3-spacing-06); }
+.labelledAction { position: relative; display: inline-flex; }
+.actionLabel { position: absolute; bottom: calc(-1 * var(--l3-spacing-08)); left: 50%; translate: -50% 0; padding-inline: var(--l3-spacing-02); border-radius: var(--l3-radius-full); background: var(--l3-surface-primary); font: var(--l3-text-label-10); color: var(--l3-content-secondary); white-space: nowrap; pointer-events: none; }
 ```
 
 ### `src/flows/fno/commodities/components/CommoditiesFeed.tsx`
@@ -10053,6 +10077,10 @@ function addMinutes(start: string, add: number) {
   "timeline.live": "Live",
   "timeline.startsIn": "In {hours} hours",
   "timeline.expiry": "Expiry",
+  "timeline.optExpiry": "OPT Expiry",
+  "timeline.startsInShort": "In {hours} hr",
+  "timeline.options": "Options",
+  "timeline.scalper": "Scalper",
   "timeline.when": "{day} • {time}",
   "positions.title": "Positions",
   "positions.sections": "Positions and orders",
