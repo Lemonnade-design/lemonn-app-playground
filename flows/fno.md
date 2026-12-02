@@ -10349,7 +10349,7 @@ function addMinutes(start: string, add: number) {
   "mSignals.toastHeading": "{headline}",
   "mSignals.toastBody": "{direction} · {contract} at {price} · valid for {minutes} min",
   "mSignals.view": "View",
-  "mSignals.hotPicks": "{count} Signals Live",
+  "mSignals.hotPicks": "{count} Picks live",
   "mSignals.fut": "FUT",
   "mSignals.age.value": "{count} Min",
   "mSignals.age.label": "Old",
@@ -18436,16 +18436,15 @@ type Props = {
 /** The Strategies tab of F&O home (Figma 6754:64178 Equity, 6754:64607 Commodities). */
 const SHOW_SHORTCUTS = false as boolean
 
-export function StrategiesFeed({ stocksLook = false, segment, onSegment, onChoose, onDestination, onWatchlist }: Props) {
+export function StrategiesFeed({ stocksLook = false, segment, onChoose, onDestination, onWatchlist }: Props) {
   const [underlying, setUnderlying] = useState(underlyings[segment][0])
   const [quick, setQuick] = useState(underlyings[segment][0])
   const [view, setView] = useState<View>('bullish')
-  const switchSegment = (next: Segment) => { onSegment(next); setUnderlying(underlyings[next][0]); setQuick(underlyings[next][0]) }
   const views = (['bullish', 'bearish', 'neutral', 'volatile'] as const).map((value) => ({ value, label: t(`strategies.${value}`) }))
   return <Stack gap="32" className={parts.feed}>
     {/* 30 Nov, the user: no shortcuts on Strategies ("hide in strategies"); set SHOW_SHORTCUTS to bring them back. */}
     {SHOW_SHORTCUTS && <Shortcuts stocksLook={stocksLook} onWatchlist={onWatchlist} onDestination={onDestination} />}
-    <div className={parts.inset}><Tabs aria-label={t('strategies.segment')} appearance="pill-group" width="fill" value={segment} onChange={switchSegment} items={[{ value: 'equity', label: t('equity') }, { value: 'commodities', label: t('commodities') }]} /></div>
+    {/* 2 Dec (user): no Equity / Commodities switcher here — the segment comes from the F&O home's top tab. */}
 
     <section className={styles.section} aria-label={t('strategies.zing')}>
       <div className={parts.inset}><SectionHeader title={t('strategies.zing')} action={{ type: 'view-all', label: t('strategies.explore'), onClick: () => onDestination(t('strategies.zing')) }} /></div>
