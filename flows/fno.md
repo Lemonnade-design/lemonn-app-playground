@@ -10077,7 +10077,7 @@ function addMinutes(start: string, add: number) {
   "timeline.live": "Live",
   "timeline.startsIn": "In {hours} hours",
   "timeline.expiry": "Expiry",
-  "timeline.optExpiry": "OPT Expiry",
+  "timeline.optExpiry": "Options Expiry",
   "timeline.startsInShort": "In {hours} hr",
   "timeline.options": "Options",
   "timeline.scalper": "Scalper",
