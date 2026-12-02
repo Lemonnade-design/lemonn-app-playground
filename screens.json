@@ -20,7 +20,7 @@
    "title": "F&O",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno",
-   "screens": 87
+   "screens": 88
   },
   {
    "id": "kyc",
@@ -1225,10 +1225,18 @@
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
    "stateOf": "fno-48"
   },
+  "fno-117": {
+   "flow": "fno",
+   "name": "Residue · sell lots from the position",
+   "defined": "src/flows/fno/index.tsx:159",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-117",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
+   "stateOf": "fno-48"
+  },
   "fno-108": {
    "flow": "fno",
    "name": "Residue · V3 note above Exit All",
-   "defined": "src/flows/fno/index.tsx:159",
+   "defined": "src/flows/fno/index.tsx:160",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-108",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
    "stateOf": "fno-48"
@@ -1236,7 +1244,7 @@
   "fno-110": {
    "flow": "fno",
    "name": "Position details · any position",
-   "defined": "src/flows/fno/index.tsx:160",
+   "defined": "src/flows/fno/index.tsx:161",
    "component": "PositionDetails",
    "file": "src/flows/fno/positions/screens/PositionDetails.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-110",
@@ -1249,7 +1257,7 @@
   "fno-111": {
    "flow": "fno",
    "name": "Position details · Buy More (order pad)",
-   "defined": "src/flows/fno/index.tsx:161",
+   "defined": "src/flows/fno/index.tsx:162",
    "component": "OrderPad",
    "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-111",
@@ -1262,7 +1270,7 @@
   "fno-112": {
    "flow": "fno",
    "name": "Avg position · first-time coach marks",
-   "defined": "src/flows/fno/index.tsx:162",
+   "defined": "src/flows/fno/index.tsx:163",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-112",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
    "stateOf": "fno-48"
@@ -1270,7 +1278,7 @@
   "fno-116": {
    "flow": "fno",
    "name": "Avg position · Exit options sheet",
-   "defined": "src/flows/fno/index.tsx:163",
+   "defined": "src/flows/fno/index.tsx:164",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7130-18935",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-116",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
@@ -1279,7 +1287,7 @@
   "fno-67": {
    "flow": "fno",
    "name": "Order details",
-   "defined": "src/flows/fno/index.tsx:164",
+   "defined": "src/flows/fno/index.tsx:165",
    "component": "OrderDetails",
    "file": "src/flows/fno/positions/screens/OrderDetails.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-67",
@@ -1288,7 +1296,7 @@
   "fno-68": {
    "flow": "fno",
    "name": "Order details · Partly filled",
-   "defined": "src/flows/fno/index.tsx:165",
+   "defined": "src/flows/fno/index.tsx:166",
    "component": "OrderDetailsFor",
    "file": "src/flows/fno/positions/screens/OrderDetails.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-68",
@@ -1298,7 +1306,7 @@
   "fno-69": {
    "flow": "fno",
    "name": "Order details · Executed (trade history)",
-   "defined": "src/flows/fno/index.tsx:166",
+   "defined": "src/flows/fno/index.tsx:167",
    "component": "OrderDetailsFor",
    "file": "src/flows/fno/positions/screens/OrderDetails.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-69",
@@ -1308,7 +1316,7 @@
   "fno-70": {
    "flow": "fno",
    "name": "Order details · Executed (MCX commodity)",
-   "defined": "src/flows/fno/index.tsx:167",
+   "defined": "src/flows/fno/index.tsx:168",
    "component": "OrderDetailsFor",
    "file": "src/flows/fno/positions/screens/OrderDetails.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-70",
@@ -1318,7 +1326,7 @@
   "fno-71": {
    "flow": "fno",
    "name": "Order details · Cancelled",
-   "defined": "src/flows/fno/index.tsx:168",
+   "defined": "src/flows/fno/index.tsx:169",
    "component": "OrderDetailsFor",
    "file": "src/flows/fno/positions/screens/OrderDetails.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-71",
@@ -1328,7 +1336,7 @@
   "fno-72": {
    "flow": "fno",
    "name": "Order details · Rejected",
-   "defined": "src/flows/fno/index.tsx:169",
+   "defined": "src/flows/fno/index.tsx:170",
    "component": "OrderDetailsFor",
    "file": "src/flows/fno/positions/screens/OrderDetails.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-72",
@@ -1338,7 +1346,7 @@
   "fno-73": {
    "flow": "fno",
    "name": "Order details · Expired contract",
-   "defined": "src/flows/fno/index.tsx:170",
+   "defined": "src/flows/fno/index.tsx:171",
    "component": "OrderDetailsFor",
    "file": "src/flows/fno/positions/screens/OrderDetails.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-73",
@@ -1348,7 +1356,7 @@
   "fno-74": {
    "flow": "fno",
    "name": "Order details · Cancel order sheet",
-   "defined": "src/flows/fno/index.tsx:171",
+   "defined": "src/flows/fno/index.tsx:172",
    "component": "OrderDetailsFor",
    "file": "src/flows/fno/positions/screens/OrderDetails.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-74",
@@ -1358,7 +1366,7 @@
   "fno-75": {
    "flow": "fno",
    "name": "Order details · Order cancelled",
-   "defined": "src/flows/fno/index.tsx:172",
+   "defined": "src/flows/fno/index.tsx:173",
    "component": "OrderDetailsFor",
    "file": "src/flows/fno/positions/screens/OrderDetails.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-75",
@@ -1368,7 +1376,7 @@
   "fno-76": {
    "flow": "fno",
    "name": "Order details · Cancel failed",
-   "defined": "src/flows/fno/index.tsx:173",
+   "defined": "src/flows/fno/index.tsx:174",
    "component": "OrderDetailsFor",
    "file": "src/flows/fno/positions/screens/OrderDetails.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-76",
@@ -1378,7 +1386,7 @@
   "fno-77": {
    "flow": "fno",
    "name": "Order details · Trade history sheet",
-   "defined": "src/flows/fno/index.tsx:174",
+   "defined": "src/flows/fno/index.tsx:175",
    "component": "OrderDetailsFor",
    "file": "src/flows/fno/positions/screens/OrderDetails.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-77",
@@ -1388,49 +1396,49 @@
   "fno-90": {
    "flow": "fno",
    "name": "V1 · Home rail",
-   "defined": "src/flows/fno/index.tsx:176",
+   "defined": "src/flows/fno/index.tsx:177",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-90",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
   },
   "fno-91": {
    "flow": "fno",
    "name": "V2 · Home rail with track record",
-   "defined": "src/flows/fno/index.tsx:177",
+   "defined": "src/flows/fno/index.tsx:178",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-91",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
   },
   "fno-92": {
    "flow": "fno",
    "name": "V3 · Zing toast",
-   "defined": "src/flows/fno/index.tsx:178",
+   "defined": "src/flows/fno/index.tsx:179",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-92",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
   },
   "fno-93": {
    "flow": "fno",
    "name": "Signal · Bullish",
-   "defined": "src/flows/fno/index.tsx:179",
+   "defined": "src/flows/fno/index.tsx:180",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-93",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
   },
   "fno-94": {
    "flow": "fno",
    "name": "Signal · Bearish, running out",
-   "defined": "src/flows/fno/index.tsx:180",
+   "defined": "src/flows/fno/index.tsx:181",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-94",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
   },
   "fno-95": {
    "flow": "fno",
    "name": "Signal · Expired",
-   "defined": "src/flows/fno/index.tsx:181",
+   "defined": "src/flows/fno/index.tsx:182",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-95",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
   },
   "fno-08": {
    "flow": "fno",
    "name": "Commodities home",
-   "defined": "src/flows/fno/index.tsx:182",
+   "defined": "src/flows/fno/index.tsx:183",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-63637",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-08",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
@@ -1438,7 +1446,7 @@
   "fno-09": {
    "flow": "fno",
    "name": "Commodities home · heatmap & Smart Futures",
-   "defined": "src/flows/fno/index.tsx:183",
+   "defined": "src/flows/fno/index.tsx:184",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-63637",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-09",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
@@ -1446,7 +1454,7 @@
   "fno-10": {
    "flow": "fno",
    "name": "Contract picker · Commodities",
-   "defined": "src/flows/fno/index.tsx:184",
+   "defined": "src/flows/fno/index.tsx:185",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-65111",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-10",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
@@ -1454,7 +1462,7 @@
   "fno-11": {
    "flow": "fno",
    "name": "Contract picker · Equity",
-   "defined": "src/flows/fno/index.tsx:185",
+   "defined": "src/flows/fno/index.tsx:186",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-65054",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-11",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
@@ -1462,7 +1470,7 @@
   "fno-38": {
    "flow": "fno",
    "name": "Commodity calendar (View all)",
-   "defined": "src/flows/fno/index.tsx:186",
+   "defined": "src/flows/fno/index.tsx:187",
    "component": "CommodityCalendar",
    "file": "src/flows/fno/commodities/screens/CommodityCalendar.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-38",
@@ -1476,7 +1484,7 @@
   "fno-12": {
    "flow": "fno",
    "name": "Gold Summary · by price",
-   "defined": "src/flows/fno/index.tsx:187",
+   "defined": "src/flows/fno/index.tsx:188",
    "component": "LotSummary",
    "file": "src/flows/fno/commodities/screens/LotSummary.tsx",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-65113",
@@ -1492,7 +1500,7 @@
   "fno-13": {
    "flow": "fno",
    "name": "Gold Summary · by volume",
-   "defined": "src/flows/fno/index.tsx:188",
+   "defined": "src/flows/fno/index.tsx:189",
    "component": "LotSummary",
    "file": "src/flows/fno/commodities/screens/LotSummary.tsx",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-65288",
@@ -1508,7 +1516,7 @@
   "fno-14": {
    "flow": "fno",
    "name": "Gold Summary · margin per lot",
-   "defined": "src/flows/fno/index.tsx:189",
+   "defined": "src/flows/fno/index.tsx:190",
    "component": "LotSummary",
    "file": "src/flows/fno/commodities/screens/LotSummary.tsx",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-65444",
@@ -1524,7 +1532,7 @@
   "fno-15": {
    "flow": "fno",
    "name": "Strategies · Equity",
-   "defined": "src/flows/fno/index.tsx:190",
+   "defined": "src/flows/fno/index.tsx:191",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-64178",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-15",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
@@ -1532,7 +1540,7 @@
   "fno-16": {
    "flow": "fno",
    "name": "Strategies · Commodities",
-   "defined": "src/flows/fno/index.tsx:191",
+   "defined": "src/flows/fno/index.tsx:192",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-64607",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-16",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md"
@@ -1540,7 +1548,7 @@
   "fno-17": {
    "flow": "fno",
    "name": "Option chain",
-   "defined": "src/flows/fno/index.tsx:192",
+   "defined": "src/flows/fno/index.tsx:193",
    "component": "OptionChain",
    "file": "src/flows/fno/option-chain/screens/OptionChain.tsx",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11630-16785",
@@ -1554,7 +1562,7 @@
   "fno-18": {
    "flow": "fno",
    "name": "Option chain · Buy selected",
-   "defined": "src/flows/fno/index.tsx:193",
+   "defined": "src/flows/fno/index.tsx:194",
    "component": "OptionChain",
    "file": "src/flows/fno/option-chain/screens/OptionChain.tsx",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11630-16184",
@@ -1568,7 +1576,7 @@
   "fno-19": {
    "flow": "fno",
    "name": "Option chain · Sell selected",
-   "defined": "src/flows/fno/index.tsx:194",
+   "defined": "src/flows/fno/index.tsx:195",
    "component": "OptionChain",
    "file": "src/flows/fno/option-chain/screens/OptionChain.tsx",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11695-26269",
@@ -1582,7 +1590,7 @@
   "fno-96": {
    "flow": "fno",
    "name": "Option chain · from a hot pick",
-   "defined": "src/flows/fno/index.tsx:195",
+   "defined": "src/flows/fno/index.tsx:196",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-96",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/fno.md",
    "goesTo": [
@@ -1593,7 +1601,7 @@
   "fno-20": {
    "flow": "fno",
    "name": "Option chain · illiquid contract",
-   "defined": "src/flows/fno/index.tsx:196",
+   "defined": "src/flows/fno/index.tsx:197",
    "component": "OptionChain",
    "file": "src/flows/fno/option-chain/screens/OptionChain.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-20",
@@ -1606,7 +1614,7 @@
   "fno-21": {
    "flow": "fno",
    "name": "Asset page · Gold MINI",
-   "defined": "src/flows/fno/index.tsx:197",
+   "defined": "src/flows/fno/index.tsx:198",
    "component": "AssetPage",
    "file": "src/flows/fno/commodities/screens/AssetPage.tsx",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-61613",
@@ -1620,7 +1628,7 @@
   "fno-22": {
    "flow": "fno",
    "name": "Asset page · illiquid",
-   "defined": "src/flows/fno/index.tsx:198",
+   "defined": "src/flows/fno/index.tsx:199",
    "component": "AssetPage",
    "file": "src/flows/fno/commodities/screens/AssetPage.tsx",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-61613",
@@ -1633,7 +1641,7 @@
   "fno-23": {
    "flow": "fno",
    "name": "Gold Summary · Buy / Sell sheet",
-   "defined": "src/flows/fno/index.tsx:199",
+   "defined": "src/flows/fno/index.tsx:200",
    "component": "LotSummary",
    "file": "src/flows/fno/commodities/screens/LotSummary.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-23",
@@ -1649,7 +1657,7 @@
   "fno-24": {
    "flow": "fno",
    "name": "Gold Summary · illiquid sheet",
-   "defined": "src/flows/fno/index.tsx:200",
+   "defined": "src/flows/fno/index.tsx:201",
    "component": "LotSummary",
    "file": "src/flows/fno/commodities/screens/LotSummary.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/fno-24",
@@ -1665,7 +1673,7 @@
   "fno-25": {
    "flow": "fno",
    "name": "Order pad · Buy · Market",
-   "defined": "src/flows/fno/index.tsx:201",
+   "defined": "src/flows/fno/index.tsx:202",
    "component": "OrderPad",
    "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433",
@@ -1679,7 +1687,7 @@
   "fno-26": {
    "flow": "fno",
    "name": "Order pad · Buy · Limit",
-   "defined": "src/flows/fno/index.tsx:202",
+   "defined": "src/flows/fno/index.tsx:203",
    "component": "OrderPad",
    "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433",
@@ -1692,7 +1700,7 @@
   "fno-27": {
    "flow": "fno",
    "name": "Order pad · Buy · SL",
-   "defined": "src/flows/fno/index.tsx:203",
+   "defined": "src/flows/fno/index.tsx:204",
    "component": "OrderPad",
    "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433",
@@ -1705,7 +1713,7 @@
   "fno-28": {
    "flow": "fno",
    "name": "Order pad · Buy · Intraday",
-   "defined": "src/flows/fno/index.tsx:204",
+   "defined": "src/flows/fno/index.tsx:205",
    "component": "OrderPad",
    "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433",
@@ -1718,7 +1726,7 @@
   "fno-29": {
    "flow": "fno",
    "name": "Order pad · Sell · Market",
-   "defined": "src/flows/fno/index.tsx:205",
+   "defined": "src/flows/fno/index.tsx:206",
    "component": "OrderPad",
    "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433",
@@ -1731,7 +1739,7 @@
   "fno-30": {
    "flow": "fno",
    "name": "Order pad · Sell · SL",
-   "defined": "src/flows/fno/index.tsx:206",
+   "defined": "src/flows/fno/index.tsx:207",
    "component": "OrderPad",
    "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433",
@@ -1744,7 +1752,7 @@
   "fno-31": {
    "flow": "fno",
    "name": "Order pad · Sell · Intraday",
-   "defined": "src/flows/fno/index.tsx:207",
+   "defined": "src/flows/fno/index.tsx:208",
    "component": "OrderPad",
    "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433",
@@ -1757,7 +1765,7 @@
   "fno-32": {
    "flow": "fno",
    "name": "Order pad · Buy · ILLIQUID (edge case)",
-   "defined": "src/flows/fno/index.tsx:208",
+   "defined": "src/flows/fno/index.tsx:209",
    "component": "OrderPad",
    "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433 + product rule",
@@ -1770,7 +1778,7 @@
   "fno-33": {
    "flow": "fno",
    "name": "Order pad · Sell · ILLIQUID (edge case)",
-   "defined": "src/flows/fno/index.tsx:209",
+   "defined": "src/flows/fno/index.tsx:210",
    "component": "OrderPad",
    "file": "src/flows/fno/order-pad/screens/OrderPad.tsx",
    "figma": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433 + product rule",
