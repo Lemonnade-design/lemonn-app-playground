@@ -10541,7 +10541,7 @@ function addMinutes(start: string, add: number) {
   "mSignals.toastHeading": "{headline}",
   "mSignals.toastBody": "{direction} · {contract} at {price} · valid for {minutes} min",
   "mSignals.view": "View",
-  "mSignals.hotPicks": "{count} Picks live",
+  "mSignals.hotPicks": "Hot picks",
   "mSignals.fut": "FUT",
   "mSignals.age.value": "{count} Min",
   "mSignals.age.label": "Old",
@@ -17835,7 +17835,7 @@ export function HotPicks({ signals, onOpen }: { signals: MarketSignal[]; onOpen:
       {/* The heading on the left; how the last 5 went on the far right (1 Dec, user). FLAG (L3 gap): SectionHeader's action is
           View all or a switcher only, so the record sits beside it in a row of its own. */}
       <Stack direction="horizontal" align="center" justify="between" gap="08" className={styles.railHeaderRow}>
-        <SectionHeader className={styles.railHeader} title={t('mSignals.hotPicks', { count: signals.length })} onInfo={() => setInfo(true)} infoLabel={t('mSignals.hotPicksInfo')} />
+        <SectionHeader className={styles.railHeader} title={t('mSignals.hotPicks')} onInfo={() => setInfo(true)} infoLabel={t('mSignals.hotPicksInfo')} />
         {/* 2 Dec (user): "4/5 profitable · Past 5 signals" removed; set SHOW_PAST_RECORD to bring it back. */}
         {SHOW_PAST_RECORD && <PastRecord recent={hotPicksRecent} />}
       </Stack>
