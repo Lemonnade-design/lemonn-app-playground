@@ -7970,9 +7970,9 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
 .inset { padding-inline: var(--l3-spacing-16); }
 .amount { font: var(--l3-text-heading-24); white-space: nowrap; }
 .indices { display: flex; gap: var(--l3-spacing-16); overflow: hidden; }
-/* Zing signals card (Figma "Logo Container"): flush with the screen's left edge, open on the left, rounded on the right,
+/* Zing signals card (Figma "Logo Container"), its honey border only (L3 Card's grey inset --card-border off, 2 Dec): flush with the screen's left edge, open on the left, rounded on the right,
    a zing-honey outline and a honey → white wash from the top. Overrides L3 Card's border, radius and padding on purpose. */
-.zing.zing { flex: none; width: max-content; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--l3-spacing-06); padding: var(--l3-spacing-10) var(--l3-spacing-08) var(--l3-spacing-12); border: 1px solid var(--l3-border-accent-zing-default); border-left: 0; border-radius: 0 var(--l3-radius-12) var(--l3-radius-12) 0; background: linear-gradient(179deg, var(--l3-surface-accent-zing-light) 1%, var(--l3-surface-primary) 50%); box-shadow: var(--l3-shadow-elevation-low); }
+.zing.zing { --card-border: 0 0 0 0 transparent; flex: none; width: max-content; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--l3-spacing-06); padding: var(--l3-spacing-10) var(--l3-spacing-08) var(--l3-spacing-12); border: 1px solid var(--l3-border-accent-zing-default); border-left: 0; border-radius: 0 var(--l3-radius-12) var(--l3-radius-12) 0; background: linear-gradient(179deg, var(--l3-surface-accent-zing-light) 1%, var(--l3-surface-primary) 50%); box-shadow: var(--l3-shadow-elevation-low); }
 .zing img { display: block; }
 .indexRail { display: flex; min-width: 0; flex: 1; gap: var(--l3-spacing-12); overflow-x: auto; padding-right: var(--l3-spacing-16); scrollbar-width: none; }
 .indexCard { flex: none; width: max-content; }
@@ -8572,7 +8572,7 @@ export function Overview({ onDestination, onPositions }: { onDestination: (name:
  * Zing card in from the left after landing (`zingIntro`: 'out' → 'in'); its CSS (HomeTopV2.module.css) does the motion. */
 export function MarketIndices({ onDestination, items = indices, zingIntro }: { onDestination: (name: string) => void; items?: typeof indices; zingIntro?: 'in' | 'out' }) {
   return <div className={styles.indices} data-zing={zingIntro}>
-    <Card onClick={() => onDestination(t('signals'))} className={styles.zing}><img src={zing} alt="Zing" /><Tag color="zing" variant="secondary" size="sm">{t('signals')}</Tag></Card>
+    <Card onClick={() => onDestination(t('signals'))} className={styles.zing}><img src={zing} alt="Zing" /><Tag color="zing" variant="tertiary" size="sm">{t('signals')}</Tag></Card>
     <div className={styles.indexRail}>
       {items.map((index) => <Card key={index.name} onClick={() => onDestination(index.name)} className={styles.indexCard}>
         <Stack direction="horizontal" gap="04" align="center" justify="between"><p className={styles.secondaryLabel}>{index.name}</p><Tag color="discover" variant="tertiary" size="sm">{index.expiry}</Tag></Stack>
