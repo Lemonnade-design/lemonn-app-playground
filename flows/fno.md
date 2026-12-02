@@ -18096,6 +18096,8 @@ export function SignalSheet({ signal, onClose, onBuy }: { signal: MarketSignal; 
 /* The card's border is an inset 1px ring painted under its children, so the strip stops 1 short of the edges to keep the
    ring visible round it (hairline). */
 .v4Strip { margin: 0 1px 1px; border-radius: 0 0 calc(var(--l3-radius-12) - 1px) calc(var(--l3-radius-12) - 1px); }
+/* 2 Dec (user): the strip's arrow sits 2 higher, in line with the text. */
+.v4Strip .pickLineIcon { translate: 0 calc(-1 * var(--l3-spacing-02)); }
 ```
 
 ### `src/flows/fno/signals/SignalsHome.tsx`
