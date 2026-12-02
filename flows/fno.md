@@ -46,8 +46,6 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/fno · mach
 | `fno-104` | Buy journey · Buy More (order pad) | — | `fno-102` | Buy More on Position details: the F&O order pad for the same contract at today’s price (the sample market has slipped 3% since the first buy, so buying more averages down). Buy → Positions (fno-102): the card is now the averaged card — Order 1 and Order 2 on its timeline, Qty and Avg. price worked out from both. |
 | `fno-113` | Residue · A note on the timeline | [7130:18335](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7130-18335) | — | Residue (Figma 7118:18307): NIFTY 25600 Put bought as Order 1 (150 at ₹133.10), Order 2 (75 at ₹121.30) and Order 3 (75 at ₹127.20); then 75 sold from the whole position — 225 held, and the 75 left of Order 1 is no longer an order you can exit on its own. A · Orders 2 and 3 as usual; the timeline runs on, dashed, to a grey dot and one line: “75 Qty can only be exited with all positions ⓘ” (ⓘ → the why sheet). The first residue screen shows the “Remaining positions” coach mark on that line, once. |
 | `fno-114` | Residue · B Remaining Orders row | [7133:31592](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7133-31592) | — | B · after Orders 2 and 3, a “Remaining Orders” row — 75 Qty @₹133.10, its P&L and % — whose exits are one warning line: “This you can exit only with Exit all positions ⓘ”. The footer counts it (3 orders). |
-| `fno-115` | Residue · C tagged order | [7133:32245](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7133-32245) | — | C · Order 1 stays, tagged “75/150 Qty left” before @₹133.10, with “Note: Exits only with Exit All ⓘ” under a hairline in place of its exits; Orders 2 and 3 as usual. |
-| `fno-117` | Residue · sell lots from the position | — | — | Different-sized buys (2 Dec, the user): NIFTY 25600 Put (lot 75) bought as Order 1 — 2 lots (150) at ₹133.10 —, Order 2 — 3 lots (225) at ₹121.30 —, Order 3 — 1 lot (75) at ₹127.20 — and Order 4 — 2 lots (150) at ₹129.40: 8 lots, 600, averaged to ₹127.01; orders open. Exit All opens the Exit position sheet: a Lots stepper (L3 Stepper Large, whole lots, the qty under it), which orders they come from — the oldest first (“Order 1 · 2/2 lots”) — and, when the sale ends inside an order, a warning line: what’s left of it will then exit only with Exit All. Exit N lots → the card plays the sale: orders sold whole show their green “exited” band, the one the sale ended inside “1 lot of Order 2 sold”; they fold shut, qty / average / TP-SL follow, and the residue line (version A) slides in with a warning glow; then the “Remaining positions” coach mark, once. Try 1 lot (Order 1 part-sold, 75 left), 3 lots (Order 1 gone, 75 sold from Order 2, 150 left of it), 5 (no residue) or all 8 (Position exited). With one order left beside a residue it is a single card, as before. Selling again takes the residue first. |
 | `fno-108` | Residue · V3 note above Exit All | — | — | V3 (kept, ours) · the part-sold order leaves the list (Orders 2 and 3) and a warning line sits right above the buttons, open or closed: “1 lot (75 qty) exits only with Exit All ⓘ”. With one order left beside the leftover lot it is a single card with Exit (no line). |
 | `fno-110` | Position details · any position | — | `fno-111` | Any position card’s name (›) opens Position details for that position, as in the live app (screen recording, 2 Dec): back · “Position details” · Help; the contract; Buy (Quantity, Avg. price, Total); Orders (an averaged position: each buy); TPSL when set; Returns. Dock: Buy More → the order pad for the same contract (fno-111) · Exit Position → the whole position at market, back to Positions. Opened directly: the residue sample, NIFTY 25600 Put, 150. |
 | `fno-111` | Position details · Buy More (order pad) | — | — | Buy More on Position details (fno-110): the F&O order pad as a Buy for the same contract at today’s price, in steps of its lot. Buy → back to Positions with the green “Your order for NIFTY 25600 Put has been executed successfully” banner, and the card is now the averaged card (Order 1 = what was held, Order 2 = this buy; Qty added up, Avg. price weighted). The first time a position is averaged, its card is introduced once with L3 coach marks (fno-112). Prototype: the buys live in memory (positions/buyMore.ts) until the page reloads. |
@@ -559,7 +557,7 @@ OrderPad.tsx`, the TP/SL form `useTpslEditor` in `TpslSheet.tsx` (the sheet stil
   dock "TP/SL Qty: 150/150 · Est. P/L: +… / −…" and **Modify** (Apply when none is set). Every position card's
   Set / Manage / Edit TP/SL opens it for that position (fno-105); the "Manage" strip opens it too.
 
-#### Residue — lots sold from the position (fno-113, 114, 115, 108, 117)
+#### Residue — lots sold from the position (fno-113, 114, 108, 118)
 
 The problem (2 Dec): a position bought as several orders — NIFTY 25600 Put, Order 1 2 lots (150) at ₹133.10, Order 2
 (75) at ₹121.30, Order 3 (75) at ₹127.20 — then 1 lot (75) sold from the **position**, not from an order. 225 are held:
@@ -573,7 +571,7 @@ coach mark on the residue line, once.
 - **B · Remaining Orders row (fno-114, Figma 7133:31592):** after Orders 2 and 3 a "Remaining Orders" row (75 Qty
   @₹133.10 in Description/10, its P&L and %) whose exits are one 32 warning line (warning-light, its border, radius 8,
   Label/10 warning): "This you can exit only with Exit all positions ⓘ". The footer counts it.
-- **C · tagged order (fno-115, Figma 7133:32245):** Order 1 stays, an L3 warning Tag "75/150 Qty left" (the /150
+- **C · tagged order (archived; was fno-115, Figma 7133:32245):** Order 1 stays, an L3 warning Tag "75/150 Qty left" (the /150
   tertiary) before "@₹133.10", and under a hairline "**Note:** Exits only with Exit All ⓘ" (Label/10) in place of its
   exits.
 - **V3 · note above Exit All (fno-108, ours, kept):** the part-sold order leaves the list and a warning line sits above
@@ -582,6 +580,14 @@ coach mark on the residue line, once.
 - Archived: V1 leftover row (fno-106), V2 part-sold order (fno-107), V4 the order pad's warning (fno-109), and the
   Exit option order pad (fno-100).
 
+
+**Prototype controls on Positions (fno-48).** On the Positions page itself (not the sample screens) a white pill floats
+above the navbar (`ProtoControls`): **Residue A · B · V3** switches the design the averaged card draws its residue in,
+live (it stays chosen across screens until a reload), and **Restart** puts every position back as it started — NIFTY
+25600 Put a plain card again (no Buy More, no option-chain sells), no banner, coach marks due again. Prototype only.
+
+**Archived (3 Dec):** C · tagged order (fno-115) and Sell lots from the position (fno-117, the Exit position sheet) are
+off the screen list; their code stays (`residueVersion='tag'`, `SellLotsSheet`, Positions `sellLots`) for reference.
 
 **Sell from the option chain (fno-118, fno-17).** Selling a contract you hold on the option chain — Nifty 50, the 25,600
 put, Sell N lots — sells those lots from your NIFTY 25600 Put position as it stands this session (Buy More makes it
@@ -592,7 +598,7 @@ averaged card's intro if that is still due). One order left beside a residue →
 position just holds less; all of it → exited. Any other chain order keeps the "placed" toast. fno-118 opened directly
 first buys the position twice more (Order 1 · 2 lots, Orders 2 and 3 · 1 lot), so Sell 1 lot shows the residue.
 
-**Sell lots from the position (fno-117).** Buys of different sizes, always whole lots (NIFTY: 75): Order 1 2 lots
+**Sell lots from the position (archived; was fno-117).** Buys of different sizes, always whole lots (NIFTY: 75): Order 1 2 lots
 (150) at ₹133.10, Order 2 3 lots (225) at ₹121.30, Order 3 1 lot (75) at ₹127.20, Order 4 2 lots (150) at ₹129.40 —
 8 lots, 600, averaged to ₹127.01 (`mixedPosition`). Exit All opens the **Exit position** sheet (`SellLotsSheet`):
 - header: the contract and what's held ("8 lots · 600 Qty held");
@@ -835,6 +841,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-03 — Positions page: floating prototype controls (Residue A · B · V3, Restart). C · tagged order (fno-115) and Sell lots (fno-117) archived.
 - 2026-12-03 — **Sell a held put from the option chain** (fno-118; fno-17 on Nifty 50): the lots come off the NIFTY 25600 Put position oldest order first; Positions opens with the banner, the residue slides in and its coach mark shows once. Coach marks: new step 1 / 2 copy (“Manage TP/SL from here!”), Previous on steps 2–3 (16 to the pill), thin targets lit at least 40 tall.
 - 2026-12-03 — Residue B: the Remaining Orders row's “75 Qty @₹133.10” is Description/12 content secondary, like every order row (was Description/10 muted), so its type and spacing match.
 - 2026-12-03 — Two rows down to one (an order exited, or lots sold, leaving one order beside a residue): the card merges smoothly — the orders block slides shut, the orders strip folds away, the grey frame melts into a plain card (0.4 s) — before the data changes, no jump. Every position card (plain and Avg) sits on L3 elevation low. Residue A: dashes border/intense, the grey dot centred on its line.
@@ -10810,7 +10817,14 @@ function addMinutes(start: string, add: number) {
   "sell.residue": "{qty} Qty left of {order} will then exit only with Exit All.",
   "sell.button": "Exit {lots}",
   "sell.partSold": "{lots} of {order} sold",
-  "coach.previous": "Previous"
+  "coach.previous": "Previous",
+  "proto.label": "Prototype controls",
+  "proto.residue": "Residue",
+  "proto.design.note": "A",
+  "proto.design.remaining": "B",
+  "proto.design.banner": "V3",
+  "proto.design.tag": "C",
+  "proto.restart": "Restart"
 }
 ```
 
@@ -11242,7 +11256,7 @@ const contractOf = (p: FnoPosition) => {
 /** Back past Buy More's pad and Position details to the Positions page it started on. */
 const backTwice = (go: Go, fallback: string) => { if (window.history.length > 2) window.history.go(-2); else go(fallback) }
 
-const positionsPage = (go: Go, tab: PositionsTab = 'positions', options: { ordersView?: OrdersView; scrolled?: boolean; avg?: boolean; avgTpsl?: boolean; avgExpanded?: boolean; avgExited?: boolean; journey?: boolean; residue?: ResidueVersion; exitOption?: boolean; sellLots?: boolean } = {}) => <Positions tab={tab} ordersView={options.ordersView} scrolled={options.scrolled} avg={options.avg} avgTpsl={options.avgTpsl} avgExpanded={options.avgExpanded} avgExited={options.avgExited} journey={options.journey} residue={options.residue} exitOption={options.exitOption} sellLots={options.sellLots} onOpenPosition={(p) => { if (p.id === 'journey') go('fno-103'); else { detailOf = p; go('fno-110') } }} onHome={() => go('stocks-01')} onFno={() => go('fno-01')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onSearch={() => go('search-25')} onWallet={() => go('deposit-01')} onWatchlist={() => { markMove('market-11', 'forward'); go('market-11') }} onTpsl={(p) => { tpslTarget = padPosition(p); go('fno-105') }} onOrder={(o) => { openOrder(o); go('fno-67') }} />
+const positionsPage = (go: Go, tab: PositionsTab = 'positions', options: { ordersView?: OrdersView; scrolled?: boolean; avg?: boolean; avgTpsl?: boolean; avgExpanded?: boolean; avgExited?: boolean; journey?: boolean; residue?: ResidueVersion; exitOption?: boolean } = {}) => <Positions tab={tab} ordersView={options.ordersView} scrolled={options.scrolled} avg={options.avg} avgTpsl={options.avgTpsl} avgExpanded={options.avgExpanded} avgExited={options.avgExited} journey={options.journey} residue={options.residue} exitOption={options.exitOption} onOpenPosition={(p) => { if (p.id === 'journey') go('fno-103'); else { detailOf = p; go('fno-110') } }} onHome={() => go('stocks-01')} onFno={() => go('fno-01')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onSearch={() => go('search-25')} onWallet={() => go('deposit-01')} onWatchlist={() => { markMove('market-11', 'forward'); go('market-11') }} onTpsl={(p) => { tpslTarget = padPosition(p); go('fno-105') }} onOrder={(o) => { openOrder(o); go('fno-67') }} />
 
 export const fno: Flow = {
   id: 'fno', title: 'F&O',
@@ -11315,8 +11329,6 @@ export const fno: Flow = {
     { id: 'fno-104', section: 'avg', group: 'avg', badge: 'new', name: 'Buy journey · Buy More (order pad)', figma: '', note: 'Buy More on Position details: the F&O order pad for the same contract at today’s price (the sample market has slipped 3% since the first buy, so buying more averages down). Buy → Positions (fno-102): the card is now the averaged card — Order 1 and Order 2 on its timeline, Qty and Avg. price worked out from both.', render: (go) => { ensureJourney(); return <OrderPad side="buy" contract={padContract()} onPlaced={(qty) => { placeBuy(qty); go('fno-102') }} onBack={() => backOr(go, 'fno-103')} /> } },
     { id: 'fno-113', stateOf: 'fno-48', section: 'avg', group: 'residue', badge: 'new', tab: true, name: 'Residue · A note on the timeline', figma: '7130:18335', note: 'Residue (Figma 7118:18307): NIFTY 25600 Put bought as Order 1 (150 at ₹133.10), Order 2 (75 at ₹121.30) and Order 3 (75 at ₹127.20); then 75 sold from the whole position — 225 held, and the 75 left of Order 1 is no longer an order you can exit on its own. A · Orders 2 and 3 as usual; the timeline runs on, dashed, to a grey dot and one line: “75 Qty can only be exited with all positions ⓘ” (ⓘ → the why sheet). The first residue screen shows the “Remaining positions” coach mark on that line, once.', render: (go) => positionsPage(go, 'positions', { residue: 'note' }) },
     { id: 'fno-114', stateOf: 'fno-48', section: 'avg', group: 'residue', badge: 'new', tab: true, name: 'Residue · B Remaining Orders row', figma: '7133:31592', note: 'B · after Orders 2 and 3, a “Remaining Orders” row — 75 Qty @₹133.10, its P&L and % — whose exits are one warning line: “This you can exit only with Exit all positions ⓘ”. The footer counts it (3 orders).', render: (go) => positionsPage(go, 'positions', { residue: 'remaining' }) },
-    { id: 'fno-115', stateOf: 'fno-48', section: 'avg', group: 'residue', badge: 'new', tab: true, name: 'Residue · C tagged order', figma: '7133:32245', note: 'C · Order 1 stays, tagged “75/150 Qty left” before @₹133.10, with “Note: Exits only with Exit All ⓘ” under a hairline in place of its exits; Orders 2 and 3 as usual.', render: (go) => positionsPage(go, 'positions', { residue: 'tag' }) },
-    { id: 'fno-117', stateOf: 'fno-48', section: 'avg', group: 'residue', badge: 'new', tab: true, name: 'Residue · sell lots from the position', figma: '', note: 'Different-sized buys (2 Dec, the user): NIFTY 25600 Put (lot 75) bought as Order 1 — 2 lots (150) at ₹133.10 —, Order 2 — 3 lots (225) at ₹121.30 —, Order 3 — 1 lot (75) at ₹127.20 — and Order 4 — 2 lots (150) at ₹129.40: 8 lots, 600, averaged to ₹127.01; orders open. Exit All opens the Exit position sheet: a Lots stepper (L3 Stepper Large, whole lots, the qty under it), which orders they come from — the oldest first (“Order 1 · 2/2 lots”) — and, when the sale ends inside an order, a warning line: what’s left of it will then exit only with Exit All. Exit N lots → the card plays the sale: orders sold whole show their green “exited” band, the one the sale ended inside “1 lot of Order 2 sold”; they fold shut, qty / average / TP-SL follow, and the residue line (version A) slides in with a warning glow; then the “Remaining positions” coach mark, once. Try 1 lot (Order 1 part-sold, 75 left), 3 lots (Order 1 gone, 75 sold from Order 2, 150 left of it), 5 (no residue) or all 8 (Position exited). With one order left beside a residue it is a single card, as before. Selling again takes the residue first.', render: (go) => positionsPage(go, 'positions', { sellLots: true }) },
     { id: 'fno-108', stateOf: 'fno-48', section: 'avg', group: 'residue', badge: 'new', tab: true, name: 'Residue · V3 note above Exit All', figma: '', note: 'V3 (kept, ours) · the part-sold order leaves the list (Orders 2 and 3) and a warning line sits right above the buttons, open or closed: “1 lot (75 qty) exits only with Exit All ⓘ”. With one order left beside the leftover lot it is a single card with Exit (no line).', render: (go) => positionsPage(go, 'positions', { residue: 'banner' }) },
     { id: 'fno-110', section: 'avg', group: 'avg', badge: 'new', name: 'Position details · any position', figma: '', note: 'Any position card’s name (›) opens Position details for that position, as in the live app (screen recording, 2 Dec): back · “Position details” · Help; the contract; Buy (Quantity, Avg. price, Total); Orders (an averaged position: each buy); TPSL when set; Returns. Dock: Buy More → the order pad for the same contract (fno-111) · Exit Position → the whole position at market, back to Positions. Opened directly: the residue sample, NIFTY 25600 Put, 150.', render: (go) => <PositionDetails position={detailOf} onBack={() => backOr(go, 'fno-108')} onBuyMore={() => go('fno-111')} onExit={() => backOr(go, 'fno-108')} /> },
     { id: 'fno-111', section: 'avg', group: 'avg', badge: 'new', name: 'Position details · Buy More (order pad)', figma: '', note: 'Buy More on Position details (fno-110): the F&O order pad as a Buy for the same contract at today’s price, in steps of its lot. Buy → back to Positions with the green “Your order for NIFTY 25600 Put has been executed successfully” banner, and the card is now the averaged card (Order 1 = what was held, Order 2 = this buy; Qty added up, Avg. price weighted). The first time a position is averaged, its card is introduced once with L3 coach marks (fno-112). Prototype: the buys live in memory (positions/buyMore.ts) until the page reloads.', render: (go) => <OrderPad side="buy" product={detailOf.product === 'Intraday' ? 'intraday' : 'delivery'} contract={contractOf(detailOf)} onPlaced={(qty) => { buyMore(detailOf, qty); backTwice(go, 'fno-48') }} onBack={() => backOr(go, 'fno-110')} /> },
@@ -13220,6 +13232,7 @@ export function TpslSheet({ position: p, onApply, onClose }: { position: TpslPos
 // The first time any position is averaged (here or in the buy journey), the Positions page introduces the averaged card
 // once with L3 coach marks (`takeAvgIntro`).
 import { isExited, NIFTY_LOT, sellLots, type FnoPosition, type PositionOrder } from './data'
+import type { ResidueVersion } from './components/AvgPositionCard'
 
 const buys: Record<string, PositionOrder[]> = {}
 const times = ['Today, 2:45 PM', 'Today, 3:05 PM', 'Today, 3:20 PM']
@@ -13315,6 +13328,23 @@ export function finishAvgIntro() { introDone = true; introFor = null }
 /** The residue line's coach mark ("Remaining positions"): still to show? */
 export const residueCoachDue = () => !residueDone
 export function finishResidueCoach() { residueDone = true }
+
+// ── Prototype controls on Positions (3 Dec): which residue design the page draws, and Restart. ──
+let design: ResidueVersion = 'note'
+export const residueDesign = () => design
+export function setResidueDesign(v: ResidueVersion) { design = v }
+
+/** Restart the flow: every position back as it started (no Buy More, no option-chain sells — NIFTY 25600 Put a plain
+ *  card again), no pending banner, and the coach marks due again. */
+export function restartPositions() {
+  for (const id of Object.keys(buys)) delete buys[id]
+  for (const id of Object.keys(sold)) delete sold[id]
+  justSold = null
+  banner = null
+  introDone = false
+  introFor = null
+  residueDone = false
+}
 ```
 
 ### `src/flows/fno/positions/components/AvgPositionCard.module.css`
@@ -14924,6 +14954,87 @@ export function ExitOptionsSheet({ position: p, order: o, onClose, onSet }: Prop
 }
 ```
 
+### `src/flows/fno/positions/components/ProtoControls.module.css`
+
+```css
+/* The prototype bar (ProtoControls.tsx): a white pill floating over the page, centred above the floating navbar,
+   L3 elevation medium — over the content, under sheets and coach marks. */
+.bar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--l3-size-80) + var(--l3-spacing-12));
+  z-index: var(--app-layer-fab);
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  padding: var(--l3-spacing-04) var(--l3-spacing-04) var(--l3-spacing-04) var(--l3-spacing-12);
+  border: 1px solid var(--l3-border-light);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  box-shadow: var(--l3-shadow-elevation-medium);
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.label {
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-secondary);
+}
+
+.rule {
+  align-self: stretch;
+  width: 1px;
+  margin-block: var(--l3-spacing-04);
+  background: var(--l3-border-light);
+}
+```
+
+### `src/flows/fno/positions/components/ProtoControls.tsx`
+
+```tsx
+// Prototype controls on Positions (3 Dec, the user): a small floating bar over the page, above the navbar — which residue
+// design the averaged card draws (A · B · V3, live) and Restart (every position back as it started: NIFTY 25600 Put a
+// plain card, no Buy More or option-chain sells, coach marks due again). Prototype only — not app UI.
+import { useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { Tabs } from '@l3/components/Tabs'
+import { msRestartAlt } from '@l3/icons/material'
+import { t } from '../../copy'
+import type { ResidueVersion } from './AvgPositionCard'
+import styles from './ProtoControls.module.css'
+
+const DESIGNS: ResidueVersion[] = ['note', 'remaining', 'banner']
+
+type Props = {
+  design: ResidueVersion
+  onDesign: (v: ResidueVersion) => void
+  onRestart: () => void
+}
+
+export function ProtoControls({ design, onDesign, onRestart }: Props) {
+  const anchor = useRef<HTMLSpanElement>(null)
+  const [host, setHost] = useState<HTMLElement | null>(null)
+  useLayoutEffect(() => { setHost(anchor.current?.closest<HTMLElement>('[data-part="page"]') ?? null) }, [])
+  return (
+    <>
+      <span ref={anchor} hidden />
+      {host && createPortal(
+        <div className={styles.bar} role="group" aria-label={t('proto.label')}>
+          <span className={styles.label}>{t('proto.residue')}</span>
+          <Tabs appearance="pill-group" size="sm" aria-label={t('proto.residue')} value={design} onChange={(v) => onDesign(v as ResidueVersion)}
+            items={DESIGNS.map((v) => ({ value: v, label: t(`proto.design.${v}`) }))} />
+          <span className={styles.rule} aria-hidden="true" />
+          <Button variant="ghost" size="sm" raised="none" iconLeft={<Icon icon={msRestartAlt} />} onClick={onRestart}>{t('proto.restart')}</Button>
+        </div>,
+        host,
+      )}
+    </>
+  )
+}
+```
+
 ### `src/flows/fno/positions/components/ResidueNote.module.css`
 
 ```css
@@ -16458,10 +16569,11 @@ import { FnoNav } from '../../components/FnoNav'
 import { MarketIndices } from '../../components/Overview'
 import { DetailSheet } from '../../sheets/HomeSheets'
 import { t } from '../../copy'
-import { avgIntroFor, boughtMore, finishAvgIntro, finishResidueCoach, residueCoachDue, takeBuyBanner, takeJustSold, withBuys, withSells } from '../buyMore'
+import { avgIntroFor, boughtMore, finishAvgIntro, finishResidueCoach, residueCoachDue, residueDesign, restartPositions, setResidueDesign, takeBuyBanner, takeJustSold, withBuys, withSells } from '../buyMore'
 import { CoachTip } from '../components/CoachTip'
 import { ExitOptionsSheet } from '../components/ExitOptionsSheet'
 import { SellLotsSheet } from '../components/SellLotsSheet'
+import { ProtoControls } from '../components/ProtoControls'
 import type { ResidueVersion } from '../components/AvgPositionCard'
 import { averagedPosition, mixedPosition, sellLots as sellFrom, residuePosition, exitAll, exitOrder, isExited, isOpenOrder, orders, positions, type FnoOrder, type FnoPosition, type Period, type PositionOrder, type Segment } from '../data'
 import { OrderCard, PositionCard } from '../components/Cards'
@@ -16547,6 +16659,14 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
   // The page's own positions carry this session's buys (Buy More) and option-chain sells.
   const held = (p: FnoPosition) => withSells(withBuys(p))
   const [list, setList] = useState<FnoPosition[]>(() => withJourney(withResidue(avg ? avgList(avgTpsl, avgExited) : positions.map(held))))
+  // Prototype controls (the page itself, not a sample screen): the residue design drawn, and Restart.
+  const [design, setDesign] = useState<ResidueVersion>(residueDesign)
+  const plainPage = !avg && !residue && !sellLots && !journey && !exitOption
+  const restart = () => {
+    restartPositions()
+    setList(positions.map(held)); setOpen(null); setCoach(null); setBanner(null)
+    root.current?.parentElement?.scrollTo({ top: 0, behavior: 'smooth' })
+  }
   // Just back from selling on the option chain: that position's card opens, its residue slides in, then its coach mark.
   const [arrived] = useState(() => takeJustSold())
   const [exitOpt, setExitOpt] = useState<{ position: FnoPosition; order: PositionOrder } | null>(() => {
@@ -16708,6 +16828,9 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
         : undefined}
     >
       <div ref={root}>
+        {plainPage && tab === 'positions' && (
+          <ProtoControls design={design} onDesign={(v) => { setResidueDesign(v); setDesign(v) }} onRestart={restart} />
+        )}
         {coach && coachTarget && (
           <CoachTip key={`${coach.kind}-${coach.id}`} target={findTarget}
             heading={t((coach.kind === 'avg' ? COACH_COPY.avg[coach.step] : COACH_COPY.residue)[0])}
@@ -16756,7 +16879,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
                               onExitOption={(o) => setExitOpt({ position: p, order: o })}
                               onExitOrder={(o) => exitOne(p, o.id)}
                               onOpen={onOpenPosition && !isExited(p) ? () => onOpenPosition(p) : undefined}
-                              residueVersion={residue}
+                              residueVersion={residue ?? design}
                               onExitAllPress={sellLots ? () => setSellSheet(p) : undefined}
                               residueEnter={arrived === p.id && Boolean(p.residue)}
                               sell={selling?.id === p.id ? selling : undefined}

@@ -338,22 +338,6 @@
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7133-31592"
     },
     {
-      "id": "fno-115",
-      "name": "Residue · C tagged order",
-      "figma": "7133:32245",
-      "note": "C · Order 1 stays, tagged “75/150 Qty left” before @₹133.10, with “Note: Exits only with Exit All ⓘ” under a hairline in place of its exits; Orders 2 and 3 as usual.",
-      "goesTo": [],
-      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7133-32245"
-    },
-    {
-      "id": "fno-117",
-      "name": "Residue · sell lots from the position",
-      "figma": "",
-      "note": "Different-sized buys (2 Dec, the user): NIFTY 25600 Put (lot 75) bought as Order 1 — 2 lots (150) at ₹133.10 —, Order 2 — 3 lots (225) at ₹121.30 —, Order 3 — 1 lot (75) at ₹127.20 — and Order 4 — 2 lots (150) at ₹129.40: 8 lots, 600, averaged to ₹127.01; orders open. Exit All opens the Exit position sheet: a Lots stepper (L3 Stepper Large, whole lots, the qty under it), which orders they come from — the oldest first (“Order 1 · 2/2 lots”) — and, when the sale ends inside an order, a warning line: what’s left of it will then exit only with Exit All. Exit N lots → the card plays the sale: orders sold whole show their green “exited” band, the one the sale ended inside “1 lot of Order 2 sold”; they fold shut, qty / average / TP-SL follow, and the residue line (version A) slides in with a warning glow; then the “Remaining positions” coach mark, once. Try 1 lot (Order 1 part-sold, 75 left), 3 lots (Order 1 gone, 75 sold from Order 2, 150 left of it), 5 (no residue) or all 8 (Position exited). With one order left beside a residue it is a single card, as before. Selling again takes the residue first.",
-      "goesTo": [],
-      "figmaUrl": ""
-    },
-    {
       "id": "fno-108",
       "name": "Residue · V3 note above Exit All",
       "figma": "",
@@ -937,6 +921,8 @@
     "src/flows/fno/positions/components/CoachTip.tsx",
     "src/flows/fno/positions/components/ExitOptionsSheet.module.css",
     "src/flows/fno/positions/components/ExitOptionsSheet.tsx",
+    "src/flows/fno/positions/components/ProtoControls.module.css",
+    "src/flows/fno/positions/components/ProtoControls.tsx",
     "src/flows/fno/positions/components/ResidueNote.module.css",
     "src/flows/fno/positions/components/ResidueNote.tsx",
     "src/flows/fno/positions/components/SellLotsSheet.module.css",
