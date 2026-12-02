@@ -581,8 +581,8 @@ coach mark on the residue line, once.
   Exit option order pad (fno-100).
 
 
-**Prototype controls on Positions (fno-48).** Whenever a leftover lot is on the page — fno-48 after an option-chain
-sale, or the residue screens fno-113 / 114 / 108 (they start on their own design) — a small black translucent pill floats at the right above the navbar (`ProtoControls`) showing the residue design — A, B or V3; one tap
+**Prototype controls on Positions (fno-48).** On the Positions page and the residue screens fno-113 / 114 / 108 (they
+start on their own design) a small black translucent pill always floats at the right above the navbar (`ProtoControls`) showing the residue design — A, B or V3; one tap
 moves to the next, live (it stays chosen across screens until a reload). Drag it anywhere on the page; it stays where
 it was left. Hidden while a sheet is open. The page's **Refresh** restarts the flow:
 every position back as it started — NIFTY 25600 Put a plain card again (no Buy More, no option-chain sells), no banner,
@@ -843,6 +843,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-03 — The A / B / V3 pill is always on the Positions page again (with no leftover yet, it picks the design the next one is drawn in).
 - 2026-12-03 — The A / B / V3 pill shows only when a residue is on the page (fno-48 after a chain sale, and the residue screens), where switching it changes something.
 - 2026-12-03 — The A / B / V3 pill can be dragged anywhere (a tap still cycles) and hides under sheets. Exit options: “Exit when price reached +x%” (no “pts”).
 - 2026-12-03 — Prototype control is now one small black translucent pill (A → B → V3, one tap); Refresh restarts the flow. Coach step 1 heading: “Introducing Average positions”.
@@ -16855,9 +16856,9 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
         : undefined}
     >
       <div ref={root}>
-        {/* The pill only where it changes something: a leftover lot on the page (fno-48 after an option-chain sale, or the
-            residue screens), no sheet open. */}
-        {(plainPage || residue) && tab === 'positions' && !exitOpt && !detail && !sellSheet && list.some((p) => p.residue && !isExited(p)) && (
+        {/* The pill: always on the Positions page and the residue screens (hidden only while a sheet is open). With no
+            leftover lot on the page yet, the design it shows is the one the next leftover will be drawn in. */}
+        {(plainPage || residue) && tab === 'positions' && !exitOpt && !detail && !sellSheet && (
           <ProtoControls design={design} onDesign={(v) => { setResidueDesign(v); setDesign(v) }} />
         )}
         {coach && coachTarget && (
