@@ -581,12 +581,14 @@ coach mark on the residue line, once.
   Exit option order pad (fno-100).
 
 
-**Prototype controls on Positions (fno-48).** On the Positions page and the residue screens fno-113 / 114 / 108 (they
-start on their own design) a small black translucent pill always floats at the right above the navbar (`ProtoControls`) showing the residue design — A, B or V3; one tap
-moves to the next, live (it stays chosen across screens until a reload). Drag it anywhere on the page; it stays where
-it was left. Hidden while a sheet is open. The page's **Refresh** restarts the flow:
-every position back as it started — NIFTY 25600 Put a plain card again (no Buy More, no option-chain sells), no banner,
-coach marks due again. Prototype only.
+**Prototype controls on Positions (fno-48).** On the Positions page and the residue screens fno-113 / 114 / 108 a small
+black translucent pill floats (`ProtoControls`) showing the residue design — "A ▾", "B ▾" or "V3 ▾". Tap it: a dropdown
+of the same black opens (below the pill, or above it in the lower half of the page) with A, B, V3, the current one
+ticked; tap one to load it. With no leftover lot on the page yet, NIFTY 25600 Put
+is loaded with one (the residue sample: 75 left of Order 1 beside Orders 2 and 3) — its card opens, the line slides in,
+then the "Remaining positions" coach mark the first time. Drag the pill anywhere; it stays where it was left; hidden
+while a sheet is open. The page's **Refresh** restarts the flow (every position as it started, coach marks due again).
+Prototype only.
 
 **Archived (3 Dec):** C · tagged order (fno-115) and Sell lots from the position (fno-117, the Exit position sheet) are
 off the screen list; their code stays (`residueVersion='tag'`, `SellLotsSheet`, Positions `sellLots`) for reference.
@@ -843,6 +845,8 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-03 — The residue pill's versions are a dropdown (A, B, V3, the current one ticked).
+- 2026-12-03 — The residue pill opens into all versions (A · B · V3); picking one loads a residue onto NIFTY 25600 Put when the page has none.
 - 2026-12-03 — The A / B / V3 pill is always on the Positions page again (with no leftover yet, it picks the design the next one is drawn in).
 - 2026-12-03 — The A / B / V3 pill shows only when a residue is on the page (fno-48 after a chain sale, and the residue screens), where switching it changes something.
 - 2026-12-03 — The A / B / V3 pill can be dragged anywhere (a tap still cycles) and hides under sheets. Exit options: “Exit when price reached +x%” (no “pts”).
@@ -10827,8 +10831,9 @@ function addMinutes(start: string, add: number) {
   "proto.design.note": "A",
   "proto.design.remaining": "B",
   "proto.design.banner": "V3",
-  "proto.switch": "Residue design {design}. Tap for {next}",
-  "proto.design.tag": "C"
+  "proto.design.tag": "C",
+  "proto.label": "Residue designs",
+  "proto.current": "Residue design {design}. Tap for all versions"
 }
 ```
 
@@ -14962,40 +14967,109 @@ export function ExitOptionsSheet({ position: p, order: o, onClose, onSet }: Prop
 
 ```css
 /* The prototype pill (ProtoControls.tsx): small, black translucent (surface/inverted at 72%, the page blurred under
-   it), white Label/12 — floating at the right, above the navbar and any toast over it; under sheets and coach marks. */
+   it), white Label/12 "A ▾" — floating at the right above the navbar (or where it was dragged). Tapped, a dropdown of
+   the same black opens under it (above it in the lower half of the page): A, B, V3, the current one ticked. Under sheets
+   and coach marks. */
 .pill {
   position: absolute;
   right: var(--l3-spacing-16);
   bottom: calc(var(--l3-size-128) + var(--l3-spacing-16)); /* clear of the navbar and a toast above it */
   z-index: var(--app-layer-fab);
-  min-width: var(--l3-size-32);
-  height: var(--l3-size-28);
-  padding: 0 var(--l3-spacing-10);
-  border: 0;
-  border-radius: var(--l3-radius-full);
-  background: color-mix(in srgb, var(--l3-surface-inverted) 72%, transparent);
-  backdrop-filter: blur(var(--l3-spacing-08));
-  color: var(--l3-content-inverted);
-  font: var(--l3-text-label-12);
   cursor: grab;
   touch-action: none; /* drag it without scrolling the page */
   user-select: none;
+}
+
+.toggle,
+.menu {
+  background: color-mix(in srgb, var(--l3-surface-inverted) 72%, transparent);
+  backdrop-filter: blur(var(--l3-spacing-08));
+  color: var(--l3-content-inverted);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--l3-spacing-02);
+  height: var(--l3-size-28);
+  padding: 0 var(--l3-spacing-08) 0 var(--l3-spacing-10);
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  font: var(--l3-text-label-12);
+  cursor: inherit;
+}
+
+.caret {
   transition: transform var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
 }
 
-.pill:active {
-  transform: scale(var(--l3-motion-scale-press-default));
+.toggle[aria-expanded='true'] .caret {
+  transform: rotate(180deg);
+}
+
+/* The dropdown: right-aligned to the pill, 4 away, radius 12, the versions stacked. */
+.menu {
+  position: absolute;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: var(--l3-size-80);
+  padding: var(--l3-spacing-04);
+  border-radius: var(--l3-radius-12);
+  box-shadow: var(--l3-shadow-elevation-medium);
+  animation: menuIn var(--l3-motion-duration-short) var(--l3-motion-easing-decelerate);
+}
+
+.menu[data-side='below'] { top: calc(100% + var(--l3-spacing-04)); }
+.menu[data-side='above'] { bottom: calc(100% + var(--l3-spacing-04)); }
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--l3-spacing-08);
+  height: var(--l3-size-32);
+  padding: 0 var(--l3-spacing-08);
+  border: 0;
+  border-radius: var(--l3-radius-08);
+  background: transparent;
+  color: var(--l3-content-inverted-secondary);
+  font: var(--l3-text-label-12);
+  text-align: left;
+  cursor: pointer;
+}
+
+.option[aria-selected='true'] {
+  color: var(--l3-content-inverted);
+}
+
+@media (hover: hover) {
+  .option:hover {
+    background: var(--l3-state-layer-light-hover);
+  }
+}
+
+@keyframes menuIn {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu, .caret { animation: none; transition: none; }
 }
 ```
 
 ### `src/flows/fno/positions/components/ProtoControls.tsx`
 
 ```tsx
-// Prototype control on Positions (3 Dec, the user): a small black translucent pill floating above the navbar showing
-// the residue design the averaged card draws — "A", "B" or "V3"; one tap moves to the next (A → B → V3 → A). Drag it
-// anywhere on the page; it stays where it was left (until a reload). Restart is the page's own Refresh. Prototype only.
+// Prototype control on Positions (3 Dec, the user): a small black translucent pill floating over the page showing the
+// residue design the averaged card draws — "A ▾", "B ▾" or "V3 ▾". Tap it: a dropdown opens with all the versions (A, B,
+// V3 — the current one ticked), under the pill (above it in the lower half of the page); tap one to load it — with no leftover lot on the page yet, NIFTY 25600 Put is loaded with one
+// (Positions does that). Drag it anywhere; it stays where it was left (until a reload). Restart is the page's own Refresh.
+// Prototype only — not app UI.
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
+import { Icon } from '@l3/components/Icon'
+import { msCheck, msKeyboardArrowDown } from '@l3/icons/material'
 import { t } from '../../copy'
 import type { ResidueVersion } from './AvgPositionCard'
 import styles from './ProtoControls.module.css'
@@ -15008,6 +15082,7 @@ const SLOP = 4
 
 type Props = {
   design: ResidueVersion
+  /** A version picked (also when it's the current one: it (re)loads it). */
   onDesign: (v: ResidueVersion) => void
 }
 
@@ -15015,18 +15090,19 @@ export function ProtoControls({ design, onDesign }: Props) {
   const anchor = useRef<HTMLSpanElement>(null)
   const [host, setHost] = useState<HTMLElement | null>(null)
   useLayoutEffect(() => { setHost(anchor.current?.closest<HTMLElement>('[data-part="page"]') ?? null) }, [])
-  const next = DESIGNS[(DESIGNS.indexOf(design) + 1) % DESIGNS.length]
+  const [open, setOpen] = useState(false)
+  const pillRef = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState(spot)
   const drag = useRef<{ dx: number; dy: number; sx: number; sy: number; moved: boolean } | null>(null)
   // The page may be scaled in the preview's phone frame: pointer px → page px.
   const scale = () => (host ? host.getBoundingClientRect().width / host.offsetWidth || 1 : 1)
-  const down = (e: PointerEvent<HTMLButtonElement>) => {
+  const down = (e: PointerEvent<HTMLDivElement>) => {
     if (!host) return
     const b = e.currentTarget.getBoundingClientRect(), k = scale()
     drag.current = { dx: (e.clientX - b.left) / k, dy: (e.clientY - b.top) / k, sx: e.clientX, sy: e.clientY, moved: false }
     e.currentTarget.setPointerCapture(e.pointerId)
   }
-  const move = (e: PointerEvent<HTMLButtonElement>) => {
+  const move = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current
     if (!d || !host) return
     if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < SLOP) return
@@ -15037,22 +15113,40 @@ export function ProtoControls({ design, onDesign }: Props) {
     spot = { x, y }
     setPos(spot)
   }
-  const up = () => {
+  // The dropdown opens below the pill, or above it when the pill sits in the lower half of the page.
+  const below = !host || !pillRef.current ? false : pillRef.current.offsetTop < host.offsetHeight / 2
+  // A tap (not a drag): on a version → load it and close; anywhere else → open / close.
+  const up = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current
     drag.current = null
-    if (d && !d.moved) onDesign(next)
+    if (!d || d.moved) return
+    const picked = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest<HTMLElement>('[data-design]')?.dataset.design as ResidueVersion | undefined
+    if (open && picked) { onDesign(picked); setOpen(false) } else setOpen(!open)
   }
   return (
     <>
       <span ref={anchor} hidden />
       {host && createPortal(
-        <button type="button" className={styles.pill} data-dragging={drag.current?.moved || undefined}
+        <div ref={pillRef} className={styles.pill} role="group" aria-label={t('proto.label')} data-open={open || undefined}
           style={pos ? { left: pos.x, top: pos.y, right: 'auto', bottom: 'auto' } : undefined}
-          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null }}
-          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onDesign(next) } }}
-          aria-label={t('proto.switch', { design: t(`proto.design.${design}`), next: t(`proto.design.${next}`) })}>
-          {t(`proto.design.${design}`)}
-        </button>,
+          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null }}>
+          <button type="button" className={styles.toggle} aria-haspopup="listbox" aria-expanded={open} aria-label={t('proto.current', { design: t(`proto.design.${design}`) })}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(!open) } }}>
+            {t(`proto.design.${design}`)}
+            <Icon icon={msKeyboardArrowDown} size={16} className={styles.caret} />
+          </button>
+          {open && (
+            <div className={styles.menu} role="listbox" aria-label={t('proto.label')} data-side={below ? 'below' : 'above'}>
+              {DESIGNS.map((v) => (
+                <button key={v} type="button" role="option" className={styles.option} data-design={v} aria-selected={v === design}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onDesign(v); setOpen(false) } }}>
+                  <span>{t(`proto.design.${v}`)}</span>
+                  {v === design && <Icon icon={msCheck} size={16} />}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>,
         host,
       )}
     </>
@@ -16690,7 +16784,19 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
   // A residue sample screen starts on its own design; the pill can still switch it.
   useEffect(() => { if (residue) setDesign(residue) }, [residue])
   const plainPage = !avg && !residue && !sellLots && !journey && !exitOption
+  // A version picked on the pill: drawn in it — and with no leftover lot on the page yet, NIFTY 25600 Put is loaded with
+  // one (the residue sample: 75 left of Order 1 beside Orders 2 and 3), its card open, the line sliding in, then its
+  // coach mark the first time.
+  const [loaded, setLoaded] = useState<string | null>(null)
+  const pickDesign = (v: ResidueVersion) => {
+    setResidueDesign(v); setDesign(v)
+    if (list.some((p) => p.residue && !isExited(p))) return
+    setList((ps) => ps.map((p) => (p.id === residuePosition.id ? residuePosition : p)))
+    setOpen(residuePosition.id); setLoaded(residuePosition.id)
+    if (residueCoachDue()) window.setTimeout(() => setCoach((c) => c ?? { kind: 'residue', id: residuePosition.id }), 1600)
+  }
   const restart = () => {
+    setLoaded(null)
     restartPositions()
     setList(positions.map(held)); setOpen(null); setCoach(null); setBanner(null)
     root.current?.parentElement?.scrollTo({ top: 0, behavior: 'smooth' })
@@ -16859,7 +16965,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
         {/* The pill: always on the Positions page and the residue screens (hidden only while a sheet is open). With no
             leftover lot on the page yet, the design it shows is the one the next leftover will be drawn in. */}
         {(plainPage || residue) && tab === 'positions' && !exitOpt && !detail && !sellSheet && (
-          <ProtoControls design={design} onDesign={(v) => { setResidueDesign(v); setDesign(v) }} />
+          <ProtoControls design={design} onDesign={pickDesign} />
         )}
         {coach && coachTarget && (
           <CoachTip key={`${coach.kind}-${coach.id}`} target={findTarget}
@@ -16899,7 +17005,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
                   <Stack as="ul" gap="12" className={styles.list}>
                     {shown.map((p) => (
                       <li key={p.id}>
-                        {(avg || residue || sellLots || p.id === 'journey' || boughtMore(p.id)) && p.orders
+                        {(avg || residue || sellLots || p.residue || p.id === 'journey' || boughtMore(p.id)) && p.orders
                           ? <AvgPositionCard
                               position={p}
                               expanded={open === p.id}
@@ -16911,7 +17017,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
                               onOpen={onOpenPosition && !isExited(p) ? () => onOpenPosition(p) : undefined}
                               residueVersion={design}
                               onExitAllPress={sellLots ? () => setSellSheet(p) : undefined}
-                              residueEnter={arrived === p.id && Boolean(p.residue)}
+                              residueEnter={(arrived === p.id || loaded === p.id) && Boolean(p.residue)}
                               sell={selling?.id === p.id ? selling : undefined}
                               onSold={selling?.id === p.id ? () => sold(p, selling.lots) : undefined}
                             />
