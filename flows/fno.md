@@ -4646,13 +4646,17 @@ h�Ҝÿ}�`l��&0:s9Ї�Guw�,�H&��Z�qؒ~�y�Jot��
 .body[data-note] { padding: var(--l3-spacing-12) 0 var(--l3-spacing-06); }
 .body[data-note] .head { padding-inline: var(--l3-spacing-12); }
 .body[data-tappable] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.body[data-tappable]:active { background: var(--l3-surface-secondary); }
-@media (hover: hover) { .body[data-tappable]:hover { background: var(--l3-surface-secondary); } }
+/* Every card greys on hover and press (user, 2 Dec), not only the tappable expiries. */
+.body { -webkit-tap-highlight-color: transparent; }
+.body:active { background: var(--l3-surface-secondary); }
+@media (hover: hover) { .body:hover { background: var(--l3-surface-secondary); } }
 
 /* Head: art 20, 8 to the name (Label 12) over the tags (4 below for an expiry, 6 for an event; tags 4 apart). */
 .head { display: flex; align-items: center; gap: var(--l3-spacing-08); }
 .text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--l3-spacing-04); }
 .text[data-event] { gap: var(--l3-spacing-06); }
+/* The event card's head as the timeline card's: the text, then the labelled buttons 12 to the right. */
+.eventHead { gap: var(--l3-spacing-12); }
 .name { margin: 0; max-width: 100%; font: var(--l3-text-label-12); color: var(--l3-content-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--l3-spacing-04); } /* wraps on narrow phones (360) rather than running under the buttons */
 /* Figma's grey tag: L3 Tag neutral tertiary, its label in content-secondary (L3's is content-primary — L3 gap). */
@@ -4765,8 +4769,9 @@ h�Ҝÿ}�`l��&0:s9Ї�Guw�,�H&��Z�qؒ~�y�Jot��
 /* Figma 12379:65870: the name row (art 20, 8, name) 6 over the tags. */
 .tlHead { display: flex; align-items: center; gap: var(--l3-spacing-08); max-width: 100%; min-width: 0; }
 .tlBody[data-tappable] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.tlBody[data-tappable]:active { background: var(--l3-surface-secondary); }
-@media (hover: hover) { .tlBody[data-tappable]:hover { background: var(--l3-surface-secondary); } }
+.tlBody { -webkit-tap-highlight-color: transparent; }
+.tlBody:active { background: var(--l3-surface-secondary); }
+@media (hover: hover) { .tlBody:hover { background: var(--l3-surface-secondary); } }
 .tlMain { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--l3-spacing-08); }
 .tlText { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--l3-spacing-04); }
 .tlTags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--l3-spacing-04); }
@@ -4957,17 +4962,20 @@ function NoteLines({ lines }: { lines: readonly string[] }) {
 }
 
 /**
- * An event on View all: art 20, the name (Label 12) over “Event” (grey) and its Forecast tag (“Forecast: Bearish”, the
- * trend arrow), 6 apart; option chain + ScalpPro (24 × 24) on the right. Under a hairline the bulb note (“Last time,
+ * An event on View all, laid out as the timeline card (Figma 12379:65870): art 20 and the name (Label 12) 8 apart, 6 over
+ * “Event” (grey) and its Forecast tag (“Forecast: Bearish”, the trend arrow); option chain + ScalpPro on the right as
+ * labelled round buttons, 12 from the text. Under a hairline the bulb note (“Last time,
  * Crude oil has moved ▼ 4.5%”). Tags wrap on a narrow phone rather than running under the buttons.
  */
 function EventCard({ item, onOptionChain, onScalper }: Actions & { item: AllEventsItem }) {
   return <Card padding="none" className={styles.card}>
     <div className={styles.body} data-note={Boolean(item.note) || undefined}>
-      <div className={styles.head}>
-        <img src={item.image} alt="" className={styles.art} />
+      <div className={[styles.head, styles.eventHead].join(' ')}>
         <div className={styles.text} data-event>
-          <p className={styles.name}>{item.name}</p>
+          <div className={styles.tlHead}>
+            <img src={item.image} alt="" className={styles.art} />
+            <p className={styles.name}>{item.name}</p>
+          </div>
           <div className={styles.tags}>
             <Tag variant="tertiary" size="sm" className={styles.greyTag}>{t('eventsToday.event')}</Tag>
             {item.tag && (() => {
@@ -4979,7 +4987,7 @@ function EventCard({ item, onOptionChain, onScalper }: Actions & { item: AllEven
             })()}
           </div>
         </div>
-        {item.actions && <RowActions name={item.name} chain onOptionChain={onOptionChain} onScalper={onScalper} />}
+        {item.actions && <RowActions name={item.name} chain labelled onOptionChain={onOptionChain} onScalper={onScalper} />}
       </div>
       {item.note && <div className={styles.footer}>
         <span className={styles.rule} />
