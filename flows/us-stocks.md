@@ -22976,7 +22976,13 @@ export function UsMainNav({ value }: { value: Section }) {
   "mf.us.soonSub": "Buy Apple, NVIDIA & more from India",
   "mf.us.closed": "CLOSED",
   "mf.us.closedHeadline": "Opens at 8:00 PM IST",
-  "mf.us.holidayHeadline": "Closed today · US holiday"
+  "mf.us.holidayHeadline": "Closed today · US holiday",
+  "mf.profile": "Profile",
+  "mf.shortcuts.label": "Fund categories",
+  "mf.shortcuts.all": "All funds",
+  "mf.shortcuts.high": "High returns",
+  "mf.shortcuts.tax": "Tax savings",
+  "mf.shortcuts.large": "Large cap"
 }
 ```
 
@@ -28159,6 +28165,43 @@ export function RiskBullets({ className, link = true }: { className?: string; li
 }
 ```
 
+### `src/flows/us-stocks/screens/entry/MfTopBar.module.css`
+
+```css
+/* Mutual Fund home's top bar (2 Dec, user: "match the header with home page & F&O home page, the layout should not
+   jump"): the same bar as Stocks / F&O home — profile initials, then search and the wallet — at the same height. */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  height: var(--app-topbar-height);
+  padding-inline: var(--l3-spacing-16);
+}
+
+.profile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--app-stocks-topbar-avatar);
+  height: var(--app-stocks-topbar-avatar);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-accent-indigo-light);
+  box-shadow: inset 0 0 0 1px var(--l3-border-accent-indigo-default); /* 1px ring, as on Stocks */
+  color: var(--l3-content-accent-indigo-default);
+  font: var(--l3-text-label-14);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
+}
+.profile:active { transform: scale(var(--l3-motion-scale-press-default)); }
+.profile:focus-visible { outline: 2px solid var(--l3-content-primary); outline-offset: 2px; }
+
+.gap { flex: 1; }
+```
+
 ### `src/flows/us-stocks/screens/entry/MutualFundHome.module.css`
 
 ```css
@@ -28171,12 +28214,13 @@ export function RiskBullets({ className, link = true }: { className?: string; li
 
 .topSection {
   gap: var(--l3-spacing-24);
-  padding: var(--l3-spacing-16) var(--l3-spacing-16) var(--l3-spacing-32); /* 16 under the top bar, so the holdings don't sit on its title */
+  padding: var(--l3-spacing-16) 0 var(--l3-spacing-32); /* 16 under the top bar; no side padding: the holdings bring their 16, the shortcuts (ShortcutCircles) their own */
   flex-direction: column;
   display: flex;
 }
 
 .holdings {
+  padding-inline: var(--l3-spacing-16);
   justify-content: space-between;
   align-items: flex-end;
   display: flex;
@@ -28903,6 +28947,9 @@ import { Move } from './components/Primitives'
 import { entryUrl } from './entryAssets'
 import { arrowForward, chevronRight } from './icons'
 import styles from './MutualFundHome.module.css'
+import topBar from './MfTopBar.module.css'
+import { ShortcutCircles } from '../../../../shared/ui/ShortcutCircles'
+import { user } from '../../../../shared/data/user'
 import { SearchWalletActions } from '../../../../shared/ui/TopBarAction'
 import { useUsJourney } from '../../../../shared/userStatus'
 import { useUsNav } from '../../nav'
@@ -28912,6 +28959,9 @@ import { UsBanner, type UsBannerCopy } from '../../../../shared/ui/UsBanner'
 
 /** Stocks home, US tab: where the US markets banner goes. */
 const US_HOME = 'stocks-09'
+/** The profile, from the initials (as on Stocks / F&O home). */
+const PROFILE = 'profile-01'
+const initials = user.name.split(' ').map((name) => name[0]).join('')
 /** The US markets banner's strings (mf.us.*). */
 const usBannerCopy = (): UsBannerCopy => ({ eyebrow: t('mf.us.eyebrow'), live: t('mf.us.live'), headline: t('mf.us.headline'), sub: t('mf.us.sub'), soon: t('mf.us.soon'), soonHeadline: t('mf.us.soonHeadline'), soonSub: t('mf.us.soonSub'), closed: t('mf.us.closed'), closedHeadline: t('mf.us.closedHeadline'), holidayHeadline: t('mf.us.holidayHeadline') })
 
@@ -28954,11 +29004,11 @@ function QuantMark({ variant = 1 }: { variant?: 1 | 2 }) {
   )
 }
 
-const categories = [
-  { label: ['All', 'Funds'], icon: 'all-funds.svg' },
-  { label: ['High', 'Returns'], icon: 'high-returns.svg' },
-  { label: ['Tax', 'Savings'], icon: 'tax-savings.svg' },
-  { label: ['Large', 'Cap'], icon: 'large-cap.svg' },
+const categories: { id: 'all' | 'high' | 'tax' | 'large'; icon: string }[] = [
+  { id: 'all', icon: 'all-funds.svg' },
+  { id: 'high', icon: 'high-returns.svg' },
+  { id: 'tax', icon: 'tax-savings.svg' },
+  { id: 'large', icon: 'large-cap.svg' },
 ]
 
 /** A section title; with `seeAll` it sits in a row with the "See all" button, without it it is the bare heading. */
@@ -28988,11 +29038,13 @@ export function MutualFundHomeScreen() {
       label="Mutual funds"
       surface="primary"
       header={
-        // Same top bar as every navbar tab (Market, Portfolio): the title, then the shared search and wallet.
-        <Actionbar
-          title={t('mf.title')}
-          actions={<SearchWalletActions searchLabel={t('portfolio.search')} walletLabel={t('portfolio.wallet')} onSearch={() => go(SEARCH)} onWallet={() => go(usActive ? WALLET_US : WALLET)} />}
-        />
+        // The same top bar as Stocks / F&O home (2 Dec, user: the header must not jump between tabs): profile
+        // initials, then the shared search and wallet, at the same height.
+        <header className={topBar.bar}>
+          <button type="button" className={topBar.profile} aria-label={t('mf.profile')} onClick={() => go(PROFILE)}>{initials}</button>
+          <span className={topBar.gap} aria-hidden="true" />
+          <SearchWalletActions searchLabel={t('portfolio.search')} walletLabel={t('portfolio.wallet')} onSearch={() => go(SEARCH)} onWallet={() => go(usActive ? WALLET_US : WALLET)} />
+        </header>
       }
       gesture="none"
       footer={
@@ -29024,20 +29076,13 @@ export function MutualFundHomeScreen() {
               <Icon icon={arrowForward} size={20} />
             </button>
           </div>
-          <div className={styles.categories}>
-            {categories.map((category) => (
-              <button key={category.icon} type="button" className={styles.category}>
-                <span className={styles.categoryIcon}>
-                  <InlineSvg src={mfPath(category.icon)} w={20} />
-                </span>
-                <span>
-                  {category.label[0]}
-                  <br />
-                  {category.label[1]}
-                </span>
-              </button>
-            ))}
-          </div>
+          {/* The Stocks / F&O home shortcuts (2 Dec, user: "same design style as home shortcuts"): the shared row, Stocks' disc. */}
+          <ShortcutCircles
+            look="mini"
+            tone="in"
+            label={t('mf.shortcuts.label')}
+            items={categories.map((category) => ({ id: category.id, label: t(`mf.shortcuts.${category.id}`), icon: <InlineSvg src={mfPath(category.icon)} w={16} /> /* the art fills its box; Home's sits ~16 wide inside 24 */ }))}
+          />
         </div>
         <div className={styles.content}>
           {/* The US markets banner, shared with the F&O home (1 Dec, user: use it here in place of the mascot one). → US Stocks home, US tab. */}
@@ -78750,6 +78795,146 @@ export function SheetHost({ container, children }: { container: HTMLElement | nu
         </BottomSheet>
       )}
     </SheetHostContext.Provider>
+  )
+}
+```
+
+### `src/shared/ui/ShortcutCircles.module.css`
+
+```css
+/* Shortcut circles (ShortcutCircles.tsx) — the Stocks Home's V6 look (flows/stocks/components/Home.module.css, "Small
+   circles"). FLAG: raw mix / shadow values, as there (L3 has no coloured elevation or edge wash). */
+
+.cell {
+  --ring: var(--l3-content-accent-us-stock-default);
+}
+.cell[data-tone='in'] {
+  --ring: var(--l3-content-accent-success-default);
+}
+
+/* The whole cell is the tap target: no card of its own (Figma 6754:62886 has none), rounded so its press layer isn't a hard box. */
+.cell > .tap.tap.tap.tap { /* beats F&O Home's .flatCards ring on clickable cards */
+  border-radius: var(--l3-radius-12);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  padding-block: var(--l3-spacing-04);
+  text-align: center;
+}
+
+.circle {
+  display: inline-flex;
+}
+
+/* Figma 6754:62886 (24 Nov, user: "copy this exact design"): a 40 disc on surface-primary, a 1px subtle edge, a very
+   soft glow; the 20 icon centred. FLAG (L3 gap): the 16 glow is a raw value (L3 has no such elevation). */
+.disc.disc {
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light), 0 0 var(--l3-spacing-16) color-mix(in srgb, var(--l3-content-secondary) 6%, transparent);
+}
+
+/* The 20 icon (Avatar's icon slot for a 40 avatar). */
+.disc.disc > * {
+  width: var(--l3-icon-size-20);
+  height: var(--l3-icon-size-20);
+}
+
+/* The icon's colour is set on its own wrapper: L3 Avatar colours its icon slot itself. Artwork (an img) keeps its own colours. */
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--l3-icon-size-20);
+  height: var(--l3-icon-size-20);
+  color: var(--ring);
+}
+.icon > img {
+  display: block;
+}
+
+.label {
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-secondary);
+  white-space: nowrap;
+}
+
+/* look 'mini' — the Stocks Home's V6 disc (flows/stocks/components/Home.module.css, [data-look='mini']), copied so F&O
+   home V2's shortcuts match it. FLAG: raw mix / shadow values, as there (L3 Avatar has no tinted edge or coloured elevation). */
+.cell[data-look='mini'] .circle {
+  position: relative;
+  isolation: isolate;
+}
+/* The 1px edge outside the disc: the market's colour at 30% at the top, fading to the surface at the foot. */
+.cell[data-look='mini'] .circle::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -1px; /* 1px edge */
+  border-radius: var(--l3-radius-full);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--ring) 30%, var(--l3-surface-primary)), var(--l3-surface-primary));
+}
+.cell[data-look='mini'] .disc.disc {
+  background:
+    linear-gradient(to bottom, transparent, color-mix(in srgb, var(--l3-border-light) 20%, transparent)),
+    var(--l3-surface-primary);
+  box-shadow: 0 4px 4px color-mix(in srgb, var(--ring) 4%, transparent);
+}
+/* The 24 art centred in the 40 disc (L3 gap: Avatar's icon slot is 20 for a 40 avatar). */
+.cell[data-look='mini'] .disc.disc > *,
+.cell[data-look='mini'] .icon {
+  width: var(--l3-icon-size-24);
+  height: var(--l3-icon-size-24);
+}
+```
+
+### `src/shared/ui/ShortcutCircles.tsx`
+
+```tsx
+// Shortcut circles: the Stocks Home's shortcut row (Shortcuts V6, Figma 6662:8516) as a shared part, so every home
+// that has a row of shortcuts draws them the same way (23 Nov, the user's call: F&O Home's shortcuts "same as the home
+// page"). Four across: a 40 disc (white easing to a light grey, a 1px edge in the market's colour fading out, a very
+// soft shadow) with a 24 icon in the market's colour, its name under it in secondary text. The whole cell is the tap target.
+// Built from L3: the disc is an L3 Avatar (Type Icon, 40), the tap target a flat L3 Card, the layout Inset + Grid.
+// FLAG (L3 gap): the disc's wash, edge and shadow are local (L3 Avatar has no such look); the Stocks Home still draws
+// its own copy (flows/stocks/components/Instruments.tsx, look 'mini') — move it onto this part when that flow is next touched.
+import type { ReactNode } from 'react'
+import { Avatar } from '@l3/components/Avatar'
+import { Card } from '@l3/components/Card'
+import { Grid } from '@l3/components/Grid'
+import { Inset } from '@l3/components/Inset'
+import styles from './ShortcutCircles.module.css'
+
+export type ShortcutCircle = { id: string; label: string; /** A 24 icon (L3 Icon); it takes the market's colour. */ icon: ReactNode }
+
+/** `tone`: the market's colour for the icons and the disc's edge — `in` green (Indian markets), `us` blue (US Stocks).
+ *  `look`: 'plain' (default, Figma 6754:62886: a grey hairline edge) or 'mini' — the Stocks Home's V6 disc exactly
+ *  (flows/stocks/components/Home.module.css, [data-look='mini']): a 1px edge in the market's colour fading to the
+ *  surface, a faint wash and a soft shadow of that colour, a 24 icon (the two-tone art). */
+export function ShortcutCircles({ items, tone, label, onOpen, look = 'plain' }: { items: ShortcutCircle[]; tone: 'in' | 'us'; label: string; onOpen?: (id: string) => void; look?: 'plain' | 'mini' }) {
+  return (
+    <Inset paddingInline="16" paddingBlock="00">
+      <Grid columns={4} gap="08" role="list" aria-label={label}>
+        {items.map((item) => (
+          <div key={item.id} role="listitem" className={styles.cell} data-tone={tone} data-look={look}>
+            <Card variant="flat" padding="none" className={styles.tap} onClick={() => onOpen?.(item.id)}>
+              <span className={styles.body}>
+                <span className={styles.circle}>
+                  <Avatar size={40} className={styles.disc} icon={<span className={styles.icon}>{item.icon}</span>} />
+                </span>
+                <span className={styles.label}>{item.label}</span>
+              </span>
+            </Card>
+          </div>
+        ))}
+      </Grid>
+    </Inset>
   )
 }
 ```
