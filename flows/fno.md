@@ -8234,16 +8234,36 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
   grid-template-columns: auto 1fr;
   gap: 0;
 }
+/* The Zing card's slide-in (2 Dec, the user): --zing-on goes 0 → 1, so the card moves in from the left while the index
+   cards' start (padding and fade) moves right with it — the card pushes them. Registered so it animates. */
+@property --zing-on {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+.bigCards > div {
+  transition: --zing-on var(--l3-motion-duration-long) var(--l3-motion-easing-standard);
+}
+.bigCards > div[data-zing='out'] {
+  --zing-on: 0;
+}
 .bigCards > div > :first-child {
   grid-area: 1 / 1;
   position: relative;
   z-index: 1;
+  translate: calc((var(--zing-on) - 1) * 100%) 0;
 }
 .bigCards > div > :last-child {
   grid-area: 1 / 1 / 2 / -1;
-  padding-inline-start: calc(var(--zing-w, 0px) + var(--l3-spacing-16));
-  -webkit-mask-image: linear-gradient(to right, transparent calc(var(--zing-w, 0px) - var(--l3-spacing-08)), var(--l3-content-primary) calc(var(--zing-w, 0px) + var(--l3-spacing-16)));
-  mask-image: linear-gradient(to right, transparent calc(var(--zing-w, 0px) - var(--l3-spacing-08)), var(--l3-content-primary) calc(var(--zing-w, 0px) + var(--l3-spacing-16)));
+  --zing-x: calc(var(--zing-w, 0px) * var(--zing-on));
+  padding-inline-start: calc(var(--zing-x) + var(--l3-spacing-16));
+  -webkit-mask-image: linear-gradient(to right, transparent calc(var(--zing-x) - var(--l3-spacing-08)), var(--l3-content-primary) calc(var(--zing-x) + var(--l3-spacing-16)));
+  mask-image: linear-gradient(to right, transparent calc(var(--zing-x) - var(--l3-spacing-08)), var(--l3-content-primary) calc(var(--zing-x) + var(--l3-spacing-16)));
+}
+@media (prefers-reduced-motion: reduce) {
+  .bigCards > div {
+    transition: none;
+  }
 }
 
 
@@ -8348,7 +8368,7 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
 // - PnlHero: Stocks' holdings hero for F&O — "<PRODUCT> • TOTAL P&L" (tap: Total ⇄ Today), the P&L with ↗ (opens
 //   Positions), the change as a rounded tag, the product's wash rising to the rounded foot, and its last row the Zing
 //   card and the index (or commodity) cards.
-import { useCallback, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Card } from '@l3/components/Card'
 import { Icon } from '@l3/components/Icon'
 import { MaskIcon } from '@l3/components/MaskIcon'
@@ -8384,6 +8404,8 @@ export function TopBarV2({ initials, onProfile, onSearch, onWallet, onDash }: To
   )
 }
 
+/** How long the F&O home shows the index cards alone before the Zing card slides in. */
+const ZING_DELAY_MS = 500
 /** Equity / Commodities / Strategies as underline tabs in equal thirds, each with its product icon (V1's), under the top
  * bar (Stocks' IN / US tabs). */
 const productIcon: Record<Product, string> = { equity, commodities, strategies }
@@ -8448,6 +8470,8 @@ export function ScrollTicker({ product, shown, onTicker }: { product: Exclude<Pr
 }
 
 type HeroProps = {
+  /** A copy beside the page during a swipe (Home's peek): the Zing card stays hidden there. */
+  peek?: boolean
   /** Equity or Commodities: the Strategies tab has no hero (it lists strategies only). */
   product: Exclude<Product, 'strategies'>
   /** The P&L block (amount and tag) → F&O Positions. */
@@ -8456,8 +8480,18 @@ type HeroProps = {
   onTicker: (name: string) => void
 }
 
-export function PnlHero({ product, onPositions, onTicker }: HeroProps) {
+export function PnlHero({ product, peek = false, onPositions, onTicker }: HeroProps) {
   const [today, setToday] = useState(false)
+  // The Zing card is hidden by default: on landing on a product's page (opening the home, a tab tap or a swipe) it
+  // slides in from the left after a beat and pushes the index cards right (2 Dec, the user). Never on a swipe's peek,
+  // so the page being swiped in shows it hidden until it lands. `zingFor` is the product it has come in for.
+  const [zingFor, setZingFor] = useState<Product | null>(null)
+  useEffect(() => {
+    if (peek) return
+    const timer = window.setTimeout(() => setZingFor(product), ZING_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [product, peek])
+  const zingIn = !peek && zingFor === product
   // The index cards index cards scroll under the Zing card (not cut off beside it). The rail starts where the Zing card
   // ends; its width (--zing-w) is measured, as it hugs its content.
   const underZing = useCallback((box: HTMLDivElement | null) => {
@@ -8495,7 +8529,7 @@ export function PnlHero({ product, onPositions, onTicker }: HeroProps) {
       {/* "Hero cards" (30 Nov, the user; V2 final 1 Dec): F&O home V1's big cards as they are — the Zing card from the
           left edge, then the index cards in a sideways rail. V1 (Zing chip + ticker capsule, pinned under the tabs on
           scroll) is archived in fno/archive/HeroTickerV1.tsx. */}
-      <div ref={underZing} className={styles.bigCards} data-hero-cards=""><MarketIndices key={product} onDestination={onTicker} items={heroIndices[product]} /></div>
+      <div ref={underZing} className={styles.bigCards} data-hero-cards=""><MarketIndices key={product} onDestination={onTicker} items={heroIndices[product]} zingIntro={zingIn ? 'in' : 'out'} /></div>
     </section>
   )
 }
@@ -8534,13 +8568,14 @@ export function Overview({ onDestination, onPositions }: { onDestination: (name:
 }
 
 /** The Zing signals card, then the index cards (NIFTY 50, SENSEX …) in a sideways row. F&O home and Positions. */
-/** `items`: which cards (default: V1's mixed list; the V2 hero passes the product's own). */
-export function MarketIndices({ onDestination, items = indices }: { onDestination: (name: string) => void; items?: typeof indices }) {
-  return <div className={styles.indices}>
+/** `items`: which cards (default: V1's mixed list; the V2 hero passes the product's own). `zing`: the V2 hero slides the
+ * Zing card in from the left after landing (`zingIntro`: 'out' → 'in'); its CSS (HomeTopV2.module.css) does the motion. */
+export function MarketIndices({ onDestination, items = indices, zingIntro }: { onDestination: (name: string) => void; items?: typeof indices; zingIntro?: 'in' | 'out' }) {
+  return <div className={styles.indices} data-zing={zingIntro}>
     <Card onClick={() => onDestination(t('signals'))} className={styles.zing}><img src={zing} alt="Zing" /><Tag color="zing" variant="secondary" size="sm">{t('signals')}</Tag></Card>
     <div className={styles.indexRail}>
       {items.map((index) => <Card key={index.name} onClick={() => onDestination(index.name)} className={styles.indexCard}>
-        <Stack direction="horizontal" gap="04" align="center" justify="between"><p className={styles.secondaryLabel}>{index.name}</p><Tag color="discover" variant="secondary" size="sm">{index.expiry}</Tag></Stack>
+        <Stack direction="horizontal" gap="04" align="center" justify="between"><p className={styles.secondaryLabel}>{index.name}</p><Tag color="discover" variant="tertiary" size="sm">{index.expiry}</Tag></Stack>
         <Stack direction="horizontal" gap="04" align="center"><span className={styles.label}>{index.price}</span><PriceChange value={index.change} unit="number" size="sm" /><span className={index.change < 0 ? styles.down : styles.up}>({index.percent})</span></Stack>
       </Card>)}
     </div>
@@ -14888,7 +14923,7 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
   // One product's page: the V2 hero (not on Strategies), then its feed. `peek`: a copy beside the page during a swipe,
   // without the data-fno marks (scrolling and measuring find the shown page only).
   const pageFor = (p: Product, peek = false) => <>
-    {v2 && p !== 'strategies' && <div data-fno={peek ? undefined : 'top'}><PnlHero product={p} onPositions={onPositions} onTicker={open} /></div>}
+    {v2 && p !== 'strategies' && <div data-fno={peek ? undefined : 'top'}><PnlHero product={p} peek={peek} onPositions={onPositions} onTicker={open} /></div>}
     <div data-fno={peek ? undefined : 'content'}>
       {p === 'equity' && <Stack gap="32" className={styles.feed}>
         {!peek && feedStart}
