@@ -1457,6 +1457,27 @@ D�W�k��&�� �?��DQ�y�� !i� ���n]�G��FS�
 </svg>
 ```
 
+### `src/flows/stocks/assets/in/instruments/scalppro.svg`
+
+```tsx
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- ScalpPro (3 Dec): F&O's ScalpPro icon (a chart frame with a bolt), drawn in the instruments' two-tone green. -->
+<rect x="3.6" y="3.6" width="16.8" height="16.8" rx="2.2" fill="url(#fill_scalppro)" stroke="url(#line_scalppro)" stroke-width="1.4"/>
+<path d="m4.2 17.4 4.4-4.2 4.4 4.2 6.8-6.6" stroke="url(#line_scalppro)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="m10.8 10.3-1.5-.1a.4.4 0 0 1-.3-.65l3.4-4.4a.45.45 0 0 1 .8.36l-.5 2.9 1.8.1a.4.4 0 0 1 .27.68l-3.7 4a.43.43 0 0 1-.74-.4l.47-2.5Z" fill="url(#line_scalppro)"/>
+<defs>
+<linearGradient id="fill_scalppro" x1="6" y1="6" x2="18" y2="20" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0C8A4F" stop-opacity="0.07"/>
+<stop offset="1" stop-color="#0C8A4F" stop-opacity="0.2"/>
+</linearGradient>
+<linearGradient id="line_scalppro" x1="5" y1="5" x2="19" y2="19" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6FCB9F"/>
+<stop offset="1" stop-color="#0C8A4F"/>
+</linearGradient>
+</defs>
+</svg>
+```
+
 ### `src/flows/stocks/assets/in/instruments/smart-invest-dark.svg`
 
 ```tsx
@@ -1586,6 +1607,28 @@ D�W�k��&�� �?��DQ�y�� !i� ���n]�G��FS�
 <stop offset="1" stop-color="#0C8A4F" stop-opacity="0.2"/>
 </linearGradient>
 <linearGradient id="line_watchlist" x1="5" y1="5" x2="19" y2="19" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6FCB9F"/>
+<stop offset="1" stop-color="#0C8A4F"/>
+</linearGradient>
+</defs>
+</svg>
+```
+
+### `src/flows/stocks/assets/in/instruments/zing.svg`
+
+```tsx
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- Zing (3 Dec): the Zing logo's mark (arrow over a base, a Z), both parts outlined, drawn in the instruments' two-tone green. -->
+<g transform="translate(4.2 1.7) scale(1.35)">
+<path d="M4.9 7.8 6.66 9.55l4.22-4.22L6.66 1.11 4.9 2.87l1.21 1.22H.68v2.49h5.43L4.9 7.8Z" fill="url(#fill_zing)" stroke="url(#line_zing)" stroke-width="1.04" stroke-linejoin="round"/>
+<path d="m5.76 10.46-1.22 1.22h6.22v2.49H.68v-2.15L3.99 8.7l1.77 1.76Z" fill="url(#fill_zing)" stroke="url(#line_zing)" stroke-width="1.04" stroke-linejoin="round"/>
+</g>
+<defs>
+<linearGradient id="fill_zing" x1="1" y1="1" x2="11" y2="15" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0C8A4F" stop-opacity="0.07"/>
+<stop offset="1" stop-color="#0C8A4F" stop-opacity="0.2"/>
+</linearGradient>
+<linearGradient id="line_zing" x1="1" y1="1" x2="11" y2="14" gradientUnits="userSpaceOnUse">
 <stop stop-color="#6FCB9F"/>
 <stop offset="1" stop-color="#0C8A4F"/>
 </linearGradient>
@@ -22009,6 +22052,12 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
 
 /* ---- Shortcuts V3: instruments (icon circles) + feature chips (Figma 6631:16280, components/Instruments.tsx) ---- */
 
+/* A quarter of the row less the three gaps between four cells (InstrumentRow's wrapping Stack, gap 08): four to a row, a short
+   last row centred. */
+.instrumentCell {
+  width: calc((100% - 3 * var(--l3-spacing-08)) / 4);
+}
+
 /* One instrument: the whole cell is the tap target; rounded so its press layer isn't a hard box. */
 .instrument[data-variant='flat'][data-padding='none'] {
   border-radius: var(--l3-radius-12);
@@ -23157,8 +23206,8 @@ export function InShortcutsF1({ onMutualFunds, onFno, onCommodities }: InShortcu
 import type { ReactNode } from 'react'
 import { Avatar } from '@l3/components/Avatar'
 import { Card } from '@l3/components/Card'
-import { Grid } from '@l3/components/Grid'
 import { Inset } from '@l3/components/Inset'
+import { Stack } from '@l3/components/Stack'
 import { Tab } from '@l3/components/Tabs'
 import { Tag } from '@l3/components/Tag'
 import { t } from '../copy'
@@ -23171,13 +23220,16 @@ export type FeatureChip = { id: string; label: string; /** A small (16) icon bef
  * `mini` (V6, Figma 6662:8516): a smaller (40) disc, white easing to a light grey, a hairline edge in the market's colour; no "New" tag. */
 export type InstrumentLook = 'solid' | 'ring' | 'soft' | 'mini'
 
-/** Four instruments across the page's width: icon in a circle, name under it. `tone` tints the icons with the market's colour. */
+/** Four instruments across the page's width: icon in a circle, name under it. `tone` tints the icons with the market's colour.
+ * Rows of four; a last row that isn't full is centred (3 Dec, for the archived "Shortcuts shown" — the grid now stays at 8, with
+ * fallbacks filling removed shortcuts). L3 gap: Grid can't centre a short last row, so this is a wrapping Stack (justify center) whose cells are a
+ * quarter of the row less the gaps (.instrumentCell) — the same widths and gaps the 4-column Grid gave. */
 export function InstrumentRow({ items, tone, label, onOpen, look = 'solid' }: { items: Instrument[]; tone: 'in' | 'us'; label: string; onOpen?: (id: string) => void; look?: InstrumentLook }) {
   return (
     <Inset paddingInline="16" paddingBlock="00">
-      <Grid columns={4} gap="08" role="list" aria-label={label}>
+      <Stack direction="horizontal" wrap justify="center" gap="08" role="list" aria-label={label}>
         {items.map((item) => (
-          <div key={item.id} role="listitem" data-tone={tone} data-look={look}>
+          <div key={item.id} role="listitem" className={styles.instrumentCell} data-tone={tone} data-look={look}>
             <Card variant="flat" padding="none" className={styles.instrument} onClick={() => onOpen?.(item.id)}>
               <span className={styles.instrumentBody}>
                 <span className={styles.instrumentCircle}>
@@ -23189,7 +23241,7 @@ export function InstrumentRow({ items, tone, label, onOpen, look = 'solid' }: { 
             </Card>
           </div>
         ))}
-      </Grid>
+      </Stack>
     </Inset>
   )
 }
@@ -30850,6 +30902,7 @@ export function useLiveHeatmap(symbols: string[] = heatSymbols): HeatValue[] {
   "f3.us.themes": "Themes",
   "f3.us.fractional": "Fractional",
   "f3.chips.tradeIdeas": "Trade Ideas",
+  "f3.in.scalpPro": "ScalpPro",
   "f3.chips.smartInvest": "Smart Invest",
   "f3.chips.marketHours": "Market hours",
   "f3.chips.sectors": "Sectors",
@@ -30872,6 +30925,7 @@ export function useLiveHeatmap(symbols: string[] = heatSymbols): HeatValue[] {
   "us.soon.review.note": "We'll notify you once your account is activated",
   "us.soon.ready.title": "All set! We'll notify you at launch",
   "f3.in.ipoNew": "{count} New",
+  "f3.in.zingSignals": "{count} Signals",
   "stock.fno": "F&O",
   "stock.optionChain": "Option Chain",
   "stock.scalpPro": "ScalpPro",
@@ -31257,6 +31311,8 @@ export function priceSeries(page: StockPageData, range: ChartRange, price: numbe
 
 /** IPOs open or opening soon: the count on Home's IPO shortcut tag ("5 New"). API: GET /ipos?status=open,upcoming → its length. */
 export const newIpoCount = 5
+/** Zing signals live now: the count on the Zing fallback shortcut's tag ("3 Signals", 3 Dec). The backend's number. */
+export const zingSignalCount = 3
 
 /** F&O on the stock page (26 Nov, from the live app): stocks traded in F&O get a third tab with their open interest
  *  and the most traded options. */
@@ -31399,7 +31455,7 @@ function StockPageFromAnywhere({ onBack, ...props }: ComponentProps<typeof Stock
   return <StockPage {...props} onBack={() => { if (!preview.back?.()) onBack() }} />
 }
 
-const chrome = (go: Go) => ({ onStock: (sym: string) => { openStock(sym); go('stocks-32') }, onTab: (t: Parameters<typeof goToTab>[1]) => goToTab(go, t), onSearch: (m: 'in' | 'us') => go(searchFor(m)), onProfile: () => go('profile-01'), onWatchlist: () => go('market-11'), onCommodities: () => go('fno-08'), onAddMoney: () => go('deposit-01'), onIdea: (id: string) => go(ideaScreenId(id)), onWallet: (m: 'in' | 'us') => go(m === 'in' ? INR_WALLET : 'us-stocks-54') })
+const chrome = (go: Go) => ({ onStock: (sym: string) => { openStock(sym); go('stocks-32') }, onTab: (t: Parameters<typeof goToTab>[1]) => goToTab(go, t), onSearch: (m: 'in' | 'us') => go(searchFor(m)), onProfile: () => go('profile-01'), onWatchlist: () => go('market-11'), onCommodities: () => go('fno-08'), onZing: () => go('fno-39'), onScalpPro: () => go('fno-05'), onAddMoney: () => go('deposit-01'), onIdea: (id: string) => go(ideaScreenId(id)), onWallet: (m: 'in' | 'us') => go(m === 'in' ? INR_WALLET : 'us-stocks-54') })
 
 /** Wallet icon on the US tab, by where the user is (screens of the US Stocks flow): Indian wallet · under review · failed · $0 · funded. */
 // The Indian stock page's Buy / Sell open the shared order pad (US Stocks flow) in its Indian version (23 Nov, the
@@ -31510,6 +31566,9 @@ export const stocks: Flow = {
     // switcher pill + outlined-selected chips); the V1 hand-made switcher stays in UsHome.tsx behind US_CHIPS_V1.
     // Archived 18 Nov (the user's call): "US shortcuts" — the round US shortcuts under the V17 / V18 hero are always
     // shown; the off state stays in UsHomeF1.tsx behind US_SHORTCUTS_ON.
+    // Shortcuts are backend controlled (3 Dec): when some are removed, fallback shortcuts fill their places so the grid stays
+    // at 8 — Zing, then ScalpPro. Archived the same day (the user's call): "Shortcuts shown" (8 → 3, short last row centred).
+    { id: 'shortcutFallback', group: 'Home', label: 'Shortcuts removed', values: [{ value: '0', label: 'None' }, { value: '1', label: '1 · Zing fills' }, { value: '2', label: '2 · Zing + ScalpPro fill' }], default: '0', floatOn: HOME_SCREEN_IDS },
     { id: 'etfFlags', group: 'Home', label: 'ETF region flags', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off' },
     { id: 'switchGuide', group: 'Home', label: 'Market switch guide', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off' },
   ],
@@ -32574,6 +32633,9 @@ import inReferralArt from '../assets/in/instruments/referral.svg'
 import inReferralArtDark from '../assets/in/instruments/referral-dark.svg'
 import inWatchlistArt from '../assets/in/instruments/watchlist.svg'
 import inWatchlistArtDark from '../assets/in/instruments/watchlist-dark.svg'
+// Fallback shortcuts (3 Dec): one file each, light and dark alike (the art has no near-white fill).
+import inZingArt from '../assets/in/instruments/zing.svg'
+import inScalpProArt from '../assets/in/instruments/scalppro.svg'
 import etfsArt from '../assets/us/instruments/etfs.svg'
 import etfsArtDark from '../assets/us/instruments/etfs-dark.svg'
 import boostedEtfsArt from '../assets/us/instruments/boosted-etfs.svg'
@@ -32595,7 +32657,7 @@ import { neighbour, useSwipeBetween } from '../../../shared/ui/useSwipeBetween'
 import { UsComingSoon } from '../components/us/UsComingSoon'
 import { DEFAULT_SHORTCUTS, Shortcuts, TopMovers, Watchlists } from '../components/Discover'
 import { FeatureChips, InstrumentRow, type FeatureChip, type Instrument } from '../components/Instruments'
-import { productsClassic, products, productsF1, productsF1Us, productsWithInvest, productsWithUs, newIpoCount, type MoverList } from '../data'
+import { productsClassic, products, productsF1, productsF1Us, productsWithInvest, productsWithUs, newIpoCount, zingSignalCount, type MoverList } from '../data'
 import { t } from '../copy'
 import styles from './Home.module.css'
 
@@ -32628,6 +32690,10 @@ type Props = {
   onWallet?: (market: Market) => void
   /** V16 IND tab, the Commodities shortcut → the Commodities home. */
   onCommodities?: () => void
+  /** Fallback shortcut Zing → Zing signals (F&O). */
+  onZing?: () => void
+  /** Fallback shortcut ScalpPro → the Scalper (F&O). */
+  onScalpPro?: () => void
   /** V16 IND hero, Add money → the Add money screen (deposit-01). */
   onAddMoney?: () => void
   /** US tab: where the user is with US Stocks — picks the card on top and the toast (default: not activated). */
@@ -32710,7 +32776,17 @@ const riskAgreedThisSession = () => {
   try { return sessionStorage.getItem(RISK_AGREED_KEY) === '1' } catch { return false }
 }
 
-export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, onSearch, onWatchlist, onProfile, onWallet, onCommodities, onAddMoney, usState = 'activate', onActivateUs, onUsAddMoney, onUsHoldings, onInHoldings, onUsStock, onUsMarket, onUsTheme, onUsEtfs, onUsFractional, onUsEtf, onUsPicks, onUsBrands, onIdea, autoNext, sheet, introOnOpen = false }: Props) {
+/** Archived "Shortcuts shown" (3 Dec): 8 keeps every shortcut; fewer drops them from the end and centres the last row. */
+const SHORTCUT_COUNT = 8
+
+/** The backend dropped `removed` shortcuts (from the end, in the prototype): fallbacks fill their places, so the grid stays full. */
+function withFallbacks(items: Instrument[], removed: number, fallbacks: Instrument[]): Instrument[] {
+  const kept = items.slice(0, Math.max(0, items.length - removed))
+  const fill = fallbacks.filter((f) => !kept.some((k) => k.id === f.id)).slice(0, items.length - kept.length)
+  return [...kept, ...fill]
+}
+
+export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, onSearch, onWatchlist, onProfile, onWallet, onCommodities, onZing, onScalpPro, onAddMoney, usState = 'activate', onActivateUs, onUsAddMoney, onUsHoldings, onInHoldings, onUsStock, onUsMarket, onUsTheme, onUsEtfs, onUsFractional, onUsEtf, onUsPicks, onUsBrands, onIdea, autoNext, sheet, introOnOpen = false }: Props) {
   // Money on the way: its card opens the deposit explainer over Home (the timed move to "money ready" waits while it's open).
   const [explaining, setExplaining] = useState(false)
   const depositsOnTheWay = useDepositsOnTheWay()
@@ -33107,6 +33183,8 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
     if (id === 'mutual-funds') onTab?.('mutualFund')
     else if (id === 'fno') onTab?.('fno')
     else if (id === 'commodities') onCommodities?.()
+    else if (id === 'zing') onZing?.()
+    else if (id === 'scalppro') onScalpPro?.()
     else if (id === 'smart-invest') onProduct(id)
     else if (id === 'etfs') onUsEtfs?.()
     // Themes: the prototype has no list of themes, so the first one (AI). Fractional: its own page (us-stocks-99).
@@ -33124,6 +33202,11 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   // Shortcuts V3 (Figma 6631:16280, 19 Nov): what can be traded in the market on show as icon circles, then the features
   // as chips. Instruments open what the product cards did; of the chips, Analyst picks and Smart Invest lead somewhere
   // (the others have no screen in the prototype yet).
+  // Shortcuts are backend controlled (3 Dec). The grid always shows 8: when the backend drops some, fallback shortcuts take
+  // their places at the end — Zing first, then ScalpPro (prototype setting "Shortcuts removed": none · 1 · 2, dropped from
+  // the end). Archived the same day (the user's call): "Shortcuts shown" (8 → 3, a short last row centred) — InstrumentRow
+  // still centres a short row, SHORTCUT_COUNT below brings it back.
+  const removedShortcuts = Number(useFlowOption('stocks', 'shortcutFallback', '0')) || 0
   const shortcutsLook: string = DEFAULT_SHORTCUTS // circles; the Shortcuts setting archived 24 Nov (the user's call)
   // Instrument art has a dark version (23 Nov): the light one's near-white fill glares on a dark disc.
   const dark = useTheme().mode === 'dark'
@@ -33155,6 +33238,11 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
       { id: 'fractional', label: t('f3.us.fractional'), icon: art(dark ? fractionalArtDark : fractionalArt, msDonutSmallFill) },
     ],
   }
+  // The fallbacks, in the order they fill in (IND only: both are F&O tools).
+  const fallbackShortcuts: Instrument[] = [
+    { id: 'zing', label: t('f1.shortcuts.zing'), icon: art(inZingArt, msBoltFill), tag: t('f3.in.zingSignals', { count: zingSignalCount }) },
+    { id: 'scalppro', label: t('f3.in.scalpPro'), icon: art(inScalpProArt, msCandlestickChartFill) },
+  ]
   const featureChips: Record<Market, FeatureChip[]> = {
     in: [
       { id: 'trade-ideas', label: t('f3.chips.tradeIdeas'), icon: small(msLightbulbFill) },
@@ -33180,7 +33268,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   }
   const shortcutsBlock = (m: Market) => (
     <Stack gap="16">
-      <InstrumentRow look={instrumentLook} items={instruments[m]} tone={m} label={t('f3.instruments.label')} onOpen={onRowProduct} />
+      <InstrumentRow look={instrumentLook} items={withFallbacks(instruments[m], m === 'in' ? removedShortcuts : 0, fallbackShortcuts).slice(0, SHORTCUT_COUNT)} tone={m} label={t('f3.instruments.label')} onOpen={onRowProduct} />
       {/* The feature chips (Analyst picks · Watchlist · Referral …) are parked: the user will say where they go (19 Nov). */}
       {FEATURE_CHIPS_ON_HOME && <FeatureChips items={ringed ? featureChips[m] : featureChips[m].map(({ icon: _icon, ...chip }) => chip)} tone={m} raised={ringed} label={t('f3.features.label')} onOpen={onFeature} />}
     </Stack>

@@ -5516,10 +5516,13 @@ export function RowActions({ name, chain, compact, labelled, onOptionChain, onSc
 
 ```css
 /* Commodities tab, contract picker and Lot summary — flow-only pieces on L3 tokens. */
-/* Commodity shortcut (Figma 6754:63662): a 52 white circle, light outline, 32 art (no glow: L3 buttons have no drop shadow) — overrides the L3 Tertiary
-   button's size, shape and icon slot on purpose (same exception as the F&O ribbon tabs). */
-.shortcut.shortcut { width: var(--app-size-commodity-shortcut); height: var(--app-size-commodity-shortcut); min-width: var(--app-size-commodity-shortcut); padding: 0; --btn-radius: var(--l3-radius-full); --btn-surface: var(--l3-surface-primary); --btn-border: var(--l3-border-light); }
-.shortcut.shortcut > span { width: var(--l3-size-32); height: var(--l3-size-32); }
+/* Commodity shortcut (Figma 6754:63662): a 52 white circle, light outline, 32 art (no glow). 3 Dec: the circle is drawn here
+   (no longer an L3 Tertiary button) — the tap target is the whole cell, a flat L3 Card (.shortcutCell). */
+.shortcut { display: inline-flex; align-items: center; justify-content: center; width: var(--app-size-commodity-shortcut); height: var(--app-size-commodity-shortcut); border-radius: var(--l3-radius-full); background: var(--l3-surface-primary); box-shadow: inset 0 0 0 1px var(--l3-border-light); } /* 1px hairline */
+/* The whole cell taps (L3 Card flat: grey hover layer, press scale); rounded so the hover layer isn't a hard box, and no ring
+   from F&O Home's .flatCards. */
+.shortcutCell.shortcutCell.shortcutCell.shortcutCell.shortcutCell { border-radius: var(--l3-radius-12); box-shadow: none; }
+.shortcutBody { padding-block: var(--l3-spacing-04); }
 .shortcutArt { display: block; width: var(--l3-size-32); height: var(--l3-size-32); object-fit: contain; }
 .change { font: var(--l3-text-label-10); }
 .meta { font: var(--l3-text-label-12); color: var(--l3-content-tertiary); white-space: nowrap; }
@@ -5792,7 +5795,7 @@ export function CommodityHeatmap({ onOpen, onViewAll }: { onOpen: (name: string)
 ### `src/flows/fno/commodities/components/CommodityShortcuts.tsx`
 
 ```tsx
-import { Button } from '@l3/components/Button'
+import { Card } from '@l3/components/Card'
 import { Grid } from '@l3/components/Grid'
 import { Inset } from '@l3/components/Inset'
 import { Stack } from '@l3/components/Stack'
@@ -5801,16 +5804,22 @@ import { commodities, type Commodity } from '../data'
 import parts from '../../components/HomeParts.module.css'
 import styles from './Commodities.module.css'
 
-/** Gold · Silver · Crude Oil · Natural Gas, four across: artwork in a round Tertiary button, the name and the day's change
- *  under it. Its own 16-gutter 4-column Grid (24 Nov: the shared .shortcuts class lost its row when Equity moved to ShortcutCircles). */
+/** Gold · Silver · Crude Oil · Natural Gas, four across: artwork in a white circle, the name and the day's change
+ *  under it. Its own 16-gutter 4-column Grid (24 Nov: the shared .shortcuts class lost its row when Equity moved to ShortcutCircles).
+ *  3 Dec (the user's call): the whole cell is the tap target — a flat L3 Card, so it greys on hover and scales on press like the
+ *  Stocks Home's and F&O Home's shortcuts (it was a round Tertiary button on the circle alone). */
 export function CommodityShortcuts({ onOpen }: { onOpen: (commodity: Commodity) => void }) {
-  return <div className={parts.shortcuts}><Inset paddingInline="16" paddingBlock="00"><Grid columns={4} gap="08" role="list" aria-label={t('commodities.shortcuts')}>{commodities.map((commodity) => <Stack key={commodity.id} gap="08" align="center" role="listitem">
-    <Button variant="tertiary" size="lg" className={styles.shortcut} aria-label={commodity.name} iconLeft={<img className={styles.shortcutArt} src={commodity.image} alt="" />} onClick={() => onOpen(commodity)} />
-    <Stack gap="04" align="center">
-      <span className={parts.secondaryLabel}>{commodity.name}</span>
-      <span className={[styles.change, commodity.change < 0 ? parts.down : parts.up].join(' ')}>{commodity.change > 0 ? '+' : ''}{commodity.change.toFixed(2)}%</span>
-    </Stack>
-  </Stack>)}</Grid></Inset></div>
+  return <div className={parts.shortcuts}><Inset paddingInline="16" paddingBlock="00"><Grid columns={4} gap="08" role="list" aria-label={t('commodities.shortcuts')}>{commodities.map((commodity) => <div key={commodity.id} role="listitem">
+    <Card variant="flat" padding="none" className={styles.shortcutCell} aria-label={commodity.name} onClick={() => onOpen(commodity)}>
+      <Stack gap="08" align="center" className={styles.shortcutBody}>
+        <span className={styles.shortcut} aria-hidden="true"><img className={styles.shortcutArt} src={commodity.image} alt="" /></span>
+        <Stack gap="04" align="center">
+          <span className={parts.secondaryLabel}>{commodity.name}</span>
+          <span className={[styles.change, commodity.change < 0 ? parts.down : parts.up].join(' ')}>{commodity.change > 0 ? '+' : ''}{commodity.change.toFixed(2)}%</span>
+        </Stack>
+      </Stack>
+    </Card>
+  </div>)}</Grid></Inset></div>
 }
 ```
 
@@ -46876,7 +46885,7 @@ export function SheetHost({ container, children }: { container: HTMLElement | nu
 /* The whole cell is the tap target: no card of its own (Figma 6754:62886 has none), rounded so its press layer isn't a hard box. */
 .cell > .tap.tap.tap.tap { /* beats F&O Home's .flatCards ring on clickable cards */
   border-radius: var(--l3-radius-12);
-  background: transparent;
+  background-color: transparent; /* colour only: the `background` shorthand also wiped L3 Card's grey hover layer (background-image), 3 Dec */
   border-color: transparent;
   box-shadow: none;
 }

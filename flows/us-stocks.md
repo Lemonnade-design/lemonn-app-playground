@@ -78821,7 +78821,7 @@ export function SheetHost({ container, children }: { container: HTMLElement | nu
 /* The whole cell is the tap target: no card of its own (Figma 6754:62886 has none), rounded so its press layer isn't a hard box. */
 .cell > .tap.tap.tap.tap { /* beats F&O Home's .flatCards ring on clickable cards */
   border-radius: var(--l3-radius-12);
-  background: transparent;
+  background-color: transparent; /* colour only: the `background` shorthand also wiped L3 Card's grey hover layer (background-image), 3 Dec */
   border-color: transparent;
   box-shadow: none;
 }
