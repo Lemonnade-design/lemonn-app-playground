@@ -26986,6 +26986,8 @@ type SheetProps = {
 
 type Publish = (id: string, sheet: SheetProps | null) => void
 const SheetHostContext = createContext<Publish | null>(null)
+/** Where the host draws its sheet (the phone screen), so a second sheet can stack over it there. */
+const SheetContainerContext = createContext<HTMLElement | null>(null)
 
 /**
  * An L3 bottom sheet over the screen.
@@ -27035,6 +27037,7 @@ export function SheetHost({ container, children }: { container: HTMLElement | nu
 
   return (
     <SheetHostContext.Provider value={publish}>
+     <SheetContainerContext.Provider value={container}>
       {children}
       {container && shown && (
         <BottomSheet
@@ -27052,7 +27055,26 @@ export function SheetHost({ container, children }: { container: HTMLElement | nu
           {shown.sheet.children}
         </BottomSheet>
       )}
+     </SheetContainerContext.Provider>
     </SheetHostContext.Provider>
+  )
+}
+
+type StackedSheetProps = Omit<SheetProps, 'placement' | 'utility' | 'onClose'> & { open: boolean; onClose: () => void }
+
+/**
+ * A second L3 sheet stacked over the one already open (L3 allows two; the stacked one's header may show a back button,
+ * BottomSheetHeader `onBack`). Render it inside the first sheet's content. Prototype only: the board's static sheets
+ * show the first sheet alone.
+ */
+export function StackedSheet({ open, onClose, header, children, footer, labelledBy, label, className }: StackedSheetProps) {
+  const { interactive } = usePreview()
+  const container = useContext(SheetContainerContext)
+  if (!interactive || !container) return null
+  return (
+    <BottomSheet open={open} onClose={onClose} container={container} header={header} footer={footer} aria-labelledby={labelledBy} aria-label={label} className={className}>
+      {children}
+    </BottomSheet>
   )
 }
 ```

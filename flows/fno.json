@@ -85,6 +85,36 @@
       "figmaUrl": ""
     },
     {
+      "id": "fno-123",
+      "name": "Add more strategies (sheet)",
+      "figma": "",
+      "note": "From “Add more strategies +” at the end of the tab bar. Rebuilt from the real app (prod IndicatorSelectionBottomSheet, strategies, side panel hidden): Zing Trades (ⓘ → About strategies; search icon); Markets | Strategies (2) | Favourites. Markets: Equity | Commodities switch with its filter pills in one row (Equity: All · Popular · Nifty · Sensex; Commodities: Popular · Crude Oil · Gold · Natural Gas · Silver), contracts as cards (commodities with Per Lot). Strategies: Nifty · Sensex · Bank Nifty · FnO Stocks; strategy cards with Signal notification, Last week, Avg. trades, Win rate, ☆ · Learn in 30 secs · Apply; the Note: disclaimer. Apply adds the strategy as a tab and closes the sheet; Remove takes it off. The Intraday Stocks pill (only when the backend serves it) isn’t here.",
+      "goesTo": [
+        "dash-20"
+      ],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-124",
+      "name": "Add more strategies · Favourites",
+      "figma": "",
+      "note": "The sheet on Favourites: the starred strategies for the picked index (star or un-star one on Strategies). An index with none shows “No favourites added”.",
+      "goesTo": [
+        "dash-20"
+      ],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-125",
+      "name": "Scalper · strategy applied",
+      "figma": "",
+      "note": "After Apply: the strategy is a tab after All, and up. Open the sheet again and its card reads Remove.",
+      "goesTo": [
+        "dash-20"
+      ],
+      "figmaUrl": ""
+    },
+    {
       "id": "fno-35",
       "name": "Break Even · position + breakeven line",
       "figma": "11756:78739",
@@ -776,6 +806,7 @@
     "src/flows/fno/archive/HeroTickerV1.module.css",
     "src/flows/fno/archive/HeroTickerV1.tsx",
     "src/flows/fno/archive/HotPickCardV1toV3.tsx",
+    "src/flows/fno/archive/TickerZingV1V3.module.css",
     "src/flows/fno/assets/banners/referral.webp",
     "src/flows/fno/assets/breakeven-info.svg",
     "src/flows/fno/assets/breakeven-tile-arrow.svg",
@@ -805,6 +836,18 @@
     "src/flows/fno/assets/smart-invest.svg",
     "src/flows/fno/assets/strategies-tab.svg",
     "src/flows/fno/assets/strategies.svg",
+    "src/flows/fno/assets/strategies/active-signal-icon.png",
+    "src/flows/fno/assets/strategies/index-nifty.png",
+    "src/flows/fno/assets/strategies/index-sensex.png",
+    "src/flows/fno/assets/strategies/lemonn-avatar-light-1.png",
+    "src/flows/fno/assets/strategies/lemonn-avatar-light-2.png",
+    "src/flows/fno/assets/strategies/lemonn-avatar-light-3.png",
+    "src/flows/fno/assets/strategies/market-bankex.png",
+    "src/flows/fno/assets/strategies/market-banknifty.png",
+    "src/flows/fno/assets/strategies/market-finnifty.png",
+    "src/flows/fno/assets/strategies/market-midcap-select.png",
+    "src/flows/fno/assets/strategies/market-nifty.png",
+    "src/flows/fno/assets/strategies/market-sensex.png",
     "src/flows/fno/assets/trade-calls.svg",
     "src/flows/fno/assets/watchlist.svg",
     "src/flows/fno/assets/zing.svg",
@@ -922,6 +965,8 @@
     "src/flows/fno/screens/Home.tsx",
     "src/flows/fno/screens/Scalper.module.css",
     "src/flows/fno/screens/Scalper.tsx",
+    "src/flows/fno/sheets/AddStrategiesSheet.module.css",
+    "src/flows/fno/sheets/AddStrategiesSheet.tsx",
     "src/flows/fno/sheets/BreakevenSheet.module.css",
     "src/flows/fno/sheets/BreakevenSheet.tsx",
     "src/flows/fno/sheets/ChartSettingsPanel.tsx",
@@ -934,6 +979,8 @@
     "src/flows/fno/sheets/SignalStrip.tsx",
     "src/flows/fno/sheets/SignalsSheet.module.css",
     "src/flows/fno/sheets/SignalsSheet.tsx",
+    "src/flows/fno/sheets/StrategySheetCard.module.css",
+    "src/flows/fno/sheets/StrategySheetCard.tsx",
     "src/flows/fno/signals/HotPicks.tsx",
     "src/flows/fno/signals/SignalCard.tsx",
     "src/flows/fno/signals/SignalSheet.tsx",
