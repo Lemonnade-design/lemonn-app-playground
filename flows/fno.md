@@ -893,6 +893,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-03 — Position details · Orders: rows read like TPSL — “Order 1 (75 qty)” · the executed price; no time.
 - 2026-12-03 — The prototype pill is now “Residue” with an on / off switch (B1 is the only design). Exit options: the stepper’s − / + white (surface/primary) with blue (discover) icons.
 - 2026-12-03 — Residue B1 row: the grey dot level with “Remaining Orders” again (it had lost its 14 offset) and no green line past it; the dashed line into it is border/intense, 3 dashes 3 apart.
 - 2026-12-03 — Residue: B1 only (B2 … B4 archived — fno-120 … 122); B1's strip fade softened to Figma's render (cream → warning-light, not white).
@@ -11554,7 +11555,6 @@ function addMinutes(start: string, add: number) {
   "pd.avgPrice": "Avg. Price",
   "pd.total": "Total",
   "pd.orders": "Orders ({count})",
-  "pd.orderQty": "{qty} qty @ {price}",
   "pd.tpsl": "TPSL",
   "pd.tp": "TP ({qty} qty)",
   "pd.sl": "SL ({qty} qty)",
@@ -11644,7 +11644,8 @@ function addMinutes(start: string, add: number) {
   "proto.design.b2": "B2",
   "proto.design.b3": "B3",
   "proto.design.b4": "B4",
-  "proto.residueToggle": "Residue"
+  "proto.residueToggle": "Residue",
+  "pd.orderRow": "{order} ({qty} qty)"
 }
 ```
 
@@ -17521,7 +17522,8 @@ export function PositionDetails({ position: p, onBack, onBuyMore, onExit }: Prop
           {orders && orders.length > 1 && (
             <Block title={t('pd.orders', { count: orders.length })}>
               <KeyValueList>
-                {orders.map((o) => <KeyValueRow key={o.id} label={o.label} caption={o.time} value={t('pd.orderQty', { qty: o.qty, price: formatInr(o.price) })} />)}
+                {/* Like the TPSL rows (design ask, 3 Dec): "Order 1 (75 qty)" · the price it executed at, nothing else. */}
+                {orders.map((o) => <KeyValueRow key={o.id} label={t('pd.orderRow', { order: o.label, qty: o.qty })} value={formatInr(o.price)} />)}
               </KeyValueList>
             </Block>
           )}
