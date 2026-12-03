@@ -595,6 +595,38 @@ coach mark on the residue line, once.
   Exit option order pad (fno-100).
 
 
+**Prototype controls on Positions (fno-48).** On the Positions page and the residue screen (fno-119) a small black
+translucent pill floats (`ProtoControls`): "Residue" and an L3 Switch (small). On: NIFTY 25600 Put carries a leftover
+lot (B1 — the residue sample, 75 left of Order 1 beside Orders 2 and 3), its card opens, the line slides in, then the
+"Remaining positions" coach mark the first time. Off: no leftover (the sample goes; one left by an option-chain sale goes
+with a restart). A tap anywhere on the pill flips it; drag it anywhere and it stays where it was left; hidden while a
+sheet is open. The page's **Refresh** restarts the flow. Prototype only.
+
+**Archived (3 Dec):** A · note on the timeline (fno-113), the first B (fno-114) and
+C · note above Exit All (fno-108); their code stays (`residueVersion` 'note' / 'remaining' / 'banner').
+
+The problem (2 Dec): a position bought as several orders — NIFTY 25600 Put, Order 1 2 lots (150) at ₹133.10, Order 2
+(75) at ₹121.30, Order 3 (75) at ₹127.20 — then 1 lot (75) sold from the **position**, not from an order. 225 are held:
+Orders 2 and 3 whole, and 75 left of Order 1 that no order holds on its own, so it only goes with **Exit All**. Data:
+`residuePosition` / `Residue` in positions/data.ts; the card's `residueVersion`. Three versions from Figma 7118:18307,
+plus our V3; every ⓘ opens the why sheet (`ResidueSheet`), and the first residue screen shows the "Remaining positions"
+coach mark on the residue line, once.
+- **A · note on the timeline (fno-113, Figma 7130:18335):** Orders 2 and 3 as usual; the timeline runs on, dashed, to a
+  grey dot and one line — "**75 Qty** can only be exited with all positions ⓘ" (Label/12 primary + Description/12
+  secondary).
+- **B · Remaining Orders row (fno-114, Figma 7133:31592):** after Orders 2 and 3 a "Remaining Orders" row (75 Qty
+  @₹133.10 in Description/10, its P&L and %) whose exits are one 32 warning line (warning-light, its border, radius 8,
+  Label/10 warning): "This you can exit only with Exit all positions ⓘ". The footer counts it.
+- **C · tagged order (archived; was fno-115, Figma 7133:32245):** Order 1 stays, an L3 warning Tag "75/150 Qty left" (the /150
+  tertiary) before "@₹133.10", and under a hairline "**Note:** Exits only with Exit All ⓘ" (Label/10) in place of its
+  exits.
+- **V3 · note above Exit All (fno-108, ours, kept):** the part-sold order leaves the list and a warning line sits above
+  the buttons: "1 lot (75 qty) exits only with Exit All ⓘ". With one order left beside the leftover lot it is a single
+  card with Exit and no line.
+- Archived: V1 leftover row (fno-106), V2 part-sold order (fno-107), V4 the order pad's warning (fno-109), and the
+  Exit option order pad (fno-100).
+
+
 **Prototype controls on Positions (fno-48).** On the Positions page and the residue screens fno-119 … 122 a small
 black translucent pill floats (`ProtoControls`) reading "Select ▾" until a residue design is picked, then "B1 ▾". Tap it: a dropdown of the same black opens (below the pill, or above it in the lower half of the
 page) with B1 (B2 … B4 archived), ticked once picked; tap one to load it (with none picked the card draws B1). With no leftover lot on the page yet, NIFTY 25600 Put
@@ -858,6 +890,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-03 — The prototype pill is now “Residue” with an on / off switch (B1 is the only design). Exit options: the stepper’s − / + white (surface/primary) with blue (discover) icons.
 - 2026-12-03 — Residue B1 row: the grey dot level with “Remaining Orders” again (it had lost its 14 offset) and no green line past it; the dashed line into it is border/intense, 3 dashes 3 apart.
 - 2026-12-03 — Residue: B1 only (B2 … B4 archived — fno-120 … 122); B1's strip fade softened to Figma's render (cream → warning-light, not white).
 - 2026-12-03 — Residue is version B only, four ways as Figma 7161:4955: B1 (fno-119) strip inside the row, B2 (fno-120) strip above it, B3 (fno-121) gold strip under it, B4 (fno-122) gold strip on top. A, the first B and C archived; the pill offers B1 … B4.
@@ -10865,7 +10898,8 @@ function addMinutes(start: string, add: number) {
   "proto.design.b1": "B1",
   "proto.design.b2": "B2",
   "proto.design.b3": "B3",
-  "proto.design.b4": "B4"
+  "proto.design.b4": "B4",
+  "proto.residueToggle": "Residue"
 }
 ```
 
@@ -15078,10 +15112,11 @@ export function CoachTip({ target, heading, body, step, primary, onPrimary, onBa
 .when strong[data-tone='up'] { color: var(--l3-content-accent-success-default); }
 .when strong[data-tone='down'] { color: var(--l3-content-accent-error-default); }
 
-/* The stepper's − / + sit on surface/tertiary here, not L3's discover-light blue, with content/secondary icons (design ask). */
+/* The stepper's − / + sit on surface/primary (white) here, not L3's discover-light, with their icons in
+   content/accent/discover (blue) (design ask, 3 Dec). */
 .card.card [data-size='sm'] button:not(:disabled) {
-  background-color: var(--l3-surface-tertiary);
-  color: var(--l3-content-secondary);
+  background-color: var(--l3-surface-primary);
+  color: var(--l3-content-accent-discover-default);
 }
 ```
 
@@ -15161,144 +15196,73 @@ export function ExitOptionsSheet({ position: p, order: o, onClose, onSet }: Prop
 
 ```css
 /* The prototype pill (ProtoControls.tsx): small, black translucent (surface/inverted at 72%, the page blurred under
-   it), white Label/12 "A ▾" — floating at the right above the navbar (or where it was dragged). Tapped, a dropdown of
-   the same black opens under it (above it in the lower half of the page): A, B, V3, the current one ticked. Under sheets
-   and coach marks. */
+   it), "Residue" in white Label/12 and a small L3 Switch — floating at the right above the navbar (or where it was
+   dragged). Under every sheet (and its scrim) and the coach marks. */
 .pill {
   position: absolute;
   right: var(--l3-spacing-16);
   bottom: calc(var(--l3-size-128) + var(--l3-spacing-16)); /* clear of the navbar and a toast above it */
-  z-index: var(--app-layer-fab);
+  z-index: calc(var(--app-layer-scrim) - 1); /* under any sheet's scrim (also the card's own residue sheet) */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  height: var(--l3-size-32);
+  padding: 0 var(--l3-spacing-06) 0 var(--l3-spacing-12);
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: color-mix(in srgb, var(--l3-surface-inverted) 72%, transparent);
+  backdrop-filter: blur(var(--l3-spacing-08));
+  color: var(--l3-content-inverted);
+  font: var(--l3-text-label-12);
   cursor: grab;
   touch-action: none; /* drag it without scrolling the page */
   user-select: none;
 }
 
-.toggle,
-.menu {
-  background: color-mix(in srgb, var(--l3-surface-inverted) 72%, transparent);
-  backdrop-filter: blur(var(--l3-spacing-08));
-  color: var(--l3-content-inverted);
-}
-
-.toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--l3-spacing-02);
-  height: var(--l3-size-28);
-  padding: 0 var(--l3-spacing-08) 0 var(--l3-spacing-10);
-  border: 0;
-  border-radius: var(--l3-radius-full);
-  font: var(--l3-text-label-12);
-  cursor: inherit;
-}
-
-.caret {
-  transition: transform var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
-}
-
-.toggle[aria-expanded='true'] .caret {
-  transform: rotate(180deg);
-}
-
-/* The dropdown: right-aligned to the pill, 4 away, radius 12, the versions stacked. */
-.menu {
-  position: absolute;
-  right: 0;
-  display: flex;
-  flex-direction: column;
-  min-width: var(--l3-size-80);
-  padding: var(--l3-spacing-04);
-  border-radius: var(--l3-radius-12);
-  box-shadow: var(--l3-shadow-elevation-medium);
-  animation: menuIn var(--l3-motion-duration-short) var(--l3-motion-easing-decelerate);
-}
-
-.menu[data-side='below'] { top: calc(100% + var(--l3-spacing-04)); }
-.menu[data-side='above'] { bottom: calc(100% + var(--l3-spacing-04)); }
-
-.option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--l3-spacing-08);
-  height: var(--l3-size-32);
-  padding: 0 var(--l3-spacing-08);
-  border: 0;
-  border-radius: var(--l3-radius-08);
-  background: transparent;
-  color: var(--l3-content-inverted-secondary);
-  font: var(--l3-text-label-12);
-  text-align: left;
-  cursor: pointer;
-}
-
-.option[aria-selected='true'] {
-  color: var(--l3-content-inverted);
-}
-
-@media (hover: hover) {
-  .option:hover {
-    background: var(--l3-state-layer-light-hover);
-  }
-}
-
-@keyframes menuIn {
-  from { opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .menu, .caret { animation: none; transition: none; }
+.switch {
+  pointer-events: none;
 }
 ```
 
 ### `src/flows/fno/positions/components/ProtoControls.tsx`
 
 ```tsx
-// Prototype control on Positions (3 Dec, the user): a small black translucent pill floating over the page showing the
-// residue design picked — "Select ▾" until one is, then "B1 ▾" … "B4 ▾" (version B's four strip placements, Figma 7161:4955). Tap it: a dropdown opens with all the versions (B1, B2,
-// B3, B4 — the current one ticked), under the pill (above it in the lower half of the page); tap one to load it — with no leftover lot on the page yet, NIFTY 25600 Put is loaded with one
-// (Positions does that). Drag it anywhere; it stays where it was left (until a reload). Restart is the page's own Refresh.
-// Prototype only — not app UI.
+// Prototype control on Positions (3 Dec, the user): a small black translucent pill floating over the page — "Residue"
+// and an L3 Switch. On: NIFTY 25600 Put carries a leftover lot (version B1 — the only one kept), its card open, the
+// line sliding in (and its coach mark the first time); off: no leftover. A tap anywhere on the pill toggles it; drag it
+// anywhere and it stays where it was left (until a reload). Restart is the page's own Refresh. Prototype only.
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Icon } from '@l3/components/Icon'
-import { msCheck, msKeyboardArrowDown } from '@l3/icons/material'
+import { Switch } from '@l3/components/Switch'
 import { t } from '../../copy'
-import type { ResidueVersion } from './AvgPositionCard'
 import styles from './ProtoControls.module.css'
 
-// B2 … B4 archived (3 Dec, the user): B1 only — picking it loads the leftover onto NIFTY 25600 Put.
-const DESIGNS: ResidueVersion[] = ['b1']
 /** Where it was dragged to (page coordinates), kept across screens; null = its default spot (CSS). */
 let spot: { x: number; y: number } | null = null
 /** Movement under this (px) is a tap, not a drag. */
 const SLOP = 4
 
 type Props = {
-  /** The version picked; null = none yet ("Select"). */
-  design: ResidueVersion | null
-  /** A version picked (also when it's the current one: it (re)loads it). */
-  onDesign: (v: ResidueVersion) => void
+  /** A leftover lot is on the page. */
+  on: boolean
+  onToggle: (on: boolean) => void
 }
 
-export function ProtoControls({ design, onDesign }: Props) {
+export function ProtoControls({ on, onToggle }: Props) {
   const anchor = useRef<HTMLSpanElement>(null)
   const [host, setHost] = useState<HTMLElement | null>(null)
   useLayoutEffect(() => { setHost(anchor.current?.closest<HTMLElement>('[data-part="page"]') ?? null) }, [])
-  const [open, setOpen] = useState(false)
-  const pillRef = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState(spot)
   const drag = useRef<{ dx: number; dy: number; sx: number; sy: number; moved: boolean } | null>(null)
   // The page may be scaled in the preview's phone frame: pointer px → page px.
   const scale = () => (host ? host.getBoundingClientRect().width / host.offsetWidth || 1 : 1)
-  const down = (e: PointerEvent<HTMLDivElement>) => {
+  const down = (e: PointerEvent<HTMLButtonElement>) => {
     if (!host) return
     const b = e.currentTarget.getBoundingClientRect(), k = scale()
     drag.current = { dx: (e.clientX - b.left) / k, dy: (e.clientY - b.top) / k, sx: e.clientX, sy: e.clientY, moved: false }
     e.currentTarget.setPointerCapture(e.pointerId)
   }
-  const move = (e: PointerEvent<HTMLDivElement>) => {
+  const move = (e: PointerEvent<HTMLButtonElement>) => {
     const d = drag.current
     if (!d || !host) return
     if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < SLOP) return
@@ -15309,40 +15273,23 @@ export function ProtoControls({ design, onDesign }: Props) {
     spot = { x, y }
     setPos(spot)
   }
-  // The dropdown opens below the pill, or above it when the pill sits in the lower half of the page.
-  const below = !host || !pillRef.current ? false : pillRef.current.offsetTop < host.offsetHeight / 2
-  // A tap (not a drag): on a version → load it and close; anywhere else → open / close.
-  const up = (e: PointerEvent<HTMLDivElement>) => {
+  const up = () => {
     const d = drag.current
     drag.current = null
-    if (!d || d.moved) return
-    const picked = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest<HTMLElement>('[data-design]')?.dataset.design as ResidueVersion | undefined
-    if (open && picked) { onDesign(picked); setOpen(false) } else setOpen(!open)
+    if (d && !d.moved) onToggle(!on)
   }
   return (
     <>
       <span ref={anchor} hidden />
       {host && createPortal(
-        <div ref={pillRef} className={styles.pill} role="group" aria-label={t('proto.label')} data-open={open || undefined}
+        <button type="button" role="switch" aria-checked={on} className={styles.pill} aria-label={t('proto.residueToggle')}
           style={pos ? { left: pos.x, top: pos.y, right: 'auto', bottom: 'auto' } : undefined}
-          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null }}>
-          <button type="button" className={styles.toggle} aria-haspopup="listbox" aria-expanded={open} aria-label={design ? t('proto.current', { design: t(`proto.design.${design}`) }) : t('proto.select')}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(!open) } }}>
-            {design ? t(`proto.design.${design}`) : t('proto.select')}
-            <Icon icon={msKeyboardArrowDown} size={16} className={styles.caret} />
-          </button>
-          {open && (
-            <div className={styles.menu} role="listbox" aria-label={t('proto.label')} data-side={below ? 'below' : 'above'}>
-              {DESIGNS.map((v) => (
-                <button key={v} type="button" role="option" className={styles.option} data-design={v} aria-selected={v === design}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onDesign(v); setOpen(false) } }}>
-                  <span>{t(`proto.design.${v}`)}</span>
-                  {v === design && <Icon icon={msCheck} size={16} />}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>,
+          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null }}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(!on) } }}>
+          <span>{t('proto.residueToggle')}</span>
+          {/* L3 Switch as the visual only: the pill is the control (so a drag never flips it). */}
+          <Switch size="sm" checked={on} readOnly tabIndex={-1} aria-hidden="true" className={styles.switch} />
+        </button>,
         host,
       )}
     </>
@@ -16991,6 +16938,12 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
     setOpen(residuePosition.id); setLoaded(residuePosition.id)
     if (residueCoachDue()) window.setTimeout(() => setCoach((c) => c ?? { kind: 'residue', id: residuePosition.id }), 1600)
   }
+  // The pill switched off: no leftover — the loaded sample goes back to the page's own position; one left by an
+  // option-chain sale goes with a restart.
+  const clearResidue = () => {
+    if (loaded) { setList((ps) => ps.map((p) => (p.id === loaded ? (positions.find((x) => x.id === loaded) ? held(positions.find((x) => x.id === loaded)!) : p) : p))); setLoaded(null); setCoach(null) }
+    else restart()
+  }
   const restart = () => {
     setLoaded(null); setDesign(null)
     restartPositions()
@@ -17161,7 +17114,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
         {/* The pill: always on the Positions page and the residue screens (hidden only while a sheet is open). With no
             leftover lot on the page yet, the design it shows is the one the next leftover will be drawn in. */}
         {(plainPage || residue) && tab === 'positions' && !exitOpt && !detail && !sellSheet && (
-          <ProtoControls design={design} onDesign={pickDesign} />
+          <ProtoControls on={list.some((p) => p.residue && !isExited(p))} onToggle={(on) => (on ? pickDesign('b1') : clearResidue())} />
         )}
         {coach && coachTarget && (
           <CoachTip key={`${coach.kind}-${coach.id}`} target={findTarget}
