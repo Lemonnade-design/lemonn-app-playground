@@ -893,6 +893,9 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-03 — Avg position card: Avg. price · LTP values in content/primary (was charcoal 700); Returns keeps its gain / loss colour.
+- 2026-12-03 — Avg position card: the orders strip's chevron is content/primary (was a fixed charcoal that vanished in dark mode).
+- 2026-12-03 — Avg position card, dark mode only: the frame's foot fades to surface/primary (not surface/default); light mode unchanged.
 - 2026-12-03 — Position details · Orders: rows read like TPSL — “Order 1 (75 qty)” · the executed price; no time.
 - 2026-12-03 — The prototype pill is now “Residue” with an on / off switch (B1 is the only design). Exit options: the stepper’s − / + white (surface/primary) with blue (discover) icons.
 - 2026-12-03 — Residue B1 row: the grey dot level with “Remaining Orders” again (it had lost its 14 offset) and no green line past it; the dashed line into it is border/intense, 3 dashes 3 apart.
@@ -14198,6 +14201,12 @@ export function restartPositions() {
     background-color var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
 }
 
+/* Dark mode only (design ask, 3 Dec): the frame's foot fades to surface/primary instead of surface/default (black).
+   Light mode unchanged. */
+:global([data-mode='dark']) .frame {
+  background-image: linear-gradient(transparent 95%, var(--l3-surface-primary));
+}
+
 /* The white card: a 4 surface/secondary border, radius 12, 12 at the top and sides, 16 under it; its blocks 16 apart
    (the orders block brings its own 16 on top, so it can slide shut to nothing). */
 .card {
@@ -14332,7 +14341,7 @@ export function restartPositions() {
 
 .figValue {
   font: var(--l3-text-heading-14);
-  color: var(--app-fno-avg-text);
+  color: var(--l3-content-primary); /* design ask (3 Dec): content/primary (was charcoal 700) */
   font-variant-numeric: tabular-nums;
 }
 
@@ -14733,7 +14742,7 @@ export function restartPositions() {
 }
 
 .chevron {
-  color: var(--app-fno-avg-text);
+  color: var(--l3-content-primary); /* design ask (3 Dec): content/primary, so it reads in dark mode too */
   transition: transform var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
 }
 
