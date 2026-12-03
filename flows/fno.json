@@ -330,30 +330,6 @@
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7161-3950"
     },
     {
-      "id": "fno-120",
-      "name": "Residue · B2",
-      "figma": "7163:11543",
-      "note": "Version B (Figma 7161:4955, 3 Dec): NIFTY 25600 Put bought as Order 1 (150 at ₹133.10), Order 2 (75 at ₹121.30) and Order 3 (75 at ₹127.20); 75 sold from the whole position — 225 held, and the 75 left of Order 1 is a “Remaining Orders” row (75 Qty @₹133.10, its P&L and %) at the end of the timeline: a dashed line to a grey dot. B2 · the strip above the row: a warning-light block, the strip (4 · 12) on top and the grey Remaining Orders card under it (1 white border, radius 8); the grey dot drops to the card’s head, 40 down. The footer counts it (3 orders). The A / old B / C versions are archived.",
-      "goesTo": [],
-      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7163-11543"
-    },
-    {
-      "id": "fno-121",
-      "name": "Residue · B3",
-      "figma": "7163:11562",
-      "note": "Version B (Figma 7161:4955, 3 Dec): NIFTY 25600 Put bought as Order 1 (150 at ₹133.10), Order 2 (75 at ₹121.30) and Order 3 (75 at ₹127.20); 75 sold from the whole position — 225 held, and the 75 left of Order 1 is a “Remaining Orders” row (75 Qty @₹133.10, its P&L and %) at the end of the timeline: a dashed line to a grey dot. B3 · the strip under the row: one block on a gold gradient (extra gold 50 → 200), the grey card then the strip (6 · 12) below a 1 white line. The footer counts it (3 orders). The A / old B / C versions are archived.",
-      "goesTo": [],
-      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7163-11562"
-    },
-    {
-      "id": "fno-122",
-      "name": "Residue · B4",
-      "figma": "7163:11950",
-      "note": "Version B (Figma 7161:4955, 3 Dec): NIFTY 25600 Put bought as Order 1 (150 at ₹133.10), Order 2 (75 at ₹121.30) and Order 3 (75 at ₹127.20); 75 sold from the whole position — 225 held, and the 75 left of Order 1 is a “Remaining Orders” row (75 Qty @₹133.10, its P&L and %) at the end of the timeline: a dashed line to a grey dot. B4 · the strip on top of the row: the same gold block, the strip first, a 1 white line, then the grey card; the dot level with the strip. The footer counts it (3 orders). The A / old B / C versions are archived.",
-      "goesTo": [],
-      "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7163-11950"
-    },
-    {
       "id": "fno-110",
       "name": "Position details · any position",
       "figma": "",
