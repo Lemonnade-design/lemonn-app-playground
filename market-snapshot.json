@@ -1,6 +1,6 @@
 {
  "source": "Yahoo Finance (public chart + search endpoints)",
- "fetchedAt": "2026-12-03T03:11:04.556Z",
+ "fetchedAt": "2026-12-03T03:35:15.722Z",
  "symbols": [
   "ADANIENT",
   "ADANIGREEN",
@@ -837,8 +837,8 @@
      "close": 1904
     }
    ],
-   "sector": "Industrials",
-   "industry": "Marine Shipping"
+   "sector": null,
+   "industry": null
   },
   "ADANIPOWER": {
    "price": 198.47,
@@ -3169,8 +3169,8 @@
      "close": 392.1
     }
    ],
-   "sector": "Energy",
-   "industry": "Thermal Coal"
+   "sector": null,
+   "industry": null
   },
   "DIVISLAB": {
    "price": 12450,
