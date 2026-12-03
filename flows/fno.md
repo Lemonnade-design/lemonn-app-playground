@@ -858,6 +858,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-03 — Residue B1 row: the grey dot level with “Remaining Orders” again (it had lost its 14 offset) and no green line past it; the dashed line into it is border/intense, 3 dashes 3 apart.
 - 2026-12-03 — Residue: B1 only (B2 … B4 archived — fno-120 … 122); B1's strip fade softened to Figma's render (cream → warning-light, not white).
 - 2026-12-03 — Residue is version B only, four ways as Figma 7161:4955: B1 (fno-119) strip inside the row, B2 (fno-120) strip above it, B3 (fno-121) gold strip under it, B4 (fno-122) gold strip on top. A, the first B and C archived; the pill offers B1 … B4.
 - 2026-12-03 — Residue C (note above Exit All): shows only while the card's orders are open.
@@ -13990,9 +13991,12 @@ export function restartPositions() {
 /* A · the timeline runs on, dashed, to a grey dot and one line: "75 Qty" Label/12 content primary, the rest
    Description/12 content secondary, the ⓘ at the end. */
 .orders[data-tail] .orderItem:nth-last-child(2) .orderInner::after,
-.tailItem .orderInner::before {
-  border-left-style: dashed;
-  border-left-color: var(--l3-border-intense);
+.tailItem .orderInner::before,
+.leftItem .orderInner::before {
+  /* Dashed, border/intense, 3 dashes 3 apart (a gradient: CSS dashes can't be sized). */
+  width: 1px;
+  border-left: 0;
+  background: repeating-linear-gradient(to bottom, var(--l3-border-intense) 0 var(--app-fno-avg-dash), transparent var(--app-fno-avg-dash) calc(2 * var(--app-fno-avg-dash)));
 }
 
 /* The grey dot sits on the line's middle: the row centres them, the dashes run down to the dot's centre. */
@@ -14007,8 +14011,11 @@ export function restartPositions() {
 }
 
 .tailDot.tailDot {
-  margin-top: 0;
   background: var(--l3-content-disabled);
+}
+
+.tailItem .tailDot.tailDot {
+  margin-top: 0;
 }
 
 .tailLine {
