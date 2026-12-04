@@ -211,6 +211,40 @@ The other F&O navbar items open a sheet explaining that those destinations are o
   indicator listed. Picking one closes the sheet and applies it (fno-07): its name under the spot quote and two
   illustrative moving-average lines (EMA 9 / 21 of the sample candles) on the spot chart.
 
+#### Scalper chart gestures (both panes)
+
+Each chart pane takes touch like the live app (`components/useChartGestures.ts`, the same model as DASH AI's chart):
+- **Drag the plot** to scroll back through the candles, and up or down through prices.
+- **Drag the price axis**: up stretches the candles, down squeezes them.
+- **Drag the time axis** or **pinch** to zoom time: 12 candles at least, all of the session at most.
+- **Zoom in / out buttons** change the zoom by ×1.5. On desktop, the wheel zooms and shift + wheel scrolls.
+- **Double-tap** resets the view. On the price axis it resets only the prices.
+- While the newest candle is on screen, the room after it stays. The last-price tag always shows on the axis.
+- The pane takes every touch (`touch-action: none`), so the page doesn't scroll under it.
+- Pointer moves are divided by the page's 392 scale, so the chart moves exactly under the finger.
+
+#### Scalper: fixed 392 layout (all phones)
+
+The Scalper is too dense to follow each phone's width like the rest of the app (on a 360 phone the charts, tools row
+and dock would squeeze and clip). So **this screen alone** is laid out at **392 dp wide** (the design width) and the
+whole screen is then scaled to the phone's width:
+
+- scale = screen width ÷ 392, **capped at 1.2** (tablets, foldables: past the cap it stays centred). 360 → 0.92×,
+  392 → 1×, 412 → 1.05×.
+- Only the width is fixed. The layout height is screen height ÷ scale, so the two chart panes still fill the phone top
+  to bottom (they flex).
+- Everything scales together: text, buttons, charts, gaps — and the sheets opened from the Scalper (they open inside it).
+- Re-measure on rotation / unfolding.
+- Pointer maths inside it (dragging the TP / SL pills) converts screen px back to layout px (÷ scale).
+- Trade-offs, accepted: at 360 the 10 / 12 text draws at ~9.2 / 11 (so nothing under 10 on this screen) and a 32 button
+  at ~29; the phone's text-size setting doesn't change this screen.
+
+**Flutter:** wrap only the Scalper route: `LayoutBuilder` → `scale = min(maxWidth / 392, 1.2)` →
+`Transform.scale(scale: scale, alignment: Alignment.topLeft, child: SizedBox(width: 392, height: maxHeight / scale,
+child: MediaQuery(data: mq.copyWith(size: Size(392, maxHeight / scale), textScaler: TextScaler.noScaling), child:
+ScalperScreen())))`. Open its sheets inside that subtree (a nested Navigator / `useRootNavigator: false`) so they scale too.
+**Code:** `components/FixedWidth.tsx` (the prototype: a CSS transform), used in `screens/Scalper.tsx`.
+
 #### Scalper position and breakeven (fno-35 … 37)
 
 Figma: "Scalper screen · C · Boxed chip" (the yellow chip version; A / B are not built).
@@ -893,6 +927,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-03 — Scalper: fixed 392 layout on every phone — laid out at 392 and scaled to the screen width (cap 1.2×); only this screen. TP / SL drag corrected for the scale.
 - 2026-12-03 — Avg position card: Avg. price · LTP values in content/primary (was charcoal 700); Returns keeps its gain / loss colour.
 - 2026-12-03 — Avg position card: the orders strip's chevron is content/primary (was a fixed charcoal that vanished in dark mode).
 - 2026-12-03 — Avg position card, dark mode only: the frame's foot fades to surface/primary (not surface/default); light mode unchanged.
@@ -912,6 +947,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - 2026-12-03 — Positions page: floating prototype controls (Residue A · B · V3, Restart). C · tagged order (fno-115) and Sell lots (fno-117) archived.
 - 2026-12-03 — **Sell a held put from the option chain** (fno-118; fno-17 on Nifty 50): the lots come off the NIFTY 25600 Put position oldest order first; Positions opens with the banner, the residue slides in and its coach mark shows once. Coach marks: new step 1 / 2 copy (“Manage TP/SL from here!”), Previous on steps 2–3 (16 to the pill), thin targets lit at least 40 tall.
 - 2026-12-03 — Residue B: the Remaining Orders row's “75 Qty @₹133.10” is Description/12 content secondary, like every order row (was Description/10 muted), so its type and spacing match.
+- 2026-12-04 — Scalper charts are interactive: pan, axis drags, pinch, wheel, zoom buttons and double-tap reset (see "Scalper chart gestures").
 - 2026-12-03 — Two rows down to one (an order exited, or lots sold, leaving one order beside a residue): the card merges smoothly — the orders block slides shut, the orders strip folds away, the grey frame melts into a plain card (0.4 s) — before the data changes, no jump. Every position card (plain and Avg) sits on L3 elevation low. Residue A: dashes border/intense, the grey dot centred on its line.
 - 2026-12-03 — **Sell lots from the position** (fno-117): orders of different sizes (2, 3, 1, 2 lots of 75); Exit All opens an Exit position sheet to pick the lots (oldest order first); the sale plays on the card and the residue it leaves slides in, then its coach mark. `exitOrder` / `exitAll` now count only what's held of a part-sold order.
 - 2026-12-02 — Orders (Open and History): the order cards drop the logo, the name alone. Residue sheet: "Why this order exits with Exit All?", its three lines as bullets. Exit options: the Limit Price fade is lighter, the stepper's − / + on surface/tertiary with content/secondary icons.
@@ -3997,6 +4033,29 @@ s@k�DPr���ݺ-M�Y � �DpOrE��OЯ[�p���X8#L>�
 <path d="M6.90234 3.58594C7.10294 3.30529 7.49361 3.2401 7.77441 3.44043C8.05523 3.64102 8.12039 4.03163 7.91992 4.3125L5.58984 7.57422C5.48306 7.72365 5.31585 7.81883 5.13281 7.83398C4.94993 7.84905 4.76948 7.78299 4.63965 7.65332L3.24121 6.25488C2.99761 6.01084 2.99747 5.61505 3.24121 5.37109C3.48526 5.12718 3.88193 5.12718 4.12598 5.37109L5.00195 6.24707L6.90234 3.58594Z" fill="#161616" style="fill:#161616;fill:color(display-p3 0.0863 0.0863 0.0863);fill-opacity:1;"/>
 </g>
 </g>
+</svg>
+```
+
+### `src/flows/fno/assets/zing-z.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="D2 &#226;&#134;&#146; Zing logo">
+<g id="Vector">
+<path d="M9.9697 13.4419L8.4863 14.9253H16.0732V17.9663H3.77341V15.3393L7.82028 11.2925L9.9697 13.4419Z" fill="url(#paint0_linear_0_22)"/>
+<path d="M16.2265 7.18699L11.0732 12.3384L8.9238 10.1889L10.4082 8.70555H3.77341V5.66648H10.4082L8.9238 4.18308L11.0732 2.03367L16.2265 7.18699Z" fill="url(#paint1_linear_0_22)"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_22" x1="8.27486" y1="10.0739" x2="8.56244" y2="15.4118" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F6BC2F" style="stop-color:#F6BC2F;stop-color:color(display-p3 0.9647 0.7373 0.1843);stop-opacity:1;"/>
+<stop offset="1" stop-color="#B97502" style="stop-color:#B97502;stop-color:color(display-p3 0.7255 0.4588 0.0078);stop-opacity:1;"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_22" x1="8.27486" y1="10.0739" x2="8.56244" y2="15.4118" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F6BC2F" style="stop-color:#F6BC2F;stop-color:color(display-p3 0.9647 0.7373 0.1843);stop-opacity:1;"/>
+<stop offset="1" stop-color="#B97502" style="stop-color:#B97502;stop-color:color(display-p3 0.7255 0.4588 0.0078);stop-opacity:1;"/>
+</linearGradient>
+</defs>
 </svg>
 ```
 
@@ -9031,6 +9090,72 @@ export function Watchlists({ lists, onAdd, onOpen }: { lists: Watchlist[]; onAdd
 }
 ```
 
+### `src/flows/fno/components/FixedWidth.module.css`
+
+```css
+/* Fixed layout width (see FixedWidth.tsx): the box fills the phone, the frame lays out at the design width and is
+   scaled from its top-left corner. */
+.box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.frame {
+  position: absolute;
+  top: 0;
+  transform-origin: 0 0;
+}
+```
+
+### `src/flows/fno/components/FixedWidth.tsx`
+
+```tsx
+import { useLayoutEffect, useState, type ReactNode } from 'react'
+import styles from './FixedWidth.module.css'
+
+type FixedWidthProps = {
+  /** The width the screen is designed and laid out at, in px (dp). */
+  width?: number
+  /** The most it may grow (tablets, foldables): past this the screen stops scaling. */
+  maxScale?: number
+  children: ReactNode
+}
+
+/**
+ * Fixed layout width for a dense screen (the Scalper): its content always lays out at `width` (392, the design width)
+ * and is then scaled to the phone's real width (360 → 0.92×, 412 → 1.05×, capped at `maxScale`). Only the width is
+ * fixed: the height is the phone's height ÷ the scale, so the content still fills the screen top to bottom. Sheets
+ * open inside the screen, so they scale with it. The rest of the app follows the phone's own width.
+ * Flutter: wrap the route in a SizedBox(width: 392, height: h / scale) inside a Transform.scale (alignment topLeft),
+ * with its own MediaQuery (size 392 × h / scale) so sheets and insets match.
+ */
+export function FixedWidth({ width = 392, maxScale = 1.2, children }: FixedWidthProps) {
+  // A callback ref (not useRef): if the box is remounted, the size observer moves to the new one (rotation, unfolding).
+  const [el, setEl] = useState<HTMLDivElement | null>(null)
+  const [size, setSize] = useState({ w: width, h: 0 })
+  useLayoutEffect(() => {
+    if (!el) return
+    const measure = () => setSize({ w: el.clientWidth, h: el.clientHeight })
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [el])
+  const scale = Math.min(size.w / width, maxScale)
+  // Past the cap the scaled screen is narrower than the phone: centre it.
+  const left = Math.max(0, (size.w - width * scale) / 2)
+  return (
+    <div ref={setEl} className={styles.box} data-fixed-width={width}>
+      <div className={styles.frame} style={{ width, height: size.h / scale, left, transform: `scale(${scale})` }}>
+        {children}
+      </div>
+    </div>
+  )
+}
+```
+
 ### `src/flows/fno/components/FnoNav.tsx`
 
 ```tsx
@@ -9999,7 +10124,10 @@ export function PositionOverlay({ scale, position, last, breakeven, onChange, on
     },
     onPointerMove: (e: PointerEvent<HTMLButtonElement>) => {
       if (!e.currentTarget.hasPointerCapture(e.pointerId) || !root.current) return
-      move(kind, price(e.clientY - root.current.getBoundingClientRect().top))
+      // The pointer is in screen px; the chart may be scaled (the Scalper's fixed 392 layout): back to layout px.
+      const box = root.current.getBoundingClientRect()
+      const k = box.height / (root.current.offsetHeight || box.height)
+      move(kind, price((e.clientY - box.top) / k))
     },
     onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => {
       const step = e.key === 'ArrowUp' ? OPTION_TICK : e.key === 'ArrowDown' ? -OPTION_TICK : 0
@@ -10210,6 +10338,10 @@ export function TradingChart({ instrument, onInstrument, onChoose, onDestination
   position: absolute;
   inset: 0;
   overflow: visible;
+  /* The chart takes every touch (pan, pinch, axis drags), so the page doesn't scroll or zoom under it. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .axisLine {
@@ -10266,6 +10398,12 @@ export function TradingChart({ instrument, onInstrument, onChoose, onDestination
 .lastText {
   fill: var(--l3-static-white);
   font: var(--l3-text-label-12);
+}
+
+/* Under the price: the time left in the candle, smaller. */
+.countdown {
+  fill: var(--l3-static-white);
+  font: var(--l3-text-label-10);
 }
 
 /* Session high / low: the value in primary text, a dot and a line in secondary. */
@@ -10329,13 +10467,14 @@ export function TradingChart({ instrument, onInstrument, onChoose, onDestination
 ### `src/flows/fno/components/TradingPane.tsx`
 
 ```tsx
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@l3/components/Button'
 import type { ChartCandle } from '@l3/components/Chart'
 import { Icon } from '@l3/components/Icon'
 import { msArrowDropDown, msZoomIn, msZoomOut } from '@l3/icons/material'
 import { t } from '../copy'
 import styles from './TradingPane.module.css'
+import { clampView, useChartGestures, type ChartView } from './useChartGestures'
 
 /** A line drawn over the candles (an applied indicator), one value per candle. */
 export type PaneLine = { values: number[]; tone: 'fast' | 'slow' }
@@ -10388,31 +10527,51 @@ export function TradingPane({ candles, start, minutes, label, lines = [], includ
     return () => ro.disconnect()
   }, [])
 
+  const left = useCandleCountdown(minutes)
+  const total = candles.length
+  // What part of the candles is on screen (drag, pinch, wheel and the zoom buttons change it; double-tap resets).
+  const fit: ChartView = { end: total, count: total, yScale: 1, yShift: 0 }
+  const [view, setView] = useState<ChartView>(fit)
+  const v = clampView(view, total)
+  const first = v.end - v.count
+  const shown = candles.slice(first, v.end)
+  const isLive = v.end === total // the newest candle is on screen: keep the room after it
   const plotW = Math.max(0, size.w - AXIS)
   const plotH = Math.max(0, size.h - TIME)
-  const highs = candles.map((c) => c.high)
-  const lows = candles.map((c) => c.low)
+  const highs = shown.map((c) => c.high)
+  const lows = shown.map((c) => c.low)
   const candleHi = Math.max(...highs)
   const candleLo = Math.min(...lows)
-  const hi = Math.max(candleHi, ...include)
-  const lo = Math.min(candleLo, ...include)
-  const slot = plotW / (candles.length + room)
-  const bodyW = Math.min(slot * 0.6, MAX_BODY)
-  const x = (i: number) => slot * (i + 0.5)
-  const y = (v: number) => PAD_TOP + ((hi - v) / (hi - lo || 1)) * (plotH - PAD_TOP - PAD_BOTTOM)
+  const fitHi = Math.max(candleHi, ...include)
+  const fitLo = Math.min(candleLo, ...include)
+  const mid = (fitHi + fitLo) / 2 + v.yShift
+  const half = ((fitHi - fitLo) / 2) * v.yScale
+  const hi = mid + half
+  const lo = mid - half
+  const slot = plotW / (v.count + (isLive ? room : 0))
+  const bodyW = Math.max(1, Math.min(slot * 0.6, MAX_BODY))
+  const x = (i: number) => slot * (i - first + 0.5) // i = index in all candles
+  const y = (p: number) => PAD_TOP + ((hi - p) / (hi - lo || 1)) * (plotH - PAD_TOP - PAD_BOTTOM)
   const span = plotH - PAD_TOP - PAD_BOTTOM
   const price = (py: number) => hi - ((py - PAD_TOP) / (span || 1)) * (hi - lo)
-  const last = candles[candles.length - 1]
-  const ticks = niceTicks(lo, hi).filter((v) => y(v) > 8 && y(v) < plotH - 8 && Math.abs(y(v) - y(last.close)) > 14)
-  const hiIndex = highs.indexOf(candleHi)
-  const loIndex = lows.indexOf(candleLo)
-  const fmt = (v: number) => v.toFixed(2)
-  const times = candles.map((_, i) => i).filter((i) => (i + 1) % TIME_EVERY === 0 || i === candles.length - 1)
+  const last = candles[total - 1]
+  const ticks = niceTicks(lo, hi).filter((p) => y(p) > 8 && y(p) < plotH - 8 && (y(p) < y(last.close) - 14 || y(p) > y(last.close) + 28))  // clear of the two-line tag
+  const hiIndex = first + highs.indexOf(candleHi)
+  const loIndex = first + lows.indexOf(candleLo)
+  const fmt = (p: number) => p.toFixed(2)
+  const every = [1, 2, 5, 10, 20, 50].find((n) => n * 5 >= v.count) ?? TIME_EVERY // about five time labels
+  const times = shown.map((_, k) => first + k).filter((i) => (i + 1) % every === 0)
+  const gestures = useChartGestures(v, setView, { total, slot, plotW, plotH, span, range: fitHi - fitLo }, () => setView(fit))
+  const zoom = (by: number) => setView(clampView({ ...v, count: v.count / by }, total))
+  const plotClip = useId()
 
   return (
     <div className={styles.pane} ref={box}>
       {size.w > 0 && (
-        <svg className={styles.svg} width={size.w} height={size.h} role="img" aria-label={label}>
+        <svg className={styles.svg} width={size.w} height={size.h} role="img" aria-label={label} {...gestures}>
+          <defs>
+            <clipPath id={plotClip}><rect x={0} y={0} width={plotW} height={size.h} /></clipPath>
+          </defs>
           {/* separators: the price axis and the time axis */}
           <line className={styles.axisLine} x1={plotW + 0.5} y1={0} x2={plotW + 0.5} y2={plotH} />
           <line className={styles.axisLine} x1={0} y1={plotH + 0.5} x2={size.w} y2={plotH + 0.5} />
@@ -10421,7 +10580,9 @@ export function TradingPane({ candles, start, minutes, label, lines = [], includ
             <text key={v} className={styles.tick} x={plotW + 4} y={y(v)} dominantBaseline="central">{Math.round(v * 100) / 100}</text>
           ))}
 
-          {candles.map((c, i) => {
+          <g clipPath={`url(#${plotClip})`}>
+          {shown.map((c, k) => {
+            const i = first + k
             const up = c.close >= c.open
             const top = y(Math.max(c.open, c.close))
             const body = Math.max(1, y(Math.min(c.open, c.close)) - top)
@@ -10434,18 +10595,21 @@ export function TradingPane({ candles, start, minutes, label, lines = [], includ
           })}
 
           {lines.map((l) => (
-            <path key={l.tone} className={styles[l.tone]} d={l.values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('')} />
+            <path key={l.tone} className={styles[l.tone]} d={l.values.slice(first, v.end).map((p, k) => `${k ? 'L' : 'M'}${x(first + k).toFixed(1)},${y(p).toFixed(1)}`).join('')} />
           ))}
+          </g>
 
           {/* last price: a dashed line to the axis, then the tag — green while the candle is up, red while it's down */}
           <g data-tone={last.close >= last.open ? 'up' : 'down'}>
-            <line className={styles.lastLine} x1={x(candles.length - 1) + slot * 0.5} y1={y(last.close)} x2={plotW} y2={y(last.close)} />
-            <rect className={styles.lastTag} x={plotW + 1} y={y(last.close) - 8} width={AXIS} height={16} rx={2} />
+            <line className={styles.lastLine} x1={isLive ? x(total - 1) + slot * 0.5 : 0} y1={y(last.close)} x2={plotW} y2={y(last.close)} />
+            {/* the live app's tag: the price, and under it the time left in this candle (mm:ss) */}
+            <rect className={styles.lastTag} x={plotW + 1} y={y(last.close) - 8} width={AXIS} height={28} rx={2} />
             <text className={styles.lastText} x={plotW + 3} y={y(last.close)} dominantBaseline="central">{fmt(last.close)}</text>
+            <text className={styles.countdown} x={plotW + 3} y={y(last.close) + 13} dominantBaseline="central">{left}</text>
           </g>
 
-          <Marker x={x(hiIndex)} y={y(candleHi)} value={fmt(candleHi)} towardRight={hiIndex < candles.length / 2} />
-          <Marker x={x(loIndex)} y={y(candleLo)} value={fmt(candleLo)} towardRight={loIndex < candles.length / 2} />
+          <Marker x={x(hiIndex)} y={y(candleHi)} value={fmt(candleHi)} towardRight={hiIndex - first < v.count / 2} />
+          <Marker x={x(loIndex)} y={y(candleLo)} value={fmt(candleLo)} towardRight={loIndex - first < v.count / 2} />
 
           {times.map((i) => (
             <g key={i}>
@@ -10457,8 +10621,8 @@ export function TradingPane({ candles, start, minutes, label, lines = [], includ
       )}
       {size.w > 0 && overlay?.({ y, price, plotW, plotH, axis: AXIS })}
       <div className={styles.zoom} style={{ right: AXIS + 2, height: plotH }}>
-        <Button variant="ghost" size="sm" iconLeft={<Icon icon={msZoomIn} />} aria-label={t('scalper.zoomIn')} className={styles.zoomButton} />
-        <Button variant="ghost" size="sm" iconLeft={<Icon icon={msZoomOut} />} aria-label={t('scalper.zoomOut')} className={styles.zoomButton} />
+        <Button variant="ghost" size="sm" iconLeft={<Icon icon={msZoomIn} />} aria-label={t('scalper.zoomIn')} className={styles.zoomButton} onClick={() => zoom(1.5)} />
+        <Button variant="ghost" size="sm" iconLeft={<Icon icon={msZoomOut} />} aria-label={t('scalper.zoomOut')} className={styles.zoomButton} onClick={() => zoom(1 / 1.5)} />
       </div>
       <Button
         variant="ghost"
@@ -10500,6 +10664,22 @@ function clock(start: string, add: number) {
   const [h, m] = start.split(':').map(Number)
   const total = h * 60 + m + add
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
+}
+
+/** Time left in the running candle, "mm:ss", ticking every second (the clock's next multiple of `minutes`). */
+function useCandleCountdown(minutes: number) {
+  const read = () => {
+    const now = new Date()
+    const secs = minutes * 60 - ((now.getMinutes() % minutes) * 60 + now.getSeconds()) - 1
+    return `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`
+  }
+  const [left, setLeft] = useState(read)
+  useEffect(() => {
+    const id = setInterval(() => setLeft(read()), 1000)
+    return () => clearInterval(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [minutes])
+  return left
 }
 ```
 
@@ -10552,6 +10732,151 @@ export function TrendBadge({ trend, label, since, largeSince = false, info, onIn
     onClick={open}
     onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') open(event) }}
   >{content}</span>
+}
+```
+
+### `src/flows/fno/components/useChartGestures.ts`
+
+```ts
+import { useEffect, useRef, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
+
+/**
+ * What part of the candles the chart shows. `end` is one past the last visible candle, `count` how many are visible;
+ * `yScale` stretches the price range (1 = fit, 2 = twice the range, so the candles look half as tall) and `yShift`
+ * moves it, in price.
+ */
+export type ChartView = { end: number; count: number; yScale: number; yShift: number }
+
+export const MIN_VISIBLE = 12
+const AXIS_DRAG = 120 // px of drag on an axis for ×e zoom
+const MIN_Y = 0.25
+const MAX_Y = 6
+
+/** Keeps a view inside the candles we have: at least MIN_VISIBLE, at most all of them, never past either end. */
+export function clampView(v: ChartView, total: number): ChartView {
+  const count = Math.round(Math.min(total, Math.max(Math.min(MIN_VISIBLE, total), v.count)))
+  const end = Math.round(Math.min(total, Math.max(count, v.end)))
+  return { end, count, yScale: Math.min(MAX_Y, Math.max(MIN_Y, v.yScale)), yShift: v.yShift }
+}
+
+type Geometry = {
+  total: number
+  /** Width of one candle slot, the plot's size and the price range shown (before yScale), all in CSS px / price. */
+  slot: number
+  plotW: number
+  plotH: number
+  span: number
+  range: number
+}
+
+type Drag =
+  | { kind: 'plot' | 'price' | 'time'; x: number; y: number; view: ChartView }
+  | { kind: 'pinch'; distance: number; view: ChartView }
+
+/**
+ * The live Scalper chart's touch: drag the plot to scroll back through the candles (and up / down through prices),
+ * drag the price axis to stretch prices, drag the time axis or pinch to zoom time, wheel to zoom (shift + wheel
+ * scrolls), double-tap to reset (on the price axis: prices only). Same model as DASH AI's MiniChart gestures,
+ * rebuilt here in px because a flow can't import from another flow.
+ *
+ * Pointer positions are divided by the page's scale (the Scalper is drawn at 392 and scaled to the phone), so a drag
+ * moves the chart exactly under the finger.
+ */
+export function useChartGestures(view: ChartView, setView: (v: ChartView) => void, g: Geometry, reset: () => void) {
+  const pointers = useRef(new Map<number, { x: number; y: number }>())
+  const drag = useRef<Drag | null>(null)
+  const latest = useRef({ view, g, setView })
+  latest.current = { view, g, setView }
+
+  /** Pointer position in the svg's own (unscaled) px. */
+  const local = (e: { clientX: number; clientY: number; currentTarget: Element }) => {
+    const svg = e.currentTarget as SVGSVGElement
+    const rect = svg.getBoundingClientRect()
+    const k = rect.width / (svg.width.baseVal.value || rect.width) || 1 // an svg's clientWidth is 0, so use its width attribute
+    return { x: (e.clientX - rect.left) / k, y: (e.clientY - rect.top) / k }
+  }
+  const zone = (p: { x: number; y: number }) => (p.x > g.plotW ? 'price' : p.y > g.plotH ? 'time' : 'plot')
+  const apply = (v: ChartView) => latest.current.setView(clampView(v, latest.current.g.total))
+
+  const startPinch = () => {
+    const [a, b] = [...pointers.current.values()]
+    drag.current = { kind: 'pinch', distance: Math.hypot(a.x - b.x, a.y - b.y) || 1, view }
+  }
+
+  const onPointerDown = (e: ReactPointerEvent<SVGSVGElement>) => {
+    const p = local(e)
+    e.currentTarget.setPointerCapture(e.pointerId)
+    pointers.current.set(e.pointerId, p)
+    if (pointers.current.size === 2) startPinch()
+    else drag.current = { kind: zone(p), x: p.x, y: p.y, view }
+  }
+
+  const onPointerMove = (e: ReactPointerEvent<SVGSVGElement>) => {
+    const p = local(e)
+    const svg = e.currentTarget
+    if (!pointers.current.has(e.pointerId)) {
+      // hover (mouse): show what a drag here would do
+      const z = zone(p)
+      svg.style.cursor = z === 'price' ? 'ns-resize' : z === 'time' ? 'ew-resize' : 'grab'
+      return
+    }
+    pointers.current.set(e.pointerId, p)
+    const d = drag.current
+    if (!d) return
+    if (d.kind === 'pinch') {
+      if (pointers.current.size < 2) return
+      const [a, b] = [...pointers.current.values()]
+      const ratio = (Math.hypot(a.x - b.x, a.y - b.y) || 1) / d.distance
+      apply({ ...d.view, count: d.view.count / ratio })
+      return
+    }
+    const dx = p.x - d.x
+    const dy = p.y - d.y
+    if (d.kind === 'plot') {
+      svg.style.cursor = 'grabbing'
+      // drag right → older candles; drag down → higher prices come into view
+      apply({ ...d.view, end: d.view.end - dx / g.slot, yShift: d.view.yShift + (dy / (g.span || 1)) * g.range * d.view.yScale })
+    } else if (d.kind === 'price') {
+      // drag down squeezes the candles (more prices), up stretches them
+      apply({ ...d.view, yScale: d.view.yScale * Math.exp(dy / AXIS_DRAG) })
+    } else {
+      // drag right zooms in (fewer candles), left zooms out — the newest candle stays put
+      apply({ ...d.view, count: d.view.count * Math.exp(-dx / AXIS_DRAG) })
+    }
+  }
+
+  const onPointerUp = (e: ReactPointerEvent<SVGSVGElement>) => {
+    pointers.current.delete(e.pointerId)
+    e.currentTarget.style.cursor = ''
+    if (pointers.current.size === 1) {
+      // one finger lifted from a pinch: carry on as a pan from where the other finger is
+      const [p] = [...pointers.current.values()]
+      drag.current = { kind: 'plot', x: p.x, y: p.y, view: latest.current.view }
+    } else if (pointers.current.size === 0) drag.current = null
+  }
+
+  const onDoubleClick = (e: ReactMouseEvent<SVGSVGElement>) => {
+    if (zone(local(e)) === 'price') apply({ ...latest.current.view, yScale: 1, yShift: 0 })
+    else reset()
+  }
+
+  // The wheel needs a non-passive listener so the page doesn't scroll under the chart.
+  const svgRef = useRef<SVGSVGElement | null>(null)
+  useEffect(() => {
+    const svg = svgRef.current
+    if (!svg) return
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      const { view: v, g: geo } = latest.current
+      const across = e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)
+      if (across) apply({ ...v, end: v.end + (e.shiftKey ? e.deltaY : e.deltaX) / geo.slot })
+      else apply({ ...v, count: v.count * Math.exp(e.deltaY / 400) })
+    }
+    svg.addEventListener('wheel', onWheel, { passive: false })
+    return () => svg.removeEventListener('wheel', onWheel)
+  })
+
+  return { ref: svgRef, onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp, onDoubleClick }
 }
 ```
 
@@ -10761,6 +11086,9 @@ function addMinutes(start: string, add: number) {
   "scalper.chain": "Option chain",
   "scalper.active": "Active",
   "scalper.activeCount": "{count} active",
+  "scalper.pnl": "P&L",
+  "scalper.zingSignals": "{count} Zing signals, P&L {amount}",
+  "scalper.rotate": "Swap the charts",
   "scalper.pickInstrument": "Change instrument",
   "scalper.pickSegment": "Change segment",
   "scalper.link": "Link both charts",
@@ -11756,6 +12084,10 @@ function sessionCandles(closes: number[], wick: number, pins: { high: [number, n
     return { open, close, high, low }
   })
 }
+
+/** Scalper top bar (sample): the day's P&L across the strategies, and the live Zing signals count. */
+export const scalperPnl = -842.5
+export const scalperZingSignals = 4
 
 export const scalperSpot: ScalperInstrument = {
   name: 'NIFTY 50', segment: 'Spot', price: 22753.2, change: 153.2, percent: 0.68,
@@ -18287,9 +18619,19 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
   width: var(--l3-size-24);
   height: var(--l3-size-24);
   border-radius: var(--l3-radius-full);
-  background: var(--l3-surface-accent-zing-light);
-  box-shadow: inset 0 0 0 1px var(--l3-border-accent-zing-default); /* 1px: Figma stroke weight has no variable */
+  /* Honey ring, as in the live app. */
+  background: var(--l3-surface-accent-warning-light);
+  box-shadow: inset 0 0 0 1px var(--l3-border-accent-warning-default); /* 1px: Figma stroke weight has no variable */
   color: var(--l3-content-primary);
+}
+
+/* A strategy tab's mascot avatar (16, round). */
+.tabAvatar {
+  display: block;
+  width: var(--l3-size-16);
+  height: var(--l3-size-16);
+  border-radius: var(--l3-radius-full);
+  object-fit: cover;
 }
 
 /* Tool row: 36 tall on surface/primary, a dashed line under it; scrolls sideways (Active runs off the edge). */
@@ -18297,7 +18639,7 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
   display: flex;
   align-items: center;
   height: var(--l3-spacing-36);
-  padding-left: var(--l3-spacing-20);
+  padding-left: var(--l3-spacing-12);
   overflow-x: auto;
   background: var(--l3-surface-primary);
   border-bottom: 1px dashed var(--l3-border-intense);
@@ -18306,33 +18648,57 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
 .tool.tool {
   flex: none;
   --btn-content: var(--l3-content-primary);
-  font: var(--l3-text-label-14);
+  /* 12, as in the live app: the three tools and the Zing chip fit 360 without scrolling. */
+  font: var(--l3-text-label-12);
 }
 
 .divider {
   flex: none;
   width: 1px;
   height: var(--l3-size-20);
-  margin-inline: var(--l3-spacing-16);
+  margin-inline: var(--l3-spacing-04);
   background: var(--l3-border-light);
 }
 
-/* Active strategies: Zing tint, rounded on the left, running off the right edge; the count sits on the icon. */
+/* The Zing chip: a honey card at the row's right end (rounded on the left, flush with the edge) — the Zing mark with
+   its signal count, then the P&L in a white pill. */
 .active {
   display: inline-flex;
   flex: none;
   align-items: center;
   gap: var(--l3-spacing-08);
   height: var(--l3-size-32);
-  margin-left: var(--l3-spacing-16);
-  padding: 0 var(--l3-spacing-24) 0 var(--l3-spacing-12);
+  margin-left: auto;
+  padding: 0 var(--l3-spacing-06) 0 var(--l3-spacing-08);
+  /* Pinned to the right edge: on a narrow phone the tools scroll under it, the chip always shows. */
+  position: sticky;
+  right: 0;
   border: 1px solid var(--l3-border-accent-zing-light);
   border-right: 0;
   border-radius: var(--l3-radius-08) 0 0 var(--l3-radius-08);
   background: var(--l3-surface-accent-zing-light);
-  color: var(--l3-content-accent-zing-default);
-  font: var(--l3-text-label-14);
+  color: var(--l3-content-primary);
+  font: var(--l3-text-label-12);
   cursor: pointer;
+}
+
+.zingMark {
+  display: block;
+  width: var(--l3-icon-size-20);
+  height: var(--l3-icon-size-20);
+}
+
+.pnlPill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--l3-spacing-04);
+  height: var(--l3-size-24);
+  padding-inline: var(--l3-spacing-06);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  color: var(--l3-content-primary);
+  font: var(--l3-text-label-12);
+  white-space: nowrap;
 }
 
 .activeIcon {
@@ -18429,6 +18795,13 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
   font: var(--l3-text-label-14);
 }
 
+.down {
+  display: inline-flex;
+  align-items: center;
+  color: var(--l3-content-accent-indicator-down-default);
+  font: var(--l3-text-label-14);
+}
+
 
 /* The pane's tools button: 32 (L3 Small) on surface/secondary. */
 
@@ -18437,6 +18810,13 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
   --btn-content: var(--l3-content-primary);
   --btn-border: var(--l3-border-intense);
   margin-top: var(--l3-spacing-04);
+}
+
+/* The chart type that's on: the discover (blue) tint and edge, as in the live app. */
+.paneOn.paneOn {
+  --btn-surface: var(--l3-surface-accent-discover-light);
+  --btn-content: var(--l3-content-accent-discover-default);
+  --btn-border: var(--l3-border-accent-discover-default);
 }
 
 /* The chart fills the panel; "N ▾" (indicators on it) sits at its top-left, the reset button at its bottom centre. */
@@ -18495,7 +18875,7 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
 }
 
 .orderType.orderType {
-  background: transparent;
+  background: var(--l3-surface-primary);
   box-shadow: inset 0 0 0 1px var(--l3-border-intense); /* 1px: Figma stroke weight has no variable */
 }
 
@@ -18561,20 +18941,24 @@ import { Icon } from '@l3/components/Icon'
 import { Stack } from '@l3/components/Stack'
 import { Stepper } from '@l3/components/Stepper'
 import { Tabs } from '@l3/components/Tabs'
-import { msAdd, msArrowBack, msJoin, msLink, msMonitoring, msPlaylistAdd, msReceiptLong, msKeyboardArrowDown, msRefresh, msSwapHoriz, msUnfoldMore } from '@l3/icons/material'
+import { Tag } from '@l3/components/Tag'
+import { msAdd, msArrowBack, msArrowDropDown, msArrowDropUp, msCandlestickChart, msClose, msJoin, msLink, msMonitoring, msPlaylistAdd, msReceiptLong, msKeyboardArrowDown, msRefresh, msScreenRotationAlt, msUnfoldMore } from '@l3/icons/material'
 import { Screen } from '../../../shared/ui/Screen'
 import { Sheet } from '../../../shared/ui/Sheet'
+import { FixedWidth } from '../components/FixedWidth'
 import { PositionOverlay } from '../components/PositionOverlay'
 import { TradingPane, type PaneLine, type TradingPaneProps } from '../components/TradingPane'
 import { useLiveInstrument } from '../components/useLiveInstrument'
 import { t } from '../copy'
-import { breakevenPrice, defaultChartSettings, OPTION_TICK, SCALPER_TP_SL_GAP, scalperOption, scalperSpot, type ChartSettings, type ScalperInstrument, type ScalperPosition } from '../data'
+import { breakevenPrice, defaultChartSettings, OPTION_TICK, SCALPER_TP_SL_GAP, scalperOption, scalperPnl, scalperSpot, scalperZingSignals, type ChartSettings, type ScalperInstrument, type ScalperPosition } from '../data'
 import { AddStrategiesSheet, type StrategyList } from '../sheets/AddStrategiesSheet'
 import { BreakevenSheet } from '../sheets/BreakevenSheet'
 import { ChartToolsSheet, type ToolsSection } from '../sheets/ChartToolsSheet'
 import { SignalsSheet, type SignalsSheetState } from '../sheets/SignalsSheet'
 import styles from './Scalper.module.css'
 import flat from '../flatCards.module.css'
+import mascot from '../assets/strategies/mascot-avatar-light-1.png'
+import zingMark from '../assets/zing-z.svg' // the small Zing logo: the gold Z only
 
 type ScalperProps = {
   onBack: () => void
@@ -18665,13 +19049,20 @@ export function Scalper({ onBack, createdIndicator, openIndicators, initialIndic
   const overlay = useMemo<PaneLine[]>(() => (applied.length ? [{ values: ema(spot.candles, 9), tone: 'fast' }, { values: ema(spot.candles, 21), tone: 'slow' }] : []), [applied.length, spot.candles])
 
   return (
+    // Dense screen: laid out at 392 and scaled to the phone's width (only here; the rest of the app follows the phone).
+    <FixedWidth>
     <Screen
       className={`${styles.screen} ${flat.flatCards}`}
       top={
         <div className={styles.top}>
           <div className={styles.header}>
             <Button variant="ghost" size="sm" iconLeft={<Icon icon={msArrowBack} />} aria-label={t('scalper.back')} onClick={onBack} className={styles.back} />
-            <Tabs aria-label={t('scalper.strategies')} appearance="ribbon" size="md" value={strategyTab} onChange={setStrategyTab} items={[{ value: 'all', label: t('scalper.all') }, ...strategies.map((name) => ({ value: name, label: name }))]} className={styles.strategies} />
+            <Tabs aria-label={t('scalper.strategies')} appearance="ribbon" size="md" value={strategyTab} onChange={setStrategyTab} items={[
+              // All: the day's P&L across the strategies, in a Tag after the label (live app).
+              { value: 'all', label: t('scalper.all'), badge: <Tag size="sm" variant="tertiary" color={scalperPnl < 0 ? 'loss' : 'profit'}>{money(scalperPnl)}</Tag> },
+              // A strategy: its mascot avatar, the name and a close mark (live app).
+              ...strategies.map((name) => ({ value: name, label: name, iconLeft: <img src={mascot} alt="" className={styles.tabAvatar} />, iconRight: <Icon icon={msClose} size={16} /> })),
+            ]} className={styles.strategies} />
             <button type="button" className={styles.addStrategies} onClick={() => setStrategiesOpen(true)}>
               {t('scalper.addStrategies')}
               <span className={styles.addRing} aria-hidden="true"><Icon icon={msAdd} size={16} /></span>
@@ -18683,12 +19074,15 @@ export function Scalper({ onBack, createdIndicator, openIndicators, initialIndic
             <Button variant="ghost" size="sm" iconLeft={<Icon icon={msReceiptLong} />} className={styles.tool}>{t('scalper.orders')}</Button>
             <span className={styles.divider} aria-hidden="true" />
             <Button variant="ghost" size="sm" iconLeft={<Icon icon={msLink} />} className={styles.tool}>{t('scalper.chain')}</Button>
-            <button type="button" className={styles.active} aria-label={t('scalper.activeCount', { count: 14 })} onClick={() => setSignalsOpen(true)}>
+            <button type="button" className={styles.active} aria-label={t('scalper.zingSignals', { count: scalperZingSignals, amount: money(scalperPnl) })} onClick={() => setSignalsOpen(true)}>
+              {/* The live app's Zing chip: the Zing mark with the live-signal count, then the P&L in a white pill. */}
               <span className={styles.activeIcon} aria-hidden="true">
-                <Icon icon={msSwapHoriz} />
-                <span className={styles.count}>14</span>
+                <img src={zingMark} alt="" className={styles.zingMark} />
+                <span className={styles.count}>{scalperZingSignals}</span>
               </span>
-              {t('scalper.active')}
+              <span className={styles.pnlPill} aria-hidden="true">
+                {t('scalper.pnl')} <span className={scalperPnl < 0 ? styles.down : styles.up}>{money(scalperPnl)}</span>
+              </span>
             </button>
           </nav>
         </div>
@@ -18698,7 +19092,7 @@ export function Scalper({ onBack, createdIndicator, openIndicators, initialIndic
           <Tabs
             aria-label={t('scalper.orderType')}
             appearance="pill-group"
-            size="sm"
+            size="md"
             value={orderType}
             onChange={setOrderType}
             items={[{ value: 'market', label: t('scalper.market') }, { value: 'limit', label: t('scalper.limit') }]}
@@ -18706,7 +19100,7 @@ export function Scalper({ onBack, createdIndicator, openIndicators, initialIndic
           />
           <div className={styles.order}>
             <div className={styles.side}>
-              <Button variant="buy" size="md" fullWidth className={styles.buy} onClick={buy}>{t('scalper.buy')}</Button>
+              <Button variant="buy" size="sm" fullWidth className={styles.buy} onClick={buy}>{t('scalper.buy')}</Button>
               <span className={styles.req}>{t('scalper.required', { amount: '₹7,059.75' })}</span>
             </div>
             <div className={styles.qty}>
@@ -18714,7 +19108,7 @@ export function Scalper({ onBack, createdIndicator, openIndicators, initialIndic
               <span className={styles.funds}>{t('scalper.funds', { amount: '₹-39.96' })}</span>
             </div>
             <div className={styles.side}>
-              <Button variant="sell" size="md" fullWidth className={styles.sell} onClick={sell}>{t('scalper.sell')}</Button>
+              <Button variant="sell" size="sm" fullWidth className={styles.sell} onClick={sell}>{t('scalper.sell')}</Button>
               <span className={styles.req}>{t('scalper.required', { amount: '₹1,57,436.49' })}</span>
             </div>
           </div>
@@ -18811,6 +19205,7 @@ export function Scalper({ onBack, createdIndicator, openIndicators, initialIndic
         }
       />
     </Screen>
+    </FixedWidth>
   )
 }
 
@@ -18837,13 +19232,16 @@ function ChartPanel({ instrument, lines, applied = 0, refresh, onTools, overlay,
           </div>
           <div className={styles.priceRow}>
             <span className={styles.price}>{inr(price)}</span>
-            <span className={styles.up}>{inr(change)}</span>
-            <span className={styles.up}>
-              ({percent >= 0 ? '+' : '−'}{Math.abs(percent).toFixed(2)}%)
+            <span className={change < 0 ? styles.down : styles.up}>
+              <Icon icon={change < 0 ? msArrowDropDown : msArrowDropUp} size={16} />
+              {inr(Math.abs(change))} ({Math.abs(percent).toFixed(2)}%)
             </span>
           </div>
         </div>
+        {/* The live app's three pane buttons: chart type (on), swap the charts, add an indicator. */}
         <Stack direction="horizontal" gap="08">
+          <Button variant="tertiary" size="sm" iconLeft={<Icon icon={msCandlestickChart} />} aria-label={t('scalper.chartType')} aria-pressed className={`${styles.paneButton} ${styles.paneOn}`} />
+          <Button variant="tertiary" size="sm" iconLeft={<Icon icon={msScreenRotationAlt} />} aria-label={t('scalper.rotate')} className={styles.paneButton} />
           <Button variant="tertiary" size="sm" iconLeft={<Icon icon={msPlaylistAdd} />} aria-label={t('scalper.chartTools')} onClick={onTools} className={styles.paneButton} />
         </Stack>
       </div>
@@ -18861,6 +19259,8 @@ function ChartPanel({ instrument, lines, applied = 0, refresh, onTools, overlay,
 }
 
 const inr = (v: number) => v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+/** Signed rupees, "−₹842.50" / "+₹842.50". */
+const money = (v: number) => `${v < 0 ? '−' : '+'}₹${inr(Math.abs(v))}`
 
 /** Exponential moving average of the closes — the applied indicator's illustrative lines. */
 function ema(candles: ChartCandle[], period: number) {
