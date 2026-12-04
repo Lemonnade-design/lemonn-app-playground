@@ -459,6 +459,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
   16 / 24 icon or an Avatar only — event rows are plain buttons laid out with Stack.
 
 ### Changelog
+- 2026-12-04 — Header audit (the user: Stocks and F&O home headers should share one layout): the hero is 24 under the tabs, 24 between its content (P&L or status card) and its bottom row (ticker / index cards), 16 at its foot, and the first section starts 24 below it, on both homes and every state. Stocks: the status-card hero (KYC, US activation) 20 → 24 on top, card → ticker 16 → 24.
 - 2026-12-04 · KYC card in progress: the % is prod’s teal ring beside the title (was a linear bar). User account state, KYC status and F&O & Commodities are dropdowns beside the phone too (the pill column ran off the screen on F&O home).
 - 2026-12-04 · Home KYC card: every KYC status (not started, in progress, under review, on hold, rejected, failed, address failed, completed) on the Start your KYC card's design, now the shared `KycStateCard`. New User status → KYC status setting. See “KYC card”.
 - 2026-11-28 · Screens reached only inside another screen (a tab, filter, sheet or setting) are marked `stateOf` that screen, so `npm run where -- --unlinked` lists only screens no tap reaches.
@@ -21253,7 +21254,8 @@ export function Watchlists({ lists = watchlists, onOpen, onViewAll }: { lists?: 
 .hero.shell {
   align-items: stretch;
   /* 16 under the card / product row, as the holdings hero's foot (18 Nov: was 24, the states didn't line up). */
-  padding: var(--l3-spacing-20) 0 var(--l3-spacing-16);
+  /* 24 under the tabs, as the holdings hero and F&O home's hero (4 Dec header audit: was 20). */
+  padding: var(--l3-spacing-24) 0 var(--l3-spacing-16);
 }
 .shellBody {
   position: relative;
@@ -33413,7 +33415,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
               : <UsHero empty onHoldings={onUsHoldings}><TransferStatusCard onOpen={() => setExplaining(true)} /></UsHero>)
             // Not activated yet (every state before Active): the market ticker still runs, right under the KYC / activation
             // card, and pins under the tabs on scroll like the activated hero's (30 Nov, the user's call).
-            : f1 ? <HeroShell market={m} tone={shellTone} subtle={preActivation || justActivated}>{heroCards && !oneCard ? <Stack gap="16">{inCard(topCard(m))}{inCard(cardsRail(m))}</Stack> : preActivation && tickerInHero ? <Stack gap="16">{inCard(topCard(m))}{inCard(heroTicker(m))}</Stack> : inCard(topCard(m))}</HeroShell>
+            : f1 ? <HeroShell market={m} tone={shellTone} subtle={preActivation || justActivated}>{heroCards && !oneCard ? <Stack gap="24">{inCard(topCard(m))}{inCard(cardsRail(m))}</Stack> : preActivation && tickerInHero ? <Stack gap="24">{inCard(topCard(m))}{inCard(heroTicker(m))}</Stack> : inCard(topCard(m))}</HeroShell>
             : inCard(topCard(m))}
         </div>
       ))}
@@ -33523,7 +33525,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
         ) : usComingSoon && tab === 'us' ? null : (
           <Stack key="summary" gap="24" className={styles.summary} data-hero={heroTop || undefined}>
             {usState === 'kyc'
-              ? (f1 ? <HeroShell market={tab} subtle>{tickerInHero ? <Stack gap="16">{inCard(inKyc)}{inCard(<Stack gap="16">{heroTicker(tab)}{kycPricesNote}</Stack>)}</Stack> : inCard(inKyc)}</HeroShell> : inCard(inKyc))
+              ? (f1 ? <HeroShell market={tab} subtle>{tickerInHero ? <Stack gap="24">{inCard(inKyc)}{inCard(<Stack gap="16">{heroTicker(tab)}{kycPricesNote}</Stack>)}</Stack> : inCard(inKyc)}</HeroShell> : inCard(inKyc))
               : hasSwitch ? topCards : inSummaryTop()}
             {/* The US tab has no tiles here (every version): its quick access is the shortcuts in the white body. No empty
                 box either, or the summary's gap would leave 24 of extra grey under the card. */}

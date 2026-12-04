@@ -983,6 +983,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-04 — Header audit (the user: Stocks and F&O home headers should share one layout): the hero is 24 under the tabs, 24 between its content (P&L or status card) and its bottom row (ticker / index cards), 16 at its foot, and the first section starts 24 below it, on both homes and every state. F&O: foot 20 → 16; Equity and Commodities shortcuts lost an extra 8 (were 32 below the hero).
 - 2026-12-04 — KYC audit against prod: before the stocks KYC is done, F&O / Commodities can't be activated — Activate opens the new “can't activate yet” sheet (worded by the stocks KYC status) instead of the activation sheet; the segment card shows its own status (Not started, or In review / Proof received) instead of always “in review”; the F&O & Commodities setting now also shows under KYC pending.
 - 2026-12-04 — KYC card: now the shared `KycStateCard` (the Stocks home's card: tint, white panel, benefit carousel). Cash card has an in-progress state (teal, % ring as prod); once the KYC is submitted but not done, the F&O / MCX card shows under review.
 - 2026-12-03 — Scalper: fixed 392 layout on every phone — laid out at 392 and scaled to the screen width (cap 1.2×); only this screen. TP / SL drag corrected for the scale.
@@ -6709,7 +6710,8 @@ import styles from './Commodities.module.css'
  *  3 Dec (the user's call): the whole cell is the tap target — a flat L3 Card, so it greys on hover and scales on press like the
  *  Stocks Home's and F&O Home's shortcuts (it was a round Tertiary button on the circle alone). */
 export function CommodityShortcuts({ onOpen }: { onOpen: (commodity: Commodity) => void }) {
-  return <div className={parts.shortcuts}><Inset paddingInline="16" paddingBlock="00"><Grid columns={4} gap="08" role="list" aria-label={t('commodities.shortcuts')}>{commodities.map((commodity) => <div key={commodity.id} role="listitem">
+  // No extra 8 on top: the shortcuts sit 24 under the hero, as on Equity and the Stocks home (4 Dec header audit).
+  return <div><Inset paddingInline="16" paddingBlock="00"><Grid columns={4} gap="08" role="list" aria-label={t('commodities.shortcuts')}>{commodities.map((commodity) => <div key={commodity.id} role="listitem">
     <Card variant="flat" padding="none" className={styles.shortcutCell} aria-label={commodity.name} onClick={() => onOpen(commodity)}>
       <Stack gap="08" align="center" className={styles.shortcutBody}>
         <span className={styles.shortcut} aria-hidden="true"><img className={styles.shortcutArt} src={commodity.image} alt="" /></span>
@@ -9139,7 +9141,8 @@ export function Shortcuts({ onWatchlist, onDestination, stocksLook = false }: { 
     { id: 'referral', label: t('shortcut.referral'), icon: art(stocksLook ? referralArt : referralIcon) },
   ]
   return (
-    <div className={styles.shortcuts}>
+    // V2 (the Stocks look): no extra 8 on top — the shortcuts sit 24 under the hero, as on the Stocks home (4 Dec header audit).
+    <div className={stocksLook ? undefined : styles.shortcuts}>
       <ShortcutCircles items={items} tone="in" look={stocksLook ? 'mini' : 'plain'} label={t('shortcut.label')} onOpen={(id) => (id === 'watchlist' ? onWatchlist() : onDestination(items.find((i) => i.id === id)!.label))} />
     </div>
   )
@@ -9504,7 +9507,9 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
   flex-direction: column;
   gap: var(--l3-spacing-24);
   overflow: hidden;
-  padding: var(--l3-spacing-24) var(--l3-spacing-16) var(--l3-spacing-20);
+  /* The Stocks home's hero box (4 Dec header audit, the user: "the same padding as the stocks homepage"): 24 under the
+     tabs, 16 sides, 16 foot. */
+  padding: var(--l3-spacing-24) var(--l3-spacing-16) var(--l3-spacing-16);
   border-radius: 0 0 var(--l3-radius-16) var(--l3-radius-16);
   background: var(--l3-surface-primary);
   --wash: var(--l3-surface-accent-indicator-up-light);
