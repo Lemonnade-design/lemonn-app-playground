@@ -23144,7 +23144,7 @@ export const usStocks: Flow = {
       floatOn: ['us-stocks-05'],
     },
     // "Orders by day" archived 30 Nov (the user's call): B · one card per day, its orders inside it kept; A · a plain row
-    // between hairlines per date archived. OrderDateGroups draws B; the A styles stay in OrderCard.module.css.
+    // between hairlines per date archived. OrderDateGroups (src/shared/ui) draws B; the A styles stay in its CSS.
     // "Order pad" archived 19 Nov (the user's call): V2 · Minted layout kept; V1 · Commodity pad layout archived.
     // useOrderPadVersion() returns 'v2'; the V1 code stays in OrderPad.tsx / OrderResult.tsx.
     // "Validity switch" archived 23 Nov (the user's call): V3 · above the amount, with Amount / Shares kept; V1 · right
@@ -30732,7 +30732,7 @@ import {
 } from '../../orders/indianOrders'
 import { InOrderCard, InSipCard, InSipTotal } from '../../orders/InOrderCard'
 import { OrderCard } from '../../orders/OrderCard'
-import { OrderDateGroups } from '../../orders/OrderDateGroups'
+import { OrderDateGroups } from '../../../../../shared/ui/OrderDateGroups'
 import { OrderFilterSheet, applyFilters, emptyFilters, filterCount, inFilterGroups, usFilterGroups, type Filters } from '../../orders/OrderFilterSheet'
 import { ORDER_KIND_LABEL, type OrderKind } from '../../orders/OrderKindSheet'
 import styles from './OrdersTab.module.css'
@@ -39163,131 +39163,6 @@ function Cancelled({ order, fromLoader, onDone }: { order: CancelledOrder; fromL
 .noShadow[data-interactive][data-variant] {
   box-shadow: inset 0 0 0 1px var(--l3-border-light);
 }
-
-/* Orders grouped by day (OrderDateGroups): the groups end 16 above what's below, as the flat list did; a day's cards
-   sit 8 under its row. */
-.dayGroups {
-  padding-bottom: var(--l3-spacing-16);
-}
-
-/* Open orders: where the next page loads (a loader while it does), as tall as the loader so it can come into view. */
-.moreEnd {
-  min-height: var(--l3-size-24);
-}
-
-.dayList {
-  list-style: none;
-  margin: 0;
-  padding: var(--l3-spacing-08) 0 var(--l3-spacing-16);
-}
-
-/* Each day is a plain row in the page margin, so it drops the plain row's own 16 inset (L3 rule for plain rows inside a
-   margin): the date lines up with the cards' edge. A hairline above and below it (30 Nov, the user: separators, not a
-   card per day); two closed days share one line (the next group tucks 1 under). */
-.dayRow.dayRow[data-variant='plain'][data-size] {
-  padding-inline: 0;
-  padding-block: var(--l3-spacing-12);
-  border-radius: 0;
-  box-shadow:
-    inset 0 1px 0 var(--l3-border-light),
-    inset 0 -1px 0 var(--l3-border-light); /* 1px hairlines */
-}
-/* Open, only the line above: its cards follow straight under it (30 Nov, the user). */
-.dayGroup[data-open] .dayRow.dayRow[data-variant='plain'][data-size] {
-  box-shadow: inset 0 1px 0 var(--l3-border-light); /* 1px hairline */
-}
-.dayGroup + .dayGroup {
-  margin-top: -1px; /* 1px: the shared hairline */
-}
-
-/* Opening and closing a day (26 Nov, user): the row's border fades and its padding eases to the plain row's, the
-   chevron turns, and the cards' block grows from 0 to its height (grid row 0fr → 1fr) as they fade in. */
-.dayRow.dayRow {
-  transition:
-    padding var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
-    box-shadow var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
-    border-radius var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
-}
-
-.dayChevron {
-  transition: rotate var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
-}
-
-.dayGroup[data-open] .dayChevron {
-  rotate: 180deg;
-}
-
-.dayBody {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-rows var(--l3-motion-duration-long) var(--l3-motion-easing-standard),
-    opacity var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
-}
-
-.dayBody[data-open] {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-
-.dayBodyInner {
-  min-height: 0;
-  overflow: hidden;
-}
-
-/* B · one card per day (30 Nov, the user): the day is a bordered card (1px border/light, radius 12, as the closed card
-   cell was) that grows open with its orders inside it — edge to edge, no corners or edge of their own, a hairline
-   above each. */
-.dayGroups[data-look='card'] .dayGroup {
-  overflow: hidden;
-  border-radius: var(--l3-radius-12);
-  box-shadow: inset 0 0 0 1px var(--l3-border-light); /* 1px edge */
-}
-.dayGroups[data-look='card'] .dayGroup + .dayGroup {
-  margin-top: 0;
-}
-.dayGroups[data-look='card'] .dayRow.dayRow[data-variant='plain'][data-size],
-.dayGroups[data-look='card'] .dayGroup[data-open] .dayRow.dayRow[data-variant='plain'][data-size] {
-  padding-inline: var(--l3-spacing-16);
-  box-shadow: none;
-}
-.dayGroups[data-look='card'] .dayList {
-  gap: 0;
-  padding: 0;
-}
-.dayGroups[data-look='card'] .dayList > li {
-  box-shadow: inset 0 1px 0 var(--l3-border-light); /* 1px hairline */
-}
-.dayGroups[data-look='card'] .dayList > li > [data-interactive][data-variant] {
-  border-radius: 0;
-  box-shadow: none;
-  background: none;
-  padding: var(--l3-spacing-16); /* 30 Nov, the user: 16 inside, the date row lines up */
-}
-/* A card with a footer strip (the Indian card's DASH note, 30 Nov, the user): the body keeps its 16; the grey strip is a
-   rounded box (radius 12) inset 16 from the left, right and bottom, like the rest of the card's content — not edge to
-   edge. 1 Dec (user): no right margin — the strip runs to the card's right edge (its tint fades out there), the button
-   keeps 16 to the edge so it lines up with the figures above. FLAG (L3 gap): L3's Card footer strip is full-bleed only; no inset / rounded option. */
-.dayGroups[data-look='card'] .dayList > li > [data-interactive][data-variant][data-footer] {
-  padding: 0;
-}
-.dayGroups[data-look='card'] .dayList > li > [data-footer] > :first-child {
-  padding: var(--l3-spacing-16);
-}
-.dayGroups[data-look='card'] .dayList > li > [data-footer] > :last-child {
-  margin: 0 0 var(--l3-spacing-16) var(--l3-spacing-16);
-  padding: var(--l3-spacing-12) var(--l3-spacing-16) var(--l3-spacing-12) var(--l3-spacing-12);
-  border-radius: var(--l3-radius-12) 0 0 var(--l3-radius-12);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dayRow.dayRow,
-  .dayChevron,
-  .dayBody {
-    transition: none;
-  }
-}
 ```
 
 ### `src/flows/us-stocks/screens/orders/OrderCard.tsx`
@@ -39374,149 +39249,6 @@ export function OrderCard({ order, onOpen }: { order: UsOrder; onOpen: () => voi
         </Stack>
       </Stack>
     </Card>
-  )
-}
-```
-
-### `src/flows/us-stocks/screens/orders/OrderDateGroups.tsx`
-
-```tsx
-// Portfolio → Orders: the cards grouped by the day they were placed (26 Nov, the user: "segregation of all the orders by
-// date", as the current app's Orders page). Each day is an L3 List cell ("24 Nov 2026" + a chevron) that opens or closes
-// its cards; the newest day starts open, the rest closed. A calendar icon leads the date (30 Nov, the user). Every day is a plain row between hairlines (30 Nov, the user: a separator above and below each date, not a card). Used by both the Indian and the US lists (Open and History).
-// FLAG (L3 gap): L3 has no accordion / disclosure row — a tappable ListCell renders a button with aria-pressed and takes
-// no aria-label / aria-expanded, so a screen reader hears the date but not whether it's open.
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Button } from '@l3/components/Button'
-import { Icon } from '@l3/components/Icon'
-import { ListCell } from '@l3/components/ListCell'
-import { Loader } from '@l3/components/Loader'
-import { Stack } from '@l3/components/Stack'
-import { msCalendarToday, msKeyboardArrowDown } from '@l3/icons/material'
-import styles from './OrderCard.module.css'
-
-/** The sample orders carry no year unless it isn't this one ("24 Nov, 10:42 AM" / "24 Nov 2025, 10:10 AM"). */
-const SAMPLE_YEAR = 2026
-
-/** "24 Nov, 10:42 AM" → "24 Nov 2026"; "24 Nov 2025, 10:10 AM" → "24 Nov 2025". */
-export function orderDay(placedAt: string): string {
-  const day = placedAt.split(',')[0].trim()
-  return /\d{4}$/.test(day) ? day : `${day} ${SAMPLE_YEAR}`
-}
-
-/** How long the next page "loads" in the prototype. */
-const LOAD_MS = 800
-
-export function OrderDateGroups<T extends { id: string; placedAt: string }>({
-  orders: allOrders,
-  label,
-  renderCard,
-  more,
-  pageSize = 8,
-}: {
-  /** Newest first (the lists already are); groups keep that order. */
-  orders: T[]
-  /** The list's accessible name ("Indian order history"). */
-  label: string
-  renderCard: (order: T) => ReactNode
-  /** Paging, as production's Orders (orders_list.dart; 30 Nov, the user: "this also use to have load more"). History:
-   * a "Load more" button under the days; Open: the next page loads by itself when the end of the list scrolls into view,
-   * with a loader under it. Left out: every order shows at once. */
-  more?: 'button' | 'scroll'
-  /** Orders per page. Production loads 100 (ORDER_HISTORY_LIMIT); the prototype pages smaller so it shows with the
-   * sample orders. */
-  pageSize?: number
-}) {
-  const [count, setCount] = useState(pageSize)
-  const [loading, setLoading] = useState(false)
-  const orders = more ? allOrders.slice(0, count) : allOrders
-  const hasMore = !!more && count < allOrders.length
-  const groups: { day: string; orders: T[] }[] = []
-  for (const order of orders) {
-    const day = orderDay(order.placedAt)
-    const group = groups.find((g) => g.day === day)
-    if (group) group.orders.push(order)
-    else groups.push({ day, orders: [order] })
-  }
-  // "Orders by day" archived 30 Nov (the user's call): B · one card per day, its orders inside it. A · rows between
-  // hairlines ('rows') is archived; its styles stay in OrderCard.module.css.
-  const look: 'card' | 'rows' = 'card'
-  const [open, setOpen] = useState<Set<string>>(() => new Set(groups.slice(0, 1).map((g) => g.day)))
-  const toggle = (day: string) => {
-    const next = new Set(open)
-    if (next.has(day)) next.delete(day)
-    else next.add(day)
-    setOpen(next)
-  }
-
-  // The next page. As production: if everything it brought belongs to the last day (closed), that day opens.
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  useEffect(() => () => clearTimeout(timer.current), [])
-  const loadMore = () => {
-    if (loading || !hasMore) return
-    setLoading(true)
-    timer.current = setTimeout(() => {
-      const added = allOrders.slice(count, count + pageSize)
-      const lastDay = groups[groups.length - 1]?.day
-      if (lastDay && added.length && added.every((o) => orderDay(o.placedAt) === lastDay)) {
-        setOpen((now) => new Set(now).add(lastDay))
-      }
-      setCount(count + pageSize)
-      setLoading(false)
-    }, LOAD_MS)
-  }
-
-  // Open orders: load when the end of the list comes into view.
-  const end = useRef<HTMLElement>(null)
-  const loadRef = useRef(loadMore)
-  loadRef.current = loadMore
-  useEffect(() => {
-    if (more !== 'scroll' || !hasMore || !end.current) return
-    const watch = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) loadRef.current()
-    })
-    watch.observe(end.current)
-    return () => watch.disconnect()
-  }, [more, hasMore, count])
-
-  return (
-    <Stack gap={look === 'card' ? '12' : '00'} className={styles.dayGroups} data-look={look} aria-label={label}>
-      {groups.map((group) => {
-        const isOpen = open.has(group.day)
-        return (
-          <section key={group.day} aria-label={group.day} className={styles.dayGroup} data-open={isOpen || undefined}>
-            {/* A plain row with a hairline above and below, open or closed (30 Nov, the user: was a card when closed). */}
-            <ListCell
-              size="sm"
-              className={styles.dayRow}
-              label={group.day}
-              iconLeft={<Icon icon={msCalendarToday} />}
-              iconRight={<Icon icon={msKeyboardArrowDown} className={styles.dayChevron} />}
-              onClick={() => toggle(group.day)}
-            />
-            {/* Always there, so it can open and close: its height eases between 0 and its cards' (a 0fr → 1fr grid
-                row), the cards fade in; closed, it's inert (26 Nov, user: "should feel like expanding"). */}
-            <div className={styles.dayBody} data-open={isOpen || undefined} inert={!isOpen}>
-              <div className={styles.dayBodyInner}>
-                <Stack as="ul" gap="16" className={styles.dayList}>
-                  {group.orders.map((order) => <li key={order.id}>{renderCard(order)}</li>)}
-                </Stack>
-              </div>
-            </div>
-          </section>
-        )
-      })}
-      {hasMore && more === 'button' && (
-        <Stack align="center">
-          <Button variant="secondary" size="sm" loading={loading} onClick={loadMore}>Load more</Button>
-        </Stack>
-      )}
-      {hasMore && more === 'scroll' && (
-        <Stack align="center" ref={end} className={styles.moreEnd}>
-          {loading && <Loader size="sm" label="Loading more orders" />}
-        </Stack>
-      )}
-    </Stack>
   )
 }
 ```
@@ -40078,7 +39810,7 @@ import { msCalendarMonth, msCategory, msClose, msDomain, msSearch, msSwapVert, m
 import { useSheetLayer } from '../../components/Phone'
 import { catalogue } from '../../data'
 import { t } from '../entry/copy'
-import { orderDay } from './OrderDateGroups'
+import { orderDay } from '../../../../shared/ui/OrderDateGroups'
 import styles from './OrderFilterSheet.module.css'
 import { STATUS_TAG, TYPE_LABEL, type OrderStatus, type OrderType } from './data'
 import { IN_STATUS_TAG, IN_TYPE_LABEL, type InOrderStatus, type InOrderType } from './indianOrders'
@@ -78462,6 +78194,289 @@ export const goToTab = (go: (id: string) => void, section: Section) => {
   }
   const id = tabScreens[section]
   if (id) go(id)
+}
+```
+
+### `src/shared/ui/OrderDateGroups.module.css`
+
+```css
+/* OrderDateGroups — shared by stocks Portfolio → Orders and F&O Positions → Orders. */
+
+/* Orders grouped by day (OrderDateGroups): the groups end 16 above what's below, as the flat list did; a day's cards
+   sit 8 under its row. */
+.dayGroups {
+  padding-bottom: var(--l3-spacing-16);
+}
+
+/* Open orders: where the next page loads (a loader while it does), as tall as the loader so it can come into view. */
+.moreEnd {
+  min-height: var(--l3-size-24);
+}
+
+.dayList {
+  list-style: none;
+  margin: 0;
+  padding: var(--l3-spacing-08) 0 var(--l3-spacing-16);
+}
+
+/* Each day is a plain row in the page margin, so it drops the plain row's own 16 inset (L3 rule for plain rows inside a
+   margin): the date lines up with the cards' edge. A hairline above and below it (30 Nov, the user: separators, not a
+   card per day); two closed days share one line (the next group tucks 1 under). */
+.dayRow.dayRow[data-variant='plain'][data-size] {
+  padding-inline: 0;
+  padding-block: var(--l3-spacing-12);
+  border-radius: 0;
+  box-shadow:
+    inset 0 1px 0 var(--l3-border-light),
+    inset 0 -1px 0 var(--l3-border-light); /* 1px hairlines */
+}
+/* Open, only the line above: its cards follow straight under it (30 Nov, the user). */
+.dayGroup[data-open] .dayRow.dayRow[data-variant='plain'][data-size] {
+  box-shadow: inset 0 1px 0 var(--l3-border-light); /* 1px hairline */
+}
+.dayGroup + .dayGroup {
+  margin-top: -1px; /* 1px: the shared hairline */
+}
+
+/* Opening and closing a day (26 Nov, user): the row's border fades and its padding eases to the plain row's, the
+   chevron turns, and the cards' block grows from 0 to its height (grid row 0fr → 1fr) as they fade in. */
+.dayRow.dayRow {
+  transition:
+    padding var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    box-shadow var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    border-radius var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+
+.dayChevron {
+  transition: rotate var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+
+.dayGroup[data-open] .dayChevron {
+  rotate: 180deg;
+}
+
+.dayBody {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--l3-motion-duration-long) var(--l3-motion-easing-standard),
+    opacity var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+
+.dayBody[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.dayBodyInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* B · one card per day (30 Nov, the user): the day is a bordered card (1px border/light, radius 12, as the closed card
+   cell was) that grows open with its orders inside it — edge to edge, no corners or edge of their own, a hairline
+   above each. */
+.dayGroups[data-look='card'] .dayGroup {
+  overflow: hidden;
+  border-radius: var(--l3-radius-12);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light); /* 1px edge */
+}
+.dayGroups[data-look='card'] .dayGroup + .dayGroup {
+  margin-top: 0;
+}
+.dayGroups[data-look='card'] .dayRow.dayRow[data-variant='plain'][data-size],
+.dayGroups[data-look='card'] .dayGroup[data-open] .dayRow.dayRow[data-variant='plain'][data-size] {
+  padding-inline: var(--l3-spacing-16);
+  box-shadow: none;
+}
+.dayGroups[data-look='card'] .dayList {
+  gap: 0;
+  padding: 0;
+}
+.dayGroups[data-look='card'] .dayList > li {
+  box-shadow: inset 0 1px 0 var(--l3-border-light); /* 1px hairline */
+}
+.dayGroups[data-look='card'] .dayList > li > [data-interactive][data-variant] {
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  padding: var(--l3-spacing-16); /* 30 Nov, the user: 16 inside, the date row lines up */
+}
+/* A card with a footer strip (the Indian card's DASH note, 30 Nov, the user): the body keeps its 16; the grey strip is a
+   rounded box (radius 12) inset 16 from the left, right and bottom, like the rest of the card's content — not edge to
+   edge. 1 Dec (user): no right margin — the strip runs to the card's right edge (its tint fades out there), the button
+   keeps 16 to the edge so it lines up with the figures above. FLAG (L3 gap): L3's Card footer strip is full-bleed only; no inset / rounded option. */
+.dayGroups[data-look='card'] .dayList > li > [data-interactive][data-variant][data-footer] {
+  padding: 0;
+}
+.dayGroups[data-look='card'] .dayList > li > [data-footer] > :first-child {
+  padding: var(--l3-spacing-16);
+}
+.dayGroups[data-look='card'] .dayList > li > [data-footer] > :last-child {
+  margin: 0 0 var(--l3-spacing-16) var(--l3-spacing-16);
+  padding: var(--l3-spacing-12) var(--l3-spacing-16) var(--l3-spacing-12) var(--l3-spacing-12);
+  border-radius: var(--l3-radius-12) 0 0 var(--l3-radius-12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dayRow.dayRow,
+  .dayChevron,
+  .dayBody {
+    transition: none;
+  }
+}
+```
+
+### `src/shared/ui/OrderDateGroups.tsx`
+
+```tsx
+// Orders grouped by the day they were placed (26 Nov, the user: "segregation of all the orders by date", as the current
+// app's Orders page). Shared by stocks Portfolio → Orders (Indian and US, Open and History) and F&O Positions → Orders
+// (4 Dec, the user: "replicate the same component in the FNO positions page"). Each day is an L3 List cell ("24 Nov 2026" + a chevron) that opens or closes
+// its cards; the newest day starts open, the rest closed. A calendar icon leads the date (30 Nov, the user). Every day is a plain row between hairlines (30 Nov, the user: a separator above and below each date, not a card). 
+// FLAG (L3 gap): L3 has no accordion / disclosure row — a tappable ListCell renders a button with aria-pressed and takes
+// no aria-label / aria-expanded, so a screen reader hears the date but not whether it's open.
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { ListCell } from '@l3/components/ListCell'
+import { Loader } from '@l3/components/Loader'
+import { Stack } from '@l3/components/Stack'
+import { msCalendarToday, msKeyboardArrowDown } from '@l3/icons/material'
+import styles from './OrderDateGroups.module.css'
+
+/** The sample orders carry no year unless it isn't this one ("24 Nov, 10:42 AM" / "24 Nov 2025, 10:10 AM"). */
+const SAMPLE_YEAR = 2026
+
+/** "24 Nov, 10:42 AM" → "24 Nov 2026"; "24 Nov 2025, 10:10 AM" → "24 Nov 2025". */
+export function orderDay(placedAt: string): string {
+  const day = placedAt.split(',')[0].trim()
+  return /\d{4}$/.test(day) ? day : `${day} ${SAMPLE_YEAR}`
+}
+
+/** How long the next page "loads" in the prototype. */
+const LOAD_MS = 800
+
+export function OrderDateGroups<T extends { id: string }>({
+  orders: allOrders,
+  label,
+  renderCard,
+  dayOf = (order) => orderDay((order as T & { placedAt: string }).placedAt),
+  more,
+  pageSize = 8,
+  loadMoreLabel = 'Load more',
+  loadingLabel = 'Loading more orders',
+}: {
+  /** Newest first (the lists already are); groups keep that order. */
+  orders: T[]
+  /** The list's accessible name ("Indian order history"). */
+  label: string
+  renderCard: (order: T) => ReactNode
+  /** The day an order belongs to, as its row reads ("24 Nov 2026", "Today"). Default: from its `placedAt`. */
+  dayOf?: (order: T) => string
+  /** Paging, as production's Orders (orders_list.dart; 30 Nov, the user: "this also use to have load more"). History:
+   * a "Load more" button under the days; Open: the next page loads by itself when the end of the list scrolls into view,
+   * with a loader under it. Left out: every order shows at once. */
+  more?: 'button' | 'scroll'
+  /** Orders per page. Production loads 100 (ORDER_HISTORY_LIMIT); the prototype pages smaller so it shows with the
+   * sample orders. */
+  pageSize?: number
+  /** The flow's words for the paging button and loader. */
+  loadMoreLabel?: string
+  loadingLabel?: string
+}) {
+  const [count, setCount] = useState(pageSize)
+  const [loading, setLoading] = useState(false)
+  const orders = more ? allOrders.slice(0, count) : allOrders
+  const hasMore = !!more && count < allOrders.length
+  const groups: { day: string; orders: T[] }[] = []
+  for (const order of orders) {
+    const day = dayOf(order)
+    const group = groups.find((g) => g.day === day)
+    if (group) group.orders.push(order)
+    else groups.push({ day, orders: [order] })
+  }
+  // "Orders by day" archived 30 Nov (the user's call): B · one card per day, its orders inside it. A · rows between
+  // hairlines ('rows') is archived; its styles stay in OrderDateGroups.module.css.
+  const look: 'card' | 'rows' = 'card'
+  const [open, setOpen] = useState<Set<string>>(() => new Set(groups.slice(0, 1).map((g) => g.day)))
+  const toggle = (day: string) => {
+    const next = new Set(open)
+    if (next.has(day)) next.delete(day)
+    else next.add(day)
+    setOpen(next)
+  }
+
+  // The next page. As production: if everything it brought belongs to the last day (closed), that day opens.
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const loadMore = () => {
+    if (loading || !hasMore) return
+    setLoading(true)
+    timer.current = setTimeout(() => {
+      const added = allOrders.slice(count, count + pageSize)
+      const lastDay = groups[groups.length - 1]?.day
+      if (lastDay && added.length && added.every((o) => dayOf(o) === lastDay)) {
+        setOpen((now) => new Set(now).add(lastDay))
+      }
+      setCount(count + pageSize)
+      setLoading(false)
+    }, LOAD_MS)
+  }
+
+  // Open orders: load when the end of the list comes into view.
+  const end = useRef<HTMLElement>(null)
+  const loadRef = useRef(loadMore)
+  loadRef.current = loadMore
+  useEffect(() => {
+    if (more !== 'scroll' || !hasMore || !end.current) return
+    const watch = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) loadRef.current()
+    })
+    watch.observe(end.current)
+    return () => watch.disconnect()
+  }, [more, hasMore, count])
+
+  return (
+    <Stack gap={look === 'card' ? '12' : '00'} className={styles.dayGroups} data-look={look} aria-label={label}>
+      {groups.map((group) => {
+        const isOpen = open.has(group.day)
+        return (
+          <section key={group.day} aria-label={group.day} className={styles.dayGroup} data-open={isOpen || undefined}>
+            {/* A plain row with a hairline above and below, open or closed (30 Nov, the user: was a card when closed). */}
+            <ListCell
+              size="sm"
+              className={styles.dayRow}
+              label={group.day}
+              iconLeft={<Icon icon={msCalendarToday} />}
+              iconRight={<Icon icon={msKeyboardArrowDown} className={styles.dayChevron} />}
+              onClick={() => toggle(group.day)}
+            />
+            {/* Always there, so it can open and close: its height eases between 0 and its cards' (a 0fr → 1fr grid
+                row), the cards fade in; closed, it's inert (26 Nov, user: "should feel like expanding"). */}
+            <div className={styles.dayBody} data-open={isOpen || undefined} inert={!isOpen}>
+              <div className={styles.dayBodyInner}>
+                <Stack as="ul" gap="16" className={styles.dayList}>
+                  {group.orders.map((order) => <li key={order.id}>{renderCard(order)}</li>)}
+                </Stack>
+              </div>
+            </div>
+          </section>
+        )
+      })}
+      {hasMore && more === 'button' && (
+        <Stack align="center">
+          <Button variant="secondary" size="sm" loading={loading} onClick={loadMore}>{loadMoreLabel}</Button>
+        </Stack>
+      )}
+      {hasMore && more === 'scroll' && (
+        <Stack align="center" ref={end} className={styles.moreEnd}>
+          {loading && <Loader size="sm" label={loadingLabel} />}
+        </Stack>
+      )}
+    </Stack>
+  )
 }
 ```
 

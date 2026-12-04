@@ -479,8 +479,11 @@ Positions / Orders patterns (copied, not imported: a flow can't import another's
   was bought) over the amount, as one block; D · W · M · Y beside it at the top (L3 pill group, 24 × 24 square pills,
   the selected one primary). Unrealised | Realised. Under a hairline: this week's days (20 circles tinted by that day's
   P&L) with an eye right of them that greys the days out (the amounts always show), and P&L Analysis ›.
-- **White body** (24 rounded top corners over the grey): Market Indices (Zing + index cards, shared with F&O home),
-  then Your Positions — Refresh (toast), settings (red dot), All / Equity / Commodity pills with counts.
+- **White body** (24 rounded top corners over the grey): the index cards (F&O home's hero cards, `HeroIndexCards`: the Zing
+  card slides in from the left and the index rail scrolls under it; equity indices, commodities on Commodity Positions; no
+  "Market Indices" heading, user 4 Dec), then the positions heading — a step switcher (L3 Select, ↕ swap icon, Heading 16,
+  no hover underline): each tap steps All Positions → Equity Positions → Commodity Positions → All (it replaced the
+  All / Equity / Commodity pills, user 4 Dec) — with Refresh (Tertiary Small, toast), Exit All and settings (red dot) on the right. While any shown position can still be exited, Exit All (Tertiary Small, as prod's ExitAllButton; opens the explanatory sheet for now) shows and Refresh shrinks to its icon; with nothing to exit, Refresh keeps its label.
 - **Position card** (static: it holds buttons): 40 logo in a hairline ring, name (Exited tag), “Put | 02 Dec 26 |
   Qty.75”, exchange over product; Avg. price | LTP | Returns (Buy price | Sell price once exited) between dashed
   hairlines. Open positions: **Set TPSL** (none set) or, with TP / SL set, **TP/SL : 150/150 ✎** (the
@@ -489,9 +492,11 @@ Positions / Orders patterns (copied, not imported: a flow can't import another's
 - **Collapsed total (fno-49):** once the card scrolls under the bar, “Total Returns −₹…” on a wash of the result's
   colour stays in the Actionbar's bottom slot.
 - **Orders (fno-50, 51):** sticky in the bottom slot: Open · History (equal-width pills) and All Orders + a round
-  filter button. Orders by day as stocks Portfolio → Orders: closed days are L3 card cells, an open day a plain row
-  with its cards under it (the first starts open). Order card: product • time, status + side tags, logo, contract,
-  filled/qty, avg / limit / At Market, TP • TSL when set. No open orders → L3 empty state.
+  filter button. Orders by day with the same component as stocks Portfolio → Orders (`src/shared/ui/OrderDateGroups`):
+  each day is one bordered card (calendar icon, date, chevron) with its orders inside between hairlines, opening and
+  closing with a slide; the newest day starts open. Order card as stocks' (L3 Stack rows): product • time with Tertiary
+  status + side tags; contract (Heading 14) and filled/qty; "Avg." / "Limit" label + price (or At Market) and TP • TSL
+  when set. No logo. No open orders → L3 empty state.
 - **Set TPSL / TP/SL : x/y** opens the order pad with the TPSL sheet (fno-52, 53, below).
 - **Not built yet** (open the explanatory sheet): P&L Analysis, settings, Filter, Exit, a position's or order's
   details.
@@ -948,6 +953,10 @@ From a product brief: surface short-term moves with the options contract to trad
 - 2026-12-03 — **Sell a held put from the option chain** (fno-118; fno-17 on Nifty 50): the lots come off the NIFTY 25600 Put position oldest order first; Positions opens with the banner, the residue slides in and its coach mark shows once. Coach marks: new step 1 / 2 copy (“Manage TP/SL from here!”), Previous on steps 2–3 (16 to the pill), thin targets lit at least 40 tall.
 - 2026-12-03 — Residue B: the Remaining Orders row's “75 Qty @₹133.10” is Description/12 content secondary, like every order row (was Description/10 muted), so its type and spacing match.
 - 2026-12-04 — Scalper charts are interactive: pan, axis drags, pinch, wheel, zoom buttons and double-tap reset (see "Scalper chart gestures").
+- 2026-12-04 — Positions: the segment pills became a step switcher in the heading (All → Equity → Commodity Positions); Market Indices heading removed; Refresh is Tertiary Small.
+- 2026-12-04 — Positions: index cards are now F&O home's (shared `HeroIndexCards`); opening an averaged card's orders scrolls the card to the top, 16 under the bar, in step with the orders sliding open.
+- 2026-12-04 — Positions → Orders: the day groups and order card are now the stocks Portfolio → Orders ones (shared `OrderDateGroups`, moved to `src/shared/ui`); only the data differs.
+- 2026-12-04 — Positions: Exit All beside Refresh while a position can be exited; Refresh is then icon-only.
 - 2026-12-03 — Two rows down to one (an order exited, or lots sold, leaving one order beside a residue): the card merges smoothly — the orders block slides shut, the orders strip folds away, the grey frame melts into a plain card (0.4 s) — before the data changes, no jump. Every position card (plain and Avg) sits on L3 elevation low. Residue A: dashes border/intense, the grey dot centred on its line.
 - 2026-12-03 — **Sell lots from the position** (fno-117): orders of different sizes (2, 3, 1, 2 lots of 75); Exit All opens an Exit position sheet to pick the lots (oldest order first); the sale plays on the card and the residue it leaves slides in, then its coach mark. `exitOrder` / `exitAll` now count only what's held of a part-sold order.
 - 2026-12-02 — Orders (Open and History): the order cards drop the logo, the name alone. Residue sheet: "Why this order exits with Exit All?", its three lines as bullets. Exit options: the Limit Price fade is lighter, the stepper's − / + on surface/tertiary with content/secondary icons.
@@ -9505,6 +9514,9 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
 /* "Hero cards" V2: V1's Zing + index cards, edge to edge (out of the hero's 16 side inset). */
 .bigCards {
   position: relative;
+}
+/* In the hero they run edge to edge, out of its 16 padding. */
+.heroBleed {
   margin-inline: calc(-1 * var(--l3-spacing-16));
 }
 /* The cards run the full width and scroll under the Zing card (on top), fading out as they reach it (30 Nov, the
@@ -9797,17 +9809,30 @@ type HeroProps = {
   onTicker: (name: string) => void
 }
 
-export function PnlHero({ product, peek = false, onPositions, onTicker }: HeroProps) {
+/**
+ * The hero's index cards — the Zing card from the left edge and the product's index cards in a sideways rail that
+ * scrolls under it. Shared by F&O home and Positions (4 Dec, the user: "copy this to positions page also").
+ */
+export function HeroIndexCards({ product, peek = false, introOnce = false, onTicker, className }: {
+  product: Exclude<Product, 'strategies'>
+  peek?: boolean
+  /** The Zing card comes in once, when the page opens, and stays while `product` changes (Positions' heading switcher;
+   *  4 Dec, the user). Without it, as on F&O home, it comes in again for each product's page. */
+  introOnce?: boolean
+  onTicker: (name: string) => void
+  className?: string
+}) {
   // The Zing card is hidden by default: on landing on a product's page (opening the home, a tab tap or a swipe) it
   // slides in from the left after a beat and pushes the index cards right (2 Dec, the user). Never on a swipe's peek,
   // so the page being swiped in shows it hidden until it lands. `zingFor` is the product it has come in for.
   const [zingFor, setZingFor] = useState<Product | null>(null)
   useEffect(() => {
     if (peek) return
+    if (introOnce && zingFor) return
     const timer = window.setTimeout(() => setZingFor(product), ZING_DELAY_MS)
     return () => window.clearTimeout(timer)
-  }, [product, peek])
-  const zingIn = !peek && zingFor === product
+  }, [introOnce ? null : product, peek]) // eslint-disable-line react-hooks/exhaustive-deps
+  const zingIn = !peek && (introOnce ? zingFor !== null : zingFor === product)
   // The index cards index cards scroll under the Zing card (not cut off beside it). The rail starts where the Zing card
   // ends; its width (--zing-w) is measured, as it hugs its content.
   const underZing = useCallback((box: HTMLDivElement | null) => {
@@ -9817,6 +9842,10 @@ export function PnlHero({ product, peek = false, onPositions, onTicker }: HeroPr
     watch.observe(zingCard)
     return () => watch.disconnect()
   }, [])
+  return <div ref={underZing} className={[styles.bigCards, className].filter(Boolean).join(' ')} data-hero-cards=""><MarketIndices key={product} onDestination={onTicker} items={heroIndices[product]} zingIntro={zingIn ? 'in' : 'out'} /></div>
+}
+
+export function PnlHero({ product, peek = false, onPositions, onTicker }: HeroProps) {
   const pnl = heroPnl[product].total
   const up = pnl.pct >= 0
   const pct = `${Math.abs(pnl.pct).toFixed(2)}%`
@@ -9842,7 +9871,7 @@ export function PnlHero({ product, peek = false, onPositions, onTicker }: HeroPr
       {/* "Hero cards" (30 Nov, the user; V2 final 1 Dec): F&O home V1's big cards as they are — the Zing card from the
           left edge, then the index cards in a sideways rail. V1 (Zing chip + ticker capsule, pinned under the tabs on
           scroll) is archived in fno/archive/HeroTickerV1.tsx. */}
-      <div ref={underZing} className={styles.bigCards} data-hero-cards=""><MarketIndices key={product} onDestination={onTicker} items={heroIndices[product]} zingIntro={zingIn ? 'in' : 'out'} /></div>
+      <HeroIndexCards product={product} peek={peek} onTicker={onTicker} className={styles.heroBleed} />
     </section>
   )
 }
@@ -10555,12 +10584,13 @@ export function TradingPane({ candles, start, minutes, label, lines = [], includ
   const span = plotH - PAD_TOP - PAD_BOTTOM
   const price = (py: number) => hi - ((py - PAD_TOP) / (span || 1)) * (hi - lo)
   const last = candles[total - 1]
-  const ticks = niceTicks(lo, hi).filter((p) => y(p) > 8 && y(p) < plotH - 8 && (y(p) < y(last.close) - 14 || y(p) > y(last.close) + 28))  // clear of the two-line tag
+  const tagY = Math.min(plotH - 21, Math.max(9, y(last.close))) // kept inside the axis column
+  const ticks = niceTicks(lo, hi).filter((p) => y(p) > 8 && y(p) < plotH - 8 && (y(p) < tagY - 14 || y(p) > tagY + 28))  // clear of the two-line tag
   const hiIndex = first + highs.indexOf(candleHi)
   const loIndex = first + lows.indexOf(candleLo)
   const fmt = (p: number) => p.toFixed(2)
   const every = [1, 2, 5, 10, 20, 50].find((n) => n * 5 >= v.count) ?? TIME_EVERY // about five time labels
-  const times = shown.map((_, k) => first + k).filter((i) => (i + 1) % every === 0)
+  const times = shown.map((_, k) => first + k).filter((i) => (i + 1) % every === 0 && x(i) > 14 && x(i) < plotW - 14)
   const gestures = useChartGestures(v, setView, { total, slot, plotW, plotH, span, range: fitHi - fitLo }, () => setView(fit))
   const zoom = (by: number) => setView(clampView({ ...v, count: v.count / by }, total))
   const plotClip = useId()
@@ -10570,7 +10600,7 @@ export function TradingPane({ candles, start, minutes, label, lines = [], includ
       {size.w > 0 && (
         <svg className={styles.svg} width={size.w} height={size.h} role="img" aria-label={label} {...gestures}>
           <defs>
-            <clipPath id={plotClip}><rect x={0} y={0} width={plotW} height={size.h} /></clipPath>
+            <clipPath id={plotClip}><rect x={0} y={0} width={plotW} height={plotH} /></clipPath>
           </defs>
           {/* separators: the price axis and the time axis */}
           <line className={styles.axisLine} x1={plotW + 0.5} y1={0} x2={plotW + 0.5} y2={plotH} />
@@ -10597,19 +10627,23 @@ export function TradingPane({ candles, start, minutes, label, lines = [], includ
           {lines.map((l) => (
             <path key={l.tone} className={styles[l.tone]} d={l.values.slice(first, v.end).map((p, k) => `${k ? 'L' : 'M'}${x(first + k).toFixed(1)},${y(p).toFixed(1)}`).join('')} />
           ))}
-          </g>
 
           {/* last price: a dashed line to the axis, then the tag — green while the candle is up, red while it's down */}
           <g data-tone={last.close >= last.open ? 'up' : 'down'}>
             <line className={styles.lastLine} x1={isLive ? x(total - 1) + slot * 0.5 : 0} y1={y(last.close)} x2={plotW} y2={y(last.close)} />
-            {/* the live app's tag: the price, and under it the time left in this candle (mm:ss) */}
-            <rect className={styles.lastTag} x={plotW + 1} y={y(last.close) - 8} width={AXIS} height={28} rx={2} />
-            <text className={styles.lastText} x={plotW + 3} y={y(last.close)} dominantBaseline="central">{fmt(last.close)}</text>
-            <text className={styles.countdown} x={plotW + 3} y={y(last.close) + 13} dominantBaseline="central">{left}</text>
           </g>
 
           <Marker x={x(hiIndex)} y={y(candleHi)} value={fmt(candleHi)} towardRight={hiIndex - first < v.count / 2} />
           <Marker x={x(loIndex)} y={y(candleLo)} value={fmt(candleLo)} towardRight={loIndex - first < v.count / 2} />
+          </g>
+
+          {/* the tag stays on the price axis even when the last price is scrolled off the plot */}
+          <g data-tone={last.close >= last.open ? 'up' : 'down'}>
+            {/* the live app's tag: the price, and under it the time left in this candle (mm:ss) */}
+            <rect className={styles.lastTag} x={plotW + 1} y={tagY - 8} width={AXIS} height={28} rx={2} />
+            <text className={styles.lastText} x={plotW + 3} y={tagY} dominantBaseline="central">{fmt(last.close)}</text>
+            <text className={styles.countdown} x={plotW + 3} y={tagY + 13} dominantBaseline="central">{left}</text>
+          </g>
 
           {times.map((i) => (
             <g key={i}>
@@ -11637,15 +11671,15 @@ function addMinutes(start: string, add: number) {
   "positions.hide": "Hide this week's results",
   "positions.show": "Show this week's results",
   "positions.analysis": "P&L Analysis",
-  "positions.indices": "Market Indices",
   "positions.yours": "Your Positions",
   "positions.refresh": "Refresh",
+  "positions.exitAll": "Exit All",
   "positions.refreshed": "Positions refreshed",
   "positions.settings": "Position settings",
   "positions.segments": "Segment",
-  "positions.segment.all": "All ({count})",
-  "positions.segment.equity": "Equity ({count})",
-  "positions.segment.commodity": "Commodity ({count})",
+  "positions.heading.all": "All Positions",
+  "positions.heading.equity": "Equity Positions",
+  "positions.heading.commodity": "Commodity Positions",
   "positions.exited": "Exited",
   "positions.buyPrice": "Buy price",
   "positions.sellPrice": "Sell price",
@@ -11687,8 +11721,8 @@ function addMinutes(start: string, add: number) {
   "orders.status.rejected": "Rejected",
   "orders.side.buy": "Buy",
   "orders.side.sell": "Sell",
-  "orders.avg": "Avg. {price}",
-  "orders.limit": "Limit {price}",
+  "orders.avg": "Avg.",
+  "orders.limit": "Limit",
   "orders.market": "At Market",
   "orders.tpsl": "TP {tp} • TSL {tsl}",
   "orders.card": "{side} {name}, {status}. Open order",
@@ -14102,6 +14136,17 @@ export function TpslSheet({ position: p, onApply, onClose }: { position: TpslPos
   color: var(--l3-content-primary);
 }
 
+/* The heading switcher (L3 Select, Large) at the section title's size.
+   FLAG (L3 gap): Select Large is heading 14; section titles here are heading 16. */
+.titleSelect.titleSelect {
+  font: var(--l3-text-heading-16);
+}
+
+/* No hover underline on the heading switcher (user, 4 Dec). FLAG (L3 gap): Select has no option to turn it off. */
+.titleSelect.titleSelect:hover > span {
+  text-decoration: none;
+}
+
 .list {
   margin: 0;
   padding: 0;
@@ -14199,20 +14244,31 @@ export function TpslSheet({ position: p, onApply, onClose }: { position: TpslPos
   --btn-padding-inline: var(--l3-spacing-08);
 }
 
-/* TP / TSL set: a green strip along the card's bottom (the live app's card). */
-/* ---- Order card ---- */
+/* ---- Order card: as stocks Portfolio → Orders (us-stocks orders/InOrderCard); layout is L3 Stack, only type here ---- */
 
-.orderCard {
-  display: flex;
-  flex-direction: column;
-  gap: var(--l3-spacing-08);
+/* "NRML • 10:42 AM": Description/12, secondary. */
+.orderMeta {
+  font: var(--l3-text-description-12);
+  color: var(--l3-content-secondary);
 }
 
-.orderRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--l3-spacing-08);
+.orderSym {
+  min-width: 0;
+  font: var(--l3-text-heading-14);
+  color: var(--l3-content-primary);
+}
+
+/* A figure: secondary label ("Avg.", "Limit") then the primary value, Heading/12. */
+.orderFigure {
+  font: var(--l3-text-heading-12);
+  color: var(--l3-content-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.orderLabel {
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-secondary);
 }
 
 .orderName {
@@ -14234,60 +14290,6 @@ export function TpslSheet({ position: p, onApply, onClose }: { position: TpslPos
   white-space: nowrap;
 }
 
-/* ---- Day groups (Orders): as stocks Portfolio → Orders (us-stocks orders/OrderCard.module.css) ---- */
-
-.dayGroups {
-  padding-bottom: var(--l3-spacing-16);
-}
-
-.dayList {
-  margin: 0;
-  padding: var(--l3-spacing-08) 0 var(--l3-spacing-16);
-  list-style: none;
-}
-
-/* An open day is a plain row in the page margin (no inset of its own), so the date lines up with the cards; a closed
-   day is an L3 card cell (its own border and padding). */
-.dayRow.dayRow[data-variant='plain'][data-size] {
-  padding-inline: 0;
-  padding-block: var(--l3-spacing-12);
-  box-shadow: inset 0 0 0 1px transparent; /* the card's 1px edge, clear, so it fades out rather than snaps */
-}
-
-.dayRow.dayRow {
-  transition:
-    padding var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
-    box-shadow var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
-    border-radius var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
-}
-
-.dayChevron {
-  transition: rotate var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
-}
-
-.dayGroup[data-open] .dayChevron {
-  rotate: 180deg;
-}
-
-.dayBody {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-rows var(--l3-motion-duration-long) var(--l3-motion-easing-standard),
-    opacity var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
-}
-
-.dayBody[data-open] {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-
-.dayBodyInner {
-  min-height: 0;
-  overflow: hidden;
-}
-
 /* Order cards as the stocks ones: flat, a hairline edge instead of the raised shadow. */
 .flatCard[data-interactive][data-variant] {
   box-shadow: inset 0 0 0 1px var(--l3-border-light);
@@ -14295,9 +14297,6 @@ export function TpslSheet({ position: p, onApply, onClose }: { position: TpslPos
 
 @media (prefers-reduced-motion: reduce) {
   .collapsed { animation: none; }
-  .dayRow.dayRow,
-  .dayChevron,
-  .dayBody { transition: none; }
 }
 
 /* The name as a link to the position's details: no button chrome, the chevron right after it. */
@@ -15508,6 +15507,47 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
   const later = (ms: number, fn: () => void) => { timers.current.push(window.setTimeout(fn, ms)) }
   const busy = cardDone || merging || Object.keys(rows).length > 0
+
+  // Opening the orders scrolls the card up to the top of the page, 16 under the bar (user, 4 Dec: "scroll to far top"),
+  // at the same time as the orders slide open (same duration and easing feel, one motion). Each frame moves part of
+  // the distance that is left, measured live: the page grows as the orders open (so a card near the end can still
+  // reach the top) and Total Returns can collapse into the bar on the way. Already there → no scroll. A touch or
+  // wheel on the page stops it.
+  const frame = useRef<HTMLElement>(null)
+  const more = useRef<HTMLDivElement>(null)
+  const wasExpanded = useRef(expanded)
+  useEffect(() => {
+    const opened = expanded && !wasExpanded.current
+    wasExpanded.current = expanded
+    const card = frame.current
+    const drawer = more.current
+    if (!opened || !card || !drawer) return
+    let scroller: HTMLElement | null = card.parentElement
+    while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement
+    if (!scroller) return
+    const page = scroller
+    const left = () => card.getBoundingClientRect().top - page.getBoundingClientRect().top - 16
+    const duration = (parseFloat(getComputedStyle(drawer).transitionDuration) || 0) * 1000
+    const ease = (x: number) => 1 - Math.pow(1 - x, 3)
+    let raf = 0
+    let begun = 0
+    let before = 0
+    let settle = 3 // a few frames after the end, for Total Returns collapsing into the bar
+    const step = (now: number) => {
+      if (!begun) begun = now
+      const p = duration ? ease(Math.min(1, (now - begun) / duration)) : 1
+      const share = p >= 1 ? 1 : (p - before) / (1 - before)
+      before = p
+      const d = left()
+      if (Math.abs(d) > 0.5) page.scrollTop += d * share
+      if (p < 1 || settle-- > 0) raf = requestAnimationFrame(step)
+    }
+    const stop = () => cancelAnimationFrame(raf)
+    page.addEventListener('pointerdown', stop, { once: true })
+    page.addEventListener('wheel', stop, { once: true, passive: true })
+    raf = requestAnimationFrame(step)
+    return () => { stop(); page.removeEventListener('pointerdown', stop); page.removeEventListener('wheel', stop) }
+  }, [expanded])
   // Runs `commit` after the rows have folded — first merging the card smoothly if `next` lists one row or none.
   const afterFold = (next: FnoPosition, commit: () => void) => {
     if (!isExited(next) && rowsOf(next, residueVersion) <= 1 && rowsOf(p, residueVersion) > 1) {
@@ -15576,7 +15616,7 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
   )
 
   return (
-    <article data-avg-id={p.id} className={styles.frame} aria-label={label} data-open={expanded || undefined} data-done={cardDone || undefined} data-single={single || merging || undefined} data-merging={merging || undefined}>
+    <article ref={frame} data-avg-id={p.id} className={styles.frame} aria-label={label} data-open={expanded || undefined} data-done={cardDone || undefined} data-single={single || merging || undefined} data-merging={merging || undefined}>
       {cardDone && (
         <div className={styles.cardDone} role="status">
           <span className={styles.doneIcon}><Icon icon={msCheckCircle} size={24} /></span>
@@ -15612,7 +15652,7 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
         </div>
 
         {/* The orders slide open and closed (height 0 ↔ auto, a grid-row transition); closed, they're inert. */}
-        {!single && <div className={styles.more} data-open={(expanded && !merging) || undefined} inert={!expanded || merging}>
+        {!single && <div ref={more} className={styles.more} data-open={(expanded && !merging) || undefined} inert={!expanded || merging}>
           <div className={styles.moreInner}>
             <ul className={styles.orders} data-tail={residue && (residueVersion === 'note' || isB(residueVersion)) ? '' : undefined}>
               {orders.map((o) => {
@@ -15724,7 +15764,7 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
 
 ```tsx
 // F&O → Positions: one position card (static, with its Set / Manage TPSL and Exit Now buttons) and one order card (a clickable
-// L3 Card that opens details, so its rows are spans in Positions.module.css — a clickable Card renders a <button>).
+// L3 Card that opens details, laid out as the stocks Portfolio → Orders card in L3 Stack rows).
 // Adapted from the stocks Portfolio cards (us-stocks orders/PositionCard + InOrderCard); a flow can't import another's.
 import { Avatar } from '@l3/components/Avatar'
 import { Button } from '@l3/components/Button'
@@ -15817,38 +15857,48 @@ export function PositionCard({ position, onTpsl, onExit, onOpen }: { position: F
 const STATUS_COLOR: Record<OrderStatus, TagColor> = { open: 'warning', executed: 'discover', cancelled: 'error', rejected: 'error' }
 
 /** The order's own price: its average once filled, its limit while open, else at market. */
-function orderPrice(o: FnoOrder) {
-  if (o.price === undefined) return t('orders.market')
-  return t(o.status === 'executed' ? 'orders.avg' : 'orders.limit', { price: formatInr(o.price) })
+function orderPrice(o: FnoOrder): { label: string; value?: string } {
+  if (o.price === undefined) return { label: t('orders.market') }
+  return { label: t(o.status === 'executed' ? 'orders.avg' : 'orders.limit'), value: formatInr(o.price) }
 }
 
+/** A secondary label then the primary value ("Avg. ₹212.40"), as the stocks order card's figures. */
+function Figure({ label, value }: { label: string; value?: string }) {
+  return (
+    <span className={styles.orderFigure}>
+      <span className={styles.orderLabel}>{label}{value === undefined ? '' : ' '}</span>
+      {value}
+    </span>
+  )
+}
+
+/** One order, the same card as stocks Portfolio → Orders (us-stocks orders/InOrderCard): product • time with the status
+ *  and side tags; the contract and filled/ordered; its price and TP / TSL. Flat (a hairline edge, no shadow). */
 export function OrderCard({ order, onOpen }: { order: FnoOrder; onOpen: () => void }) {
   const status = t(`orders.status.${order.status}`)
   const side = t(`orders.side.${order.side}`)
   return (
     <Card className={styles.flatCard} onClick={onOpen} aria-label={t('orders.card', { side, name: order.name, status })}>
-      <span className={styles.orderCard}>
-        <span className={styles.orderRow}>
-          <span className={styles.sub}>{`${order.product} • ${order.time}`}</span>
-          <span className={styles.tags}>
-            <Tag variant="secondary" size="sm" color={STATUS_COLOR[order.status]}>{status}</Tag>
-            <Tag variant="secondary" size="sm" color={order.side === 'buy' ? 'profit' : 'loss'}>{side}</Tag>
-          </span>
-        </span>
-        <span className={styles.orderRow}>
-          {/* No logo on order cards (Open and History): the name alone (design ask). */}
-          <span className={styles.orderName}>
-            <span className={styles.cardTitle}>{order.name}</span>
-          </span>
-          <span className={styles.figure}>{`${order.filled}/${order.qty}`}</span>
-        </span>
-        <span className={styles.orderRow}>
-          <span className={styles.figure}>{orderPrice(order)}</span>
+      <Stack gap="08">
+        <Stack direction="horizontal" align="center" justify="between" gap="08">
+          <span className={styles.orderMeta}>{`${order.product} • ${order.time}`}</span>
+          <Stack direction="horizontal" align="center" gap="04">
+            <Tag variant="tertiary" size="sm" color={STATUS_COLOR[order.status]}>{status}</Tag>
+            <Tag variant="tertiary" size="sm" color={order.side === 'buy' ? 'profit' : 'loss'}>{side}</Tag>
+          </Stack>
+        </Stack>
+        {/* No logo on order cards (Open and History): the name alone (design ask). */}
+        <Stack direction="horizontal" align="center" justify="between" gap="08">
+          <span className={styles.orderSym}>{order.name}</span>
+          <span className={styles.orderFigure}>{`${order.filled}/${order.qty}`}</span>
+        </Stack>
+        <Stack direction="horizontal" align="center" justify="between" gap="08">
+          <Figure {...orderPrice(order)} />
           {order.tp !== undefined && order.tsl !== undefined && (
-            <span className={styles.sub}>{t('orders.tpsl', { tp: formatInr(order.tp, { decimals: 1 }), tsl: formatInr(order.tsl, { decimals: 1 }) })}</span>
+            <span className={styles.orderFigure}>{t('orders.tpsl', { tp: formatInr(order.tp, { decimals: 1 }), tsl: formatInr(order.tsl, { decimals: 1 }) })}</span>
           )}
-        </span>
-      </span>
+        </Stack>
+      </Stack>
     </Card>
   )
 }
@@ -17897,9 +17947,9 @@ export function PositionDetails({ position: p, onBack, onBuyMore, onExit }: Prop
 ```tsx
 // F&O → Positions (fno-48 … 51): the F&O navbar's Positions tab, rebuilt from the live app (screenshots, 27 Nov 2026) on
 // the stocks Portfolio → Positions page's patterns (us-stocks PortfolioScreen: Actionbar with underline tabs, grey top,
-// position cards, Orders grouped by day). Positions and Orders are one page: switching only changes the content.
+// position cards, Orders grouped by day — the shared OrderDateGroups). Positions and Orders are one page: switching only changes the content.
 // - Positions: the Total Returns card and Market Indices (Zing + index cards, shared with F&O home) on the grey top;
-//   Your Positions with Refresh and settings, segment pills with counts, a card per position. Once the card has
+//   Your Positions with Refresh and settings, a heading switcher that steps All → Equity → Commodity Positions, a card per position. Once the card has
 //   scrolled under the top bar, its one-line form stays in the Actionbar's bottom slot.
 // - Orders: Open · History pills and All Orders · Filter (sticky, in the Actionbar's bottom slot), orders by day.
 // Destinations not built yet (P&L Analysis, settings, Filter, a position's or order's details) open the explanatory sheet.
@@ -17911,21 +17961,24 @@ import { Button } from '@l3/components/Button'
 import { EmptyState } from '@l3/components/EmptyState'
 import { Icon } from '@l3/components/Icon'
 import { Inset } from '@l3/components/Inset'
-import { ListCell } from '@l3/components/ListCell'
 import { Section } from '@l3/components/Section'
+import { Select } from '@l3/components/Select'
 import { Stack } from '@l3/components/Stack'
 import { Tabs } from '@l3/components/Tabs'
-import { msFilterAlt, msBookmark, msKeyboardArrowDown, msRefresh, msSearch, msSettings } from '@l3/icons/material'
+import { msFilterAlt, msBookmark, msRefresh, msSearch, msSettings } from '@l3/icons/material'
+import { OrderDateGroups } from '../../../../shared/ui/OrderDateGroups'
 import { Screen } from '../../../../shared/ui/Screen'
 import { TopBarAction, walletIcon } from '../../../../shared/ui/TopBarAction'
 import { FnoNav } from '../../components/FnoNav'
-import { MarketIndices } from '../../components/Overview'
+import { HeroIndexCards } from '../../components/HomeTopV2'
 import { DetailSheet } from '../../sheets/HomeSheets'
 import { t } from '../../copy'
 import { avgIntroFor, boughtMore, finishAvgIntro, finishResidueCoach, residueCoachDue, residueDesign, restartPositions, setResidueDesign, takeBuyBanner, takeJustSold, withBuys, withSells } from '../buyMore'
 import { CoachTip } from '../components/CoachTip'
 import { ExitOptionsSheet } from '../components/ExitOptionsSheet'
 import { SellLotsSheet } from '../components/SellLotsSheet'
+type SegmentFilter = 'all' | 'equity' | 'commodity'
+const SEGMENTS: SegmentFilter[] = ['all', 'equity', 'commodity']
 import { ProtoControls } from '../components/ProtoControls'
 import type { ResidueVersion } from '../components/AvgPositionCard'
 import { averagedPosition, mixedPosition, sellLots as sellFrom, residuePosition, exitAll, exitOrder, isExited, isOpenOrder, orders, positions, type FnoOrder, type FnoPosition, type Period, type PositionOrder, type Segment } from '../data'
@@ -17937,7 +17990,6 @@ import styles from '../Positions.module.css'
 
 export type PositionsTab = 'positions' | 'orders'
 export type OrdersView = 'open' | 'history'
-type SegmentFilter = 'all' | Segment
 
 type Props = {
   tab?: PositionsTab
@@ -18142,6 +18194,8 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
   const count = (s: SegmentFilter) => list.filter((p) => s === 'all' || p.segment === s).length
   // Running positions always come first, above every exited one; each group keeps its own order.
   const shown = list.filter((p) => segment === 'all' || p.segment === segment).sort((a, b) => Number(isExited(a)) - Number(isExited(b)))
+  const canExitAll = shown.some((p) => !isExited(p))
+  const refresh = () => { if (plainPage) restart(); setRefreshed(true) }
   const shownOrders = orders.filter((o) => (view === 'open' ? isOpenOrder(o) : !isOpenOrder(o)))
 
   // Laid out as the stocks Portfolio → Orders header: the pills 12 above and 8 below, then the list's name with the round
@@ -18225,22 +18279,26 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
             </Section>
             {/* The white body rises over the grey top with rounded corners (live app): Market Indices, then Your Positions. */}
             <Section paddingBlock="24" gap="24" className={styles.body}>
-              <Stack gap="12">
-                <Section paddingInline="16" paddingBlock="00"><h2 className={styles.title}>{t('positions.indices')}</h2></Section>
-                <MarketIndices onDestination={setDetail} />
-              </Stack>
+              <HeroIndexCards product={segment === 'commodity' ? 'commodities' : 'equity'} introOnce onTicker={setDetail} />
               <Section paddingInline="16" paddingBlock="00" gap="16">
                 <Stack direction="horizontal" align="center" justify="between" gap="08">
-                  <h2 className={styles.title}>{t('positions.yours')}</h2>
+                  {/* The heading is the segment switcher (it replaced the All / Equity / Commodity pills): each tap steps to the next. */}
+                  <h2 className={styles.title}>
+                    <Select size="lg" icon="swap" className={styles.titleSelect} aria-label={t('positions.segments')} onClick={() => setSegment(SEGMENTS[(SEGMENTS.indexOf(segment) + 1) % SEGMENTS.length])}>
+                      {t(`positions.heading.${segment}`)}
+                    </Select>
+                  </h2>
                   <Stack direction="horizontal" align="center" gap="08">
-                    <Button variant="ghost" size="sm" iconRight={<Icon icon={msRefresh} />} onClick={() => { if (plainPage) restart(); setRefreshed(true) }}>{t('positions.refresh')}</Button>
+                    {/* Exit All (as prod's ExitAllButton) while a position can still be exited; Refresh then shrinks to its icon. */}
+                    {canExitAll
+                      ? <Button variant="tertiary" size="sm" iconLeft={<Icon icon={msRefresh} />} aria-label={t('positions.refresh')} onClick={refresh} />
+                      : <Button variant="tertiary" size="sm" iconLeft={<Icon icon={msRefresh} />} onClick={refresh}>{t('positions.refresh')}</Button>}
+                    {canExitAll && <Button variant="tertiary" size="sm" onClick={() => setDetail(t('positions.exitAll'))}>{t('positions.exitAll')}</Button>}
                     <Badge dot color="error" label={t('positions.settings')}>
                       <Button variant="tertiary" size="sm" iconLeft={<Icon icon={msSettings} />} aria-label={t('positions.settings')} onClick={() => setDetail(t('positions.settings'))} />
                     </Badge>
                   </Stack>
                 </Stack>
-                <Tabs appearance="pill" size="sm" aria-label={t('positions.segments')} value={segment} onChange={(v) => setSegment(v as SegmentFilter)}
-                  items={(['all', 'equity', 'commodity'] as const).map((s) => ({ value: s, label: t(`positions.segment.${s}`, { count: count(s) }) }))} />
                 {shown.length ? (
                   <Stack as="ul" gap="12" className={styles.list}>
                     {shown.map((p) => (
@@ -18274,7 +18332,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
         ) : (
           <Section paddingInline="16" paddingBlock="00">
             {shownOrders.length ? (
-              <OrderGroups key={view} orders={shownOrders} onOpen={(o) => (onOrder ? onOrder(o) : setDetail(o.name))} />
+              <OrderDateGroups key={view} orders={shownOrders} dayOf={(o) => o.day} label={t('orders.list')} renderCard={(o) => <OrderCard order={o} onOpen={() => (onOrder ? onOrder(o) : setDetail(o.name))} />} />
             ) : (
               <EmptyState title={t('orders.empty.title')} description={t('orders.empty.text')} />
             )}
@@ -18282,39 +18340,6 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
         )}
       </div>
     </Screen>
-  )
-}
-
-/** Orders by day ("Today", "Yesterday", "24 Nov"), each opening and closing; the first starts open. Copied from the stocks
- * Portfolio → Orders day groups (us-stocks orders/OrderDateGroups — a flow can't import another's). */
-function OrderGroups({ orders: list, onOpen }: { orders: FnoOrder[]; onOpen: (order: FnoOrder) => void }) {
-  const days = [...new Set(list.map((o) => o.day))]
-  const [open, setOpen] = useState(() => new Set(days.slice(0, 1)))
-  const toggle = (day: string) => {
-    const next = new Set(open)
-    if (next.has(day)) next.delete(day)
-    else next.add(day)
-    setOpen(next)
-  }
-  return (
-    <Stack gap="08" className={styles.dayGroups} aria-label={t('orders.list')}>
-      {days.map((day) => {
-        const isOpen = open.has(day)
-        return (
-          <section key={day} aria-label={day} className={styles.dayGroup} data-open={isOpen || undefined}>
-            {/* As stocks Portfolio → Orders: closed, an L3 card cell (its own tile); open, a plain row with its cards under it. */}
-            <ListCell {...(isOpen ? {} : { variant: 'card' as const, raised: false })} size="sm" className={styles.dayRow} label={day} iconRight={<Icon icon={msKeyboardArrowDown} className={styles.dayChevron} />} onClick={() => toggle(day)} />
-            <div className={styles.dayBody} data-open={isOpen || undefined} inert={!isOpen}>
-              <div className={styles.dayBodyInner}>
-                <Stack as="ul" gap="16" className={styles.dayList}>
-                  {list.filter((o) => o.day === day).map((o) => <li key={o.id}><OrderCard order={o} onOpen={() => onOpen(o)} /></li>)}
-                </Stack>
-              </div>
-            </div>
-          </section>
-        )
-      })}
-    </Stack>
   )
 }
 ```
@@ -48612,6 +48637,289 @@ export function KeypadSlide({ open, children }: { open: boolean; children: React
   }, [open])
   if (!mounted) return null
   return <div ref={wrap} className={styles.slide} inert={!open}>{children}</div>
+}
+```
+
+### `src/shared/ui/OrderDateGroups.module.css`
+
+```css
+/* OrderDateGroups — shared by stocks Portfolio → Orders and F&O Positions → Orders. */
+
+/* Orders grouped by day (OrderDateGroups): the groups end 16 above what's below, as the flat list did; a day's cards
+   sit 8 under its row. */
+.dayGroups {
+  padding-bottom: var(--l3-spacing-16);
+}
+
+/* Open orders: where the next page loads (a loader while it does), as tall as the loader so it can come into view. */
+.moreEnd {
+  min-height: var(--l3-size-24);
+}
+
+.dayList {
+  list-style: none;
+  margin: 0;
+  padding: var(--l3-spacing-08) 0 var(--l3-spacing-16);
+}
+
+/* Each day is a plain row in the page margin, so it drops the plain row's own 16 inset (L3 rule for plain rows inside a
+   margin): the date lines up with the cards' edge. A hairline above and below it (30 Nov, the user: separators, not a
+   card per day); two closed days share one line (the next group tucks 1 under). */
+.dayRow.dayRow[data-variant='plain'][data-size] {
+  padding-inline: 0;
+  padding-block: var(--l3-spacing-12);
+  border-radius: 0;
+  box-shadow:
+    inset 0 1px 0 var(--l3-border-light),
+    inset 0 -1px 0 var(--l3-border-light); /* 1px hairlines */
+}
+/* Open, only the line above: its cards follow straight under it (30 Nov, the user). */
+.dayGroup[data-open] .dayRow.dayRow[data-variant='plain'][data-size] {
+  box-shadow: inset 0 1px 0 var(--l3-border-light); /* 1px hairline */
+}
+.dayGroup + .dayGroup {
+  margin-top: -1px; /* 1px: the shared hairline */
+}
+
+/* Opening and closing a day (26 Nov, user): the row's border fades and its padding eases to the plain row's, the
+   chevron turns, and the cards' block grows from 0 to its height (grid row 0fr → 1fr) as they fade in. */
+.dayRow.dayRow {
+  transition:
+    padding var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    box-shadow var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    border-radius var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+
+.dayChevron {
+  transition: rotate var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+
+.dayGroup[data-open] .dayChevron {
+  rotate: 180deg;
+}
+
+.dayBody {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--l3-motion-duration-long) var(--l3-motion-easing-standard),
+    opacity var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+
+.dayBody[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.dayBodyInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* B · one card per day (30 Nov, the user): the day is a bordered card (1px border/light, radius 12, as the closed card
+   cell was) that grows open with its orders inside it — edge to edge, no corners or edge of their own, a hairline
+   above each. */
+.dayGroups[data-look='card'] .dayGroup {
+  overflow: hidden;
+  border-radius: var(--l3-radius-12);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light); /* 1px edge */
+}
+.dayGroups[data-look='card'] .dayGroup + .dayGroup {
+  margin-top: 0;
+}
+.dayGroups[data-look='card'] .dayRow.dayRow[data-variant='plain'][data-size],
+.dayGroups[data-look='card'] .dayGroup[data-open] .dayRow.dayRow[data-variant='plain'][data-size] {
+  padding-inline: var(--l3-spacing-16);
+  box-shadow: none;
+}
+.dayGroups[data-look='card'] .dayList {
+  gap: 0;
+  padding: 0;
+}
+.dayGroups[data-look='card'] .dayList > li {
+  box-shadow: inset 0 1px 0 var(--l3-border-light); /* 1px hairline */
+}
+.dayGroups[data-look='card'] .dayList > li > [data-interactive][data-variant] {
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  padding: var(--l3-spacing-16); /* 30 Nov, the user: 16 inside, the date row lines up */
+}
+/* A card with a footer strip (the Indian card's DASH note, 30 Nov, the user): the body keeps its 16; the grey strip is a
+   rounded box (radius 12) inset 16 from the left, right and bottom, like the rest of the card's content — not edge to
+   edge. 1 Dec (user): no right margin — the strip runs to the card's right edge (its tint fades out there), the button
+   keeps 16 to the edge so it lines up with the figures above. FLAG (L3 gap): L3's Card footer strip is full-bleed only; no inset / rounded option. */
+.dayGroups[data-look='card'] .dayList > li > [data-interactive][data-variant][data-footer] {
+  padding: 0;
+}
+.dayGroups[data-look='card'] .dayList > li > [data-footer] > :first-child {
+  padding: var(--l3-spacing-16);
+}
+.dayGroups[data-look='card'] .dayList > li > [data-footer] > :last-child {
+  margin: 0 0 var(--l3-spacing-16) var(--l3-spacing-16);
+  padding: var(--l3-spacing-12) var(--l3-spacing-16) var(--l3-spacing-12) var(--l3-spacing-12);
+  border-radius: var(--l3-radius-12) 0 0 var(--l3-radius-12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dayRow.dayRow,
+  .dayChevron,
+  .dayBody {
+    transition: none;
+  }
+}
+```
+
+### `src/shared/ui/OrderDateGroups.tsx`
+
+```tsx
+// Orders grouped by the day they were placed (26 Nov, the user: "segregation of all the orders by date", as the current
+// app's Orders page). Shared by stocks Portfolio → Orders (Indian and US, Open and History) and F&O Positions → Orders
+// (4 Dec, the user: "replicate the same component in the FNO positions page"). Each day is an L3 List cell ("24 Nov 2026" + a chevron) that opens or closes
+// its cards; the newest day starts open, the rest closed. A calendar icon leads the date (30 Nov, the user). Every day is a plain row between hairlines (30 Nov, the user: a separator above and below each date, not a card). 
+// FLAG (L3 gap): L3 has no accordion / disclosure row — a tappable ListCell renders a button with aria-pressed and takes
+// no aria-label / aria-expanded, so a screen reader hears the date but not whether it's open.
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { ListCell } from '@l3/components/ListCell'
+import { Loader } from '@l3/components/Loader'
+import { Stack } from '@l3/components/Stack'
+import { msCalendarToday, msKeyboardArrowDown } from '@l3/icons/material'
+import styles from './OrderDateGroups.module.css'
+
+/** The sample orders carry no year unless it isn't this one ("24 Nov, 10:42 AM" / "24 Nov 2025, 10:10 AM"). */
+const SAMPLE_YEAR = 2026
+
+/** "24 Nov, 10:42 AM" → "24 Nov 2026"; "24 Nov 2025, 10:10 AM" → "24 Nov 2025". */
+export function orderDay(placedAt: string): string {
+  const day = placedAt.split(',')[0].trim()
+  return /\d{4}$/.test(day) ? day : `${day} ${SAMPLE_YEAR}`
+}
+
+/** How long the next page "loads" in the prototype. */
+const LOAD_MS = 800
+
+export function OrderDateGroups<T extends { id: string }>({
+  orders: allOrders,
+  label,
+  renderCard,
+  dayOf = (order) => orderDay((order as T & { placedAt: string }).placedAt),
+  more,
+  pageSize = 8,
+  loadMoreLabel = 'Load more',
+  loadingLabel = 'Loading more orders',
+}: {
+  /** Newest first (the lists already are); groups keep that order. */
+  orders: T[]
+  /** The list's accessible name ("Indian order history"). */
+  label: string
+  renderCard: (order: T) => ReactNode
+  /** The day an order belongs to, as its row reads ("24 Nov 2026", "Today"). Default: from its `placedAt`. */
+  dayOf?: (order: T) => string
+  /** Paging, as production's Orders (orders_list.dart; 30 Nov, the user: "this also use to have load more"). History:
+   * a "Load more" button under the days; Open: the next page loads by itself when the end of the list scrolls into view,
+   * with a loader under it. Left out: every order shows at once. */
+  more?: 'button' | 'scroll'
+  /** Orders per page. Production loads 100 (ORDER_HISTORY_LIMIT); the prototype pages smaller so it shows with the
+   * sample orders. */
+  pageSize?: number
+  /** The flow's words for the paging button and loader. */
+  loadMoreLabel?: string
+  loadingLabel?: string
+}) {
+  const [count, setCount] = useState(pageSize)
+  const [loading, setLoading] = useState(false)
+  const orders = more ? allOrders.slice(0, count) : allOrders
+  const hasMore = !!more && count < allOrders.length
+  const groups: { day: string; orders: T[] }[] = []
+  for (const order of orders) {
+    const day = dayOf(order)
+    const group = groups.find((g) => g.day === day)
+    if (group) group.orders.push(order)
+    else groups.push({ day, orders: [order] })
+  }
+  // "Orders by day" archived 30 Nov (the user's call): B · one card per day, its orders inside it. A · rows between
+  // hairlines ('rows') is archived; its styles stay in OrderDateGroups.module.css.
+  const look: 'card' | 'rows' = 'card'
+  const [open, setOpen] = useState<Set<string>>(() => new Set(groups.slice(0, 1).map((g) => g.day)))
+  const toggle = (day: string) => {
+    const next = new Set(open)
+    if (next.has(day)) next.delete(day)
+    else next.add(day)
+    setOpen(next)
+  }
+
+  // The next page. As production: if everything it brought belongs to the last day (closed), that day opens.
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const loadMore = () => {
+    if (loading || !hasMore) return
+    setLoading(true)
+    timer.current = setTimeout(() => {
+      const added = allOrders.slice(count, count + pageSize)
+      const lastDay = groups[groups.length - 1]?.day
+      if (lastDay && added.length && added.every((o) => dayOf(o) === lastDay)) {
+        setOpen((now) => new Set(now).add(lastDay))
+      }
+      setCount(count + pageSize)
+      setLoading(false)
+    }, LOAD_MS)
+  }
+
+  // Open orders: load when the end of the list comes into view.
+  const end = useRef<HTMLElement>(null)
+  const loadRef = useRef(loadMore)
+  loadRef.current = loadMore
+  useEffect(() => {
+    if (more !== 'scroll' || !hasMore || !end.current) return
+    const watch = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) loadRef.current()
+    })
+    watch.observe(end.current)
+    return () => watch.disconnect()
+  }, [more, hasMore, count])
+
+  return (
+    <Stack gap={look === 'card' ? '12' : '00'} className={styles.dayGroups} data-look={look} aria-label={label}>
+      {groups.map((group) => {
+        const isOpen = open.has(group.day)
+        return (
+          <section key={group.day} aria-label={group.day} className={styles.dayGroup} data-open={isOpen || undefined}>
+            {/* A plain row with a hairline above and below, open or closed (30 Nov, the user: was a card when closed). */}
+            <ListCell
+              size="sm"
+              className={styles.dayRow}
+              label={group.day}
+              iconLeft={<Icon icon={msCalendarToday} />}
+              iconRight={<Icon icon={msKeyboardArrowDown} className={styles.dayChevron} />}
+              onClick={() => toggle(group.day)}
+            />
+            {/* Always there, so it can open and close: its height eases between 0 and its cards' (a 0fr → 1fr grid
+                row), the cards fade in; closed, it's inert (26 Nov, user: "should feel like expanding"). */}
+            <div className={styles.dayBody} data-open={isOpen || undefined} inert={!isOpen}>
+              <div className={styles.dayBodyInner}>
+                <Stack as="ul" gap="16" className={styles.dayList}>
+                  {group.orders.map((order) => <li key={order.id}>{renderCard(order)}</li>)}
+                </Stack>
+              </div>
+            </div>
+          </section>
+        )
+      })}
+      {hasMore && more === 'button' && (
+        <Stack align="center">
+          <Button variant="secondary" size="sm" loading={loading} onClick={loadMore}>{loadMoreLabel}</Button>
+        </Stack>
+      )}
+      {hasMore && more === 'scroll' && (
+        <Stack align="center" ref={end} className={styles.moreEnd}>
+          {loading && <Loader size="sm" label={loadingLabel} />}
+        </Stack>
+      )}
+    </Stack>
+  )
 }
 ```
 
