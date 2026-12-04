@@ -18526,6 +18526,8 @@ import { linkedBanks, otherBank, type LinkedBank } from './data/user'
 export const USER_STATUS = 'app'
 
 export type KycStatus = 'done' | 'pending'
+/** Where the Lemonn KYC is (prod's KycStatus), while the account state is "Not active · KYC pending". */
+export type KycStep = 'notStarted' | 'inProgress' | 'processing' | 'onHold' | 'rejected' | 'failed' | 'addressFailed' | 'completed'
 export type UsActivation = 'kyc' | 'off' | 'review' | 'support' | 'failed' | 'active'
 export type UsWallet = 'empty' | 'onTheWay' | 'funded'
 export type UsHoldings = 'none' | 'some'
@@ -18538,6 +18540,9 @@ export type BankLinks = 'none' | 'one' | 'two' | 'three' | 'sbi'
  */
 /** The add-money screens and the wallet: the bank row and its sheet change with the user's linked banks. */
 const BANK_SCREENS = ['deposit-01', 'deposit-06', 'deposit-07', 'deposit-08', 'deposit-09', 'us-stocks-21', 'us-stocks-22', 'us-stocks-23', 'us-stocks-24', 'us-stocks-53', 'us-stocks-54', 'us-stocks-95']
+
+/** F&O home, one per product tab: the KYC card in its hero changes with the KYC and F&O / Commodities statuses. */
+const FNO_HOME_SCREENS = ['fno-01', 'fno-08', 'fno-15', 'fno-16']
 
 const STATUS_SCREENS = ['stocks-01', 'stocks-09', 'stocks-10', 'stocks-13', 'stocks-14', 'stocks-15', 'stocks-16', 'stocks-17', 'stocks-19', 'stocks-20', 'stocks-21', 'us-stocks-13', 'us-stocks-54']
 
@@ -18552,6 +18557,7 @@ export const userStatusOptions: FlowOption[] = [
     group: 'User status',
     label: 'User account state',
     picker: 'dropdown',
+    floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
     values: [
       { value: 'kyc', label: 'Not active · KYC pending' },
       { value: 'activate', label: 'Not active' },
@@ -18565,7 +18571,7 @@ export const userStatusOptions: FlowOption[] = [
     ],
     // The prototype opens on a user who's all set: activated, money in the wallet, holding US stocks.
     default: 'holding',
-    floatOn: STATUS_SCREENS,
+    floatOn: [...STATUS_SCREENS, ...FNO_HOME_SCREENS],
   },
   {
     // Money on the way, more than once: a US deposit takes 1–2 working days, so adding money again before the first one
@@ -18603,6 +18609,52 @@ export const userStatusOptions: FlowOption[] = [
     floatOn: ['us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92', 'us-stocks-100'],
   },
   {
+    // Where the Lemonn KYC is, under "Not active · KYC pending" (4 Dec, the user: every KYC case on the home). Prod's
+    // KycStatus. The Stocks home's card (both tabs) and F&O home's cash card follow it. "Completed" is the green card prod
+    // shows for the first few visits after KYC (the rest of the app then counts KYC as done).
+    id: 'kycStep',
+    group: 'User status',
+    label: 'KYC status',
+    picker: 'dropdown',
+    floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
+    showIf: { account: ['kyc'] },
+    values: [
+      { value: 'notStarted', label: 'Not started' },
+      { value: 'inProgress', label: 'In progress' },
+      { value: 'processing', label: 'Under review' },
+      { value: 'onHold', label: 'On hold (KRA)' },
+      { value: 'rejected', label: 'Rejected' },
+      { value: 'failed', label: 'Failed' },
+      { value: 'addressFailed', label: 'Address check failed' },
+      { value: 'completed', label: 'Completed · success card' },
+    ],
+    default: 'notStarted',
+    floatOn: [...STATUS_SCREENS, ...FNO_HOME_SCREENS],
+  },
+  {
+    // F&O and Commodities activation, after the Lemonn KYC (4 Dec, the user: prod's FnoKycStatus / McxKycStatus). F&O home
+    // shows a card per tab — Equity and Strategies: F&O; Commodities: MCX — until the segment is active. Prod has one
+    // status per segment; the prototype puts both on one pick. "Proof received" is MCX only (F&O reads it as in progress).
+    id: 'fnoKyc',
+    group: 'User status',
+    label: 'F&O & Commodities',
+    picker: 'dropdown',
+    floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
+    // Also under "KYC pending": once the stocks KYC is submitted, F&O home shows the segment's card with its own status
+    // (only Not started / In review / Proof received can happen then; the rest read as Not started).
+    showIf: { account: ['kyc', 'activate', 'review', 'support', 'failed', 'activated', 'onTheWay', 'ready', 'holding'] },
+    values: [
+      { value: 'active', label: 'Active' },
+      { value: 'notStarted', label: 'Not started' },
+      { value: 'processing', label: 'In review' },
+      { value: 'proofReceived', label: 'Proof received (Commodities)' },
+      { value: 'failed', label: 'Failed' },
+      { value: 'reset', label: 'Reset · activate again' },
+    ],
+    default: 'active',
+    floatOn: FNO_HOME_SCREENS,
+  },
+  {
     // Bank accounts linked to Lemonn (KYC adds the first). None = the add-money screens ask for one first.
     id: 'banks',
     group: 'User status',
@@ -18621,15 +18673,23 @@ const useStatus = (id: string) => useFlowOption(USER_STATUS, id, option(id).defa
 /** True when the user has no Indian holdings or orders ("User status → Indian stocks: Empty"). */
 export const useInPortfolioEmpty = () => useStatus('inPortfolio') === 'none'
 
-export type UserStatus = { kyc: KycStatus; us: UsActivation; usWallet: UsWallet; usHoldings: UsHoldings; banks: BankLinks }
+export type FnoKyc = 'active' | 'notStarted' | 'processing' | 'proofReceived' | 'failed' | 'reset'
+/** Where the user is with F&O / Commodities activation ("User status → F&O & Commodities"). */
+export const useFnoKyc = () => useStatus('fnoKyc') as FnoKyc
+
+export type UserStatus = { kycStep: KycStep; kyc: KycStatus; us: UsActivation; usWallet: UsWallet; usHoldings: UsHoldings; banks: BankLinks }
 
 /** The user status as picked (settings under one that's off keep their last pick). KYC comes from the activation list. */
 export function useUserStatus(): UserStatus {
-  return { ...statusOf(useStatus('account') as UsJourney), banks: useStatus('banks') as BankLinks }
+  const account = useStatus('account') as UsJourney
+  const step = useStatus('kycStep') as KycStep
+  const kycStep: KycStep = account === 'kyc' ? step : 'completed'
+  // Completed: the success card still shows (the Home stays on its KYC layout), but KYC counts as done everywhere else.
+  return { ...statusOf(account), ...(account === 'kyc' && step === 'completed' ? { kyc: 'done' as const } : {}), kycStep, banks: useStatus('banks') as BankLinks }
 }
 
 /** One account state as the activation, wallet and holdings it means. */
-function statusOf(step: UsJourney): Omit<UserStatus, 'banks'> {
+function statusOf(step: UsJourney): Omit<UserStatus, 'banks' | 'kycStep'> {
   const us: UsActivation = step === 'activate' ? 'off' : ['kyc', 'review', 'support', 'failed'].includes(step) ? (step as UsActivation) : 'active'
   return {
     kyc: us === 'kyc' ? 'pending' : 'done',

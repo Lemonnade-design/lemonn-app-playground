@@ -480,7 +480,7 @@ Positions / Orders patterns (copied, not imported: a flow can't import another's
   the selected one primary). Unrealised | Realised. Under a hairline: this week's days (20 circles tinted by that day's
   P&L) with an eye right of them that greys the days out (the amounts always show), and P&L Analysis ›.
 - **White body** (24 rounded top corners over the grey): the index cards (F&O home's hero cards, `HeroIndexCards`: the Zing
-  card slides in from the left and the index rail scrolls under it; equity indices, commodities on Commodity Positions; no
+  card slides in from the left and the index rail scrolls under it; always the equity indices in a fixed order, whatever the switcher shows; no
   "Market Indices" heading, user 4 Dec), then the positions heading — a step switcher (L3 Select, ↕ swap icon, Heading 16,
   no hover underline): each tap steps All Positions → Equity Positions → Commodity Positions → All (it replaced the
   All / Equity / Commodity pills, user 4 Dec) — with Refresh (Tertiary Small, toast), Exit All and settings (red dot) on the right. While any shown position can still be exited, Exit All (Tertiary Small, as prod's ExitAllButton; opens the explanatory sheet for now) shows and Refresh shrinks to its icon; with nothing to exit, Refresh keeps its label.
@@ -722,6 +722,57 @@ walks through that card once with **L3 coach marks** (Tooltip `CoachMark`), scro
 the “orders in this position” strip — “Your buys are now one position”; 2 of 3 TP/SL — “One TP/SL for the whole
 position”; 3 of 3 Exit All — “Exit everything, or one order” (Got it). Skip ends it. Once per session (in memory).
 
+#### KYC card on F&O home (fno-01, 08, 15, 16)
+
+Prod (lemonn-prod-source: `FnoHomeKycCardSlot`, `FnoNonKycCardV2`, `McxNonKycCardV2`, `KycProgressCardV2`). The card sits
+inside each tab's body, so the header is the same height on every tab. In V2 it takes the P&L's place in the hero (Equity,
+Commodities: there's no P&L yet), with the index cards still under it; Strategies has no hero, so it tops the feed. Set it
+with **User status → User account state** (`Not active · KYC pending` = cash KYC), **User status → KYC status** and
+**User status → F&O & Commodities**. Drawn by the shared `KycStateCard` (`src/shared/ui/`), the Stocks home's card.
+
+| Lemonn KYC (cash) | F&O / MCX status | Equity & Strategies | Commodities | Button |
+|---|---|---|---|---|
+| NOT_STARTED | any | Start your KYC (blue) | the same | Start KYC → kyc-01 |
+| IN_PROGRESS | any | Complete your KYC (teal, 60% ring) | the same | Resume KYC → kyc-01 |
+| submitted, not done (under review, on hold, rejected, failed, address failed) | NOT_STARTED (also what Active / Failed / Reset read as here) | Activate F&O (blue) | Activate Commodities (blue) | Activate → the “can't activate yet” sheet (below) |
+| submitted, not done | PROCESSING / PROOF_RECEIVED (picked at onboarding) | F&O verification in progress (honey, ⏳) | Commodities verification in progress / proof received | none |
+| done | NOT_STARTED | Activate F&O (blue) | Activate Commodities (blue) | Activate → kyc-17 |
+| done | PROCESSING | F&O verification in progress (honey, ⏳) | Commodities verification in progress | none |
+| done | PROOF_RECEIVED (MCX only) | as PROCESSING | We’ve got your income proof (honey, ⏳) | none |
+| done | FAILED | F&O verification failed (red, !) | Commodities verification failed | Upload bank statement → kyc-17 |
+| done | RESET | Activate F&O again (blue) | Activate Commodities again | Activate again → kyc-17 |
+| done | SUCCESS | no card | no card (also none while MCX status is null) | — |
+
+**How the Lemonn KYC gates F&O and Commodities** (prod: `segment_activation_gate.dart`, `NonKycBottomSheet`):
+- No F&O or Commodities activation before the stocks KYC is done (trade-ready). Until then the Equity / Commodities /
+  Strategies tabs show the stocks KYC card (not started, in progress); once it's submitted they show the segment's own card,
+  but its Activate button opens the **“can't activate yet” sheet** (`sheets/KycBlockedSheet.tsx`), worded by the stocks KYC:
+  under review → Account under verification · Okay (closes) · on hold / rejected → the same words · Explore stocks
+  (market-01) · failed → Account creation failed · Contact support (email) · address check failed → Account verification on
+  hold · Retry now (kyc-01).
+- Once the stocks KYC is done: Activate / Upload bank statement → the activation sheet (kyc-17).
+- The segment's status can't be Active, Failed or Reset before the stocks KYC is done, so the F&O & Commodities setting
+  reads as Not started then (In review / Proof received still show, for users who picked F&O at onboarding).
+- Not modelled: the Digio flow (prod lets segments be activated while the stocks KYC is under review, and shows the Non-KYC
+  sheet on the cash card when cash, F&O and MCX are all under review); a done-KYC user's F&O tap opening the RDD sheet.
+
+Every card: title + subtitle on the tint (+ ⏳ / ! disc), then a white panel with “Start to unlock exclusive benefits”, the
+benefit carousel (cash card: DASH, Brokerage waiver, MTF, auto-advancing with dots; F&O / MCX: one slide), the button, and
+Contact support (F&O / MCX cards only, while not active; `emailSupport()`).
+
+What's server-driven vs app-side (for developers):
+- **Server (`v1/kyc/all-status`):** the statuses (`kycStatus`, `fnoKycStatus`, `bfoKycStatus`, `mcxKycStatus`), every word on
+  the card (`kycCardContentData`, `fnoKycCardContentData`, `mcxKycCardContentData`: title, subtitle, benefitsText,
+  benefitsIcon, icon, ctaLabel), `kycCompletionPercentage` (shown while IN_PROGRESS), `kycErrorData` (a support variant
+  that replaces the cash card), `isFnoTradeReady` / `isBfoTradeReady`. Benefits carousels come from the home API
+  (`kycBenefitsSection`, `fnoKycBenefitsSection`, `mcxKycBenefitsSection`). The copy here is sample copy.
+- **App:** which card shows (the table), the tint per status, no button while under review (or when `ctaLabel` is empty),
+  hiding the card when the user has open positions (cash card: holdings too) or the MCX card has no title, and the taps
+  (F&O / MCX → segment activation sheet, trade-ready → RDD sheet, else the Non-KYC sheet; cash ON_HOLD → on-hold screen,
+  FAILED / ADDRESS_VERIFICATION_FAILED → support, all three under review → Non-KYC sheet, else start / resume KYC).
+- Prototype limits: one pick drives both F&O and MCX; the benefits carousel is one static line; the open-positions rule
+  isn't modelled.
+
 #### Strategies (fno-15, 16)
 
 - Shortcuts (as Equity), then a full-width **pill group Equity / Commodities** (fno-15 / fno-16).
@@ -932,6 +983,8 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-04 — KYC audit against prod: before the stocks KYC is done, F&O / Commodities can't be activated — Activate opens the new “can't activate yet” sheet (worded by the stocks KYC status) instead of the activation sheet; the segment card shows its own status (Not started, or In review / Proof received) instead of always “in review”; the F&O & Commodities setting now also shows under KYC pending.
+- 2026-12-04 — KYC card: now the shared `KycStateCard` (the Stocks home's card: tint, white panel, benefit carousel). Cash card has an in-progress state (teal, % ring as prod); once the KYC is submitted but not done, the F&O / MCX card shows under review.
 - 2026-12-03 — Scalper: fixed 392 layout on every phone — laid out at 392 and scaled to the screen width (cap 1.2×); only this screen. TP / SL drag corrected for the scale.
 - 2026-12-03 — Avg position card: Avg. price · LTP values in content/primary (was charcoal 700); Returns keeps its gain / loss colour.
 - 2026-12-03 — Avg position card: the orders strip's chevron is content/primary (was a fixed charcoal that vanished in dark mode).
@@ -952,11 +1005,14 @@ From a product brief: surface short-term moves with the options contract to trad
 - 2026-12-03 — Positions page: floating prototype controls (Residue A · B · V3, Restart). C · tagged order (fno-115) and Sell lots (fno-117) archived.
 - 2026-12-03 — **Sell a held put from the option chain** (fno-118; fno-17 on Nifty 50): the lots come off the NIFTY 25600 Put position oldest order first; Positions opens with the banner, the residue slides in and its coach mark shows once. Coach marks: new step 1 / 2 copy (“Manage TP/SL from here!”), Previous on steps 2–3 (16 to the pill), thin targets lit at least 40 tall.
 - 2026-12-03 — Residue B: the Remaining Orders row's “75 Qty @₹133.10” is Description/12 content secondary, like every order row (was Description/10 muted), so its type and spacing match.
+- 2026-12-04 — F&O home: KYC card per tab (cash KYC, F&O, Commodities states from prod), in the hero in the P&L’s place; new User status setting “F&O & Commodities”.
 - 2026-12-04 — Scalper charts are interactive: pan, axis drags, pinch, wheel, zoom buttons and double-tap reset (see "Scalper chart gestures").
 - 2026-12-04 — Positions: the segment pills became a step switcher in the heading (All → Equity → Commodity Positions); Market Indices heading removed; Refresh is Tertiary Small.
 - 2026-12-04 — Positions: index cards are now F&O home's (shared `HeroIndexCards`); opening an averaged card's orders scrolls the card to the top, 16 under the bar, in step with the orders sliding open.
 - 2026-12-04 — Positions → Orders: the day groups and order card are now the stocks Portfolio → Orders ones (shared `OrderDateGroups`, moved to `src/shared/ui`); only the data differs.
 - 2026-12-04 — Positions: Exit All beside Refresh while a position can be exited; Refresh is then icon-only.
+- 2026-12-04 — Positions: fixed the index cards sliding under the Zing card after a heading switch (the Zing card's width is re-measured per segment).
+- 2026-12-04 — Positions: the index cards stay fixed (NIFTY 50, SENSEX, BANK NIFTY …); the heading switcher filters positions only.
 - 2026-12-03 — Two rows down to one (an order exited, or lots sold, leaving one order beside a residue): the card merges smoothly — the orders block slides shut, the orders strip folds away, the grey frame melts into a plain card (0.4 s) — before the data changes, no jump. Every position card (plain and Avg) sits on L3 elevation low. Residue A: dashes border/intense, the grey dot centred on its line.
 - 2026-12-03 — **Sell lots from the position** (fno-117): orders of different sizes (2, 3, 1, 2 lots of 75); Exit All opens an Exit position sheet to pick the lots (oldest order first); the sale plays on the card and the residue it leaves slides in, then its coach mark. `exitOrder` / `exitAll` now count only what's held of a part-sold order.
 - 2026-12-02 — Orders (Open and History): the order cards drop the logo, the name alone. Residue sheet: "Why this order exits with Exit All?", its three lines as bullets. Exit options: the Limit Price fade is lighter, the stepper's − / + on surface/tertiary with content/secondary icons.
@@ -9692,7 +9748,7 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
 // - PnlHero: Stocks' holdings hero for F&O — "<PRODUCT> • TOTAL P&L" (tap: Total ⇄ Today), the P&L with ↗ (opens
 //   Positions), the change as a rounded tag, the product's wash rising to the rounded foot, and its last row the Zing
 //   card and the index (or commodity) cards.
-import { useCallback, useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Card } from '@l3/components/Card'
 import { Icon } from '@l3/components/Icon'
 import { MaskIcon } from '@l3/components/MaskIcon'
@@ -9807,6 +9863,8 @@ type HeroProps = {
   onPositions: () => void
   /** An index card → its page (a placeholder sheet in the prototype). */
   onTicker: (name: string) => void
+  /** KYC or F&O / Commodities not done (Home's KycCard): the card takes the P&L's place — there's no P&L yet. */
+  kyc?: ReactNode
 }
 
 /**
@@ -9835,17 +9893,23 @@ export function HeroIndexCards({ product, peek = false, introOnce = false, onTic
   const zingIn = !peek && (introOnce ? zingFor !== null : zingFor === product)
   // The index cards index cards scroll under the Zing card (not cut off beside it). The rail starts where the Zing card
   // ends; its width (--zing-w) is measured, as it hugs its content.
-  const underZing = useCallback((box: HTMLDivElement | null) => {
+  // Re-measured per product: the rail remounts (key={product}) on a switch, so the card watched before is gone and would
+  // read 0 — the index cards then slid under the Zing card (4 Dec, the user).
+  const underZing = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const box = underZing.current
     const zingCard = box?.firstElementChild?.firstElementChild as HTMLElement | null | undefined
     if (!box || !zingCard) return
-    const watch = new ResizeObserver(() => box.style.setProperty('--zing-w', `${zingCard.offsetWidth}px`))
+    const measure = () => { if (zingCard.isConnected && zingCard.offsetWidth) box.style.setProperty('--zing-w', `${zingCard.offsetWidth}px`) }
+    measure()
+    const watch = new ResizeObserver(measure)
     watch.observe(zingCard)
     return () => watch.disconnect()
-  }, [])
+  }, [product])
   return <div ref={underZing} className={[styles.bigCards, className].filter(Boolean).join(' ')} data-hero-cards=""><MarketIndices key={product} onDestination={onTicker} items={heroIndices[product]} zingIntro={zingIn ? 'in' : 'out'} /></div>
 }
 
-export function PnlHero({ product, peek = false, onPositions, onTicker }: HeroProps) {
+export function PnlHero({ product, peek = false, onPositions, onTicker, kyc }: HeroProps) {
   const pnl = heroPnl[product].total
   const up = pnl.pct >= 0
   const pct = `${Math.abs(pnl.pct).toFixed(2)}%`
@@ -9858,7 +9922,7 @@ export function PnlHero({ product, peek = false, onPositions, onTicker }: HeroPr
   return (
     <section className={styles.hero} data-product={product} aria-label={period}>
       <span className={styles.wash} aria-hidden="true" />
-      <Stack gap="12" align="center" className={styles.value}>
+      {kyc ? <div className={styles.value}>{kyc}</div> : <Stack gap="12" align="center" className={styles.value}>
         <p className={styles.overline}>{period}</p>
         <Stack gap="08" align="center" className={styles.pressable} role="button" tabIndex={0} aria-label={t('v2.hero.open', { value: pnl.value, pct: `${up ? '+' : '−'}${pct}` })} onClick={onPositions} onKeyDown={open}>
           <span className={styles.amount}>
@@ -9867,12 +9931,100 @@ export function PnlHero({ product, peek = false, onPositions, onTicker }: HeroPr
           </span>
           <Tag variant="secondary" color={up ? 'profit' : 'loss'} size="md" className={styles.pill} iconLeft={<Icon icon={up ? msArrowDropUp : msArrowDropDown} size={16} />}>{pct}</Tag>
         </Stack>
-      </Stack>
+      </Stack>}
       {/* "Hero cards" (30 Nov, the user; V2 final 1 Dec): F&O home V1's big cards as they are — the Zing card from the
           left edge, then the index cards in a sideways rail. V1 (Zing chip + ticker capsule, pinned under the tabs on
           scroll) is archived in fno/archive/HeroTickerV1.tsx. */}
       <HeroIndexCards product={product} peek={peek} onTicker={onTicker} className={styles.heroBleed} />
     </section>
+  )
+}
+```
+
+### `src/flows/fno/components/KycCard.tsx`
+
+```tsx
+// F&O home's KYC card (4 Dec, the user: "handle the case where the user hasn't done KYC", then "build the design for
+// all cases" from the Stocks home's card). Prod: FnoHomeKycCardSlot → FnoNonKycCardV2 (Equity, Strategies) /
+// McxNonKycCardV2 (Commodities), both falling back to the cash KycProgressCardV2 while the Lemonn KYC is not started or
+// in progress. In prod every word comes from the server (kycAllStatus.*CardContentData, *KycBenefitsSection); the copy
+// here is sample copy in the same shape. Drawn by the shared KycStateCard (the Stocks home's card).
+import { KycStateCard, kycBenefitIcons, type KycStateCardProps } from '../../../shared/ui/KycStateCard'
+import type { FnoKyc, KycStep } from '../../../shared/userStatus'
+import { emailSupport } from '../../../shared/support'
+import { t } from '../copy'
+
+type CopyKey = Parameters<typeof t>[0]
+
+/** Which card: the Lemonn KYC (cash), F&O (Equity, Strategies tabs) or Commodities (MCX). */
+export type KycCardKind = 'cash' | 'fno' | 'mcx'
+export type KycCardSpec =
+  | { kind: 'cash'; status: 'notStarted' | 'inProgress' }
+  | { kind: 'fno' | 'mcx'; status: Exclude<FnoKyc, 'active'> }
+
+/**
+ * The card a product tab shows, or none (prod's FnoHomeKycCardSlot). The Lemonn KYC card while it is not started or in
+ * progress; once it is submitted (under review, on hold, …) the tab's own card shows, waiting on it. Active shows nothing
+ * (prod never shows the success card here). Prod also hides it while the user has open positions; the prototype's sample
+ * user with a pending status has none.
+ */
+export function kycCardFor(product: 'equity' | 'commodities' | 'strategies', kycStep: KycStep, fnoKyc: FnoKyc): KycCardSpec | null {
+  if (kycStep === 'notStarted' || kycStep === 'inProgress') return { kind: 'cash', status: kycStep }
+  // KYC submitted but not done (under review, on hold, failed …): prod still shows the segment's own server status, which
+  // can only be not started, or under review / proof received when F&O or Commodities was picked during onboarding.
+  // Active, failed and reset need a trade-ready account, so they read as not started here.
+  const status: FnoKyc = kycStep === 'completed' || fnoKyc === 'processing' || fnoKyc === 'proofReceived' ? fnoKyc : 'notStarted'
+  if (status === 'active') return null
+  if (product === 'commodities') return { kind: 'mcx', status }
+  // F&O has no "proof received": it reads as under review.
+  return { kind: 'fno', status: status === 'proofReceived' ? 'processing' : status }
+}
+
+/** Sample % done while in progress (prod: kycCompletionPercentage). */
+const DONE_PCT = 60
+
+const cashBenefits = (['dash', 'brokerage', 'mtf'] as const).map((id) => ({
+  icon: kycBenefitIcons[id], tag: t(`kyc.benefit.${id}.tag`), text: t(`kyc.benefit.${id}.text`),
+}))
+
+export function KycCard({ spec, onStart, onUpload }: { spec: KycCardSpec; /** Start / resume the KYC or activation. */ onStart: () => void; /** Failed: upload the income proof again. */ onUpload: () => void }) {
+  if (spec.kind === 'cash') {
+    const inProgress = spec.status === 'inProgress'
+    return (
+      <KycStateCard
+        tone={inProgress ? 'teal' : 'blue'}
+        title={t(inProgress ? 'kyc.cash.inProgress.title' : 'kyc.cash.title')}
+        subtitle={t(inProgress ? 'kyc.cash.inProgress.subtitle' : 'kyc.cash.subtitle')}
+        progress={inProgress ? { value: DONE_PCT, label: t('kyc.progressLabel') } : undefined}
+        lockLine={t('kyc.benefits')}
+        benefits={cashBenefits}
+        cta={{ label: t(inProgress ? 'kyc.cash.inProgress.cta' : 'kyc.cash.cta'), onClick: onStart, arrow: true }}
+      />
+    )
+  }
+  const { kind, status } = spec
+  const key = (part: string) => `kyc.${kind}.${status}.${part}` as CopyKey
+  const benefits = [{ icon: kycBenefitIcons.brokerage, tag: t(`kyc.${kind}.benefitTag`), text: t(`kyc.${kind}.benefit`) }]
+  // Prod: SegmentSupportChatCta on the F&O / MCX card while not active. Contact support = email (app rule).
+  const support = { label: t('kyc.support'), onClick: () => emailSupport(t(key('title'))) }
+  const byStatus: Record<typeof status, Partial<KycStateCardProps>> = {
+    notStarted: { tone: 'blue', cta: { label: t(key('cta')), onClick: onStart, arrow: true } },
+    reset: { tone: 'blue', cta: { label: t(key('cta')), onClick: onStart, arrow: true } },
+    // Under review: nothing to do but wait — no button (prod: none for PROCESSING / PROOF_RECEIVED).
+    processing: { tone: 'honey', icon: 'hourglass' },
+    proofReceived: { tone: 'honey', icon: 'hourglass' },
+    failed: { tone: 'red', icon: 'error', cta: { label: t(key('cta')), onClick: onUpload } },
+  }
+  return (
+    <KycStateCard
+      tone="blue"
+      title={t(key('title'))}
+      subtitle={t(key('subtitle'))}
+      lockLine={t('kyc.benefits')}
+      benefits={benefits}
+      support={support}
+      {...byStatus[status]}
+    />
   )
 }
 ```
@@ -12010,7 +12162,60 @@ function addMinutes(start: string, add: number) {
   "proto.design.b3": "B3",
   "proto.design.b4": "B4",
   "proto.residueToggle": "Residue",
-  "pd.orderRow": "{order} ({qty} qty)"
+  "pd.orderRow": "{order} ({qty} qty)",
+  "kyc.benefits": "Start to unlock exclusive benefits",
+  "kyc.support": "Contact support",
+  "kyc.cash.title": "Start your KYC",
+  "kyc.cash.subtitle": "Trade F&O and commodities once your KYC is done. It takes only 2 minutes.",
+  "kyc.cash.benefit": "Stocks, F&O and commodities in one app",
+  "kyc.cash.cta": "Start KYC",
+  "kyc.fno.notStarted.title": "Activate F&O",
+  "kyc.fno.notStarted.subtitle": "Trade Nifty, Sensex, Bank Nifty and more.",
+  "kyc.fno.notStarted.cta": "Activate F&O",
+  "kyc.fno.processing.title": "F&O verification in progress",
+  "kyc.fno.processing.subtitle": "This usually takes 1–2 days. We’ll let you know when you can start trading.",
+  "kyc.fno.failed.title": "F&O verification failed",
+  "kyc.fno.failed.subtitle": "We couldn’t verify your income proof. Upload your bank statement to try again.",
+  "kyc.fno.failed.cta": "Upload bank statement",
+  "kyc.fno.reset.title": "Activate F&O again",
+  "kyc.fno.reset.subtitle": "Your F&O segment was paused. Activate it again to place F&O trades.",
+  "kyc.fno.reset.cta": "Activate again",
+  "kyc.fno.benefit": "Zero maintenance fee for life on F&O",
+  "kyc.mcx.notStarted.title": "Activate Commodities",
+  "kyc.mcx.notStarted.subtitle": "Trade gold, silver, crude oil and natural gas on MCX.",
+  "kyc.mcx.notStarted.cta": "Activate Commodities",
+  "kyc.mcx.processing.title": "Commodities verification in progress",
+  "kyc.mcx.processing.subtitle": "This usually takes 1–2 days. We’ll let you know when you can start trading.",
+  "kyc.mcx.proofReceived.title": "We’ve got your income proof",
+  "kyc.mcx.proofReceived.subtitle": "We’re checking it now. Commodities will be active in 1–2 days.",
+  "kyc.mcx.failed.title": "Commodities verification failed",
+  "kyc.mcx.failed.subtitle": "We couldn’t verify your income proof. Upload your bank statement to try again.",
+  "kyc.mcx.failed.cta": "Upload bank statement",
+  "kyc.mcx.reset.title": "Activate Commodities again",
+  "kyc.mcx.reset.subtitle": "Your Commodities segment was paused. Activate it again to trade on MCX.",
+  "kyc.mcx.reset.cta": "Activate again",
+  "kyc.mcx.benefit": "Zero maintenance fee for life on Commodities",
+  "kyc.cash.inProgress.title": "Complete your KYC",
+  "kyc.cash.inProgress.subtitle": "You’re almost there. Finish it to trade F&O and commodities.",
+  "kyc.cash.inProgress.cta": "Resume KYC",
+  "kyc.progressLabel": "KYC completed",
+  "kyc.benefit.dash.tag": "DASH",
+  "kyc.benefit.dash.text": "Save up to ₹50 per trade",
+  "kyc.benefit.brokerage.tag": "Brokerage waiver",
+  "kyc.benefit.brokerage.text": "Up to 100% discount on all trades",
+  "kyc.benefit.mtf.tag": "MTF",
+  "kyc.benefit.mtf.text": "At 10.95% with 5x leverage",
+  "kyc.fno.benefitTag": "F&O",
+  "kyc.mcx.benefitTag": "Commodities",
+  "kyc.blocked.review.title": "Account under verification",
+  "kyc.blocked.review.subtitle": "Your account is under verification. It usually takes 1–2 working days. You can activate F&O and commodities once it's done.",
+  "kyc.blocked.okay": "Okay",
+  "kyc.blocked.explore": "Explore stocks",
+  "kyc.blocked.failed.title": "Account creation failed",
+  "kyc.blocked.failed.subtitle": "We couldn't verify your account. Contact support and we'll help you fix it.",
+  "kyc.blocked.address.title": "Account verification on hold",
+  "kyc.blocked.address.subtitle": "We couldn't fetch your location, or it is outside India. Try again from India.",
+  "kyc.blocked.address.cta": "Retry now"
 }
 ```
 
@@ -12392,7 +12597,7 @@ const backOr = (go: Go, fallback: string) => { if (window.history.length > 1) wi
 
 const tabScreen = (product: Product, segment?: Segment) => product === 'equity' ? 'fno-01' : product === 'commodities' ? 'fno-08' : segment === 'commodities' ? 'fno-16' : 'fno-15'
 type HomeOptions = { scrollTo?: HomePart; product?: Product; segment?: Segment; picker?: 'equity' | 'commodities' }
-const home = (go: Go, scrollTo?: HomePart, options: HomeOptions = {}) => <Home scrollTo={scrollTo} product={options.product} segment={options.segment} picker={options.picker} onProduct={(product, segment) => go(tabScreen(product, segment))} onCommodity={() => go('fno-12')} onAsset={() => go('fno-21')} onExpiries={() => go('fno-38')} onHome={() => go('stocks-01')} onSearch={() => go('search-25')} onProfile={() => go('profile-01')} onWallet={() => go('deposit-01')} onDash={() => go('dash-02')} onUsStocks={() => go('stocks-09')} onOptions={() => go('search-26')} onFutures={() => go('search-27')} onChain={() => go('fno-17')} onHotPick={() => go('fno-96')} onScalper={() => openScalper(go)} onPositions={() => go('fno-48')} />
+const home = (go: Go, scrollTo?: HomePart, options: HomeOptions = {}) => <Home scrollTo={scrollTo} product={options.product} segment={options.segment} picker={options.picker} onProduct={(product, segment) => go(tabScreen(product, segment))} onCommodity={() => go('fno-12')} onAsset={() => go('fno-21')} onExpiries={() => go('fno-38')} onHome={() => go('stocks-01')} onSearch={() => go('search-25')} onProfile={() => go('profile-01')} onWallet={() => go('deposit-01')} onDash={() => go('dash-02')} onUsStocks={() => go('stocks-09')} onOptions={() => go('search-26')} onFutures={() => go('search-27')} onChain={() => go('fno-17')} onHotPick={() => go('fno-96')} onScalper={() => openScalper(go)} onPositions={() => go('fno-48')} onKyc={() => go('kyc-01')} onActivate={() => go('kyc-17')} onExploreStocks={() => go('market-01')} />
 
 /** Market signals exploration (1 Dec): the Equity home with signals as a home rail (V1 / V2) or a Zing-style toast (V3). */
 const signalsHome = (go: Go, placement: SignalsPlacement, open?: string, expired?: boolean) => <SignalsHome placement={placement} open={open} expired={expired} onBuy={() => go('fno-25')} onProduct={(product, segment) => go(tabScreen(product, segment))} onCommodity={() => go('fno-12')} onAsset={() => go('fno-21')} onExpiries={() => go('fno-38')} onHome={() => go('stocks-01')} onSearch={() => go('search-25')} onProfile={() => go('profile-01')} onWallet={() => go('deposit-01')} onDash={() => go('dash-02')} onUsStocks={() => go('stocks-09')} onOptions={() => go('search-26')} onFutures={() => go('search-27')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onPositions={() => go('fno-48')} />
@@ -18279,7 +18484,8 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
             </Section>
             {/* The white body rises over the grey top with rounded corners (live app): Market Indices, then Your Positions. */}
             <Section paddingBlock="24" gap="24" className={styles.body}>
-              <HeroIndexCards product={segment === 'commodity' ? 'commodities' : 'equity'} introOnce onTicker={setDetail} />
+              {/* Fixed: the index cards don't follow the heading switcher (4 Dec, the user: "these two things are independent"). */}
+              <HeroIndexCards product="equity" introOnce onTicker={setDetail} />
               <Section paddingInline="16" paddingBlock="00" gap="16">
                 <Stack direction="horizontal" align="center" justify="between" gap="08">
                   {/* The heading is the segment switcher (it replaced the All / Equity / Commodity pills): each tap steps to the next. */}
@@ -18349,6 +18555,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
 ```tsx
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Aerobar } from '@l3/components/Aerobar'
+import { Inset } from '@l3/components/Inset'
 import { MaskIcon } from '@l3/components/MaskIcon'
 import { Stack } from '@l3/components/Stack'
 import { Tabs } from '@l3/components/Tabs'
@@ -18363,6 +18570,9 @@ import { Heatmap } from '../components/Heatmap'
 import { UsBanner, type UsBannerCopy } from '../../../shared/ui/UsBanner'
 import { Overview } from '../components/Overview'
 import { PnlHero, ProductTabsV2, ScrollTicker, TopBarV2 } from '../components/HomeTopV2'
+import { KycCard, kycCardFor } from '../components/KycCard'
+import { KycBlockedSheet, type BlockedStep } from '../sheets/KycBlockedSheet'
+import { useFnoKyc, useUserStatus } from '../../../shared/userStatus'
 import { BannerCarousel, ReferralBanner } from '../components/BannerCarousel'
 import referralBanner from '../assets/banners/referral.webp'
 import { TradingChart } from '../components/TradingChart'
@@ -18405,12 +18615,16 @@ type Props = {
   onExpiries: () => void
   /** Market signals exploration (signals/SignalsHome): a block at the top of the Equity feed, and its sheet / toast. */
   feedStart?: ReactNode; sheetOverride?: ReactNode; toastOverride?: ReactNode
-  scrollTo?: HomePart; onHome: () => void; onSearch: () => void; onProfile: () => void; onWallet: () => void; onDash: () => void; onUsStocks?: () => void; onOptions: () => void; onFutures: () => void; onChain: () => void; onScalper: () => void; onPositions: () => void; /** A hot pick → the option chain with its contract selected. */ onHotPick?: () => void }
-type Modal = { kind: 'detail'; title: string; contract?: Contract } | { kind: 'create' } | { kind: 'choice'; title: string; values: string[]; value: string; onPick: (v: string) => void } | { kind: 'picker'; segment: 'equity' | 'commodities' } | { kind: 'trend'; contract: ExpiringContract }
+  scrollTo?: HomePart; onHome: () => void; onSearch: () => void; onProfile: () => void; onWallet: () => void; onDash: () => void; onUsStocks?: () => void; onOptions: () => void; onFutures: () => void; onChain: () => void; onScalper: () => void; onPositions: () => void; /** A hot pick → the option chain with its contract selected. */ onHotPick?: () => void
+  /** The KYC card: Start KYC → the KYC flow; Activate / Upload bank statement → F&O activation (share bank statement). */
+  onKyc?: () => void; onActivate?: () => void; /** The "can't activate yet" sheet's Explore stocks (prod: the Market tab). */ onExploreStocks?: () => void }
+type Modal = { kind: 'detail'; title: string; contract?: Contract } | { kind: 'create' } | { kind: 'choice'; title: string; values: string[]; value: string; onPick: (v: string) => void } | { kind: 'picker'; segment: 'equity' | 'commodities' } | { kind: 'trend'; contract: ExpiringContract } | { kind: 'kycBlocked'; step: BlockedStep }
 
 
 /** fno-01 … 04 · one scrollable Equity home, with board frames for the lower sections. */
-export function Home({ product = 'equity', segment = 'equity', picker, onProduct, onCommodity, onAsset, onExpiries, scrollTo = 'top', onHome, onSearch, onProfile, onWallet, onDash, onUsStocks, onOptions, onFutures, onChain, onScalper, onPositions, onHotPick, feedStart, sheetOverride, toastOverride }: Props) {
+export function Home({ product = 'equity', segment = 'equity', picker, onProduct, onCommodity, onAsset, onExpiries, scrollTo = 'top', onHome, onSearch, onProfile, onWallet, onDash, onUsStocks, onOptions, onFutures, onChain, onScalper, onPositions, onHotPick, onKyc = () => {}, onActivate = () => {}, onExploreStocks = () => {}, feedStart, sheetOverride, toastOverride }: Props) {
+  const userStatus = useUserStatus()
+  const fnoKyc = useFnoKyc()
   const root = useRef<HTMLDivElement>(null)
   const [modal, setModal] = useState<Modal | null>(picker ? { kind: 'picker', segment: picker } : null)
   const [instrument, setInstrument] = useState('Gold')
@@ -18516,7 +18730,7 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
     const target = root.current?.querySelector(`[data-fno="${scrollTo}"]`)
     if (body && target && scrollTo !== 'top') body.scrollTop += target.getBoundingClientRect().top - under(body)
   }, [scrollTo])
-  const sheet = modal?.kind === 'detail' ? <DetailSheet title={modal.title} contract={modal.contract} onClose={close} /> : modal?.kind === 'choice' ? <ChoiceSheet {...modal} onClose={close} /> : modal?.kind === 'picker' ? <ContractPickerSheet segment={modal.segment} value={instrument} onPick={setInstrument} onClose={close} /> : modal?.kind === 'trend' ? <TrendInfoSheet contract={modal.contract} onClose={close} /> : modal?.kind === 'create' ? <CreateWatchlistSheet onClose={close} onCreate={(name) => { setLists((ls) => [...ls, { id: `custom-${ls.length}`, name, count: 0 }]); close(); setCreated(true) }} /> : undefined
+  const sheet = modal?.kind === 'detail' ? <DetailSheet title={modal.title} contract={modal.contract} onClose={close} /> : modal?.kind === 'choice' ? <ChoiceSheet {...modal} onClose={close} /> : modal?.kind === 'picker' ? <ContractPickerSheet segment={modal.segment} value={instrument} onPick={setInstrument} onClose={close} /> : modal?.kind === 'kycBlocked' ? <KycBlockedSheet step={modal.step} onClose={close} onExplore={onExploreStocks} onRetry={onKyc} /> : modal?.kind === 'trend' ? <TrendInfoSheet contract={modal.contract} onClose={close} /> : modal?.kind === 'create' ? <CreateWatchlistSheet onClose={close} onCreate={(name) => { setLists((ls) => [...ls, { id: `custom-${ls.length}`, name, count: 0 }]); close(); setCreated(true) }} /> : undefined
   // F&O home is V2 (the Stocks home's top: top bar, underline product tabs, P&L hero with the ticker). V1 (the old Header
   // and its own top) is archived (1 Dec, user): no setting any more; its branches stay below, switched off.
   const v2: boolean = true
@@ -18526,8 +18740,20 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
   const top = v2 ? undefined : <Header scrolled={scrolled} initials={initials} onSearch={onSearch} onProfile={onProfile} onWallet={onWallet} onDash={onDash} />
   // One product's page: the V2 hero (not on Strategies), then its feed. `peek`: a copy beside the page during a swipe,
   // without the data-fno marks (scrolling and measuring find the shown page only).
+  // KYC or the tab's segment not done (User status → User account state / F&O & Commodities): a KYC card. Equity and
+  // Commodities: in the hero, in the P&L's place (no P&L yet). Strategies (no hero): on top of its feed.
+  const kycCard = (p: Product) => {
+    const spec = kycCardFor(p, userStatus.kycStep, fnoKyc)
+    if (!spec) return null
+    // Prod (segment activation gate): F&O / Commodities open the activation sheet only once the stocks KYC is trade-ready;
+    // before that the button opens the "can't activate yet" sheet, worded by the stocks KYC status.
+    const step = userStatus.kycStep
+    const activate = step === 'notStarted' || step === 'inProgress' || step === 'completed' ? onActivate : () => setModal({ kind: 'kycBlocked', step })
+    return <KycCard spec={spec} onStart={spec.kind === 'cash' ? onKyc : activate} onUpload={activate} />
+  }
   const pageFor = (p: Product, peek = false) => <>
-    {v2 && p !== 'strategies' && <div data-fno={peek ? undefined : 'top'}><PnlHero product={p} peek={peek} onPositions={onPositions} onTicker={open} /></div>}
+    {v2 && p !== 'strategies' && <div data-fno={peek ? undefined : 'top'}><PnlHero product={p} peek={peek} onPositions={onPositions} onTicker={open} kyc={kycCard(p)} /></div>}
+    {p === 'strategies' && kycCard(p) && <Inset paddingInline="16" paddingBlock="16">{kycCard(p)}</Inset>}
     <div data-fno={peek ? undefined : 'content'}>
       {p === 'equity' && <Stack gap="32" className={styles.feed}>
         {!peek && feedStart}
@@ -20921,6 +21147,63 @@ export function IndicatorDetailsSheet({ name, onChart, onToggle, onOpenInDash, o
 }
 ```
 
+### `src/flows/fno/sheets/KycBlockedSheet.module.css`
+
+```css
+.text {
+  margin: 0;
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-14);
+}
+```
+
+### `src/flows/fno/sheets/KycBlockedSheet.tsx`
+
+```tsx
+// F&O / Commodities tapped before the Lemonn (stocks) KYC is done (4 Dec, the KYC audit). Prod: NonKycBottomSheet with
+// isFnoBottomSheet / isMcxBottomSheet — F&O and MCX can only be activated once the stocks KYC is trade-ready, so the
+// segment's Activate button opens this sheet instead of the activation sheet. Its words and button follow the stocks KYC
+// status (prod: getKycStatusBottomSheetContent; the server can override the copy):
+//   under review → Okay (closes) · on hold / rejected → Explore stocks · failed → Contact support · address failed → Retry.
+import { useId } from 'react'
+import { BottomSheetHeader } from '@l3/components/BottomSheet'
+import { Button } from '@l3/components/Button'
+import { ButtonGroup } from '@l3/components/ButtonGroup'
+import { Sheet } from '../../../shared/ui/Sheet'
+import { emailSupport } from '../../../shared/support'
+import type { KycStep } from '../../../shared/userStatus'
+import { t } from '../copy'
+import styles from './KycBlockedSheet.module.css'
+
+/** The stocks KYC states that block activation: submitted, not yet trade-ready. */
+export type BlockedStep = Exclude<KycStep, 'notStarted' | 'inProgress' | 'completed'>
+
+export function KycBlockedSheet({ step, onClose, onExplore, onRetry }: {
+  step: BlockedStep
+  onClose: () => void
+  /** On hold / rejected: Explore stocks (prod: the Market tab). */
+  onExplore: () => void
+  /** Address check failed: redo the KYC step. */
+  onRetry: () => void
+}) {
+  const id = useId()
+  const failed = step === 'failed'
+  const address = step === 'addressFailed'
+  const title = t(failed ? 'kyc.blocked.failed.title' : address ? 'kyc.blocked.address.title' : 'kyc.blocked.review.title')
+  const subtitle = t(failed ? 'kyc.blocked.failed.subtitle' : address ? 'kyc.blocked.address.subtitle' : 'kyc.blocked.review.subtitle')
+  const cta = failed ? { label: t('kyc.support'), onClick: () => emailSupport(title) }
+    : address ? { label: t('kyc.blocked.address.cta'), onClick: onRetry }
+    : step === 'processing' ? { label: t('kyc.blocked.okay'), onClick: onClose }
+    : { label: t('kyc.blocked.explore'), onClick: onExplore }
+  return (
+    <Sheet labelledBy={id} onClose={onClose} header={<BottomSheetHeader heading={title} headingId={id} />}
+      footer={<ButtonGroup aria-label={title}><Button size="lg" fullWidth onClick={cta.onClick}>{cta.label}</Button></ButtonGroup>}>
+      <p className={styles.text}>{subtitle}</p>
+    </Sheet>
+  )
+}
+```
+
 ### `src/flows/fno/sheets/SignalStrip.module.css`
 
 ```css
@@ -22965,6 +23248,138 @@ export const marketCommodities: MarketCommodity[] = [
 ```
 
 ## Source — shared app parts it uses
+
+### `src/shared/assets/kyc/benefit-brokerage.svg`
+
+```tsx
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg x="0.3" y="0.3" overflow="visible" width="39.3929" height="39.6577" viewBox="0 0 39.3929 39.6577" fill="none">
+<path id="l1_&#60;Path&#62;" d="M39.3929 19.8288C39.3929 30.7803 30.5748 39.6577 19.6965 39.6577C8.81808 39.6577 0 30.7803 0 19.8288C0 8.87735 8.81808 0 19.6965 0C30.5748 0 39.3929 8.87735 39.3929 19.8288Z" fill="url(#l1_paint0_linear_0_193)"/>
+<defs>
+<linearGradient id="l1_paint0_linear_0_193" x1="4.19511" y1="-0.555362" x2="22.0833" y2="38.5663" gradientUnits="userSpaceOnUse">
+<stop stop-color="#D4FC79" style="stop-color:#D4FC79;stop-color:color(display-p3 0.8314 0.9882 0.4745);stop-opacity:1;"/>
+<stop offset="1" stop-color="#96E6A1" style="stop-color:#96E6A1;stop-color:color(display-p3 0.5882 0.9020 0.6314);stop-opacity:1;"/>
+</linearGradient>
+</defs>
+</svg>
+<svg x="0.3" y="0.3" overflow="visible" width="39.3929" height="39.6577" viewBox="0 0 39.3929 39.6577" fill="none">
+<path id="l2_&#60;Path&#62;" d="M39.3929 19.8288C39.3929 30.7803 30.5748 39.6577 19.6965 39.6577C8.81808 39.6577 0 30.7803 0 19.8288C0 8.87735 8.81808 0 19.6965 0C30.5748 0 39.3929 8.87735 39.3929 19.8288Z" fill="url(#l2_paint0_linear_0_151)"/>
+<defs>
+<linearGradient id="l2_paint0_linear_0_151" x1="-0.300782" y1="-14.8047" x2="28.3262" y2="36.4488" gradientUnits="userSpaceOnUse">
+<stop stop-color="#5ECA52" style="stop-color:#5ECA52;stop-color:color(display-p3 0.3684 0.7922 0.3213);stop-opacity:1;"/>
+<stop offset="1" stop-color="#D9FF5D" style="stop-color:#D9FF5D;stop-color:color(display-p3 0.8513 1.0000 0.3628);stop-opacity:1;"/>
+</linearGradient>
+</defs>
+</svg>
+<svg x="5.27" y="5.31" overflow="visible" width="29.4485" height="29.6465" viewBox="0 0 29.4485 29.6465" fill="none">
+<path id="l3_&#60;Compound Path&#62;" d="M14.7243 29.6465C6.60669 29.6465 0 22.9954 0 14.8232C0 6.6511 6.60669 0 14.7243 0C22.8418 0 29.4485 6.6511 29.4485 14.8232C29.4485 22.9954 22.8418 29.6465 14.7243 29.6465Z" fill="white" style="fill:white;fill-opacity:1;"/>
+</svg>
+<svg x="15.36" y="11.18" overflow="visible" width="11.5514" height="19.3172" viewBox="0 0 11.5514 19.3172" fill="none">
+<g id="l4_&#60;Group&#62;" style="mix-blend-mode:multiply" opacity="0.4">
+<path id="l4_&#60;Compound Path&#62;" d="M11.2355 2.43367H8.03516C8.88675 3.11122 8.94169 3.58136 9.03784 4.35571H11.1668C11.3866 4.35571 11.5514 4.52164 11.5514 4.74288V6.12565C11.5514 6.33306 11.3866 6.51282 11.1668 6.51282H9.07905C8.77688 9.52725 6.6891 10.91 3.80469 11.1313C5.9886 13.4128 7.54069 15.9986 9.88943 18.8886C10.0268 19.0683 9.91691 19.3172 9.69714 19.3172H7.23852C7.14237 19.3172 7.04622 19.2757 6.99128 19.2066C4.73869 16.4687 2.71959 13.9383 0 11.0206V9.41663C0 9.1539 0.219765 8.94649 0.480736 8.94649H1.85427C4.14807 9.04328 5.90619 8.54549 6.11222 6.51282H0.604358C0.412063 6.51282 0.233502 6.34689 0.233502 6.13948V4.72905C0.233502 4.52164 0.412063 4.35571 0.604358 4.35571H6.07101C5.65895 2.64108 4.87604 2.65491 2.32127 2.65491H0.796651C0.480739 2.65491 0.233502 2.40601 0.233502 2.1018V0.553106C0.233502 0.248898 0.480739 0 0.796651 0H11.2355C11.4141 0 11.5514 0.138277 11.5514 0.318036V2.11563C11.5514 2.29539 11.4141 2.43367 11.2355 2.43367Z" fill="#86CF76" style="fill:#86CF76;fill:color(display-p3 0.5256 0.8103 0.4616);fill-opacity:1;"/>
+</g>
+</svg>
+<svg x="14" y="11" overflow="visible" width="11.5514" height="19.3172" viewBox="0 0 11.5514 19.3172" fill="none">
+<g id="l5_&#60;Group&#62;">
+<path id="l5_&#60;Compound Path&#62;" d="M11.2355 2.43367H8.03517C8.88676 3.11122 8.94169 3.58136 9.05158 4.35571H11.1668C11.3866 4.35571 11.5514 4.52164 11.5514 4.74288V6.12565C11.5514 6.33306 11.3866 6.51282 11.1668 6.51282H9.07905C8.77687 9.52725 6.6891 10.91 3.80468 11.1313C5.9886 13.4128 7.54069 15.9986 9.88944 18.8886C10.0405 19.0683 9.9169 19.3172 9.69714 19.3172H7.23852C7.14237 19.3172 7.04622 19.2757 6.99128 19.2066C4.73868 16.4687 2.71959 13.9383 0 11.0206V9.41663C0 9.1539 0.219765 8.94649 0.480736 8.94649H1.85427C4.14807 9.04328 5.90619 8.54548 6.11222 6.51282H0.61809C0.41206 6.51282 0.247234 6.34689 0.247234 6.13948V4.72906C0.247234 4.52164 0.41206 4.35571 0.61809 4.35571H6.07101C5.67269 2.64108 4.87604 2.65491 2.32127 2.65491H0.796647C0.49447 2.65491 0.247234 2.40601 0.247234 2.1018V0.553106C0.247234 0.248898 0.49447 0 0.796647 0H11.2355C11.4141 0 11.5514 0.138277 11.5514 0.318036V2.11563C11.5514 2.29539 11.4141 2.43367 11.2355 2.43367Z" fill="#129E5B" style="fill:#129E5B;fill:color(display-p3 0.0714 0.6180 0.3556);fill-opacity:1;"/>
+</g>
+</svg>
+<svg x="9.55" y="10.51" overflow="visible" width="30.4512" height="29.7571" viewBox="0 0 30.4512 29.7571" fill="none">
+<g id="l6_&#60;Group&#62;" style="mix-blend-mode:soft-light" opacity="0.6">
+<path id="l6_&#60;Path&#62;" d="M0 26.7841C3.04924 28.6647 6.62042 29.7571 10.4526 29.7571C21.482 29.7571 30.4512 20.7276 30.4512 9.62404C30.4512 6.13947 29.5721 2.86232 28.0063 0C18.6938 8.94649 9.39496 17.9206 0 26.7841Z" fill="#EDFBBF" style="fill:#EDFBBF;fill:color(display-p3 0.9294 0.9843 0.7490);fill-opacity:1;"/>
+</g>
+</svg>
+<svg x="0" y="0" overflow="visible" width="39.9973" height="40.2661" viewBox="0 0 39.9973 40.2661" fill="none">
+<path id="l7_&#60;Compound Path&#62;" d="M19.9986 40.2661C8.96916 40.2661 0 31.2367 0 20.1331C0 9.02945 8.96916 0 19.9986 0C31.0281 0 39.9973 9.02945 39.9973 20.1331C39.9973 31.2367 31.0281 40.2661 19.9986 40.2661ZM19.9986 0.608415C9.29881 0.608415 0.604353 9.36132 0.604353 20.1331C0.604353 30.9048 9.29881 39.6577 19.9986 39.6577C30.6984 39.6577 39.3929 30.9048 39.3929 20.1331C39.3929 9.36132 30.6984 0.608415 19.9986 0.608415Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#l7_paint0_linear_0_152)"/>
+<defs>
+<linearGradient id="l7_paint0_linear_0_152" x1="31.5" y1="35.5" x2="21.3229" y2="-24.5547" gradientUnits="userSpaceOnUse">
+<stop stop-color="#72E780" style="stop-color:#72E780;stop-color:color(display-p3 0.4476 0.9047 0.5009);stop-opacity:1;"/>
+<stop offset="1" stop-color="#FDFFB5" style="stop-color:#FDFFB5;stop-color:color(display-p3 0.9903 1.0000 0.7091);stop-opacity:1;"/>
+</linearGradient>
+</defs>
+</svg>
+</svg>
+```
+
+### `src/shared/assets/kyc/benefit-dash.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="BotIcon" clip-path="url(#clip0_0_131)">
+<g id="Group 1000006113" filter="url(#filter0_f_0_131)">
+<path id="Big_leaf_00000052817416241482779350000003325489541389591972_" d="M37.3635 12.3705L36.8303 12.9671C35.1592 14.8557 33.0218 16.1178 30.7846 16.6904C27.021 17.6456 22.8779 16.7074 19.7953 13.8519L20.3285 13.2554C22.4189 10.8486 25.2382 9.51611 28.1333 9.20874C31.3549 8.92596 34.7423 9.92557 37.3635 12.3705Z" fill="#8EF087" style="fill:#8EF087;fill:color(display-p3 0.5578 0.9428 0.5275);fill-opacity:1;"/>
+<path id="Small_leaf_00000086657169406454258550000009755690847739837326_" d="M20.1034 1.35878C18.5663 3.12529 17.8172 5.32687 17.8775 7.51984C17.9202 9.86456 18.9088 12.1866 20.7033 13.8839C22.2404 12.1174 22.9783 9.8836 22.918 7.69063C22.8865 5.37807 21.9292 3.0445 20.1034 1.35878Z" fill="#8EF087" style="fill:#8EF087;fill:color(display-p3 0.5578 0.9428 0.5275);fill-opacity:1;"/>
+</g>
+<g id="Group 1000006112">
+<path id="Small_leaf_00000086657169406454258550000009755690847739837326__2" d="M20.7427 3.10683C19.4121 4.63605 18.7636 6.5419 18.8158 8.44029C18.8528 10.4701 19.7085 12.4802 21.262 13.9495C22.5926 12.4202 23.2314 10.4865 23.1792 8.58815C23.1519 6.58622 22.3232 4.56612 20.7427 3.10683Z" fill="url(#paint0_linear_0_131)"/>
+<path id="Big_leaf_00000052817416241482779350000003325489541389591972__2" d="M36.5227 12.6402L36.0611 13.1565C34.6146 14.7912 32.7643 15.8834 30.8275 16.3789C27.5692 17.2054 23.9823 16.3929 21.3133 13.921L21.7749 13.4046C23.5844 11.3215 26.025 10.1684 28.5314 9.90257C31.3205 9.65808 34.2533 10.5236 36.5227 12.6402Z" fill="url(#paint1_linear_0_131)"/>
+</g>
+<mask id="stroke0_0_131" fill="white">
+<path d="M27.2173 24.1944C27.2173 30.7425 22.0541 36.0508 15.6848 36.0508C9.31562 36.0508 4.15234 30.7425 4.15234 24.1944C4.15234 17.6462 9.31562 12.3379 15.6848 12.3379C22.0541 12.3379 27.2173 17.6462 27.2173 24.1944Z"/>
+</mask>
+<path id="Ellipse 8" d="M27.2173 24.1944C27.2173 30.7425 22.0541 36.0508 15.6848 36.0508C9.31562 36.0508 4.15234 30.7425 4.15234 24.1944C4.15234 17.6462 9.31562 12.3379 15.6848 12.3379C22.0541 12.3379 27.2173 17.6462 27.2173 24.1944Z" stroke-width="6.74684" stroke="url(#paint2_linear_0_131)" mask="url(#stroke0_0_131)"/>
+<g id="circleGroup">
+<g id="Ellipse 9" filter="url(#filter1_f_0_131)">
+<mask id="stroke1_0_131" fill="white">
+<path d="M28.1408 24.0739C28.1408 31.2114 22.5129 36.9975 15.5704 36.9975C8.62797 36.9975 3 31.2114 3 24.0739C3 16.9365 8.62797 11.1504 15.5704 11.1504C22.5129 11.1504 28.1408 16.9365 28.1408 24.0739Z"/>
+</mask>
+<mask id="stroke2_0_131">
+<path d="M28.1408 24.0739C28.1408 31.2114 22.5129 36.9975 15.5704 36.9975C8.62797 36.9975 3 31.2114 3 24.0739C3 16.9365 8.62797 11.1504 15.5704 11.1504C22.5129 11.1504 28.1408 16.9365 28.1408 24.0739Z" stroke-width="7.35406" stroke="white" mask="url(#stroke1_0_131)"/>
+</mask>
+<g clip-path="url(#paint3_angular_0_131_clip_path)" data-figma-skip-parse="true" mask="url(#stroke2_0_131)"><g transform="matrix(0.0065 -0.0095 0.00922569 0.00665894 16 23.9971)"><foreignObject x="-3827.82" y="-3827.82" width="7655.64" height="7655.64"><div xmlns="http://www.w3.org/1999/xhtml" style="background:conic-gradient(from 90deg,rgba(121, 234, 105, 1) 0deg,rgba(246, 253, 38, 1) 124.615deg,rgba(52, 177, 33, 1) 238.846deg,rgba(122, 235, 105, 1) 360deg);height:100%;width:100%;opacity:1"></div></foreignObject></g></g><path d="M28.1408 24.0739C28.1408 31.2114 22.5129 36.9975 15.5704 36.9975C8.62797 36.9975 3 31.2114 3 24.0739C3 16.9365 8.62797 11.1504 15.5704 11.1504C22.5129 11.1504 28.1408 16.9365 28.1408 24.0739Z" stroke-width="7.35406" stroke="black" stroke-opacity="0" data-figma-gradient-stroke="{&#34;type&#34;:&#34;GRADIENT_ANGULAR&#34;,&#34;stops&#34;:[{&#34;color&#34;:{&#34;r&#34;:0.47711750864982605,&#34;g&#34;:0.92151820659637451,&#34;b&#34;:0.41342675685882568,&#34;a&#34;:1.0},&#34;position&#34;:0.0},{&#34;color&#34;:{&#34;r&#34;:0.96524602174758911,&#34;g&#34;:0.99325793981552124,&#34;b&#34;:0.15290218591690063,&#34;a&#34;:1.0},&#34;position&#34;:0.34615385532379150},{&#34;color&#34;:{&#34;r&#34;:0.20681096613407135,&#34;g&#34;:0.69540637731552124,&#34;b&#34;:0.13164243102073669,&#34;a&#34;:1.0},&#34;position&#34;:0.66346156597137451},{&#34;color&#34;:{&#34;r&#34;:0.47843137383460999,&#34;g&#34;:0.92156863212585449,&#34;b&#34;:0.41176471114158630,&#34;a&#34;:1.0},&#34;position&#34;:1.0}],&#34;transform&#34;:{&#34;m00&#34;:13.000001907348633,&#34;m01&#34;:18.451383590698242,&#34;m02&#34;:0.27430820465087891,&#34;m10&#34;:-19.000001907348633,&#34;m11&#34;:13.317880630493164,&#34;m12&#34;:26.838130950927734},&#34;opacity&#34;:1.0,&#34;blendMode&#34;:&#34;NORMAL&#34;,&#34;stopsVar&#34;:[{&#34;color&#34;:{&#34;r&#34;:0.47711750864982605,&#34;g&#34;:0.92151820659637451,&#34;b&#34;:0.41342675685882568,&#34;a&#34;:1.0},&#34;position&#34;:0.0},{&#34;color&#34;:{&#34;r&#34;:0.96524602174758911,&#34;g&#34;:0.99325793981552124,&#34;b&#34;:0.15290218591690063,&#34;a&#34;:1.0},&#34;position&#34;:0.34615385532379150},{&#34;color&#34;:{&#34;r&#34;:0.20681096613407135,&#34;g&#34;:0.69540637731552124,&#34;b&#34;:0.13164243102073669,&#34;a&#34;:1.0},&#34;position&#34;:0.66346156597137451},{&#34;color&#34;:{&#34;r&#34;:0.47843137383460999,&#34;g&#34;:0.92156863212585449,&#34;b&#34;:0.41176471114158630,&#34;a&#34;:1.0},&#34;position&#34;:1.0}],&#34;visible&#34;:true}" mask="url(#stroke1_0_131)"/>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_0_131" x="15.2762" y="-1.23914" width="24.6852" height="20.8885" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="1.29896" result="effect1_foregroundBlur_0_131"/>
+</filter>
+<filter id="filter1_f_0_131" x="1.16149" y="9.31188" width="28.8179" height="29.5241" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="0.919257" result="effect1_foregroundBlur_0_131"/>
+</filter>
+<clipPath id="paint3_angular_0_131_clip_path"><rect x="-15.3851" y="-7.23475" width="61.9111" height="62.6174"/></clipPath><linearGradient id="paint0_linear_0_131" x1="23.2478" y1="10.1362" x2="19.476" y2="11.1654" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7CE883" style="stop-color:#7CE883;stop-color:color(display-p3 0.4863 0.9098 0.5137);stop-opacity:1;"/>
+<stop offset="1" stop-color="#3EBF47" style="stop-color:#3EBF47;stop-color:color(display-p3 0.2433 0.7503 0.2802);stop-opacity:1;"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_131" x1="33.9791" y1="13.115" x2="22.6009" y2="13.5871" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7CE883" style="stop-color:#7CE883;stop-color:color(display-p3 0.4863 0.9098 0.5137);stop-opacity:1;"/>
+<stop offset="1" stop-color="#3EBF47" style="stop-color:#3EBF47;stop-color:color(display-p3 0.2433 0.7503 0.2802);stop-opacity:1;"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_131" x1="10.9565" y1="34.8217" x2="21.5614" y2="14.3087" gradientUnits="userSpaceOnUse">
+<stop stop-color="#72E780" style="stop-color:#72E780;stop-color:color(display-p3 0.4476 0.9047 0.5009);stop-opacity:1;"/>
+<stop offset="1" stop-color="#FDFFB5" style="stop-color:#FDFFB5;stop-color:color(display-p3 0.9903 1.0000 0.7091);stop-opacity:1;"/>
+</linearGradient>
+<clipPath id="clip0_0_131">
+<rect width="40" height="40" fill="white" style="fill:white;fill-opacity:1;"/>
+</clipPath>
+</defs>
+</svg>
+```
+
+### `src/shared/assets/kyc/benefit-mtf.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="material-symbols--bolt 2">
+<path id="Vector" d="M18.1972 39.1673C16.9462 39.1673 15.9851 38.0592 16.1621 36.8207L17.0858 30.3542C17.301 28.8481 16.1323 27.5007 14.611 27.5007H13.9316C11.9149 27.5007 10.7282 25.2357 11.8761 23.5776L23.5601 6.70073C23.9359 6.1579 24.5541 5.83398 25.2143 5.83398C26.4246 5.83398 27.3609 6.89467 27.2108 8.09553L26.1781 16.3572C25.9916 17.8494 27.155 19.1673 28.6588 19.1673H30.4892C32.6088 19.1673 33.7667 21.6395 32.4098 23.2678L19.7766 38.4276C19.386 38.8963 18.8074 39.1673 18.1972 39.1673Z" fill="#048245" style="fill:#048245;fill:color(display-p3 0.0148 0.5083 0.2714);fill-opacity:1;"/>
+<g id="Vector_2">
+<use xlink:href="#stroke0_0_153" fill="#B1E50E" style="fill:#B1E50E;fill:color(display-p3 0.6941 0.8980 0.0549);fill-opacity:1;"/>
+<use xlink:href="#stroke0_0_153" fill="url(#paint0_linear_0_153)"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_153" x1="-1.00651" y1="3.33398" x2="25.9928" y2="30.7618" gradientUnits="userSpaceOnUse">
+<stop stop-color="#D4FC79" style="stop-color:#D4FC79;stop-color:color(display-p3 0.8314 0.9882 0.4745);stop-opacity:1;"/>
+<stop offset="1" stop-color="#96E6A1" style="stop-color:#96E6A1;stop-color:color(display-p3 0.5882 0.9020 0.6314);stop-opacity:1;"/>
+</linearGradient>
+<path id="stroke0_0_153" d="M15.6972 36.6673C14.4462 36.6673 13.4851 35.5592 13.6621 34.3207L14.5858 27.8542C14.801 26.3481 13.6323 25.0007 12.111 25.0007H11.4316C9.41492 25.0007 8.2282 22.7357 9.3761 21.0776L21.0601 4.20073C21.4359 3.6579 22.0541 3.33398 22.7143 3.33398C23.9246 3.33398 24.8609 4.39467 24.7108 5.59553L23.6781 13.8572C23.4916 15.3494 24.655 16.6673 26.1588 16.6673H27.9892C30.1088 16.6673 31.2667 19.1395 29.9098 20.7678L17.2766 35.9276C16.886 36.3963 16.3074 36.6673 15.6972 36.6673Z"/>
+</defs>
+</svg>
+```
 
 ### `src/shared/assets/us-banner/us-flag.png`
 
@@ -48113,6 +48528,20 @@ export function useSystemKeyboard() {
 }
 ```
 
+### `src/shared/support.ts`
+
+```ts
+/**
+ * Contact support = an email to Lemonn support, opened in the phone's mail app (no in-app support screen). Every
+ * "Contact support" button calls `emailSupport`, with a subject saying what it's about.
+ */
+export const SUPPORT_EMAIL = 'support@lemonn.co'
+
+export function emailSupport(subject: string) {
+  window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}`
+}
+```
+
 ### `src/shared/ui/FloatingNav.module.css`
 
 ```css
@@ -48637,6 +49066,401 @@ export function KeypadSlide({ open, children }: { open: boolean; children: React
   }, [open])
   if (!mounted) return null
   return <div ref={wrap} className={styles.slide} inert={!open}>{children}</div>
+}
+```
+
+### `src/shared/ui/KycStateCard.module.css`
+
+```css
+/*
+ * KYC state card — the Stocks home's "Start your KYC" card (stocks/components/us/UsHome.module.css, Figma 5552:54843),
+ * shared so every state and both homes draw it the same. FLAG: hand-made card, carousel, dots and status disc (no L3
+ * equivalent). Tokens only; the raw px are marked.
+ */
+.card {
+  --card-bg: var(--app-surface-kyc-card);
+  --card-border: var(--l3-border-accent-us-stock-light);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--l3-radius-16);
+  background: var(--card-bg);
+  box-shadow: inset 0 0 0 1px var(--card-border);
+}
+
+.card[data-tone='teal'] {
+  --card-bg: var(--l3-surface-accent-teal-light);
+  --card-border: var(--l3-border-accent-teal-light);
+}
+
+.card[data-tone='honey'] {
+  --card-bg: var(--l3-surface-accent-warning-light);
+  --card-border: var(--l3-border-accent-warning-light);
+}
+
+.card[data-tone='red'] {
+  --card-bg: var(--l3-surface-accent-error-light);
+  --card-border: var(--l3-border-accent-error-light);
+}
+
+.card[data-tone='green'] {
+  --card-bg: var(--l3-surface-accent-success-light);
+  --card-border: var(--l3-border-accent-success-light);
+}
+
+.info {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-12);
+  padding: var(--l3-spacing-12);
+}
+
+.infoText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--l3-spacing-04);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-16);
+}
+
+.card[data-tone='green'] .title {
+  color: var(--l3-content-accent-success-default); /* prod: textSuccess on the done card */
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-12);
+}
+
+.ring {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--l3-size-40);
+  height: var(--l3-size-40);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+}
+
+.ring svg {
+  position: absolute;
+  inset: var(--l3-spacing-02);
+  transform: rotate(-90deg);
+}
+
+.ringTrack,
+.ringFill {
+  fill: none;
+  stroke-width: 4;
+}
+
+.ringTrack { stroke: var(--l3-border-accent-teal-light); }
+
+.ringFill {
+  stroke: var(--l3-content-accent-teal-default);
+  stroke-linecap: round;
+}
+
+.ringText {
+  color: var(--l3-content-accent-teal-default);
+  font: var(--l3-text-heading-10);
+}
+
+.stateIcon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--l3-size-40);
+  height: var(--l3-size-40);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+}
+
+.stateIcon[data-status='warning'] { color: var(--l3-content-accent-warning-default); }
+.stateIcon[data-status='error'] { color: var(--l3-content-accent-error-default); }
+.stateIcon[data-status='success'] { color: var(--l3-content-accent-success-default); }
+
+.panelWrap {
+  padding: 0 var(--l3-spacing-04) var(--l3-spacing-04);
+}
+
+.panelWrap[data-bare] {
+  padding: 0 var(--l3-spacing-12) var(--l3-spacing-12);
+}
+
+.panel {
+  padding: var(--l3-spacing-12);
+  border-radius: var(--l3-radius-12);
+  background: var(--l3-surface-default);
+}
+
+.panelWrap[data-bare] .panel {
+  padding: 0;
+  background: none;
+}
+
+/* Lock line + dots on top, the benefit tile under them. */
+.benefitRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  row-gap: var(--l3-spacing-12);
+}
+
+.lockLine {
+  display: flex;
+  grid-row: 1;
+  align-items: center;
+  gap: var(--l3-spacing-04);
+  min-width: 0;
+  color: var(--l3-content-primary);
+  font: var(--l3-text-label-12);
+}
+
+.dots {
+  display: flex;
+  grid-row: 1;
+  grid-column: 2;
+  gap: 3px; /* FLAG: raw px, as on the Stocks card */
+}
+
+.dots > span {
+  width: var(--l3-size-04);
+  height: var(--l3-size-04);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-quaternary);
+  transition: width var(--l3-motion-duration-medium) var(--l3-motion-easing-standard), background-color var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+
+.dots > span[data-on] {
+  width: var(--l3-size-16);
+  background: var(--l3-content-secondary);
+}
+
+.benefits {
+  grid-column: 1 / -1;
+  min-width: 0;
+  height: var(--l3-size-64);
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+.track {
+  display: flex;
+  gap: var(--l3-spacing-16);
+  height: 100%;
+  translate: calc(var(--i) * (-100% - var(--l3-spacing-16)) + var(--dx, 0px)) 0;
+  transition: translate 0.5s var(--l3-motion-easing-standard);
+}
+
+.track[data-snap] {
+  transition: none;
+}
+
+.slide {
+  display: flex;
+  flex: 0 0 100%;
+  align-items: center;
+  gap: var(--l3-spacing-12);
+  box-sizing: border-box;
+  padding-inline: var(--l3-spacing-12);
+  border: 1px solid var(--l3-border-light);
+  border-radius: var(--l3-radius-12);
+}
+
+.slideIcon {
+  flex: none;
+  width: var(--l3-size-40);
+  height: var(--l3-size-40);
+}
+
+.slideText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--l3-spacing-04);
+  min-width: 0;
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-label-12);
+}
+
+.slideText > span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    transition: none;
+  }
+}
+```
+
+### `src/shared/ui/KycStateCard.tsx`
+
+```tsx
+/**
+ * The KYC state card (4 Dec, the user: "build the design for all cases" from the Stocks home's "Start your KYC" card,
+ * Figma 5552:54843). Used by the Stocks home (the Lemonn KYC, every state) and F&O home (the Lemonn KYC, F&O and
+ * Commodities activation). Prod: KycProgressCardV2 / FnoNonKycCardV2 / McxNonKycCardV2 — their words come from the
+ * server, so each flow passes its own (its copy.json).
+ *
+ * A flat card tinted by state: title + subtitle (+ a state icon, or a ring with the % done while in progress) on the tint, then a
+ * white panel inset 4 with the lock line and dots, a rotating benefit tile (auto-advances, swipeable), the button and
+ * Contact support. Under review has no button; a state with nothing to unlock (failed, done) drops the benefits.
+ * FLAG: hand-made card, carousel and status disc — L3 has no state card, carousel or icon-in-circle.
+ */
+import { useId, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { Stack } from '@l3/components/Stack'
+import { Tag } from '@l3/components/Tag'
+import { msArrowForward, msCheckCircleFill, msErrorFill, msHourglassFill, msLock, msLockOpen } from '@l3/icons/material'
+import { useAutoSlide } from './useAutoSlide'
+import benefitDash from '../assets/kyc/benefit-dash.svg'
+import benefitBrokerage from '../assets/kyc/benefit-brokerage.svg'
+import benefitMtf from '../assets/kyc/benefit-mtf.svg'
+import styles from './KycStateCard.module.css'
+
+/** The benefit pictures (prod: an icon URL per slide from the home API). */
+export const kycBenefitIcons = { dash: benefitDash, brokerage: benefitBrokerage, mtf: benefitMtf }
+
+export type KycTone = 'blue' | 'teal' | 'honey' | 'red' | 'green'
+export type KycBenefit = { icon: string; tag: string; text: string }
+
+export type KycStateCardProps = {
+  /** blue: start / do again · teal: in progress · honey: under review / on hold · red: failed · green: done. */
+  tone: KycTone
+  title: string
+  subtitle: string
+  /** A state glyph beside the title (none for start / in progress). */
+  icon?: 'hourglass' | 'error' | 'check'
+  /** In progress: how much is done, 0–100 (prod: kycCompletionPercentage), a ring beside the title (none at 0). */
+  progress?: { value: number; label: string }
+  /** The lock line over the benefits (unlocked: the open lock, once done). */
+  lockLine?: string
+  unlocked?: boolean
+  benefits?: KycBenefit[]
+  /** The button (none while under review). `arrow`: ends with →. */
+  cta?: { label: string; onClick: () => void; arrow?: boolean }
+  /** Contact support under the button (prod: SegmentSupportChatCta). */
+  support?: { label: string; onClick: () => void }
+}
+
+const stateIcons = {
+  hourglass: { icon: msHourglassFill, status: 'warning' },
+  error: { icon: msErrorFill, status: 'error' },
+  check: { icon: msCheckCircleFill, status: 'success' },
+} as const
+
+export function KycStateCard({ tone, title, subtitle, icon, progress, lockLine, unlocked, benefits = [], cta, support }: KycStateCardProps) {
+  const titleId = useId()
+  const [dragX, setDragX] = useState<number | null>(null)
+  const dragStart = useRef(0)
+  const slider = useAutoSlide(benefits.length, { every: 3000, slideMs: 500, still: dragX !== null })
+  const onDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (benefits.length < 2 || (e.pointerType === 'mouse' && e.button !== 0)) return
+    dragStart.current = e.clientX
+    e.currentTarget.setPointerCapture(e.pointerId)
+    setDragX(0)
+  }
+  const onMove = (e: PointerEvent<HTMLDivElement>) => { if (dragX !== null) setDragX(e.clientX - dragStart.current) }
+  const onUp = () => {
+    if (dragX === null) return
+    if (Math.abs(dragX) > 32) slider.go(dragX < 0 ? 1 : -1)
+    setDragX(null)
+  }
+  // One extra copy of the first slide at the end lets the track slide "forward" into a loop.
+  const track = benefits.length > 1 ? [...benefits, benefits[0]] : benefits
+  const hasPanel = benefits.length > 0 || cta || support
+
+  return (
+    <section className={styles.card} data-tone={tone} aria-labelledby={titleId}>
+      <div className={styles.info}>
+        <span className={styles.infoText}>
+          <h2 id={titleId} className={styles.title}>{title}</h2>
+          <p className={styles.subtitle}>{subtitle}</p>
+        </span>
+        {progress && progress.value > 0 && (
+          // Prod: KycSectionHeader's CircularPercentageProgress — a teal ring with the % inside, on a white disc, while in
+          // progress (not at 0%). FLAG: hand-made ring — L3's ProgressBar is linear only.
+          <span className={styles.ring} role="progressbar" aria-label={progress.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.value}>
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <circle className={styles.ringTrack} cx="18" cy="18" r="16" pathLength={100} />
+              <circle className={styles.ringFill} cx="18" cy="18" r="16" pathLength={100} strokeDasharray={`${progress.value} 100`} />
+            </svg>
+            <span className={styles.ringText} aria-hidden="true">{progress.value}%</span>
+          </span>
+        )}
+        {icon && (
+          <span className={styles.stateIcon} data-status={stateIcons[icon].status} aria-hidden="true">
+            <Icon icon={stateIcons[icon].icon} size={24} />
+          </span>
+        )}
+      </div>
+      {hasPanel && (
+        // Just a button (nothing to unlock): it sits straight on the tint, with no white panel around it.
+        <div className={styles.panelWrap} data-bare={benefits.length === 0 || undefined}>
+          <Stack gap="16" className={styles.panel}>
+            {benefits.length > 0 && (
+              <div className={styles.benefitRow}>
+                {lockLine && (
+                  <span className={styles.lockLine}>
+                    <Icon icon={unlocked ? msLockOpen : msLock} size={12} />
+                    <span>{lockLine}</span>
+                  </span>
+                )}
+                <div className={styles.benefits} aria-live="polite" data-own-swipe onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+                  <div className={styles.track} data-snap={slider.snap || dragX !== null || undefined} style={{ '--i': slider.pos, '--dx': `${dragX ?? 0}px` } as CSSProperties}>
+                    {track.map((slide, i) => (
+                      <div key={i} className={styles.slide} aria-hidden={i !== slider.index || undefined}>
+                        <img className={styles.slideIcon} src={slide.icon} alt="" width={40} height={40} draggable={false} />
+                        <span className={styles.slideText}>
+                          <Tag variant="secondary" color="success" size="sm">{slide.tag}</Tag>
+                          <span>{slide.text}</span>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                {benefits.length > 1 && (
+                  <span className={styles.dots} aria-hidden="true">
+                    {benefits.map((slide, i) => <span key={slide.tag} data-on={i === slider.index || undefined} />)}
+                  </span>
+                )}
+              </div>
+            )}
+            {(cta || support) && (
+              <Stack gap="08" data-button-row>
+                {cta && (
+                  <Button variant="primary" size="lg" fullWidth iconRight={cta.arrow ? <Icon icon={msArrowForward} size={20} /> : undefined} onClick={cta.onClick}>
+                    {cta.label}
+                  </Button>
+                )}
+                {/* Ghost Small under the CTA (4 Dec, the user: "use small button"). The stack is an L3 button row (data-button-row),
+                    so the ghost takes Small's full box instead of hugging its text. */}
+                {support && <Button variant={cta ? 'ghost' : 'secondary'} size={cta ? 'sm' : 'lg'} fullWidth onClick={support.onClick}>{support.label}</Button>}
+              </Stack>
+            )}
+          </Stack>
+        </div>
+      )}
+    </section>
+  )
 }
 ```
 
@@ -50205,6 +51029,60 @@ function OrbArt({ className }: { className?: string }) {
 </svg>
 ```
 
+### `src/shared/ui/useAutoSlide.ts`
+
+```ts
+// Copied from stocks/components/us/useAutoSlide.ts for the shared KYC card (a shared part can't import a flow).
+import { useCallback, useEffect, useState } from 'react'
+
+/**
+ * Auto-advancing carousel position. `pos` counts up (the track has one extra copy of slide 0 at the end); when it reaches
+ * the copy, `snap` flips on for a frame while `pos` jumps back to 0 without animating. `index` is the visible slide.
+ * `go(1)` / `go(-1)` step by hand (a swipe) and restart the timer, so the next auto step waits a full `every`.
+ */
+export function useAutoSlide(count: number, { every = 3000, slideMs = 500, still = false }: { every?: number; slideMs?: number; still?: boolean } = {}) {
+  const [pos, setPos] = useState(0)
+  const [snap, setSnap] = useState(false)
+  const [restart, setRestart] = useState(0)
+
+  useEffect(() => {
+    if (still || count < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = window.setInterval(() => setPos((p) => p + 1), every)
+    return () => window.clearInterval(timer)
+  }, [count, every, still, restart])
+
+  useEffect(() => {
+    if (count < 2 || pos < count) return
+    const timer = window.setTimeout(() => {
+      setSnap(true)
+      setPos(0)
+    }, slideMs + 20)
+    return () => window.clearTimeout(timer)
+  }, [pos, count, slideMs])
+
+  useEffect(() => {
+    if (!snap) return
+    let inner = 0
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setSnap(false))
+    })
+    return () => {
+      cancelAnimationFrame(outer)
+      cancelAnimationFrame(inner)
+    }
+  }, [snap])
+
+  const go = useCallback((step: 1 | -1) => {
+    if (count < 2) return
+    // Back from the first slide runs across to the last one.
+    setPos((p) => (step === 1 ? Math.min(p + 1, count) : p % count === 0 ? count - 1 : p - 1))
+    setRestart((r) => r + 1)
+  }, [count])
+
+  return { pos, index: count ? pos % count : 0, snap, go }
+}
+```
+
 ### `src/shared/ui/useSwipeBetween.ts`
 
 ```ts
@@ -50457,6 +51335,8 @@ import { linkedBanks, otherBank, type LinkedBank } from './data/user'
 export const USER_STATUS = 'app'
 
 export type KycStatus = 'done' | 'pending'
+/** Where the Lemonn KYC is (prod's KycStatus), while the account state is "Not active · KYC pending". */
+export type KycStep = 'notStarted' | 'inProgress' | 'processing' | 'onHold' | 'rejected' | 'failed' | 'addressFailed' | 'completed'
 export type UsActivation = 'kyc' | 'off' | 'review' | 'support' | 'failed' | 'active'
 export type UsWallet = 'empty' | 'onTheWay' | 'funded'
 export type UsHoldings = 'none' | 'some'
@@ -50469,6 +51349,9 @@ export type BankLinks = 'none' | 'one' | 'two' | 'three' | 'sbi'
  */
 /** The add-money screens and the wallet: the bank row and its sheet change with the user's linked banks. */
 const BANK_SCREENS = ['deposit-01', 'deposit-06', 'deposit-07', 'deposit-08', 'deposit-09', 'us-stocks-21', 'us-stocks-22', 'us-stocks-23', 'us-stocks-24', 'us-stocks-53', 'us-stocks-54', 'us-stocks-95']
+
+/** F&O home, one per product tab: the KYC card in its hero changes with the KYC and F&O / Commodities statuses. */
+const FNO_HOME_SCREENS = ['fno-01', 'fno-08', 'fno-15', 'fno-16']
 
 const STATUS_SCREENS = ['stocks-01', 'stocks-09', 'stocks-10', 'stocks-13', 'stocks-14', 'stocks-15', 'stocks-16', 'stocks-17', 'stocks-19', 'stocks-20', 'stocks-21', 'us-stocks-13', 'us-stocks-54']
 
@@ -50483,6 +51366,7 @@ export const userStatusOptions: FlowOption[] = [
     group: 'User status',
     label: 'User account state',
     picker: 'dropdown',
+    floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
     values: [
       { value: 'kyc', label: 'Not active · KYC pending' },
       { value: 'activate', label: 'Not active' },
@@ -50496,7 +51380,7 @@ export const userStatusOptions: FlowOption[] = [
     ],
     // The prototype opens on a user who's all set: activated, money in the wallet, holding US stocks.
     default: 'holding',
-    floatOn: STATUS_SCREENS,
+    floatOn: [...STATUS_SCREENS, ...FNO_HOME_SCREENS],
   },
   {
     // Money on the way, more than once: a US deposit takes 1–2 working days, so adding money again before the first one
@@ -50534,6 +51418,52 @@ export const userStatusOptions: FlowOption[] = [
     floatOn: ['us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92', 'us-stocks-100'],
   },
   {
+    // Where the Lemonn KYC is, under "Not active · KYC pending" (4 Dec, the user: every KYC case on the home). Prod's
+    // KycStatus. The Stocks home's card (both tabs) and F&O home's cash card follow it. "Completed" is the green card prod
+    // shows for the first few visits after KYC (the rest of the app then counts KYC as done).
+    id: 'kycStep',
+    group: 'User status',
+    label: 'KYC status',
+    picker: 'dropdown',
+    floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
+    showIf: { account: ['kyc'] },
+    values: [
+      { value: 'notStarted', label: 'Not started' },
+      { value: 'inProgress', label: 'In progress' },
+      { value: 'processing', label: 'Under review' },
+      { value: 'onHold', label: 'On hold (KRA)' },
+      { value: 'rejected', label: 'Rejected' },
+      { value: 'failed', label: 'Failed' },
+      { value: 'addressFailed', label: 'Address check failed' },
+      { value: 'completed', label: 'Completed · success card' },
+    ],
+    default: 'notStarted',
+    floatOn: [...STATUS_SCREENS, ...FNO_HOME_SCREENS],
+  },
+  {
+    // F&O and Commodities activation, after the Lemonn KYC (4 Dec, the user: prod's FnoKycStatus / McxKycStatus). F&O home
+    // shows a card per tab — Equity and Strategies: F&O; Commodities: MCX — until the segment is active. Prod has one
+    // status per segment; the prototype puts both on one pick. "Proof received" is MCX only (F&O reads it as in progress).
+    id: 'fnoKyc',
+    group: 'User status',
+    label: 'F&O & Commodities',
+    picker: 'dropdown',
+    floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
+    // Also under "KYC pending": once the stocks KYC is submitted, F&O home shows the segment's card with its own status
+    // (only Not started / In review / Proof received can happen then; the rest read as Not started).
+    showIf: { account: ['kyc', 'activate', 'review', 'support', 'failed', 'activated', 'onTheWay', 'ready', 'holding'] },
+    values: [
+      { value: 'active', label: 'Active' },
+      { value: 'notStarted', label: 'Not started' },
+      { value: 'processing', label: 'In review' },
+      { value: 'proofReceived', label: 'Proof received (Commodities)' },
+      { value: 'failed', label: 'Failed' },
+      { value: 'reset', label: 'Reset · activate again' },
+    ],
+    default: 'active',
+    floatOn: FNO_HOME_SCREENS,
+  },
+  {
     // Bank accounts linked to Lemonn (KYC adds the first). None = the add-money screens ask for one first.
     id: 'banks',
     group: 'User status',
@@ -50552,15 +51482,23 @@ const useStatus = (id: string) => useFlowOption(USER_STATUS, id, option(id).defa
 /** True when the user has no Indian holdings or orders ("User status → Indian stocks: Empty"). */
 export const useInPortfolioEmpty = () => useStatus('inPortfolio') === 'none'
 
-export type UserStatus = { kyc: KycStatus; us: UsActivation; usWallet: UsWallet; usHoldings: UsHoldings; banks: BankLinks }
+export type FnoKyc = 'active' | 'notStarted' | 'processing' | 'proofReceived' | 'failed' | 'reset'
+/** Where the user is with F&O / Commodities activation ("User status → F&O & Commodities"). */
+export const useFnoKyc = () => useStatus('fnoKyc') as FnoKyc
+
+export type UserStatus = { kycStep: KycStep; kyc: KycStatus; us: UsActivation; usWallet: UsWallet; usHoldings: UsHoldings; banks: BankLinks }
 
 /** The user status as picked (settings under one that's off keep their last pick). KYC comes from the activation list. */
 export function useUserStatus(): UserStatus {
-  return { ...statusOf(useStatus('account') as UsJourney), banks: useStatus('banks') as BankLinks }
+  const account = useStatus('account') as UsJourney
+  const step = useStatus('kycStep') as KycStep
+  const kycStep: KycStep = account === 'kyc' ? step : 'completed'
+  // Completed: the success card still shows (the Home stays on its KYC layout), but KYC counts as done everywhere else.
+  return { ...statusOf(account), ...(account === 'kyc' && step === 'completed' ? { kyc: 'done' as const } : {}), kycStep, banks: useStatus('banks') as BankLinks }
 }
 
 /** One account state as the activation, wallet and holdings it means. */
-function statusOf(step: UsJourney): Omit<UserStatus, 'banks'> {
+function statusOf(step: UsJourney): Omit<UserStatus, 'banks' | 'kycStep'> {
   const us: UsActivation = step === 'activate' ? 'off' : ['kyc', 'review', 'support', 'failed'].includes(step) ? (step as UsActivation) : 'active'
   return {
     kyc: us === 'kyc' ? 'pending' : 'done',

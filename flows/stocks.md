@@ -263,6 +263,28 @@ Differences from Figma (the user's calls, 8 Nov, unless said):
 - Explore by themes is the **earlier rail of theme cards** (logos, name, 1Y return, N stocks; 1.5 across), not Figma's 2 × 2 tiles
   (Trending · Leveraged ETFs · Dividend Stocks · Dollar Parking) — the user's call. The tiles are kept as `F1Themes`. Zing and "+3 more" have no screen yet, so they do nothing. Both announcement cards are Figma's ARM one.
 
+### KYC card (Home, User status → Not active · KYC pending)
+
+Prod: `KycProgressCardV2` (lemonn-prod-source) — tint, button and tap by `KycStatus`; every word comes from the server
+(`kycAllStatus.kycCardContentData`), so the copy is sample copy. Code: `components/InKycCard.tsx` → shared
+`src/shared/ui/KycStateCard.tsx` (also used by F&O home). Set with **User status → KYC status** (shown when the account is
+KYC pending). Under the card the ticker and “Prices will be live after KYC is completed” stay, except once done.
+
+| KYC status | Card | Benefits | Button |
+|---|---|---|---|
+| NOT_STARTED | Start your KYC (blue) | lock line + carousel | Start KYC → kyc-01 |
+| IN_PROGRESS | Complete your KYC (teal, a teal ring with “60%” beside the title, as prod; `kycCompletionPercentage`, none at 0%) | yes | Resume KYC → kyc-01 |
+| PROCESSING | Your KYC is under review (honey, ⏳) | yes | none |
+| ON_HOLD | Your KYC is on hold (honey, ⏳) | yes | Check status (prod: on-hold screen; here kyc-01) |
+| REJECTED | Some details need a fix (honey) | yes | Update details → kyc-01 |
+| FAILED | We couldn’t verify your KYC (red, !) | none | Contact support (email) |
+| ADDRESS_VERIFICATION_FAILED | We couldn’t verify your address (red, !) | none | Contact support (email) |
+| COMPLETED | You’re all set (green, ✓; “Your benefits are unlocked”) | yes | Explore stocks → market-01 |
+
+Prod also hides the card while the user has holdings or positions, swaps in a support variant on `kycErrorData`, and keeps
+the green card only until `kycCashSuccessCardShownCounter` reaches its threshold. Completed reads as KYC done everywhere
+else in the app.
+
 ### Sheets (over the Home, via `Screen`'s `sheet`; `components/us/sheets/`)
 
 - **US Stocks intro (FTUX)** — `UsFtuxSheet`: the animated flag (`assets/us/ftux/flag.webp`), blooms, five company logos,
@@ -397,6 +419,8 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 
 ### L3 gaps
 
+- **KYC state card**: hand-made tinted card, benefit carousel and status disc (`shared/ui/KycStateCard`) — L3 has no state card, carousel or icon-in-circle; the in-progress % is a hand-made ring (prod’s CircularPercentageProgress) — L3 ProgressBar is linear only.
+
 - **Centred tab on select**: L3 Tabs only scrolls the selected tab just inside the row. The Themes rail centres it
   (so the next themes show) with `shared/ui/CenteredTabs`, a no-box wrapper; drop it once L3 Tabs can centre.
 - **Lime NEW tag** (product tiles, Figma 10303:27156): a Lemonn-lime gradient (50 → 300) with a 500 border and black
@@ -435,6 +459,8 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
   16 / 24 icon or an Avatar only — event rows are plain buttons laid out with Stack.
 
 ### Changelog
+- 2026-12-04 · KYC card in progress: the % is prod’s teal ring beside the title (was a linear bar). User account state, KYC status and F&O & Commodities are dropdowns beside the phone too (the pill column ran off the screen on F&O home).
+- 2026-12-04 · Home KYC card: every KYC status (not started, in progress, under review, on hold, rejected, failed, address failed, completed) on the Start your KYC card's design, now the shared `KycStateCard`. New User status → KYC status setting. See “KYC card”.
 - 2026-11-28 · Screens reached only inside another screen (a tab, filter, sheet or setting) are marked `stateOf` that screen, so `npm run where -- --unlinked` lists only screens no tap reaches.
 - 2026-11-28 · Stock page: the holdings card, View Order History and Boost SIP sit 16 apart. The card's footer is now the F&O positions TP/SL strip, tappable as a whole. New "TP/SL set on holding" setting (`stockTpsl`, off by default) shows the applied state: green with a tick, "TP (₹…) • SL (₹…)" and "Qty 2/2 ›" (sample TP +8% / SL −5% of the average, `stockHolding`).
 - 2026-11-28 · Stock page: Your Holdings card at the top of Overview (Total / 1D Returns switch; quantity, avg. price, returns %, current, invested, returns; Protect your order · Set TP/SL → the sell pad; View Order History, no screen yet), behind the "Holds this stock" setting (on by default). Sample holding: 2 shares (`stockHolding`, data.ts).
@@ -23104,6 +23130,47 @@ export function InAllShortcuts({ market = 'in', rows = 'both', items, onProduct,
 }
 ```
 
+### `src/flows/stocks/components/InKycCard.tsx`
+
+```tsx
+// The Stocks home's KYC card, every Lemonn KYC state (4 Dec, the user: "build the design for all cases"). Prod:
+// KycProgressCardV2 — tint, button and tap by KycStatus; its words come from the server (kycAllStatus.kycCardContentData),
+// so the copy here is sample copy. Drawn by the shared KycStateCard. Set with User status → KYC status.
+import { KycStateCard, kycBenefitIcons, type KycStateCardProps } from '../../../shared/ui/KycStateCard'
+import { emailSupport } from '../../../shared/support'
+import type { KycStep } from '../../../shared/userStatus'
+import { t } from '../copy'
+
+const benefits = (['dash', 'brokerage', 'mtf'] as const).map((id) => ({ icon: kycBenefitIcons[id], tag: t(`in.benefit.${id}.tag`), text: t(`in.benefit.${id}.text`) }))
+
+/** Sample % done while in progress (prod: kycCompletionPercentage). */
+const DONE_PCT = 60
+
+export function InKycCard({ step, onStart, onExplore }: {
+  step: KycStep
+  /** Start / resume / fix the KYC (prod: on hold opens its own status screen; the prototype goes to the KYC flow). */
+  onStart: () => void
+  /** Completed → the market. */
+  onExplore: () => void
+}) {
+  const support = { label: t('in.kyc.support'), onClick: () => emailSupport(t('in.kyc.supportSubject')) }
+  const locked = { lockLine: t('in.kyc.benefitsHeader'), benefits }
+  const props: Record<KycStep, KycStateCardProps> = {
+    notStarted: { tone: 'blue', title: t('in.kyc.title'), subtitle: t('in.kyc.subtitle'), ...locked, cta: { label: t('in.kyc.cta'), onClick: onStart, arrow: true } },
+    inProgress: { tone: 'teal', title: t('in.kyc.inProgress.title'), subtitle: t('in.kyc.inProgress.subtitle'), progress: { value: DONE_PCT, label: t('in.kyc.progressLabel') }, ...locked, cta: { label: t('in.kyc.inProgress.cta'), onClick: onStart, arrow: true } },
+    // Under review: nothing to do but wait — no button (prod: none for PROCESSING).
+    processing: { tone: 'honey', icon: 'hourglass', title: t('in.kyc.processing.title'), subtitle: t('in.kyc.processing.subtitle'), ...locked },
+    onHold: { tone: 'honey', icon: 'hourglass', title: t('in.kyc.onHold.title'), subtitle: t('in.kyc.onHold.subtitle'), ...locked, cta: { label: t('in.kyc.onHold.cta'), onClick: onStart } },
+    rejected: { tone: 'honey', title: t('in.kyc.rejected.title'), subtitle: t('in.kyc.rejected.subtitle'), ...locked, cta: { label: t('in.kyc.rejected.cta'), onClick: onStart, arrow: true } },
+    // Failed (prod: the support web view; Contact support = email here). Nothing to unlock until support has helped.
+    failed: { tone: 'red', icon: 'error', title: t('in.kyc.failed.title'), subtitle: t('in.kyc.failed.subtitle'), cta: { label: support.label, onClick: support.onClick } },
+    addressFailed: { tone: 'red', icon: 'error', title: t('in.kyc.addressFailed.title'), subtitle: t('in.kyc.addressFailed.subtitle'), cta: { label: support.label, onClick: support.onClick } },
+    completed: { tone: 'green', icon: 'check', title: t('in.kyc.completed.title'), subtitle: t('in.kyc.completed.subtitle'), lockLine: t('in.kyc.unlocked'), unlocked: true, benefits, cta: { label: t('in.kyc.completed.cta'), onClick: onExplore, arrow: true } },
+  }
+  return <KycStateCard {...props[step]} />
+}
+```
+
 ### `src/flows/stocks/components/InShortcutsF1.module.css`
 
 ```css
@@ -30963,7 +31030,29 @@ export function useLiveHeatmap(symbols: string[] = heatSymbols): HeatValue[] {
   "stock.tpslSet": "TP ({tp}) • SL ({sl})",
   "stock.tpslQty": "Qty {qty}/{qty}",
   "stock.tpslOn": "TP and SL set",
-  "stock.orderHistory": "View Order History"
+  "stock.orderHistory": "View Order History",
+  "in.kyc.inProgress.title": "Complete your KYC",
+  "in.kyc.inProgress.subtitle": "You’re almost there. Pick up where you left off.",
+  "in.kyc.inProgress.cta": "Resume KYC",
+  "in.kyc.progressLabel": "KYC completed",
+  "in.kyc.processing.title": "Your KYC is under review",
+  "in.kyc.processing.subtitle": "We’re verifying your details. This usually takes up to 24 hours.",
+  "in.kyc.onHold.title": "Your KYC is on hold",
+  "in.kyc.onHold.subtitle": "Your KRA record needs a check before we can open your account.",
+  "in.kyc.onHold.cta": "Check status",
+  "in.kyc.rejected.title": "Some details need a fix",
+  "in.kyc.rejected.subtitle": "A few details didn’t match. Update them to finish your KYC.",
+  "in.kyc.rejected.cta": "Update details",
+  "in.kyc.failed.title": "We couldn’t verify your KYC",
+  "in.kyc.failed.subtitle": "Our support team will help you finish it.",
+  "in.kyc.addressFailed.title": "We couldn’t verify your address",
+  "in.kyc.addressFailed.subtitle": "Our support team will help you update it.",
+  "in.kyc.support": "Contact support",
+  "in.kyc.supportSubject": "Help with my KYC",
+  "in.kyc.completed.title": "You’re all set",
+  "in.kyc.completed.subtitle": "Your KYC is done. Start investing in stocks.",
+  "in.kyc.completed.cta": "Explore stocks",
+  "in.kyc.unlocked": "Your benefits are unlocked"
 }
 ```
 
@@ -31491,7 +31580,7 @@ function UsTabInState({ go, state, extra }: { go: Go; state: UsState; extra: Par
 /** Each state's own taps on the Home (the card's button, a US stock), as on that state's screen. */
 const stateTaps = (go: Go, usState: UsState): Partial<ComponentProps<typeof Home>> => {
   switch (usState) {
-    case 'kyc': return { onActivateUs: () => go('kyc-01'), onUsStock: () => go('us-stocks-74') }
+    case 'kyc': return { onActivateUs: () => go('kyc-01'), onExploreStocks: () => go('market-01'), onUsStock: () => go('us-stocks-74') }
     case 'support': return { onActivateUs: () => emailSupport(t('us.support.subject')) }
     case 'activated': return { onActivateUs: () => go('us-stocks-20') }
     case 'onTheWay': return { onActivateUs: () => go('us-stocks-28') }
@@ -32580,7 +32669,12 @@ export function Glossary({ kind, onBack }: { kind: keyof typeof TERMS; onBack: (
 /* Under the index marquee while KYC isn't done (30 Nov, user): a Ghost Small link to KYC, centred. */
 .tickerBetween .kycPricesNote { padding-top: var(--l3-spacing-16); }
 /* Secondary text, not the ghost's primary (30 Nov, user). FLAG (L3 gap): Button has no secondary-content ghost. */
-.kycPricesNote > button[data-variant] { --btn-content: var(--l3-content-secondary); }
+.kycPricesText {
+  margin: 0;
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-12);
+  text-align: center;
+}
 ```
 
 ### `src/flows/stocks/screens/Home.tsx`
@@ -32593,7 +32687,7 @@ import { Icon } from '@l3/components/Icon'
 import { Inset } from '@l3/components/Inset'
 import { Section } from '@l3/components/Section'
 import { Stack } from '@l3/components/Stack'
-import { msAnalyticsFill, msOilBarrelFill, msBoltFill, msBookmarkFill, msCandlestickChartFill, msCategoryFill, msCheckCircle, msChevronRight, msCurrencyRupee, msDonutSmallFill, msGridViewFill, msInterestsFill, msLightbulbFill, msPieChartFill, msRedeem, msRocketLaunchFill, msScheduleFill, msShoppingBasketFill, msSmartToyFill, msStorefrontFill } from '@l3/icons/material'
+import { msAnalyticsFill, msOilBarrelFill, msBoltFill, msBookmarkFill, msCandlestickChartFill, msCategoryFill, msCheckCircle, msCurrencyRupee, msDonutSmallFill, msGridViewFill, msInterestsFill, msLightbulbFill, msPieChartFill, msRedeem, msRocketLaunchFill, msScheduleFill, msShoppingBasketFill, msSmartToyFill, msStorefrontFill } from '@l3/icons/material'
 import { useAutoAdvance, useFlowOption, usePreview } from '../../../shared/prototype'
 import { user } from '../../../shared/data/user'
 import { useTheme } from '@l3/theme'
@@ -32613,7 +32707,9 @@ import { TopBar } from '../components/TopBar'
 import { useDepositsOnTheWay } from '../../../shared/data/usDeposit'
 import { DepositProgressSheet } from '../../../shared/ui/DepositProgressSheet'
 import { TransferStatusCard } from '../components/us/TransferProgress'
-import { activatedStates, inKycCard, usIndices, type ThemeId, type UsState } from '../components/us/data'
+import { activatedStates, usIndices, type ThemeId, type UsState } from '../components/us/data'
+import { InKycCard } from '../components/InKycCard'
+import { useUserStatus } from '../../../shared/userStatus'
 import { UsActivationCard } from '../components/us/UsActivationCard'
 import { UsHome } from '../components/us/UsHome'
 import { UsHero } from '../components/us/UsHero'
@@ -32700,6 +32796,8 @@ type Props = {
   usState?: UsState
   /** US tab: the card's button — Activate US Stocks / Retry / Add money / Explore, by `usState`. */
   onActivateUs?: () => void
+  /** The KYC card once KYC is done ("Explore stocks") → the market. */
+  onExploreStocks?: () => void
   /** US Stocks Add money (Try again on a failed deposit). */
   onUsAddMoney?: () => void
   /** The US holdings card was tapped → Portfolio, Holdings, with the US Stocks card upfront. */
@@ -32786,7 +32884,7 @@ function withFallbacks(items: Instrument[], removed: number, fallbacks: Instrume
   return [...kept, ...fill]
 }
 
-export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, onSearch, onWatchlist, onProfile, onWallet, onCommodities, onZing, onScalpPro, onAddMoney, usState = 'activate', onActivateUs, onUsAddMoney, onUsHoldings, onInHoldings, onUsStock, onUsMarket, onUsTheme, onUsEtfs, onUsFractional, onUsEtf, onUsPicks, onUsBrands, onIdea, autoNext, sheet, introOnOpen = false }: Props) {
+export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, onSearch, onWatchlist, onProfile, onWallet, onCommodities, onZing, onScalpPro, onAddMoney, usState = 'activate', onActivateUs, onExploreStocks = () => {}, onUsAddMoney, onUsHoldings, onInHoldings, onUsStock, onUsMarket, onUsTheme, onUsEtfs, onUsFractional, onUsEtf, onUsPicks, onUsBrands, onIdea, autoNext, sheet, introOnOpen = false }: Props) {
   // Money on the way: its card opens the deposit explainer over Home (the timed move to "money ready" waits while it's open).
   const [explaining, setExplaining] = useState(false)
   const depositsOnTheWay = useDepositsOnTheWay()
@@ -33142,9 +33240,13 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   const inCard = (node: ReactNode) => <Inset paddingInline="16" paddingBlock="00">{node}</Inset>
   // KYC not done (User status "Not active · KYC pending"): the index prices aren't live yet, said under the marquee (30 Nov,
   // user), with a chevron because it opens KYC. L3 Ghost Small button (an inline link, not a dock action).
-  const kycPricesNote = (
+  // The KYC card, by where the Lemonn KYC is (User status → KYC status): every prod state (InKycCard).
+  const { kycStep } = useUserStatus()
+  const inKyc = <InKycCard step={kycStep} onStart={onActivateUs ?? (() => {})} onExplore={onExploreStocks} />
+  const kycPricesNote = kycStep === 'completed' ? null : (
     <Stack align="center" className={styles.kycPricesNote}>
-      <Button variant="ghost" size="sm" iconRight={<Icon icon={msChevronRight} />} onClick={onActivateUs}>{t('home.kycPrices')}</Button>
+      {/* Plain text, no tap, no arrow (4 Dec, the user: "this is not clickable, remove the arrow"). */}
+      <p className={styles.kycPricesText}>{t('home.kycPrices')}</p>
     </Stack>
   )
   // A version without the IND / US switch: only the IND summary.
@@ -33414,14 +33516,14 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
         ) : feedTabs ? (
           <Stack key="summary-feed-tabs" gap="24" className={styles.summary}>
             {usState === 'kyc'
-              ? <Inset paddingInline="16" paddingBlock="00"><UsActivationCard state="kyc" onCta={onActivateUs} /></Inset>
+              ? <Inset paddingInline="16" paddingBlock="00">{inKyc}</Inset>
               : <HoldingsSwitcher view={holdingsView} onView={setHoldingsView} usEmpty={usState !== 'holding'} />}
             {usState !== 'kyc' && <ProductCards key={version.tiles} items={tiles[version.tiles]} onProduct={onProduct} />}
           </Stack>
         ) : usComingSoon && tab === 'us' ? null : (
           <Stack key="summary" gap="24" className={styles.summary} data-hero={heroTop || undefined}>
             {usState === 'kyc'
-              ? (f1 ? <HeroShell market={tab} subtle>{tickerInHero ? <Stack gap="16">{inCard(<UsActivationCard spec={inKycCard} onCta={onActivateUs} />)}{inCard(<Stack gap="16">{heroTicker(tab)}{kycPricesNote}</Stack>)}</Stack> : inCard(<UsActivationCard spec={inKycCard} onCta={onActivateUs} />)}</HeroShell> : inCard(<UsActivationCard spec={inKycCard} onCta={onActivateUs} />))
+              ? (f1 ? <HeroShell market={tab} subtle>{tickerInHero ? <Stack gap="16">{inCard(inKyc)}{inCard(<Stack gap="16">{heroTicker(tab)}{kycPricesNote}</Stack>)}</Stack> : inCard(inKyc)}</HeroShell> : inCard(inKyc))
               : hasSwitch ? topCards : inSummaryTop()}
             {/* The US tab has no tiles here (every version): its quick access is the shortcuts in the white body. No empty
                 box either, or the summary's gap would leave 24 of extra grey under the card. */}
@@ -34352,6 +34454,138 @@ export function EventFilterSheet({ initial, onApply, onClose }: { initial: Event
 ```
 
 ## Source — shared app parts it uses
+
+### `src/shared/assets/kyc/benefit-brokerage.svg`
+
+```tsx
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg x="0.3" y="0.3" overflow="visible" width="39.3929" height="39.6577" viewBox="0 0 39.3929 39.6577" fill="none">
+<path id="l1_&#60;Path&#62;" d="M39.3929 19.8288C39.3929 30.7803 30.5748 39.6577 19.6965 39.6577C8.81808 39.6577 0 30.7803 0 19.8288C0 8.87735 8.81808 0 19.6965 0C30.5748 0 39.3929 8.87735 39.3929 19.8288Z" fill="url(#l1_paint0_linear_0_193)"/>
+<defs>
+<linearGradient id="l1_paint0_linear_0_193" x1="4.19511" y1="-0.555362" x2="22.0833" y2="38.5663" gradientUnits="userSpaceOnUse">
+<stop stop-color="#D4FC79" style="stop-color:#D4FC79;stop-color:color(display-p3 0.8314 0.9882 0.4745);stop-opacity:1;"/>
+<stop offset="1" stop-color="#96E6A1" style="stop-color:#96E6A1;stop-color:color(display-p3 0.5882 0.9020 0.6314);stop-opacity:1;"/>
+</linearGradient>
+</defs>
+</svg>
+<svg x="0.3" y="0.3" overflow="visible" width="39.3929" height="39.6577" viewBox="0 0 39.3929 39.6577" fill="none">
+<path id="l2_&#60;Path&#62;" d="M39.3929 19.8288C39.3929 30.7803 30.5748 39.6577 19.6965 39.6577C8.81808 39.6577 0 30.7803 0 19.8288C0 8.87735 8.81808 0 19.6965 0C30.5748 0 39.3929 8.87735 39.3929 19.8288Z" fill="url(#l2_paint0_linear_0_151)"/>
+<defs>
+<linearGradient id="l2_paint0_linear_0_151" x1="-0.300782" y1="-14.8047" x2="28.3262" y2="36.4488" gradientUnits="userSpaceOnUse">
+<stop stop-color="#5ECA52" style="stop-color:#5ECA52;stop-color:color(display-p3 0.3684 0.7922 0.3213);stop-opacity:1;"/>
+<stop offset="1" stop-color="#D9FF5D" style="stop-color:#D9FF5D;stop-color:color(display-p3 0.8513 1.0000 0.3628);stop-opacity:1;"/>
+</linearGradient>
+</defs>
+</svg>
+<svg x="5.27" y="5.31" overflow="visible" width="29.4485" height="29.6465" viewBox="0 0 29.4485 29.6465" fill="none">
+<path id="l3_&#60;Compound Path&#62;" d="M14.7243 29.6465C6.60669 29.6465 0 22.9954 0 14.8232C0 6.6511 6.60669 0 14.7243 0C22.8418 0 29.4485 6.6511 29.4485 14.8232C29.4485 22.9954 22.8418 29.6465 14.7243 29.6465Z" fill="white" style="fill:white;fill-opacity:1;"/>
+</svg>
+<svg x="15.36" y="11.18" overflow="visible" width="11.5514" height="19.3172" viewBox="0 0 11.5514 19.3172" fill="none">
+<g id="l4_&#60;Group&#62;" style="mix-blend-mode:multiply" opacity="0.4">
+<path id="l4_&#60;Compound Path&#62;" d="M11.2355 2.43367H8.03516C8.88675 3.11122 8.94169 3.58136 9.03784 4.35571H11.1668C11.3866 4.35571 11.5514 4.52164 11.5514 4.74288V6.12565C11.5514 6.33306 11.3866 6.51282 11.1668 6.51282H9.07905C8.77688 9.52725 6.6891 10.91 3.80469 11.1313C5.9886 13.4128 7.54069 15.9986 9.88943 18.8886C10.0268 19.0683 9.91691 19.3172 9.69714 19.3172H7.23852C7.14237 19.3172 7.04622 19.2757 6.99128 19.2066C4.73869 16.4687 2.71959 13.9383 0 11.0206V9.41663C0 9.1539 0.219765 8.94649 0.480736 8.94649H1.85427C4.14807 9.04328 5.90619 8.54549 6.11222 6.51282H0.604358C0.412063 6.51282 0.233502 6.34689 0.233502 6.13948V4.72905C0.233502 4.52164 0.412063 4.35571 0.604358 4.35571H6.07101C5.65895 2.64108 4.87604 2.65491 2.32127 2.65491H0.796651C0.480739 2.65491 0.233502 2.40601 0.233502 2.1018V0.553106C0.233502 0.248898 0.480739 0 0.796651 0H11.2355C11.4141 0 11.5514 0.138277 11.5514 0.318036V2.11563C11.5514 2.29539 11.4141 2.43367 11.2355 2.43367Z" fill="#86CF76" style="fill:#86CF76;fill:color(display-p3 0.5256 0.8103 0.4616);fill-opacity:1;"/>
+</g>
+</svg>
+<svg x="14" y="11" overflow="visible" width="11.5514" height="19.3172" viewBox="0 0 11.5514 19.3172" fill="none">
+<g id="l5_&#60;Group&#62;">
+<path id="l5_&#60;Compound Path&#62;" d="M11.2355 2.43367H8.03517C8.88676 3.11122 8.94169 3.58136 9.05158 4.35571H11.1668C11.3866 4.35571 11.5514 4.52164 11.5514 4.74288V6.12565C11.5514 6.33306 11.3866 6.51282 11.1668 6.51282H9.07905C8.77687 9.52725 6.6891 10.91 3.80468 11.1313C5.9886 13.4128 7.54069 15.9986 9.88944 18.8886C10.0405 19.0683 9.9169 19.3172 9.69714 19.3172H7.23852C7.14237 19.3172 7.04622 19.2757 6.99128 19.2066C4.73868 16.4687 2.71959 13.9383 0 11.0206V9.41663C0 9.1539 0.219765 8.94649 0.480736 8.94649H1.85427C4.14807 9.04328 5.90619 8.54548 6.11222 6.51282H0.61809C0.41206 6.51282 0.247234 6.34689 0.247234 6.13948V4.72906C0.247234 4.52164 0.41206 4.35571 0.61809 4.35571H6.07101C5.67269 2.64108 4.87604 2.65491 2.32127 2.65491H0.796647C0.49447 2.65491 0.247234 2.40601 0.247234 2.1018V0.553106C0.247234 0.248898 0.49447 0 0.796647 0H11.2355C11.4141 0 11.5514 0.138277 11.5514 0.318036V2.11563C11.5514 2.29539 11.4141 2.43367 11.2355 2.43367Z" fill="#129E5B" style="fill:#129E5B;fill:color(display-p3 0.0714 0.6180 0.3556);fill-opacity:1;"/>
+</g>
+</svg>
+<svg x="9.55" y="10.51" overflow="visible" width="30.4512" height="29.7571" viewBox="0 0 30.4512 29.7571" fill="none">
+<g id="l6_&#60;Group&#62;" style="mix-blend-mode:soft-light" opacity="0.6">
+<path id="l6_&#60;Path&#62;" d="M0 26.7841C3.04924 28.6647 6.62042 29.7571 10.4526 29.7571C21.482 29.7571 30.4512 20.7276 30.4512 9.62404C30.4512 6.13947 29.5721 2.86232 28.0063 0C18.6938 8.94649 9.39496 17.9206 0 26.7841Z" fill="#EDFBBF" style="fill:#EDFBBF;fill:color(display-p3 0.9294 0.9843 0.7490);fill-opacity:1;"/>
+</g>
+</svg>
+<svg x="0" y="0" overflow="visible" width="39.9973" height="40.2661" viewBox="0 0 39.9973 40.2661" fill="none">
+<path id="l7_&#60;Compound Path&#62;" d="M19.9986 40.2661C8.96916 40.2661 0 31.2367 0 20.1331C0 9.02945 8.96916 0 19.9986 0C31.0281 0 39.9973 9.02945 39.9973 20.1331C39.9973 31.2367 31.0281 40.2661 19.9986 40.2661ZM19.9986 0.608415C9.29881 0.608415 0.604353 9.36132 0.604353 20.1331C0.604353 30.9048 9.29881 39.6577 19.9986 39.6577C30.6984 39.6577 39.3929 30.9048 39.3929 20.1331C39.3929 9.36132 30.6984 0.608415 19.9986 0.608415Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#l7_paint0_linear_0_152)"/>
+<defs>
+<linearGradient id="l7_paint0_linear_0_152" x1="31.5" y1="35.5" x2="21.3229" y2="-24.5547" gradientUnits="userSpaceOnUse">
+<stop stop-color="#72E780" style="stop-color:#72E780;stop-color:color(display-p3 0.4476 0.9047 0.5009);stop-opacity:1;"/>
+<stop offset="1" stop-color="#FDFFB5" style="stop-color:#FDFFB5;stop-color:color(display-p3 0.9903 1.0000 0.7091);stop-opacity:1;"/>
+</linearGradient>
+</defs>
+</svg>
+</svg>
+```
+
+### `src/shared/assets/kyc/benefit-dash.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="BotIcon" clip-path="url(#clip0_0_131)">
+<g id="Group 1000006113" filter="url(#filter0_f_0_131)">
+<path id="Big_leaf_00000052817416241482779350000003325489541389591972_" d="M37.3635 12.3705L36.8303 12.9671C35.1592 14.8557 33.0218 16.1178 30.7846 16.6904C27.021 17.6456 22.8779 16.7074 19.7953 13.8519L20.3285 13.2554C22.4189 10.8486 25.2382 9.51611 28.1333 9.20874C31.3549 8.92596 34.7423 9.92557 37.3635 12.3705Z" fill="#8EF087" style="fill:#8EF087;fill:color(display-p3 0.5578 0.9428 0.5275);fill-opacity:1;"/>
+<path id="Small_leaf_00000086657169406454258550000009755690847739837326_" d="M20.1034 1.35878C18.5663 3.12529 17.8172 5.32687 17.8775 7.51984C17.9202 9.86456 18.9088 12.1866 20.7033 13.8839C22.2404 12.1174 22.9783 9.8836 22.918 7.69063C22.8865 5.37807 21.9292 3.0445 20.1034 1.35878Z" fill="#8EF087" style="fill:#8EF087;fill:color(display-p3 0.5578 0.9428 0.5275);fill-opacity:1;"/>
+</g>
+<g id="Group 1000006112">
+<path id="Small_leaf_00000086657169406454258550000009755690847739837326__2" d="M20.7427 3.10683C19.4121 4.63605 18.7636 6.5419 18.8158 8.44029C18.8528 10.4701 19.7085 12.4802 21.262 13.9495C22.5926 12.4202 23.2314 10.4865 23.1792 8.58815C23.1519 6.58622 22.3232 4.56612 20.7427 3.10683Z" fill="url(#paint0_linear_0_131)"/>
+<path id="Big_leaf_00000052817416241482779350000003325489541389591972__2" d="M36.5227 12.6402L36.0611 13.1565C34.6146 14.7912 32.7643 15.8834 30.8275 16.3789C27.5692 17.2054 23.9823 16.3929 21.3133 13.921L21.7749 13.4046C23.5844 11.3215 26.025 10.1684 28.5314 9.90257C31.3205 9.65808 34.2533 10.5236 36.5227 12.6402Z" fill="url(#paint1_linear_0_131)"/>
+</g>
+<mask id="stroke0_0_131" fill="white">
+<path d="M27.2173 24.1944C27.2173 30.7425 22.0541 36.0508 15.6848 36.0508C9.31562 36.0508 4.15234 30.7425 4.15234 24.1944C4.15234 17.6462 9.31562 12.3379 15.6848 12.3379C22.0541 12.3379 27.2173 17.6462 27.2173 24.1944Z"/>
+</mask>
+<path id="Ellipse 8" d="M27.2173 24.1944C27.2173 30.7425 22.0541 36.0508 15.6848 36.0508C9.31562 36.0508 4.15234 30.7425 4.15234 24.1944C4.15234 17.6462 9.31562 12.3379 15.6848 12.3379C22.0541 12.3379 27.2173 17.6462 27.2173 24.1944Z" stroke-width="6.74684" stroke="url(#paint2_linear_0_131)" mask="url(#stroke0_0_131)"/>
+<g id="circleGroup">
+<g id="Ellipse 9" filter="url(#filter1_f_0_131)">
+<mask id="stroke1_0_131" fill="white">
+<path d="M28.1408 24.0739C28.1408 31.2114 22.5129 36.9975 15.5704 36.9975C8.62797 36.9975 3 31.2114 3 24.0739C3 16.9365 8.62797 11.1504 15.5704 11.1504C22.5129 11.1504 28.1408 16.9365 28.1408 24.0739Z"/>
+</mask>
+<mask id="stroke2_0_131">
+<path d="M28.1408 24.0739C28.1408 31.2114 22.5129 36.9975 15.5704 36.9975C8.62797 36.9975 3 31.2114 3 24.0739C3 16.9365 8.62797 11.1504 15.5704 11.1504C22.5129 11.1504 28.1408 16.9365 28.1408 24.0739Z" stroke-width="7.35406" stroke="white" mask="url(#stroke1_0_131)"/>
+</mask>
+<g clip-path="url(#paint3_angular_0_131_clip_path)" data-figma-skip-parse="true" mask="url(#stroke2_0_131)"><g transform="matrix(0.0065 -0.0095 0.00922569 0.00665894 16 23.9971)"><foreignObject x="-3827.82" y="-3827.82" width="7655.64" height="7655.64"><div xmlns="http://www.w3.org/1999/xhtml" style="background:conic-gradient(from 90deg,rgba(121, 234, 105, 1) 0deg,rgba(246, 253, 38, 1) 124.615deg,rgba(52, 177, 33, 1) 238.846deg,rgba(122, 235, 105, 1) 360deg);height:100%;width:100%;opacity:1"></div></foreignObject></g></g><path d="M28.1408 24.0739C28.1408 31.2114 22.5129 36.9975 15.5704 36.9975C8.62797 36.9975 3 31.2114 3 24.0739C3 16.9365 8.62797 11.1504 15.5704 11.1504C22.5129 11.1504 28.1408 16.9365 28.1408 24.0739Z" stroke-width="7.35406" stroke="black" stroke-opacity="0" data-figma-gradient-stroke="{&#34;type&#34;:&#34;GRADIENT_ANGULAR&#34;,&#34;stops&#34;:[{&#34;color&#34;:{&#34;r&#34;:0.47711750864982605,&#34;g&#34;:0.92151820659637451,&#34;b&#34;:0.41342675685882568,&#34;a&#34;:1.0},&#34;position&#34;:0.0},{&#34;color&#34;:{&#34;r&#34;:0.96524602174758911,&#34;g&#34;:0.99325793981552124,&#34;b&#34;:0.15290218591690063,&#34;a&#34;:1.0},&#34;position&#34;:0.34615385532379150},{&#34;color&#34;:{&#34;r&#34;:0.20681096613407135,&#34;g&#34;:0.69540637731552124,&#34;b&#34;:0.13164243102073669,&#34;a&#34;:1.0},&#34;position&#34;:0.66346156597137451},{&#34;color&#34;:{&#34;r&#34;:0.47843137383460999,&#34;g&#34;:0.92156863212585449,&#34;b&#34;:0.41176471114158630,&#34;a&#34;:1.0},&#34;position&#34;:1.0}],&#34;transform&#34;:{&#34;m00&#34;:13.000001907348633,&#34;m01&#34;:18.451383590698242,&#34;m02&#34;:0.27430820465087891,&#34;m10&#34;:-19.000001907348633,&#34;m11&#34;:13.317880630493164,&#34;m12&#34;:26.838130950927734},&#34;opacity&#34;:1.0,&#34;blendMode&#34;:&#34;NORMAL&#34;,&#34;stopsVar&#34;:[{&#34;color&#34;:{&#34;r&#34;:0.47711750864982605,&#34;g&#34;:0.92151820659637451,&#34;b&#34;:0.41342675685882568,&#34;a&#34;:1.0},&#34;position&#34;:0.0},{&#34;color&#34;:{&#34;r&#34;:0.96524602174758911,&#34;g&#34;:0.99325793981552124,&#34;b&#34;:0.15290218591690063,&#34;a&#34;:1.0},&#34;position&#34;:0.34615385532379150},{&#34;color&#34;:{&#34;r&#34;:0.20681096613407135,&#34;g&#34;:0.69540637731552124,&#34;b&#34;:0.13164243102073669,&#34;a&#34;:1.0},&#34;position&#34;:0.66346156597137451},{&#34;color&#34;:{&#34;r&#34;:0.47843137383460999,&#34;g&#34;:0.92156863212585449,&#34;b&#34;:0.41176471114158630,&#34;a&#34;:1.0},&#34;position&#34;:1.0}],&#34;visible&#34;:true}" mask="url(#stroke1_0_131)"/>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_0_131" x="15.2762" y="-1.23914" width="24.6852" height="20.8885" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="1.29896" result="effect1_foregroundBlur_0_131"/>
+</filter>
+<filter id="filter1_f_0_131" x="1.16149" y="9.31188" width="28.8179" height="29.5241" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="0.919257" result="effect1_foregroundBlur_0_131"/>
+</filter>
+<clipPath id="paint3_angular_0_131_clip_path"><rect x="-15.3851" y="-7.23475" width="61.9111" height="62.6174"/></clipPath><linearGradient id="paint0_linear_0_131" x1="23.2478" y1="10.1362" x2="19.476" y2="11.1654" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7CE883" style="stop-color:#7CE883;stop-color:color(display-p3 0.4863 0.9098 0.5137);stop-opacity:1;"/>
+<stop offset="1" stop-color="#3EBF47" style="stop-color:#3EBF47;stop-color:color(display-p3 0.2433 0.7503 0.2802);stop-opacity:1;"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_131" x1="33.9791" y1="13.115" x2="22.6009" y2="13.5871" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7CE883" style="stop-color:#7CE883;stop-color:color(display-p3 0.4863 0.9098 0.5137);stop-opacity:1;"/>
+<stop offset="1" stop-color="#3EBF47" style="stop-color:#3EBF47;stop-color:color(display-p3 0.2433 0.7503 0.2802);stop-opacity:1;"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_131" x1="10.9565" y1="34.8217" x2="21.5614" y2="14.3087" gradientUnits="userSpaceOnUse">
+<stop stop-color="#72E780" style="stop-color:#72E780;stop-color:color(display-p3 0.4476 0.9047 0.5009);stop-opacity:1;"/>
+<stop offset="1" stop-color="#FDFFB5" style="stop-color:#FDFFB5;stop-color:color(display-p3 0.9903 1.0000 0.7091);stop-opacity:1;"/>
+</linearGradient>
+<clipPath id="clip0_0_131">
+<rect width="40" height="40" fill="white" style="fill:white;fill-opacity:1;"/>
+</clipPath>
+</defs>
+</svg>
+```
+
+### `src/shared/assets/kyc/benefit-mtf.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="material-symbols--bolt 2">
+<path id="Vector" d="M18.1972 39.1673C16.9462 39.1673 15.9851 38.0592 16.1621 36.8207L17.0858 30.3542C17.301 28.8481 16.1323 27.5007 14.611 27.5007H13.9316C11.9149 27.5007 10.7282 25.2357 11.8761 23.5776L23.5601 6.70073C23.9359 6.1579 24.5541 5.83398 25.2143 5.83398C26.4246 5.83398 27.3609 6.89467 27.2108 8.09553L26.1781 16.3572C25.9916 17.8494 27.155 19.1673 28.6588 19.1673H30.4892C32.6088 19.1673 33.7667 21.6395 32.4098 23.2678L19.7766 38.4276C19.386 38.8963 18.8074 39.1673 18.1972 39.1673Z" fill="#048245" style="fill:#048245;fill:color(display-p3 0.0148 0.5083 0.2714);fill-opacity:1;"/>
+<g id="Vector_2">
+<use xlink:href="#stroke0_0_153" fill="#B1E50E" style="fill:#B1E50E;fill:color(display-p3 0.6941 0.8980 0.0549);fill-opacity:1;"/>
+<use xlink:href="#stroke0_0_153" fill="url(#paint0_linear_0_153)"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_153" x1="-1.00651" y1="3.33398" x2="25.9928" y2="30.7618" gradientUnits="userSpaceOnUse">
+<stop stop-color="#D4FC79" style="stop-color:#D4FC79;stop-color:color(display-p3 0.8314 0.9882 0.4745);stop-opacity:1;"/>
+<stop offset="1" stop-color="#96E6A1" style="stop-color:#96E6A1;stop-color:color(display-p3 0.5882 0.9020 0.6314);stop-opacity:1;"/>
+</linearGradient>
+<path id="stroke0_0_153" d="M15.6972 36.6673C14.4462 36.6673 13.4851 35.5592 13.6621 34.3207L14.5858 27.8542C14.801 26.3481 13.6323 25.0007 12.111 25.0007H11.4316C9.41492 25.0007 8.2282 22.7357 9.3761 21.0776L21.0601 4.20073C21.4359 3.6579 22.0541 3.33398 22.7143 3.33398C23.9246 3.33398 24.8609 4.39467 24.7108 5.59553L23.6781 13.8572C23.4916 15.3494 24.655 16.6673 26.1588 16.6673H27.9892C30.1088 16.6673 31.2667 19.1395 29.9098 20.7678L17.2766 35.9276C16.886 36.3963 16.3074 36.6673 15.6972 36.6673Z"/>
+</defs>
+</svg>
+```
 
 ### `src/shared/assets/logos/asahiindia.png`
 
@@ -60736,6 +60970,401 @@ export function FloatingNav({ children }: { children: ReactNode }) {
 }
 ```
 
+### `src/shared/ui/KycStateCard.module.css`
+
+```css
+/*
+ * KYC state card — the Stocks home's "Start your KYC" card (stocks/components/us/UsHome.module.css, Figma 5552:54843),
+ * shared so every state and both homes draw it the same. FLAG: hand-made card, carousel, dots and status disc (no L3
+ * equivalent). Tokens only; the raw px are marked.
+ */
+.card {
+  --card-bg: var(--app-surface-kyc-card);
+  --card-border: var(--l3-border-accent-us-stock-light);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--l3-radius-16);
+  background: var(--card-bg);
+  box-shadow: inset 0 0 0 1px var(--card-border);
+}
+
+.card[data-tone='teal'] {
+  --card-bg: var(--l3-surface-accent-teal-light);
+  --card-border: var(--l3-border-accent-teal-light);
+}
+
+.card[data-tone='honey'] {
+  --card-bg: var(--l3-surface-accent-warning-light);
+  --card-border: var(--l3-border-accent-warning-light);
+}
+
+.card[data-tone='red'] {
+  --card-bg: var(--l3-surface-accent-error-light);
+  --card-border: var(--l3-border-accent-error-light);
+}
+
+.card[data-tone='green'] {
+  --card-bg: var(--l3-surface-accent-success-light);
+  --card-border: var(--l3-border-accent-success-light);
+}
+
+.info {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-12);
+  padding: var(--l3-spacing-12);
+}
+
+.infoText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--l3-spacing-04);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-16);
+}
+
+.card[data-tone='green'] .title {
+  color: var(--l3-content-accent-success-default); /* prod: textSuccess on the done card */
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-12);
+}
+
+.ring {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--l3-size-40);
+  height: var(--l3-size-40);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+}
+
+.ring svg {
+  position: absolute;
+  inset: var(--l3-spacing-02);
+  transform: rotate(-90deg);
+}
+
+.ringTrack,
+.ringFill {
+  fill: none;
+  stroke-width: 4;
+}
+
+.ringTrack { stroke: var(--l3-border-accent-teal-light); }
+
+.ringFill {
+  stroke: var(--l3-content-accent-teal-default);
+  stroke-linecap: round;
+}
+
+.ringText {
+  color: var(--l3-content-accent-teal-default);
+  font: var(--l3-text-heading-10);
+}
+
+.stateIcon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--l3-size-40);
+  height: var(--l3-size-40);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+}
+
+.stateIcon[data-status='warning'] { color: var(--l3-content-accent-warning-default); }
+.stateIcon[data-status='error'] { color: var(--l3-content-accent-error-default); }
+.stateIcon[data-status='success'] { color: var(--l3-content-accent-success-default); }
+
+.panelWrap {
+  padding: 0 var(--l3-spacing-04) var(--l3-spacing-04);
+}
+
+.panelWrap[data-bare] {
+  padding: 0 var(--l3-spacing-12) var(--l3-spacing-12);
+}
+
+.panel {
+  padding: var(--l3-spacing-12);
+  border-radius: var(--l3-radius-12);
+  background: var(--l3-surface-default);
+}
+
+.panelWrap[data-bare] .panel {
+  padding: 0;
+  background: none;
+}
+
+/* Lock line + dots on top, the benefit tile under them. */
+.benefitRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  row-gap: var(--l3-spacing-12);
+}
+
+.lockLine {
+  display: flex;
+  grid-row: 1;
+  align-items: center;
+  gap: var(--l3-spacing-04);
+  min-width: 0;
+  color: var(--l3-content-primary);
+  font: var(--l3-text-label-12);
+}
+
+.dots {
+  display: flex;
+  grid-row: 1;
+  grid-column: 2;
+  gap: 3px; /* FLAG: raw px, as on the Stocks card */
+}
+
+.dots > span {
+  width: var(--l3-size-04);
+  height: var(--l3-size-04);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-quaternary);
+  transition: width var(--l3-motion-duration-medium) var(--l3-motion-easing-standard), background-color var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+
+.dots > span[data-on] {
+  width: var(--l3-size-16);
+  background: var(--l3-content-secondary);
+}
+
+.benefits {
+  grid-column: 1 / -1;
+  min-width: 0;
+  height: var(--l3-size-64);
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+.track {
+  display: flex;
+  gap: var(--l3-spacing-16);
+  height: 100%;
+  translate: calc(var(--i) * (-100% - var(--l3-spacing-16)) + var(--dx, 0px)) 0;
+  transition: translate 0.5s var(--l3-motion-easing-standard);
+}
+
+.track[data-snap] {
+  transition: none;
+}
+
+.slide {
+  display: flex;
+  flex: 0 0 100%;
+  align-items: center;
+  gap: var(--l3-spacing-12);
+  box-sizing: border-box;
+  padding-inline: var(--l3-spacing-12);
+  border: 1px solid var(--l3-border-light);
+  border-radius: var(--l3-radius-12);
+}
+
+.slideIcon {
+  flex: none;
+  width: var(--l3-size-40);
+  height: var(--l3-size-40);
+}
+
+.slideText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--l3-spacing-04);
+  min-width: 0;
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-label-12);
+}
+
+.slideText > span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    transition: none;
+  }
+}
+```
+
+### `src/shared/ui/KycStateCard.tsx`
+
+```tsx
+/**
+ * The KYC state card (4 Dec, the user: "build the design for all cases" from the Stocks home's "Start your KYC" card,
+ * Figma 5552:54843). Used by the Stocks home (the Lemonn KYC, every state) and F&O home (the Lemonn KYC, F&O and
+ * Commodities activation). Prod: KycProgressCardV2 / FnoNonKycCardV2 / McxNonKycCardV2 — their words come from the
+ * server, so each flow passes its own (its copy.json).
+ *
+ * A flat card tinted by state: title + subtitle (+ a state icon, or a ring with the % done while in progress) on the tint, then a
+ * white panel inset 4 with the lock line and dots, a rotating benefit tile (auto-advances, swipeable), the button and
+ * Contact support. Under review has no button; a state with nothing to unlock (failed, done) drops the benefits.
+ * FLAG: hand-made card, carousel and status disc — L3 has no state card, carousel or icon-in-circle.
+ */
+import { useId, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { Stack } from '@l3/components/Stack'
+import { Tag } from '@l3/components/Tag'
+import { msArrowForward, msCheckCircleFill, msErrorFill, msHourglassFill, msLock, msLockOpen } from '@l3/icons/material'
+import { useAutoSlide } from './useAutoSlide'
+import benefitDash from '../assets/kyc/benefit-dash.svg'
+import benefitBrokerage from '../assets/kyc/benefit-brokerage.svg'
+import benefitMtf from '../assets/kyc/benefit-mtf.svg'
+import styles from './KycStateCard.module.css'
+
+/** The benefit pictures (prod: an icon URL per slide from the home API). */
+export const kycBenefitIcons = { dash: benefitDash, brokerage: benefitBrokerage, mtf: benefitMtf }
+
+export type KycTone = 'blue' | 'teal' | 'honey' | 'red' | 'green'
+export type KycBenefit = { icon: string; tag: string; text: string }
+
+export type KycStateCardProps = {
+  /** blue: start / do again · teal: in progress · honey: under review / on hold · red: failed · green: done. */
+  tone: KycTone
+  title: string
+  subtitle: string
+  /** A state glyph beside the title (none for start / in progress). */
+  icon?: 'hourglass' | 'error' | 'check'
+  /** In progress: how much is done, 0–100 (prod: kycCompletionPercentage), a ring beside the title (none at 0). */
+  progress?: { value: number; label: string }
+  /** The lock line over the benefits (unlocked: the open lock, once done). */
+  lockLine?: string
+  unlocked?: boolean
+  benefits?: KycBenefit[]
+  /** The button (none while under review). `arrow`: ends with →. */
+  cta?: { label: string; onClick: () => void; arrow?: boolean }
+  /** Contact support under the button (prod: SegmentSupportChatCta). */
+  support?: { label: string; onClick: () => void }
+}
+
+const stateIcons = {
+  hourglass: { icon: msHourglassFill, status: 'warning' },
+  error: { icon: msErrorFill, status: 'error' },
+  check: { icon: msCheckCircleFill, status: 'success' },
+} as const
+
+export function KycStateCard({ tone, title, subtitle, icon, progress, lockLine, unlocked, benefits = [], cta, support }: KycStateCardProps) {
+  const titleId = useId()
+  const [dragX, setDragX] = useState<number | null>(null)
+  const dragStart = useRef(0)
+  const slider = useAutoSlide(benefits.length, { every: 3000, slideMs: 500, still: dragX !== null })
+  const onDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (benefits.length < 2 || (e.pointerType === 'mouse' && e.button !== 0)) return
+    dragStart.current = e.clientX
+    e.currentTarget.setPointerCapture(e.pointerId)
+    setDragX(0)
+  }
+  const onMove = (e: PointerEvent<HTMLDivElement>) => { if (dragX !== null) setDragX(e.clientX - dragStart.current) }
+  const onUp = () => {
+    if (dragX === null) return
+    if (Math.abs(dragX) > 32) slider.go(dragX < 0 ? 1 : -1)
+    setDragX(null)
+  }
+  // One extra copy of the first slide at the end lets the track slide "forward" into a loop.
+  const track = benefits.length > 1 ? [...benefits, benefits[0]] : benefits
+  const hasPanel = benefits.length > 0 || cta || support
+
+  return (
+    <section className={styles.card} data-tone={tone} aria-labelledby={titleId}>
+      <div className={styles.info}>
+        <span className={styles.infoText}>
+          <h2 id={titleId} className={styles.title}>{title}</h2>
+          <p className={styles.subtitle}>{subtitle}</p>
+        </span>
+        {progress && progress.value > 0 && (
+          // Prod: KycSectionHeader's CircularPercentageProgress — a teal ring with the % inside, on a white disc, while in
+          // progress (not at 0%). FLAG: hand-made ring — L3's ProgressBar is linear only.
+          <span className={styles.ring} role="progressbar" aria-label={progress.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.value}>
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <circle className={styles.ringTrack} cx="18" cy="18" r="16" pathLength={100} />
+              <circle className={styles.ringFill} cx="18" cy="18" r="16" pathLength={100} strokeDasharray={`${progress.value} 100`} />
+            </svg>
+            <span className={styles.ringText} aria-hidden="true">{progress.value}%</span>
+          </span>
+        )}
+        {icon && (
+          <span className={styles.stateIcon} data-status={stateIcons[icon].status} aria-hidden="true">
+            <Icon icon={stateIcons[icon].icon} size={24} />
+          </span>
+        )}
+      </div>
+      {hasPanel && (
+        // Just a button (nothing to unlock): it sits straight on the tint, with no white panel around it.
+        <div className={styles.panelWrap} data-bare={benefits.length === 0 || undefined}>
+          <Stack gap="16" className={styles.panel}>
+            {benefits.length > 0 && (
+              <div className={styles.benefitRow}>
+                {lockLine && (
+                  <span className={styles.lockLine}>
+                    <Icon icon={unlocked ? msLockOpen : msLock} size={12} />
+                    <span>{lockLine}</span>
+                  </span>
+                )}
+                <div className={styles.benefits} aria-live="polite" data-own-swipe onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+                  <div className={styles.track} data-snap={slider.snap || dragX !== null || undefined} style={{ '--i': slider.pos, '--dx': `${dragX ?? 0}px` } as CSSProperties}>
+                    {track.map((slide, i) => (
+                      <div key={i} className={styles.slide} aria-hidden={i !== slider.index || undefined}>
+                        <img className={styles.slideIcon} src={slide.icon} alt="" width={40} height={40} draggable={false} />
+                        <span className={styles.slideText}>
+                          <Tag variant="secondary" color="success" size="sm">{slide.tag}</Tag>
+                          <span>{slide.text}</span>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                {benefits.length > 1 && (
+                  <span className={styles.dots} aria-hidden="true">
+                    {benefits.map((slide, i) => <span key={slide.tag} data-on={i === slider.index || undefined} />)}
+                  </span>
+                )}
+              </div>
+            )}
+            {(cta || support) && (
+              <Stack gap="08" data-button-row>
+                {cta && (
+                  <Button variant="primary" size="lg" fullWidth iconRight={cta.arrow ? <Icon icon={msArrowForward} size={20} /> : undefined} onClick={cta.onClick}>
+                    {cta.label}
+                  </Button>
+                )}
+                {/* Ghost Small under the CTA (4 Dec, the user: "use small button"). The stack is an L3 button row (data-button-row),
+                    so the ghost takes Small's full box instead of hugging its text. */}
+                {support && <Button variant={cta ? 'ghost' : 'secondary'} size={cta ? 'sm' : 'lg'} fullWidth onClick={support.onClick}>{support.label}</Button>}
+              </Stack>
+            )}
+          </Stack>
+        </div>
+      )}
+    </section>
+  )
+}
+```
+
 ### `src/shared/ui/MainNav.module.css`
 
 ```css
@@ -61871,6 +62500,60 @@ function horizontalRail(el: HTMLElement, body: HTMLElement): HTMLElement | null 
 }
 ```
 
+### `src/shared/ui/useAutoSlide.ts`
+
+```ts
+// Copied from stocks/components/us/useAutoSlide.ts for the shared KYC card (a shared part can't import a flow).
+import { useCallback, useEffect, useState } from 'react'
+
+/**
+ * Auto-advancing carousel position. `pos` counts up (the track has one extra copy of slide 0 at the end); when it reaches
+ * the copy, `snap` flips on for a frame while `pos` jumps back to 0 without animating. `index` is the visible slide.
+ * `go(1)` / `go(-1)` step by hand (a swipe) and restart the timer, so the next auto step waits a full `every`.
+ */
+export function useAutoSlide(count: number, { every = 3000, slideMs = 500, still = false }: { every?: number; slideMs?: number; still?: boolean } = {}) {
+  const [pos, setPos] = useState(0)
+  const [snap, setSnap] = useState(false)
+  const [restart, setRestart] = useState(0)
+
+  useEffect(() => {
+    if (still || count < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = window.setInterval(() => setPos((p) => p + 1), every)
+    return () => window.clearInterval(timer)
+  }, [count, every, still, restart])
+
+  useEffect(() => {
+    if (count < 2 || pos < count) return
+    const timer = window.setTimeout(() => {
+      setSnap(true)
+      setPos(0)
+    }, slideMs + 20)
+    return () => window.clearTimeout(timer)
+  }, [pos, count, slideMs])
+
+  useEffect(() => {
+    if (!snap) return
+    let inner = 0
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setSnap(false))
+    })
+    return () => {
+      cancelAnimationFrame(outer)
+      cancelAnimationFrame(inner)
+    }
+  }, [snap])
+
+  const go = useCallback((step: 1 | -1) => {
+    if (count < 2) return
+    // Back from the first slide runs across to the last one.
+    setPos((p) => (step === 1 ? Math.min(p + 1, count) : p % count === 0 ? count - 1 : p - 1))
+    setRestart((r) => r + 1)
+  }, [count])
+
+  return { pos, index: count ? pos % count : 0, snap, go }
+}
+```
+
 ### `src/shared/ui/useSwipeBetween.ts`
 
 ```ts
@@ -62123,6 +62806,8 @@ import { linkedBanks, otherBank, type LinkedBank } from './data/user'
 export const USER_STATUS = 'app'
 
 export type KycStatus = 'done' | 'pending'
+/** Where the Lemonn KYC is (prod's KycStatus), while the account state is "Not active · KYC pending". */
+export type KycStep = 'notStarted' | 'inProgress' | 'processing' | 'onHold' | 'rejected' | 'failed' | 'addressFailed' | 'completed'
 export type UsActivation = 'kyc' | 'off' | 'review' | 'support' | 'failed' | 'active'
 export type UsWallet = 'empty' | 'onTheWay' | 'funded'
 export type UsHoldings = 'none' | 'some'
@@ -62135,6 +62820,9 @@ export type BankLinks = 'none' | 'one' | 'two' | 'three' | 'sbi'
  */
 /** The add-money screens and the wallet: the bank row and its sheet change with the user's linked banks. */
 const BANK_SCREENS = ['deposit-01', 'deposit-06', 'deposit-07', 'deposit-08', 'deposit-09', 'us-stocks-21', 'us-stocks-22', 'us-stocks-23', 'us-stocks-24', 'us-stocks-53', 'us-stocks-54', 'us-stocks-95']
+
+/** F&O home, one per product tab: the KYC card in its hero changes with the KYC and F&O / Commodities statuses. */
+const FNO_HOME_SCREENS = ['fno-01', 'fno-08', 'fno-15', 'fno-16']
 
 const STATUS_SCREENS = ['stocks-01', 'stocks-09', 'stocks-10', 'stocks-13', 'stocks-14', 'stocks-15', 'stocks-16', 'stocks-17', 'stocks-19', 'stocks-20', 'stocks-21', 'us-stocks-13', 'us-stocks-54']
 
@@ -62149,6 +62837,7 @@ export const userStatusOptions: FlowOption[] = [
     group: 'User status',
     label: 'User account state',
     picker: 'dropdown',
+    floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
     values: [
       { value: 'kyc', label: 'Not active · KYC pending' },
       { value: 'activate', label: 'Not active' },
@@ -62162,7 +62851,7 @@ export const userStatusOptions: FlowOption[] = [
     ],
     // The prototype opens on a user who's all set: activated, money in the wallet, holding US stocks.
     default: 'holding',
-    floatOn: STATUS_SCREENS,
+    floatOn: [...STATUS_SCREENS, ...FNO_HOME_SCREENS],
   },
   {
     // Money on the way, more than once: a US deposit takes 1–2 working days, so adding money again before the first one
@@ -62200,6 +62889,52 @@ export const userStatusOptions: FlowOption[] = [
     floatOn: ['us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92', 'us-stocks-100'],
   },
   {
+    // Where the Lemonn KYC is, under "Not active · KYC pending" (4 Dec, the user: every KYC case on the home). Prod's
+    // KycStatus. The Stocks home's card (both tabs) and F&O home's cash card follow it. "Completed" is the green card prod
+    // shows for the first few visits after KYC (the rest of the app then counts KYC as done).
+    id: 'kycStep',
+    group: 'User status',
+    label: 'KYC status',
+    picker: 'dropdown',
+    floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
+    showIf: { account: ['kyc'] },
+    values: [
+      { value: 'notStarted', label: 'Not started' },
+      { value: 'inProgress', label: 'In progress' },
+      { value: 'processing', label: 'Under review' },
+      { value: 'onHold', label: 'On hold (KRA)' },
+      { value: 'rejected', label: 'Rejected' },
+      { value: 'failed', label: 'Failed' },
+      { value: 'addressFailed', label: 'Address check failed' },
+      { value: 'completed', label: 'Completed · success card' },
+    ],
+    default: 'notStarted',
+    floatOn: [...STATUS_SCREENS, ...FNO_HOME_SCREENS],
+  },
+  {
+    // F&O and Commodities activation, after the Lemonn KYC (4 Dec, the user: prod's FnoKycStatus / McxKycStatus). F&O home
+    // shows a card per tab — Equity and Strategies: F&O; Commodities: MCX — until the segment is active. Prod has one
+    // status per segment; the prototype puts both on one pick. "Proof received" is MCX only (F&O reads it as in progress).
+    id: 'fnoKyc',
+    group: 'User status',
+    label: 'F&O & Commodities',
+    picker: 'dropdown',
+    floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
+    // Also under "KYC pending": once the stocks KYC is submitted, F&O home shows the segment's card with its own status
+    // (only Not started / In review / Proof received can happen then; the rest read as Not started).
+    showIf: { account: ['kyc', 'activate', 'review', 'support', 'failed', 'activated', 'onTheWay', 'ready', 'holding'] },
+    values: [
+      { value: 'active', label: 'Active' },
+      { value: 'notStarted', label: 'Not started' },
+      { value: 'processing', label: 'In review' },
+      { value: 'proofReceived', label: 'Proof received (Commodities)' },
+      { value: 'failed', label: 'Failed' },
+      { value: 'reset', label: 'Reset · activate again' },
+    ],
+    default: 'active',
+    floatOn: FNO_HOME_SCREENS,
+  },
+  {
     // Bank accounts linked to Lemonn (KYC adds the first). None = the add-money screens ask for one first.
     id: 'banks',
     group: 'User status',
@@ -62218,15 +62953,23 @@ const useStatus = (id: string) => useFlowOption(USER_STATUS, id, option(id).defa
 /** True when the user has no Indian holdings or orders ("User status → Indian stocks: Empty"). */
 export const useInPortfolioEmpty = () => useStatus('inPortfolio') === 'none'
 
-export type UserStatus = { kyc: KycStatus; us: UsActivation; usWallet: UsWallet; usHoldings: UsHoldings; banks: BankLinks }
+export type FnoKyc = 'active' | 'notStarted' | 'processing' | 'proofReceived' | 'failed' | 'reset'
+/** Where the user is with F&O / Commodities activation ("User status → F&O & Commodities"). */
+export const useFnoKyc = () => useStatus('fnoKyc') as FnoKyc
+
+export type UserStatus = { kycStep: KycStep; kyc: KycStatus; us: UsActivation; usWallet: UsWallet; usHoldings: UsHoldings; banks: BankLinks }
 
 /** The user status as picked (settings under one that's off keep their last pick). KYC comes from the activation list. */
 export function useUserStatus(): UserStatus {
-  return { ...statusOf(useStatus('account') as UsJourney), banks: useStatus('banks') as BankLinks }
+  const account = useStatus('account') as UsJourney
+  const step = useStatus('kycStep') as KycStep
+  const kycStep: KycStep = account === 'kyc' ? step : 'completed'
+  // Completed: the success card still shows (the Home stays on its KYC layout), but KYC counts as done everywhere else.
+  return { ...statusOf(account), ...(account === 'kyc' && step === 'completed' ? { kyc: 'done' as const } : {}), kycStep, banks: useStatus('banks') as BankLinks }
 }
 
 /** One account state as the activation, wallet and holdings it means. */
-function statusOf(step: UsJourney): Omit<UserStatus, 'banks'> {
+function statusOf(step: UsJourney): Omit<UserStatus, 'banks' | 'kycStep'> {
   const us: UsActivation = step === 'activate' ? 'off' : ['kyc', 'review', 'support', 'failed'].includes(step) ? (step as UsActivation) : 'active'
   return {
     kyc: us === 'kyc' ? 'pending' : 'done',
