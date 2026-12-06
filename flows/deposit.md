@@ -11,6 +11,9 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit · 
 | Id | Screen | Figma | Taps go to | Note |
 |---|---|---|---|---|
 | `deposit-01` | Add money | [5436:7952](https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7952) | — | First deposit, ₹1,000 typed. One big amount on the app keypad (L3 has none, drawn locally); "+" chips add to it. Perks only on the first deposit. Groww-style layout, not the busy live screen. |
+| `deposit-28` | Add money · first deposit offer | — | — | Where the home’s first-deposit offer banner goes (Add money, no amount: not everyone can add ₹5,000 up front). Nothing typed; chips set the amount to the offer’s tiers (₹2,000 … ₹25,000); under the limits, a progress bar to ₹2,000: “Add ₹2,000 or more to get free brokerage · 60 orders at ₹0 brokerage for every ₹1,000 you add”. V1’s card passes its picked amount instead. |
+| `deposit-29` | Add money · offer, below ₹2,000 | — | — | ₹1,500 typed: the bar is three-quarters full, “Add ₹500 more to get free brokerage”. The deposit itself is allowed (from ₹100); only the offer needs ₹2,000. |
+| `deposit-30` | Add money · offer, ₹5,000 | — | — | ₹5,000 picked: “What you get” — In your wallet ₹5,000 (yours to invest or withdraw) and Free brokerage 300 orders (₹0 brokerage on each, worth ₹6,000, not cash), so the brokerage is never read as money in the wallet. |
 | `deposit-06` | Add money · empty | — | — | Nothing typed: amount in grey, limits under it, the button is off. |
 | `deposit-07` | Add money · below minimum | — | — | ₹50: the line under the amount turns red ("Minimum ₹100"), the button is off. |
 | `deposit-08` | Add money · above maximum | — | — | ₹60,00,000: red "Maximum ₹50,00,000 per deposit", the button is off. (Between ₹5,00,000 and ₹50,00,000 the line reads "Above ₹5,00,000: you’ll pay by net banking" and Add goes to deposit-22.) |
@@ -467,7 +470,21 @@ From `src/shared/data/user.ts` (fictional sample user) and `data.ts`:
   "depositError.retry": "Try again",
   "addMoney.limitsTitle": "Deposit limits",
   "addMoney.limitUpi": "UPI: min {min} · max {max}",
-  "addMoney.limitNet": "Net banking: min {min} · max {max}"
+  "addMoney.limitNet": "Net banking: min {min} · max {max}",
+  "offer.earn": "You get {free} free brokerage · ≈ {orders} orders at ₹0",
+  "offer.more": "Add {min} or more to get free brokerage",
+  "ftux.tiersLabel": "Pick an amount",
+  "ftux.startTitle": "Add {min} or more to get free brokerage",
+  "ftux.moreTitle": "Add {more} more to get free brokerage",
+  "ftux.rate": "{count} orders at ₹0 brokerage for every ₹1,000 you add",
+  "ftux.progressLabel": "Towards free brokerage",
+  "ftux.progressValue": "{amount} of {min}",
+  "ftux.getTitle": "What you get",
+  "ftux.wallet": "In your wallet",
+  "ftux.walletNote": "Yours to invest or withdraw",
+  "ftux.free": "Free brokerage",
+  "ftux.freeNote": "Worth {worth}. Not cash.",
+  "ftux.orders": "{count} orders"
 }
 ```
 
@@ -655,7 +672,7 @@ const pay = (go: Go, method: DepositMethod) => {
 }
 
 /** The Add money screen in one state: `from` decides the perks, the balance, where back goes and where the receipt ends. */
-const addMoney = (go: Go, from: 'first' | 'wallet', initial?: string, state: { noBank?: boolean } = {}) => (
+const addMoney = (go: Go, from: 'first' | 'wallet', initial?: string, state: { noBank?: boolean; offer?: boolean } = {}) => (
   <AddMoney
     {...state}
     initial={initial}
@@ -695,6 +712,9 @@ export const deposit: Flow = {
   ],
   screens: [
     { id: 'deposit-01', name: 'Add money', figma: '5436:7952', note: 'First deposit, ₹1,000 typed. One big amount on the app keypad (L3 has none, drawn locally); "+" chips add to it. Perks only on the first deposit. Groww-style layout, not the busy live screen.', render: (go) => addMoney(go, 'first', String(defaultAmount)) },
+    { id: 'deposit-28', name: 'Add money · first deposit offer', figma: '', badge: 'new', badgeNote: 'Not in Figma', note: 'Where the home’s first-deposit offer banner goes (Add money, no amount: not everyone can add ₹5,000 up front). Nothing typed; chips set the amount to the offer’s tiers (₹2,000 … ₹25,000); under the limits, a progress bar to ₹2,000: “Add ₹2,000 or more to get free brokerage · 60 orders at ₹0 brokerage for every ₹1,000 you add”. V1’s card passes its picked amount instead.', render: (go) => addMoney(go, 'first', '', { offer: true }) },
+    { id: 'deposit-29', stateOf: 'deposit-28', name: 'Add money · offer, below ₹2,000', figma: '', badge: 'new', note: '₹1,500 typed: the bar is three-quarters full, “Add ₹500 more to get free brokerage”. The deposit itself is allowed (from ₹100); only the offer needs ₹2,000.', render: (go) => addMoney(go, 'first', '1500', { offer: true }) },
+    { id: 'deposit-30', stateOf: 'deposit-28', name: 'Add money · offer, ₹5,000', figma: '', badge: 'new', note: '₹5,000 picked: “What you get” — In your wallet ₹5,000 (yours to invest or withdraw) and Free brokerage 300 orders (₹0 brokerage on each, worth ₹6,000, not cash), so the brokerage is never read as money in the wallet.', render: (go) => addMoney(go, 'first', '5000', { offer: true }) },
     { id: 'deposit-06', name: 'Add money · empty', figma: '', note: 'Nothing typed: amount in grey, limits under it, the button is off.', render: (go) => addMoney(go, 'first') },
     { id: 'deposit-07', name: 'Add money · below minimum', figma: '', note: '₹50: the line under the amount turns red ("Minimum ₹100"), the button is off.', render: (go) => addMoney(go, 'first', '50') },
     { id: 'deposit-08', name: 'Add money · above maximum', figma: '', note: '₹60,00,000: red "Maximum ₹50,00,000 per deposit", the button is off. (Between ₹5,00,000 and ₹50,00,000 the line reads "Above ₹5,00,000: you’ll pay by net banking" and Add goes to deposit-22.)', render: (go) => addMoney(go, 'first', '6000000') },
@@ -885,6 +905,13 @@ export function AddBank({ usStocks = false, initial, onBack, onVerify }: {
 /* Prod's deposit footer note above the method row (deposit_footer.dart): which method suits which amount. */
 .methodNote { margin: 0; padding: var(--l3-spacing-12) var(--l3-spacing-16) 0; font: var(--l3-text-description-12); color: var(--l3-content-secondary); }
 .methodNote strong { font: var(--l3-text-label-12); color: var(--l3-content-primary); }
+
+/* Add money · offer (first-deposit offer panel). */
+.offerHeading { margin: 0; font: var(--l3-text-heading-16); color: var(--l3-content-primary); }
+.offerTitle { margin: 0; font: var(--l3-text-label-16); color: var(--l3-content-primary); }
+.offerText { margin: 0; font: var(--l3-text-description-14); color: var(--l3-content-secondary); }
+.offerValue { font: var(--l3-text-label-16); color: var(--l3-content-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.offerGain { font: var(--l3-text-label-16); color: var(--l3-content-accent-success-default); font-variant-numeric: tabular-nums; white-space: nowrap; }
 ```
 
 ### `src/flows/deposit/screens/AddMoney.tsx`
@@ -892,6 +919,9 @@ export function AddBank({ usStocks = false, initial, onBack, onVerify }: {
 ```tsx
 import { useState } from 'react'
 import { Actionbar } from '@l3/components/Actionbar'
+import { Card } from '@l3/components/Card'
+import { ListCell } from '@l3/components/ListCell'
+import { ProgressBar } from '@l3/components/ProgressBar'
 import { Aerobar } from '@l3/components/Aerobar'
 import { Button } from '@l3/components/Button'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
@@ -906,7 +936,8 @@ import { AmountDock, AmountEntry, amountValue, typeAmount } from '../../../share
 import { BankRow, type BankPickerCopy } from '../../../shared/ui/BankPicker'
 import { Screen } from '../../../shared/ui/Screen'
 import { newlyLinkedBank, startAddBank, useLinkedBanks } from '../../../shared/userStatus'
-import { depositMethod, findUpiApp, firstDepositPerks, MAX_DEPOSIT, MIN_DEPOSIT, quickAmounts, UPI_LIMIT, type DepositMethod } from '../data'
+import { freeBrokerageFor, freeOrdersFor, offerAmount, offerMinimum, offerTiers, ordersPerThousand } from '../../../shared/data/brokerageOffer'
+import { depositMethod, findUpiApp, MAX_DEPOSIT, MIN_DEPOSIT, quickAmounts, UPI_LIMIT, type DepositMethod } from '../data'
 import { t } from '../copy'
 import styles from './Deposit.module.css'
 import noteStyles from './AddMoney.module.css'
@@ -922,12 +953,21 @@ let resume: { screen: string; text: string } | undefined
  * app's whole page for how to pay (deposit-19); Select there comes back here with the amount still typed. Above the UPI
  * limit a UPI choice pays by net banking on the same bank. With no bank linked (User status → Bank accounts) the row
  * and the button ask to add one first.
+ *
+ * `offer` (deposit-28 and its states) is the first-deposit offer's own version (4 Dec, the user: not everyone can add
+ * ₹5,000 up front, so the home banner just says "Add money" and this page does the explaining). Nothing typed to start;
+ * the chips set the amount to the offer's tiers (₹2,000 … ₹25,000) instead of adding to it; and in place of the perk
+ * line, the offer for the amount typed: below ₹2,000 a progress bar to the minimum ("₹500 more to get free orders"),
+ * from ₹2,000 what you get, in two rows that keep the money and the brokerage apart — "In your wallet ₹5,000 · yours to
+ * invest or withdraw" and "Free brokerage 300 orders · worth ₹6,000, not cash."
  */
-export function AddMoney({ initial = '', first = true, balance = 0, noBank = false, onBack, onPay, onMethod, onAddBank }: {
+export function AddMoney({ initial = '', first = true, offer = false, balance = 0, noBank = false, onBack, onPay, onMethod, onAddBank }: {
   /** The amount already typed, as typed ("1000"). */
   initial?: string
   /** First deposit: shows the perks. */
   first?: boolean
+  /** The first-deposit offer's version: tier chips and the offer worked out for the amount typed. */
+  offer?: boolean
   /** The wallet balance shown as "available" in the top bar. */
   balance?: number
   onBack?: () => void
@@ -941,7 +981,8 @@ export function AddMoney({ initial = '', first = true, balance = 0, noBank = fal
 }) {
   const { screenId, back } = usePreview()
   // Back from Payment options lands here again: the amount typed before is kept.
-  const [text, setText] = useState(() => { const kept = resume; return kept && kept.screen === screenId ? kept.text : initial })
+  const [text, setText] = useState(() => { const kept = resume; return kept && kept.screen === screenId ? kept.text : (first && offerAmount() ? String(offerAmount()) : initial) })
+  // The first deposit repeats the offer for the amount typed (shared/data/brokerageOffer), so the promise stays in view.
   // Back returns to the page it was opened from (the wallet, KYC done); `onBack` only when there's none (opened from the list).
   const leave = () => { resume = undefined; if (!back?.()) onBack?.() }
   // "Add bank account" comes back here once the account is verified.
@@ -1005,14 +1046,21 @@ export function AddMoney({ initial = '', first = true, balance = 0, noBank = fal
         currency="₹"
         error={error}
         below={below}
-        chips={
+        chips={offer ? (
+          <Grid columns={4} gap="08" role="group" aria-label={t('ftux.tiersLabel')}>
+            {offerTiers.map((q) => (
+              <Button key={q} variant={q === amount ? 'primary' : 'tertiary'} size="sm" fullWidth aria-pressed={q === amount} onClick={() => setText(String(q))}>{inr(q, 0)}</Button>
+            ))}
+          </Grid>
+        ) : (
           <Grid columns={4} gap="08" role="group" aria-label={t('addMoney.quickLabel')}>
             {quickAmounts.map((q) => (
               <Button key={q} variant="tertiary" size="sm" fullWidth onClick={() => setText(String(amount + q))}>+{inr(q, 0)}</Button>
             ))}
           </Grid>
-        }
+        )}
       />
+      {offer && <OfferPanel amount={error ? 0 : amount} />}
       {/* The limits per way of paying, two check lines as in the live app (1 Dec, user). */}
       <Section paddingBlock="00" paddingInline="16">
         <Stack gap="08" aria-label={t('addMoney.limitsTitle')}>
@@ -1024,12 +1072,56 @@ export function AddMoney({ initial = '', first = true, balance = 0, noBank = fal
           ))}
         </Stack>
       </Section>
-      {first && (
+      {first && !offer && (
         <Section paddingBlock="16" paddingInline="16">
-          <Aerobar floating placement="inline" type="success" icon={<Icon icon={msCelebration} />} heading={firstDepositPerks[0]} />
+          <Aerobar floating placement="inline" type="success" icon={<Icon icon={msCelebration} />} heading={amount >= offerMinimum
+            ? t('offer.earn', { free: inr(freeBrokerageFor(amount), 0), orders: freeOrdersFor(amount).toLocaleString('en-IN') })
+            : t('offer.more', { min: inr(offerMinimum, 0) })} />
         </Section>
       )}
     </Screen>
+  )
+}
+
+/**
+ * The first-deposit offer for the amount typed (Add money · offer). Below the minimum: how far to go, on an L3 progress
+ * bar. From it: what the user gets, as two rows — the money (theirs) and the free brokerage (orders, not cash).
+ */
+function OfferPanel({ amount }: { amount: number }) {
+  if (amount < offerMinimum) {
+    const more = offerMinimum - amount
+    return (
+      <Section paddingBlock="16" paddingInline="16">
+        <Card>
+          <Stack gap="12">
+            <Stack gap="04">
+              <p className={noteStyles.offerTitle}>
+                {amount === 0 ? t('ftux.startTitle', { min: inr(offerMinimum, 0) }) : t('ftux.moreTitle', { more: inr(more, 0) })}
+              </p>
+              <p className={noteStyles.offerText}>{t('ftux.rate', { count: ordersPerThousand })}</p>
+            </Stack>
+            <ProgressBar value={(amount / offerMinimum) * 100} size="md" label={t('ftux.progressLabel')} valueText={t('ftux.progressValue', { amount: inr(amount, 0), min: inr(offerMinimum, 0) })} />
+          </Stack>
+        </Card>
+      </Section>
+    )
+  }
+  const orders = freeOrdersFor(amount).toLocaleString('en-IN')
+  return (
+    <Section paddingBlock="16" paddingInline="16">
+      <Stack gap="08">
+        <p className={noteStyles.offerHeading}>{t('ftux.getTitle')}</p>
+        <Card padding="none">
+          <ListCell multiline label={t('ftux.wallet')} description={t('ftux.walletNote')} trailing={<span className={noteStyles.offerValue}>{inr(amount, 0)}</span>} />
+          <ListCell
+            multiline
+            label={t('ftux.free')}
+            description={t('ftux.freeNote', { worth: inr(freeBrokerageFor(amount), 0) })}
+            trailing={<span className={noteStyles.offerGain}>{t('ftux.orders', { count: orders })}</span>}
+          />
+        </Card>
+      </Stack>
+    </Section>
   )
 }
 ```
@@ -1669,6 +1761,44 @@ export function makeCopy<Copy extends Record<string, string>>(flow: string, copy
 ��̐�Xdӯ���u�C�ޣ8Q ��z<e�@�ȇe�D$�/��-l.(  
 ���  lŻ�- (Hbk � � �� �V����$�6  [�.x 
 ���  lŻ�- (Hbk ����E�}R�    IEND�B`�
+```
+
+### `src/shared/data/brokerageOffer.ts`
+
+```ts
+/**
+ * First-deposit offer (4 Dec, PM brief "deposit nudge"): once the Lemonn KYC is done, adding money to the wallet earns
+ * free brokerage worth 1.2× the deposit (add ₹5,000 → ₹6,000 of brokerage you won't pay, about 300 orders at ₹20).
+ * It is not cash: it can't be withdrawn or invested, it only cancels brokerage fees. Shared by the Stocks home (the
+ * offer card) and Add money (the deposit), which keeps the picked amount and repeats the offer.
+ *
+ * Sample numbers — prod would read the tiers, ratio and the user's per-order brokerage from the offer API.
+ */
+
+/** The amounts the card offers (₹). */
+export const offerTiers = [2000, 5000, 10000, 25000] as const
+/** The one picked to start with. */
+export const offerDefault = 5000
+/** Smallest deposit that earns the offer. */
+export const offerMinimum = offerTiers[0]
+/** Free brokerage per ₹1 added. */
+export const OFFER_RATIO = 1.2
+/** Brokerage per order (₹), to turn the free brokerage into a count of orders. */
+export const BROKERAGE_PER_ORDER = 20
+
+/** Free brokerage (₹) for adding `amount`; 0 below the minimum. */
+export const freeBrokerageFor = (amount: number) => (amount >= offerMinimum ? Math.round(amount * OFFER_RATIO) : 0)
+/** About how many orders it covers. */
+export const freeOrdersFor = (amount: number) => Math.floor(freeBrokerageFor(amount) / BROKERAGE_PER_ORDER)
+/** Free orders for every ₹1,000 added (60): the home banners say it this way, so no one is asked for a fixed amount. */
+export const ordersPerThousand = Math.floor((1000 * OFFER_RATIO) / BROKERAGE_PER_ORDER)
+
+// The amount picked on the card, handed to Add money (one screen to the next in the prototype).
+let picked: number | undefined
+/** No amount (the V2 / V3 banners' Add money): Add money starts empty. */
+export const pickOfferAmount = (amount?: number) => { picked = amount }
+/** The amount picked on the offer card (Add money starts at it), if the user came from the card. */
+export const offerAmount = () => picked
 ```
 
 ### `src/shared/data/companies.ts`
