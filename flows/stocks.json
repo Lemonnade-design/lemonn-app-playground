@@ -445,6 +445,8 @@
     "src/flows/stocks/components/DepositOfferStory.tsx",
     "src/flows/stocks/components/DepositRewardEnvelope.module.css",
     "src/flows/stocks/components/DepositRewardEnvelope.tsx",
+    "src/flows/stocks/components/DepositRewardReveal.module.css",
+    "src/flows/stocks/components/DepositRewardReveal.tsx",
     "src/flows/stocks/components/DepositRewardStory.module.css",
     "src/flows/stocks/components/DepositRewardStory.tsx",
     "src/flows/stocks/components/DepositRewardTakeover.module.css",

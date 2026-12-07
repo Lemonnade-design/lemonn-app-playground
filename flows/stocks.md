@@ -481,6 +481,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-07 — Reward sheet V2 redrawn (the user: it felt broken; the envelope can float, no base): a compact envelope in the middle of the dimmed Home, bobbing gently — back, a rounded flap opening upward behind the card, the card standing out of it, a front pocket with the classic V carrying "Add ₹5,000 to claim" · "₹0 brokerage on your next 300 orders"; "Free brokerage unlocked" above, Claim now floating below, ✕ top right. The nav bar takes the dim's page colour (preview: `data-nav-surface` 'primary'). FLAG: hand-made envelope and card.
 - 2026-12-07 — Reward sheet V2 recoloured (the user): the card is success green (white text), the envelope the page's greys (inside tertiary, flap and pocket quaternary → tertiary, a 1px light edge along the V), square top corners so the flap meets the body edge to edge; a soft success-green glow behind it, pulsing slowly, so it stands out in dark. Pocket text content-primary / secondary.
 - 2026-12-07 — Reward sheet V2: the envelope is white paper in both themes (no grey; text on it static black / 60%), the card stays green and sits 20 deeper; behind it green god rays turn slowly over the pulsing glow (as V1's rays).
+- 2026-12-07 — Reward sheet V3 · Reveal, the new default (the user, after a sports app's "badge unlocked" video): full screen in the page surface, not a sheet; one reveal. The reward card rises in locked (grey, a lock, the amount blurred) on turning grey rays, shakes as it charges, then flashes (bloom, shock rings, sparks): it turns green with a pop, ₹0 → ₹6,000 counts up, confetti bursts and falls, the rays turn green; "Reward unlocked" · "Free brokerage unlocked" · the add / free / orders line fade in, Claim now at the bottom, ✕ top right. The card: success green with a guilloche pattern, a discount seal, Welcome reward · ₹6,000 · free brokerage, a perforation with notches, Orders at ₹0 300 · Add to claim ₹5,000, a shine now and then. Setting: Reward sheet look V3 / V2 / V1. FLAG: hand-made overlay, card, confetti and rays (DepositRewardReveal).
 - 2026-11-28 · Screens reached only inside another screen (a tab, filter, sheet or setting) are marked `stateOf` that screen, so `npm run where -- --unlinked` lists only screens no tap reaches.
 - 2026-11-28 · Stock page: the holdings card, View Order History and Boost SIP sit 16 apart. The card's footer is now the F&O positions TP/SL strip, tappable as a whole. New "TP/SL set on holding" setting (`stockTpsl`, off by default) shows the applied state: green with a tick, "TP (₹…) • SL (₹…)" and "Qty 2/2 ›" (sample TP +8% / SL −5% of the average, `stockHolding`).
 - 2026-11-28 · Stock page: Your Holdings card at the top of Overview (Total / 1D Returns switch; quantity, avg. price, returns %, current, invested, returns; Protect your order · Set TP/SL → the sell pad; View Order History, no screen yet), behind the "Holds this stock" setting (on by default). Sample holding: 2 shares (`stockHolding`, data.ts).
@@ -23133,6 +23134,660 @@ export function DepositRewardEnvelope({ onClaim, onClose }: {
 }
 ```
 
+### `src/flows/stocks/components/DepositRewardReveal.module.css`
+
+```css
+/*
+ * The reward takeover V3, the reveal (DepositRewardReveal.tsx): full screen in the page's own surface; the reward card
+ * in the middle on turning rays, locked and grey, then flash → colour → confetti; the text under it, Claim now at the
+ * bottom. Success green; the card's text white in both themes.
+ * Base styles are the END state (what reduced motion shows); every animation plays from its start with fill `both`.
+ * FLAG: hand-made overlay, card, rays, sparks and confetti (no L3 celebration). Tokens only; masks are alpha only
+ * (black is not a colour on screen).
+ */
+.layer {
+  --reveal: 1500ms; /* the flash: keep in step with REVEAL_MS */
+  position: absolute;
+  z-index: var(--app-layer-sheet);
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bg {
+  position: absolute;
+  inset: 0;
+  background: var(--l3-surface-primary); /* full screen: Home is gone, not dimmed */
+  animation: fadeIn 300ms var(--l3-motion-easing-standard) both;
+}
+
+.close {
+  position: absolute;
+  z-index: 2;
+  top: var(--l3-spacing-16);
+  right: var(--l3-spacing-16);
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-32);
+  height: var(--l3-size-32);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light);
+  color: var(--l3-content-primary);
+  cursor: pointer;
+  animation: fadeIn 300ms var(--l3-motion-easing-standard) calc(var(--reveal) + 600ms) both;
+}
+
+.content {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--l3-spacing-40);
+  padding: var(--l3-spacing-48) var(--l3-spacing-24) 0;
+}
+
+/* The stage: the card, with every effect centred on it. */
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--l3-spacing-96) * 3 + var(--l3-spacing-24));
+}
+
+.raysOff,
+.raysOn,
+.glow,
+.flash,
+.ring,
+.sparks,
+.confetti {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+}
+
+/* Rays: thin beams fanning out from the card, fading at their ends, turning slowly. Grey while locked, green after. */
+.raysOff,
+.raysOn {
+  width: calc(var(--l3-spacing-96) * 7);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -3.5) 0 0 calc(var(--l3-spacing-96) * -3.5);
+  border-radius: var(--l3-radius-full);
+  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 75%);
+  mask: radial-gradient(closest-side, black 10%, transparent 75%);
+}
+
+.raysOff {
+  background: repeating-conic-gradient(color-mix(in srgb, var(--l3-content-secondary) 10%, transparent) 0 4deg, transparent 4deg 15deg);
+  opacity: 0;
+  animation:
+    raysOff var(--reveal) var(--l3-motion-easing-standard) both,
+    turn 60s linear infinite;
+}
+
+.raysOn {
+  background: repeating-conic-gradient(color-mix(in srgb, var(--l3-surface-accent-success-default) 30%, transparent) 0 5deg, transparent 5deg 15deg);
+  animation:
+    fadeIn 500ms var(--l3-motion-easing-standard) var(--reveal) both,
+    turn 60s linear infinite;
+}
+
+/* The light behind the card: a little while it charges, full once it's unlocked; it breathes after. */
+.glow {
+  width: calc(var(--l3-spacing-96) * 4);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -2) 0 0 calc(var(--l3-spacing-96) * -2);
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--l3-surface-accent-success-default) 55%, transparent), color-mix(in srgb, var(--l3-surface-accent-success-default) 15%, transparent) 60%, transparent);
+  animation:
+    glowIn calc(var(--reveal) + 200ms) var(--l3-motion-easing-standard) both,
+    breathe 2800ms var(--l3-motion-easing-standard) calc(var(--reveal) + 400ms) infinite alternate;
+}
+
+/* The flash: a bloom that swells over the card and clears. */
+.flash {
+  width: calc(var(--l3-spacing-96) * 3);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -1.5) 0 0 calc(var(--l3-spacing-96) * -1.5);
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(closest-side, var(--l3-surface-accent-success-light), color-mix(in srgb, var(--l3-surface-accent-success-default) 50%, transparent) 50%, transparent);
+  opacity: 0;
+  animation: flash 650ms var(--l3-motion-easing-decelerate) calc(var(--reveal) - 60ms) both;
+}
+
+/* The shock rings: a circle racing out from the card. */
+.ring {
+  width: calc(var(--l3-spacing-96) * 2);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -1) 0 0 calc(var(--l3-spacing-96) * -1);
+  border: 2px solid var(--l3-surface-accent-success-default); /* 2px hairline */
+  border-radius: var(--l3-radius-full);
+  opacity: 0;
+  animation: ring 800ms var(--l3-motion-easing-decelerate) var(--reveal) both;
+}
+
+.ring[data-late] {
+  border-width: 1px; /* 1px hairline */
+  animation-duration: 1200ms;
+  animation-delay: calc(var(--reveal) + 150ms);
+}
+
+/* Sparks: short lines shooting out all round. */
+.sparks > i {
+  position: absolute;
+  top: calc(-1 * var(--l3-spacing-12));
+  left: -1px; /* centres a 2px line */
+  width: 2px; /* 2px hairline */
+  height: var(--l3-spacing-24);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-accent-success-default);
+  opacity: 0;
+  transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96) * 1.6));
+  animation: spark 550ms var(--l3-motion-easing-decelerate) var(--reveal) both;
+}
+
+/* The bob once it has landed. */
+.float {
+  animation: bob 3400ms var(--l3-motion-easing-standard) calc(var(--reveal) + 1200ms) infinite alternate;
+}
+
+/* Rises in, then pops at the unlock. */
+.cardWrap {
+  filter: drop-shadow(0 var(--l3-spacing-12) var(--l3-spacing-24) color-mix(in srgb, var(--l3-surface-accent-success-default) 35%, transparent));
+  animation:
+    rise 650ms var(--l3-motion-easing-decelerate) 150ms both,
+    pop 550ms var(--l3-motion-easing-ai-pop) var(--reveal);
+}
+
+/*
+ * The card: success green with a banknote-like guilloche, a seal, the amount, a perforation with a notch on each
+ * side, and the details under it. Locked it is grey (a filter) with a lock in the middle; it shakes as it charges.
+ */
+.card {
+  --tear: 68%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 1.6;
+  padding: var(--l3-spacing-20);
+  overflow: hidden;
+  border-radius: var(--l3-radius-20);
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--l3-static-white) 22%, transparent), transparent 55%),
+    linear-gradient(140deg, var(--l3-surface-accent-success-default), color-mix(in srgb, var(--l3-surface-accent-success-default) 65%, var(--l3-content-accent-success-default)));
+  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
+  -webkit-mask:
+    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
+  animation:
+    charge 600ms var(--l3-motion-easing-standard) calc(var(--reveal) - 650ms),
+    unlock 450ms var(--l3-motion-easing-standard) calc(var(--reveal) - 40ms) both;
+}
+
+/* Guilloche: two sets of fine rings, from the top right and the bottom left, fading toward the middle. */
+.pattern {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--l3-static-white) 14%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
+    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--l3-static-white) 10%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
+  -webkit-mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
+  mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
+  pointer-events: none;
+}
+
+/* A shine passing over the card, now and then. */
+.shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--l3-static-white) 35%, transparent), transparent);
+  transform: translateX(-130%) skewX(-14deg);
+  pointer-events: none;
+  animation: shine 4200ms var(--l3-motion-easing-standard) calc(var(--reveal) + 500ms) infinite;
+}
+
+.cardTop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cardLabel,
+.amount,
+.noun,
+.key,
+.value {
+  position: relative;
+  margin: 0;
+}
+
+.cardLabel {
+  font: var(--l3-text-heading-12);
+  opacity: 0.9;
+}
+
+/* The seal: a discount badge in a ring. */
+.seal {
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-40);
+  height: var(--l3-size-40);
+  border-radius: var(--l3-radius-full);
+  background: color-mix(in srgb, var(--l3-static-white) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l3-static-white) 45%, transparent); /* 1px hairline */
+}
+
+.amount {
+  margin-top: auto;
+  font: var(--l3-text-heading-36);
+  font-variant-numeric: tabular-nums;
+  animation: unblur 400ms var(--l3-motion-easing-decelerate) var(--reveal) both; /* hidden while locked */
+}
+
+.noun {
+  margin-bottom: var(--l3-spacing-16);
+  font: var(--l3-text-heading-16);
+  opacity: 0.9;
+}
+
+/* The perforation, notch to notch. */
+.tear {
+  position: absolute;
+  top: var(--tear);
+  right: var(--l3-spacing-16);
+  left: var(--l3-spacing-16);
+  border-top: 1px dashed color-mix(in srgb, var(--l3-static-white) 50%, transparent); /* 1px hairline */
+}
+
+.cardBottom {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding-top: var(--l3-spacing-04);
+}
+
+.cardBottom > [data-end] {
+  text-align: end;
+}
+
+.key {
+  font: var(--l3-text-description-10);
+  opacity: 0.8;
+}
+
+.value {
+  font: var(--l3-text-heading-14);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The lock, on the card while it's locked. */
+.lock {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-56);
+  height: var(--l3-size-56);
+  margin: calc(-1 * var(--l3-size-56) / 2) 0 0 calc(-1 * var(--l3-size-56) / 2);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  color: var(--l3-content-primary);
+  box-shadow: var(--l3-shadow-elevation-medium);
+  opacity: 0;
+  animation: lockOff 300ms var(--l3-motion-easing-accelerate) calc(var(--reveal) - 120ms) both;
+}
+
+/* Confetti: flies out from the card, then drifts down and fades. Distances are in steps of 4. */
+.confetti > i {
+  position: absolute;
+  width: var(--l3-spacing-06);
+  height: var(--l3-spacing-10);
+  margin: calc(-1 * var(--l3-spacing-04)) 0 0 calc(-1 * var(--l3-spacing-02));
+  border-radius: 1px; /* a paper corner */
+  opacity: 0;
+  animation: confetti var(--dur) cubic-bezier(0.15, 0.7, 0.3, 1) calc(var(--reveal) + var(--d)) both;
+}
+
+.confetti > i[data-round] {
+  width: var(--l3-spacing-06);
+  height: var(--l3-spacing-06);
+  border-radius: var(--l3-radius-full);
+}
+
+.confetti > i[data-c='0'] { background: var(--l3-surface-accent-success-default); }
+.confetti > i[data-c='1'] { background: var(--l3-surface-accent-brand-default); }
+.confetti > i[data-c='2'] { background: var(--l3-surface-accent-warning-default); }
+.confetti > i[data-c='3'] { background: var(--l3-content-accent-success-default); }
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  text-align: center;
+}
+
+.eyebrow,
+.title,
+.sub {
+  margin: 0;
+  animation: textIn 600ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 250ms + var(--i, 0) * 120ms) both;
+}
+
+.eyebrow {
+  color: var(--l3-content-accent-success-default);
+  font: var(--l3-text-heading-14);
+}
+
+.title {
+  --i: 1;
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-28);
+}
+
+.sub {
+  --i: 2;
+  max-width: calc(var(--l3-spacing-96) * 3);
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-14);
+}
+
+.dock {
+  position: relative;
+  padding: var(--l3-spacing-16);
+  animation: textIn 500ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 700ms) both;
+}
+
+/* Closing: everything fades and drops a little. */
+.layer[data-closing] .bg,
+.layer[data-closing] .close,
+.layer[data-closing] .dock {
+  animation: fadeOut 260ms var(--l3-motion-easing-standard) both;
+}
+
+.layer[data-closing] .content {
+  animation: sinkDown 260ms var(--l3-motion-easing-standard) both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+}
+
+@keyframes fadeOut {
+  to { opacity: 0; }
+}
+
+@keyframes sinkDown {
+  to { opacity: 0; transform: translateY(var(--l3-spacing-32)); }
+}
+
+@keyframes turn {
+  to { transform: rotate(1turn); }
+}
+
+/* Grey rays: in with the page, out at the unlock. */
+@keyframes raysOff {
+  0% { opacity: 0; }
+  25%, 90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes glowIn {
+  0%, 45% { opacity: 0; transform: scale(0.6); }
+  85% { opacity: 0.35; transform: scale(0.8); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes breathe {
+  to { opacity: 0.75; transform: scale(1.06); }
+}
+
+@keyframes flash {
+  0% { opacity: 0; transform: scale(0.3); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.7); }
+}
+
+@keyframes ring {
+  0% { opacity: 0; transform: scale(0.4); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: scale(2.4); }
+}
+
+@keyframes spark {
+  0% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-64))) scaleY(0.4); }
+  20% { opacity: 1; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96))) scaleY(1); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96) * 1.6)) scaleY(0.3); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(var(--l3-spacing-48)) scale(0.85); }
+}
+
+@keyframes pop {
+  35% { transform: scale(1.1); }
+}
+
+@keyframes bob {
+  to { transform: translateY(calc(-1 * var(--l3-spacing-08))); }
+}
+
+/* Charging: a tight shake that builds. */
+@keyframes charge {
+  0%, 100% { transform: none; }
+  15% { transform: rotate(-1deg); }
+  30% { transform: rotate(1.5deg); }
+  45% { transform: rotate(-2deg) scale(1.01); }
+  60% { transform: rotate(2.5deg) scale(1.02); }
+  75% { transform: rotate(-3deg) scale(1.03); }
+  90% { transform: rotate(2deg) scale(1.03); }
+}
+
+/* Grey → colour, with a bright beat in between. */
+@keyframes unlock {
+  0% { filter: grayscale(1) brightness(0.9); }
+  40% { filter: grayscale(0) brightness(1.5); }
+  100% { filter: none; }
+}
+
+@keyframes unblur {
+  from { filter: blur(var(--l3-spacing-08)); }
+}
+
+@keyframes lockOff {
+  0% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+@keyframes confetti {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.4); }
+  2% { opacity: 1; }
+  30% { transform: translate(calc(var(--x) * var(--l3-spacing-04)), calc(var(--y) * var(--l3-spacing-04))) rotate(calc(var(--spin) * 0.4)) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--x) * var(--l3-spacing-04) * 1.25), calc((var(--y) + var(--fall)) * var(--l3-spacing-04))) rotate(var(--spin)) scale(1); }
+}
+
+@keyframes shine {
+  0% { transform: translateX(-130%) skewX(-14deg); }
+  35%, 100% { transform: translateX(330%) skewX(-14deg); }
+}
+
+@keyframes textIn {
+  from { opacity: 0; filter: blur(var(--l3-spacing-06)); transform: translateY(var(--l3-spacing-12)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .layer *,
+  .layer *::before,
+  .layer *::after {
+    animation: none !important;
+  }
+}
+```
+
+### `src/flows/stocks/components/DepositRewardReveal.tsx`
+
+```tsx
+/**
+ * The reward takeover, V3: the reveal (7 Dec, the user, after a sports app's "badge unlocked" video: a locked badge
+ * charges up, flashes, turns to colour with confetti, rays and the name under it). Full screen over Home, not a sheet;
+ * one reveal, because there is one thing to show: ₹6,000 of free brokerage. Pick V1 / V2 / V3 in the prototype
+ * settings (Home → Reward sheet look).
+ *
+ * Plays once as it opens (REVEAL_MS is the flash):
+ *  1. the page dims to its own surface, grey rays turn slowly; the reward card rises in, locked (grey, a lock on it);
+ *  2. it charges: a small shake, a green glow building behind it;
+ *  3. the flash: a bloom, a shock ring, sparks shooting out; the lock drops, the card snaps to colour with a pop, ₹0 →
+ *     ₹6,000 counts up, confetti bursts out and falls, the rays turn green;
+ *  4. "Reward unlocked", "Free brokerage unlocked" and the line under it fade in, then Claim now.
+ * The card: success green, a fine guilloche pattern like a banknote, a discount seal, "Welcome reward", ₹6,000 free
+ * brokerage; a perforation with notches; under it the orders at ₹0 and the amount to add. A shine passes over it now
+ * and then.
+ * Claim now (primary: it opens the claim sheet, no money moves yet) → the claim sheet; ✕ or Esc → Home. Both play
+ * the closing animation first. The nav bar takes the page colour (data-nav-surface="primary").
+ * Reduced motion: the unlocked card and the text in place, no confetti.
+ * FLAG: hand-made overlay, card, confetti and rays (no L3 celebration / reward card).
+ */
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { msClose, msLockFill, msPercentDiscountFill } from '@l3/icons/material'
+import { formatInr } from '../../../shared/money'
+import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
+import { useCountUp } from './DepositOfferCard'
+import { t } from '../copy'
+import styles from './DepositRewardReveal.module.css'
+
+const inr = (n: number) => formatInr(n, { decimals: 0 })
+const CLOSE_MS = 260
+/** When the card unlocks (ms after opening): the flash, the colour, the count-up and the confetti. Keep in step with
+ *  --reveal in the CSS. */
+const REVEAL_MS = 1500
+const TITLE_ID = 'deposit-reward-reveal-title'
+const SPARKS = 12
+const CONFETTI = 44
+
+type Piece = { x: number, y: number, fall: number, spin: number, delay: number, dur: number, colour: number, round: boolean }
+
+/** The confetti, spread evenly round the card with a little jitter: where each piece flies, how far it then falls. */
+function makeConfetti(): Piece[] {
+  return Array.from({ length: CONFETTI }, (_, i) => {
+    const angle = (i / CONFETTI) * Math.PI * 2 + Math.random() * 0.4
+    const reach = 18 + Math.random() * 26 // in steps of 4 (spacing-04): 72 to 176 out
+    return {
+      x: Math.cos(angle) * reach,
+      y: Math.sin(angle) * reach * 0.8 - 8, // a little upward overall, as a burst
+      fall: 30 + Math.random() * 40,
+      spin: (Math.random() - 0.5) * 900,
+      delay: Math.random() * 120,
+      dur: 2000 + Math.random() * 1200,
+      colour: i % 4,
+      round: i % 5 === 0,
+    }
+  })
+}
+
+export function DepositRewardReveal({ onClaim, onClose }: {
+  /** Claim now → the claim sheet over Home. */
+  onClaim: () => void
+  /** ✕ / Esc → Home. */
+  onClose: () => void
+}) {
+  const [closing, setClosing] = useState(false)
+  const leave = (then: () => void) => {
+    if (closing) return
+    setClosing(true)
+    window.setTimeout(then, CLOSE_MS)
+  }
+  const free = freeBrokerageFor(offerDefault)
+  const shown = useCountUp(free, REVEAL_MS)
+  const confetti = useMemo(makeConfetti, [])
+  const close = useRef<HTMLButtonElement>(null)
+  useEffect(() => { close.current?.focus({ preventScroll: true }) }, [])
+
+  return (
+    <div className={styles.layer} data-closing={closing || undefined} data-nav-surface="primary" onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
+      <div className={styles.bg} aria-hidden="true" />
+      <button ref={close} type="button" className={styles.close} onClick={() => leave(onClose)} aria-label={t('takeover.close')}>
+        <Icon icon={msClose} size={18} />
+      </button>
+      <section className={styles.content} role="dialog" aria-modal="true" aria-labelledby={TITLE_ID}>
+        <div className={styles.stage}>
+          <span className={styles.raysOff} aria-hidden="true" />
+          <span className={styles.raysOn} aria-hidden="true" />
+          <span className={styles.glow} aria-hidden="true" />
+          <span className={styles.flash} aria-hidden="true" />
+          <span className={styles.ring} aria-hidden="true" />
+          <span className={styles.ring} data-late aria-hidden="true" />
+          <span className={styles.sparks} aria-hidden="true">
+            {Array.from({ length: SPARKS }, (_, i) => <i key={i} style={{ '--a': `${(i * 360) / SPARKS}deg` } as CSSProperties} />)}
+          </span>
+          <div className={styles.float}>
+            <div className={styles.cardWrap}>
+              <div className={styles.card}>
+                <span className={styles.pattern} aria-hidden="true" />
+                <span className={styles.shine} aria-hidden="true" />
+                <div className={styles.cardTop}>
+                  <p className={styles.cardLabel}>{t('claim.eyebrow')}</p>
+                  <span className={styles.seal} aria-hidden="true"><Icon icon={msPercentDiscountFill} size={20} /></span>
+                </div>
+                <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
+                <p className={styles.noun}>{t('claim.noun')}</p>
+                <span className={styles.tear} aria-hidden="true" />
+                <div className={styles.cardBottom}>
+                  <div>
+                    <p className={styles.key}>{t('reveal.orders')}</p>
+                    <p className={styles.value}>{freeOrdersFor(offerDefault).toLocaleString('en-IN')}</p>
+                  </div>
+                  <div data-end>
+                    <p className={styles.key}>{t('reveal.add')}</p>
+                    <p className={styles.value}>{inr(offerDefault)}</p>
+                  </div>
+                </div>
+                <span className={styles.lock} aria-hidden="true"><Icon icon={msLockFill} size={24} /></span>
+              </div>
+            </div>
+          </div>
+          <span className={styles.confetti} aria-hidden="true">
+            {confetti.map((p, i) => (
+              <i
+                key={i}
+                data-c={p.colour}
+                data-round={p.round || undefined}
+                style={{ '--x': p.x, '--y': p.y, '--fall': p.fall, '--spin': `${p.spin}deg`, '--d': `${p.delay}ms`, '--dur': `${p.dur}ms` } as CSSProperties}
+              />
+            ))}
+          </span>
+        </div>
+        <div className={styles.text}>
+          <p className={styles.eyebrow}>{t('reveal.eyebrow')}</p>
+          <h2 id={TITLE_ID} className={styles.title}>{t('takeover.title')}</h2>
+          <p className={styles.sub}>{t('takeover.sub', { add: inr(offerDefault), free: inr(free), count: freeOrdersFor(offerDefault).toLocaleString('en-IN') })}</p>
+        </div>
+      </section>
+      <div className={styles.dock}>
+        <Button variant="primary" size="lg" fullWidth onClick={() => leave(onClaim)}>{t('claim.cta')}</Button>
+      </div>
+    </div>
+  )
+}
+```
+
 ### `src/flows/stocks/components/DepositRewardStory.module.css`
 
 ```css
@@ -34050,6 +34705,9 @@ export function useLiveHeatmap(symbols: string[] = heatSymbols): HeatValue[] {
   "takeover.title": "Free brokerage unlocked",
   "takeover.sub": "Add {add} and get {free} free brokerage: ₹0 brokerage on your next {count} orders",
   "takeover.close": "Close",
+  "reveal.eyebrow": "Reward unlocked",
+  "reveal.orders": "Orders at ₹0",
+  "reveal.add": "Add to claim",
   "story6.label": "Your KYC is complete. ₹0 brokerage: add {add} and get {amount} free brokerage. Any amount counts, your money stays yours.",
   "story6.zero": "₹0 brokerage",
   "story6.unlocked": "Unlocked on your first deposit",
@@ -34677,7 +35335,7 @@ export const stocks: Flow = {
     { id: 'depositOffer', group: 'Home', label: 'First deposit offer', values: [{ value: 'v6', label: 'V6 · Coupon reel' }, { value: 'v5', label: 'V5 · Reward story' }, { value: 'v4', label: 'V4 · Claim reward' }, { value: 'v3', label: 'V3 · Story' }, { value: 'v2', label: 'V2 · Dark banner' }, { value: 'v1', label: 'V1 · Card' }], default: 'v6', floatOn: HOME_SCREEN_IDS },
     { id: 'etfFlags', group: 'Home', label: 'ETF region flags', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off' },
     { id: 'rewardTakeover', group: 'Home', label: 'Reward bottom sheet', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'on', floatOn: HOME_SCREEN_IDS },
-    { id: 'rewardSheetLook', group: 'Home', label: 'Reward sheet look', showIf: { rewardTakeover: ['on'] }, values: [{ value: 'v2', label: 'V2 · Envelope' }, { value: 'v1', label: 'V1 · Green light' }], default: 'v2', floatOn: HOME_SCREEN_IDS },
+    { id: 'rewardSheetLook', group: 'Home', label: 'Reward sheet look', showIf: { rewardTakeover: ['on'] }, values: [{ value: 'v3', label: 'V3 · Reveal' }, { value: 'v2', label: 'V2 · Envelope' }, { value: 'v1', label: 'V1 · Green light' }], default: 'v3', floatOn: HOME_SCREEN_IDS },
     { id: 'switchGuide', group: 'Home', label: 'Market switch guide', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off' },
   ],
   screens: [
@@ -35731,6 +36389,7 @@ import { DepositRewardStory } from '../components/DepositRewardStory'
 import { DepositCouponReel } from '../components/DepositCouponReel'
 import { DepositRewardTakeover } from '../components/DepositRewardTakeover'
 import { DepositRewardEnvelope } from '../components/DepositRewardEnvelope'
+import { DepositRewardReveal } from '../components/DepositRewardReveal'
 import { offerDefault } from '../../../shared/data/brokerageOffer'
 import { DepositClaimSheet } from '../sheets/DepositClaimSheet'
 import { TransferStatusCard } from '../components/us/TransferProgress'
@@ -35941,7 +36600,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   // The reward takeover: open on landing (every app open) or on its own screen; shown only once KYC is done (below).
   const takeoverOn = useFlowOption('stocks', 'rewardTakeover', 'on') === 'on'
   // V2 · Envelope (a card out of an envelope) or V1 · Green light.
-  const takeoverLook = useFlowOption('stocks', 'rewardSheetLook', 'v2')
+  const takeoverLook = useFlowOption('stocks', 'rewardSheetLook', 'v3')
   const [takeover, setTakeover] = useState(() => showTakeover || (takeoverOn && !takeoverSeen()))
   const endTakeover = (then?: () => void) => { markTakeoverSeen(); setTakeover(false); then?.() }
   // The floating toggle: switched on, it opens straight away (to look at it again); off, it closes.
@@ -36527,7 +37186,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
 
   return (
     <Screen
-      sheet={sheet ?? (risk ? <RiskDisclosureSheet onAgree={agreeRisk} onClose={() => { setRisk(false); switchTo('in') }} /> : explaining ? <DepositProgressSheet deposits={depositsOnTheWay} onClose={() => setExplaining(false)} onRetry={onUsAddMoney} /> : claiming && onDepositOffer ? <DepositClaimSheet key={claimAt} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} /> : takeoverOpen ? (takeoverLook === 'v1' ? <DepositRewardTakeover onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : <DepositRewardEnvelope key="envelope" onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} />) : intro && f1 ? introSheet : guiding && <MarketSwitchGuide key={version.id} onView={() => switchInPage('us')} onClose={() => setGuideDoneFor(version.id)} />)}
+      sheet={sheet ?? (risk ? <RiskDisclosureSheet onAgree={agreeRisk} onClose={() => { setRisk(false); switchTo('in') }} /> : explaining ? <DepositProgressSheet deposits={depositsOnTheWay} onClose={() => setExplaining(false)} onRetry={onUsAddMoney} /> : claiming && onDepositOffer ? <DepositClaimSheet key={claimAt} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} /> : takeoverOpen ? (takeoverLook === 'v1' ? <DepositRewardTakeover onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v3' ? <DepositRewardReveal key="reveal" onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : <DepositRewardEnvelope key="envelope" onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} />) : intro && f1 ? introSheet : guiding && <MarketSwitchGuide key={version.id} onView={() => switchInPage('us')} onClose={() => setGuideDoneFor(version.id)} />)}
       toast={showToast && <Aerobar type="success" floating icon={<Icon icon={msCheckCircle} />} heading={t('us.ready.title')} paragraph={t('us.ready.subtitle')} duration={3000} action={{ label: t('us.ready.ok'), onClick: () => setToastGone(true) }} onDismiss={() => setToastGone(true)} />}
       bottom={<MainNav value="stocks" onChange={onTab} />}
     >
