@@ -509,6 +509,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-07 — Every gold card is softer (the user: "make all golden cards softer"): `--app-gold-metal` itself is now the gentle gradient (no bright band) — reward sheets V1–V8, the claim sheet ticket, the V5 / V6 banners and the coupon reel; V3, V4 and V6's cards blur it a little as V5 and V8 do; V7's foil sheen is fainter and wider.
 - 2026-12-07 — Reward sheet V7 · Golden ticket archived (the user): out of the picker and Home; its files are in `archive/` (not imported). A saved V7 plays V8 · Stamp.
 - 2026-12-07 — V5 · Unseal: the seal is peeled off, not broken (the user), the way a page turns in our One Library app: a fold sweeps across the sticker from its lower right; the stuck part darkens where it rolls under; the peeled part shows its back (dark like the front, the user), shaded at the curl, with a soft shadow; once free it carries on up and away. Starts 0.5 s, free by 0.71 s, gone by 0.92 s (2× faster than first built, the user).
+- 2026-12-07 — V5 · Reward story banner paused (the user): Home shows only its final look — the reward scene, ₹6,000 in full, no story bars or motion — because the full-page reward takeover already plays the reveal and two would repeat it. The animation stays in the code (`animated`, on by default; Home passes `animated={false}`).
 - 2026-11-28 · Screens reached only inside another screen (a tab, filter, sheet or setting) are marked `stateOf` that screen, so `npm run where -- --unlinked` lists only screens no tap reaches.
 - 2026-11-28 · Stock page: the holdings card, View Order History and Boost SIP sit 16 apart. The card's footer is now the F&O positions TP/SL strip, tappable as a whole. New "TP/SL set on holding" setting (`stockTpsl`, off by default) shows the applied state: green with a tick, "TP (₹…) • SL (₹…)" and "Qty 2/2 ›" (sample TP +8% / SL −5% of the average, `stockHolding`).
 - 2026-11-28 · Stock page: Your Holdings card at the top of Overview (Total / 1D Returns switch; quantity, avg. price, returns %, current, invested, returns; Protect your order · Set TP/SL → the sell pad; View Order History, no screen yet), behind the "Holds this stock" setting (on by default). Sample holding: 2 shares (`stockHolding`, data.ts).
@@ -27298,6 +27299,20 @@ export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold' }: {
   animation-play-state: paused;
 }
 
+/* Still (animated={false}: paused on Home, 7 Dec, the user — the takeover already plays the reveal): the final look,
+   as reduced motion shows it. */
+.card[data-still] .scene,
+.card[data-still] .reward,
+.card[data-still] .bars {
+  transition: none;
+}
+
+.card[data-still] *,
+.card[data-still] *::before,
+.card[data-still] *::after {
+  animation: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .scene,
   .reward,
@@ -27326,7 +27341,9 @@ export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold' }: {
  *  3. rests on the reward (the V4 poster): "Add ₹5,000 to claim" (7 Dec, the user: say how much) · ₹6,000 (counts up) / free brokerage, beside the ticket
  *     "₹0 on 300 orders" on a turning burst, then Claim now (primary: it opens the claim sheet, no money moves yet).
  * Each fact is said once, across the three scenes. Screen readers get the whole story once, as the banner's label.
- * Reduced motion: straight to scene 3.
+ * Reduced motion, or animated={false}: straight to scene 3, still.
+ * Paused on Home for now (7 Dec, the user): the full-page reward takeover already plays this reveal, so the banner shows
+ * only its final look (scene 3, no motion). The animation stays in the code: pass animated (the default) to bring it back.
  * FLAG: hand-made banner, story bars, badge, gift and ticket art — L3 has no promo banner or story progress.
  */
 import { useEffect, useId, useState } from 'react'
@@ -27347,32 +27364,35 @@ const SCENE_MS = 2000
 const REWARD = 2
 
 
-export function DepositRewardStory({ onClaim, play = true, cardStyle = 'green' }: {
+export function DepositRewardStory({ onClaim, play = true, animated = true, cardStyle = 'green' }: {
   /** Green, green with depth, or gold (Home → Reward card style, shared with the reward takeovers). */
   cardStyle?: RewardCardStyle
   /** Claim → the claim sheet over Home. */
   onClaim: () => void
   /** False while something covers Home (a sheet): the story waits, then plays once. */
   play?: boolean
+  /** False: no story, no motion — the final look only (scene 3, the amount in full). */
+  animated?: boolean
 }) {
   const [started, setStarted] = useState(play)
   useEffect(() => { if (play) setStarted(true) }, [play])
-  const [scene, setScene] = useState(0)
+  const [scene, setScene] = useState(animated ? 0 : REWARD)
   useEffect(() => {
-    if (!started) return
+    if (!started || !animated) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setScene(REWARD); return }
     const timers = Array.from({ length: REWARD }, (_, i) => window.setTimeout(() => setScene((s) => Math.max(s, i + 1)), (i + 1) * SCENE_MS))
     return () => timers.forEach(window.clearTimeout)
-  }, [started])
+  }, [started, animated])
   const titleId = useId()
   const free = freeBrokerageFor(offerDefault)
   const orders = freeOrdersFor(offerDefault).toLocaleString('en-IN')
-  const shown = useCountUp(started && scene === REWARD ? free : 0, 250)
+  const counted = useCountUp(animated && started && scene === REWARD ? free : 0, 250)
+  const shown = animated ? counted : free
   const skip = () => setScene(REWARD)
   const frame = (i: number) => ({ 'data-active': scene === i || undefined, 'data-past': scene > i || undefined })
 
   return (
-    <section className={styles.card} data-style={cardStyle} aria-label={t('story5.label', { amount: inr(free), count: orders })} data-play={started || undefined} data-scene={scene}>
+    <section className={styles.card} data-style={cardStyle} aria-label={t('story5.label', { amount: inr(free), count: orders })} data-play={started || undefined} data-still={!animated || undefined} data-scene={scene}>
       <span className={styles.bars} aria-hidden="true">
         {Array.from({ length: REWARD }, (_, i) => (
           <span key={i} className={styles.bar} data-state={scene > i ? 'done' : scene === i && started ? 'on' : undefined} />
@@ -41300,7 +41320,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
           : depositOffer === 'v4'
             ? <DepositClaimCard onClaim={() => setClaiming(true)} play={offerPlay} />
             : depositOffer === 'v5'
-              ? <DepositRewardStory cardStyle={cardStyle} onClaim={() => setClaiming(true)} play={offerPlay} />
+              ? <DepositRewardStory cardStyle={cardStyle} onClaim={() => setClaiming(true)} play={offerPlay} animated={false} /* paused 7 Dec: the takeover already plays the reveal */ />
               : <DepositCouponReel cardStyle={cardStyle} onClaim={setClaimAt} play={offerPlay} />
     : <InKycCard step={kycStep} onStart={onActivateUs ?? (() => {})} onExplore={onExploreStocks} />
   const kycPricesNote = kycStep === 'completed' ? null : (
