@@ -489,6 +489,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-07 — Reward sheet V2 on a black scrim in both themes (the user): Home under black 75%, both system bars dimmed with it (preview `data-scrim`); the title in the accent itself (green / gold); Claim now and ✕ take L3 dark (`data-mode="dark"` on them), so the button is light on the black in both themes.
 - 2026-12-07 — Reward sheet V2: no "Free brokerage unlocked" title above the envelope (the user); the dialog keeps it as its accessible name. Claim now is as wide as the envelope.
 - 2026-12-07 — Reward card style reaches the home banners too (the user): V5 · Story and V6 · Coupon reel follow Home → Reward card style (now always shown, not only with the takeover). Gold: a gold wash on the card; the KYC check, gift, discount badge, ₹0 ticket and the picked coupon metallic with engraved ink; gold eyebrow, ticks, coupon values and burst. Depth (Green · depth, Gold): those pieces get a bevelled edge, pressed-in text and a soft shadow (ticket: an engraved frame; other coupons: a raised lower edge).
+- 2026-12-07 — Reward takeover always on (the user): the Reward bottom sheet on / off toggle is gone; in its place a floating ↻ Replay reward sheet button beside the phone on Home plays the takeover again from the start (whichever look is picked, even while it is open). Preview: a new generic option picker `'replay'` (each tap stores a new value). Reward sheet look now always shows.
 - 2026-11-28 · Screens reached only inside another screen (a tab, filter, sheet or setting) are marked `stateOf` that screen, so `npm run where -- --unlinked` lists only screens no tap reaches.
 - 2026-11-28 · Stock page: the holdings card, View Order History and Boost SIP sit 16 apart. The card's footer is now the F&O positions TP/SL strip, tappable as a whole. New "TP/SL set on holding" setting (`stockTpsl`, off by default) shows the applied state: green with a tick, "TP (₹…) • SL (₹…)" and "Qty 2/2 ›" (sample TP +8% / SL −5% of the average, `stockHolding`).
 - 2026-11-28 · Stock page: Your Holdings card at the top of Overview (Total / 1D Returns switch; quantity, avg. price, returns %, current, invested, returns; Protect your order · Set TP/SL → the sell pad; View Order History, no screen yet), behind the "Holds this stock" setting (on by default). Sample holding: 2 shares (`stockHolding`, data.ts).
@@ -35682,8 +35683,8 @@ export const stocks: Flow = {
     // V2 the dark banner, V1 the card with the amount picker. Floats on the Home screens to compare.
     { id: 'depositOffer', group: 'Home', label: 'First deposit offer', values: [{ value: 'v6', label: 'V6 · Coupon reel' }, { value: 'v5', label: 'V5 · Reward story' }, { value: 'v4', label: 'V4 · Claim reward' }, { value: 'v3', label: 'V3 · Story' }, { value: 'v2', label: 'V2 · Dark banner' }, { value: 'v1', label: 'V1 · Card' }], default: 'v6', floatOn: HOME_SCREEN_IDS },
     { id: 'etfFlags', group: 'Home', label: 'ETF region flags', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off' },
-    { id: 'rewardTakeover', group: 'Home', label: 'Reward bottom sheet', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'on', floatOn: HOME_SCREEN_IDS },
-    { id: 'rewardSheetLook', group: 'Home', label: 'Reward sheet look', showIf: { rewardTakeover: ['on'] }, values: [{ value: 'v3', label: 'V3 · Reveal' }, { value: 'v2', label: 'V2 · Envelope' }, { value: 'v1', label: 'V1 · Green light' }], default: 'v3', floatOn: HOME_SCREEN_IDS },
+    { id: 'rewardTakeover', group: 'Home', label: 'Replay reward sheet', picker: 'replay', values: [], default: '0', floatOn: HOME_SCREEN_IDS }, // always on (7 Dec, the user); ↻ plays it again
+    { id: 'rewardSheetLook', group: 'Home', label: 'Reward sheet look', values: [{ value: 'v3', label: 'V3 · Reveal' }, { value: 'v2', label: 'V2 · Envelope' }, { value: 'v1', label: 'V1 · Green light' }], default: 'v3', floatOn: HOME_SCREEN_IDS },
     { id: 'rewardCardStyle', group: 'Home', label: 'Reward card style', values: [{ value: 'gold', label: 'Gold' }, { value: 'depth', label: 'Green · depth' }, { value: 'green', label: 'Green' }], default: 'gold', floatOn: HOME_SCREEN_IDS },
     { id: 'switchGuide', group: 'Home', label: 'Market switch guide', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off' },
   ],
@@ -36948,19 +36949,21 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   const claiming = claimAt !== undefined
   const setClaiming = (open: boolean) => setClaimAt(open ? offerDefault : undefined)
   // The reward takeover: open on landing (every app open) or on its own screen; shown only once KYC is done (below).
-  const takeoverOn = useFlowOption('stocks', 'rewardTakeover', 'on') === 'on'
+  // Always on (7 Dec, the user); the floating ↻ (Replay reward sheet) stores a new value on each tap to play it again.
+  const takeoverReplay = useFlowOption('stocks', 'rewardTakeover', '0')
   // V2 · Envelope (a card out of an envelope) or V1 · Green light.
   const takeoverLook = useFlowOption('stocks', 'rewardSheetLook', 'v3')
   const cardStyle = useFlowOption('stocks', 'rewardCardStyle', 'gold') as RewardCardStyle
-  const [takeover, setTakeover] = useState(() => showTakeover || (takeoverOn && !takeoverSeen()))
+  const [takeover, setTakeover] = useState(() => showTakeover || !takeoverSeen())
   const endTakeover = (then?: () => void) => { markTakeoverSeen(); setTakeover(false); then?.() }
-  // The floating toggle: switched on, it opens straight away (to look at it again); off, it closes.
-  const takeoverToggled = useRef(takeoverOn)
+  // Replay: open it again from the start (a fresh key restarts the animation even while it is already open).
+  const takeoverReplayed = useRef(takeoverReplay)
   useEffect(() => {
-    if (takeoverToggled.current === takeoverOn) return
-    takeoverToggled.current = takeoverOn
-    setTakeover(takeoverOn)
-  }, [takeoverOn])
+    if (takeoverReplayed.current === takeoverReplay) return
+    takeoverReplayed.current = takeoverReplay
+    setClaimAt(undefined)
+    setTakeover(true)
+  }, [takeoverReplay])
   const depositsOnTheWay = useDepositsOnTheWay()
   useAutoAdvance(explaining ? undefined : autoNext, 2000)
   // The US Stocks intro on opening the app (8 Nov, the user's ask): only once, over the Home in whatever status.
@@ -37537,7 +37540,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
 
   return (
     <Screen
-      sheet={sheet ?? (risk ? <RiskDisclosureSheet onAgree={agreeRisk} onClose={() => { setRisk(false); switchTo('in') }} /> : explaining ? <DepositProgressSheet deposits={depositsOnTheWay} onClose={() => setExplaining(false)} onRetry={onUsAddMoney} /> : claiming && onDepositOffer ? <DepositClaimSheet key={claimAt} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} /> : takeoverOpen ? (takeoverLook === 'v1' ? <DepositRewardTakeover cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v3' ? <DepositRewardReveal key="reveal" cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : <DepositRewardEnvelope key="envelope" cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} />) : intro && f1 ? introSheet : guiding && <MarketSwitchGuide key={version.id} onView={() => switchInPage('us')} onClose={() => setGuideDoneFor(version.id)} />)}
+      sheet={sheet ?? (risk ? <RiskDisclosureSheet onAgree={agreeRisk} onClose={() => { setRisk(false); switchTo('in') }} /> : explaining ? <DepositProgressSheet deposits={depositsOnTheWay} onClose={() => setExplaining(false)} onRetry={onUsAddMoney} /> : claiming && onDepositOffer ? <DepositClaimSheet key={claimAt} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} /> : takeoverOpen ? (takeoverLook === 'v1' ? <DepositRewardTakeover key={`green-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v3' ? <DepositRewardReveal key={`reveal-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : <DepositRewardEnvelope key={`envelope-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} />) : intro && f1 ? introSheet : guiding && <MarketSwitchGuide key={version.id} onView={() => switchInPage('us')} onClose={() => setGuideDoneFor(version.id)} />)}
       toast={showToast && <Aerobar type="success" floating icon={<Icon icon={msCheckCircle} />} heading={t('us.ready.title')} paragraph={t('us.ready.subtitle')} duration={3000} action={{ label: t('us.ready.ok'), onClick: () => setToastGone(true) }} onDismiss={() => setToastGone(true)} />}
       bottom={<MainNav value="stocks" onChange={onTab} />}
     >
