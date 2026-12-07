@@ -420,7 +420,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 
 ### L3 gaps
 
-- **Metallic reward card** (reward takeovers V1–V3, Gold style): L3 has no metallic / premium surface or its ink — local `--app-gold-*` tokens built from L3's honey ramp (`src/local-tokens.css`). The softer card gold (V5, V8) is `--app-gold-metal-soft`, blurred a little on its own layer — no L3 blur / metal token.
+- **Metallic reward card** (reward takeovers V1–V3, Gold style): L3 has no metallic / premium surface or its ink — local `--app-gold-*` tokens built from L3's honey ramp (`src/local-tokens.css`). The gold is soft (no bright band); the V3–V6 and V8 cards blur it a little on its own layer — no L3 blur / metal token.
 - **KYC state card**: hand-made tinted card, benefit carousel and status disc (`shared/ui/KycStateCard`) — L3 has no state card, carousel or icon-in-circle; the in-progress % is a hand-made ring (prod’s CircularPercentageProgress) — L3 ProgressBar is linear only.
 
 - **Centred tab on select**: L3 Tabs only scrolls the selected tab just inside the row. The Themes rail centres it
@@ -506,6 +506,9 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-07 — V8 · Stamp uses V5's card instead of the golden ticket (the user): green, green · depth or gold, following Home → Reward card style (default gold); the impact outline tilts with the card.
 - 2026-12-07 — V5 · Unseal is one continuous motion (the user: it felt like separate animations put together): the seal cracks and the flap opens as the envelope settles; then the card is pushed up out of the pocket while the envelope slides down off the screen, and it grows to full size while still rising, settling in the middle. No catch, dip or pause between the steps. Card at full size at 1.9 s (was 2.4 s). The amount is no longer blurred: ₹0 → ₹6,000 counts up, sharp, as the card comes out (the user).
 - 2026-12-07 — V5 · Unseal and V8 · Stamp: the gold card is softer (the user: the middle shine was too much): a gentler gradient without the bright band (`--app-gold-metal-soft`, local token — L3 gap) on its own layer, a little blurred (4), under crisp words and edges. The claim sheet and banners keep the old gold.
+- 2026-12-07 — Every gold card is softer (the user: "make all golden cards softer"): `--app-gold-metal` itself is now the gentle gradient (no bright band) — reward sheets V1–V8, the claim sheet ticket, the V5 / V6 banners and the coupon reel; V3, V4 and V6's cards blur it a little as V5 and V8 do; V7's foil sheen is fainter and wider.
+- 2026-12-07 — Reward sheet V7 · Golden ticket archived (the user): out of the picker and Home; its files are in `archive/` (not imported). A saved V7 plays V8 · Stamp.
+- 2026-12-07 — V5 · Unseal: the seal is peeled off, not broken (the user), the way a page turns in our One Library app: a fold sweeps across the sticker from its lower right; the stuck part darkens where it rolls under; the peeled part shows its back (dark like the front, the user), shaded at the curl, with a soft shadow; once free it carries on up and away. Starts 0.5 s, free by 0.71 s, gone by 0.92 s (2× faster than first built, the user).
 - 2026-11-28 · Screens reached only inside another screen (a tab, filter, sheet or setting) are marked `stateOf` that screen, so `npm run where -- --unlinked` lists only screens no tap reaches.
 - 2026-11-28 · Stock page: the holdings card, View Order History and Boost SIP sit 16 apart. The card's footer is now the F&O positions TP/SL strip, tappable as a whole. New "TP/SL set on holding" setting (`stockTpsl`, off by default) shows the applied state: green with a tick, "TP (₹…) • SL (₹…)" and "Qty 2/2 ›" (sample TP +8% / SL −5% of the average, `stockHolding`).
 - 2026-11-28 · Stock page: Your Holdings card at the top of Overview (Total / 1D Returns switch; quantity, avg. price, returns %, current, invested, returns; Protect your order · Set TP/SL → the sell pad; View Order History, no screen yet), behind the "Holds this stock" setting (on by default). Sample holding: 2 shares (`stockHolding`, data.ts).
@@ -922,6 +925,709 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 
 
 ## Source — this flow
+
+### `src/flows/stocks/archive/DepositRewardTicket.module.css`
+
+```css
+/* ARCHIVED 2026-12-07 (archive/DepositRewardTicket.tsx) — not in the app; kept to bring back. */
+/*
+ * The reward takeover V7, the golden ticket (DepositRewardTicket.tsx): V6's reveal (DepositRewardSpin.module.css, a
+ * starburst, the card spinning in), always gold, with the card made a gold-foil ticket — see "V7: the golden ticket"
+ * at the end.
+ * Base styles are the END state (what reduced motion shows); every animation plays from its start with fill `both`.
+ * FLAG: hand-made overlay, ticket, rays and rings (no L3 celebration). Tokens only (the honey ramp); masks are alpha
+ * only (black is not a colour on screen); the foil grain is an SVG noise texture.
+ */
+.layer {
+  --reveal: 800ms; /* the card lands: keep in step with REVEAL_MS */
+  /* The accent every effect is drawn in: success green, or gold (data-style="gold"). */
+  --fx: var(--l3-surface-accent-success-default);
+  --fx-deep: var(--l3-content-accent-success-default);
+  --fx-light: var(--l3-surface-accent-success-light);
+  --fx-text: var(--l3-content-accent-success-default);
+  position: absolute;
+  z-index: var(--app-layer-sheet);
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bg {
+  position: absolute;
+  inset: 0;
+  background: var(--l3-surface-primary); /* full screen: Home is gone, not dimmed */
+  animation: fadeIn 200ms var(--l3-motion-easing-standard) both;
+}
+
+.close {
+  position: absolute;
+  z-index: 2;
+  top: var(--l3-spacing-16);
+  right: var(--l3-spacing-16);
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-32);
+  height: var(--l3-size-32);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light);
+  color: var(--l3-content-primary);
+  cursor: pointer;
+  animation: fadeIn 300ms var(--l3-motion-easing-standard) calc(var(--reveal) + 600ms) both;
+}
+
+.content {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--l3-spacing-40);
+  padding: var(--l3-spacing-48) var(--l3-spacing-24) 0;
+}
+
+/* The stage: the card, with every effect centred on it. */
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--l3-spacing-96) * 3 + var(--l3-spacing-24));
+}
+
+.rays,
+.glow,
+.flash,
+.ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+}
+
+/* Rays: thin beams fanning out from the card, fading at their ends, turning slowly. They burst out first — big, bright
+   — and calm down as the card lands (scale and filter, so the turn keeps the transform). */
+.rays {
+  width: calc(var(--l3-spacing-96) * 7);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -3.5) 0 0 calc(var(--l3-spacing-96) * -3.5);
+  border-radius: var(--l3-radius-full);
+  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 45%, transparent) 0 5deg, transparent 5deg 15deg);
+  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 75%);
+  mask: radial-gradient(closest-side, black 10%, transparent 75%);
+  animation:
+    raysBurst calc(var(--reveal) + 500ms) var(--l3-motion-easing-decelerate) both,
+    turn 60s linear infinite;
+}
+
+/* The light behind the card: grows with it, full once it lands; it breathes after. */
+.glow {
+  width: calc(var(--l3-spacing-96) * 4);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -2) 0 0 calc(var(--l3-spacing-96) * -2);
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--fx) 55%, transparent), color-mix(in srgb, var(--fx) 15%, transparent) 60%, transparent);
+  animation:
+    glowIn calc(var(--reveal) + 200ms) var(--l3-motion-easing-standard) both,
+    breathe 2800ms var(--l3-motion-easing-standard) calc(var(--reveal) + 400ms) infinite alternate;
+}
+
+/* The flash: the starburst's bright core, before the card. */
+.flash {
+  width: calc(var(--l3-spacing-96) * 3);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -1.5) 0 0 calc(var(--l3-spacing-96) * -1.5);
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(closest-side, var(--fx-light), color-mix(in srgb, var(--fx) 50%, transparent) 50%, transparent);
+  opacity: 0;
+  animation: flash 650ms var(--l3-motion-easing-decelerate) 60ms both;
+}
+
+/* The shock rings: a circle racing out from the card. */
+.ring {
+  width: calc(var(--l3-spacing-96) * 2);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -1) 0 0 calc(var(--l3-spacing-96) * -1);
+  border: 2px solid var(--fx); /* 2px hairline */
+  border-radius: var(--l3-radius-full);
+  opacity: 0;
+  animation: ring 900ms var(--l3-motion-easing-decelerate) 160ms both; /* as the card appears */
+}
+
+.ring[data-late] {
+  border-width: 1px; /* 1px hairline */
+  animation-duration: 1200ms;
+  animation-delay: calc(var(--reveal) - 100ms); /* as it lands */
+}
+
+/* The bob once it has landed. */
+.float {
+  animation: bob 3400ms var(--l3-motion-easing-standard) calc(var(--reveal) + 1200ms) infinite alternate;
+}
+
+/* Spins in from a point: a turn and a bit about its upright axis, growing to full size, landing square, once. */
+.cardWrap {
+  filter: drop-shadow(0 var(--l3-spacing-12) var(--l3-spacing-24) color-mix(in srgb, var(--fx) 35%, transparent));
+  animation: spinIn calc(var(--reveal) + 250ms) linear 100ms both;
+}
+
+/*
+ * The card: success green with a banknote-like guilloche, a seal floating in the top right, the label and amount
+ * together, a perforation with a notch on each side, and the details under it. 20 on all four sides, and 20 either
+ * side of the perforation. As V3's card, without the lock and the grey.
+ */
+.card {
+  /* The perforation's line: the padding, the label, the amount, the noun, then 20. */
+  --tear: calc(var(--l3-spacing-20) + var(--l3-text-heading-12-line-height) + var(--l3-spacing-04) + var(--l3-text-heading-36-line-height) + var(--l3-text-heading-16-line-height) + var(--l3-spacing-20));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--l3-spacing-20);
+  overflow: hidden;
+  border-radius: var(--l3-radius-20);
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--l3-static-white) 22%, transparent), transparent 55%),
+    linear-gradient(140deg, var(--fx), color-mix(in srgb, var(--fx) 65%, var(--fx-deep)));
+  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
+  -webkit-mask:
+    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
+  animation: overexposed calc(var(--reveal) + 250ms) linear 100ms both; /* washed out by the light, colour back as it lands */
+}
+
+/* The words come once it has landed (while it spins it's a blank card; its back would read mirrored). */
+.seal,
+.cardLabel,
+.noun,
+.tear,
+.cardBottom {
+  animation: wordsIn 300ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 50ms) both; /* once it has landed */
+}
+
+/* Guilloche: two sets of fine rings, from the top right and the bottom left, fading toward the middle. */
+.pattern {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--l3-static-white) 14%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
+    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--l3-static-white) 10%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
+  -webkit-mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
+  mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
+  pointer-events: none;
+}
+
+/* A shine passing over the card, now and then. */
+.shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--l3-static-white) 35%, transparent), transparent);
+  transform: translateX(-130%) skewX(-14deg);
+  pointer-events: none;
+  animation: shine 4200ms var(--l3-motion-easing-standard) calc(var(--reveal) + 500ms) infinite;
+}
+
+.cardLabel,
+.amount,
+.noun,
+.key,
+.value {
+  position: relative;
+  margin: 0;
+}
+
+.cardLabel {
+  font: var(--l3-text-heading-12);
+  opacity: 0.9;
+}
+
+/* The seal: a discount badge in a ring, floating on the top-right padding edge, out of the text's flow. */
+.seal {
+  position: absolute;
+  top: var(--l3-spacing-20);
+  right: var(--l3-spacing-20);
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-40);
+  height: var(--l3-size-40);
+  border-radius: var(--l3-radius-full);
+  background: color-mix(in srgb, var(--l3-static-white) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l3-static-white) 45%, transparent); /* 1px hairline */
+}
+
+.amount {
+  margin-top: var(--l3-spacing-04);
+  font: var(--l3-text-heading-36);
+  font-variant-numeric: tabular-nums;
+  animation:
+    wordsIn 300ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 50ms) both,
+    unblur 400ms var(--l3-motion-easing-decelerate) var(--reveal) both; /* sharpens as it counts up */
+}
+
+.noun {
+  margin-bottom: var(--l3-spacing-40); /* 20 above the perforation, 20 below */
+  font: var(--l3-text-heading-16);
+  opacity: 0.9;
+}
+
+/* The perforation, notch to notch. */
+.tear {
+  position: absolute;
+  top: var(--tear);
+  right: var(--l3-spacing-16);
+  left: var(--l3-spacing-16);
+  border-top: 1px dashed color-mix(in srgb, var(--l3-static-white) 50%, transparent); /* 1px hairline */
+}
+
+.cardBottom {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+}
+
+.cardBottom > [data-end] {
+  text-align: end;
+}
+
+.key {
+  font: var(--l3-text-description-10);
+  opacity: 0.8;
+}
+
+.value {
+  font: var(--l3-text-heading-14);
+  font-variant-numeric: tabular-nums;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  text-align: center;
+}
+
+.eyebrow,
+.title,
+.sub {
+  margin: 0;
+  animation: textIn 600ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 250ms + var(--i, 0) * 120ms) both;
+}
+
+.eyebrow {
+  color: var(--fx-text);
+  font: var(--l3-text-heading-14);
+}
+
+.title {
+  --i: 1;
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-28);
+}
+
+.sub {
+  --i: 2;
+  max-width: calc(var(--l3-spacing-96) * 3);
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-14);
+}
+
+.dock {
+  position: relative;
+  padding: var(--l3-spacing-16);
+  animation: textIn 500ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 700ms) both;
+}
+
+/* Closing: everything fades and drops a little. */
+.layer[data-closing] .bg,
+.layer[data-closing] .close,
+.layer[data-closing] .dock {
+  animation: fadeOut 260ms var(--l3-motion-easing-standard) both;
+}
+
+.layer[data-closing] .content {
+  animation: sinkDown 260ms var(--l3-motion-easing-standard) both;
+}
+
+/* ── Card style (Home → Reward card style). Green is the base above. ── */
+.layer[data-style='gold'] {
+  --fx: var(--app-gold-fx);
+  --fx-deep: var(--app-gold-edge);
+  --fx-light: var(--app-gold-hi);
+  --fx-text: var(--app-gold-text);
+}
+
+/* The engraved frame: only with depth. */
+.frame {
+  display: none;
+}
+
+/* Depth (Green · depth, Gold): a bevelled edge, an engraved inner frame, embossed text, a tilt, a deeper shadow. No
+   floor shadow under it (as V5). */
+.layer:is([data-style='depth'], [data-style='gold']) .cardWrap {
+  filter:
+    drop-shadow(0 var(--l3-spacing-04) var(--l3-spacing-06) color-mix(in srgb, var(--l3-static-black) 18%, transparent))
+    drop-shadow(0 var(--l3-spacing-20) var(--l3-spacing-24) color-mix(in srgb, var(--fx-deep) 40%, transparent));
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .card {
+  rotate: -4deg;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
+    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .frame {
+  position: absolute;
+  inset: var(--l3-spacing-08);
+  display: block;
+  border: 1px solid color-mix(in srgb, var(--l3-static-black) 22%, transparent); /* 1px hairline, cut in */
+  border-radius: var(--l3-radius-12);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent), inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent); /* 1px: the light catching the cut */
+  pointer-events: none;
+}
+
+.layer[data-style='depth'] .card {
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed into the card */
+}
+
+
+/* Gold: a metallic ticket with brushed lines; dark engraved ink with a light edge under it. */
+.layer[data-style='gold'] .card {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
+    var(--app-gold-metal);
+  color: var(--app-gold-ink);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
+}
+
+.layer[data-style='gold'] .pattern {
+  background:
+    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--app-gold-ink) 12%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
+    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--app-gold-ink) 9%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
+}
+
+.layer[data-style='gold'] .shine {
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--app-gold-hi) 70%, transparent), transparent);
+}
+
+.layer[data-style='gold'] .tear {
+  border-top-color: color-mix(in srgb, var(--app-gold-ink) 40%, transparent);
+}
+
+.layer[data-style='gold'] .seal {
+  background: color-mix(in srgb, var(--app-gold-ink) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-gold-ink) 35%, transparent), 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 60%, transparent); /* 1px hairlines */
+}
+
+.layer[data-style='gold'] .frame {
+  border-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px */
+}
+
+/* ── V7: the golden ticket (7 Dec, the user, after a photo of a gold-foil ticket). ── */
+.layer[data-style] .card[data-ticket] {
+  --corner: var(--l3-spacing-12);
+  --notch: var(--l3-spacing-10);
+  /* Light, from the top left: a broad sheen across, the corners falling into shadow; under it deep gold. */
+  background:
+    linear-gradient(118deg, transparent 5%, color-mix(in srgb, var(--l3-base-hue-honey-100) 28%, transparent) 36%, transparent 68%), /* softer, wider (7 Dec, the user) */
+    radial-gradient(140% 130% at 28% 18%, transparent 35%, color-mix(in srgb, var(--l3-base-hue-honey-800) 60%, transparent)),
+    linear-gradient(160deg, var(--l3-base-hue-honey-300), var(--l3-base-hue-honey-400) 45%, var(--l3-base-hue-honey-500));
+  color: var(--l3-base-hue-honey-800);
+  /* Raised lettering: lit above, shadowed below (1px). */
+  text-shadow:
+    0 -1px 0 color-mix(in srgb, var(--l3-base-hue-honey-50) 55%, transparent),
+    0 1px 1px color-mix(in srgb, var(--l3-base-hue-honey-900) 45%, transparent);
+  /* A bevelled edge: the top lit, the lower edge thick and dark. */
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-base-hue-honey-50) 75%, transparent), /* 1px hairline */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-base-hue-honey-700) 55%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--l3-base-hue-honey-800) 35%, transparent); /* 1px hairline: the cut edge */
+  /* The ticket's shape: concave cut corners, and a notch each side at the tear. Eight tiles, one bite each (one radial
+     gradient can only cut one): two rows above the tear, two below, left and right. */
+  -webkit-mask:
+    radial-gradient(circle var(--corner) at 0 0, transparent 98%, black) 0 0 / 50.5% calc(var(--tear) / 2 + 1px) no-repeat,
+    radial-gradient(circle var(--corner) at 100% 0, transparent 98%, black) 100% 0 / 50.5% calc(var(--tear) / 2 + 1px) no-repeat,
+    radial-gradient(circle var(--notch) at 0 100%, transparent 98%, black) 0 calc(var(--tear) / 2) / 50.5% calc(var(--tear) / 2) no-repeat,
+    radial-gradient(circle var(--notch) at 100% 100%, transparent 98%, black) 100% calc(var(--tear) / 2) / 50.5% calc(var(--tear) / 2) no-repeat,
+    radial-gradient(circle var(--notch) at 0 0, transparent 98%, black) 0 calc(var(--tear) - 1px) / 50.5% calc((100% - var(--tear)) / 2 + 1px) no-repeat,
+    radial-gradient(circle var(--notch) at 100% 0, transparent 98%, black) 100% calc(var(--tear) - 1px) / 50.5% calc((100% - var(--tear)) / 2 + 1px) no-repeat,
+    radial-gradient(circle var(--corner) at 0 100%, transparent 98%, black) 0 100% / 50.5% calc((100% - var(--tear)) / 2 + 1px) no-repeat,
+    radial-gradient(circle var(--corner) at 100% 100%, transparent 98%, black) 100% 100% / 50.5% calc((100% - var(--tear)) / 2 + 1px) no-repeat;
+  mask:
+    radial-gradient(circle var(--corner) at 0 0, transparent 98%, black) 0 0 / 50.5% calc(var(--tear) / 2 + 1px) no-repeat,
+    radial-gradient(circle var(--corner) at 100% 0, transparent 98%, black) 100% 0 / 50.5% calc(var(--tear) / 2 + 1px) no-repeat,
+    radial-gradient(circle var(--notch) at 0 100%, transparent 98%, black) 0 calc(var(--tear) / 2) / 50.5% calc(var(--tear) / 2) no-repeat,
+    radial-gradient(circle var(--notch) at 100% 100%, transparent 98%, black) 100% calc(var(--tear) / 2) / 50.5% calc(var(--tear) / 2) no-repeat,
+    radial-gradient(circle var(--notch) at 0 0, transparent 98%, black) 0 calc(var(--tear) - 1px) / 50.5% calc((100% - var(--tear)) / 2 + 1px) no-repeat,
+    radial-gradient(circle var(--notch) at 100% 0, transparent 98%, black) 100% calc(var(--tear) - 1px) / 50.5% calc((100% - var(--tear)) / 2 + 1px) no-repeat,
+    radial-gradient(circle var(--corner) at 0 100%, transparent 98%, black) 0 100% / 50.5% calc((100% - var(--tear)) / 2 + 1px) no-repeat,
+    radial-gradient(circle var(--corner) at 100% 100%, transparent 98%, black) 100% 100% / 50.5% calc((100% - var(--tear)) / 2 + 1px) no-repeat;
+  border-radius: 0; /* the corners are cut, not rounded */
+}
+
+/* The foil: a fine grain (sparkle) and soft creases (the crumple of real foil), in the light's own blend. FLAG: SVG
+   noise (feTurbulence), no L3 texture. */
+.layer[data-style] .card[data-ticket] .pattern {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='260'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.03' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.85 0 0 0 0 0.5 0 0 0 0.9 -0.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E") center / cover;
+  mix-blend-mode: overlay;
+  opacity: 0.8;
+  -webkit-mask: none;
+  mask: none;
+}
+
+/* The double engraved frame: two cut lines, each catching the light on its lower lip. */
+.layer[data-style] .card[data-ticket] .frame {
+  inset: var(--l3-spacing-10);
+  border-color: color-mix(in srgb, var(--l3-base-hue-honey-800) 55%, transparent);
+  border-radius: var(--l3-radius-08);
+  outline: 1px solid color-mix(in srgb, var(--l3-base-hue-honey-800) 40%, transparent); /* 1px: the inner line */
+  outline-offset: calc(-1 * var(--l3-spacing-04) - 1px);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--l3-base-hue-honey-50) 55%, transparent), /* 1px */
+    inset 0 1px 0 color-mix(in srgb, var(--l3-base-hue-honey-50) 55%, transparent); /* 1px */
+}
+
+/* The medallion: raised, lit from above. */
+.layer[data-style] .card[data-ticket] .seal {
+  top: var(--l3-spacing-20);
+  right: var(--l3-spacing-20);
+  background: radial-gradient(circle at 35% 30%, var(--l3-base-hue-honey-100), var(--l3-base-hue-honey-400) 55%, var(--l3-base-hue-honey-600));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-base-hue-honey-50) 80%, transparent), /* 1px hairline */
+    inset 0 -1px 0 color-mix(in srgb, var(--l3-base-hue-honey-800) 50%, transparent), /* 1px hairline */
+    0 var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-base-hue-honey-900) 40%, transparent);
+  color: var(--l3-base-hue-honey-800);
+}
+
+/* The tear: a stamped perforation, dark with the light on its lower lip. */
+.layer[data-style] .card[data-ticket] .tear {
+  border-top: 1px dashed color-mix(in srgb, var(--l3-base-hue-honey-800) 60%, transparent); /* 1px hairline */
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--l3-base-hue-honey-50) 45%, transparent); /* 1px */
+}
+
+/* A brighter glint passing over the foil. */
+.layer[data-style] .card[data-ticket] .shine {
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--l3-base-hue-honey-50) 85%, transparent), transparent);
+  mix-blend-mode: soft-light;
+}
+
+/* A deep, warm shadow, as the ticket lying in the light. */
+.layer[data-style] .cardWrap:has(.card[data-ticket]) {
+  filter:
+    drop-shadow(0 var(--l3-spacing-04) var(--l3-spacing-04) color-mix(in srgb, var(--l3-base-hue-honey-900) 30%, transparent))
+    drop-shadow(0 var(--l3-spacing-20) var(--l3-spacing-24) color-mix(in srgb, var(--l3-base-hue-honey-900) 35%, transparent));
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+}
+
+@keyframes fadeOut {
+  to { opacity: 0; }
+}
+
+@keyframes sinkDown {
+  to { opacity: 0; transform: translateY(var(--l3-spacing-32)); }
+}
+
+@keyframes turn {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes glowIn {
+  0%, 45% { opacity: 0; transform: scale(0.6); }
+  85% { opacity: 0.35; transform: scale(0.8); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes breathe {
+  to { opacity: 0.75; transform: scale(1.06); }
+}
+
+@keyframes flash {
+  0% { opacity: 0; transform: scale(0.3); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.7); }
+}
+
+@keyframes ring {
+  0% { opacity: 0; transform: scale(0.4); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: scale(2.4); }
+}
+
+/* The starburst: rays out from a point, at full strength while the card spins, calmer once it lands. */
+@keyframes raysBurst {
+  0% { opacity: 0; scale: 0.2; filter: brightness(1.6); }
+  15% { opacity: 1; }
+  55% { scale: 1.08; filter: brightness(1.6); }
+  100% { opacity: 0.6; scale: 1; filter: none; }
+}
+
+/* The spin (100 → reveal + 350): from a point to full size through a turn and a bit — edge on at 90° and 270° — and
+   it lands square at about the reveal and stays there: one spin, no wobble or turn back once its words show (7 Dec,
+   the user). Only the size settles after. (Stops for --reveal 800.) */
+@keyframes spinIn {
+  0% { opacity: 0; transform: perspective(calc(var(--l3-spacing-96) * 8)) rotateY(-30deg) scale(0.05); animation-timing-function: var(--l3-motion-easing-decelerate); }
+  8% { opacity: 1; }
+  70% { transform: perspective(calc(var(--l3-spacing-96) * 8)) rotateY(360deg) scale(1.03); animation-timing-function: var(--l3-motion-easing-standard); }
+  100% { opacity: 1; transform: perspective(calc(var(--l3-spacing-96) * 8)) rotateY(360deg) scale(1); } /* stays at 360 (= square): to none would turn it back a whole turn */
+}
+
+/* Washed out by the light while it spins; its colour back as it lands. */
+@keyframes overexposed {
+  0%, 45% { filter: brightness(1.3) saturate(0.55); } /* pale, not white: it still reads on a light page */
+  100% { filter: none; }
+}
+
+@keyframes wordsIn {
+  from { opacity: 0; }
+}
+
+@keyframes bob {
+  to { transform: translateY(calc(-1 * var(--l3-spacing-08))); }
+}
+
+@keyframes unblur {
+  from { filter: blur(var(--l3-spacing-08)); }
+}
+
+@keyframes shine {
+  0% { transform: translateX(-130%) skewX(-14deg); }
+  35%, 100% { transform: translateX(330%) skewX(-14deg); }
+}
+
+@keyframes textIn {
+  from { opacity: 0; filter: blur(var(--l3-spacing-06)); transform: translateY(var(--l3-spacing-12)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .layer *,
+  .layer *::before,
+  .layer *::after {
+    animation: none !important;
+  }
+}
+```
+
+### `src/flows/stocks/archive/DepositRewardTicket.tsx`
+
+```tsx
+// ARCHIVED 2026-12-07 — not in the app (the user: "archive V7"). Reward sheet V7 · Golden ticket: V6's spin with a
+// gold-foil ticket. Nothing imports it; kept to bring back (add it to Home's takeover chain and the "Reward sheet look"
+// values). A saved 'v7' now plays V8 · Stamp.
+/**
+ * The reward takeover, V7: the golden ticket (7 Dec, the user, after a photo of a foil "golden ticket": "look at the
+ * texture, lighting and shadows, copy the style to our card"). V6's reveal (a starburst, the card spinning in), with the
+ * card made a real gold-foil ticket: deep gold with a fine foil grain and soft creases, lit from the top left (a broad
+ * sheen, the corners falling into shadow), concave cut corners and notches at the tear, a bevelled edge, a double
+ * engraved frame, raised lettering in darker gold (lit above, shadowed below), an embossed medallion, a deep warm
+ * shadow. Always gold (Home → Reward card style doesn't apply). Pick V1–V7 in the prototype settings (Home → Reward
+ * sheet look).
+ *
+ * Plays as V6: the starburst; the ticket spins in, pale with the light; it lands square, once, its words fade in and
+ * ₹0 → ₹6,000 counts up; then the text and Claim now. ✕ or Esc → Home; Claim now → the claim sheet.
+ * Reduced motion: the ticket and the text in place.
+ * FLAG: hand-made overlay, ticket, rays and ring (no L3 celebration / reward card); the foil grain is an SVG noise
+ * texture (no L3 texture).
+ */
+import { useEffect, useRef, useState } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { msClose, msPercentDiscountFill } from '@l3/icons/material'
+import { formatInr } from '../../../shared/money'
+import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
+import { useCountUp } from '../components/DepositOfferCard'
+import { t } from '../copy'
+import styles from './DepositRewardTicket.module.css'
+
+const inr = (n: number) => formatInr(n, { decimals: 0 })
+const CLOSE_MS = 260
+/** When the card lands (ms after opening): its words, the count-up. Keep in step with --reveal in the CSS. */
+const REVEAL_MS = 800
+const TITLE_ID = 'deposit-reward-ticket-title'
+
+export function DepositRewardTicket({ onClaim, onClose }: {
+  /** Claim now → the claim sheet over Home. */
+  onClaim: () => void
+  /** ✕ / Esc → Home. */
+  onClose: () => void
+}) {
+  const [closing, setClosing] = useState(false)
+  const leave = (then: () => void) => {
+    if (closing) return
+    setClosing(true)
+    window.setTimeout(then, CLOSE_MS)
+  }
+  const free = freeBrokerageFor(offerDefault)
+  const shown = useCountUp(free, REVEAL_MS)
+  const close = useRef<HTMLButtonElement>(null)
+  useEffect(() => { close.current?.focus({ preventScroll: true }) }, [])
+
+  return (
+    <div className={styles.layer} data-style="gold" data-closing={closing || undefined} data-nav-surface="primary" onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
+      <div className={styles.bg} aria-hidden="true" />
+      <button ref={close} type="button" className={styles.close} onClick={() => leave(onClose)} aria-label={t('takeover.close')}>
+        <Icon icon={msClose} size={18} />
+      </button>
+      <section className={styles.content} role="dialog" aria-modal="true" aria-labelledby={TITLE_ID}>
+        <div className={styles.stage}>
+          <span className={styles.rays} aria-hidden="true" />
+          <span className={styles.glow} aria-hidden="true" />
+          <span className={styles.flash} aria-hidden="true" />
+          <span className={styles.ring} aria-hidden="true" />
+          <span className={styles.ring} data-late aria-hidden="true" />
+          <div className={styles.float}>
+            <div className={styles.cardWrap}>
+              <div className={styles.card} data-ticket>
+                <span className={styles.pattern} aria-hidden="true" />
+                <span className={styles.frame} aria-hidden="true" />
+                <span className={styles.shine} aria-hidden="true" />
+                <span className={styles.seal} aria-hidden="true"><Icon icon={msPercentDiscountFill} size={20} /></span>
+                <p className={styles.cardLabel}>{t('claim.eyebrow')}</p>
+                <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
+                <p className={styles.noun}>{t('claim.noun')}</p>
+                <span className={styles.tear} aria-hidden="true" />
+                <div className={styles.cardBottom}>
+                  <div>
+                    <p className={styles.key}>{t('reveal.orders')}</p>
+                    <p className={styles.value}>{freeOrdersFor(offerDefault).toLocaleString('en-IN')}</p>
+                  </div>
+                  <div data-end>
+                    <p className={styles.key}>{t('reveal.add')}</p>
+                    <p className={styles.value}>{inr(offerDefault)}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className={styles.text}>
+          <p className={styles.eyebrow}>{t('reveal.eyebrow')}</p>
+          <h2 id={TITLE_ID} className={styles.title}>{t('takeover.title')}</h2>
+          <p className={styles.sub}>{t('takeover.sub', { add: inr(offerDefault), free: inr(free), count: freeOrdersFor(offerDefault).toLocaleString('en-IN') })}</p>
+        </div>
+      </section>
+      <div className={styles.dock}>
+        <Button variant="primary" size="lg" fullWidth onClick={() => leave(onClaim)}>{t('claim.cta')}</Button>
+      </div>
+    </div>
+  )
+}
+```
 
 ### `src/flows/stocks/assets/announcement-jio-ipo.jpg`
 
@@ -23346,6 +24052,34 @@ export function DepositOfferStory({ onAddMoney, play = true }: {
   to { opacity: 0.6; transform: scaleX(0.85); }
 }
 
+/* Gold, softer (7 Dec, the user: "the middle shine is too much… a little blur on the colour layer, very little"; then "make all golden cards softer"): the
+   colour is its own layer under the words (::before, a little blurred, overhanging so the card's edge stays crisp),
+   and the bevel is redrawn over it (::after). */
+.layer[data-style='gold'] .card {
+  isolation: isolate;
+}
+
+.layer[data-style='gold'] .card::before {
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--l3-spacing-12));
+  background: var(--app-gold-metal);
+  filter: blur(var(--l3-spacing-04));
+  content: '';
+}
+
+.layer[data-style='gold'] .card::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
+    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
+  pointer-events: none;
+  content: '';
+}
+
 @keyframes fadeIn {
   from { opacity: 0; }
 }
@@ -24585,6 +25319,34 @@ export function DepositRewardEnvelope({ onClaim, onClose, cardStyle = 'green' }:
   to { opacity: 0.6; transform: scaleX(0.85); }
 }
 
+/* Gold, softer (7 Dec, the user: "the middle shine is too much… a little blur on the colour layer, very little"; then "make all golden cards softer"): the
+   colour is its own layer under the words (::before, a little blurred, overhanging so the card's edge stays crisp),
+   and the bevel is redrawn over it (::after). */
+.layer[data-style='gold'] .card {
+  isolation: isolate;
+}
+
+.layer[data-style='gold'] .card::before {
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--l3-spacing-12));
+  background: var(--app-gold-metal);
+  filter: blur(var(--l3-spacing-04));
+  content: '';
+}
+
+.layer[data-style='gold'] .card::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
+    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
+  pointer-events: none;
+  content: '';
+}
+
 @keyframes fadeIn {
   from { opacity: 0; }
 }
@@ -25254,6 +26016,34 @@ export function DepositRewardReveal({ onClaim, onClose, cardStyle = 'green' }: {
   box-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px */
 }
 
+/* Gold, softer (7 Dec, the user: "the middle shine is too much… a little blur on the colour layer, very little"; then "make all golden cards softer"): the
+   colour is its own layer under the words (::before, a little blurred, overhanging so the card's edge stays crisp),
+   and the bevel is redrawn over it (::after). */
+.layer[data-style='gold'] .card {
+  isolation: isolate;
+}
+
+.layer[data-style='gold'] .card::before {
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--l3-spacing-12));
+  background: var(--app-gold-metal);
+  filter: blur(var(--l3-spacing-04));
+  content: '';
+}
+
+.layer[data-style='gold'] .card::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
+    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
+  pointer-events: none;
+  content: '';
+}
+
 @keyframes fadeIn {
   from { opacity: 0; }
 }
@@ -25881,7 +26671,7 @@ export function DepositRewardSpin({ onClaim, onClose, cardStyle = 'green' }: {
   position: absolute;
   z-index: -1;
   inset: calc(-1 * var(--l3-spacing-12));
-  background: var(--app-gold-metal-soft);
+  background: var(--app-gold-metal);
   filter: blur(var(--l3-spacing-04));
   content: '';
 }
@@ -27010,705 +27800,6 @@ export function DepositRewardTakeover({ onClaim, onClose, cardStyle = 'green' }:
 }
 ```
 
-### `src/flows/stocks/components/DepositRewardTicket.module.css`
-
-```css
-/*
- * The reward takeover V7, the golden ticket (DepositRewardTicket.tsx): V6's reveal (DepositRewardSpin.module.css, a
- * starburst, the card spinning in), always gold, with the card made a gold-foil ticket — see "V7: the golden ticket"
- * at the end.
- * Base styles are the END state (what reduced motion shows); every animation plays from its start with fill `both`.
- * FLAG: hand-made overlay, ticket, rays and rings (no L3 celebration). Tokens only (the honey ramp); masks are alpha
- * only (black is not a colour on screen); the foil grain is an SVG noise texture.
- */
-.layer {
-  --reveal: 800ms; /* the card lands: keep in step with REVEAL_MS */
-  /* The accent every effect is drawn in: success green, or gold (data-style="gold"). */
-  --fx: var(--l3-surface-accent-success-default);
-  --fx-deep: var(--l3-content-accent-success-default);
-  --fx-light: var(--l3-surface-accent-success-light);
-  --fx-text: var(--l3-content-accent-success-default);
-  position: absolute;
-  z-index: var(--app-layer-sheet);
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.bg {
-  position: absolute;
-  inset: 0;
-  background: var(--l3-surface-primary); /* full screen: Home is gone, not dimmed */
-  animation: fadeIn 200ms var(--l3-motion-easing-standard) both;
-}
-
-.close {
-  position: absolute;
-  z-index: 2;
-  top: var(--l3-spacing-16);
-  right: var(--l3-spacing-16);
-  display: grid;
-  place-items: center;
-  width: var(--l3-size-32);
-  height: var(--l3-size-32);
-  padding: 0;
-  border: 0;
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-surface-primary);
-  box-shadow: inset 0 0 0 1px var(--l3-border-light);
-  color: var(--l3-content-primary);
-  cursor: pointer;
-  animation: fadeIn 300ms var(--l3-motion-easing-standard) calc(var(--reveal) + 600ms) both;
-}
-
-.content {
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--l3-spacing-40);
-  padding: var(--l3-spacing-48) var(--l3-spacing-24) 0;
-}
-
-/* The stage: the card, with every effect centred on it. */
-.stage {
-  position: relative;
-  width: 100%;
-  max-width: calc(var(--l3-spacing-96) * 3 + var(--l3-spacing-24));
-}
-
-.rays,
-.glow,
-.flash,
-.ring {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  pointer-events: none;
-}
-
-/* Rays: thin beams fanning out from the card, fading at their ends, turning slowly. They burst out first — big, bright
-   — and calm down as the card lands (scale and filter, so the turn keeps the transform). */
-.rays {
-  width: calc(var(--l3-spacing-96) * 7);
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -3.5) 0 0 calc(var(--l3-spacing-96) * -3.5);
-  border-radius: var(--l3-radius-full);
-  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 45%, transparent) 0 5deg, transparent 5deg 15deg);
-  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 75%);
-  mask: radial-gradient(closest-side, black 10%, transparent 75%);
-  animation:
-    raysBurst calc(var(--reveal) + 500ms) var(--l3-motion-easing-decelerate) both,
-    turn 60s linear infinite;
-}
-
-/* The light behind the card: grows with it, full once it lands; it breathes after. */
-.glow {
-  width: calc(var(--l3-spacing-96) * 4);
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -2) 0 0 calc(var(--l3-spacing-96) * -2);
-  border-radius: var(--l3-radius-full);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--fx) 55%, transparent), color-mix(in srgb, var(--fx) 15%, transparent) 60%, transparent);
-  animation:
-    glowIn calc(var(--reveal) + 200ms) var(--l3-motion-easing-standard) both,
-    breathe 2800ms var(--l3-motion-easing-standard) calc(var(--reveal) + 400ms) infinite alternate;
-}
-
-/* The flash: the starburst's bright core, before the card. */
-.flash {
-  width: calc(var(--l3-spacing-96) * 3);
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -1.5) 0 0 calc(var(--l3-spacing-96) * -1.5);
-  border-radius: var(--l3-radius-full);
-  background: radial-gradient(closest-side, var(--fx-light), color-mix(in srgb, var(--fx) 50%, transparent) 50%, transparent);
-  opacity: 0;
-  animation: flash 650ms var(--l3-motion-easing-decelerate) 60ms both;
-}
-
-/* The shock rings: a circle racing out from the card. */
-.ring {
-  width: calc(var(--l3-spacing-96) * 2);
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -1) 0 0 calc(var(--l3-spacing-96) * -1);
-  border: 2px solid var(--fx); /* 2px hairline */
-  border-radius: var(--l3-radius-full);
-  opacity: 0;
-  animation: ring 900ms var(--l3-motion-easing-decelerate) 160ms both; /* as the card appears */
-}
-
-.ring[data-late] {
-  border-width: 1px; /* 1px hairline */
-  animation-duration: 1200ms;
-  animation-delay: calc(var(--reveal) - 100ms); /* as it lands */
-}
-
-/* The bob once it has landed. */
-.float {
-  animation: bob 3400ms var(--l3-motion-easing-standard) calc(var(--reveal) + 1200ms) infinite alternate;
-}
-
-/* Spins in from a point: a turn and a bit about its upright axis, growing to full size, landing square, once. */
-.cardWrap {
-  filter: drop-shadow(0 var(--l3-spacing-12) var(--l3-spacing-24) color-mix(in srgb, var(--fx) 35%, transparent));
-  animation: spinIn calc(var(--reveal) + 250ms) linear 100ms both;
-}
-
-/*
- * The card: success green with a banknote-like guilloche, a seal floating in the top right, the label and amount
- * together, a perforation with a notch on each side, and the details under it. 20 on all four sides, and 20 either
- * side of the perforation. As V3's card, without the lock and the grey.
- */
-.card {
-  /* The perforation's line: the padding, the label, the amount, the noun, then 20. */
-  --tear: calc(var(--l3-spacing-20) + var(--l3-text-heading-12-line-height) + var(--l3-spacing-04) + var(--l3-text-heading-36-line-height) + var(--l3-text-heading-16-line-height) + var(--l3-spacing-20));
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: var(--l3-spacing-20);
-  overflow: hidden;
-  border-radius: var(--l3-radius-20);
-  background:
-    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--l3-static-white) 22%, transparent), transparent 55%),
-    linear-gradient(140deg, var(--fx), color-mix(in srgb, var(--fx) 65%, var(--fx-deep)));
-  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
-  -webkit-mask:
-    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
-  mask:
-    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
-  animation: overexposed calc(var(--reveal) + 250ms) linear 100ms both; /* washed out by the light, colour back as it lands */
-}
-
-/* The words come once it has landed (while it spins it's a blank card; its back would read mirrored). */
-.seal,
-.cardLabel,
-.noun,
-.tear,
-.cardBottom {
-  animation: wordsIn 300ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 50ms) both; /* once it has landed */
-}
-
-/* Guilloche: two sets of fine rings, from the top right and the bottom left, fading toward the middle. */
-.pattern {
-  position: absolute;
-  inset: 0;
-  background:
-    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--l3-static-white) 14%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
-    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--l3-static-white) 10%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
-  -webkit-mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
-  mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
-  pointer-events: none;
-}
-
-/* A shine passing over the card, now and then. */
-.shine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 45%;
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--l3-static-white) 35%, transparent), transparent);
-  transform: translateX(-130%) skewX(-14deg);
-  pointer-events: none;
-  animation: shine 4200ms var(--l3-motion-easing-standard) calc(var(--reveal) + 500ms) infinite;
-}
-
-.cardLabel,
-.amount,
-.noun,
-.key,
-.value {
-  position: relative;
-  margin: 0;
-}
-
-.cardLabel {
-  font: var(--l3-text-heading-12);
-  opacity: 0.9;
-}
-
-/* The seal: a discount badge in a ring, floating on the top-right padding edge, out of the text's flow. */
-.seal {
-  position: absolute;
-  top: var(--l3-spacing-20);
-  right: var(--l3-spacing-20);
-  display: grid;
-  place-items: center;
-  width: var(--l3-size-40);
-  height: var(--l3-size-40);
-  border-radius: var(--l3-radius-full);
-  background: color-mix(in srgb, var(--l3-static-white) 18%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l3-static-white) 45%, transparent); /* 1px hairline */
-}
-
-.amount {
-  margin-top: var(--l3-spacing-04);
-  font: var(--l3-text-heading-36);
-  font-variant-numeric: tabular-nums;
-  animation:
-    wordsIn 300ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 50ms) both,
-    unblur 400ms var(--l3-motion-easing-decelerate) var(--reveal) both; /* sharpens as it counts up */
-}
-
-.noun {
-  margin-bottom: var(--l3-spacing-40); /* 20 above the perforation, 20 below */
-  font: var(--l3-text-heading-16);
-  opacity: 0.9;
-}
-
-/* The perforation, notch to notch. */
-.tear {
-  position: absolute;
-  top: var(--tear);
-  right: var(--l3-spacing-16);
-  left: var(--l3-spacing-16);
-  border-top: 1px dashed color-mix(in srgb, var(--l3-static-white) 50%, transparent); /* 1px hairline */
-}
-
-.cardBottom {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-}
-
-.cardBottom > [data-end] {
-  text-align: end;
-}
-
-.key {
-  font: var(--l3-text-description-10);
-  opacity: 0.8;
-}
-
-.value {
-  font: var(--l3-text-heading-14);
-  font-variant-numeric: tabular-nums;
-}
-
-.text {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--l3-spacing-08);
-  text-align: center;
-}
-
-.eyebrow,
-.title,
-.sub {
-  margin: 0;
-  animation: textIn 600ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 250ms + var(--i, 0) * 120ms) both;
-}
-
-.eyebrow {
-  color: var(--fx-text);
-  font: var(--l3-text-heading-14);
-}
-
-.title {
-  --i: 1;
-  color: var(--l3-content-primary);
-  font: var(--l3-text-heading-28);
-}
-
-.sub {
-  --i: 2;
-  max-width: calc(var(--l3-spacing-96) * 3);
-  color: var(--l3-content-secondary);
-  font: var(--l3-text-description-14);
-}
-
-.dock {
-  position: relative;
-  padding: var(--l3-spacing-16);
-  animation: textIn 500ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 700ms) both;
-}
-
-/* Closing: everything fades and drops a little. */
-.layer[data-closing] .bg,
-.layer[data-closing] .close,
-.layer[data-closing] .dock {
-  animation: fadeOut 260ms var(--l3-motion-easing-standard) both;
-}
-
-.layer[data-closing] .content {
-  animation: sinkDown 260ms var(--l3-motion-easing-standard) both;
-}
-
-/* ── Card style (Home → Reward card style). Green is the base above. ── */
-.layer[data-style='gold'] {
-  --fx: var(--app-gold-fx);
-  --fx-deep: var(--app-gold-edge);
-  --fx-light: var(--app-gold-hi);
-  --fx-text: var(--app-gold-text);
-}
-
-/* The engraved frame: only with depth. */
-.frame {
-  display: none;
-}
-
-/* Depth (Green · depth, Gold): a bevelled edge, an engraved inner frame, embossed text, a tilt, a deeper shadow. No
-   floor shadow under it (as V5). */
-.layer:is([data-style='depth'], [data-style='gold']) .cardWrap {
-  filter:
-    drop-shadow(0 var(--l3-spacing-04) var(--l3-spacing-06) color-mix(in srgb, var(--l3-static-black) 18%, transparent))
-    drop-shadow(0 var(--l3-spacing-20) var(--l3-spacing-24) color-mix(in srgb, var(--fx-deep) 40%, transparent));
-}
-
-.layer:is([data-style='depth'], [data-style='gold']) .card {
-  rotate: -4deg;
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
-    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
-    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
-}
-
-.layer:is([data-style='depth'], [data-style='gold']) .frame {
-  position: absolute;
-  inset: var(--l3-spacing-08);
-  display: block;
-  border: 1px solid color-mix(in srgb, var(--l3-static-black) 22%, transparent); /* 1px hairline, cut in */
-  border-radius: var(--l3-radius-12);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent), inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent); /* 1px: the light catching the cut */
-  pointer-events: none;
-}
-
-.layer[data-style='depth'] .card {
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed into the card */
-}
-
-
-/* Gold: a metallic ticket with brushed lines; dark engraved ink with a light edge under it. */
-.layer[data-style='gold'] .card {
-  background:
-    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
-    var(--app-gold-metal);
-  color: var(--app-gold-ink);
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
-}
-
-.layer[data-style='gold'] .pattern {
-  background:
-    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--app-gold-ink) 12%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
-    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--app-gold-ink) 9%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
-}
-
-.layer[data-style='gold'] .shine {
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--app-gold-hi) 70%, transparent), transparent);
-}
-
-.layer[data-style='gold'] .tear {
-  border-top-color: color-mix(in srgb, var(--app-gold-ink) 40%, transparent);
-}
-
-.layer[data-style='gold'] .seal {
-  background: color-mix(in srgb, var(--app-gold-ink) 10%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-gold-ink) 35%, transparent), 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 60%, transparent); /* 1px hairlines */
-}
-
-.layer[data-style='gold'] .frame {
-  border-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px */
-}
-
-/* ── V7: the golden ticket (7 Dec, the user, after a photo of a gold-foil ticket). ── */
-.layer[data-style] .card[data-ticket] {
-  --corner: var(--l3-spacing-12);
-  --notch: var(--l3-spacing-10);
-  /* Light, from the top left: a broad sheen across, the corners falling into shadow; under it deep gold. */
-  background:
-    linear-gradient(118deg, transparent 15%, color-mix(in srgb, var(--l3-base-hue-honey-100) 50%, transparent) 36%, transparent 56%),
-    radial-gradient(140% 130% at 28% 18%, transparent 35%, color-mix(in srgb, var(--l3-base-hue-honey-800) 60%, transparent)),
-    linear-gradient(160deg, var(--l3-base-hue-honey-300), var(--l3-base-hue-honey-400) 45%, var(--l3-base-hue-honey-500));
-  color: var(--l3-base-hue-honey-800);
-  /* Raised lettering: lit above, shadowed below (1px). */
-  text-shadow:
-    0 -1px 0 color-mix(in srgb, var(--l3-base-hue-honey-50) 55%, transparent),
-    0 1px 1px color-mix(in srgb, var(--l3-base-hue-honey-900) 45%, transparent);
-  /* A bevelled edge: the top lit, the lower edge thick and dark. */
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--l3-base-hue-honey-50) 75%, transparent), /* 1px hairline */
-    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-base-hue-honey-700) 55%, transparent),
-    inset 0 0 0 1px color-mix(in srgb, var(--l3-base-hue-honey-800) 35%, transparent); /* 1px hairline: the cut edge */
-  /* The ticket's shape: concave cut corners, and a notch each side at the tear. Eight tiles, one bite each (one radial
-     gradient can only cut one): two rows above the tear, two below, left and right. */
-  -webkit-mask:
-    radial-gradient(circle var(--corner) at 0 0, transparent 98%, black) 0 0 / 50.5% calc(var(--tear) / 2 + 1px) no-repeat,
-    radial-gradient(circle var(--corner) at 100% 0, transparent 98%, black) 100% 0 / 50.5% calc(var(--tear) / 2 + 1px) no-repeat,
-    radial-gradient(circle var(--notch) at 0 100%, transparent 98%, black) 0 calc(var(--tear) / 2) / 50.5% calc(var(--tear) / 2) no-repeat,
-    radial-gradient(circle var(--notch) at 100% 100%, transparent 98%, black) 100% calc(var(--tear) / 2) / 50.5% calc(var(--tear) / 2) no-repeat,
-    radial-gradient(circle var(--notch) at 0 0, transparent 98%, black) 0 calc(var(--tear) - 1px) / 50.5% calc((100% - var(--tear)) / 2 + 1px) no-repeat,
-    radial-gradient(circle var(--notch) at 100% 0, transparent 98%, black) 100% calc(var(--tear) - 1px) / 50.5% calc((100% - var(--tear)) / 2 + 1px) no-repeat,
-    radial-gradient(circle var(--corner) at 0 100%, transparent 98%, black) 0 100% / 50.5% calc((100% - var(--tear)) / 2 + 1px) no-repeat,
-    radial-gradient(circle var(--corner) at 100% 100%, transparent 98%, black) 100% 100% / 50.5% calc((100% - var(--tear)) / 2 + 1px) no-repeat;
-  mask:
-    radial-gradient(circle var(--corner) at 0 0, transparent 98%, black) 0 0 / 50.5% calc(var(--tear) / 2 + 1px) no-repeat,
-    radial-gradient(circle var(--corner) at 100% 0, transparent 98%, black) 100% 0 / 50.5% calc(var(--tear) / 2 + 1px) no-repeat,
-    radial-gradient(circle var(--notch) at 0 100%, transparent 98%, black) 0 calc(var(--tear) / 2) / 50.5% calc(var(--tear) / 2) no-repeat,
-    radial-gradient(circle var(--notch) at 100% 100%, transparent 98%, black) 100% calc(var(--tear) / 2) / 50.5% calc(var(--tear) / 2) no-repeat,
-    radial-gradient(circle var(--notch) at 0 0, transparent 98%, black) 0 calc(var(--tear) - 1px) / 50.5% calc((100% - var(--tear)) / 2 + 1px) no-repeat,
-    radial-gradient(circle var(--notch) at 100% 0, transparent 98%, black) 100% calc(var(--tear) - 1px) / 50.5% calc((100% - var(--tear)) / 2 + 1px) no-repeat,
-    radial-gradient(circle var(--corner) at 0 100%, transparent 98%, black) 0 100% / 50.5% calc((100% - var(--tear)) / 2 + 1px) no-repeat,
-    radial-gradient(circle var(--corner) at 100% 100%, transparent 98%, black) 100% 100% / 50.5% calc((100% - var(--tear)) / 2 + 1px) no-repeat;
-  border-radius: 0; /* the corners are cut, not rounded */
-}
-
-/* The foil: a fine grain (sparkle) and soft creases (the crumple of real foil), in the light's own blend. FLAG: SVG
-   noise (feTurbulence), no L3 texture. */
-.layer[data-style] .card[data-ticket] .pattern {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='260'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.03' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.85 0 0 0 0 0.5 0 0 0 0.9 -0.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E") center / cover;
-  mix-blend-mode: overlay;
-  opacity: 0.8;
-  -webkit-mask: none;
-  mask: none;
-}
-
-/* The double engraved frame: two cut lines, each catching the light on its lower lip. */
-.layer[data-style] .card[data-ticket] .frame {
-  inset: var(--l3-spacing-10);
-  border-color: color-mix(in srgb, var(--l3-base-hue-honey-800) 55%, transparent);
-  border-radius: var(--l3-radius-08);
-  outline: 1px solid color-mix(in srgb, var(--l3-base-hue-honey-800) 40%, transparent); /* 1px: the inner line */
-  outline-offset: calc(-1 * var(--l3-spacing-04) - 1px);
-  box-shadow:
-    0 1px 0 color-mix(in srgb, var(--l3-base-hue-honey-50) 55%, transparent), /* 1px */
-    inset 0 1px 0 color-mix(in srgb, var(--l3-base-hue-honey-50) 55%, transparent); /* 1px */
-}
-
-/* The medallion: raised, lit from above. */
-.layer[data-style] .card[data-ticket] .seal {
-  top: var(--l3-spacing-20);
-  right: var(--l3-spacing-20);
-  background: radial-gradient(circle at 35% 30%, var(--l3-base-hue-honey-100), var(--l3-base-hue-honey-400) 55%, var(--l3-base-hue-honey-600));
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--l3-base-hue-honey-50) 80%, transparent), /* 1px hairline */
-    inset 0 -1px 0 color-mix(in srgb, var(--l3-base-hue-honey-800) 50%, transparent), /* 1px hairline */
-    0 var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-base-hue-honey-900) 40%, transparent);
-  color: var(--l3-base-hue-honey-800);
-}
-
-/* The tear: a stamped perforation, dark with the light on its lower lip. */
-.layer[data-style] .card[data-ticket] .tear {
-  border-top: 1px dashed color-mix(in srgb, var(--l3-base-hue-honey-800) 60%, transparent); /* 1px hairline */
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--l3-base-hue-honey-50) 45%, transparent); /* 1px */
-}
-
-/* A brighter glint passing over the foil. */
-.layer[data-style] .card[data-ticket] .shine {
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--l3-base-hue-honey-50) 85%, transparent), transparent);
-  mix-blend-mode: soft-light;
-}
-
-/* A deep, warm shadow, as the ticket lying in the light. */
-.layer[data-style] .cardWrap:has(.card[data-ticket]) {
-  filter:
-    drop-shadow(0 var(--l3-spacing-04) var(--l3-spacing-04) color-mix(in srgb, var(--l3-base-hue-honey-900) 30%, transparent))
-    drop-shadow(0 var(--l3-spacing-20) var(--l3-spacing-24) color-mix(in srgb, var(--l3-base-hue-honey-900) 35%, transparent));
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-}
-
-@keyframes fadeOut {
-  to { opacity: 0; }
-}
-
-@keyframes sinkDown {
-  to { opacity: 0; transform: translateY(var(--l3-spacing-32)); }
-}
-
-@keyframes turn {
-  to { transform: rotate(1turn); }
-}
-
-@keyframes glowIn {
-  0%, 45% { opacity: 0; transform: scale(0.6); }
-  85% { opacity: 0.35; transform: scale(0.8); }
-  100% { opacity: 1; transform: none; }
-}
-
-@keyframes breathe {
-  to { opacity: 0.75; transform: scale(1.06); }
-}
-
-@keyframes flash {
-  0% { opacity: 0; transform: scale(0.3); }
-  25% { opacity: 1; }
-  100% { opacity: 0; transform: scale(1.7); }
-}
-
-@keyframes ring {
-  0% { opacity: 0; transform: scale(0.4); }
-  10% { opacity: 1; }
-  100% { opacity: 0; transform: scale(2.4); }
-}
-
-/* The starburst: rays out from a point, at full strength while the card spins, calmer once it lands. */
-@keyframes raysBurst {
-  0% { opacity: 0; scale: 0.2; filter: brightness(1.6); }
-  15% { opacity: 1; }
-  55% { scale: 1.08; filter: brightness(1.6); }
-  100% { opacity: 0.6; scale: 1; filter: none; }
-}
-
-/* The spin (100 → reveal + 350): from a point to full size through a turn and a bit — edge on at 90° and 270° — and
-   it lands square at about the reveal and stays there: one spin, no wobble or turn back once its words show (7 Dec,
-   the user). Only the size settles after. (Stops for --reveal 800.) */
-@keyframes spinIn {
-  0% { opacity: 0; transform: perspective(calc(var(--l3-spacing-96) * 8)) rotateY(-30deg) scale(0.05); animation-timing-function: var(--l3-motion-easing-decelerate); }
-  8% { opacity: 1; }
-  70% { transform: perspective(calc(var(--l3-spacing-96) * 8)) rotateY(360deg) scale(1.03); animation-timing-function: var(--l3-motion-easing-standard); }
-  100% { opacity: 1; transform: perspective(calc(var(--l3-spacing-96) * 8)) rotateY(360deg) scale(1); } /* stays at 360 (= square): to none would turn it back a whole turn */
-}
-
-/* Washed out by the light while it spins; its colour back as it lands. */
-@keyframes overexposed {
-  0%, 45% { filter: brightness(1.3) saturate(0.55); } /* pale, not white: it still reads on a light page */
-  100% { filter: none; }
-}
-
-@keyframes wordsIn {
-  from { opacity: 0; }
-}
-
-@keyframes bob {
-  to { transform: translateY(calc(-1 * var(--l3-spacing-08))); }
-}
-
-@keyframes unblur {
-  from { filter: blur(var(--l3-spacing-08)); }
-}
-
-@keyframes shine {
-  0% { transform: translateX(-130%) skewX(-14deg); }
-  35%, 100% { transform: translateX(330%) skewX(-14deg); }
-}
-
-@keyframes textIn {
-  from { opacity: 0; filter: blur(var(--l3-spacing-06)); transform: translateY(var(--l3-spacing-12)); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .layer,
-  .layer *,
-  .layer *::before,
-  .layer *::after {
-    animation: none !important;
-  }
-}
-```
-
-### `src/flows/stocks/components/DepositRewardTicket.tsx`
-
-```tsx
-/**
- * The reward takeover, V7: the golden ticket (7 Dec, the user, after a photo of a foil "golden ticket": "look at the
- * texture, lighting and shadows, copy the style to our card"). V6's reveal (a starburst, the card spinning in), with the
- * card made a real gold-foil ticket: deep gold with a fine foil grain and soft creases, lit from the top left (a broad
- * sheen, the corners falling into shadow), concave cut corners and notches at the tear, a bevelled edge, a double
- * engraved frame, raised lettering in darker gold (lit above, shadowed below), an embossed medallion, a deep warm
- * shadow. Always gold (Home → Reward card style doesn't apply). Pick V1–V7 in the prototype settings (Home → Reward
- * sheet look).
- *
- * Plays as V6: the starburst; the ticket spins in, pale with the light; it lands square, once, its words fade in and
- * ₹0 → ₹6,000 counts up; then the text and Claim now. ✕ or Esc → Home; Claim now → the claim sheet.
- * Reduced motion: the ticket and the text in place.
- * FLAG: hand-made overlay, ticket, rays and ring (no L3 celebration / reward card); the foil grain is an SVG noise
- * texture (no L3 texture).
- */
-import { useEffect, useRef, useState } from 'react'
-import { Button } from '@l3/components/Button'
-import { Icon } from '@l3/components/Icon'
-import { msClose, msPercentDiscountFill } from '@l3/icons/material'
-import { formatInr } from '../../../shared/money'
-import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
-import { useCountUp } from './DepositOfferCard'
-import { t } from '../copy'
-import styles from './DepositRewardTicket.module.css'
-
-const inr = (n: number) => formatInr(n, { decimals: 0 })
-const CLOSE_MS = 260
-/** When the card lands (ms after opening): its words, the count-up. Keep in step with --reveal in the CSS. */
-const REVEAL_MS = 800
-const TITLE_ID = 'deposit-reward-ticket-title'
-
-export function DepositRewardTicket({ onClaim, onClose }: {
-  /** Claim now → the claim sheet over Home. */
-  onClaim: () => void
-  /** ✕ / Esc → Home. */
-  onClose: () => void
-}) {
-  const [closing, setClosing] = useState(false)
-  const leave = (then: () => void) => {
-    if (closing) return
-    setClosing(true)
-    window.setTimeout(then, CLOSE_MS)
-  }
-  const free = freeBrokerageFor(offerDefault)
-  const shown = useCountUp(free, REVEAL_MS)
-  const close = useRef<HTMLButtonElement>(null)
-  useEffect(() => { close.current?.focus({ preventScroll: true }) }, [])
-
-  return (
-    <div className={styles.layer} data-style="gold" data-closing={closing || undefined} data-nav-surface="primary" onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
-      <div className={styles.bg} aria-hidden="true" />
-      <button ref={close} type="button" className={styles.close} onClick={() => leave(onClose)} aria-label={t('takeover.close')}>
-        <Icon icon={msClose} size={18} />
-      </button>
-      <section className={styles.content} role="dialog" aria-modal="true" aria-labelledby={TITLE_ID}>
-        <div className={styles.stage}>
-          <span className={styles.rays} aria-hidden="true" />
-          <span className={styles.glow} aria-hidden="true" />
-          <span className={styles.flash} aria-hidden="true" />
-          <span className={styles.ring} aria-hidden="true" />
-          <span className={styles.ring} data-late aria-hidden="true" />
-          <div className={styles.float}>
-            <div className={styles.cardWrap}>
-              <div className={styles.card} data-ticket>
-                <span className={styles.pattern} aria-hidden="true" />
-                <span className={styles.frame} aria-hidden="true" />
-                <span className={styles.shine} aria-hidden="true" />
-                <span className={styles.seal} aria-hidden="true"><Icon icon={msPercentDiscountFill} size={20} /></span>
-                <p className={styles.cardLabel}>{t('claim.eyebrow')}</p>
-                <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
-                <p className={styles.noun}>{t('claim.noun')}</p>
-                <span className={styles.tear} aria-hidden="true" />
-                <div className={styles.cardBottom}>
-                  <div>
-                    <p className={styles.key}>{t('reveal.orders')}</p>
-                    <p className={styles.value}>{freeOrdersFor(offerDefault).toLocaleString('en-IN')}</p>
-                  </div>
-                  <div data-end>
-                    <p className={styles.key}>{t('reveal.add')}</p>
-                    <p className={styles.value}>{inr(offerDefault)}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className={styles.text}>
-          <p className={styles.eyebrow}>{t('reveal.eyebrow')}</p>
-          <h2 id={TITLE_ID} className={styles.title}>{t('takeover.title')}</h2>
-          <p className={styles.sub}>{t('takeover.sub', { add: inr(offerDefault), free: inr(free), count: freeOrdersFor(offerDefault).toLocaleString('en-IN') })}</p>
-        </div>
-      </section>
-      <div className={styles.dock}>
-        <Button variant="primary" size="lg" fullWidth onClick={() => leave(onClaim)}>{t('claim.cta')}</Button>
-      </div>
-    </div>
-  )
-}
-```
-
 ### `src/flows/stocks/components/DepositRewardUnseal.module.css`
 
 ```css
@@ -28162,34 +28253,80 @@ export function DepositRewardTicket({ onClaim, onClose }: {
   animation: flapFace 600ms linear calc(var(--reveal) - 1050ms) both; /* the liner once its inside faces us */
 }
 
-/* The wax seal in the middle, over the flap's tip: the discount badge. Pops off first. */
+/* The seal in the middle, over the flap's tip: the discount badge, a sticker. It is peeled off first, the way a page
+   turns in our One Library app (7 Dec, the user: "don't break the seal, peel it off like a real one"): a fold line
+   sweeps across it from its lower right (--peel: how much is still stuck down); the part still stuck darkens where it
+   rolls under the curl; the part peeled over is the sticker mirrored across the fold, showing its back — as dark as
+   its front (the user), darkest at the curl, a highlight, then plain — with a soft shadow under it; once free it carries on up and away. The sticker
+   is turned 45° so the fold runs along its own x axis (the light and shadows are turned back to match). */
 .envSeal > span {
   top: 50%;
   left: 50%;
-  display: grid;
-  place-items: center;
   width: var(--l3-size-56);
   height: var(--l3-size-56);
   margin: calc(-1 * var(--l3-size-56) / 2) 0 0 calc(-1 * var(--l3-size-56) / 2);
+  rotate: 45deg;
+  opacity: 0; /* the end state: peeled off and gone */
+  animation:
+    sealPeel 210ms var(--l3-motion-easing-accelerate) calc(var(--reveal) - 1400ms) both,
+    sealAway 210ms var(--l3-motion-easing-decelerate) calc(var(--reveal) - 1190ms) both; /* no stop between them; 2× faster (7 Dec, the user) */
+}
+
+.envSeal [data-face] {
+  position: absolute;
+  inset: 0;
   border-radius: var(--l3-radius-full);
-  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--l3-static-white) 30%, var(--fx)), var(--fx-deep) 75%);
+}
+
+/* Still stuck down: the badge, up to the fold. */
+.envSeal [data-face='stuck'] {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 25% 46%, color-mix(in srgb, var(--l3-static-white) 30%, var(--fx)), var(--fx-deep) 75%); /* lit from the top left of the screen */
   box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--l3-static-white) 35%, transparent), /* 2px: the seal's rim */
-    inset 0 calc(-1 * var(--l3-spacing-02)) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 25%, transparent), /* pressed wax, darker under */
-    0 var(--l3-spacing-02) var(--l3-spacing-06) color-mix(in srgb, var(--l3-static-black) 30%, transparent);
+    inset 0 0 0 2px color-mix(in srgb, var(--l3-static-white) 35%, transparent), /* 2px: the rim */
+    inset calc(-1 * var(--l3-spacing-02)) calc(-1 * var(--l3-spacing-02)) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 25%, transparent), /* darker under */
+    var(--l3-spacing-02) var(--l3-spacing-02) var(--l3-spacing-06) color-mix(in srgb, var(--l3-static-black) 30%, transparent);
   color: var(--l3-static-white);
-  animation: sealBreak 400ms linear calc(var(--reveal) - 1250ms) both;
+  clip-path: inset(calc(-1 * var(--l3-spacing-12)) calc(100% - var(--peel)) calc(-1 * var(--l3-spacing-12)) calc(-1 * var(--l3-spacing-12))); /* cut at the fold only: its shadow shows round the other sides */
 }
 
-/* The seal breaks in two along a crack (each half a full seal, clipped): pressed, cracked, the halves fall apart. */
-.envSeal > span[data-half='l'] {
-  --dir: -1;
-  clip-path: polygon(0 0, 53% 0, 46% 28%, 55% 52%, 47% 76%, 52% 100%, 0 100%);
+/* Where it rolls under the curl, it falls into shadow. */
+.envSeal [data-face='stuck']::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent calc(var(--peel) - 18%), color-mix(in srgb, var(--l3-static-black) 28%, transparent) var(--peel));
+  content: '';
 }
 
-.envSeal > span[data-half='r'] {
-  --dir: 1;
-  clip-path: polygon(53% 0, 100% 0, 100% 100%, 52% 100%, 47% 76%, 55% 52%, 46% 28%);
+.envSeal [data-icon] {
+  display: grid;
+  rotate: -45deg; /* upright on screen */
+}
+
+/* Peeled over: mirrored across the fold, its back up (the seal's colour, no icon), lifted (a soft shadow on what's under). */
+.envSeal [data-face='peeled'] {
+  filter: drop-shadow(var(--l3-spacing-02) var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 30%, transparent));
+  transform: scaleX(-1);
+  transform-origin: var(--peel) 50%;
+}
+
+.envSeal [data-face='peeled'] > i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(90deg, transparent var(--peel), color-mix(in srgb, var(--l3-static-black) 30%, transparent) var(--peel), color-mix(in srgb, var(--l3-static-white) 25%, transparent) calc(var(--peel) + 16%), transparent calc(var(--peel) + 50%)),
+    radial-gradient(circle at 75% 46%, color-mix(in srgb, var(--l3-static-white) 15%, var(--fx)), var(--fx-deep) 75%); /* its back as dark as its front (7 Dec, the user), a shade deeper */
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--l3-static-white) 25%, transparent); /* 2px: the rim */
+  clip-path: inset(0 0 0 var(--peel));
+}
+
+.layer[data-style='gold'] .envSeal [data-face='peeled'] > i {
+  background:
+    linear-gradient(90deg, transparent var(--peel), color-mix(in srgb, var(--l3-static-black) 30%, transparent) var(--peel), color-mix(in srgb, var(--l3-static-white) 25%, transparent) calc(var(--peel) + 16%), transparent calc(var(--peel) + 50%)),
+    radial-gradient(circle at 75% 46%, color-mix(in srgb, var(--app-gold-hi) 70%, var(--app-gold-edge)), var(--app-gold-edge) 70%);
 }
 
 /* Confetti: flies out from the card, then drifts down and fades. Distances are in steps of 4. Over the card. */
@@ -28280,7 +28417,7 @@ export function DepositRewardTicket({ onClaim, onClose }: {
 .layer[data-style='gold'] .confetti > i[data-c='2'] { background: var(--app-gold-hi); }
 
 /* The seal's stamped ring. */
-.envSeal > span::after {
+.envSeal [data-face='stuck']::after {
   position: absolute;
   inset: var(--l3-spacing-06);
   border: 1px dashed color-mix(in srgb, var(--l3-static-white) 45%, transparent); /* 1px hairline */
@@ -28288,13 +28425,13 @@ export function DepositRewardTicket({ onClaim, onClose }: {
   content: '';
 }
 
-.layer[data-style='gold'] .envSeal > span::after {
+.layer[data-style='gold'] .envSeal [data-face='stuck']::after {
   border-color: color-mix(in srgb, var(--app-gold-ink) 40%, transparent);
 }
 
 /* Gold: the seal in gold metal, dark ink. */
-.layer[data-style='gold'] .envSeal > span {
-  background: radial-gradient(circle at 35% 30%, var(--app-gold-hi), var(--app-gold-edge) 70%);
+.layer[data-style='gold'] .envSeal [data-face='stuck'] {
+  background: radial-gradient(circle at 25% 46%, var(--app-gold-hi), var(--app-gold-edge) 70%);
   color: var(--app-gold-ink);
 }
 
@@ -28378,7 +28515,7 @@ export function DepositRewardTicket({ onClaim, onClose }: {
   position: absolute;
   z-index: -1;
   inset: calc(-1 * var(--l3-spacing-12));
-  background: var(--app-gold-metal-soft);
+  background: var(--app-gold-metal);
   filter: blur(var(--l3-spacing-04));
   content: '';
 }
@@ -28484,12 +28621,24 @@ export function DepositRewardTicket({ onClaim, onClose }: {
   100% { opacity: 0; transform: translateY(calc(var(--l3-spacing-96) * 4)); }
 }
 
-/* The seal: pressed, cracked, then each half falls its own way (--dir). */
-@keyframes sealBreak {
-  0% { opacity: 1; transform: none; }
-  25% { opacity: 1; transform: scale(0.94); animation-timing-function: var(--l3-motion-easing-decelerate); }
-  40% { opacity: 1; transform: translateX(calc(var(--dir) * var(--l3-spacing-02))) rotate(calc(var(--dir) * 4deg)); animation-timing-function: var(--l3-motion-easing-accelerate); }
-  100% { opacity: 0; transform: translate(calc(var(--dir) * var(--l3-spacing-16)), var(--l3-spacing-32)) rotate(calc(var(--dir) * 30deg)); }
+/* How much of the seal is still stuck down (the fold's place across it): 100% before the peel, 0% once free. */
+@property --peel {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+/* The peel: the fold sweeps across, speeding up as it comes free (as a page turning). */
+@keyframes sealPeel {
+  from { --peel: 100%; }
+  to { --peel: 0%; }
+}
+
+/* Free: it carries on up and away the way it was peeled, turning a little, and fades. */
+@keyframes sealAway {
+  0% { opacity: 1; translate: 0 0; rotate: 45deg; }
+  60% { opacity: 1; }
+  100% { opacity: 0; translate: calc(-1 * var(--l3-spacing-24)) calc(-1 * var(--l3-spacing-40)); rotate: 20deg; }
 }
 
 /* The flap, as paper: it unsticks slowly, swings over past upright, settles back; darker as it turns from the light,
@@ -28560,7 +28709,10 @@ export function DepositRewardTicket({ onClaim, onClose }: {
  * Plays once as it opens (REVEAL_MS is when the card is out at full size):
  *  1. the page fills with its own surface, grey rays turn slowly; the envelope pops in, sealed (white paper with a
  *     faint accent tint; the seal green, or gold metal);
- *  2. as it settles, the seal is pressed, cracks and falls apart in two, and the flap swings over past upright,
+ *  2. as it settles, the seal is peeled off like a sticker — the way a page turns in our One Library app: a fold
+ *     sweeps across it from one edge, the peeled part rolls over showing its back (dark, like its front), shaded at the curl, with a
+ *     soft shadow under it, and it lifts away (7 Dec, the user: "don't break the seal, peel it off"); the flap swings
+ *     over past upright,
  *     darkening as it turns from the light (no shake: tried, undone — 7 Dec, the user). The envelope lies tilted back
  *     in perspective, coming upright as the card comes out;
  *  3. one continuous motion (7 Dec, the user: "it feels like separate animations put together"): the card is pushed
@@ -28680,8 +28832,10 @@ export function DepositRewardUnseal({ onClaim, onClose, cardStyle = 'green' }: {
           <span className={`${styles.env} ${styles.envFront}`} aria-hidden="true"><span><i data-fold="l" /><i data-fold="r" /><i data-fold="b" /><i data-fold="shade" /><i data-fold="press" /></span></span>
           <span className={`${styles.env} ${styles.envFlap}`} aria-hidden="true"><span /></span>
           <span className={`${styles.env} ${styles.envSeal}`} aria-hidden="true">
-            <span data-half="l"><Icon icon={msPercentDiscountFill} size={24} /></span>
-            <span data-half="r"><Icon icon={msPercentDiscountFill} size={24} /></span>
+            <span>{/* the sticker: the part still stuck down, and the part peeled over (its back) */}
+              <span data-face="stuck"><i data-icon><Icon icon={msPercentDiscountFill} size={24} /></i></span>
+              <span data-face="peeled"><i /></span>
+            </span>
           </span>
           </div>
           <span className={styles.confetti} aria-hidden="true">
@@ -39488,7 +39642,8 @@ export const stocks: Flow = {
     { id: 'depositOffer', group: 'Home', label: 'First deposit offer', values: [{ value: 'v6', label: 'V6 · Coupon reel' }, { value: 'v5', label: 'V5 · Reward story' }, { value: 'v4', label: 'V4 · Claim reward' }, { value: 'v3', label: 'V3 · Story' }, { value: 'v2', label: 'V2 · Dark banner' }, { value: 'v1', label: 'V1 · Card' }], default: 'v6', floatOn: HOME_SCREEN_IDS },
     { id: 'etfFlags', group: 'Home', label: 'ETF region flags', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off' },
     { id: 'rewardTakeover', group: 'Home', label: 'Replay reward sheet', picker: 'replay', values: [], default: '0', floatOn: HOME_SCREEN_IDS }, // always on (7 Dec, the user); ↻ plays it again
-    { id: 'rewardSheetLook', group: 'Home', label: 'Reward sheet look', values: [{ value: 'v8', label: 'V8 · Stamp' }, { value: 'v7', label: 'V7 · Golden ticket' }, { value: 'v6', label: 'V6 · Spin' }, { value: 'v5', label: 'V5 · Unseal' }, { value: 'v4', label: 'V4 · Burst' }, { value: 'v3', label: 'V3 · Reveal' }, { value: 'v2', label: 'V2 · Envelope' }, { value: 'v1', label: 'V1 · Green light' }], default: 'v8', floatOn: HOME_SCREEN_IDS },
+    // Archived 7 Dec (the user's call): Reward sheet look V7 · Golden ticket (stocks/archive/DepositRewardTicket); a saved V7 plays V8.
+    { id: 'rewardSheetLook', group: 'Home', label: 'Reward sheet look', values: [{ value: 'v8', label: 'V8 · Stamp' }, { value: 'v6', label: 'V6 · Spin' }, { value: 'v5', label: 'V5 · Unseal' }, { value: 'v4', label: 'V4 · Burst' }, { value: 'v3', label: 'V3 · Reveal' }, { value: 'v2', label: 'V2 · Envelope' }, { value: 'v1', label: 'V1 · Green light' }], default: 'v8', floatOn: HOME_SCREEN_IDS },
     { id: 'rewardCardStyle', group: 'Home', label: 'Reward card style', values: [{ value: 'gold', label: 'Gold' }, { value: 'depth', label: 'Green · depth' }, { value: 'green', label: 'Green' }], default: 'gold', floatOn: HOME_SCREEN_IDS },
     { id: 'switchGuide', group: 'Home', label: 'Market switch guide', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off' },
   ],
@@ -40547,7 +40702,6 @@ import { DepositRewardReveal } from '../components/DepositRewardReveal'
 import { DepositRewardBurst } from '../components/DepositRewardBurst'
 import { DepositRewardUnseal } from '../components/DepositRewardUnseal'
 import { DepositRewardSpin } from '../components/DepositRewardSpin'
-import { DepositRewardTicket } from '../components/DepositRewardTicket'
 import { DepositRewardStamp } from '../components/DepositRewardStamp'
 import type { RewardCardStyle } from '../components/rewardCardStyle'
 import { offerDefault } from '../../../shared/data/brokerageOffer'
@@ -40760,8 +40914,9 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   // The reward takeover: open on landing (every app open) or on its own screen; shown only once KYC is done (below).
   // Always on (7 Dec, the user); the floating ↻ (Replay reward sheet) stores a new value on each tap to play it again.
   const takeoverReplay = useFlowOption('stocks', 'rewardTakeover', '0')
-  // V8 · Stamp (V5's card slams onto a plain screen, the screen shakes), V7 · Golden ticket (V6 with a gold-foil ticket), V6 · Spin (the card spins in on a starburst), V5 · Unseal (an envelope opens, the card comes out), V4 · Burst (an envelope bursts), V3 · Reveal, V2 · Envelope or V1 · Green light.
-  const takeoverLook = useFlowOption('stocks', 'rewardSheetLook', 'v8')
+  // V8 · Stamp (V5's card slams onto a plain screen, the screen shakes), V6 · Spin (the card spins in on a starburst), V5 · Unseal (an envelope opens, the card comes out), V4 · Burst (an envelope bursts), V3 · Reveal, V2 · Envelope or V1 · Green light.
+  const pickedLook = useFlowOption('stocks', 'rewardSheetLook', 'v8')
+  const takeoverLook = pickedLook === 'v7' ? 'v8' : pickedLook // V7 · Golden ticket archived 7 Dec (stocks/archive): a saved V7 plays V8
   const cardStyle = useFlowOption('stocks', 'rewardCardStyle', 'gold') as RewardCardStyle
   const [takeover, setTakeover] = useState(() => showTakeover || !takeoverSeen())
   const endTakeover = (then?: () => void) => { markTakeoverSeen(); setTakeover(false); then?.() }
@@ -41349,7 +41504,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
 
   return (
     <Screen
-      sheet={sheet ?? (risk ? <RiskDisclosureSheet onAgree={agreeRisk} onClose={() => { setRisk(false); switchTo('in') }} /> : explaining ? <DepositProgressSheet deposits={depositsOnTheWay} onClose={() => setExplaining(false)} onRetry={onUsAddMoney} /> : claiming && onDepositOffer ? <DepositClaimSheet key={claimAt} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} /> : takeoverOpen ? (takeoverLook === 'v1' ? <DepositRewardTakeover key={`green-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v8' ? <DepositRewardStamp key={`stamp-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v7' ? <DepositRewardTicket key={`ticket-${takeoverReplay}`} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v6' ? <DepositRewardSpin key={`spin-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v5' ? <DepositRewardUnseal key={`unseal-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v4' ? <DepositRewardBurst key={`burst-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v3' ? <DepositRewardReveal key={`reveal-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : <DepositRewardEnvelope key={`envelope-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} />) : intro && f1 ? introSheet : guiding && <MarketSwitchGuide key={version.id} onView={() => switchInPage('us')} onClose={() => setGuideDoneFor(version.id)} />)}
+      sheet={sheet ?? (risk ? <RiskDisclosureSheet onAgree={agreeRisk} onClose={() => { setRisk(false); switchTo('in') }} /> : explaining ? <DepositProgressSheet deposits={depositsOnTheWay} onClose={() => setExplaining(false)} onRetry={onUsAddMoney} /> : claiming && onDepositOffer ? <DepositClaimSheet key={claimAt} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} /> : takeoverOpen ? (takeoverLook === 'v1' ? <DepositRewardTakeover key={`green-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v8' ? <DepositRewardStamp key={`stamp-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v6' ? <DepositRewardSpin key={`spin-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v5' ? <DepositRewardUnseal key={`unseal-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v4' ? <DepositRewardBurst key={`burst-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v3' ? <DepositRewardReveal key={`reveal-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : <DepositRewardEnvelope key={`envelope-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} />) : intro && f1 ? introSheet : guiding && <MarketSwitchGuide key={version.id} onView={() => switchInPage('us')} onClose={() => setGuideDoneFor(version.id)} />)}
       toast={showToast && <Aerobar type="success" floating icon={<Icon icon={msCheckCircle} />} heading={t('us.ready.title')} paragraph={t('us.ready.subtitle')} duration={3000} action={{ label: t('us.ready.ok'), onClick: () => setToastGone(true) }} onDismiss={() => setToastGone(true)} />}
       bottom={<MainNav value="stocks" onChange={onTab} />}
     >
