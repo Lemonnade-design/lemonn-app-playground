@@ -472,6 +472,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-04 · KYC card in progress: the % is prod’s teal ring beside the title (was a linear bar). User account state, KYC status and F&O & Commodities are dropdowns beside the phone too (the pill column ran off the screen on F&O home).
 - 2026-12-04 · Home KYC card: every KYC status (not started, in progress, under review, on hold, rejected, failed, address failed, completed) on the Start your KYC card's design, now the shared `KycStateCard`. New User status → KYC status setting. See “KYC card”.
 - 2026-12-04 — Claim sheet = the wallet's amount entry (the user: everything pulled for attention, nothing read): the big ₹ amount (₹5,000 typed in, caret; the wallet's AmountDock keypad), the offer's amounts as chips (a tap sets it), and under it only what it gets — "+₹6,000 free brokerage" on a lime ticket and "₹0 brokerage on your next 300 orders"; below ₹2,000 "Add ₹2,000 or more to get free brokerage". One brand button: Add ₹X & claim (Add ₹X below the minimum; Add money, disabled, when empty) → deposit-28 at that amount. FLAG: hand-made ticket.
+- 2026-12-07 — Phone pill: the Homepage version chip is gone (Home has one version now); the pill is the reward reveal version + ↻.
 - 2026-12-07 — Reward takeover card (every version): the bottom reads value first — "300 / Orders at ₹0" and "Add ₹5,000 / to claim it" (was "Orders at ₹0 / 300", "Add to claim / ₹5,000").
 - 2026-12-07 — The US Stocks intro sheet no longer opens over Home on landing (the user: hide it for now; `US_INTRO_ON_OPEN` in screens/Home.tsx brings it back). It's still its own screen, stocks-11.
 - 2026-12-07 — Claim sheet: tried the rule under the ticket ("120% of ₹25,000 · …"), then dropped it (the user: users don't need the % logic). The line stays "₹0 brokerage on your next N orders"; the figure still comes from OFFER_RATIO.
@@ -30474,7 +30475,6 @@ import { msCheck, msChevronLeft, msChevronRight, msDragIndicator, msKeyboardArro
 import type { FlowOption } from '../../types'
 import { setFlowOption, useFlowOption, usePreview } from '../../../shared/prototype'
 import { setUsJourney, USER_STATUS, userStatusOptions } from '../../../shared/userStatus'
-import { activeHomeVersions, DEFAULT_HOME_VERSION } from './homeVersions'
 import { DEFAULT_REWARD_SHEET_LOOK, REWARD_SHEET_LOOKS } from './rewardSheetLooks'
 import { t } from '../copy'
 import styles from './HomeSwitcher.module.css'
@@ -30508,11 +30508,6 @@ const usePhone = () =>
   )
 
 const userStatus = (id: string) => userStatusOptions.find((o) => o.id === id)!
-const homeVersionOption: FlowOption = {
-  id: 'homeVersion', label: 'Homepage version', default: DEFAULT_HOME_VERSION,
-  values: activeHomeVersions.map((v) => ({ value: v.id, label: `${v.id.toUpperCase()} · ${v.name}` })),
-}
-
 const rewardLookOption: FlowOption = {
   id: 'rewardSheetLook', label: 'Reward reveal', default: DEFAULT_REWARD_SHEET_LOOK, values: REWARD_SHEET_LOOKS,
 }
@@ -30527,16 +30522,15 @@ function playReveal() {
   setFlowOption('stocks', 'rewardTakeover', '0', String(Date.now()))
 }
 
-// The pills, in order: the reward reveal's version (picking one plays it), then the Homepage version. The US account
-// state pill is gone (7 Dec, the user: no KYC cases on a phone now).
+// The pill: the reward reveal's version (picking one plays it). The US account state pill is gone (7 Dec, the user: no
+// KYC cases on a phone now), and so is the Homepage version (7 Dec, the user: Home has one version now).
 const items: Item[] = [
   { owner: 'stocks', option: rewardLookOption, short: (_v, label) => label, after: playReveal },
-  { owner: 'stocks', option: homeVersionOption, short: (v) => v.toUpperCase() },
 ]
 
 /**
  * PROTOTYPE ONLY — not part of the design. On a phone (the prototype running as the app), a small floating pill over
- * the Home: Reward reveal version · Homepage version, each a dropdown pill (its own menu, with the full names), and ↻
+ * the Home: the Reward reveal version, a dropdown pill (its own menu, with the full names), and ↻
  * to play the reward reveal again (7 Dec, the user), so versions can be switched without opening the settings. Not on
  * a laptop: there these settings float beside the phone mockup. Drag it by the
  * grip; it remembers where it was left (this browser). Copied from the nudges flow's SheetSwitcher.
