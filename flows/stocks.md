@@ -510,6 +510,8 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-07 — Reward sheet V7 · Golden ticket archived (the user): out of the picker and Home; its files are in `archive/` (not imported). A saved V7 plays V8 · Stamp.
 - 2026-12-07 — V5 · Unseal: the seal is peeled off, not broken (the user), the way a page turns in our One Library app: a fold sweeps across the sticker from its lower right; the stuck part darkens where it rolls under; the peeled part shows its back (dark like the front, the user), shaded at the curl, with a soft shadow; once free it carries on up and away. Starts 0.5 s, free by 0.71 s, gone by 0.92 s (2× faster than first built, the user).
 - 2026-12-07 — V5 · Reward story banner paused (the user): Home shows only its final look — the reward scene, ₹6,000 in full, no story bars or motion — because the full-page reward takeover already plays the reveal and two would repeat it. The animation stays in the code (`animated`, on by default; Home passes `animated={false}`).
+- 2026-12-07 — Phone (app mode) floating Home pill: the US account state pill is gone (the user: no KYC cases on a phone now); in its place the reward reveal's version (V8 · Stamp …, picking one plays it) and ↻ to play it again. Both also put Home in the new-user state the reveal belongs to (US account not active · KYC pending, Indian KYC complete). The Homepage version pill stays. Laptop preview unchanged. The versions are one list, `components/rewardSheetLooks.ts`.
+- 2026-12-07 — First deposit offer: V5 · Reward story is the default (was V6). Its ₹0 ticket is smaller (amount at heading 28, labels at 10, less padding) so it never makes the banner taller than its text. In the reward takeover (every version), tapping the card plays its animation again. In the preview, the settings beside the phone are dropdowns on a phone, tablet or window under 1024 wide.
 - 2026-11-28 · Screens reached only inside another screen (a tab, filter, sheet or setting) are marked `stateOf` that screen, so `npm run where -- --unlinked` lists only screens no tap reaches.
 - 2026-11-28 · Stock page: the holdings card, View Order History and Boost SIP sit 16 apart. The card's footer is now the F&O positions TP/SL strip, tappable as a whole. New "TP/SL set on holding" setting (`stockTpsl`, off by default) shows the applied state: green with a tick, "TP (₹…) • SL (₹…)" and "Qty 2/2 ›" (sample TP +8% / SL −5% of the average, `stockHolding`).
 - 2026-11-28 · Stock page: Your Holdings card at the top of Overview (Total / 1D Returns switch; quantity, avg. price, returns %, current, invested, returns; Protect your order · Set TP/SL → the sell pad; View Order History, no screen yet), behind the "Holds this stock" setting (on by default). Sample holding: 2 shares (`stockHolding`, data.ts).
@@ -24302,7 +24304,7 @@ export function DepositRewardBurst({ onClaim, onClose, cardStyle = 'green' }: {
           </span>
           <div className={styles.float}>
             <div className={styles.cardWrap}>
-              <div className={styles.card}>
+              <div className={styles.card} data-replay /* tap: play again (Home) */>
                 <span className={styles.pattern} aria-hidden="true" />
                 <span className={styles.frame} aria-hidden="true" />
                 <span className={styles.shine} aria-hidden="true" />
@@ -24827,7 +24829,7 @@ export function DepositRewardEnvelope({ onClaim, onClose, cardStyle = 'green' }:
             <span className={styles.back} aria-hidden="true" />
             <span className={styles.flap} aria-hidden="true" />
             <div className={styles.slot}>
-              <div className={styles.card}>
+              <div className={styles.card} data-replay /* tap: play again (Home) */>
                 <span className={styles.frame} aria-hidden="true" />
                 <span className={styles.shine} aria-hidden="true" />
                 <p className={styles.eyebrow}>{t('claim.eyebrow')}</p>
@@ -25563,7 +25565,7 @@ export function DepositRewardReveal({ onClaim, onClose, cardStyle = 'green' }: {
           </span>
           <div className={styles.float}>
             <div className={styles.cardWrap}>
-              <div className={styles.card}>
+              <div className={styles.card} data-replay /* tap: play again (Home) */>
                 <span className={styles.pattern} aria-hidden="true" />
                 <span className={styles.frame} aria-hidden="true" />
                 <span className={styles.shine} aria-hidden="true" />
@@ -26209,7 +26211,7 @@ export function DepositRewardSpin({ onClaim, onClose, cardStyle = 'green' }: {
           <span className={styles.ring} data-late aria-hidden="true" />
           <div className={styles.float}>
             <div className={styles.cardWrap}>
-              <div className={styles.card}>
+              <div className={styles.card} data-replay /* tap: play again (Home) */>
                 <span className={styles.pattern} aria-hidden="true" />
                 <span className={styles.frame} aria-hidden="true" />
                 <span className={styles.shine} aria-hidden="true" />
@@ -26866,7 +26868,7 @@ export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold' }: {
           <span className={styles.ring} data-late aria-hidden="true" />
           <div className={styles.float}>
             <div className={styles.cardWrap}>
-              <div className={styles.card}>
+              <div className={styles.card} data-replay /* tap: play again (Home) */>
                 <span className={styles.pattern} aria-hidden="true" />
                 <span className={styles.frame} aria-hidden="true" />
                 <span className={styles.shine} aria-hidden="true" />
@@ -27124,7 +27126,7 @@ export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold' }: {
   display: grid;
   place-items: center;
   margin-right: var(--l3-spacing-08);
-  padding-block: var(--l3-spacing-12);
+  /* No block padding: the ticket fits within the text column's height, so it never makes the card taller (7 Dec, the user). */
 }
 
 .burst {
@@ -27145,7 +27147,7 @@ export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold' }: {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: var(--l3-spacing-10) var(--l3-spacing-20);
+  padding: var(--l3-spacing-06) var(--l3-spacing-16);
   border-radius: var(--l3-radius-12);
   background: var(--fx);
   color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */ /* success green throughout the story (7 Dec, the user), like the KYC badge */
@@ -27159,11 +27161,11 @@ export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold' }: {
 }
 
 .ticketValue {
-  font: var(--l3-text-heading-36);
+  font: var(--l3-text-heading-28); /* a size down from 36, with label 10 under it: smaller ticket (7 Dec, the user) */
 }
 
 .ticketLabel {
-  font: var(--l3-text-label-12);
+  font: var(--l3-text-label-10);
   white-space: nowrap;
 }
 
@@ -27796,7 +27798,7 @@ export function DepositRewardTakeover({ onClaim, onClose, cardStyle = 'green' }:
         </button>
         <div className={styles.art} aria-hidden="true">
           <span className={styles.rays} />
-          <span className={styles.ticket}>
+          <span className={styles.ticket} data-replay /* tap: play again (Home) */>
             <span className={styles.ticketValue}>{inr(shown)}</span>
             <span className={styles.ticketLabel}>{t('claim.noun')}</span>
           </span>
@@ -28827,7 +28829,7 @@ export function DepositRewardUnseal({ onClaim, onClose, cardStyle = 'green' }: {
           <span className={`${styles.env} ${styles.envBack}`} aria-hidden="true"><span /></span>
           <div className={styles.float}>
             <div className={styles.cardWrap}>
-              <div className={styles.card}>
+              <div className={styles.card} data-replay /* tap: play again (Home) */>
                 <span className={styles.pattern} aria-hidden="true" />
                 <span className={styles.frame} aria-hidden="true" />
                 <span className={styles.shine} aria-hidden="true" />
@@ -30465,19 +30467,22 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
 ```tsx
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
+import { Button } from '@l3/components/Button'
 import { Icon } from '@l3/components/Icon'
-import { msCheck, msChevronLeft, msChevronRight, msDragIndicator, msKeyboardArrowDown } from '@l3/icons/material'
+import { msCheck, msChevronLeft, msChevronRight, msDragIndicator, msKeyboardArrowDown, msReplay } from '@l3/icons/material'
 import type { FlowOption } from '../../types'
 import { setFlowOption, useFlowOption, usePreview } from '../../../shared/prototype'
-import { USER_STATUS, userStatusOptions, type UsJourney } from '../../../shared/userStatus'
+import { setUsJourney, USER_STATUS, userStatusOptions } from '../../../shared/userStatus'
 import { activeHomeVersions, DEFAULT_HOME_VERSION } from './homeVersions'
+import { DEFAULT_REWARD_SHEET_LOOK, REWARD_SHEET_LOOKS } from './rewardSheetLooks'
 import { t } from '../copy'
 import styles from './HomeSwitcher.module.css'
 
 /** Where the pill is: a free spot, or tucked into the left / right edge at height `y` (then `x` isn't used). */
 type Spot = { x: number; y: number; dock?: 'left' | 'right' }
-/** One pill: the option, whose settings it is (a flow id, or the app's user status) and its short text. */
-type Item = { owner: string; option: FlowOption; short: (value: string, label: string) => string }
+/** One pill: the option, whose settings it is (a flow id, or the app's user status), its short text, and what else
+ *  happens when a value is picked. */
+type Item = { owner: string; option: FlowOption; short: (value: string, label: string) => string; after?: () => void }
 
 const SPOT_KEY = 'stocks-home-switcher-spot'
 // First visit: tucked into the right edge (only the tab shows) until it's tapped out or dragged somewhere.
@@ -30507,17 +30512,32 @@ const homeVersionOption: FlowOption = {
   values: activeHomeVersions.map((v) => ({ value: v.id, label: `${v.id.toUpperCase()} · ${v.name}` })),
 }
 
-// The pills, in order. The user account state first (one list, KYC pending → … → Active · US holdings), then the
-// Home's own settings.
+const rewardLookOption: FlowOption = {
+  id: 'rewardSheetLook', label: 'Reward reveal', default: DEFAULT_REWARD_SHEET_LOOK, values: REWARD_SHEET_LOOKS,
+}
+
+/** Play the reward reveal (again) over Home. It belongs to the new user — US account not active, Indian KYC just
+ *  complete (where the first-deposit offer is) — so the Home is put in that state too: on a phone there's no account
+ *  or KYC state to pick any more (7 Dec, the user). */
+function playReveal() {
+  setUsJourney('kyc')
+  const kyc = userStatus('kycStep')
+  setFlowOption(USER_STATUS, kyc.id, kyc.default, 'completed')
+  setFlowOption('stocks', 'rewardTakeover', '0', String(Date.now()))
+}
+
+// The pills, in order: the reward reveal's version (picking one plays it), then the Homepage version. The US account
+// state pill is gone (7 Dec, the user: no KYC cases on a phone now).
 const items: Item[] = [
-  { owner: USER_STATUS, option: userStatus('account'), short: (v) => t(`switcher.account.${v as UsJourney}`) },
+  { owner: 'stocks', option: rewardLookOption, short: (_v, label) => label, after: playReveal },
   { owner: 'stocks', option: homeVersionOption, short: (v) => v.toUpperCase() },
 ]
 
 /**
  * PROTOTYPE ONLY — not part of the design. On a phone (the prototype running as the app), a small floating pill over
- * the Home: User account state · Homepage version, each a dropdown pill (its own
- * menu, with the full names), so states and versions can be switched without opening the settings. Drag it by the
+ * the Home: Reward reveal version · Homepage version, each a dropdown pill (its own menu, with the full names), and ↻
+ * to play the reward reveal again (7 Dec, the user), so versions can be switched without opening the settings. Not on
+ * a laptop: there these settings float beside the phone mockup. Drag it by the
  * grip; it remembers where it was left (this browser). Copied from the nudges flow's SheetSwitcher.
  *
  * It starts tucked into the right edge (the user's call, 3 Nov).
@@ -30636,6 +30656,7 @@ function Pill({ host }: { host: HTMLElement }) {
       <Icon icon={msDragIndicator} size={20} />
     </button>
     {shown.map((item) => <Pick key={item.option.id} item={item} menu={menu} setMenu={setMenu} />)}
+    <Button variant="tertiary" size="sm" iconLeft={<Icon icon={msReplay} size={16} />} aria-label={t('switcher.replay')} onClick={playReveal} />
     {menu && <Menu item={menu.item} chip={menu.chip} host={host} onClose={() => setMenu(null)} />}
   </div>
 }
@@ -30696,7 +30717,7 @@ function Menu({ item, chip, host, onClose }: { item: Item; chip: HTMLElement; ho
       const picked = o.value === value
       return <button key={o.value} type="button" role="option" aria-selected={picked} className={styles.item}
         data-picked={picked ? '' : undefined}
-        onClick={() => { setFlowOption(owner, option.id, option.default, o.value); onClose() }}>
+        onClick={() => { setFlowOption(owner, option.id, option.default, o.value); item.after?.(); onClose() }}>
         <span className={styles.itemLabel}>{o.label}</span>
         {picked && <Icon icon={msCheck} size={16} />}
       </button>
@@ -34229,6 +34250,27 @@ export const homeVersion = (id: string) =>
  * Each takeover puts it on its layer as data-style and its CSS does the rest.
  */
 export type RewardCardStyle = 'green' | 'depth' | 'gold'
+```
+
+### `src/flows/stocks/components/rewardSheetLooks.ts`
+
+```ts
+/**
+ * The reward sheet — the full-page reveal over Home once KYC is complete: its versions (newest first) and the default.
+ * One list for the prototype settings (index.tsx, "Reward sheet look") and the phone's floating Home pill
+ * (HomeSwitcher). V7 · Golden ticket is archived (archive/DepositRewardTicket; a saved V7 plays V8).
+ */
+export const REWARD_SHEET_LOOKS = [
+  { value: 'v8', label: 'V8 · Stamp' },
+  { value: 'v6', label: 'V6 · Spin' },
+  { value: 'v5', label: 'V5 · Unseal' },
+  { value: 'v4', label: 'V4 · Burst' },
+  { value: 'v3', label: 'V3 · Reveal' },
+  { value: 'v2', label: 'V2 · Envelope' },
+  { value: 'v1', label: 'V1 · Green light' },
+]
+
+export const DEFAULT_REWARD_SHEET_LOOK = 'v8'
 ```
 
 ### `src/flows/stocks/components/us/ThemeCard.module.css`
@@ -38822,15 +38864,7 @@ export function useLiveHeatmap(symbols: string[] = heatSymbols): HeatValue[] {
   "switcher.label": "Home prototype settings",
   "switcher.drag": "Drag to move, or into an edge to tuck it away",
   "switcher.open": "Open Home prototype settings",
-  "switcher.account.kyc": "US · KYC pending",
-  "switcher.account.activate": "US · Not activated",
-  "switcher.account.review": "US · Under review",
-  "switcher.account.support": "US · Contact support",
-  "switcher.account.failed": "US · Failed",
-  "switcher.account.activated": "US · Active · $0",
-  "switcher.account.onTheWay": "US · Money on the way",
-  "switcher.account.ready": "US · Has money",
-  "switcher.account.holding": "US · Holds NVDA",
+  "switcher.replay": "Play the reward reveal again",
   "us.heatmap.title": "Heatmap",
   "us.heatmap.index": "Index",
   "us.heatmap.indexLabel": "Index, tap to switch",
@@ -39525,6 +39559,7 @@ import { ideaBaskets, ideaScreenId } from './data'
 import { BrandsPage } from './screens/BrandsPage'
 import { AnalystPicksPage } from './screens/AnalystPicksPage'
 import { setUsJourney, useUsJourney } from '../../shared/userStatus'
+import { DEFAULT_REWARD_SHEET_LOOK, REWARD_SHEET_LOOKS } from './components/rewardSheetLooks'
 import { ActivationApprovedSheet } from './components/us/sheets/ActivationApprovedSheet'
 import { ActivationSubmittedSheet } from './components/us/sheets/ActivationSubmittedSheet'
 import { UsFtuxSheet } from './components/us/sheets/UsFtuxSheet'
@@ -39657,13 +39692,13 @@ export const stocks: Flow = {
     // Shortcuts are backend controlled (3 Dec): when some are removed, fallback shortcuts fill their places so the grid stays
     // at 8 — Zing, then ScalpPro. Archived the same day (the user's call): "Shortcuts shown" (8 → 3, short last row centred).
     { id: 'shortcutFallback', group: 'Home', label: 'Shortcuts removed', values: [{ value: '0', label: 'None' }, { value: '1', label: '1 · Zing fills' }, { value: '2', label: '2 · Zing + ScalpPro fill' }], default: '0', floatOn: HOME_SCREEN_IDS },
-    // First-deposit offer on the IN home once KYC is done (4 Dec, the user: try versions and pick one): V3 the light story banner (default),
+    // First-deposit offer on the IN home once KYC is done (4 Dec, the user: try versions and pick one): V5 the reward story (default since 7 Dec), V3 the light story banner,
     // V2 the dark banner, V1 the card with the amount picker. Floats on the Home screens to compare.
-    { id: 'depositOffer', group: 'Home', label: 'First deposit offer', values: [{ value: 'v6', label: 'V6 · Coupon reel' }, { value: 'v5', label: 'V5 · Reward story' }, { value: 'v4', label: 'V4 · Claim reward' }, { value: 'v3', label: 'V3 · Story' }, { value: 'v2', label: 'V2 · Dark banner' }, { value: 'v1', label: 'V1 · Card' }], default: 'v6', floatOn: HOME_SCREEN_IDS },
+    { id: 'depositOffer', group: 'Home', label: 'First deposit offer', values: [{ value: 'v6', label: 'V6 · Coupon reel' }, { value: 'v5', label: 'V5 · Reward story' }, { value: 'v4', label: 'V4 · Claim reward' }, { value: 'v3', label: 'V3 · Story' }, { value: 'v2', label: 'V2 · Dark banner' }, { value: 'v1', label: 'V1 · Card' }], default: 'v5', floatOn: HOME_SCREEN_IDS },
     { id: 'etfFlags', group: 'Home', label: 'ETF region flags', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off' },
     { id: 'rewardTakeover', group: 'Home', label: 'Replay reward sheet', picker: 'replay', values: [], default: '0', floatOn: HOME_SCREEN_IDS }, // always on (7 Dec, the user); ↻ plays it again
     // Archived 7 Dec (the user's call): Reward sheet look V7 · Golden ticket (stocks/archive/DepositRewardTicket); a saved V7 plays V8.
-    { id: 'rewardSheetLook', group: 'Home', label: 'Reward sheet look', values: [{ value: 'v8', label: 'V8 · Stamp' }, { value: 'v6', label: 'V6 · Spin' }, { value: 'v5', label: 'V5 · Unseal' }, { value: 'v4', label: 'V4 · Burst' }, { value: 'v3', label: 'V3 · Reveal' }, { value: 'v2', label: 'V2 · Envelope' }, { value: 'v1', label: 'V1 · Green light' }], default: 'v8', floatOn: HOME_SCREEN_IDS },
+    { id: 'rewardSheetLook', group: 'Home', label: 'Reward sheet look', values: REWARD_SHEET_LOOKS, default: DEFAULT_REWARD_SHEET_LOOK, floatOn: HOME_SCREEN_IDS }, // also on the phone's floating Home pill (HomeSwitcher)
     { id: 'rewardCardStyle', group: 'Home', label: 'Reward card style', values: [{ value: 'gold', label: 'Gold' }, { value: 'depth', label: 'Green · depth' }, { value: 'green', label: 'Green' }], default: 'gold', floatOn: HOME_SCREEN_IDS },
     { id: 'switchGuide', group: 'Home', label: 'Market switch guide', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off' },
   ],
@@ -40709,6 +40744,7 @@ import { MarketSwitch, MarketTabs, PinnedMarketTabs, type Market } from '../comp
 import { DEFAULT_HOME_VERSION, homeVersion, type HomeVersion } from '../components/homeVersions'
 import { MarketSwitchGuide } from '../components/MarketSwitchGuide'
 import { HomeSwitcher } from '../components/HomeSwitcher'
+import { DEFAULT_REWARD_SHEET_LOOK } from '../components/rewardSheetLooks'
 import { HubSummary } from '../components/HubSummary'
 import { TopBar } from '../components/TopBar'
 import { useDepositsOnTheWay } from '../../../shared/data/usDeposit'
@@ -40935,7 +40971,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   // Always on (7 Dec, the user); the floating ↻ (Replay reward sheet) stores a new value on each tap to play it again.
   const takeoverReplay = useFlowOption('stocks', 'rewardTakeover', '0')
   // V8 · Stamp (V5's card slams onto a plain screen, the screen shakes), V6 · Spin (the card spins in on a starburst), V5 · Unseal (an envelope opens, the card comes out), V4 · Burst (an envelope bursts), V3 · Reveal, V2 · Envelope or V1 · Green light.
-  const pickedLook = useFlowOption('stocks', 'rewardSheetLook', 'v8')
+  const pickedLook = useFlowOption('stocks', 'rewardSheetLook', DEFAULT_REWARD_SHEET_LOOK)
   const takeoverLook = pickedLook === 'v7' ? 'v8' : pickedLook // V7 · Golden ticket archived 7 Dec (stocks/archive): a saved V7 plays V8
   const cardStyle = useFlowOption('stocks', 'rewardCardStyle', 'gold') as RewardCardStyle
   const [takeover, setTakeover] = useState(() => showTakeover || !takeoverSeen())
@@ -40968,7 +41004,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   // US Stocks before launch (24 Nov, the user's call): the US tab is a coming-soon page (no hero, no feed).
   const usComingSoon = useFlowOption('stocks', 'usComingSoon', 'off') === 'on'
   // First-deposit offer version (prototype setting): V3 story banner, V2 dark banner, V1 card.
-  const depositOffer = useFlowOption('stocks', 'depositOffer', 'v6')
+  const depositOffer = useFlowOption('stocks', 'depositOffer', 'v5')
   const tickerLook = TICKER_LOOK
   // Archived 3 Nov: the "Header" setting. The holdings are always on the page; flip this to see them inside the top card.
   const headerCard = HEADER_CARD
@@ -41309,6 +41345,15 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   // money and sells the free brokerage"). Without a handler (a screen that doesn't take money) "You're all set" stays.
   // Its motion waits until nothing covers Home (the US intro sheet opens over it on the first visit).
   const takeoverOpen = takeover && kycStep === 'completed' && !!onDepositOffer && market === 'in'
+  // Tapping the reward card in the takeover plays its animation again (7 Dec, the user): the card is marked
+  // data-replay in each version; a new key remounts the takeover from the start.
+  const [cardReplay, setCardReplay] = useState(0)
+  useEffect(() => {
+    if (!takeoverOpen) return
+    const onTap = (e: MouseEvent) => { if ((e.target as Element | null)?.closest?.('[data-replay]')) setCardReplay((n) => n + 1) }
+    document.addEventListener('click', onTap)
+    return () => document.removeEventListener('click', onTap)
+  }, [takeoverOpen])
   const offerPlay = !(sheet || risk || explaining || claiming || takeoverOpen || (intro && f1) || guiding)
   const inKyc = kycStep === 'completed' && onDepositOffer
     ? depositOffer === 'v1'
@@ -41524,7 +41569,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
 
   return (
     <Screen
-      sheet={sheet ?? (risk ? <RiskDisclosureSheet onAgree={agreeRisk} onClose={() => { setRisk(false); switchTo('in') }} /> : explaining ? <DepositProgressSheet deposits={depositsOnTheWay} onClose={() => setExplaining(false)} onRetry={onUsAddMoney} /> : claiming && onDepositOffer ? <DepositClaimSheet key={claimAt} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} /> : takeoverOpen ? (takeoverLook === 'v1' ? <DepositRewardTakeover key={`green-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v8' ? <DepositRewardStamp key={`stamp-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v6' ? <DepositRewardSpin key={`spin-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v5' ? <DepositRewardUnseal key={`unseal-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v4' ? <DepositRewardBurst key={`burst-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v3' ? <DepositRewardReveal key={`reveal-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : <DepositRewardEnvelope key={`envelope-${takeoverReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} />) : intro && f1 ? introSheet : guiding && <MarketSwitchGuide key={version.id} onView={() => switchInPage('us')} onClose={() => setGuideDoneFor(version.id)} />)}
+      sheet={sheet ?? (risk ? <RiskDisclosureSheet onAgree={agreeRisk} onClose={() => { setRisk(false); switchTo('in') }} /> : explaining ? <DepositProgressSheet deposits={depositsOnTheWay} onClose={() => setExplaining(false)} onRetry={onUsAddMoney} /> : claiming && onDepositOffer ? <DepositClaimSheet key={claimAt} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} /> : takeoverOpen ? (takeoverLook === 'v1' ? <DepositRewardTakeover key={`green-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v8' ? <DepositRewardStamp key={`stamp-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v6' ? <DepositRewardSpin key={`spin-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v5' ? <DepositRewardUnseal key={`unseal-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v4' ? <DepositRewardBurst key={`burst-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v3' ? <DepositRewardReveal key={`reveal-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : <DepositRewardEnvelope key={`envelope-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} />) : intro && f1 ? introSheet : guiding && <MarketSwitchGuide key={version.id} onView={() => switchInPage('us')} onClose={() => setGuideDoneFor(version.id)} />)}
       toast={showToast && <Aerobar type="success" floating icon={<Icon icon={msCheckCircle} />} heading={t('us.ready.title')} paragraph={t('us.ready.subtitle')} duration={3000} action={{ label: t('us.ready.ok'), onClick: () => setToastGone(true) }} onDismiss={() => setToastGone(true)} />}
       bottom={<MainNav value="stocks" onChange={onTab} />}
     >
