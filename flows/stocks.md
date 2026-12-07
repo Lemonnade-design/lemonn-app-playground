@@ -472,6 +472,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-04 · KYC card in progress: the % is prod’s teal ring beside the title (was a linear bar). User account state, KYC status and F&O & Commodities are dropdowns beside the phone too (the pill column ran off the screen on F&O home).
 - 2026-12-04 · Home KYC card: every KYC status (not started, in progress, under review, on hold, rejected, failed, address failed, completed) on the Start your KYC card's design, now the shared `KycStateCard`. New User status → KYC status setting. See “KYC card”.
 - 2026-12-04 — Claim sheet = the wallet's amount entry (the user: everything pulled for attention, nothing read): the big ₹ amount (₹5,000 typed in, caret; the wallet's AmountDock keypad), the offer's amounts as chips (a tap sets it), and under it only what it gets — "+₹6,000 free brokerage" on a lime ticket and "₹0 brokerage on your next 300 orders"; below ₹2,000 "Add ₹2,000 or more to get free brokerage". One brand button: Add ₹X & claim (Add ₹X below the minimum; Add money, disabled, when empty) → deposit-28 at that amount. FLAG: hand-made ticket.
+- 2026-12-07 — Reward takeover card (every version): the bottom reads value first — "300 / Orders at ₹0" and "Add ₹5,000 / to claim it" (was "Orders at ₹0 / 300", "Add to claim / ₹5,000").
 - 2026-12-07 — The US Stocks intro sheet no longer opens over Home on landing (the user: hide it for now; `US_INTRO_ON_OPEN` in screens/Home.tsx brings it back). It's still its own screen, stocks-11.
 - 2026-12-07 — Claim sheet: tried the rule under the ticket ("120% of ₹25,000 · …"), then dropped it (the user: users don't need the % logic). The line stays "₹0 brokerage on your next N orders"; the figure still comes from OFFER_RATIO.
 - 2026-12-07 — V5 reward story in success green (the user): the gift (scene 2) and the ticket (scene 3) on `surface-accent-success-default`, like the KYC badge, instead of the brand lime. The reward's eyebrow says how much to add: "Add ₹5,000 to claim".
@@ -24315,12 +24316,12 @@ export function DepositRewardBurst({ onClaim, onClose, cardStyle = 'green' }: {
                 <span className={styles.tear} aria-hidden="true" />
                 <div className={styles.cardBottom}>
                   <div>
-                    <p className={styles.key}>{t('reveal.orders')}</p>
                     <p className={styles.value}>{freeOrdersFor(offerDefault).toLocaleString('en-IN')}</p>
+                    <p className={styles.key}>{t('reveal.orders')}</p>
                   </div>
                   <div data-end>
-                    <p className={styles.key}>{t('reveal.add')}</p>
-                    <p className={styles.value}>{inr(offerDefault)}</p>
+                    <p className={styles.value}>{t('reveal.add', { amount: inr(offerDefault) })}</p>
+                    <p className={styles.key}>{t('reveal.addTail')}</p>{/* "300 / Orders at ₹0", "Add ₹5,000 / to claim it" (7 Dec, the user) */}
                   </div>
                 </div>
               </div>
@@ -25576,12 +25577,12 @@ export function DepositRewardReveal({ onClaim, onClose, cardStyle = 'green' }: {
                 <span className={styles.tear} aria-hidden="true" />
                 <div className={styles.cardBottom}>
                   <div>
-                    <p className={styles.key}>{t('reveal.orders')}</p>
                     <p className={styles.value}>{freeOrdersFor(offerDefault).toLocaleString('en-IN')}</p>
+                    <p className={styles.key}>{t('reveal.orders')}</p>
                   </div>
                   <div data-end>
-                    <p className={styles.key}>{t('reveal.add')}</p>
-                    <p className={styles.value}>{inr(offerDefault)}</p>
+                    <p className={styles.value}>{t('reveal.add', { amount: inr(offerDefault) })}</p>
+                    <p className={styles.key}>{t('reveal.addTail')}</p>{/* "300 / Orders at ₹0", "Add ₹5,000 / to claim it" (7 Dec, the user) */}
                   </div>
                 </div>
               </div>
@@ -26222,12 +26223,12 @@ export function DepositRewardSpin({ onClaim, onClose, cardStyle = 'green' }: {
                 <span className={styles.tear} aria-hidden="true" />
                 <div className={styles.cardBottom}>
                   <div>
-                    <p className={styles.key}>{t('reveal.orders')}</p>
                     <p className={styles.value}>{freeOrdersFor(offerDefault).toLocaleString('en-IN')}</p>
+                    <p className={styles.key}>{t('reveal.orders')}</p>
                   </div>
                   <div data-end>
-                    <p className={styles.key}>{t('reveal.add')}</p>
-                    <p className={styles.value}>{inr(offerDefault)}</p>
+                    <p className={styles.value}>{t('reveal.add', { amount: inr(offerDefault) })}</p>
+                    <p className={styles.key}>{t('reveal.addTail')}</p>{/* "300 / Orders at ₹0", "Add ₹5,000 / to claim it" (7 Dec, the user) */}
                   </div>
                 </div>
               </div>
@@ -26879,12 +26880,12 @@ export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold' }: {
                 <span className={styles.tear} aria-hidden="true" />
                 <div className={styles.cardBottom}>
                   <div>
-                    <p className={styles.key}>{t('reveal.orders')}</p>
                     <p className={styles.value}>{freeOrdersFor(offerDefault).toLocaleString('en-IN')}</p>
+                    <p className={styles.key}>{t('reveal.orders')}</p>
                   </div>
                   <div data-end>
-                    <p className={styles.key}>{t('reveal.add')}</p>
-                    <p className={styles.value}>{inr(offerDefault)}</p>
+                    <p className={styles.value}>{t('reveal.add', { amount: inr(offerDefault) })}</p>
+                    <p className={styles.key}>{t('reveal.addTail')}</p>{/* "300 / Orders at ₹0", "Add ₹5,000 / to claim it" (7 Dec, the user) */}
                   </div>
                 </div>
               </div>
@@ -28840,12 +28841,12 @@ export function DepositRewardUnseal({ onClaim, onClose, cardStyle = 'green' }: {
                 <span className={styles.tear} aria-hidden="true" />
                 <div className={styles.cardBottom}>
                   <div>
-                    <p className={styles.key}>{t('reveal.orders')}</p>
                     <p className={styles.value}>{freeOrdersFor(offerDefault).toLocaleString('en-IN')}</p>
+                    <p className={styles.key}>{t('reveal.orders')}</p>
                   </div>
                   <div data-end>
-                    <p className={styles.key}>{t('reveal.add')}</p>
-                    <p className={styles.value}>{inr(offerDefault)}</p>
+                    <p className={styles.value}>{t('reveal.add', { amount: inr(offerDefault) })}</p>
+                    <p className={styles.key}>{t('reveal.addTail')}</p>{/* "300 / Orders at ₹0", "Add ₹5,000 / to claim it" (7 Dec, the user) */}
                   </div>
                 </div>
               </div>
@@ -39068,7 +39069,8 @@ export function useLiveHeatmap(symbols: string[] = heatSymbols): HeatValue[] {
   "takeover.close": "Close",
   "reveal.eyebrow": "Reward unlocked",
   "reveal.orders": "Orders at ₹0",
-  "reveal.add": "Add to claim",
+  "reveal.add": "Add {amount}",
+  "reveal.addTail": "to claim it",
   "story6.label": "Your KYC is complete. ₹0 brokerage: add {add} and get {amount} free brokerage. Any amount counts, your money stays yours.",
   "story6.zero": "₹0 brokerage",
   "story6.unlocked": "Unlocked on your first deposit",
