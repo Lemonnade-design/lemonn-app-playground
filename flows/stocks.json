@@ -482,6 +482,7 @@
     "src/flows/stocks/components/UsIntroStory.module.css",
     "src/flows/stocks/components/UsIntroStory.tsx",
     "src/flows/stocks/components/homeVersions.ts",
+    "src/flows/stocks/components/rewardCardStyle.ts",
     "src/flows/stocks/components/us/ThemeCard.module.css",
     "src/flows/stocks/components/us/ThemeCard.tsx",
     "src/flows/stocks/components/us/TransferProgress.tsx",

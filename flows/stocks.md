@@ -420,6 +420,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 
 ### L3 gaps
 
+- **Metallic reward card** (reward takeovers V1–V3, Gold style): L3 has no metallic / premium surface or its ink — local `--app-gold-*` tokens built from L3's honey ramp (`src/local-tokens.css`).
 - **KYC state card**: hand-made tinted card, benefit carousel and status disc (`shared/ui/KycStateCard`) — L3 has no state card, carousel or icon-in-circle; the in-progress % is a hand-made ring (prod’s CircularPercentageProgress) — L3 ProgressBar is linear only.
 
 - **Centred tab on select**: L3 Tabs only scrolls the selected tab just inside the row. The Themes rail centres it
@@ -482,6 +483,12 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-07 — Reward sheet V2 recoloured (the user): the card is success green (white text), the envelope the page's greys (inside tertiary, flap and pocket quaternary → tertiary, a 1px light edge along the V), square top corners so the flap meets the body edge to edge; a soft success-green glow behind it, pulsing slowly, so it stands out in dark. Pocket text content-primary / secondary.
 - 2026-12-07 — Reward sheet V2: the envelope is white paper in both themes (no grey; text on it static black / 60%), the card stays green and sits 20 deeper; behind it green god rays turn slowly over the pulsing glow (as V1's rays).
 - 2026-12-07 — Reward sheet V3 · Reveal, the new default (the user, after a sports app's "badge unlocked" video): full screen in the page surface, not a sheet; one reveal. The reward card rises in locked (grey, a lock, the amount blurred) on turning grey rays, shakes as it charges, then flashes (bloom, shock rings, sparks): it turns green with a pop, ₹0 → ₹6,000 counts up, confetti bursts and falls, the rays turn green; "Reward unlocked" · "Free brokerage unlocked" · the add / free / orders line fade in, Claim now at the bottom, ✕ top right. The card: success green with a guilloche pattern, a discount seal, Welcome reward · ₹6,000 · free brokerage, a perforation with notches, Orders at ₹0 300 · Add to claim ₹5,000, a shine now and then. Setting: Reward sheet look V3 / V2 / V1. FLAG: hand-made overlay, card, confetti and rays (DepositRewardReveal).
+- 2026-12-07 — Reward sheet V3 card layout (the user): Welcome reward sits right above ₹6,000 (4 apart); 20 padding on all four sides and 20 either side of the perforation (the card's height now follows its content); the discount seal floats on the top-right padding corner, out of the text's flow.
+- 2026-12-07 — Reward card style (the user: the cards felt plain; add depth; a gold version after a gold "FREE FOR LIFE" ticket and a gold-framed "benefits unlocked" card): a new setting, Home → Reward card style — Gold (default) · Green · depth · Green — for all three takeovers. Depth: a bevelled edge (lit top, thick lower edge), an engraved inner frame, pressed-in text, a −4° tilt and a floor shadow under the card that shrinks as it floats (V3), a deeper shadow. Gold: a metallic honey card with brushed lines and dark engraved ink; the rays, glow, flash, rings, sparks and confetti go gold, gold words on the page; V1's bottom light and nav bar take warning-light. FLAG · L3 gap: no metallic / premium surface (local `--app-gold-*` from L3's honey ramp).
+- 2026-12-07 — Reward sheet V2: the card now rises out of the pocket, clipped at the envelope's bottom (it used to show below the envelope as it started); the envelope's paper takes a very faint wash of the card's colour, green or gold.
+- 2026-12-07 — Reward sheet V2 on a black scrim in both themes (the user): Home under black 75%, both system bars dimmed with it (preview `data-scrim`); the title in the accent itself (green / gold); Claim now and ✕ take L3 dark (`data-mode="dark"` on them), so the button is light on the black in both themes.
+- 2026-12-07 — Reward sheet V2: no "Free brokerage unlocked" title above the envelope (the user); the dialog keeps it as its accessible name. Claim now is as wide as the envelope.
+- 2026-12-07 — Reward card style reaches the home banners too (the user): V5 · Story and V6 · Coupon reel follow Home → Reward card style (now always shown, not only with the takeover). Gold: a gold wash on the card; the KYC check, gift, discount badge, ₹0 ticket and the picked coupon metallic with engraved ink; gold eyebrow, ticks, coupon values and burst. Depth (Green · depth, Gold): those pieces get a bevelled edge, pressed-in text and a soft shadow (ticket: an engraved frame; other coupons: a raised lower edge).
 - 2026-11-28 · Screens reached only inside another screen (a tab, filter, sheet or setting) are marked `stateOf` that screen, so `npm run where -- --unlinked` lists only screens no tap reaches.
 - 2026-11-28 · Stock page: the holdings card, View Order History and Boost SIP sit 16 apart. The card's footer is now the F&O positions TP/SL strip, tappable as a whole. New "TP/SL set on holding" setting (`stockTpsl`, off by default) shows the applied state: green with a tick, "TP (₹…) • SL (₹…)" and "Qty 2/2 ›" (sample TP +8% / SL −5% of the average, `stockHolding`).
 - 2026-11-28 · Stock page: Your Holdings card at the top of Overview (Total / 1D Returns switch; quantity, avg. price, returns %, current, invested, returns; Protect your order · Set TP/SL → the sell pad; View Order History, no screen yet), behind the "Holds this stock" setting (on by default). Sample holding: 2 shares (`stockHolding`, data.ts).
@@ -21276,12 +21283,16 @@ export function DepositClaimCard({ onClaim, play = true }: {
  * not a colour on screen).
  */
 .card {
+  /* The accent the reel is drawn in: success green, or gold (data-style="gold", Home → Reward card style). */
+  --fx: var(--l3-surface-accent-success-default);
+  --fx-light: var(--l3-surface-accent-success-light);
+  --fx-text: var(--l3-content-accent-success-default);
   position: relative;
   overflow: hidden;
   padding: var(--l3-spacing-16);
   border-radius: var(--l3-radius-16);
   background:
-    radial-gradient(90% 120% at 100% 0%, var(--l3-surface-accent-success-light), transparent 70%),
+    radial-gradient(90% 120% at 100% 0%, var(--fx-light), transparent 70%),
     radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--l3-surface-accent-brand-light) 60%, transparent), transparent 70%),
     var(--l3-surface-primary);
   box-shadow: inset 0 0 0 1px var(--l3-border-light);
@@ -21335,7 +21346,7 @@ export function DepositClaimCard({ onClaim, play = true }: {
   width: var(--l3-spacing-64);
   height: var(--l3-spacing-64);
   border-radius: var(--l3-radius-full);
-  background: var(--l3-surface-accent-success-default);
+  background: var(--fx);
   color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
 }
 
@@ -21347,7 +21358,7 @@ export function DepositClaimCard({ onClaim, play = true }: {
 .check::after {
   position: absolute;
   inset: 0;
-  border: 2px solid var(--l3-surface-accent-success-default);
+  border: 2px solid var(--fx);
   border-radius: inherit;
   content: '';
   opacity: 0;
@@ -21378,7 +21389,7 @@ export function DepositClaimCard({ onClaim, play = true }: {
   width: var(--l3-spacing-48);
   height: var(--l3-spacing-48);
   border-radius: var(--l3-radius-full);
-  background: var(--l3-surface-accent-success-default);
+  background: var(--fx);
   color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
 }
 
@@ -21388,7 +21399,7 @@ export function DepositClaimCard({ onClaim, play = true }: {
 
 .slam,
 .headline {
-  color: var(--l3-content-accent-success-default);
+  color: var(--fx-text);
   font: var(--l3-text-heading-36);
   white-space: nowrap;
 }
@@ -21423,7 +21434,7 @@ export function DepositClaimCard({ onClaim, play = true }: {
 }
 
 .tick > :first-child {
-  color: var(--l3-content-accent-success-default);
+  color: var(--fx-text);
 }
 
 /* Four coupons, one row: the free brokerage on top, a dashed tear line, the amount to add below. */
@@ -21472,14 +21483,14 @@ export function DepositClaimCard({ onClaim, play = true }: {
 }
 
 .couponValue {
-  color: var(--l3-content-accent-success-default);
+  color: var(--fx-text);
   font: var(--l3-text-heading-16);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .couponFree {
-  color: var(--l3-content-accent-success-default);
+  color: var(--fx-text);
   font: var(--l3-text-label-12);
 }
 
@@ -21492,7 +21503,7 @@ export function DepositClaimCard({ onClaim, play = true }: {
 
 /* The amount the home promotes: green, so the eye lands on it. */
 .coupon[data-pick] {
-  background: var(--l3-surface-accent-success-default);
+  background: var(--fx);
   box-shadow: none;
 }
 
@@ -21504,6 +21515,56 @@ export function DepositClaimCard({ onClaim, play = true }: {
 .coupon[data-pick] .couponFree,
 .coupon[data-pick] .couponBottom {
   color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
+}
+
+/* ── Card style (Home → Reward card style). Green is the base above. ── */
+.card[data-style='gold'] {
+  --fx: var(--app-gold-fx);
+  --fx-light: var(--app-gold-wash);
+  --fx-text: var(--app-gold-text);
+  background:
+    radial-gradient(90% 120% at 100% 0%, var(--app-gold-wash), transparent 70%),
+    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--app-gold-fx) 14%, transparent), transparent 70%),
+    var(--l3-surface-primary);
+}
+
+/* Depth (Green · depth, Gold): the check, the badge and the picked coupon get a bevelled edge (lit top, thick lower
+   edge) and pressed-in text; the check and badge a soft shadow; every coupon a lit top edge, as if raised. */
+.card:is([data-style='depth'], [data-style='gold']) :is(.check, .badge, .coupon[data-pick]) {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent); /* the thick lower edge */
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed in */
+}
+
+.card:is([data-style='depth'], [data-style='gold']) :is(.check, .badge) {
+  filter: drop-shadow(0 var(--l3-spacing-04) var(--l3-spacing-08) color-mix(in srgb, var(--l3-static-black) 22%, transparent));
+}
+
+.card:is([data-style='depth'], [data-style='gold']) .coupon:not([data-pick]) {
+  box-shadow:
+    inset 0 0 0 1px var(--l3-border-light), /* 1px hairline */
+    inset 0 calc(-1 * var(--l3-spacing-02)) 0 var(--l3-border-light); /* the lower edge */
+}
+
+/* Gold: the check, badge and picked coupon are metallic with brushed lines and dark engraved ink. */
+.card[data-style='gold'] :is(.check, .badge, .coupon[data-pick]) {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
+    var(--app-gold-metal);
+  color: var(--app-gold-ink);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 80%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--app-gold-edge) 60%, transparent); /* the thick lower edge */
+}
+
+.card[data-style='gold'] .coupon[data-pick] :is(.couponValue, .couponFree, .couponBottom) {
+  color: var(--app-gold-ink);
+}
+
+.card[data-style='gold'] .coupon[data-pick] .couponTop {
+  border-bottom-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
 }
 
 /* ── Motion: each scene's art plays when it comes in. Held while covered; off with reduced motion. ── */
@@ -21628,6 +21689,7 @@ import { msCheck, msCheckCircleFill, msPercentDiscountFill } from '@l3/icons/mat
 import { formatInr } from '../../../shared/money'
 import { freeBrokerageFor, offerDefault, offerTiers } from '../../../shared/data/brokerageOffer'
 import { t } from '../copy'
+import type { RewardCardStyle } from './rewardCardStyle'
 import styles from './DepositCouponReel.module.css'
 
 const inr = (n: number) => formatInr(n, { decimals: 0 })
@@ -21636,7 +21698,9 @@ const SCENE_MS = 1600
 /** The scene the reel rests on. */
 const FINAL = 2
 
-export function DepositCouponReel({ onClaim, play = true }: {
+export function DepositCouponReel({ onClaim, play = true, cardStyle = 'green' }: {
+  /** Green, green with depth, or gold (Home → Reward card style, shared with the reward takeovers). */
+  cardStyle?: RewardCardStyle
   /** A coupon → the claim sheet over Home, at that coupon's amount. */
   onClaim: (amount: number) => void
   /** False while something covers Home (a sheet): the reel waits, then plays once. */
@@ -21656,7 +21720,7 @@ export function DepositCouponReel({ onClaim, play = true }: {
   const ticks = [t('story6.tick1'), t('story6.tick2'), t('story6.tick3')]
 
   return (
-    <section className={styles.card} aria-label={t('story6.label', { amount: inr(freeBrokerageFor(offerDefault)), add: inr(offerDefault) })} data-play={started || undefined} data-scene={scene}>
+    <section className={styles.card} data-style={cardStyle} aria-label={t('story6.label', { amount: inr(freeBrokerageFor(offerDefault)), add: inr(offerDefault) })} data-play={started || undefined} data-scene={scene}>
       <div className={styles.stage}>
         {/* 1 · KYC complete */}
         <div className={styles.scene} {...frame(0)} aria-hidden="true" onClick={skip}>
@@ -22713,6 +22777,9 @@ export function DepositOfferStory({ onAddMoney, play = true }: {
  * FLAG: hand-made overlay, envelope, flap, card and rays (no L3 promo reveal). Tokens only; masks are alpha only.
  */
 .layer {
+  /* The accent the card, glow and rays are drawn in: success green, or gold (data-style="gold"). */
+  --fx: var(--l3-surface-accent-success-default);
+  --fx-text: var(--l3-content-accent-success-default);
   position: absolute;
   z-index: var(--app-layer-sheet);
   inset: 0;
@@ -22722,11 +22789,12 @@ export function DepositOfferStory({ onAddMoney, play = true }: {
   overflow: hidden;
 }
 
-/* Home, dimmed with the page's own surface; the nav bar takes the same colour (data-nav-surface="primary"). */
+/* Home under a black scrim in both themes (7 Dec, the user); both system bars dim with it (data-scrim="0.75", keep
+   the two in step). */
 .dim {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--l3-surface-primary) 92%, transparent);
+  background: color-mix(in srgb, var(--l3-static-black) 75%, transparent);
   animation: fadeIn 300ms var(--l3-motion-easing-standard) both;
 }
 
@@ -22758,14 +22826,6 @@ export function DepositOfferStory({ onAddMoney, play = true }: {
   padding-inline: var(--l3-spacing-32);
 }
 
-.title {
-  margin: 0;
-  color: var(--l3-content-accent-success-default);
-  font: var(--l3-text-heading-24);
-  text-align: center;
-  animation: rise 500ms var(--l3-motion-easing-decelerate) 1300ms both;
-}
-
 /* The slow float, once it has landed. Kept apart from the envelope so the two movements don't fight. */
 .float {
   position: relative;
@@ -22782,7 +22842,7 @@ export function DepositOfferStory({ onAddMoney, play = true }: {
   right: calc(-1 * var(--l3-spacing-48));
   bottom: var(--l3-spacing-24);
   left: calc(-1 * var(--l3-spacing-48));
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--l3-surface-accent-success-default) 60%, transparent), color-mix(in srgb, var(--l3-surface-accent-success-default) 22%, transparent) 55%, transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--fx) 60%, transparent), color-mix(in srgb, var(--fx) 22%, transparent) 55%, transparent);
   content: '';
   pointer-events: none;
   animation:
@@ -22800,7 +22860,7 @@ export function DepositOfferStory({ onAddMoney, play = true }: {
   aspect-ratio: 1;
   margin: calc(var(--l3-spacing-96) * -2.5) 0 0 calc(var(--l3-spacing-96) * -2.5);
   border-radius: var(--l3-radius-full);
-  background: repeating-conic-gradient(color-mix(in srgb, var(--l3-surface-accent-success-default) 35%, transparent) 0 6deg, transparent 6deg 18deg);
+  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 35%, transparent) 0 6deg, transparent 6deg 18deg);
   -webkit-mask: radial-gradient(closest-side, black 15%, transparent);
   mask: radial-gradient(closest-side, black 15%, transparent);
   content: '';
@@ -22833,7 +22893,7 @@ export function DepositOfferStory({ onAddMoney, play = true }: {
   left: 0;
   height: var(--env-body);
   border-radius: 0 0 var(--l3-radius-16) var(--l3-radius-16);
-  background: color-mix(in srgb, var(--l3-static-white) 88%, var(--l3-static-black));
+  background: color-mix(in srgb, color-mix(in srgb, var(--l3-static-white) 88%, var(--l3-static-black)) 90%, var(--fx));
   box-shadow: var(--l3-shadow-elevation-high);
 }
 
@@ -22846,17 +22906,29 @@ export function DepositOfferStory({ onAddMoney, play = true }: {
   right: 0;
   left: 0;
   height: var(--env-flap);
-  background: linear-gradient(var(--l3-static-white), color-mix(in srgb, var(--l3-static-white) 90%, var(--l3-static-black)));
+  background: linear-gradient(color-mix(in srgb, var(--l3-static-white) 94%, var(--fx)), color-mix(in srgb, color-mix(in srgb, var(--l3-static-white) 90%, var(--l3-static-black)) 88%, var(--fx)));
   clip-path: polygon(0 100%, 43% 9%, 46.5% 3%, 50% 1%, 53.5% 3%, 57% 9%, 100% 100%);
   transform-origin: 50% 100%;
   animation: flapOpen 500ms var(--l3-motion-easing-standard) 500ms both;
 }
 
-/* The card, success green, standing out of the envelope. Its lower part runs into the pocket, behind the front. */
-.card {
+/* The card's slot: clips the card at the envelope's bottom, so as it rises it comes out of the pocket and never shows
+   below the envelope (7 Dec, the user: it looked like it came from outside). Open upward for the card's overshoot. */
+.slot {
+  --slot-above: var(--l3-spacing-96);
   position: absolute;
   z-index: 1;
-  top: var(--l3-spacing-20); /* sits a little deeper in the envelope (7 Dec, the user) */
+  top: calc(-1 * var(--slot-above));
+  right: 0;
+  bottom: var(--l3-spacing-08);
+  left: 0;
+  overflow: hidden;
+}
+
+/* The card, standing out of the envelope. Its lower part runs into the pocket, behind the front. */
+.card {
+  position: absolute;
+  top: calc(var(--slot-above) + var(--l3-spacing-20)); /* 20 deep in the envelope (7 Dec, the user) */
   right: var(--l3-spacing-24);
   left: var(--l3-spacing-24);
   height: calc(var(--env-peek) + var(--l3-spacing-80));
@@ -22867,7 +22939,7 @@ export function DepositOfferStory({ onAddMoney, play = true }: {
   overflow: hidden;
   padding-top: var(--l3-spacing-20);
   border-radius: var(--l3-radius-16);
-  background: var(--l3-surface-accent-success-default);
+  background: var(--fx);
   color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
   text-align: center;
   animation: cardOut 700ms var(--l3-motion-easing-ai-pop) 850ms both;
@@ -22934,7 +23006,8 @@ export function DepositOfferStory({ onAddMoney, play = true }: {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(var(--l3-static-white) 40%, color-mix(in srgb, var(--l3-static-white) 94%, var(--l3-static-black)));
+  /* White paper with a very faint wash of the card's colour (green or gold) rising from the bottom (7 Dec, the user). */
+  background: linear-gradient(var(--l3-static-white) 30%, color-mix(in srgb, var(--l3-static-white) 88%, var(--fx)));
   clip-path: polygon(0 0, 50% 42%, 100% 0, 100% 100%, 0 100%);
   content: '';
   transform: translateY(1px); /* 1px hairline: the V's edge */
@@ -22971,7 +23044,8 @@ export function DepositOfferStory({ onAddMoney, play = true }: {
 }
 
 .cta {
-  align-self: stretch;
+  width: 100%;
+  max-width: calc(var(--l3-spacing-96) * 3); /* as wide as the envelope (.float) */
   animation: rise 500ms var(--l3-motion-easing-decelerate) 1500ms both;
 }
 
@@ -22983,6 +23057,51 @@ export function DepositOfferStory({ onAddMoney, play = true }: {
 
 .layer[data-closing] .content {
   animation: sinkDown 260ms var(--l3-motion-easing-standard) both;
+}
+
+/* ── Card style (Home → Reward card style). Green is the base above. ── */
+.layer[data-style='gold'] {
+  --fx: var(--app-gold-fx);
+  --fx-text: var(--app-gold-text);
+}
+
+/* Depth (Green · depth, Gold): the card gets a bevelled edge, its frame is cut in, its text pressed in. */
+.layer:is([data-style='depth'], [data-style='gold']) .card {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed in */
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .frame {
+  border-color: color-mix(in srgb, var(--l3-static-black) 22%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent), inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent); /* 1px: the cut catching the light */
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .float {
+  filter: drop-shadow(0 var(--l3-spacing-16) var(--l3-spacing-20) color-mix(in srgb, var(--l3-static-black) 22%, transparent));
+}
+
+/* Gold: a metallic card with brushed lines, dark engraved ink. */
+.layer[data-style='gold'] .card {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
+    var(--app-gold-metal);
+  color: var(--app-gold-ink);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
+}
+
+.layer[data-style='gold'] .eyebrow {
+  color: var(--app-gold-ink);
+}
+
+.layer[data-style='gold'] .frame {
+  border-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px */
+}
+
+.layer[data-style='gold'] .shine {
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--app-gold-hi) 70%, transparent), transparent);
 }
 
 @keyframes fadeIn {
@@ -23061,10 +23180,10 @@ export function DepositOfferStory({ onAddMoney, play = true }: {
  *  1. Home dims; the envelope floats in, closed;
  *  2. its flap opens, and the card rises out of it: "Welcome reward", ₹6,000 counting up from ₹0, "free brokerage";
  *     a shine sweeps across the card;
- *  3. "Free brokerage unlocked" above; on the pocket "Add ₹5,000 to claim" · "₹0 brokerage on your next 300 orders";
+ *  3. on the pocket "Add ₹5,000 to claim" · "₹0 brokerage on your next 300 orders";
  *     Claim now under it. Then the envelope keeps a slow float.
  * Claim now (primary: it opens the claim sheet, no money moves yet) → the claim sheet; ✕, the dimmed Home or Esc →
- * Home. Both play the closing animation first. The nav bar takes the dim's colour (data-nav-surface="primary").
+ * Home. Both play the closing animation first. Home sits under a black scrim in both themes; both system bars dim with it (data-scrim).
  * Reduced motion: everything in place.
  * FLAG: hand-made overlay, envelope and card instead of L3 BottomSheet / Overlay / Card (no promo reveal in L3).
  */
@@ -23076,13 +23195,15 @@ import { formatInr } from '../../../shared/money'
 import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
 import { useCountUp } from './DepositOfferCard'
 import { t } from '../copy'
+import type { RewardCardStyle } from './rewardCardStyle'
 import styles from './DepositRewardEnvelope.module.css'
 
 const inr = (n: number) => formatInr(n, { decimals: 0 })
 const CLOSE_MS = 260
-const TITLE_ID = 'deposit-reward-envelope-title'
 
-export function DepositRewardEnvelope({ onClaim, onClose }: {
+export function DepositRewardEnvelope({ onClaim, onClose, cardStyle = 'green' }: {
+  /** Green, green with depth, or gold (Home → Reward card style). */
+  cardStyle?: RewardCardStyle
   /** Claim now → the claim sheet over Home. */
   onClaim: () => void
   /** ✕ / the dimmed Home / Esc → Home. */
@@ -23100,23 +23221,24 @@ export function DepositRewardEnvelope({ onClaim, onClose }: {
   useEffect(() => { close.current?.focus({ preventScroll: true }) }, [])
 
   return (
-    <div className={styles.layer} data-closing={closing || undefined} data-nav-surface="primary" onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
+    <div className={styles.layer} data-style={cardStyle} data-closing={closing || undefined} data-scrim="0.75" onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
       <div className={styles.dim} onClick={() => leave(onClose)} aria-hidden="true" />
-      <button ref={close} type="button" className={styles.close} onClick={() => leave(onClose)} aria-label={t('takeover.close')}>
+      <button ref={close} type="button" className={styles.close} data-product="lm" data-mode="dark" onClick={() => leave(onClose)} aria-label={t('takeover.close')}>
         <Icon icon={msClose} size={18} />
       </button>
-      <section className={styles.content} role="dialog" aria-modal="true" aria-labelledby={TITLE_ID}>
-        <h2 id={TITLE_ID} className={styles.title}>{t('takeover.title')}</h2>
+      <section className={styles.content} role="dialog" aria-modal="true" aria-label={t('takeover.title')} /* no visible title (7 Dec, the user); the card says it */>
         <div className={styles.float}>
           <div className={styles.envelope}>
             <span className={styles.back} aria-hidden="true" />
             <span className={styles.flap} aria-hidden="true" />
-            <div className={styles.card}>
-              <span className={styles.frame} aria-hidden="true" />
-              <span className={styles.shine} aria-hidden="true" />
-              <p className={styles.eyebrow}>{t('claim.eyebrow')}</p>
-              <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
-              <p className={styles.noun}>{t('claim.noun')}</p>
+            <div className={styles.slot}>
+              <div className={styles.card}>
+                <span className={styles.frame} aria-hidden="true" />
+                <span className={styles.shine} aria-hidden="true" />
+                <p className={styles.eyebrow}>{t('claim.eyebrow')}</p>
+                <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
+                <p className={styles.noun}>{t('claim.noun')}</p>
+              </div>
             </div>
             <span className={styles.front} aria-hidden="true" />
             <div className={styles.pocketText}>
@@ -23125,7 +23247,7 @@ export function DepositRewardEnvelope({ onClaim, onClose }: {
             </div>
           </div>
         </div>
-        <div className={styles.cta}>
+        <div className={styles.cta} data-product="lm" data-mode="dark">{/* on the black scrim the button and ✕ take L3 dark (light button), in both themes */}
           <Button variant="primary" size="lg" fullWidth onClick={() => leave(onClaim)}>{t('claim.cta')}</Button>
         </div>
       </section>
@@ -23147,6 +23269,11 @@ export function DepositRewardEnvelope({ onClaim, onClose }: {
  */
 .layer {
   --reveal: 1500ms; /* the flash: keep in step with REVEAL_MS */
+  /* The accent every effect is drawn in: success green, or gold (data-style="gold"). */
+  --fx: var(--l3-surface-accent-success-default);
+  --fx-deep: var(--l3-content-accent-success-default);
+  --fx-light: var(--l3-surface-accent-success-light);
+  --fx-text: var(--l3-content-accent-success-default);
   position: absolute;
   z-index: var(--app-layer-sheet);
   inset: 0;
@@ -23232,7 +23359,7 @@ export function DepositRewardEnvelope({ onClaim, onClose }: {
 }
 
 .raysOn {
-  background: repeating-conic-gradient(color-mix(in srgb, var(--l3-surface-accent-success-default) 30%, transparent) 0 5deg, transparent 5deg 15deg);
+  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 30%, transparent) 0 5deg, transparent 5deg 15deg);
   animation:
     fadeIn 500ms var(--l3-motion-easing-standard) var(--reveal) both,
     turn 60s linear infinite;
@@ -23244,7 +23371,7 @@ export function DepositRewardEnvelope({ onClaim, onClose }: {
   aspect-ratio: 1;
   margin: calc(var(--l3-spacing-96) * -2) 0 0 calc(var(--l3-spacing-96) * -2);
   border-radius: var(--l3-radius-full);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--l3-surface-accent-success-default) 55%, transparent), color-mix(in srgb, var(--l3-surface-accent-success-default) 15%, transparent) 60%, transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--fx) 55%, transparent), color-mix(in srgb, var(--fx) 15%, transparent) 60%, transparent);
   animation:
     glowIn calc(var(--reveal) + 200ms) var(--l3-motion-easing-standard) both,
     breathe 2800ms var(--l3-motion-easing-standard) calc(var(--reveal) + 400ms) infinite alternate;
@@ -23256,7 +23383,7 @@ export function DepositRewardEnvelope({ onClaim, onClose }: {
   aspect-ratio: 1;
   margin: calc(var(--l3-spacing-96) * -1.5) 0 0 calc(var(--l3-spacing-96) * -1.5);
   border-radius: var(--l3-radius-full);
-  background: radial-gradient(closest-side, var(--l3-surface-accent-success-light), color-mix(in srgb, var(--l3-surface-accent-success-default) 50%, transparent) 50%, transparent);
+  background: radial-gradient(closest-side, var(--fx-light), color-mix(in srgb, var(--fx) 50%, transparent) 50%, transparent);
   opacity: 0;
   animation: flash 650ms var(--l3-motion-easing-decelerate) calc(var(--reveal) - 60ms) both;
 }
@@ -23266,7 +23393,7 @@ export function DepositRewardEnvelope({ onClaim, onClose }: {
   width: calc(var(--l3-spacing-96) * 2);
   aspect-ratio: 1;
   margin: calc(var(--l3-spacing-96) * -1) 0 0 calc(var(--l3-spacing-96) * -1);
-  border: 2px solid var(--l3-surface-accent-success-default); /* 2px hairline */
+  border: 2px solid var(--fx); /* 2px hairline */
   border-radius: var(--l3-radius-full);
   opacity: 0;
   animation: ring 800ms var(--l3-motion-easing-decelerate) var(--reveal) both;
@@ -23286,7 +23413,7 @@ export function DepositRewardEnvelope({ onClaim, onClose }: {
   width: 2px; /* 2px hairline */
   height: var(--l3-spacing-24);
   border-radius: var(--l3-radius-full);
-  background: var(--l3-surface-accent-success-default);
+  background: var(--fx);
   opacity: 0;
   transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96) * 1.6));
   animation: spark 550ms var(--l3-motion-easing-decelerate) var(--reveal) both;
@@ -23299,28 +23426,29 @@ export function DepositRewardEnvelope({ onClaim, onClose }: {
 
 /* Rises in, then pops at the unlock. */
 .cardWrap {
-  filter: drop-shadow(0 var(--l3-spacing-12) var(--l3-spacing-24) color-mix(in srgb, var(--l3-surface-accent-success-default) 35%, transparent));
+  filter: drop-shadow(0 var(--l3-spacing-12) var(--l3-spacing-24) color-mix(in srgb, var(--fx) 35%, transparent));
   animation:
     rise 650ms var(--l3-motion-easing-decelerate) 150ms both,
     pop 550ms var(--l3-motion-easing-ai-pop) var(--reveal);
 }
 
 /*
- * The card: success green with a banknote-like guilloche, a seal, the amount, a perforation with a notch on each
- * side, and the details under it. Locked it is grey (a filter) with a lock in the middle; it shakes as it charges.
+ * The card: success green with a banknote-like guilloche, a seal floating in the top right, the label and amount
+ * together, a perforation with a notch on each side, and the details under it. 20 on all four sides, and 20 either
+ * side of the perforation (7 Dec, the user: even padding, label close to the amount). Locked it is grey (a filter) with a lock in the middle; it shakes as it charges.
  */
 .card {
-  --tear: 68%;
+  /* The perforation's line: the padding, the label, the amount, the noun, then 20. */
+  --tear: calc(var(--l3-spacing-20) + var(--l3-text-heading-12-line-height) + var(--l3-spacing-04) + var(--l3-text-heading-36-line-height) + var(--l3-text-heading-16-line-height) + var(--l3-spacing-20));
   position: relative;
   display: flex;
   flex-direction: column;
-  aspect-ratio: 1.6;
   padding: var(--l3-spacing-20);
   overflow: hidden;
   border-radius: var(--l3-radius-20);
   background:
     radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--l3-static-white) 22%, transparent), transparent 55%),
-    linear-gradient(140deg, var(--l3-surface-accent-success-default), color-mix(in srgb, var(--l3-surface-accent-success-default) 65%, var(--l3-content-accent-success-default)));
+    linear-gradient(140deg, var(--fx), color-mix(in srgb, var(--fx) 65%, var(--fx-deep)));
   color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
   -webkit-mask:
     radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
@@ -23358,13 +23486,6 @@ export function DepositRewardEnvelope({ onClaim, onClose }: {
   animation: shine 4200ms var(--l3-motion-easing-standard) calc(var(--reveal) + 500ms) infinite;
 }
 
-.cardTop {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
 .cardLabel,
 .amount,
 .noun,
@@ -23379,8 +23500,11 @@ export function DepositRewardEnvelope({ onClaim, onClose }: {
   opacity: 0.9;
 }
 
-/* The seal: a discount badge in a ring. */
+/* The seal: a discount badge in a ring, floating on the top-right padding edge, out of the text's flow. */
 .seal {
+  position: absolute;
+  top: var(--l3-spacing-20);
+  right: var(--l3-spacing-20);
   display: grid;
   place-items: center;
   width: var(--l3-size-40);
@@ -23391,14 +23515,14 @@ export function DepositRewardEnvelope({ onClaim, onClose }: {
 }
 
 .amount {
-  margin-top: auto;
+  margin-top: var(--l3-spacing-04);
   font: var(--l3-text-heading-36);
   font-variant-numeric: tabular-nums;
   animation: unblur 400ms var(--l3-motion-easing-decelerate) var(--reveal) both; /* hidden while locked */
 }
 
 .noun {
-  margin-bottom: var(--l3-spacing-16);
+  margin-bottom: var(--l3-spacing-40); /* 20 above the perforation, 20 below */
   font: var(--l3-text-heading-16);
   opacity: 0.9;
 }
@@ -23416,7 +23540,6 @@ export function DepositRewardEnvelope({ onClaim, onClose }: {
   position: relative;
   display: flex;
   justify-content: space-between;
-  padding-top: var(--l3-spacing-04);
 }
 
 .cardBottom > [data-end] {
@@ -23468,10 +23591,10 @@ export function DepositRewardEnvelope({ onClaim, onClose }: {
   border-radius: var(--l3-radius-full);
 }
 
-.confetti > i[data-c='0'] { background: var(--l3-surface-accent-success-default); }
+.confetti > i[data-c='0'] { background: var(--fx); }
 .confetti > i[data-c='1'] { background: var(--l3-surface-accent-brand-default); }
 .confetti > i[data-c='2'] { background: var(--l3-surface-accent-warning-default); }
-.confetti > i[data-c='3'] { background: var(--l3-content-accent-success-default); }
+.confetti > i[data-c='3'] { background: var(--fx-deep); }
 
 .text {
   display: flex;
@@ -23489,7 +23612,7 @@ export function DepositRewardEnvelope({ onClaim, onClose }: {
 }
 
 .eyebrow {
-  color: var(--l3-content-accent-success-default);
+  color: var(--fx-text);
   font: var(--l3-text-heading-14);
 }
 
@@ -23521,6 +23644,103 @@ export function DepositRewardEnvelope({ onClaim, onClose }: {
 
 .layer[data-closing] .content {
   animation: sinkDown 260ms var(--l3-motion-easing-standard) both;
+}
+
+/* ── Card style (Home → Reward card style). Green is the base above. ── */
+.layer[data-style='gold'] {
+  --fx: var(--app-gold-fx);
+  --fx-deep: var(--app-gold-edge);
+  --fx-light: var(--app-gold-hi);
+  --fx-text: var(--app-gold-text);
+}
+
+.layer[data-style='gold'] .confetti > i[data-c='1'] { background: var(--app-gold-edge); }
+.layer[data-style='gold'] .confetti > i[data-c='2'] { background: var(--app-gold-hi); }
+
+/* The engraved frame: only with depth. */
+.frame {
+  display: none;
+}
+
+/* Depth (Green · depth, Gold): a bevelled edge, an engraved inner frame, embossed text, a tilt, a deeper shadow, and
+   its shadow on the floor under it, shrinking as the card floats up. */
+.layer:is([data-style='depth'], [data-style='gold']) .cardWrap {
+  filter:
+    drop-shadow(0 var(--l3-spacing-04) var(--l3-spacing-06) color-mix(in srgb, var(--l3-static-black) 18%, transparent))
+    drop-shadow(0 var(--l3-spacing-20) var(--l3-spacing-24) color-mix(in srgb, var(--fx-deep) 40%, transparent));
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .card {
+  rotate: -4deg;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
+    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .frame {
+  position: absolute;
+  inset: var(--l3-spacing-08);
+  display: block;
+  border: 1px solid color-mix(in srgb, var(--l3-static-black) 22%, transparent); /* 1px hairline, cut in */
+  border-radius: var(--l3-radius-12);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent), inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent); /* 1px: the light catching the cut */
+  pointer-events: none;
+}
+
+.layer[data-style='depth'] .card {
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed into the card */
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .stage::after {
+  position: absolute;
+  top: calc(100% + var(--l3-spacing-24));
+  right: 18%;
+  left: 18%;
+  height: var(--l3-spacing-16);
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--l3-static-black) 30%, transparent), transparent);
+  content: '';
+  animation:
+    fadeIn 650ms var(--l3-motion-easing-decelerate) 150ms both,
+    floor 3400ms var(--l3-motion-easing-standard) calc(var(--reveal) + 1200ms) infinite alternate;
+}
+
+/* Gold: a metallic ticket with brushed lines; dark engraved ink with a light edge under it. */
+.layer[data-style='gold'] .card {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
+    var(--app-gold-metal);
+  color: var(--app-gold-ink);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
+}
+
+.layer[data-style='gold'] .pattern {
+  background:
+    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--app-gold-ink) 12%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
+    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--app-gold-ink) 9%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
+}
+
+.layer[data-style='gold'] .shine {
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--app-gold-hi) 70%, transparent), transparent);
+}
+
+.layer[data-style='gold'] .tear {
+  border-top-color: color-mix(in srgb, var(--app-gold-ink) 40%, transparent);
+}
+
+.layer[data-style='gold'] .seal {
+  background: color-mix(in srgb, var(--app-gold-ink) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-gold-ink) 35%, transparent), 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 60%, transparent); /* 1px hairlines */
+}
+
+.layer[data-style='gold'] .frame {
+  border-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px */
+}
+
+@keyframes floor {
+  to { opacity: 0.6; transform: scaleX(0.85); }
 }
 
 @keyframes fadeIn {
@@ -23671,6 +23891,7 @@ import { formatInr } from '../../../shared/money'
 import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
 import { useCountUp } from './DepositOfferCard'
 import { t } from '../copy'
+import type { RewardCardStyle } from './rewardCardStyle'
 import styles from './DepositRewardReveal.module.css'
 
 const inr = (n: number) => formatInr(n, { decimals: 0 })
@@ -23702,7 +23923,9 @@ function makeConfetti(): Piece[] {
   })
 }
 
-export function DepositRewardReveal({ onClaim, onClose }: {
+export function DepositRewardReveal({ onClaim, onClose, cardStyle = 'green' }: {
+  /** Green, green with depth, or gold (Home → Reward card style). */
+  cardStyle?: RewardCardStyle
   /** Claim now → the claim sheet over Home. */
   onClaim: () => void
   /** ✕ / Esc → Home. */
@@ -23721,7 +23944,7 @@ export function DepositRewardReveal({ onClaim, onClose }: {
   useEffect(() => { close.current?.focus({ preventScroll: true }) }, [])
 
   return (
-    <div className={styles.layer} data-closing={closing || undefined} data-nav-surface="primary" onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
+    <div className={styles.layer} data-style={cardStyle} data-closing={closing || undefined} data-nav-surface="primary" onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
       <div className={styles.bg} aria-hidden="true" />
       <button ref={close} type="button" className={styles.close} onClick={() => leave(onClose)} aria-label={t('takeover.close')}>
         <Icon icon={msClose} size={18} />
@@ -23741,11 +23964,10 @@ export function DepositRewardReveal({ onClaim, onClose }: {
             <div className={styles.cardWrap}>
               <div className={styles.card}>
                 <span className={styles.pattern} aria-hidden="true" />
+                <span className={styles.frame} aria-hidden="true" />
                 <span className={styles.shine} aria-hidden="true" />
-                <div className={styles.cardTop}>
-                  <p className={styles.cardLabel}>{t('claim.eyebrow')}</p>
-                  <span className={styles.seal} aria-hidden="true"><Icon icon={msPercentDiscountFill} size={20} /></span>
-                </div>
+                <span className={styles.seal} aria-hidden="true"><Icon icon={msPercentDiscountFill} size={20} /></span>
+                <p className={styles.cardLabel}>{t('claim.eyebrow')}</p>
                 <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
                 <p className={styles.noun}>{t('claim.noun')}</p>
                 <span className={styles.tear} aria-hidden="true" />
@@ -23798,12 +24020,16 @@ export function DepositRewardReveal({ onClaim, onClose }: {
  * only (black is not a colour on screen).
  */
 .card {
+  /* The accent the story is drawn in: success green, or gold (data-style="gold", Home → Reward card style). */
+  --fx: var(--l3-surface-accent-success-default);
+  --fx-light: var(--l3-surface-accent-success-light);
+  --fx-text: var(--l3-content-accent-success-default);
   position: relative;
   overflow: hidden;
   padding: var(--l3-spacing-16);
   border-radius: var(--l3-radius-16);
   background:
-    radial-gradient(90% 120% at 100% 0%, var(--l3-surface-accent-success-light), transparent 70%),
+    radial-gradient(90% 120% at 100% 0%, var(--fx-light), transparent 70%),
     radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--l3-surface-accent-brand-light) 60%, transparent), transparent 70%),
     var(--l3-surface-primary);
   box-shadow: inset 0 0 0 1px var(--l3-border-light);
@@ -23837,7 +24063,7 @@ export function DepositRewardReveal({ onClaim, onClose }: {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--l3-content-accent-success-default);
+  background: var(--fx-text);
   content: '';
   transform: scaleX(0);
   transform-origin: left;
@@ -23905,7 +24131,7 @@ export function DepositRewardReveal({ onClaim, onClose }: {
 }
 
 .badge {
-  background: var(--l3-content-accent-success-default);
+  background: var(--fx-text);
   color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
 }
 
@@ -23919,7 +24145,7 @@ export function DepositRewardReveal({ onClaim, onClose }: {
 .badge::after {
   position: absolute;
   inset: 0;
-  border: 2px solid var(--l3-content-accent-success-default);
+  border: 2px solid var(--fx-text);
   border-radius: inherit;
   content: '';
   opacity: 0;
@@ -23927,7 +24153,7 @@ export function DepositRewardReveal({ onClaim, onClose }: {
 
 .gift {
   border-radius: var(--l3-radius-16);
-  background: var(--l3-surface-accent-success-default);
+  background: var(--fx);
   color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */ /* success green throughout the story (7 Dec, the user), like the KYC badge */
 }
 
@@ -23943,7 +24169,7 @@ export function DepositRewardReveal({ onClaim, onClose }: {
 
 .spark {
   position: absolute;
-  color: var(--l3-content-accent-success-default);
+  color: var(--fx-text);
   font: var(--l3-text-heading-14);
   opacity: 0;
 }
@@ -23976,7 +24202,7 @@ export function DepositRewardReveal({ onClaim, onClose }: {
 
 .eyebrow {
   margin: 0;
-  color: var(--l3-content-accent-success-default);
+  color: var(--fx-text);
   font: var(--l3-text-heading-12);
 }
 
@@ -24015,7 +24241,7 @@ export function DepositRewardReveal({ onClaim, onClose }: {
   aspect-ratio: 1;
   margin: calc(var(--l3-spacing-96) * -1) 0 0 calc(var(--l3-spacing-96) * -1);
   border-radius: var(--l3-radius-full);
-  background: repeating-conic-gradient(var(--l3-surface-accent-success-light) 0 9deg, transparent 9deg 18deg);
+  background: repeating-conic-gradient(var(--fx-light) 0 9deg, transparent 9deg 18deg);
   -webkit-mask: radial-gradient(closest-side, black 30%, transparent);
   mask: radial-gradient(closest-side, black 30%, transparent);
 }
@@ -24027,7 +24253,7 @@ export function DepositRewardReveal({ onClaim, onClose }: {
   align-items: center;
   padding: var(--l3-spacing-10) var(--l3-spacing-20);
   border-radius: var(--l3-radius-12);
-  background: var(--l3-surface-accent-success-default);
+  background: var(--fx);
   color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */ /* success green throughout the story (7 Dec, the user), like the KYC badge */
   transform: rotate(-8deg);
   -webkit-mask:
@@ -24045,6 +24271,55 @@ export function DepositRewardReveal({ onClaim, onClose }: {
 .ticketLabel {
   font: var(--l3-text-label-12);
   white-space: nowrap;
+}
+
+/* ── Card style (Home → Reward card style). Green is the base above. ── */
+.card[data-style='gold'] {
+  --fx: var(--app-gold-fx);
+  --fx-light: var(--app-gold-wash);
+  --fx-text: var(--app-gold-text);
+  background:
+    radial-gradient(90% 120% at 100% 0%, var(--app-gold-wash), transparent 70%),
+    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--app-gold-fx) 14%, transparent), transparent 70%),
+    var(--l3-surface-primary);
+}
+
+/* Depth (Green · depth, Gold): the badge, gift and ticket get a bevelled edge (lit top, thick lower edge) and pressed-in
+   text; the badge and gift a soft shadow; the ticket an engraved frame. */
+.card:is([data-style='depth'], [data-style='gold']) :is(.badge, .gift, .ticket) {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent); /* the thick lower edge */
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed in */
+}
+
+.card:is([data-style='depth'], [data-style='gold']) :is(.badge, .gift) {
+  filter: drop-shadow(0 var(--l3-spacing-04) var(--l3-spacing-08) color-mix(in srgb, var(--l3-static-black) 22%, transparent));
+}
+
+.card:is([data-style='depth'], [data-style='gold']) .ticket {
+  outline: 1px solid color-mix(in srgb, var(--l3-static-black) 22%, transparent); /* 1px: the engraved frame */
+  outline-offset: calc(-1 * var(--l3-spacing-04));
+}
+
+/* Gold: metallic badge, gift and ticket with brushed lines and dark engraved ink. */
+.card[data-style='gold'] :is(.badge, .gift, .ticket) {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
+    var(--app-gold-metal);
+  color: var(--app-gold-ink);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 80%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--app-gold-edge) 60%, transparent); /* the thick lower edge */
+}
+
+.card[data-style='gold'] .ticket {
+  outline-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
+}
+
+.card[data-style='gold'] .burst {
+  background: repeating-conic-gradient(color-mix(in srgb, var(--app-gold-fx) 28%, transparent) 0 9deg, transparent 9deg 18deg);
 }
 
 /* ── Motion: each scene's art plays when it comes in. Held while covered; off with reduced motion. ── */
@@ -24169,6 +24444,7 @@ import { formatInr } from '../../../shared/money'
 import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
 import { useCountUp } from './DepositOfferCard'
 import { t } from '../copy'
+import type { RewardCardStyle } from './rewardCardStyle'
 import styles from './DepositRewardStory.module.css'
 
 const inr = (n: number) => formatInr(n, { decimals: 0 })
@@ -24178,7 +24454,9 @@ const SCENE_MS = 2000
 const REWARD = 2
 
 
-export function DepositRewardStory({ onClaim, play = true }: {
+export function DepositRewardStory({ onClaim, play = true, cardStyle = 'green' }: {
+  /** Green, green with depth, or gold (Home → Reward card style, shared with the reward takeovers). */
+  cardStyle?: RewardCardStyle
   /** Claim → the claim sheet over Home. */
   onClaim: () => void
   /** False while something covers Home (a sheet): the story waits, then plays once. */
@@ -24201,7 +24479,7 @@ export function DepositRewardStory({ onClaim, play = true }: {
   const frame = (i: number) => ({ 'data-active': scene === i || undefined, 'data-past': scene > i || undefined })
 
   return (
-    <section className={styles.card} aria-label={t('story5.label', { amount: inr(free), count: orders })} data-play={started || undefined} data-scene={scene}>
+    <section className={styles.card} data-style={cardStyle} aria-label={t('story5.label', { amount: inr(free), count: orders })} data-play={started || undefined} data-scene={scene}>
       <span className={styles.bars} aria-hidden="true">
         {Array.from({ length: REWARD }, (_, i) => (
           <span key={i} className={styles.bar} data-state={scene > i ? 'done' : scene === i && started ? 'on' : undefined} />
@@ -24263,6 +24541,11 @@ export function DepositRewardStory({ onClaim, play = true }: {
  * only; masks are alpha only (black is not a colour on screen).
  */
 .layer {
+  /* The accent the light, rays and ticket are drawn in: success green, or gold (data-style="gold"). --fx-light is the
+     flat bottom edge, the nav bar's colour (data-nav-surface success-light / warning-light). */
+  --fx: var(--l3-surface-accent-success-default);
+  --fx-light: var(--l3-surface-accent-success-light);
+  --fx-text: var(--l3-content-accent-success-default);
   position: absolute;
   z-index: var(--app-layer-sheet);
   inset: 0;
@@ -24280,7 +24563,7 @@ export function DepositRewardStory({ onClaim, play = true }: {
   animation: fadeIn 300ms var(--l3-motion-easing-standard) both;
 }
 
-/* The green light: rising from the bottom edge (flat success-light there, like the nav bar under it), fading up into
+/* The light (green, or gold): rising from the bottom edge (flat --fx-light there, like the nav bar under it), fading up into
    the dimmed Home. */
 .glow {
   position: absolute;
@@ -24289,8 +24572,8 @@ export function DepositRewardStory({ onClaim, play = true }: {
   left: 0;
   height: 78%;
   background:
-    radial-gradient(90% 45% at 50% 55%, color-mix(in srgb, var(--l3-surface-accent-success-default) 40%, transparent), transparent 70%), /* brightest behind the ticket; the bottom edge stays flat success-light, the nav bar's colour */
-    linear-gradient(transparent, var(--l3-surface-accent-success-light) 45%, var(--l3-surface-accent-success-light));
+    radial-gradient(90% 45% at 50% 55%, color-mix(in srgb, var(--fx) 40%, transparent), transparent 70%), /* brightest behind the ticket; the bottom edge stays flat --fx-light, the nav bar's colour */
+    linear-gradient(transparent, var(--fx-light) 45%, var(--fx-light));
   pointer-events: none;
   transform-origin: 50% 100%;
   animation: glowUp 700ms var(--l3-motion-easing-decelerate) 60ms both;
@@ -24339,7 +24622,7 @@ export function DepositRewardStory({ onClaim, play = true }: {
   aspect-ratio: 1;
   margin: calc(var(--l3-spacing-96) * -1.5) 0 0 calc(var(--l3-spacing-96) * -1.5);
   border-radius: var(--l3-radius-full);
-  background: repeating-conic-gradient(color-mix(in srgb, var(--l3-surface-accent-success-default) 22%, transparent) 0 8deg, transparent 8deg 16deg);
+  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 22%, transparent) 0 8deg, transparent 8deg 16deg);
   -webkit-mask: radial-gradient(closest-side, black 25%, transparent);
   mask: radial-gradient(closest-side, black 25%, transparent);
   animation:
@@ -24355,7 +24638,7 @@ export function DepositRewardStory({ onClaim, play = true }: {
   align-items: center;
   padding: var(--l3-spacing-16) var(--l3-spacing-32);
   border-radius: var(--l3-radius-16);
-  background: var(--l3-surface-accent-success-default);
+  background: var(--fx);
   color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
   transform: rotate(-6deg);
   -webkit-mask:
@@ -24381,7 +24664,7 @@ export function DepositRewardStory({ onClaim, play = true }: {
 
 .spark {
   position: absolute;
-  color: var(--l3-content-accent-success-default);
+  color: var(--fx-text);
   font: var(--l3-text-heading-20);
   opacity: 0;
   animation: twinkle 1400ms var(--l3-motion-easing-standard) 900ms infinite;
@@ -24430,6 +24713,56 @@ export function DepositRewardStory({ onClaim, play = true }: {
 
 .layer[data-closing] .panel {
   animation: panelDown 260ms var(--l3-motion-easing-standard) both;
+}
+
+/* ── Card style (Home → Reward card style). Green is the base above. ── */
+.layer[data-style='gold'] {
+  --fx: var(--app-gold-fx);
+  --fx-light: var(--app-gold-wash);
+  --fx-text: var(--app-gold-text);
+}
+
+/* Depth (Green · depth, Gold): the ticket gets a bevelled edge, an engraved frame, pressed-in text, and its shadow on
+   the light under it. */
+.layer:is([data-style='depth'], [data-style='gold']) .ticket {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent); /* the thick lower edge */
+  outline: 1px solid color-mix(in srgb, var(--l3-static-black) 22%, transparent); /* 1px: the engraved frame */
+  outline-offset: calc(-1 * var(--l3-spacing-08));
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed in */
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .art::after {
+  position: absolute;
+  bottom: calc(-1 * var(--l3-spacing-04));
+  left: 50%;
+  width: calc(var(--l3-spacing-96) * 2);
+  height: var(--l3-spacing-16);
+  margin-left: calc(-1 * var(--l3-spacing-96));
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--l3-static-black) 25%, transparent), transparent);
+  content: '';
+  animation:
+    fadeIn 650ms var(--l3-motion-easing-standard) 500ms both,
+    floor 3200ms var(--l3-motion-easing-standard) 1300ms infinite alternate;
+}
+
+/* Gold: a metallic ticket with brushed lines, dark engraved ink. */
+.layer[data-style='gold'] .ticket {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
+    var(--app-gold-metal);
+  color: var(--app-gold-ink);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 80%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--app-gold-edge) 60%, transparent); /* the thick lower edge */
+  outline-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent); /* the engraved frame */
+}
+
+@keyframes floor {
+  to { opacity: 0.6; transform: scaleX(0.85); }
 }
 
 @keyframes fadeIn {
@@ -24511,6 +24844,7 @@ import { formatInr } from '../../../shared/money'
 import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
 import { useCountUp } from './DepositOfferCard'
 import { t } from '../copy'
+import type { RewardCardStyle } from './rewardCardStyle'
 import styles from './DepositRewardTakeover.module.css'
 
 const inr = (n: number) => formatInr(n, { decimals: 0 })
@@ -24518,7 +24852,9 @@ const inr = (n: number) => formatInr(n, { decimals: 0 })
 const CLOSE_MS = 260
 const TITLE_ID = 'deposit-reward-takeover-title'
 
-export function DepositRewardTakeover({ onClaim, onClose }: {
+export function DepositRewardTakeover({ onClaim, onClose, cardStyle = 'green' }: {
+  /** Green, green with depth, or gold (Home → Reward card style). */
+  cardStyle?: RewardCardStyle
   /** Claim now → the claim sheet over Home. */
   onClaim: () => void
   /** ✕ / the dimmed Home / Esc → Home. */
@@ -24536,10 +24872,10 @@ export function DepositRewardTakeover({ onClaim, onClose }: {
   useEffect(() => { close.current?.focus({ preventScroll: true }) }, [])
 
   return (
-    <div className={styles.layer} data-closing={closing || undefined} onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
+    <div className={styles.layer} data-style={cardStyle} data-closing={closing || undefined} onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
       <div className={styles.dim} onClick={() => leave(onClose)} aria-hidden="true" />
       <span className={styles.glow} aria-hidden="true" />
-      <section className={styles.panel} data-nav-surface="success-light" role="dialog" aria-modal="true" aria-labelledby={TITLE_ID}>
+      <section className={styles.panel} data-nav-surface={cardStyle === 'gold' ? 'warning-light' : 'success-light'} role="dialog" aria-modal="true" aria-labelledby={TITLE_ID}>
         <button ref={close} type="button" className={styles.close} onClick={() => leave(onClose)} aria-label={t('takeover.close')}>
           <Icon icon={msClose} size={18} />
         </button>
@@ -29903,6 +30239,18 @@ export const activeHomeVersions = homeVersions.filter((v) => !v.archived)
 /** A version by id; an archived one (still picked from before) falls back to the default. */
 export const homeVersion = (id: string) =>
   activeHomeVersions.find((v) => v.id === id) ?? activeHomeVersions.find((v) => v.id === DEFAULT_HOME_VERSION)!
+```
+
+### `src/flows/stocks/components/rewardCardStyle.ts`
+
+```ts
+/**
+ * The reward takeovers' card style (V1 ticket, V2 envelope card, V3 reveal card), a prototype setting (Home → Reward
+ * card style, 7 Dec, the user): the flat green card, the same green with depth (a bevel, engraved text, a tilt, a floor
+ * shadow), or gold with that depth (a metallic ticket, dark engraved ink; the rays, glow and confetti go gold too).
+ * Each takeover puts it on its layer as data-style and its CSS does the rest.
+ */
+export type RewardCardStyle = 'green' | 'depth' | 'gold'
 ```
 
 ### `src/flows/stocks/components/us/ThemeCard.module.css`
@@ -35336,6 +35684,7 @@ export const stocks: Flow = {
     { id: 'etfFlags', group: 'Home', label: 'ETF region flags', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off' },
     { id: 'rewardTakeover', group: 'Home', label: 'Reward bottom sheet', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'on', floatOn: HOME_SCREEN_IDS },
     { id: 'rewardSheetLook', group: 'Home', label: 'Reward sheet look', showIf: { rewardTakeover: ['on'] }, values: [{ value: 'v3', label: 'V3 · Reveal' }, { value: 'v2', label: 'V2 · Envelope' }, { value: 'v1', label: 'V1 · Green light' }], default: 'v3', floatOn: HOME_SCREEN_IDS },
+    { id: 'rewardCardStyle', group: 'Home', label: 'Reward card style', values: [{ value: 'gold', label: 'Gold' }, { value: 'depth', label: 'Green · depth' }, { value: 'green', label: 'Green' }], default: 'gold', floatOn: HOME_SCREEN_IDS },
     { id: 'switchGuide', group: 'Home', label: 'Market switch guide', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off' },
   ],
   screens: [
@@ -36390,6 +36739,7 @@ import { DepositCouponReel } from '../components/DepositCouponReel'
 import { DepositRewardTakeover } from '../components/DepositRewardTakeover'
 import { DepositRewardEnvelope } from '../components/DepositRewardEnvelope'
 import { DepositRewardReveal } from '../components/DepositRewardReveal'
+import type { RewardCardStyle } from '../components/rewardCardStyle'
 import { offerDefault } from '../../../shared/data/brokerageOffer'
 import { DepositClaimSheet } from '../sheets/DepositClaimSheet'
 import { TransferStatusCard } from '../components/us/TransferProgress'
@@ -36601,6 +36951,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   const takeoverOn = useFlowOption('stocks', 'rewardTakeover', 'on') === 'on'
   // V2 · Envelope (a card out of an envelope) or V1 · Green light.
   const takeoverLook = useFlowOption('stocks', 'rewardSheetLook', 'v3')
+  const cardStyle = useFlowOption('stocks', 'rewardCardStyle', 'gold') as RewardCardStyle
   const [takeover, setTakeover] = useState(() => showTakeover || (takeoverOn && !takeoverSeen()))
   const endTakeover = (then?: () => void) => { markTakeoverSeen(); setTakeover(false); then?.() }
   // The floating toggle: switched on, it opens straight away (to look at it again); off, it closes.
@@ -36982,8 +37333,8 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
           : depositOffer === 'v4'
             ? <DepositClaimCard onClaim={() => setClaiming(true)} play={offerPlay} />
             : depositOffer === 'v5'
-              ? <DepositRewardStory onClaim={() => setClaiming(true)} play={offerPlay} />
-              : <DepositCouponReel onClaim={setClaimAt} play={offerPlay} />
+              ? <DepositRewardStory cardStyle={cardStyle} onClaim={() => setClaiming(true)} play={offerPlay} />
+              : <DepositCouponReel cardStyle={cardStyle} onClaim={setClaimAt} play={offerPlay} />
     : <InKycCard step={kycStep} onStart={onActivateUs ?? (() => {})} onExplore={onExploreStocks} />
   const kycPricesNote = kycStep === 'completed' ? null : (
     <Stack align="center" className={styles.kycPricesNote}>
@@ -37186,7 +37537,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
 
   return (
     <Screen
-      sheet={sheet ?? (risk ? <RiskDisclosureSheet onAgree={agreeRisk} onClose={() => { setRisk(false); switchTo('in') }} /> : explaining ? <DepositProgressSheet deposits={depositsOnTheWay} onClose={() => setExplaining(false)} onRetry={onUsAddMoney} /> : claiming && onDepositOffer ? <DepositClaimSheet key={claimAt} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} /> : takeoverOpen ? (takeoverLook === 'v1' ? <DepositRewardTakeover onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v3' ? <DepositRewardReveal key="reveal" onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : <DepositRewardEnvelope key="envelope" onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} />) : intro && f1 ? introSheet : guiding && <MarketSwitchGuide key={version.id} onView={() => switchInPage('us')} onClose={() => setGuideDoneFor(version.id)} />)}
+      sheet={sheet ?? (risk ? <RiskDisclosureSheet onAgree={agreeRisk} onClose={() => { setRisk(false); switchTo('in') }} /> : explaining ? <DepositProgressSheet deposits={depositsOnTheWay} onClose={() => setExplaining(false)} onRetry={onUsAddMoney} /> : claiming && onDepositOffer ? <DepositClaimSheet key={claimAt} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} /> : takeoverOpen ? (takeoverLook === 'v1' ? <DepositRewardTakeover cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v3' ? <DepositRewardReveal key="reveal" cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : <DepositRewardEnvelope key="envelope" cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} />) : intro && f1 ? introSheet : guiding && <MarketSwitchGuide key={version.id} onView={() => switchInPage('us')} onClose={() => setGuideDoneFor(version.id)} />)}
       toast={showToast && <Aerobar type="success" floating icon={<Icon icon={msCheckCircle} />} heading={t('us.ready.title')} paragraph={t('us.ready.subtitle')} duration={3000} action={{ label: t('us.ready.ok'), onClick: () => setToastGone(true) }} onDismiss={() => setToastGone(true)} />}
       bottom={<MainNav value="stocks" onChange={onTab} />}
     >
