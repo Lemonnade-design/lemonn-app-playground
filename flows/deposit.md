@@ -1779,15 +1779,16 @@ export function makeCopy<Copy extends Record<string, string>>(flow: string, copy
 export const offerTiers = [2000, 5000, 10000, 25000] as const
 /** The one picked to start with. */
 export const offerDefault = 5000
-/** Smallest deposit that earns the offer. */
+/** The smallest suggested amount. Not a minimum for the reward any more (7 Dec): Add money's offer panel and the
+ *  V2 / V3 banners still say "from ₹2,000". */
 export const offerMinimum = offerTiers[0]
 /** Free brokerage per ₹1 added. */
 export const OFFER_RATIO = 1.2
 /** Brokerage per order (₹), to turn the free brokerage into a count of orders. */
 export const BROKERAGE_PER_ORDER = 20
 
-/** Free brokerage (₹) for adding `amount`; 0 below the minimum. */
-export const freeBrokerageFor = (amount: number) => (amount >= offerMinimum ? Math.round(amount * OFFER_RATIO) : 0)
+/** Free brokerage (₹) for adding `amount`: every deposit earns it, no minimum (7 Dec, the user). */
+export const freeBrokerageFor = (amount: number) => Math.round(Math.max(0, amount) * OFFER_RATIO)
 /** About how many orders it covers. */
 export const freeOrdersFor = (amount: number) => Math.floor(freeBrokerageFor(amount) / BROKERAGE_PER_ORDER)
 /** Free orders for every ₹1,000 added (60): the home banners say it this way, so no one is asked for a fixed amount. */
@@ -17459,7 +17460,12 @@ export function useSystemKeyboard() {
 .keypad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  padding: var(--l3-spacing-08) var(--l3-spacing-16);
+  grid-auto-rows: 1fr; /* 12 equal keys, the empty one included */
+  padding: var(--l3-spacing-08) 0; /* no side padding: the keys use the full width (7 Dec, the user) */
+}
+
+.keypad:first-child {
+  border-top: 1px solid var(--l3-border-light); /* 1px hairline: a separator above the keypad when no method row brings one (7 Dec, the user) */
 }
 
 .key {
@@ -17475,6 +17481,11 @@ export function useSystemKeyboard() {
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+
+.key[data-empty] {
+  cursor: default;
+  pointer-events: none;
 }
 
 .key:active {
@@ -17551,12 +17562,13 @@ export function AmountDock({ method, decimal = false, onKey, action }: {
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'Backspace']
 
-/** The app's own number keypad (FLAG: L3 has none): big digits on the page, no key boxes, as in Groww. */
+/** The app's own number keypad (FLAG: L3 has none): big digits on the page, no key boxes, as in Groww. Always a 4 × 3
+ *  grid of equal keys: without the "." (₹ amounts) its cell is an empty key, not a gap (7 Dec, the user). */
 export function AmountKeypad({ decimal = false, onKey }: { decimal?: boolean; onKey: (key: string) => void }) {
   return (
     <div className={styles.keypad} role="group" aria-label="Number keypad">
       {KEYS.map((k) =>
-        k === '.' && !decimal ? <span key="blank" /> : (
+        k === '.' && !decimal ? <span key="blank" className={styles.key} data-empty aria-hidden="true" /> : (
           <button key={k} type="button" className={styles.key} aria-label={k === 'Backspace' ? 'Delete' : k === '.' ? 'Decimal point' : undefined} onPointerDown={keepFocus} onClick={() => onKey(k)}>
             {k === 'Backspace' ? <Icon icon={msBackspace} /> : k}
           </button>

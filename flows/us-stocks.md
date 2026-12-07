@@ -76977,7 +76977,12 @@ export function emailSupport(subject: string) {
 .keypad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  padding: var(--l3-spacing-08) var(--l3-spacing-16);
+  grid-auto-rows: 1fr; /* 12 equal keys, the empty one included */
+  padding: var(--l3-spacing-08) 0; /* no side padding: the keys use the full width (7 Dec, the user) */
+}
+
+.keypad:first-child {
+  border-top: 1px solid var(--l3-border-light); /* 1px hairline: a separator above the keypad when no method row brings one (7 Dec, the user) */
 }
 
 .key {
@@ -76993,6 +76998,11 @@ export function emailSupport(subject: string) {
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+
+.key[data-empty] {
+  cursor: default;
+  pointer-events: none;
 }
 
 .key:active {
@@ -77069,12 +77079,13 @@ export function AmountDock({ method, decimal = false, onKey, action }: {
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'Backspace']
 
-/** The app's own number keypad (FLAG: L3 has none): big digits on the page, no key boxes, as in Groww. */
+/** The app's own number keypad (FLAG: L3 has none): big digits on the page, no key boxes, as in Groww. Always a 4 × 3
+ *  grid of equal keys: without the "." (₹ amounts) its cell is an empty key, not a gap (7 Dec, the user). */
 export function AmountKeypad({ decimal = false, onKey }: { decimal?: boolean; onKey: (key: string) => void }) {
   return (
     <div className={styles.keypad} role="group" aria-label="Number keypad">
       {KEYS.map((k) =>
-        k === '.' && !decimal ? <span key="blank" /> : (
+        k === '.' && !decimal ? <span key="blank" className={styles.key} data-empty aria-hidden="true" /> : (
           <button key={k} type="button" className={styles.key} aria-label={k === 'Backspace' ? 'Delete' : k === '.' ? 'Decimal point' : undefined} onPointerDown={keepFocus} onClick={() => onKey(k)}>
             {k === 'Backspace' ? <Icon icon={msBackspace} /> : k}
           </button>
