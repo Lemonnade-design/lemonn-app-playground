@@ -472,6 +472,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-04 · KYC card in progress: the % is prod’s teal ring beside the title (was a linear bar). User account state, KYC status and F&O & Commodities are dropdowns beside the phone too (the pill column ran off the screen on F&O home).
 - 2026-12-04 · Home KYC card: every KYC status (not started, in progress, under review, on hold, rejected, failed, address failed, completed) on the Start your KYC card's design, now the shared `KycStateCard`. New User status → KYC status setting. See “KYC card”.
 - 2026-12-04 — Claim sheet = the wallet's amount entry (the user: everything pulled for attention, nothing read): the big ₹ amount (₹5,000 typed in, caret; the wallet's AmountDock keypad), the offer's amounts as chips (a tap sets it), and under it only what it gets — "+₹6,000 free brokerage" on a lime ticket and "₹0 brokerage on your next 300 orders"; below ₹2,000 "Add ₹2,000 or more to get free brokerage". One brand button: Add ₹X & claim (Add ₹X below the minimum; Add money, disabled, when empty) → deposit-28 at that amount. FLAG: hand-made ticket.
+- 2026-12-07 · Claim sheet: the picked amount card shows only a dark edge; its band stays grey (was filled black).
 - 2026-12-07 · Claim sheet: 4 more under the amount (68 to the ticket); Home dims more behind it (scrim 75% black, L3's is 60%; L3 gap).
 - 2026-12-07 · Claim sheet spacing matched to the Figma: 40 above the amount, 64 from the amount to the ticket, 40 from the orders line to the cards, the cards full width (360) with 12 between them, 24 below.
 - 2026-12-07 · Claim sheet amount cards follow the user's Figma (4249:663): the amount on a white top, "Extra ₹6,000" in a grey band under it, the grey framing the card; a small green RECOMMENDED pill on ₹5,000; the picked card's edge and band turn dark. The ticket stays as it was.
@@ -42612,7 +42613,7 @@ export function ThemePage({ theme: initialTheme, onStock, onBack }: ThemePagePro
 
 /* Suggested amounts (7 Dec, the user's Figma, node 4249:663): a grey card (surface secondary → tertiary, top to bottom)
    whose 1px edge frames a white top with the amount, and whose bottom band holds "Extra ₹6,000". Room above the row for
-   the RECOMMENDED pill. The amount picked: the edge and band dark (L3 primary button colours).
+   the RECOMMENDED pill. The amount picked: a dark 1px edge, the band stays grey.
    FLAG · L3 gap: hand-made card button and pill; the pill's 7px Figma text is label-08 (L3's smallest). */
 .tiers {
   align-self: stretch; /* full width (360), as in the Figma */
@@ -42660,12 +42661,9 @@ export function ThemePage({ theme: initialTheme, onStock, onBack }: ThemePagePro
   white-space: nowrap;
 }
 
+/* The amount picked: only a dark 1px edge (7 Dec, the user); the band stays grey. */
 .tier[data-picked] {
-  background: var(--l3-button-primary-surface);
-}
-
-.tier[data-picked] .tierFree {
-  color: var(--l3-button-primary-content);
+  box-shadow: inset 0 0 0 1px var(--l3-content-primary); /* 1px hairline: drawn in the card's 1px padding */
 }
 
 /* RECOMMENDED, a small green pill on the card's top edge. */
@@ -42771,7 +42769,7 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault }
   )
   // Suggested amounts (7 Dec, the user's Figma, node 4249:663): a white top with the amount, on a grey card whose 1px
   // edge and bottom band show "Extra ₹6,000". The offer's own amount (₹5,000) wears a small green RECOMMENDED pill on
-  // its top edge. A tap sets the amount; the one picked turns its edge and band dark (not in the Figma, which shows none
+  // its top edge. A tap sets the amount; the one picked gets a dark edge, its band stays grey (not in the Figma, which shows none
   // picked).
   const chips = (
     <Grid className={styles.tiers} columns={4} gap="12" role="group" aria-label={t('claimSheet.suggest')}>
