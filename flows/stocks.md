@@ -472,6 +472,17 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-04 · KYC card in progress: the % is prod’s teal ring beside the title (was a linear bar). User account state, KYC status and F&O & Commodities are dropdowns beside the phone too (the pill column ran off the screen on F&O home).
 - 2026-12-04 · Home KYC card: every KYC status (not started, in progress, under review, on hold, rejected, failed, address failed, completed) on the Start your KYC card's design, now the shared `KycStateCard`. New User status → KYC status setting. See “KYC card”.
 - 2026-12-04 — Claim sheet = the wallet's amount entry (the user: everything pulled for attention, nothing read): the big ₹ amount (₹5,000 typed in, caret; the wallet's AmountDock keypad), the offer's amounts as chips (a tap sets it), and under it only what it gets — "+₹6,000 free brokerage" on a lime ticket and "₹0 brokerage on your next 300 orders"; below ₹2,000 "Add ₹2,000 or more to get free brokerage". One brand button: Add ₹X & claim (Add ₹X below the minimum; Add money, disabled, when empty) → deposit-28 at that amount. FLAG: hand-made ticket.
+- 2026-12-07 · Claim sheet: 4 more under the amount (68 to the ticket); Home dims more behind it (scrim 75% black, L3's is 60%; L3 gap).
+- 2026-12-07 · Claim sheet spacing matched to the Figma: 40 above the amount, 64 from the amount to the ticket, 40 from the orders line to the cards, the cards full width (360) with 12 between them, 24 below.
+- 2026-12-07 · Claim sheet amount cards follow the user's Figma (4249:663): the amount on a white top, "Extra ₹6,000" in a grey band under it, the grey framing the card; a small green RECOMMENDED pill on ₹5,000; the picked card's edge and band turn dark. The ticket stays as it was.
+- 2026-12-07 · Claim sheet amounts restyled after the user's reference: each card is the amount over "Get ₹6,000" in green (no divider); ₹5,000 wears a green "★ Recommended" pill on its top edge; amounts below it are quieter (dashed edge, grey); the picked card turns inverse with a green ring.
+- 2026-12-07 · "US Stocks coming soon" is now a value of the User account state dropdown (the separate toggle is gone); its US tab shows the coming-soon page.
+- 2026-12-07 — Claim sheet: the amount at 40 (AmountEntry size="lg"; L3 gap: no text style above heading 36, local --app-text-amount-40), the orders line at 12. First deposit offer is a dropdown beside the phone at every width.
+- 2026-12-07 — Claim sheet: no header (its name stays for screen readers). The suggested amounts are small cards — the amount, a dotted line edge to edge, the free brokerage it earns in gold 700 ("+₹6,000"); the amount entered turns its whole card dark (L3 primary colours, brokerage in light gold). The ticket is on gold 100.
+- 2026-12-07 — Reward takeovers: V8 Stamp is golden, not yellow, at the hit (card, rays and flash brighten 15% at most, was 60%; flash at half; softer glow) and its rectangular impact outline is gone (only the round rings). V5 Unseal: the seal is no longer peeled off first; it stays stuck on the flap's tip and goes up with the opening flap, out of sight once the flap's inside turns to us. V2 Envelope uses V5's envelope (tinted paper with fibres, striped liner inside, and V5's seal — 56, centred on the flap's tip so it straddles flap and pocket — opening with the flap), and its Claim now gives a small shake every 2 s (0.4 s wobble, ±2°, then rest).
+- 2026-12-07 — Claim sheet: under each suggested amount, the free brokerage it earns (+₹2,400 · +₹6,000 · +₹12,000 · +₹30,000) in dark gold. V5 home banner: 4 more above Claim now (gap 16, was 12).
+- 2026-12-07 — Claim sheet: the "+₹6,000 free brokerage" ticket is toned down — plain gold (honey 100) with dark gold text (honey 800), no metal, bevel, frame or engraving; the notches stay.
+- 2026-12-07 — Reward takeover (V3–V6, V8): the background rays are reduced — about half as strong and a little shorter (6 × 96 across, was 7; fading out by 72%, was 75%).
 - 2026-12-07 — Phone pill: the Homepage version chip is gone (Home has one version now); the pill is the reward reveal version + ↻.
 - 2026-12-07 — Reward takeover card (every version): the bottom reads value first — "300 / Orders at ₹0" and "Add ₹5,000 / to claim it" (was "Orders at ₹0 / 300", "Add to claim / ₹5,000").
 - 2026-12-07 — The US Stocks intro sheet no longer opens over Home on landing (the user: hide it for now; `US_INTRO_ON_OPEN` in screens/Home.tsx brings it back). It's still its own screen, stocks-11.
@@ -23581,16 +23592,16 @@ export function DepositOfferStory({ onAddMoney, play = true }: {
 /* Rays: thin beams fanning out from the card, fading at their ends, turning slowly. Grey while it's an envelope, the accent after. */
 .raysOff,
 .raysOn {
-  width: calc(var(--l3-spacing-96) * 7);
+  width: calc(var(--l3-spacing-96) * 6); /* reduced from 7 and about half as strong (7 Dec, the user: reduce the rays) */
   aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -3.5) 0 0 calc(var(--l3-spacing-96) * -3.5);
+  margin: calc(var(--l3-spacing-96) * -3) 0 0 calc(var(--l3-spacing-96) * -3);
   border-radius: var(--l3-radius-full);
-  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 75%);
-  mask: radial-gradient(closest-side, black 10%, transparent 75%);
+  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 72%);
+  mask: radial-gradient(closest-side, black 10%, transparent 72%);
 }
 
 .raysOff {
-  background: repeating-conic-gradient(color-mix(in srgb, var(--l3-content-secondary) 10%, transparent) 0 4deg, transparent 4deg 15deg);
+  background: repeating-conic-gradient(color-mix(in srgb, var(--l3-content-secondary) 6%, transparent) 0 4deg, transparent 4deg 15deg);
   opacity: 0;
   animation:
     raysOff var(--reveal) var(--l3-motion-easing-standard) both,
@@ -23598,7 +23609,7 @@ export function DepositOfferStory({ onAddMoney, play = true }: {
 }
 
 .raysOn {
-  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 30%, transparent) 0 5deg, transparent 5deg 15deg);
+  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 18%, transparent) 0 5deg, transparent 5deg 15deg);
   animation:
     fadeIn 500ms var(--l3-motion-easing-standard) var(--reveal) both,
     turn 60s linear infinite;
@@ -24427,7 +24438,6 @@ export function DepositRewardBurst({ onClaim, onClose, cardStyle = 'green' }: {
 
 /* The slow float, once it has landed. Kept apart from the envelope so the two movements don't fight. */
 .float {
-  position: relative;
   width: 100%;
   max-width: calc(var(--l3-spacing-96) * 3);
   animation: bob 3200ms var(--l3-motion-easing-standard) 1900ms infinite alternate;
@@ -24478,6 +24488,14 @@ export function DepositRewardBurst({ onClaim, onClose, cardStyle = 'green' }: {
   --env-peek: calc(var(--l3-spacing-96) + var(--l3-spacing-24)); /* 120 */
   --env-body: calc(var(--l3-spacing-96) + var(--l3-spacing-64)); /* 160 */
   --env-flap: var(--l3-spacing-96);
+  /* V5's envelope paper (7 Dec, the user: use V5's envelope): white with a faint accent tint and fine diagonal fibres;
+     the inside a striped security liner. --fx-deep: the darker accent for the fibres and edges. */
+  --fx-deep: var(--l3-content-accent-success-default);
+  --paper:
+    repeating-linear-gradient(115deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--fx-deep) 4%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
+    linear-gradient(160deg, color-mix(in srgb, var(--fx) 5%, var(--l3-static-white)), color-mix(in srgb, var(--fx) 16%, var(--l3-static-white)));
+  --liner:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--fx) 30%, var(--l3-static-white)) 0 var(--l3-spacing-04), color-mix(in srgb, var(--fx) 12%, var(--l3-static-white)) var(--l3-spacing-04) var(--l3-spacing-08));
   position: relative;
   height: calc(var(--env-peek) + var(--env-body));
   perspective: calc(var(--l3-spacing-96) * 8);
@@ -24492,8 +24510,10 @@ export function DepositRewardBurst({ onClaim, onClose, cardStyle = 'green' }: {
   left: 0;
   height: var(--env-body);
   border-radius: 0 0 var(--l3-radius-16) var(--l3-radius-16);
-  background: color-mix(in srgb, color-mix(in srgb, var(--l3-static-white) 88%, var(--l3-static-black)) 90%, var(--fx));
-  box-shadow: var(--l3-shadow-elevation-high);
+  background: linear-gradient(color-mix(in srgb, var(--l3-static-black) 8%, transparent), transparent 60%), var(--liner); /* the liner, shaded at the top (V5) */
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--fx-deep) 18%, transparent), /* 1px hairline: the paper's edge */
+    var(--l3-shadow-elevation-high);
 }
 
 /* The flap: a triangle with a softened tip on the body's top edge, its base exactly the body's width. Closed it folds
@@ -24505,10 +24525,49 @@ export function DepositRewardBurst({ onClaim, onClose, cardStyle = 'green' }: {
   right: 0;
   left: 0;
   height: var(--env-flap);
-  background: linear-gradient(color-mix(in srgb, var(--l3-static-white) 94%, var(--fx)), color-mix(in srgb, color-mix(in srgb, var(--l3-static-white) 90%, var(--l3-static-black)) 88%, var(--fx)));
-  clip-path: polygon(0 100%, 43% 9%, 46.5% 3%, 50% 1%, 53.5% 3%, 57% 9%, 100% 100%);
+  filter: drop-shadow(0 var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 20%, transparent));
   transform-origin: 50% 100%;
   animation: flapOpen 500ms var(--l3-motion-easing-standard) 500ms both;
+}
+
+/* Its paper: the outside while closed, the liner once its inside turns to us (as V5). */
+.flap::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--l3-static-black) 10%, transparent)), var(--liner);
+  clip-path: polygon(0 100%, 43% 9%, 46.5% 3%, 50% 1%, 53.5% 3%, 57% 9%, 100% 100%);
+  content: '';
+  animation: flapFace 500ms var(--l3-motion-easing-standard) 500ms both;
+}
+
+/* V5's seal on the flap's tip: it opens with the flap and is out of sight once the flap's inside faces us. Drawn
+   upside down, since the closed flap is turned over. */
+.seal {
+  position: absolute;
+  top: calc(-1 * var(--l3-size-56) / 2); /* centred on the tip: closed, it straddles the flap and the pocket under it,
+                                            so the envelope reads as stuck shut (7 Dec, the user) */
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-56); /* V5's size (was 40: too small) */
+  height: var(--l3-size-56);
+  margin-left: calc(-1 * var(--l3-size-56) / 2);
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(circle at 35% 65%, color-mix(in srgb, var(--l3-static-white) 30%, var(--fx)), var(--fx-deep) 75%);
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--l3-static-white) 35%, transparent), /* 2px: the rim */
+    0 calc(-1 * var(--l3-spacing-02)) var(--l3-spacing-06) color-mix(in srgb, var(--l3-static-black) 30%, transparent);
+  color: var(--l3-static-white);
+  rotate: 180deg;
+  animation: sealRide 500ms var(--l3-motion-easing-standard) 500ms both;
+}
+
+.seal::after {
+  position: absolute;
+  inset: var(--l3-spacing-06);
+  border: 1px dashed color-mix(in srgb, var(--l3-static-white) 45%, transparent); /* 1px hairline: the stamped ring */
+  border-radius: var(--l3-radius-full);
+  content: '';
 }
 
 /* The card's slot: clips the card at the envelope's bottom, so as it rises it comes out of the pocket and never shows
@@ -24597,7 +24656,7 @@ export function DepositRewardBurst({ onClaim, onClose, cardStyle = 'green' }: {
   left: 0;
   height: var(--env-body);
   border-radius: 0 0 var(--l3-radius-16) var(--l3-radius-16);
-  background: color-mix(in srgb, var(--l3-static-white) 80%, var(--l3-static-black));
+  background: color-mix(in srgb, var(--fx-deep) 30%, var(--l3-static-white)); /* the crease along the V */
   clip-path: polygon(0 0, 50% 42%, 100% 0, 100% 100%, 0 100%);
 }
 
@@ -24605,8 +24664,10 @@ export function DepositRewardBurst({ onClaim, onClose, cardStyle = 'green' }: {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  /* White paper with a very faint wash of the card's colour (green or gold) rising from the bottom (7 Dec, the user). */
-  background: linear-gradient(var(--l3-static-white) 30%, color-mix(in srgb, var(--l3-static-white) 88%, var(--fx)));
+  /* V5's paper, with its side folds shaded toward the edges (7 Dec, the user). */
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--l3-static-black) 6%, transparent), transparent 30%, transparent 70%, color-mix(in srgb, var(--l3-static-black) 6%, transparent)),
+    var(--paper);
   clip-path: polygon(0 0, 50% 42%, 100% 0, 100% 100%, 0 100%);
   content: '';
   transform: translateY(1px); /* 1px hairline: the V's edge */
@@ -24643,9 +24704,14 @@ export function DepositRewardBurst({ onClaim, onClose, cardStyle = 'green' }: {
 }
 
 .cta {
+  position: relative;
   width: 100%;
   max-width: calc(var(--l3-spacing-96) * 3); /* as wide as the envelope (.float) */
-  animation: rise 500ms var(--l3-motion-easing-decelerate) 1500ms both;
+  /* Then a small shake now and then (7 Dec, the user: shake, rest ~1.6 s, shake again — not too much). On `rotate`, so
+     it doesn't fight the rise's transform. */
+  animation:
+    rise 500ms var(--l3-motion-easing-decelerate) 1500ms both,
+    nudge 2000ms linear 2200ms infinite;
 }
 
 /* Closing: everything fades and drops a little. */
@@ -24662,6 +24728,20 @@ export function DepositRewardBurst({ onClaim, onClose, cardStyle = 'green' }: {
 .layer[data-style='gold'] {
   --fx: var(--app-gold-fx);
   --fx-text: var(--app-gold-text);
+}
+
+.layer[data-style='gold'] .envelope {
+  --fx-deep: var(--app-gold-edge);
+}
+
+/* Gold: the seal in gold metal, dark ink (as V5). */
+.layer[data-style='gold'] .seal {
+  background: radial-gradient(circle at 35% 65%, var(--app-gold-hi), var(--app-gold-edge) 70%);
+  color: var(--app-gold-ink);
+}
+
+.layer[data-style='gold'] .seal::after {
+  border-color: color-mix(in srgb, var(--app-gold-ink) 40%, transparent);
 }
 
 /* Depth (Green · depth, Gold): the card gets a bevelled edge, its frame is cut in, its text pressed in. */
@@ -24739,6 +24819,18 @@ export function DepositRewardBurst({ onClaim, onClose, cardStyle = 'green' }: {
   to { z-index: 0; transform: rotateX(0deg); }
 }
 
+/* The flap's face: its paper side while turned over (closed), the liner once open. */
+@keyframes flapFace {
+  0%, 49% { background: linear-gradient(color-mix(in srgb, var(--l3-static-white) 35%, transparent), transparent), var(--paper); }
+  51%, 100% { background: linear-gradient(transparent, color-mix(in srgb, var(--l3-static-black) 10%, transparent)), var(--liner); }
+}
+
+/* The seal on the flap: shown while the flap is over the pocket, gone past upright. */
+@keyframes sealRide {
+  0%, 49% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
 @keyframes cardOut {
   from { opacity: 0; transform: translateY(var(--env-peek)); }
   25% { opacity: 1; }
@@ -24747,6 +24839,15 @@ export function DepositRewardBurst({ onClaim, onClose, cardStyle = 'green' }: {
 @keyframes shine {
   0% { transform: translateX(-120%) skewX(-12deg); }
   40%, 100% { transform: translateX(320%) skewX(-12deg); }
+}
+
+/* 0–20% (400ms): a small wobble, dying out; 20–100%: rest. */
+@keyframes nudge {
+  0%, 20%, 100% { rotate: 0deg; }
+  4% { rotate: -2deg; }
+  8% { rotate: 2deg; }
+  12% { rotate: -1.5deg; }
+  16% { rotate: 1deg; }
 }
 
 @keyframes rise {
@@ -24789,7 +24890,7 @@ export function DepositRewardBurst({ onClaim, onClose, cardStyle = 'green' }: {
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@l3/components/Button'
 import { Icon } from '@l3/components/Icon'
-import { msClose } from '@l3/icons/material'
+import { msClose, msPercentDiscountFill } from '@l3/icons/material'
 import { formatInr } from '../../../shared/money'
 import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
 import { useCountUp } from './DepositOfferCard'
@@ -24829,7 +24930,9 @@ export function DepositRewardEnvelope({ onClaim, onClose, cardStyle = 'green' }:
         <div className={styles.float}>
           <div className={styles.envelope}>
             <span className={styles.back} aria-hidden="true" />
-            <span className={styles.flap} aria-hidden="true" />
+            <span className={styles.flap} aria-hidden="true">{/* V5's envelope (7 Dec, the user): its paper, liner and seal on the flap */}
+              <span className={styles.seal}><Icon icon={msPercentDiscountFill} size={24} /></span>
+            </span>
             <div className={styles.slot}>
               <div className={styles.card} data-replay /* tap: play again (Home) */>
                 <span className={styles.frame} aria-hidden="true" />
@@ -24941,16 +25044,16 @@ export function DepositRewardEnvelope({ onClaim, onClose, cardStyle = 'green' }:
 /* Rays: thin beams fanning out from the card, fading at their ends, turning slowly. Grey while locked, green after. */
 .raysOff,
 .raysOn {
-  width: calc(var(--l3-spacing-96) * 7);
+  width: calc(var(--l3-spacing-96) * 6); /* reduced from 7 and about half as strong (7 Dec, the user: reduce the rays) */
   aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -3.5) 0 0 calc(var(--l3-spacing-96) * -3.5);
+  margin: calc(var(--l3-spacing-96) * -3) 0 0 calc(var(--l3-spacing-96) * -3);
   border-radius: var(--l3-radius-full);
-  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 75%);
-  mask: radial-gradient(closest-side, black 10%, transparent 75%);
+  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 72%);
+  mask: radial-gradient(closest-side, black 10%, transparent 72%);
 }
 
 .raysOff {
-  background: repeating-conic-gradient(color-mix(in srgb, var(--l3-content-secondary) 10%, transparent) 0 4deg, transparent 4deg 15deg);
+  background: repeating-conic-gradient(color-mix(in srgb, var(--l3-content-secondary) 6%, transparent) 0 4deg, transparent 4deg 15deg);
   opacity: 0;
   animation:
     raysOff var(--reveal) var(--l3-motion-easing-standard) both,
@@ -24958,7 +25061,7 @@ export function DepositRewardEnvelope({ onClaim, onClose, cardStyle = 'green' }:
 }
 
 .raysOn {
-  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 30%, transparent) 0 5deg, transparent 5deg 15deg);
+  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 18%, transparent) 0 5deg, transparent 5deg 15deg);
   animation:
     fadeIn 500ms var(--l3-motion-easing-standard) var(--reveal) both,
     turn 60s linear infinite;
@@ -25698,13 +25801,13 @@ export function DepositRewardReveal({ onClaim, onClose, cardStyle = 'green' }: {
 /* Rays: thin beams fanning out from the card, fading at their ends, turning slowly. They burst out first — big, bright
    — and calm down as the card lands (scale and filter, so the turn keeps the transform). */
 .rays {
-  width: calc(var(--l3-spacing-96) * 7);
+  width: calc(var(--l3-spacing-96) * 6); /* reduced from 7 and about half as strong (7 Dec, the user: reduce the rays) */
   aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -3.5) 0 0 calc(var(--l3-spacing-96) * -3.5);
+  margin: calc(var(--l3-spacing-96) * -3) 0 0 calc(var(--l3-spacing-96) * -3);
   border-radius: var(--l3-radius-full);
-  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 45%, transparent) 0 5deg, transparent 5deg 15deg);
-  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 75%);
-  mask: radial-gradient(closest-side, black 10%, transparent 75%);
+  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 22%, transparent) 0 5deg, transparent 5deg 15deg);
+  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 72%);
+  mask: radial-gradient(closest-side, black 10%, transparent 72%);
   animation:
     raysBurst calc(var(--reveal) + 500ms) var(--l3-motion-easing-decelerate) both,
     turn 60s linear infinite;
@@ -26334,13 +26437,13 @@ export function DepositRewardSpin({ onClaim, onClose, cardStyle = 'green' }: {
 /* Rays: thin beams fanning out from the card, fading at their ends, turning slowly. They burst out on the hit — big,
    bright — and calm down (scale and filter, so the turn keeps the transform). */
 .rays {
-  width: calc(var(--l3-spacing-96) * 7);
+  width: calc(var(--l3-spacing-96) * 6); /* reduced from 7 and about half as strong (7 Dec, the user: reduce the rays) */
   aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -3.5) 0 0 calc(var(--l3-spacing-96) * -3.5);
+  margin: calc(var(--l3-spacing-96) * -3) 0 0 calc(var(--l3-spacing-96) * -3);
   border-radius: var(--l3-radius-full);
-  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 45%, transparent) 0 5deg, transparent 5deg 15deg);
-  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 75%);
-  mask: radial-gradient(closest-side, black 10%, transparent 75%);
+  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 22%, transparent) 0 5deg, transparent 5deg 15deg);
+  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 72%);
+  mask: radial-gradient(closest-side, black 10%, transparent 72%);
   animation:
     raysBurst 900ms var(--l3-motion-easing-decelerate) var(--reveal) both,
     turn 60s linear infinite;
@@ -26352,7 +26455,7 @@ export function DepositRewardSpin({ onClaim, onClose, cardStyle = 'green' }: {
   aspect-ratio: 1;
   margin: calc(var(--l3-spacing-96) * -2) 0 0 calc(var(--l3-spacing-96) * -2);
   border-radius: var(--l3-radius-full);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--fx) 55%, transparent), color-mix(in srgb, var(--fx) 15%, transparent) 60%, transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--fx) 35%, transparent), color-mix(in srgb, var(--fx) 10%, transparent) 60%, transparent);
   animation:
     glowIn 600ms var(--l3-motion-easing-standard) calc(var(--reveal) - 250ms) both,
     breathe 2800ms var(--l3-motion-easing-standard) calc(var(--reveal) + 400ms) infinite alternate;
@@ -26572,22 +26675,6 @@ export function DepositRewardSpin({ onClaim, onClose, cardStyle = 'green' }: {
   animation: sinkDown 260ms var(--l3-motion-easing-standard) both;
 }
 
-/* The stamp's outline punching out from the hit (pridepool .card-stamp-impact). */
-.impact {
-  position: absolute;
-  inset: 0;
-  border: 2px solid var(--fx); /* 2px hairline */
-  border-radius: var(--l3-radius-20); /* the card's */
-  opacity: 0;
-  pointer-events: none;
-  animation: impact 600ms var(--l3-motion-easing-decelerate) var(--reveal) both;
-}
-
-/* With depth (Green · depth, Gold) the card is tilted: the outline tilts with it. */
-.layer:is([data-style='depth'], [data-style='gold']) .impact {
-  rotate: -4deg;
-}
-
 /* ── Card style (Home → Reward card style). Green is the base above. ── */
 .layer[data-style='gold'] {
   --fx: var(--app-gold-fx);
@@ -26721,7 +26808,7 @@ export function DepositRewardSpin({ onClaim, onClose, cardStyle = 'green' }: {
 
 @keyframes flash {
   0% { opacity: 0; transform: scale(0.3); }
-  25% { opacity: 1; }
+  25% { opacity: 0.5; }
   100% { opacity: 0; transform: scale(1.7); }
 }
 
@@ -26733,9 +26820,9 @@ export function DepositRewardSpin({ onClaim, onClose, cardStyle = 'green' }: {
 
 /* The starburst: rays out from a point, at full strength while the card spins, calmer once it lands. */
 @keyframes raysBurst {
-  0% { opacity: 0; scale: 0.2; filter: brightness(1.6); }
+  0% { opacity: 0; scale: 0.2; filter: brightness(1.15); }
   15% { opacity: 1; }
-  55% { scale: 1.08; filter: brightness(1.6); }
+  55% { scale: 1.08; filter: brightness(1.15); }
   100% { opacity: 0.6; scale: 1; filter: none; }
 }
 
@@ -26749,9 +26836,11 @@ export function DepositRewardSpin({ onClaim, onClose, cardStyle = 'green' }: {
 }
 
 /* Blurred as it falls; the ink flash on the hit, settling. */
+/* Golden, not yellow (7 Dec, the user): the hit brightens the card, rays and flash by 15% at most (was 60%), the
+   flash at half strength and the glow behind softer. */
 @keyframes ink {
   0% { filter: blur(var(--l3-spacing-02)) brightness(1); animation-timing-function: var(--l3-motion-easing-accelerate); }
-  62% { filter: blur(0) brightness(1.6); animation-timing-function: var(--l3-motion-easing-decelerate); }
+  62% { filter: blur(0) brightness(1.15); animation-timing-function: var(--l3-motion-easing-decelerate); }
   100% { filter: blur(0) brightness(1); }
 }
 
@@ -26766,12 +26855,6 @@ export function DepositRewardSpin({ onClaim, onClose, cardStyle = 'green' }: {
 }
 
 /* The outline punching out from the hit. */
-@keyframes impact {
-  0% { opacity: 0; transform: scale(0.97); } /* hidden until the hit (fill both holds this frame before it) */
-  1% { opacity: 0.85; transform: scale(0.97); }
-  100% { opacity: 0; transform: scale(1.25); }
-}
-
 @keyframes bob {
   to { transform: translateY(calc(-1 * var(--l3-spacing-08))); }
 }
@@ -26891,7 +26974,7 @@ export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold' }: {
                 </div>
               </div>
             </div>
-            <span className={styles.impact} aria-hidden="true" />
+            {/* The rectangular impact outline is gone (7 Dec, the user): only the round shock rings. */}
           </div>
         </div>
         <div className={styles.text}>
@@ -27080,7 +27163,7 @@ export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold' }: {
 .reward {
   display: flex;
   flex-direction: column;
-  gap: var(--l3-spacing-12);
+  gap: var(--l3-spacing-16); /* 12 + 4 above Claim now (7 Dec, the user) */
 }
 
 .row {
@@ -27912,16 +27995,16 @@ export function DepositRewardTakeover({ onClaim, onClose, cardStyle = 'green' }:
 /* Rays: thin beams fanning out from the card, fading at their ends, turning slowly. Grey while it's in the envelope, the accent after. */
 .raysOff,
 .raysOn {
-  width: calc(var(--l3-spacing-96) * 7);
+  width: calc(var(--l3-spacing-96) * 6); /* reduced from 7 and about half as strong (7 Dec, the user: reduce the rays) */
   aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -3.5) 0 0 calc(var(--l3-spacing-96) * -3.5);
+  margin: calc(var(--l3-spacing-96) * -3) 0 0 calc(var(--l3-spacing-96) * -3);
   border-radius: var(--l3-radius-full);
-  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 75%);
-  mask: radial-gradient(closest-side, black 10%, transparent 75%);
+  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 72%);
+  mask: radial-gradient(closest-side, black 10%, transparent 72%);
 }
 
 .raysOff {
-  background: repeating-conic-gradient(color-mix(in srgb, var(--l3-content-secondary) 10%, transparent) 0 4deg, transparent 4deg 15deg);
+  background: repeating-conic-gradient(color-mix(in srgb, var(--l3-content-secondary) 6%, transparent) 0 4deg, transparent 4deg 15deg);
   opacity: 0;
   animation:
     raysOff var(--reveal) var(--l3-motion-easing-standard) both,
@@ -27929,7 +28012,7 @@ export function DepositRewardTakeover({ onClaim, onClose, cardStyle = 'green' }:
 }
 
 .raysOn {
-  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 30%, transparent) 0 5deg, transparent 5deg 15deg);
+  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 18%, transparent) 0 5deg, transparent 5deg 15deg);
   animation:
     fadeIn 500ms var(--l3-motion-easing-standard) var(--reveal) both,
     turn 60s linear infinite;
@@ -28168,7 +28251,6 @@ export function DepositRewardTakeover({ onClaim, onClose, cardStyle = 'green' }:
 
 .envBack { z-index: 1; }
 .envFront { z-index: 3; }
-.envSeal { z-index: 5; }
 
 .envBack > span {
   inset: 0;
@@ -28277,23 +28359,25 @@ export function DepositRewardTakeover({ onClaim, onClose, cardStyle = 'green' }:
   animation: flapFace 600ms linear calc(var(--reveal) - 1050ms) both; /* the liner once its inside faces us */
 }
 
-/* The seal in the middle, over the flap's tip: the discount badge, a sticker. It is peeled off first, the way a page
-   turns in our One Library app (7 Dec, the user: "don't break the seal, peel it off like a real one"): a fold line
-   sweeps across it from its lower right (--peel: how much is still stuck down); the part still stuck darkens where it
-   rolls under the curl; the part peeled over is the sticker mirrored across the fold, showing its back — as dark as
-   its front (the user), darkest at the curl, a highlight, then plain — with a soft shadow under it; once free it carries on up and away. The sticker
-   is turned 45° so the fold runs along its own x axis (the light and shadows are turned back to match). */
-.envSeal > span {
-  top: 50%;
+/* The seal: the discount badge stuck on the flap's tip, over the pocket — at the envelope's centre (89% down the flap,
+   which is 56% of the envelope). It is part of the flap, so it opens with it (7 Dec, the user: not taken off first, it
+   goes with the opening flap as on a real envelope); once the flap's inside turns to us it is on the far side, hidden. */
+.envSeal {
+  position: absolute;
+  top: 89%;
   left: 50%;
+}
+
+.envSeal > span {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: var(--l3-size-56);
   height: var(--l3-size-56);
   margin: calc(-1 * var(--l3-size-56) / 2) 0 0 calc(-1 * var(--l3-size-56) / 2);
-  rotate: 45deg;
-  opacity: 0; /* the end state: peeled off and gone */
-  animation:
-    sealPeel 210ms var(--l3-motion-easing-accelerate) calc(var(--reveal) - 1400ms) both,
-    sealAway 210ms var(--l3-motion-easing-decelerate) calc(var(--reveal) - 1190ms) both; /* no stop between them; 2× faster (7 Dec, the user) */
+  rotate: 45deg; /* the light and shadows below are drawn for a seal turned 45° */
+  opacity: 0; /* the end state: on the open flap's far side */
+  animation: sealRide 600ms linear calc(var(--reveal) - 1050ms) both; /* in step with flapOpen */
 }
 
 .envSeal [data-face] {
@@ -28302,7 +28386,7 @@ export function DepositRewardTakeover({ onClaim, onClose, cardStyle = 'green' }:
   border-radius: var(--l3-radius-full);
 }
 
-/* Still stuck down: the badge, up to the fold. */
+/* The badge. */
 .envSeal [data-face='stuck'] {
   display: grid;
   place-items: center;
@@ -28312,45 +28396,11 @@ export function DepositRewardTakeover({ onClaim, onClose, cardStyle = 'green' }:
     inset calc(-1 * var(--l3-spacing-02)) calc(-1 * var(--l3-spacing-02)) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 25%, transparent), /* darker under */
     var(--l3-spacing-02) var(--l3-spacing-02) var(--l3-spacing-06) color-mix(in srgb, var(--l3-static-black) 30%, transparent);
   color: var(--l3-static-white);
-  clip-path: inset(calc(-1 * var(--l3-spacing-12)) calc(100% - var(--peel)) calc(-1 * var(--l3-spacing-12)) calc(-1 * var(--l3-spacing-12))); /* cut at the fold only: its shadow shows round the other sides */
-}
-
-/* Where it rolls under the curl, it falls into shadow. */
-.envSeal [data-face='stuck']::before {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(90deg, transparent calc(var(--peel) - 18%), color-mix(in srgb, var(--l3-static-black) 28%, transparent) var(--peel));
-  content: '';
 }
 
 .envSeal [data-icon] {
   display: grid;
   rotate: -45deg; /* upright on screen */
-}
-
-/* Peeled over: mirrored across the fold, its back up (the seal's colour, no icon), lifted (a soft shadow on what's under). */
-.envSeal [data-face='peeled'] {
-  filter: drop-shadow(var(--l3-spacing-02) var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 30%, transparent));
-  transform: scaleX(-1);
-  transform-origin: var(--peel) 50%;
-}
-
-.envSeal [data-face='peeled'] > i {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background:
-    linear-gradient(90deg, transparent var(--peel), color-mix(in srgb, var(--l3-static-black) 30%, transparent) var(--peel), color-mix(in srgb, var(--l3-static-white) 25%, transparent) calc(var(--peel) + 16%), transparent calc(var(--peel) + 50%)),
-    radial-gradient(circle at 75% 46%, color-mix(in srgb, var(--l3-static-white) 15%, var(--fx)), var(--fx-deep) 75%); /* its back as dark as its front (7 Dec, the user), a shade deeper */
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--l3-static-white) 25%, transparent); /* 2px: the rim */
-  clip-path: inset(0 0 0 var(--peel));
-}
-
-.layer[data-style='gold'] .envSeal [data-face='peeled'] > i {
-  background:
-    linear-gradient(90deg, transparent var(--peel), color-mix(in srgb, var(--l3-static-black) 30%, transparent) var(--peel), color-mix(in srgb, var(--l3-static-white) 25%, transparent) calc(var(--peel) + 16%), transparent calc(var(--peel) + 50%)),
-    radial-gradient(circle at 75% 46%, color-mix(in srgb, var(--app-gold-hi) 70%, var(--app-gold-edge)), var(--app-gold-edge) 70%);
 }
 
 /* Confetti: flies out from the card, then drifts down and fades. Distances are in steps of 4. Over the card. */
@@ -28645,24 +28695,10 @@ export function DepositRewardTakeover({ onClaim, onClose, cardStyle = 'green' }:
   100% { opacity: 0; transform: translateY(calc(var(--l3-spacing-96) * 4)); }
 }
 
-/* How much of the seal is still stuck down (the fold's place across it): 100% before the peel, 0% once free. */
-@property --peel {
-  syntax: '<percentage>';
-  inherits: true;
-  initial-value: 0%;
-}
-
-/* The peel: the fold sweeps across, speeding up as it comes free (as a page turning). */
-@keyframes sealPeel {
-  from { --peel: 100%; }
-  to { --peel: 0%; }
-}
-
-/* Free: it carries on up and away the way it was peeled, turning a little, and fades. */
-@keyframes sealAway {
-  0% { opacity: 1; translate: 0 0; rotate: 45deg; }
-  60% { opacity: 1; }
-  100% { opacity: 0; translate: calc(-1 * var(--l3-spacing-24)) calc(-1 * var(--l3-spacing-40)); rotate: 20deg; }
+/* The seal on the flap: shown while the flap's outside faces us, gone once it turns past upright (flapFace's 40%). */
+@keyframes sealRide {
+  0%, 39% { opacity: 1; }
+  40%, 100% { opacity: 0; }
 }
 
 /* The flap, as paper: it unsticks slowly, swings over past upright, settles back; darker as it turns from the light,
@@ -28726,16 +28762,15 @@ export function DepositRewardTakeover({ onClaim, onClose, cardStyle = 'green' }:
 /**
  * The reward takeover, V5: the unseal (7 Dec, the user, after a travel app's referral where the card goes into an
  * envelope and is sealed: the same, in reverse). V3's full-screen reveal, but the card arrives mailed: a white
- * envelope, sealed with the discount badge; the seal comes off, the flap swings open, the card rises out of the
+ * envelope, sealed with the discount badge; the flap swings open with the seal on it, the card rises out of the
  * pocket, then the envelope drops away as the card grows to full size, with V3's flash, rings, sparks and confetti.
  * Pick V1–V5 in the prototype settings (Home → Reward sheet look); V4 stays as it was.
  *
  * Plays once as it opens (REVEAL_MS is when the card is out at full size):
  *  1. the page fills with its own surface, grey rays turn slowly; the envelope pops in, sealed (white paper with a
  *     faint accent tint; the seal green, or gold metal);
- *  2. as it settles, the seal is peeled off like a sticker — the way a page turns in our One Library app: a fold
- *     sweeps across it from one edge, the peeled part rolls over showing its back (dark, like its front), shaded at the curl, with a
- *     soft shadow under it, and it lifts away (7 Dec, the user: "don't break the seal, peel it off"); the flap swings
+ *  2. the flap swings open with the seal still stuck on its tip, as on a real envelope (7 Dec, the user: the seal
+ *     isn't taken off first; it goes up with the flap and out of sight as the flap's inside turns to us); the flap swings
  *     over past upright,
  *     darkening as it turns from the light (no shake: tried, undone — 7 Dec, the user). The envelope lies tilted back
  *     in perspective, coming upright as the card comes out;
@@ -28854,11 +28889,11 @@ export function DepositRewardUnseal({ onClaim, onClose, cardStyle = 'green' }: {
             </div>
           </div>
           <span className={`${styles.env} ${styles.envFront}`} aria-hidden="true"><span><i data-fold="l" /><i data-fold="r" /><i data-fold="b" /><i data-fold="shade" /><i data-fold="press" /></span></span>
-          <span className={`${styles.env} ${styles.envFlap}`} aria-hidden="true"><span /></span>
-          <span className={`${styles.env} ${styles.envSeal}`} aria-hidden="true">
-            <span>{/* the sticker: the part still stuck down, and the part peeled over (its back) */}
-              <span data-face="stuck"><i data-icon><Icon icon={msPercentDiscountFill} size={24} /></i></span>
-              <span data-face="peeled"><i /></span>
+          <span className={`${styles.env} ${styles.envFlap}`} aria-hidden="true">
+            <span>{/* the flap, and the seal stuck on its tip: it opens with the flap (7 Dec, the user) */}
+              <span className={styles.envSeal}>
+                <span><span data-face="stuck"><i data-icon><Icon icon={msPercentDiscountFill} size={24} /></i></span></span>
+              </span>
             </span>
           </span>
           </div>
@@ -39080,7 +39115,10 @@ export function useLiveHeatmap(symbols: string[] = heatSymbols): HeatValue[] {
   "claimSheet.orders": "₹0 brokerage on your next {count} orders",
   "claimSheet.cta": "Add {amount} & claim",
   "claimSheet.addMoney": "Add money",
-  "claimSheet.suggest": "Suggested amounts"
+  "claimSheet.suggest": "Suggested amounts",
+  "claimSheet.chipFree": "Extra {free}",
+  "claimSheet.recommended": "Recommended",
+  "claimSheet.chipLabel": "{amount}, get {free} free brokerage"
 }
 ```
 
@@ -39677,9 +39715,9 @@ export const stocks: Flow = {
     // The two versions to show (Figma 6662:8516): the instruments as circles, or the shortcuts card. Shortcuts V1 and V3–V5
     // are archived (19 Nov): still in the code (Discover.tsx, Instruments.tsx), no longer offered.
     // Archived 24 Nov (the user's call): the Shortcuts setting — the circles (v6) are the shortcuts; the card stays in the code.
-    { id: 'usComingSoon', group: 'Home', label: 'US Stocks coming soon', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off', floatOn: HOME_SCREEN_IDS },
+    // "US Stocks coming soon" is now a User account state (7 Dec, the user), not a toggle here.
     // The coming-soon page's flag (25 Nov): V2 the flag melting into the white circle (default) · V1 the white circle as it was.
-    { id: 'usSoonFlag', group: 'Home', label: 'Coming soon flag', showIf: { usComingSoon: ['on'] }, values: [{ value: 'merged', label: 'V2 · Flag merging' }, { value: 'circle', label: 'V1 · White circle' }], default: 'merged', floatOn: HOME_SCREEN_IDS },
+    { id: 'usSoonFlag', group: 'Home', label: 'Coming soon flag', values: [{ value: 'merged', label: 'V2 · Flag merging' }, { value: 'circle', label: 'V1 · White circle' }], default: 'merged' } /* in the panel only: its toggle is gone from the card (7 Dec) */,
     // US tab, Discover ETFs: the region pills with their round flags (default) or text only — testing whether the flags are too much (3 Nov).
     // Archived 18 Nov (the user's call): "Chips" on the US home rows (Top Movers, Heatmap, ETFs). V2 kept (L3's primary
     // switcher pill + outlined-selected chips); the V1 hand-made switcher stays in UsHome.tsx behind US_CHIPS_V1.
@@ -39687,15 +39725,15 @@ export const stocks: Flow = {
     // shown; the off state stays in UsHomeF1.tsx behind US_SHORTCUTS_ON.
     // Shortcuts are backend controlled (3 Dec): when some are removed, fallback shortcuts fill their places so the grid stays
     // at 8 — Zing, then ScalpPro. Archived the same day (the user's call): "Shortcuts shown" (8 → 3, short last row centred).
-    { id: 'shortcutFallback', group: 'Home', label: 'Shortcuts removed', values: [{ value: '0', label: 'None' }, { value: '1', label: '1 · Zing fills' }, { value: '2', label: '2 · Zing + ScalpPro fill' }], default: '0', floatOn: HOME_SCREEN_IDS },
+    { id: 'shortcutFallback', group: 'Home', label: 'Shortcuts removed', values: [{ value: '0', label: 'None' }, { value: '1', label: '1 · Zing fills' }, { value: '2', label: '2 · Zing + ScalpPro fill' }], default: '0' }, // not beside the phone any more (7 Dec, the user: hide); still in the settings panel
     // First-deposit offer on the IN home once KYC is done (4 Dec, the user: try versions and pick one): V5 the reward story (default since 7 Dec), V3 the light story banner,
     // V2 the dark banner, V1 the card with the amount picker. Floats on the Home screens to compare.
-    { id: 'depositOffer', group: 'Home', label: 'First deposit offer', values: [{ value: 'v6', label: 'V6 · Coupon reel' }, { value: 'v5', label: 'V5 · Reward story' }, { value: 'v4', label: 'V4 · Claim reward' }, { value: 'v3', label: 'V3 · Story' }, { value: 'v2', label: 'V2 · Dark banner' }, { value: 'v1', label: 'V1 · Card' }], default: 'v5', floatOn: HOME_SCREEN_IDS },
+    { id: 'depositOffer', group: 'Home', label: 'First deposit offer', values: [{ value: 'v6', label: 'V6 · Coupon reel' }, { value: 'v5', label: 'V5 · Reward story' }, { value: 'v4', label: 'V4 · Claim reward' }, { value: 'v3', label: 'V3 · Story' }, { value: 'v2', label: 'V2 · Dark banner' }, { value: 'v1', label: 'V1 · Card' }], default: 'v5', floatOn: HOME_SCREEN_IDS, floatPicker: 'dropdown' }, // a dropdown beside the phone too (7 Dec, the user)
     { id: 'etfFlags', group: 'Home', label: 'ETF region flags', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off' },
     { id: 'rewardTakeover', group: 'Home', label: 'Replay reward sheet', picker: 'replay', values: [], default: '0', floatOn: HOME_SCREEN_IDS }, // always on (7 Dec, the user); ↻ plays it again
     // Archived 7 Dec (the user's call): Reward sheet look V7 · Golden ticket (stocks/archive/DepositRewardTicket); a saved V7 plays V8.
-    { id: 'rewardSheetLook', group: 'Home', label: 'Reward sheet look', values: REWARD_SHEET_LOOKS, default: DEFAULT_REWARD_SHEET_LOOK, floatOn: HOME_SCREEN_IDS }, // also on the phone's floating Home pill (HomeSwitcher)
-    { id: 'rewardCardStyle', group: 'Home', label: 'Reward card style', values: [{ value: 'gold', label: 'Gold' }, { value: 'depth', label: 'Green · depth' }, { value: 'green', label: 'Green' }], default: 'gold', floatOn: HOME_SCREEN_IDS },
+    { id: 'rewardSheetLook', group: 'Home', label: 'Reward sheet look', values: REWARD_SHEET_LOOKS, default: DEFAULT_REWARD_SHEET_LOOK, floatOn: HOME_SCREEN_IDS, floatPicker: 'dropdown' }, // also on the phone's floating Home pill (HomeSwitcher)
+    { id: 'rewardCardStyle', group: 'Home', label: 'Reward card style', values: [{ value: 'gold', label: 'Gold' }, { value: 'depth', label: 'Green · depth' }, { value: 'green', label: 'Green' }], default: 'gold', floatOn: HOME_SCREEN_IDS, floatPicker: 'dropdown' },
     { id: 'switchGuide', group: 'Home', label: 'Market switch guide', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off' },
   ],
   screens: [
@@ -40764,7 +40802,7 @@ import { InKycCard } from '../components/InKycCard'
 import { DepositOfferCard } from '../components/DepositOfferCard'
 import { DepositOfferBanner } from '../components/DepositOfferBanner'
 import { DepositOfferStory } from '../components/DepositOfferStory'
-import { useUserStatus } from '../../../shared/userStatus'
+import { useUserStatus, useUsComingSoon } from '../../../shared/userStatus'
 import { UsActivationCard } from '../components/us/UsActivationCard'
 import { UsHome } from '../components/us/UsHome'
 import { UsHero } from '../components/us/UsHero'
@@ -40998,7 +41036,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   // homepage version picked; ending it hides it for this version until the Home opens again.
   const guideOn = useFlowOption('stocks', 'switchGuide', 'off') === 'on'
   // US Stocks before launch (24 Nov, the user's call): the US tab is a coming-soon page (no hero, no feed).
-  const usComingSoon = useFlowOption('stocks', 'usComingSoon', 'off') === 'on'
+  const usComingSoon = useUsComingSoon() // User account state: US Stocks coming soon
   // First-deposit offer version (prototype setting): V3 story banner, V2 dark banner, V1 card.
   const depositOffer = useFlowOption('stocks', 'depositOffer', 'v5')
   const tickerLook = TICKER_LOOK
@@ -42522,10 +42560,27 @@ export function ThemePage({ theme: initialTheme, onStock, onBack }: ThemePagePro
 ```css
 /*
  * The claim sheet (DepositClaimSheet.tsx): the wallet's amount entry, and under it what the amount gets — a gold ticket
- * "+₹6,000 free brokerage" (a notch on each side; masks are alpha only, black is not a colour on screen) and one line.
+ * "+₹6,000 free brokerage", plain gold (a notch on each side; masks are alpha only, black is not a colour on screen) and one line.
  * FLAG: hand-made ticket (no L3 reward component). Tokens only.
  */
+/* Home dims more behind this sheet (7 Dec, the user): the scrim at 75% black, not L3's 60%. The sheet root holding this
+   surface redefines the overlay token for its own L3 Overlay. FLAG · L3 gap: no deeper overlay token. */
+:global(div):has(> [role='dialog'] .surface) {
+  --l3-surface-overlay: color-mix(in srgb, var(--l3-base-neutral-black-base) 75%, transparent);
+}
+
+.surface {
+  /* hook for the scrim rule above */
+}
+
+/* Spacing to the user's Figma (4249:663, 7 Dec): the sheet's own 16 sides and top, plus 24 here = 40 above the amount;
+   24 under the cards (the sheet's bottom padding), no extra sides. */
+.entry > div {
+  padding: var(--l3-spacing-24) 0 0;
+}
+
 .reward {
+  padding-top: var(--l3-spacing-10); /* 68 from the amount's top to the ticket: the Figma's 64, +4 (7 Dec, the user) */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -42535,19 +42590,11 @@ export function ThemePage({ theme: initialTheme, onStock, onBack }: ThemePagePro
 .ticket {
   padding: var(--l3-spacing-08) var(--l3-spacing-20);
   border-radius: var(--l3-radius-08);
-  /* Gold with depth (7 Dec, the user), as the Gold reward card: a metallic honey ticket with brushed lines, a bevelled
-     edge (lit top, thick lower edge), an engraved inner frame and engraved ink. FLAG · L3 gap: local --app-gold-*. */
-  background:
-    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
-    var(--app-gold-metal);
-  color: var(--app-gold-ink);
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 80%, transparent), /* 1px hairline: the lit top edge */
-    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--app-gold-edge) 60%, transparent); /* the thick lower edge */
-  outline: 1px solid color-mix(in srgb, var(--app-gold-ink) 35%, transparent); /* 1px: the engraved frame */
-  outline-offset: calc(-1 * var(--l3-spacing-04));
-  font: var(--l3-text-heading-18);
+  /* Toned down (7 Dec, the user): plain flat gold with dark gold text — no metal, brushed lines, bevel, frame or
+     engraving. Same in both themes. FLAG · L3 gap: honey base hues (no gold surface / content token in L3). */
+  background: var(--l3-base-hue-honey-100); /* gold 100 (7 Dec, the user; was 200) */
+  color: var(--l3-base-hue-honey-800);
+  font: var(--l3-text-heading-16); /* 16 (7 Dec, the user; was 18) */
   font-variant-numeric: tabular-nums;
   -webkit-mask:
     radial-gradient(circle var(--l3-spacing-06) at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
@@ -42560,7 +42607,81 @@ export function ThemePage({ theme: initialTheme, onStock, onBack }: ThemePagePro
 
 .orders {
   color: var(--l3-content-secondary);
-  font: var(--l3-text-description-14);
+  font: var(--l3-text-description-12); /* 12 (7 Dec, the user; was 14) */
+}
+
+/* Suggested amounts (7 Dec, the user's Figma, node 4249:663): a grey card (surface secondary → tertiary, top to bottom)
+   whose 1px edge frames a white top with the amount, and whose bottom band holds "Extra ₹6,000". Room above the row for
+   the RECOMMENDED pill. The amount picked: the edge and band dark (L3 primary button colours).
+   FLAG · L3 gap: hand-made card button and pill; the pill's 7px Figma text is label-08 (L3's smallest). */
+.tiers {
+  align-self: stretch; /* full width (360), as in the Figma */
+  padding-top: var(--l3-spacing-16); /* 40 from the orders line to the cards, as in the Figma (24 gap + 16) */
+}
+
+.tier {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1px; /* 1px: the grey edge */
+  border: 0;
+  border-radius: var(--l3-radius-12);
+  background: linear-gradient(var(--l3-surface-secondary), var(--l3-surface-tertiary));
+  color: var(--l3-content-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
+}
+
+.tier:active {
+  transform: scale(0.96);
+}
+
+.tier:focus-visible {
+  outline: 2px solid var(--l3-content-primary);
+  outline-offset: 2px;
+}
+
+.tierAmount {
+  padding: var(--l3-spacing-08) var(--l3-spacing-04); /* 8, not the Figma's 10: L3's 20 line height on 14 type already adds 3 (card 60 vs 61) */
+  border-radius: calc(var(--l3-radius-12) - 1px) calc(var(--l3-radius-12) - 1px) 0 0;
+  background: var(--l3-surface-primary);
+  font: var(--l3-text-heading-14);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tierFree {
+  padding: var(--l3-spacing-04) var(--l3-spacing-02) var(--l3-spacing-06);
+  color: var(--l3-content-primary);
+  font: var(--l3-text-description-10);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tier[data-picked] {
+  background: var(--l3-button-primary-surface);
+}
+
+.tier[data-picked] .tierFree {
+  color: var(--l3-button-primary-content);
+}
+
+/* RECOMMENDED, a small green pill on the card's top edge. */
+.recommended {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  padding: var(--l3-spacing-02) var(--l3-spacing-06);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-accent-success-default);
+  color: var(--l3-static-white);
+  font: var(--l3-text-label-08);
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
 }
 
 /* Under one order's worth: keeps its space, not shown. */
@@ -42591,17 +42712,19 @@ export function ThemePage({ theme: initialTheme, onStock, onBack }: ThemePagePro
  * 4 Dec, the user: the slips and amount buttons all pulled for attention and nothing read. Make it the wallet's own
  * amount entry and dock (AmountEntry + AmountDock, as on Add money): one big amount (₹5,000 typed in on open, the caret
  * blinking, the wallet's keypad below), the offer's amounts as chips (₹2,000 · ₹5,000 · ₹10,000 · ₹25,000; a tap sets
- * it), and under the amount only what it gets:
+ * it; each a small card: the amount on white, "Extra ₹6,000" in a grey band under it, ₹5,000 marked RECOMMENDED — 7 Dec,
+ * the user's Figma), and under the amount only what it gets:
  *  - "+₹6,000 free brokerage" on a gold ticket with depth (7 Dec, the user; was lime) (the "+" says it comes on top of the money, not in place of it), then
  *    "₹0 brokerage on your next 300 orders" (the 120% rule is not shown: 7 Dec, the user — users don't need it);
  *  - every amount earns it (7 Dec, the user: no minimum), so the ticket always shows (₹80 → +₹96).
  * Add ₹5,000 & claim (primary, 7 Dec, the user — an exception to "money buttons are brand", so the lime doesn't fight
  * the gold ticket) → the first-deposit Add money at that amount (deposit-28); empty, "Add
  * money" (disabled).
- * L3 gap: no big amount input or keypad (shared AmountEntry, FLAG); the ticket is hand-made (no L3 reward component).
+ * No header (7 Dec, the user): the amount opens the sheet; "Claim your free brokerage" is its accessible name only.
+ * L3 gap: no big amount input or keypad (shared AmountEntry, FLAG); the ticket and the amount coupons are hand-made (no L3
+ * reward or coupon component).
  */
 import { useState } from 'react'
-import { BottomSheetHeader } from '@l3/components/BottomSheet'
 import { Button } from '@l3/components/Button'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
 import { Grid } from '@l3/components/Grid'
@@ -42613,7 +42736,6 @@ import { t } from '../copy'
 import styles from './DepositClaimSheet.module.css'
 
 const inr = (n: number) => formatInr(n, { decimals: 0 })
-const HEADING_ID = 'deposit-claim-title'
 
 export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault }: {
   onClose: () => void
@@ -42626,7 +42748,6 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault }
   const amount = amountValue(text)
   const free = freeBrokerageFor(amount)
   const orders = freeOrdersFor(amount)
-  const header = <BottomSheetHeader heading={t('claimSheet.title')} headingId={HEADING_ID} />
   // Every amount earns free brokerage (7 Dec, the user), so the ticket always shows. Under a single order's worth the
   // orders line keeps its space but stays hidden (the sheet doesn't jump).
   const reward = (
@@ -42648,17 +42769,26 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault }
       }
     />
   )
-  // Suggested amounts, as on Add money's offer mode: a tap sets the amount.
+  // Suggested amounts (7 Dec, the user's Figma, node 4249:663): a white top with the amount, on a grey card whose 1px
+  // edge and bottom band show "Extra ₹6,000". The offer's own amount (₹5,000) wears a small green RECOMMENDED pill on
+  // its top edge. A tap sets the amount; the one picked turns its edge and band dark (not in the Figma, which shows none
+  // picked).
   const chips = (
-    <Grid columns={4} gap="08" role="group" aria-label={t('claimSheet.suggest')}>
+    <Grid className={styles.tiers} columns={4} gap="12" role="group" aria-label={t('claimSheet.suggest')}>
       {offerTiers.map((q) => (
-        <Button key={q} variant={q === amount ? 'primary' : 'tertiary'} size="sm" fullWidth aria-pressed={q === amount} onClick={() => setText(String(q))}>{inr(q)}</Button>
+        <button key={q} type="button" className={styles.tier} data-picked={q === amount || undefined} aria-pressed={q === amount} aria-label={t('claimSheet.chipLabel', { amount: inr(q), free: inr(freeBrokerageFor(q)) })} onClick={() => setText(String(q))}>
+          {q === offerDefault && <span className={styles.recommended} aria-hidden="true">{t('claimSheet.recommended')}</span>}
+          <span className={styles.tierAmount}>{inr(q)}</span>
+          <span className={styles.tierFree}>{t('claimSheet.chipFree', { free: inr(freeBrokerageFor(q)) })}</span>
+        </button>
       ))}
     </Grid>
   )
   return (
-    <Sheet labelledBy={HEADING_ID} onClose={onClose} header={header} footer={footer}>
-      <AmountEntry amount={text} currency="₹" below={<span aria-live="polite">{reward}</span>} chips={chips} />
+    <Sheet label={t('claimSheet.title')} onClose={onClose} footer={footer} className={styles.surface}>{/* no header (7 Dec, the user): the sheet is named for screen readers only */}
+      <div className={styles.entry}>{/* the Figma's spacing (7 Dec, the user): 40 above the amount, 24 below the cards */}
+        <AmountEntry amount={text} currency="₹" size="lg" below={<span aria-live="polite">{reward}</span>} chips={chips} />
+      </div>
     </Sheet>
   )
 }
@@ -68596,6 +68726,10 @@ export function emailSupport(subject: string) {
   font-variant-numeric: tabular-nums;
 }
 
+.amount[data-size='lg'] {
+  font: var(--app-text-amount-40); /* FLAG · L3 gap: 40, above heading 36 (local token) */
+}
+
 .amount[data-empty] {
   color: var(--l3-content-tertiary);
 }
@@ -68706,9 +68840,11 @@ import styles from './AmountEntry.module.css'
  *
  * L3 gap: L3 has no big amount input and no in-app number keypad — both are drawn here (FLAG), on L3 tokens only.
  */
-export function AmountEntry({ amount, currency, error = false, below, chips }: {
+export function AmountEntry({ amount, currency, error = false, below, chips, size }: {
   /** What's typed so far, as typed: digits and, for $, one "." with up to 2 decimals ("50", "50.", "50.5"). Empty → "0" in grey. */
   amount: string
+  /** 'lg': the amount at 40 instead of 36 (the claim sheet, 7 Dec). */
+  size?: 'lg'
   /** "₹" or "$". */
   currency: '₹' | '$'
   /** The amount is outside the limits: the line under it turns red. */
@@ -68722,7 +68858,7 @@ export function AmountEntry({ amount, currency, error = false, below, chips }: {
   return (
     <Stack gap="24" className={styles.entry}>
       <Stack gap="08">
-        <p className={styles.amount} data-empty={empty || undefined} aria-live="polite">
+        <p className={styles.amount} data-empty={empty || undefined} data-size={size} aria-live="polite">
           <span className={styles.currency}>{currency}</span>
           {empty ? '0' : groupDigits(amount, currency)}
           <span className={styles.caret} aria-hidden="true" />
@@ -71373,6 +71509,9 @@ export const userStatusOptions: FlowOption[] = [
     picker: 'dropdown',
     floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
     values: [
+      // Before US Stocks launches (7 Dec, the user: was a separate "US Stocks coming soon" toggle on Stocks → Home): the
+      // US tab is a coming-soon page; everywhere else the account counts as not active.
+      { value: 'soon', label: 'US Stocks coming soon' },
       { value: 'kyc', label: 'Not active · KYC pending' },
       { value: 'activate', label: 'Not active' },
       { value: 'review', label: 'Under review' },
@@ -71484,6 +71623,12 @@ export const userStatusOptions: FlowOption[] = [
 const option = (id: string) => userStatusOptions.find((o) => o.id === id)!
 const useStatus = (id: string) => useFlowOption(USER_STATUS, id, option(id).default)
 
+/** The account state as a US Stocks step: "US Stocks coming soon" counts as not active. */
+const journeyOf = (account: string): UsJourney => (account === 'soon' ? 'activate' : (account as UsJourney))
+
+/** US Stocks hasn't launched yet ("User account state: US Stocks coming soon"): the Home's US tab is a coming-soon page. */
+export const useUsComingSoon = () => useStatus('account') === 'soon'
+
 /** True when the user has no Indian holdings or orders ("User status → Indian stocks: Empty"). */
 export const useInPortfolioEmpty = () => useStatus('inPortfolio') === 'none'
 
@@ -71495,7 +71640,7 @@ export type UserStatus = { kycStep: KycStep; kyc: KycStatus; us: UsActivation; u
 
 /** The user status as picked (settings under one that's off keep their last pick). KYC comes from the activation list. */
 export function useUserStatus(): UserStatus {
-  const account = useStatus('account') as UsJourney
+  const account = journeyOf(useStatus('account'))
   const step = useStatus('kycStep') as KycStep
   const kycStep: KycStep = account === 'kyc' ? step : 'completed'
   // Completed: the success card still shows (the Home stays on its KYC layout), but KYC counts as done everywhere else.
@@ -71520,7 +71665,7 @@ function statusOf(step: UsJourney): Omit<UserStatus, 'banks' | 'kycStep'> {
  */
 export function useLinkedBanks(): LinkedBank[] {
   const picked = useStatus('banks') as BankLinks
-  const { us, usWallet } = statusOf(useStatus('account') as UsJourney)
+  const { us, usWallet } = statusOf(journeyOf(useStatus('account')))
   const moneyMoved = us === 'active' && usWallet !== 'empty'
   const banks = picked === 'none' && moneyMoved ? 'one' : picked
   const linked = { none: [], one: linkedBanks.slice(0, 1), two: linkedBanks, three: [...linkedBanks, otherBank], sbi: [{ ...otherBank, primary: true }] }[banks]

@@ -17402,6 +17402,10 @@ export function useSystemKeyboard() {
   font-variant-numeric: tabular-nums;
 }
 
+.amount[data-size='lg'] {
+  font: var(--app-text-amount-40); /* FLAG · L3 gap: 40, above heading 36 (local token) */
+}
+
 .amount[data-empty] {
   color: var(--l3-content-tertiary);
 }
@@ -17512,9 +17516,11 @@ import styles from './AmountEntry.module.css'
  *
  * L3 gap: L3 has no big amount input and no in-app number keypad — both are drawn here (FLAG), on L3 tokens only.
  */
-export function AmountEntry({ amount, currency, error = false, below, chips }: {
+export function AmountEntry({ amount, currency, error = false, below, chips, size }: {
   /** What's typed so far, as typed: digits and, for $, one "." with up to 2 decimals ("50", "50.", "50.5"). Empty → "0" in grey. */
   amount: string
+  /** 'lg': the amount at 40 instead of 36 (the claim sheet, 7 Dec). */
+  size?: 'lg'
   /** "₹" or "$". */
   currency: '₹' | '$'
   /** The amount is outside the limits: the line under it turns red. */
@@ -17528,7 +17534,7 @@ export function AmountEntry({ amount, currency, error = false, below, chips }: {
   return (
     <Stack gap="24" className={styles.entry}>
       <Stack gap="08">
-        <p className={styles.amount} data-empty={empty || undefined} aria-live="polite">
+        <p className={styles.amount} data-empty={empty || undefined} data-size={size} aria-live="polite">
           <span className={styles.currency}>{currency}</span>
           {empty ? '0' : groupDigits(amount, currency)}
           <span className={styles.caret} aria-hidden="true" />
@@ -18701,6 +18707,9 @@ export const userStatusOptions: FlowOption[] = [
     picker: 'dropdown',
     floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
     values: [
+      // Before US Stocks launches (7 Dec, the user: was a separate "US Stocks coming soon" toggle on Stocks → Home): the
+      // US tab is a coming-soon page; everywhere else the account counts as not active.
+      { value: 'soon', label: 'US Stocks coming soon' },
       { value: 'kyc', label: 'Not active · KYC pending' },
       { value: 'activate', label: 'Not active' },
       { value: 'review', label: 'Under review' },
@@ -18812,6 +18821,12 @@ export const userStatusOptions: FlowOption[] = [
 const option = (id: string) => userStatusOptions.find((o) => o.id === id)!
 const useStatus = (id: string) => useFlowOption(USER_STATUS, id, option(id).default)
 
+/** The account state as a US Stocks step: "US Stocks coming soon" counts as not active. */
+const journeyOf = (account: string): UsJourney => (account === 'soon' ? 'activate' : (account as UsJourney))
+
+/** US Stocks hasn't launched yet ("User account state: US Stocks coming soon"): the Home's US tab is a coming-soon page. */
+export const useUsComingSoon = () => useStatus('account') === 'soon'
+
 /** True when the user has no Indian holdings or orders ("User status → Indian stocks: Empty"). */
 export const useInPortfolioEmpty = () => useStatus('inPortfolio') === 'none'
 
@@ -18823,7 +18838,7 @@ export type UserStatus = { kycStep: KycStep; kyc: KycStatus; us: UsActivation; u
 
 /** The user status as picked (settings under one that's off keep their last pick). KYC comes from the activation list. */
 export function useUserStatus(): UserStatus {
-  const account = useStatus('account') as UsJourney
+  const account = journeyOf(useStatus('account'))
   const step = useStatus('kycStep') as KycStep
   const kycStep: KycStep = account === 'kyc' ? step : 'completed'
   // Completed: the success card still shows (the Home stays on its KYC layout), but KYC counts as done everywhere else.
@@ -18848,7 +18863,7 @@ function statusOf(step: UsJourney): Omit<UserStatus, 'banks' | 'kycStep'> {
  */
 export function useLinkedBanks(): LinkedBank[] {
   const picked = useStatus('banks') as BankLinks
-  const { us, usWallet } = statusOf(useStatus('account') as UsJourney)
+  const { us, usWallet } = statusOf(journeyOf(useStatus('account')))
   const moneyMoved = us === 'active' && usWallet !== 'empty'
   const banks = picked === 'none' && moneyMoved ? 'one' : picked
   const linked = { none: [], one: linkedBanks.slice(0, 1), two: linkedBanks, three: [...linkedBanks, otherBank], sbi: [{ ...otherBank, primary: true }] }[banks]
