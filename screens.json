@@ -51,6 +51,13 @@
    "screens": 6
   },
   {
+   "id": "rewards",
+   "title": "Brokerage rewards",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/rewards.md",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards",
+   "screens": 3
+  },
+  {
    "id": "search",
    "title": "Search",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/search.md",
@@ -2581,6 +2588,34 @@
     "profile-05",
     "profile-01"
    ]
+  },
+  "rewards-01": {
+   "flow": "rewards",
+   "name": "Welcome reward (first login)",
+   "defined": "src/flows/rewards/index.tsx:98",
+   "component": "WelcomePage",
+   "file": "src/flows/rewards/index.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards-01",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/rewards.md"
+  },
+  "rewards-02": {
+   "flow": "rewards",
+   "name": "Brokerage · rewards page",
+   "defined": "src/flows/rewards/index.tsx:99",
+   "component": "BrokeragePage",
+   "file": "src/flows/rewards/index.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards-02",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/rewards.md"
+  },
+  "rewards-03": {
+   "flow": "rewards",
+   "name": "Brokerage · order charges (waiver applied)",
+   "defined": "src/flows/rewards/index.tsx:100",
+   "component": "BrokeragePage",
+   "file": "src/flows/rewards/index.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards-03",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/rewards.md",
+   "stateOf": "rewards-02"
   },
   "search-01": {
    "flow": "search",

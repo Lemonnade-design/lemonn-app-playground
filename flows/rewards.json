@@ -1,0 +1,62 @@
+{
+  "id": "rewards",
+  "title": "Brokerage rewards",
+  "description": "First-login reward (₹0 brokerage on 100 orders), Lemonn vs other brokers, and the brokerage waiver — eight versions of the Brokerage page.",
+  "designSystem": {
+    "name": "Lemonnade V3 (L3)",
+    "commit": "c56598f",
+    "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
+  },
+  "prototype": {
+    "flow": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards",
+    "screen": "https://lemonnade-design.github.io/lemonn-app-prototype/#/<screen-id>"
+  },
+  "screens": [
+    {
+      "id": "rewards-01",
+      "name": "Welcome reward (first login)",
+      "figma": "",
+      "note": "Shown once, on the first login, for the reward given (setting Reward, also beside the phone): ₹0 on 100 orders (problem 1) or the ₹10,000 brokerage waiver (problem 2). Animated: the dark pass rises in, sparks burst once, the figure drops / counts into place, a sweep crosses the pass, the lines under it arrive one by one; tap the pass to replay. Free orders: Centred: “Welcome to Lemonn”, “Your next 100 orders are on us”, a huge ₹0 brokerage, “Worth ₹2,000 · 100 orders”, Lemonn ₹0 | Other brokers ₹2,000 under a hairline, one line of body (it applies on its own, nothing to activate). Claim now (the one action) → the Brokerage page (rewards-02); Skip (ghost, top right) closes it. Edge to edge: status bar and header see-through.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "rewards-02",
+      "name": "Brokerage · rewards page",
+      "figma": "",
+      "note": "The two rewards and the comparison on one page, in eight versions (setting “Version”, also beside the phone): V1 Wallet pass · V2 Balance first · V3 Comparison-led · V4 Receipt · V5 Meter · V6 Stacked passes · V7 Editorial · V8 Toggle. Every version: free orders (88 of 100 left, worth ₹2,000) → brokerage on 100 orders, ₹0 vs ₹2,000 → the waiver (₹9,860 left of ₹10,000, 50% off each order, starts after the free orders); then Recent orders and the terms; dock: See it on an order → rewards-03.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "rewards-03",
+      "name": "Brokerage · order charges (waiver applied)",
+      "figma": "",
+      "note": "See it on an order: a sheet over the page with one order’s charges once the free orders are used — Brokerage ₹20, Brokerage waiver (50%) −₹10, Brokerage you pay ₹10, Taxes & exchange charges ₹8.42, Total ₹18.42 — and the waiver left after it (₹9,850). Got it closes it.",
+      "goesTo": [],
+      "figmaUrl": ""
+    }
+  ],
+  "files": [
+    "src/flows/rewards/README.md",
+    "src/flows/rewards/copy.json",
+    "src/flows/rewards/copy.ts",
+    "src/flows/rewards/data.ts",
+    "src/flows/rewards/index.tsx",
+    "src/flows/rewards/screens/Brokerage.module.css",
+    "src/flows/rewards/screens/Brokerage.tsx",
+    "src/flows/rewards/screens/Welcome.module.css",
+    "src/flows/rewards/screens/Welcome.tsx",
+    "src/flows/rewards/sheets/OrderSheet.module.css",
+    "src/flows/rewards/sheets/OrderSheet.tsx"
+  ],
+  "shared": [
+    "src/shared/copy.ts",
+    "src/shared/data/format.ts",
+    "src/shared/prototype.ts",
+    "src/shared/ui/Screen.module.css",
+    "src/shared/ui/Screen.tsx",
+    "src/shared/ui/Sheet.module.css",
+    "src/shared/ui/Sheet.tsx"
+  ]
+}
