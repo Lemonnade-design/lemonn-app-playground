@@ -212,6 +212,18 @@
       "figmaUrl": ""
     },
     {
+      "id": "deposit-31",
+      "name": "Payment options · pay from the claim",
+      "figma": "",
+      "note": "Where the home’s claim sheet goes (“Add ₹5,000 & claim”, 8 Dec): the amount is already picked, so it skips Add money — pick UPI app / net banking and the button “Add ₹5,000” (brand) pays straight away → UPI approval or net banking → Money added. Back → the Stocks home. Above ₹5 lakh: the net banking version.",
+      "goesTo": [
+        "stocks-01",
+        "deposit-12",
+        "deposit-21"
+      ],
+      "figmaUrl": ""
+    },
+    {
       "id": "deposit-22",
       "name": "Payment options · above ₹5 lakh",
       "figma": "",

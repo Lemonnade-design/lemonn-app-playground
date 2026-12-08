@@ -13,7 +13,7 @@
    "title": "First deposit",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit",
-   "screens": 29
+   "screens": 30
   },
   {
    "id": "fno",
@@ -560,7 +560,7 @@
   "deposit-01": {
    "flow": "deposit",
    "name": "Add money",
-   "defined": "src/flows/deposit/index.tsx:91",
+   "defined": "src/flows/deposit/index.tsx:92",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7952",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-01",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
@@ -568,14 +568,14 @@
   "deposit-28": {
    "flow": "deposit",
    "name": "Add money · first deposit offer",
-   "defined": "src/flows/deposit/index.tsx:92",
+   "defined": "src/flows/deposit/index.tsx:93",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-28",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
   },
   "deposit-29": {
    "flow": "deposit",
    "name": "Add money · offer, below ₹2,000",
-   "defined": "src/flows/deposit/index.tsx:93",
+   "defined": "src/flows/deposit/index.tsx:94",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-29",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
    "stateOf": "deposit-28"
@@ -583,7 +583,7 @@
   "deposit-30": {
    "flow": "deposit",
    "name": "Add money · offer, ₹5,000",
-   "defined": "src/flows/deposit/index.tsx:94",
+   "defined": "src/flows/deposit/index.tsx:95",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-30",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
    "stateOf": "deposit-28"
@@ -591,42 +591,42 @@
   "deposit-06": {
    "flow": "deposit",
    "name": "Add money · empty",
-   "defined": "src/flows/deposit/index.tsx:95",
+   "defined": "src/flows/deposit/index.tsx:96",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-06",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
   },
   "deposit-07": {
    "flow": "deposit",
    "name": "Add money · below minimum",
-   "defined": "src/flows/deposit/index.tsx:96",
+   "defined": "src/flows/deposit/index.tsx:97",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-07",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
   },
   "deposit-08": {
    "flow": "deposit",
    "name": "Add money · above maximum",
-   "defined": "src/flows/deposit/index.tsx:97",
+   "defined": "src/flows/deposit/index.tsx:98",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-08",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
   },
   "deposit-09": {
    "flow": "deposit",
    "name": "Add money · from the wallet",
-   "defined": "src/flows/deposit/index.tsx:98",
+   "defined": "src/flows/deposit/index.tsx:99",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-09",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
   },
   "deposit-10": {
    "flow": "deposit",
    "name": "Add money · no bank account",
-   "defined": "src/flows/deposit/index.tsx:99",
+   "defined": "src/flows/deposit/index.tsx:100",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-10",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
   },
   "deposit-12": {
    "flow": "deposit",
    "name": "Add bank account",
-   "defined": "src/flows/deposit/index.tsx:100",
+   "defined": "src/flows/deposit/index.tsx:101",
    "component": "AddBankBack",
    "file": "src/flows/deposit/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-12",
@@ -639,7 +639,7 @@
   "deposit-16": {
    "flow": "deposit",
    "name": "Add bank account · for US Stocks",
-   "defined": "src/flows/deposit/index.tsx:101",
+   "defined": "src/flows/deposit/index.tsx:102",
    "component": "AddBankBack",
    "file": "src/flows/deposit/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-16",
@@ -652,7 +652,7 @@
   "deposit-17": {
    "flow": "deposit",
    "name": "Add bank account · US · bank not supported",
-   "defined": "src/flows/deposit/index.tsx:102",
+   "defined": "src/flows/deposit/index.tsx:103",
    "component": "AddBankBack",
    "file": "src/flows/deposit/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-17",
@@ -666,7 +666,7 @@
   "deposit-13": {
    "flow": "deposit",
    "name": "Add bank account · verifying",
-   "defined": "src/flows/deposit/index.tsx:103",
+   "defined": "src/flows/deposit/index.tsx:104",
    "component": "VerifyingStep",
    "file": "src/flows/deposit/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-13",
@@ -675,7 +675,7 @@
   "deposit-14": {
    "flow": "deposit",
    "name": "Add bank account · added",
-   "defined": "src/flows/deposit/index.tsx:104",
+   "defined": "src/flows/deposit/index.tsx:105",
    "component": "BankAdded",
    "file": "src/flows/deposit/screens/BankVerify.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-14",
@@ -684,7 +684,7 @@
   "deposit-15": {
    "flow": "deposit",
    "name": "Add bank account · not added",
-   "defined": "src/flows/deposit/index.tsx:105",
+   "defined": "src/flows/deposit/index.tsx:106",
    "component": "BankFailed",
    "file": "src/flows/deposit/screens/BankVerify.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-15",
@@ -696,7 +696,7 @@
   "deposit-02": {
    "flow": "deposit",
    "name": "Payment · approve in UPI app (external)",
-   "defined": "src/flows/deposit/index.tsx:106",
+   "defined": "src/flows/deposit/index.tsx:107",
    "component": "UpiHandoff",
    "file": "src/flows/deposit/screens/Payment.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7954",
@@ -710,7 +710,7 @@
   "deposit-03": {
    "flow": "deposit",
    "name": "Payment · confirming",
-   "defined": "src/flows/deposit/index.tsx:107",
+   "defined": "src/flows/deposit/index.tsx:108",
    "component": "Processing",
    "file": "src/flows/deposit/screens/Payment.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7953",
@@ -723,7 +723,7 @@
   "deposit-04": {
    "flow": "deposit",
    "name": "Payment · money added",
-   "defined": "src/flows/deposit/index.tsx:108",
+   "defined": "src/flows/deposit/index.tsx:109",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7955",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-04",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
@@ -734,7 +734,7 @@
   "deposit-05": {
    "flow": "deposit",
    "name": "Payment · failed",
-   "defined": "src/flows/deposit/index.tsx:111",
+   "defined": "src/flows/deposit/index.tsx:112",
    "component": "Failed",
    "file": "src/flows/deposit/screens/Payment.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-05",
@@ -748,14 +748,14 @@
   "deposit-19": {
    "flow": "deposit",
    "name": "Payment options",
-   "defined": "src/flows/deposit/index.tsx:112",
+   "defined": "src/flows/deposit/index.tsx:113",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-19",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
   },
   "deposit-20": {
    "flow": "deposit",
    "name": "Payment options · more UPI apps",
-   "defined": "src/flows/deposit/index.tsx:113",
+   "defined": "src/flows/deposit/index.tsx:114",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-20",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
    "stateOf": "deposit-19"
@@ -763,7 +763,7 @@
   "deposit-26": {
    "flow": "deposit",
    "name": "Payment options · UPI bank",
-   "defined": "src/flows/deposit/index.tsx:114",
+   "defined": "src/flows/deposit/index.tsx:115",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-26",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
    "stateOf": "deposit-19"
@@ -771,22 +771,34 @@
   "deposit-27": {
    "flow": "deposit",
    "name": "Payment options · no UPI apps",
-   "defined": "src/flows/deposit/index.tsx:115",
+   "defined": "src/flows/deposit/index.tsx:116",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-27",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
    "stateOf": "deposit-19"
   },
+  "deposit-31": {
+   "flow": "deposit",
+   "name": "Payment options · pay from the claim",
+   "defined": "src/flows/deposit/index.tsx:117",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-31",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md",
+   "goesTo": [
+    "stocks-01",
+    "deposit-12",
+    "deposit-21"
+   ]
+  },
   "deposit-22": {
    "flow": "deposit",
    "name": "Payment options · above ₹5 lakh",
-   "defined": "src/flows/deposit/index.tsx:116",
+   "defined": "src/flows/deposit/index.tsx:121",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-22",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/deposit.md"
   },
   "deposit-21": {
    "flow": "deposit",
    "name": "Bank transfer",
-   "defined": "src/flows/deposit/index.tsx:117",
+   "defined": "src/flows/deposit/index.tsx:122",
    "component": "BankTransfer",
    "file": "src/flows/deposit/screens/BankTransfer.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-21",
@@ -798,7 +810,7 @@
   "deposit-23": {
    "flow": "deposit",
    "name": "Payment · net banking (external)",
-   "defined": "src/flows/deposit/index.tsx:118",
+   "defined": "src/flows/deposit/index.tsx:123",
    "component": "NetBankingHandoff",
    "file": "src/flows/deposit/screens/Payment.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-23",
@@ -811,7 +823,7 @@
   "deposit-24": {
    "flow": "deposit",
    "name": "Deposit pending",
-   "defined": "src/flows/deposit/index.tsx:119",
+   "defined": "src/flows/deposit/index.tsx:124",
    "component": "DepositPending",
    "file": "src/flows/deposit/screens/Payment.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-24",
@@ -824,7 +836,7 @@
   "deposit-25": {
    "flow": "deposit",
    "name": "Deposit error",
-   "defined": "src/flows/deposit/index.tsx:120",
+   "defined": "src/flows/deposit/index.tsx:125",
    "component": "DepositError",
    "file": "src/flows/deposit/screens/Payment.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-25",
@@ -837,7 +849,7 @@
   "deposit-18": {
    "flow": "deposit",
    "name": "Payment · pending",
-   "defined": "src/flows/deposit/index.tsx:121",
+   "defined": "src/flows/deposit/index.tsx:126",
    "component": "Pending",
    "file": "src/flows/deposit/screens/Payment.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit-18",

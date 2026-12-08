@@ -494,6 +494,9 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-08 · Claim sheet V3: a description line is back inside the ticket under the amount, now "Get 25% brokerage off on every order" (the user).
 - 2026-12-08 · Home claim banner (Gold): the gold ticket reads "25% · brokerage off · on every order" (was "₹0 · brokerage fee · on 250 orders").
 - 2026-12-08 — Claim sheet V3: "Get 25% brokerage off on every order" moved from the ticket to the panel line above the keypad (replaces "Add more money, get more free brokerage").
+- 2026-12-08 — Home claim banner: the rays behind the ticket at 50% opacity.
+- 2026-12-08 — Claim sheet: "Add ₹X & claim" goes straight to Payment options (deposit-31), whose "Add ₹X" pays; no Add money step.
+- 2026-12-08 — Claim sheet V3: the low-amount line shakes on every amount entered at ₹2,000 or less, not only when it first appears.
 - 2026-12-07 · Claim sheet: the picked amount card shows only a dark edge; its band stays grey (was filled black).
 - 2026-12-07 · Claim sheet: 4 more under the amount (68 to the ticket); Home dims more behind it (scrim 75% black, L3's is 60%; L3 gap).
 - 2026-12-07 · Claim sheet spacing matched to the Figma: 40 above the amount, 64 from the amount to the ticket, 40 from the orders line to the cards, the cards full width (360) with 12 between them, 24 below.
@@ -27248,6 +27251,8 @@ export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold' }: {
   background: repeating-conic-gradient(var(--fx-light) 0 9deg, transparent 9deg 18deg);
   -webkit-mask: radial-gradient(closest-side, black 30%, transparent);
   mask: radial-gradient(closest-side, black 30%, transparent);
+  /* 8 Dec, the user: rays at half strength */
+  opacity: 0.5;
 }
 
 .ticket {
@@ -39684,7 +39689,7 @@ function UsTabInState({ go, state, extra }: { go: Go; state: UsState; extra: Par
 /** Each state's own taps on the Home (the card's button, a US stock), as on that state's screen. */
 const stateTaps = (go: Go, usState: UsState): Partial<ComponentProps<typeof Home>> => {
   switch (usState) {
-    case 'kyc': return { onActivateUs: () => go('kyc-01'), onExploreStocks: () => go('market-01'), onDepositOffer: (amount?: number) => { pickOfferAmount(amount); go('deposit-28') }, onUsStock: () => go('us-stocks-74') }
+    case 'kyc': return { onActivateUs: () => go('kyc-01'), onExploreStocks: () => go('market-01'), onDepositOffer: (amount?: number) => { pickOfferAmount(amount); go(amount ? 'deposit-31' : 'deposit-28') }, onUsStock: () => go('us-stocks-74') }
     case 'support': return { onActivateUs: () => emailSupport(t('us.support.subject')) }
     case 'activated': return { onActivateUs: () => go('us-stocks-20') }
     case 'onTheWay': return { onActivateUs: () => go('us-stocks-28') }
@@ -42946,8 +42951,8 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, 
   const footer = look === 'panel' ? (
     <div className={styles.panel} data-surface="secondary">
       {/* ₹2,000 or less (8 Dec, the user): the line warns that this buys very few contracts, to push for more. It shakes
-          as it switches (keyed on the state, so it shakes once on the way in, not on every key). */}
-      <p key={low ? 'low' : 'more'} className={styles.panelLine} data-low={low || undefined} aria-live="polite">
+          on every amount entered while low (keyed on the amount); the normal line stays still. */}
+      <p key={low ? `low-${amount}` : 'more'} className={styles.panelLine} data-low={low || undefined} aria-live="polite">
         <Icon icon={low ? msWarningFill : msPercentDiscountFill} size={20} />
         {low ? t('claimSheet.lowLine', { amount: inr(amount) }) : t('claimSheet.discountLine')}
       </p>

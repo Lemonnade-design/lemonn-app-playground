@@ -33,6 +33,7 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit · 
 | `deposit-20` | Payment options · more UPI apps | — | — | Not in Figma: “More UPI apps” opened — the other UPI apps on the phone as radio cards; picking one selects it, closes the sheet and adds it under the three. |
 | `deposit-26` | Payment options · UPI bank | — | — | The live app takes UPI only from a linked bank: the UPI bank row opens “Pay from” — the linked banks as radio cards (picking one closes it), Add another bank account → Add bank account. |
 | `deposit-27` | Payment options · no UPI apps | — | — | No UPI app on the phone (live app “No UPI apps found”): the UPI section says so, net banking is picked; bank transfer still works. |
+| `deposit-31` | Payment options · pay from the claim | — | `stocks-01`, `deposit-12`, `deposit-21` | Where the home’s claim sheet goes (“Add ₹5,000 & claim”, 8 Dec): the amount is already picked, so it skips Add money — pick UPI app / net banking and the button “Add ₹5,000” (brand) pays straight away → UPI approval or net banking → Money added. Back → the Stocks home. Above ₹5 lakh: the net banking version. |
 | `deposit-22` | Payment options · above ₹5 lakh | — | — | Not in Figma: UPI is capped at ₹5,00,000, so for ₹6,00,000 the UPI section is gone and the page says to pay by net banking: net banking is picked (on the UPI bank); Select → Add money, whose row reads “Net banking”, and Add pays by net banking (deposit-23). Bank transfer also works. |
 | `deposit-21` | Bank transfer | — | `deposit-19` | Not in Figma (live app “Bank Details”): Lemonn’s own accounts to send money to — notes (add Lemonn as a beneficiary; no UPI apps), Primary (IMPS only) and Alternate (IMPS, NEFT, RTGS) accounts, every detail copyable. The live app collapses the alternate one; here both show. Return home leaves the flow. |
 | `deposit-23` | Payment · net banking (external) | — | `deposit-05` | Handoff placeholder: the bank’s net banking page is not built by Lemonn. Moves on by itself to Confirming (deposit-03) → Money added (deposit-04). |
@@ -411,12 +412,11 @@ From `src/shared/data/user.ts` (fictional sample user) and `data.ts`:
   "options.adding": "Adding {amount}",
   "options.info": "Funds transferred from any unverified UPI ID or bank account will be refunded in 7–10 working days.",
   "options.upiTitle": "UPI options",
-  "options.upiNote": "Use UPI for payments up to {max}",
+  "options.maxLakh": "(Max: ₹{lakh} Lakhs)",
   "options.upiLabel": "UPI apps",
   "options.moreUpi": "More UPI apps",
   "options.noUpi": "No UPI apps found on your device",
   "options.netTitle": "Net banking",
-  "options.netNote": "Use net banking for payments above {max}",
   "options.netNoteAbove": "UPI works up to {max}. Pay this amount by net banking.",
   "options.netLabel": "Banks for net banking",
   "options.transferTitle": "Bank transfer",
@@ -425,6 +425,9 @@ From `src/shared/data/user.ts` (fictional sample user) and `data.ts`:
   "options.noUpiApps": "Do not deposit using UPI apps",
   "options.select": "Select",
   "options.upiBank": "Use only this bank in your UPI app",
+  "options.transferHow": "How to pay with NEFT / IMPS",
+  "options.pay": "Pay {amount}",
+  "options.netHint": "Use UPI for a higher success rate",
   "options.upiBankLabel": "UPI bank: {bank}. Change",
   "method.upi": "UPI · {app}",
   "method.netbanking": "Net banking",
@@ -626,6 +629,7 @@ import { DepositError, DepositPending, Failed, NetBankingHandoff, Pending, Proce
 import { PaymentOptions } from './screens/PaymentOptions'
 import { defaultAmount, findUpiApp, firstBalance, newBank, setBankBeingAdded, setDepositMethod, setPaymentMethod, UPI_LIMIT, walletBalance, type DepositMethod } from './data'
 import { linkedBanks } from '../../shared/data/user'
+import { offerAmount } from '../../shared/data/brokerageOffer'
 import { t } from './copy'
 
 /** The INR wallet (Wallet · Indian tab) in the US Stocks flow: where "Deposit" there comes from and returns to. */
@@ -730,6 +734,10 @@ export const deposit: Flow = {
     { id: 'deposit-20', stateOf: 'deposit-19', name: 'Payment options · more UPI apps', figma: '', badge: 'new', note: 'Not in Figma: “More UPI apps” opened — the other UPI apps on the phone as radio cards; picking one selects it, closes the sheet and adds it under the three.', render: (go) => paymentOptions(go, paying, { moreOpen: true }) },
     { id: 'deposit-26', stateOf: 'deposit-19', name: 'Payment options · UPI bank', figma: '', badge: 'new', note: 'The live app takes UPI only from a linked bank: the UPI bank row opens “Pay from” — the linked banks as radio cards (picking one closes it), Add another bank account → Add bank account.', render: (go) => paymentOptions(go, paying, { bankOpen: true }) },
     { id: 'deposit-27', stateOf: 'deposit-19', name: 'Payment options · no UPI apps', figma: '', badge: 'new', note: 'No UPI app on the phone (live app “No UPI apps found”): the UPI section says so, net banking is picked; bank transfer still works.', render: (go) => paymentOptions(go, paying, { noUpiApps: true }) },
+    { id: 'deposit-31', name: 'Payment options · pay from the claim', figma: '', badge: 'new', badgeNote: 'Not in Figma', note: 'Where the home’s claim sheet goes (“Add ₹5,000 & claim”, 8 Dec): the amount is already picked, so it skips Add money — pick UPI app / net banking and the button “Add ₹5,000” (brand) pays straight away → UPI approval or net banking → Money added. Back → the Stocks home. Above ₹5 lakh: the net banking version.', render: (go) => {
+      const amount = offerAmount() ?? 5000
+      return <PaymentOptions amount={amount} aboveUpi={amount > UPI_LIMIT} onBack={() => go('stocks-01')} onSelect={setDepositMethod} onAddBank={() => go('deposit-12')} onTransfer={() => go('deposit-21')} onPay={(method) => { origin = 'first'; paying = amount; pay(go, method) }} />
+    } },
     { id: 'deposit-22', name: 'Payment options · above ₹5 lakh', figma: '', badge: 'new', note: 'Not in Figma: UPI is capped at ₹5,00,000, so for ₹6,00,000 the UPI section is gone and the page says to pay by net banking: net banking is picked (on the UPI bank); Select → Add money, whose row reads “Net banking”, and Add pays by net banking (deposit-23). Bank transfer also works.', render: (go) => paymentOptions(go, 600000, { aboveUpi: true }) },
     { id: 'deposit-21', name: 'Bank transfer', figma: '', badge: 'new', note: 'Not in Figma (live app “Bank Details”): Lemonn’s own accounts to send money to — notes (add Lemonn as a beneficiary; no UPI apps), Primary (IMPS only) and Alternate (IMPS, NEFT, RTGS) accounts, every detail copyable. The live app collapses the alternate one; here both show. Return home leaves the flow.', render: (go) => <BankTransfer onBack={() => go('deposit-19')} onHome={() => home(go)} /> },
     { id: 'deposit-23', name: 'Payment · net banking (external)', figma: '', badge: 'new', note: 'Handoff placeholder: the bank’s net banking page is not built by Lemonn. Moves on by itself to Confirming (deposit-03) → Money added (deposit-04).', render: (go) => <NetBankingHandoff amount={paying} next="deposit-03" onCancel={() => go('deposit-05')} /> },
@@ -1484,19 +1492,38 @@ export function DepositError({ onRetry }: { onRetry?: () => void }) {
 ### `src/flows/deposit/screens/PaymentOptions.module.css`
 
 ```css
-/* Payment options (deposit-19). L3 Card + ListCell; this file only draws what L3 has no option for. */
+/* Payment options (deposit-19, deposit-31). L3 ListCell rows on the page; this file only draws what L3 has no option for. */
 
-/* The UPI card: the rows split by hairlines. L3 gap: ListCell has no divider between rows of one list (its USAGE.md
-   marks it PENDING), so a 1px border-light line sits between rows. */
-.group { overflow: hidden; }
-.rows > * + *,
-.rows + .rows > :first-child { border-top: 1px solid var(--l3-border-light); }
+/* 8 Dec, the user's reference layout: no cards. The list runs to the screen edges' 16 (ListCell brings its own 16), so
+   the logos line up with the headings. */
+.list { margin-inline: calc(var(--l3-spacing-16) * -1); }
+.item { position: relative; }
 
-/* Bank transfer: a clickable L3 Card without its shadow (1 Dec, user: "remove shadows from all the cards").
-   L3 gap: Card has no raised={false}; keep only the card's own border. */
-.flat.flat { box-shadow: var(--card-border); }
+/* Rows 56 tall (8 Dec, the user). L3 gap: ListCell has sm (32) and md (48), no 56. Repeated class beats ListCell's
+   [data-variant][data-size] rule. */
+.item.item.item.item > :first-child { min-height: var(--l3-size-56); }
 
-/* The refund notice under Select: plain Description 12, secondary (1 Dec, user). */
+/* Hairline between rows, starting where the name starts (16 padding + 32 logo + 16 gap). L3 gap: ListCell has no
+   divider (its USAGE.md marks it PENDING). 1px hairline. */
+.item + .item::before,
+[role='radiogroup'] + .item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: calc(var(--l3-spacing-16) * 2 + var(--l3-size-32));
+  border-top: 1px solid var(--l3-border-light);
+}
+
+/* The chosen row opened in place: under the name, to the right edge's 16, 16 below. */
+.open {
+  padding: 0 var(--l3-spacing-16) var(--l3-spacing-16) calc(var(--l3-spacing-16) * 2 + var(--l3-size-32));
+}
+
+/* The section's limit in its heading, "(Max: ₹5 Lakhs)", small (Label 12) in secondary (8 Dec, the user). */
+.max { color: var(--l3-content-secondary); font: var(--l3-text-label-12); }
+
+/* The refund notice at the page's end: plain Description 12, secondary (1 Dec, user). */
 .dockNote { margin: 0; font: var(--l3-text-description-12); color: var(--l3-content-secondary); text-align: center; }
 ```
 
@@ -1509,24 +1536,22 @@ import { Aerobar } from '@l3/components/Aerobar'
 import { Avatar } from '@l3/components/Avatar'
 import { BottomSheetHeader } from '@l3/components/BottomSheet'
 import { Button } from '@l3/components/Button'
-import { ButtonGroup } from '@l3/components/ButtonGroup'
-import { Card } from '@l3/components/Card'
 import { Radio } from '@l3/components/Checkbox'
 import { Icon } from '@l3/components/Icon'
 import { ListCell } from '@l3/components/ListCell'
 import { Section } from '@l3/components/Section'
 import { SectionHeader } from '@l3/components/SectionHeader'
 import { Stack } from '@l3/components/Stack'
-import { msAccountBalance, msCancel, msCheckCircle, msChevronRight, msInfo, msPayments } from '@l3/icons/material'
+import { msAccountBalance, msChevronRight, msInfo, msKeyboardArrowDown, msPayments } from '@l3/icons/material'
 import { inr } from '../../../shared/data/format'
 import { usePreview } from '../../../shared/prototype'
 import { bankLogoUrl } from '../../../shared/data/usBanks'
 import type { LinkedBank } from '../../../shared/data/user'
-import { BankOptions, BankSheet, bankLine, type BankPickerCopy } from '../../../shared/ui/BankPicker'
+import { BankSheet, bankLine, type BankPickerCopy } from '../../../shared/ui/BankPicker'
 import { Screen } from '../../../shared/ui/Screen'
 import { Sheet } from '../../../shared/ui/Sheet'
 import { useLinkedBanks } from '../../../shared/userStatus'
-import { depositMethod, findUpiApp, moreUpiApps, upiApps, UPI_LIMIT, type DepositMethod, type PaymentMethod } from '../data'
+import { depositMethod, findUpiApp, MAX_DEPOSIT, moreUpiApps, upiApps, UPI_LIMIT, type DepositMethod, type PaymentMethod } from '../data'
 import { t } from '../copy'
 import styles from './Deposit.module.css'
 import rowStyles from './PaymentOptions.module.css'
@@ -1540,10 +1565,9 @@ function UpiOption({ app, name, checked, onPick, card = false }: { app: PaymentM
     <ListCell
       as="label"
       variant={card ? 'card' : 'plain'}
-      size={card ? 'md' : 'sm'}
       raised={false}
-      selected={checked}
-      iconLeft={<Avatar src={app.logo} initials={app.name} shape="rounded" size={card ? 32 : 24} label={app.name} />}
+      selected={card && checked}
+      iconLeft={<Avatar src={app.logo} initials={app.name} shape="rounded" size={32} label={app.name} />}
       label={app.name}
       trailing={<Radio name={name} checked={checked} onChange={onPick} />}
     />
@@ -1562,7 +1586,7 @@ function UpiOption({ app, name, checked, onPick, card = false }: { app: PaymentM
  *  · Bank transfer: a card to Lemonn's account details (deposit-21), with its do / don't notes.
  * Above the UPI limit (`aboveUpi`) the UPI section is gone, net banking is picked, and the notice says why.
  */
-export function PaymentOptions({ amount, aboveUpi = false, moreOpen = false, bankOpen = false, noUpiApps = false, onBack, onSelect, onAddBank, onTransfer }: {
+export function PaymentOptions({ amount, aboveUpi = false, moreOpen = false, bankOpen = false, noUpiApps = false, onBack, onSelect, onAddBank, onTransfer, onPay }: {
   amount: number
   /** The amount is over the UPI limit: net banking and bank transfer only. */
   aboveUpi?: boolean
@@ -1577,6 +1601,9 @@ export function PaymentOptions({ amount, aboveUpi = false, moreOpen = false, ban
   onSelect?: (method: DepositMethod) => void
   onAddBank?: () => void
   onTransfer?: () => void
+  /** Opened straight from the home's claim sheet (8 Dec, the user: "so that user can directly pay"): the button is
+   * "Add ₹X" (brand, it moves money) and pays with the method picked, instead of Select going back to Add money. */
+  onPay?: (method: DepositMethod) => void
 }) {
   const { back } = usePreview()
   const leave = () => { if (!back?.()) onBack?.() }
@@ -1598,15 +1625,23 @@ export function PaymentOptions({ amount, aboveUpi = false, moreOpen = false, ban
   const max = inr(UPI_LIMIT, 0)
   const bankCopy: BankPickerCopy = { method: t('bank.method'), addTitle: t('bank.addTitle'), addDescription: t('bank.addDescription'), sheetTitle: t('bank.sheetTitle'), addAnother: t('bank.addAnother') }
 
+  // Pay / Select sits under the chosen row (8 Dec, the user's reference: the choice opens in place, the button with it).
+  const commit = () => {
+    const method = { ...draft, bankId: chosenBank?.id }
+    onSelect?.(method)
+    if (onPay) onPay(method)
+    else leave()
+  }
+  const action = onPay
+    ? <Button variant="brand" size="lg" fullWidth disabled={banks.length === 0} onClick={commit}>{t('options.pay', { amount: inr(amount, 0) })}</Button>
+    : <Button size="lg" fullWidth disabled={banks.length === 0} onClick={commit}>{t('options.select')}</Button>
+  const heading = (title: string, limit: number) => (
+    <SectionHeader className={styles.heading} title={<>{title} <span className={rowStyles.max}>{t('options.maxLakh', { lakh: limit / 1_00_000 })}</span></>} />
+  )
+
   return (
     <Screen
-      top={<Actionbar title={t('options.title')} description={t('options.adding', { amount: inr(amount, 0) })} onBack={leave} />}
-      bottom={
-        <ButtonGroup aria-label={t('options.title')}>
-          <Button size="lg" fullWidth disabled={banks.length === 0} onClick={() => { onSelect?.({ ...draft, bankId: chosenBank?.id }); leave() }}>{t('options.select')}</Button>
-          <p className={rowStyles.dockNote}>{t('options.info')}</p>
-        </ButtonGroup>
-      }
+      top={<Actionbar title={t('options.title')} onBack={leave} />}
       sheet={
         sheet === 'more' ? (
           <Sheet labelledBy={sheetId} onClose={() => setSheet(null)} header={<BottomSheetHeader heading={t('moreUpi.title')} description={t('moreUpi.description')} headingId={sheetId} />}>
@@ -1619,62 +1654,82 @@ export function PaymentOptions({ amount, aboveUpi = false, moreOpen = false, ban
         ) : undefined
       }
     >
-      <Section paddingBlock="24" paddingInline="16" gap="24">
-        {/* The refund notice now sits under Select (1 Dec, user); above the UPI limit this one still says why UPI is gone. */}
+      {/* 8 Dec, rebuilt on the user's reference layout: no cards — each section is a heading over a flat list of 56-tall
+          rows (logo, name, radio), hairlines starting at the name. The chosen row opens in place: for a UPI app, the bank
+          it must pay from (tap → Pay from) and the button; for a net banking bank, a hint and the button. No dock. */}
+      <Section paddingBlock="24" paddingInline="16" gap="32">
         {aboveUpi && <Aerobar floating placement="inline" type="discover" icon={<Icon icon={msInfo} />} heading={t('options.netNoteAbove', { max })} />}
 
         {!aboveUpi && (
-          <Stack as="section" gap="16" aria-label={t('options.upiTitle')}>
-            <SectionHeader className={styles.heading} title={t('options.upiTitle')} description={t('options.upiNote', { max })} />
+          <Stack as="section" gap="08" aria-label={t('options.upiTitle')}>
+            {heading(t('options.upiTitle'), UPI_LIMIT)}
             {noUpiApps ? (
               <p className={styles.fine}>{t('options.noUpi')}</p>
             ) : (
-              // One card, the rows split by hairlines (1 Dec, user: "all the cards in one card … just a separator").
-              <Card padding="none" className={rowStyles.group}>
-                <div role="radiogroup" aria-label={t('options.upiLabel')} className={rowStyles.rows}>
-                  {shown.map((app) => <UpiOption key={app.id} app={app} name={name} checked={draft.kind === 'upi' && draft.appId === app.id} onPick={() => pickUpi(app.id)} />)}
+              <div className={rowStyles.list}>
+                <div role="radiogroup" aria-label={t('options.upiLabel')}>
+                  {shown.map((app) => {
+                    const on = draft.kind === 'upi' && draft.appId === app.id
+                    return (
+                      <div key={app.id} className={rowStyles.item}>
+                        <ListCell as="label" raised={false} iconLeft={<Avatar src={app.logo} initials={app.name} shape="rounded" size={32} label={app.name} />} label={app.name}
+                          trailing={<Radio name={name} checked={on} onChange={() => pickUpi(app.id)} />} />
+                        {on && (
+                          <Stack gap="12" className={rowStyles.open}>
+                            {/* The live app only takes UPI from the bank on record: which one, and a way to change it. */}
+                            {chosenBank && (
+                              <ListCell as="button" variant="card" size="sm" raised={false} iconLeft={bankAvatar(chosenBank, 24)} label={bankLine(chosenBank)}
+                                iconRight={<Icon icon={msKeyboardArrowDown} />} onClick={() => setSheet('bank')} aria-label={t('options.upiBankLabel', { bank: bankLine(chosenBank) })} />
+                            )}
+                            {action}
+                          </Stack>
+                        )}
+                      </div>
+                    )
+                  })}
                 </div>
-                <div className={rowStyles.rows}>
-                  <ListCell as="button" size="sm" iconLeft={<Avatar icon={<Icon icon={msPayments} />} shape="rounded" size={24} />} label={t('options.moreUpi')} iconRight={<Icon icon={msChevronRight} />} onClick={() => setSheet('more')} />
-                  {/* The live app only takes UPI from the bank on record: which one, and a way to change it. */}
-                  {chosenBank && draft.kind === 'upi' && (
-                    <ListCell as="button" size="sm" iconLeft={bankAvatar(chosenBank, 24)} label={bankLine(chosenBank)} description={t('options.upiBank')} iconRight={<Icon icon={msChevronRight} />} onClick={() => setSheet('bank')} aria-label={t('options.upiBankLabel', { bank: bankLine(chosenBank) })} />
-                  )}
+                <div className={rowStyles.item}>
+                  <ListCell as="button" iconLeft={<Avatar icon={<Icon icon={msPayments} />} shape="rounded" size={32} />} label={t('options.moreUpi')} iconRight={<Icon icon={msChevronRight} />} onClick={() => setSheet('more')} />
                 </div>
-              </Card>
+              </div>
             )}
           </Stack>
         )}
 
         {banks.length > 0 && (
-          <Stack as="section" gap="16" aria-label={t('options.netTitle')}>
-            <SectionHeader className={styles.heading} title={t('options.netTitle')} description={aboveUpi ? undefined : t('options.netNote', { max })} />
-            <div role="radiogroup" aria-label={t('options.netLabel')}>
-              <BankOptions banks={banks} name={name} raised={false} selected={draft.kind === 'netbanking' ? (chosenBank?.id ?? '') : ''} onPick={(bankId) => setDraft({ kind: 'netbanking', bankId })} />
+          <Stack as="section" gap="08" aria-label={t('options.netTitle')}>
+            {heading(t('options.netTitle'), MAX_DEPOSIT)}
+            <div role="radiogroup" aria-label={t('options.netLabel')} className={rowStyles.list}>
+              {banks.map((bank) => {
+                const on = draft.kind === 'netbanking' && chosenBank?.id === bank.id
+                return (
+                  <div key={bank.id} className={rowStyles.item}>
+                    <ListCell as="label" raised={false} iconLeft={bankAvatar(bank)} label={bankLine(bank)}
+                      trailing={<Radio name={name} checked={on} onChange={() => setDraft({ kind: 'netbanking', bankId: bank.id })} />} />
+                    {on && (
+                      <Stack gap="12" className={rowStyles.open}>
+                        {!aboveUpi && <Aerobar floating placement="inline" type="primary" icon={<Icon icon={msInfo} />} heading={t('options.netHint')} />}
+                        {action}
+                      </Stack>
+                    )}
+                  </div>
+                )
+              })}
             </div>
           </Stack>
         )}
 
-        <Card onClick={onTransfer} aria-label={t('options.transferTitle')} className={rowStyles.flat}>
-          <Stack gap="12">
-            <Stack direction="horizontal" align="center" gap="12">
-              <Avatar icon={<Icon icon={msAccountBalance} />} shape="rounded" size={32} />
-              <div className={styles.transferHead}>
-                <h2 className={styles.transferTitle}>{t('options.transferTitle')}</h2>
-                <p className={styles.note}>{t('options.transferDescription')}</p>
-              </div>
-              <Icon icon={msChevronRight} />
-            </Stack>
-            <Stack direction="horizontal" align="start" gap="08">
-              <span className={styles.noteOk}><Icon icon={msCheckCircle} size={16} /></span>
-              <p className={styles.note}>{t('options.beneficiary')}</p>
-            </Stack>
-            <Stack direction="horizontal" align="start" gap="08">
-              <span className={styles.noteNo}><Icon icon={msCancel} size={16} /></span>
-              <p className={styles.note}>{t('options.noUpiApps')}</p>
-            </Stack>
-          </Stack>
-        </Card>
+        <Stack as="section" gap="08" aria-label={t('options.transferTitle')}>
+          <SectionHeader className={styles.heading} title={t('options.transferTitle')} />
+          <div className={rowStyles.list}>
+            <div className={rowStyles.item}>
+              <ListCell as="button" iconLeft={<Avatar icon={<Icon icon={msAccountBalance} />} shape="rounded" size={32} />} label={t('options.transferHow')} description={t('options.transferDescription')} iconRight={<Icon icon={msChevronRight} />} onClick={onTransfer} />
+            </div>
+          </div>
+        </Stack>
+
+        {/* The refund notice, at the page's end now that there is no dock. */}
+        <p className={rowStyles.dockNote}>{t('options.info')}</p>
       </Section>
     </Screen>
   )
