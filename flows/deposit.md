@@ -11,9 +11,9 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/deposit · 
 | Id | Screen | Figma | Taps go to | Note |
 |---|---|---|---|---|
 | `deposit-01` | Add money | [5436:7952](https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7952) | — | First deposit, ₹1,000 typed. One big amount on the app keypad (L3 has none, drawn locally); "+" chips add to it. Perks only on the first deposit. Groww-style layout, not the busy live screen. |
-| `deposit-28` | Add money · first deposit offer | — | — | Where the home’s first-deposit offer banner goes (Add money, no amount: not everyone can add ₹5,000 up front). Nothing typed; chips set the amount to the offer’s tiers (₹2,000 … ₹25,000); under the limits, a progress bar to ₹2,000: “Add ₹2,000 or more to get free brokerage · 60 orders at ₹0 brokerage for every ₹1,000 you add”. V1’s card passes its picked amount instead. |
+| `deposit-28` | Add money · first deposit offer | — | — | Where the home’s first-deposit offer banner goes (Add money, no amount: not everyone can add ₹5,000 up front). Nothing typed; chips set the amount to the offer’s tiers (₹2,000 … ₹25,000); under the limits, a progress bar to ₹2,000: “Add ₹2,000 or more to get free brokerage · 50 orders at ₹0 brokerage for every ₹1,000 you add”. V1’s card passes its picked amount instead. |
 | `deposit-29` | Add money · offer, below ₹2,000 | — | — | ₹1,500 typed: the bar is three-quarters full, “Add ₹500 more to get free brokerage”. The deposit itself is allowed (from ₹100); only the offer needs ₹2,000. |
-| `deposit-30` | Add money · offer, ₹5,000 | — | — | ₹5,000 picked: “What you get” — In your wallet ₹5,000 (yours to invest or withdraw) and Free brokerage 300 orders (₹0 brokerage on each, worth ₹6,000, not cash), so the brokerage is never read as money in the wallet. |
+| `deposit-30` | Add money · offer, ₹5,000 | — | — | ₹5,000 picked: “What you get” — In your wallet ₹5,000 (yours to invest or withdraw) and Free brokerage 250 orders (₹0 brokerage on each, worth ₹5,000, not cash), so the brokerage is never read as money in the wallet. |
 | `deposit-06` | Add money · empty | — | — | Nothing typed: amount in grey, limits under it, the button is off. |
 | `deposit-07` | Add money · below minimum | — | — | ₹50: the line under the amount turns red ("Minimum ₹100"), the button is off. |
 | `deposit-08` | Add money · above maximum | — | — | ₹60,00,000: red "Maximum ₹50,00,000 per deposit", the button is off. (Between ₹5,00,000 and ₹50,00,000 the line reads "Above ₹5,00,000: you’ll pay by net banking" and Add goes to deposit-22.) |
@@ -712,9 +712,9 @@ export const deposit: Flow = {
   ],
   screens: [
     { id: 'deposit-01', name: 'Add money', figma: '5436:7952', note: 'First deposit, ₹1,000 typed. One big amount on the app keypad (L3 has none, drawn locally); "+" chips add to it. Perks only on the first deposit. Groww-style layout, not the busy live screen.', render: (go) => addMoney(go, 'first', String(defaultAmount)) },
-    { id: 'deposit-28', name: 'Add money · first deposit offer', figma: '', badge: 'new', badgeNote: 'Not in Figma', note: 'Where the home’s first-deposit offer banner goes (Add money, no amount: not everyone can add ₹5,000 up front). Nothing typed; chips set the amount to the offer’s tiers (₹2,000 … ₹25,000); under the limits, a progress bar to ₹2,000: “Add ₹2,000 or more to get free brokerage · 60 orders at ₹0 brokerage for every ₹1,000 you add”. V1’s card passes its picked amount instead.', render: (go) => addMoney(go, 'first', '', { offer: true }) },
+    { id: 'deposit-28', name: 'Add money · first deposit offer', figma: '', badge: 'new', badgeNote: 'Not in Figma', note: 'Where the home’s first-deposit offer banner goes (Add money, no amount: not everyone can add ₹5,000 up front). Nothing typed; chips set the amount to the offer’s tiers (₹2,000 … ₹25,000); under the limits, a progress bar to ₹2,000: “Add ₹2,000 or more to get free brokerage · 50 orders at ₹0 brokerage for every ₹1,000 you add”. V1’s card passes its picked amount instead.', render: (go) => addMoney(go, 'first', '', { offer: true }) },
     { id: 'deposit-29', stateOf: 'deposit-28', name: 'Add money · offer, below ₹2,000', figma: '', badge: 'new', note: '₹1,500 typed: the bar is three-quarters full, “Add ₹500 more to get free brokerage”. The deposit itself is allowed (from ₹100); only the offer needs ₹2,000.', render: (go) => addMoney(go, 'first', '1500', { offer: true }) },
-    { id: 'deposit-30', stateOf: 'deposit-28', name: 'Add money · offer, ₹5,000', figma: '', badge: 'new', note: '₹5,000 picked: “What you get” — In your wallet ₹5,000 (yours to invest or withdraw) and Free brokerage 300 orders (₹0 brokerage on each, worth ₹6,000, not cash), so the brokerage is never read as money in the wallet.', render: (go) => addMoney(go, 'first', '5000', { offer: true }) },
+    { id: 'deposit-30', stateOf: 'deposit-28', name: 'Add money · offer, ₹5,000', figma: '', badge: 'new', note: '₹5,000 picked: “What you get” — In your wallet ₹5,000 (yours to invest or withdraw) and Free brokerage 250 orders (₹0 brokerage on each, worth ₹5,000, not cash), so the brokerage is never read as money in the wallet.', render: (go) => addMoney(go, 'first', '5000', { offer: true }) },
     { id: 'deposit-06', name: 'Add money · empty', figma: '', note: 'Nothing typed: amount in grey, limits under it, the button is off.', render: (go) => addMoney(go, 'first') },
     { id: 'deposit-07', name: 'Add money · below minimum', figma: '', note: '₹50: the line under the amount turns red ("Minimum ₹100"), the button is off.', render: (go) => addMoney(go, 'first', '50') },
     { id: 'deposit-08', name: 'Add money · above maximum', figma: '', note: '₹60,00,000: red "Maximum ₹50,00,000 per deposit", the button is off. (Between ₹5,00,000 and ₹50,00,000 the line reads "Above ₹5,00,000: you’ll pay by net banking" and Add goes to deposit-22.)', render: (go) => addMoney(go, 'first', '6000000') },
@@ -959,7 +959,7 @@ let resume: { screen: string; text: string } | undefined
  * the chips set the amount to the offer's tiers (₹2,000 … ₹25,000) instead of adding to it; and in place of the perk
  * line, the offer for the amount typed: below ₹2,000 a progress bar to the minimum ("₹500 more to get free orders"),
  * from ₹2,000 what you get, in two rows that keep the money and the brokerage apart — "In your wallet ₹5,000 · yours to
- * invest or withdraw" and "Free brokerage 300 orders · worth ₹6,000, not cash."
+ * invest or withdraw" and "Free brokerage 250 orders · worth ₹5,000, not cash."
  */
 export function AddMoney({ initial = '', first = true, offer = false, balance = 0, noBank = false, onBack, onPay, onMethod, onAddBank }: {
   /** The amount already typed, as typed ("1000"). */
@@ -1768,7 +1768,8 @@ export function makeCopy<Copy extends Record<string, string>>(flow: string, copy
 ```ts
 /**
  * First-deposit offer (4 Dec, PM brief "deposit nudge"): once the Lemonn KYC is done, adding money to the wallet earns
- * free brokerage worth 1.2× the deposit (add ₹5,000 → ₹6,000 of brokerage you won't pay, about 300 orders at ₹20).
+ * free brokerage worth the deposit, 100% (add ₹5,000 → ₹5,000 of brokerage you won't pay, 250 orders at ₹20; 8 Dec, the
+ * user: was 120%).
  * It is not cash: it can't be withdrawn or invested, it only cancels brokerage fees. Shared by the Stocks home (the
  * offer card) and Add money (the deposit), which keeps the picked amount and repeats the offer.
  *
@@ -1783,7 +1784,7 @@ export const offerDefault = 5000
  *  V2 / V3 banners still say "from ₹2,000". */
 export const offerMinimum = offerTiers[0]
 /** Free brokerage per ₹1 added. */
-export const OFFER_RATIO = 1.2
+export const OFFER_RATIO = 1 // 100% (8 Dec, the user; was 1.2)
 /** Brokerage per order (₹), to turn the free brokerage into a count of orders. */
 export const BROKERAGE_PER_ORDER = 20
 
@@ -1791,7 +1792,7 @@ export const BROKERAGE_PER_ORDER = 20
 export const freeBrokerageFor = (amount: number) => Math.round(Math.max(0, amount) * OFFER_RATIO)
 /** About how many orders it covers. */
 export const freeOrdersFor = (amount: number) => Math.floor(freeBrokerageFor(amount) / BROKERAGE_PER_ORDER)
-/** Free orders for every ₹1,000 added (60): the home banners say it this way, so no one is asked for a fixed amount. */
+/** Free orders for every ₹1,000 added (50): the home banners say it this way, so no one is asked for a fixed amount. */
 export const ordersPerThousand = Math.floor((1000 * OFFER_RATIO) / BROKERAGE_PER_ORDER)
 
 // The amount picked on the card, handed to Add money (one screen to the next in the prototype).
@@ -17570,9 +17571,9 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'Backspace'
 
 /** The app's own number keypad (FLAG: L3 has none): big digits on the page, no key boxes, as in Groww. Always a 4 × 3
  *  grid of equal keys: without the "." (₹ amounts) its cell is an empty key, not a gap (7 Dec, the user). */
-export function AmountKeypad({ decimal = false, onKey }: { decimal?: boolean; onKey: (key: string) => void }) {
+export function AmountKeypad({ decimal = false, onKey, className }: { decimal?: boolean; onKey: (key: string) => void; /** A screen's own look for the keys (the claim sheet V3: white key boxes). */ className?: string }) {
   return (
-    <div className={styles.keypad} role="group" aria-label="Number keypad">
+    <div className={[styles.keypad, className].filter(Boolean).join(' ')} role="group" aria-label="Number keypad">
       {KEYS.map((k) =>
         k === '.' && !decimal ? <span key="blank" className={styles.key} data-empty aria-hidden="true" /> : (
           <button key={k} type="button" className={styles.key} aria-label={k === 'Backspace' ? 'Delete' : k === '.' ? 'Decimal point' : undefined} onPointerDown={keepFocus} onClick={() => onKey(k)}>

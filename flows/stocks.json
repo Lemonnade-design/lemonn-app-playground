@@ -111,7 +111,7 @@
       "id": "stocks-12",
       "name": "Home · reward takeover",
       "figma": "",
-      "note": "Lands after KYC (User status: KYC completed): Home dims, a green light rises from the bottom, a ₹6,000 free brokerage ticket drops in and counts up, \"Free brokerage unlocked\", Claim now. Claim now → the claim sheet; ✕ → Home with the banner. Every time the app opens, on stocks-01 (setting: Reward bottom sheet).",
+      "note": "Lands after KYC (User status: KYC completed): Home dims, a green light rises from the bottom, a ₹5,000 free brokerage ticket drops in and counts up, \"Free brokerage unlocked\", Claim now. Claim now → the claim sheet; ✕ → Home with the banner. Every time the app opens, on stocks-01 (setting: Reward bottom sheet).",
       "goesTo": [],
       "figmaUrl": ""
     },
@@ -533,6 +533,8 @@
     "src/flows/stocks/screens/ThemePage.tsx",
     "src/flows/stocks/sheets/DepositClaimSheet.module.css",
     "src/flows/stocks/sheets/DepositClaimSheet.tsx",
+    "src/flows/stocks/sheets/DepositClaimSlider.module.css",
+    "src/flows/stocks/sheets/DepositClaimSlider.tsx",
     "src/flows/stocks/sheets/EventSheets.tsx"
   ],
   "shared": [
@@ -586,6 +588,8 @@
     "src/shared/ui/MainNav.tsx",
     "src/shared/ui/Rail.module.css",
     "src/shared/ui/Rail.tsx",
+    "src/shared/ui/RollingNumber.module.css",
+    "src/shared/ui/RollingNumber.tsx",
     "src/shared/ui/Screen.module.css",
     "src/shared/ui/Screen.tsx",
     "src/shared/ui/Sheet.module.css",

@@ -24,7 +24,7 @@
       "id": "deposit-28",
       "name": "Add money · first deposit offer",
       "figma": "",
-      "note": "Where the home’s first-deposit offer banner goes (Add money, no amount: not everyone can add ₹5,000 up front). Nothing typed; chips set the amount to the offer’s tiers (₹2,000 … ₹25,000); under the limits, a progress bar to ₹2,000: “Add ₹2,000 or more to get free brokerage · 60 orders at ₹0 brokerage for every ₹1,000 you add”. V1’s card passes its picked amount instead.",
+      "note": "Where the home’s first-deposit offer banner goes (Add money, no amount: not everyone can add ₹5,000 up front). Nothing typed; chips set the amount to the offer’s tiers (₹2,000 … ₹25,000); under the limits, a progress bar to ₹2,000: “Add ₹2,000 or more to get free brokerage · 50 orders at ₹0 brokerage for every ₹1,000 you add”. V1’s card passes its picked amount instead.",
       "goesTo": [],
       "figmaUrl": ""
     },
@@ -40,7 +40,7 @@
       "id": "deposit-30",
       "name": "Add money · offer, ₹5,000",
       "figma": "",
-      "note": "₹5,000 picked: “What you get” — In your wallet ₹5,000 (yours to invest or withdraw) and Free brokerage 300 orders (₹0 brokerage on each, worth ₹6,000, not cash), so the brokerage is never read as money in the wallet.",
+      "note": "₹5,000 picked: “What you get” — In your wallet ₹5,000 (yours to invest or withdraw) and Free brokerage 250 orders (₹0 brokerage on each, worth ₹5,000, not cash), so the brokerage is never read as money in the wallet.",
       "goesTo": [],
       "figmaUrl": ""
     },
