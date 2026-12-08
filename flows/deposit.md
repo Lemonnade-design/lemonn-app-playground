@@ -1731,7 +1731,7 @@ export function PaymentOptions({ amount, aboveUpi = false, moreOpen = false, ban
         {aboveUpi && <Aerobar floating placement="inline" type="discover" icon={<Icon icon={msInfo} />} heading={t('options.netNoteAbove', { max })} />}
 
         {!aboveUpi && (
-          <Stack as="section" gap="08" aria-label={t('options.upiTitle')}>
+          <Stack as="section" gap="16" aria-label={t('options.upiTitle')}>
             {heading(t('options.upiTitle'), UPI_LIMIT)}
             {upiOff ? (
               <p className={styles.fine}>{t('options.noUpi')}</p>
@@ -1768,7 +1768,7 @@ export function PaymentOptions({ amount, aboveUpi = false, moreOpen = false, ban
         )}
 
         {netBanks.length > 0 && (
-          <Stack as="section" gap="08" aria-label={t('options.netTitle')}>
+          <Stack as="section" gap="16" aria-label={t('options.netTitle')}>
             {heading(t('options.netTitle'), MAX_DEPOSIT)}
             <Stack gap="08" role="radiogroup" aria-label={t('options.netLabel')}>
               {netBanks.map((bank) => {
@@ -1787,7 +1787,7 @@ export function PaymentOptions({ amount, aboveUpi = false, moreOpen = false, ban
           </Stack>
         )}
 
-        <Stack as="section" gap="08" aria-label={t('options.transferTitle')}>
+        <Stack as="section" gap="16" aria-label={t('options.transferTitle')}>
           <SectionHeader className={styles.heading} title={t('options.transferTitle')} />
           <Card padding="none" className={choice(false)}>
             <ListCell as="button" iconLeft={<Avatar icon={<Icon icon={msAccountBalance} />} shape="rounded" size={32} />} label={t('options.transferHow')} description={t('options.transferDescription')} iconRight={<Icon icon={msChevronRight} />} onClick={onTransfer} />

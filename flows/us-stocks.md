@@ -49420,7 +49420,7 @@ export function WalletScreen(props: WalletScreenProps) {
           withdrawable: newUser ? '₹0.00' : props.inrView?.withdrawable ?? INR_VIEW.withdrawable,
           nudge: false,
           sheet: newUser && claiming
-            ? <DepositClaimSheet look="panel" onClose={() => setClaiming(false)} onAdd={(amount) => { pickOfferAmount(amount); setClaiming(false); goTo(amount ? 'deposit-31' : 'deposit-28')() }} />
+            ? <DepositClaimSheet onClose={() => setClaiming(false)} onAdd={(amount) => { pickOfferAmount(amount); setClaiming(false); goTo(amount ? 'deposit-31' : 'deposit-28')() }} />
             : props.inrSheet,
           noteFlow: false,
           pending: props.inrPending,
@@ -77682,7 +77682,7 @@ const t = makeCopy('depositClaim', copy)
 
 const inr = (n: number) => formatInr(n, { decimals: 0 })
 
-export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, look = 'keypad' }: {
+export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, look = 'panel' }: {
   onClose: () => void
   /** 'keypad': V1, the wallet's keypad on the sheet. 'panel': V3 (8 Dec, the user's mock-up), a grey panel at the
    *  bottom with "The more money you add the more you get", white key boxes and the button; RECOMMENDED as a green tab

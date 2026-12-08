@@ -498,6 +498,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-08 — Claim sheet: "Add ₹X & claim" goes straight to Payment options (deposit-31), whose "Add ₹X" pays; no Add money step.
 - 2026-12-08 — Claim sheet V3: the low-amount line shakes on every amount entered at ₹2,000 or less, not only when it first appears.
 - 2026-12-08 — The claim sheet moved to src/shared/ui/DepositClaimSheet (its own copy file) so the INR wallet can open it too: a new user (KYC completed, no money) sees ₹0 in the wallet, Profile and Indian portfolio, and the wallet's Deposit opens the claim sheet → Payment options (deposit-31).
+- 2026-12-08 · Reward sheet V8 · Stamp and Claim sheet V3 · Keypad panel are final for now (the user): the Reward sheet look and Claim sheet look settings are gone (beside the phone and on the phone's Home pill, which keeps only ↻). V1–V6 reward sheets and the V2 slider claim sheet moved to stocks/archive (nothing imports them); V1 · Keypad stays in the shared claim sheet as look="keypad".
 - 2026-12-07 · Claim sheet: the picked amount card shows only a dark edge; its band stays grey (was filled black).
 - 2026-12-07 · Claim sheet: 4 more under the amount (68 to the ticket); Home dims more behind it (scrim 75% black, L3's is 60%; L3 gap).
 - 2026-12-07 · Claim sheet spacing matched to the Figma: 40 above the amount, 64 from the amount to the ticket, 40 from the orders line to the cards, the cards full width (360) with 12 between them, 24 below.
@@ -968,6 +969,3722 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 
 
 ## Source — this flow
+
+### `src/flows/stocks/archive/DepositClaimSlider.module.css`
+
+```css
+/*
+ * The claim sheet, V2: the slider (DepositClaimSlider.tsx). A gold pill, the free brokerage big in gold, the amount added
+ * under it, a gold slider with a checkpoint at each of the offer's amounts, and a nudge to the next one.
+ * FLAG · L3 gap: no slider in L3 (track, checkpoints, thumb drawn here); honey base hues for the gold (no gold token).
+ * 1px hairlines and the 2px focus ring are the only raw px.
+ */
+
+/* Home dims behind this sheet as behind V1: the scrim at 75% black, not L3's 60%. */
+:global(div):has(> [role='dialog'] .surface) {
+  --l3-surface-overlay: color-mix(in srgb, var(--l3-base-neutral-black-base) 75%, transparent);
+}
+
+.surface {
+  /* hook for the scrim rule above */
+}
+
+.body {
+  --thumb: var(--l3-size-28);
+  --gold: var(--app-gold-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--l3-spacing-16);
+  padding-top: var(--l3-spacing-16);
+  text-align: center;
+}
+
+/* "Add more, get more" */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--l3-spacing-04);
+  padding: var(--l3-spacing-04) var(--l3-spacing-10);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-base-hue-honey-100);
+  color: var(--l3-base-hue-honey-800);
+  font: var(--l3-text-heading-12);
+  text-transform: uppercase;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero p {
+  margin: 0;
+}
+
+.getLabel {
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-14);
+}
+
+/* The free brokerage: the hero number, in gold. It pops each time a checkpoint is reached (keyed on the count passed). */
+.free {
+  color: var(--gold);
+  font: var(--app-text-amount-40);
+  font-variant-numeric: tabular-nums;
+  animation: pop var(--l3-motion-duration-medium) var(--l3-motion-easing-ai-pop) both;
+}
+
+.freeNoun {
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-16);
+}
+
+.orders {
+  margin-top: var(--l3-spacing-04) !important;
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-12);
+}
+
+/* "for adding ₹5,000 to your wallet" */
+.add {
+  margin: 0;
+  padding: var(--l3-spacing-06) var(--l3-spacing-12);
+  border-radius: var(--l3-radius-08);
+  background: var(--l3-surface-secondary);
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-14);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── The slider ── */
+.slider {
+  align-self: stretch;
+  padding-top: var(--l3-spacing-40); /* room for the RECOMMENDED tag and its dotted line */
+}
+
+/* The track, the checkpoints and the (invisible-track) range input share one box; the thumb travels from half a thumb in
+   to half a thumb from the end, so the fill and the checkpoints use the same span. */
+.rail {
+  position: relative;
+  height: var(--thumb);
+}
+
+.track {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--thumb) / 2);
+  left: calc(var(--thumb) / 2);
+  height: var(--l3-spacing-08);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-tertiary);
+  transform: translateY(-50%);
+  overflow: hidden;
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--p) * 100%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--l3-base-hue-honey-200), var(--l3-base-hue-honey-400));
+}
+
+/* A checkpoint: a small ring on the track, filled gold once passed. */
+.check {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
+  width: var(--l3-size-12);
+  height: var(--l3-size-12);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 2px var(--l3-border-light); /* 2px ring */
+  transform: translate(-50%, -50%);
+  transition: background-color var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
+}
+
+.check[data-on] {
+  background: var(--l3-base-hue-honey-400);
+  box-shadow: inset 0 0 0 2px var(--l3-surface-primary); /* 2px ring */
+}
+
+/* The recommended checkpoint (₹5,000): a green ring, and a green pulse coming out of it now and then. */
+.check[data-rec] {
+  box-shadow: inset 0 0 0 2px var(--l3-surface-accent-success-default); /* 2px ring */
+}
+
+.check[data-rec]::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px var(--l3-surface-accent-success-default); /* 2px ring */
+  content: '';
+  animation: recPulse 2000ms var(--l3-motion-easing-decelerate) infinite;
+}
+
+/* RECOMMENDED: a green tag above the track, joined to its checkpoint by a dotted line. */
+.recommended {
+  position: absolute;
+  bottom: calc(100% + var(--l3-spacing-20));
+  left: 50%;
+  padding: var(--l3-spacing-02) var(--l3-spacing-08);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-accent-success-default);
+  color: var(--l3-static-white);
+  font: var(--l3-text-label-08);
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.leader {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: var(--l3-spacing-20);
+  border-left: 2px dotted var(--l3-surface-accent-success-default); /* 2px dotted line */
+  transform: translateX(-50%);
+}
+
+/* The native range input on top: transparent track, a white thumb with a gold ring. */
+.range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 100%;
+  background: transparent;
+}
+
+.range::-moz-range-track {
+  height: 100%;
+  background: transparent;
+}
+
+.range::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: var(--l3-spacing-04) solid var(--l3-base-hue-honey-400);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-static-white);
+  box-shadow: var(--l3-shadow-elevation-low);
+  -webkit-appearance: none;
+  appearance: none;
+  transition: transform var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
+}
+
+.range::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  box-sizing: border-box;
+  border: var(--l3-spacing-04) solid var(--l3-base-hue-honey-400);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-static-white);
+}
+
+.range:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.range:focus-visible {
+  outline: none;
+}
+
+.range:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--l3-content-primary);
+  outline-offset: 2px;
+}
+
+/* Under each checkpoint: its amount and the free orders it brings; a tap jumps there. */
+.labels {
+  position: relative;
+  height: var(--l3-size-40);
+  margin-top: var(--l3-spacing-06);
+}
+
+.label {
+  position: absolute;
+  top: 0;
+  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--l3-content-secondary);
+  cursor: pointer;
+  transform: translateX(-50%);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The last one (at the end of the track) sits right-aligned so it stays on the sheet. */
+.label:last-child {
+  align-items: flex-end;
+  transform: translateX(calc(-100% + var(--thumb) / 2));
+}
+
+.labelAmount {
+  font: var(--l3-text-heading-12);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.labelOrders {
+  font: var(--l3-text-description-10);
+  white-space: nowrap;
+}
+
+.label[data-on] {
+  color: var(--l3-content-primary);
+}
+
+.label[data-picked] .labelOrders {
+  color: var(--gold);
+}
+
+/* The nudge to the next checkpoint. */
+.nudge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--l3-spacing-06);
+  margin: 0;
+  padding: var(--l3-spacing-08) var(--l3-spacing-12);
+  border-radius: var(--l3-radius-full);
+  background: color-mix(in srgb, var(--l3-base-hue-honey-100) 60%, transparent);
+  color: var(--l3-content-primary);
+  font: var(--l3-text-description-12);
+  text-align: left;
+}
+
+.nudge > :first-child {
+  flex: none;
+  color: var(--gold);
+}
+
+.nudge[data-max] > :first-child {
+  color: var(--l3-content-accent-success-default);
+}
+
+@keyframes recPulse {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0.5;
+    transform: scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .free,
+  .check[data-rec]::after {
+    animation: none;
+  }
+}
+```
+
+### `src/flows/stocks/archive/DepositClaimSlider.tsx`
+
+```tsx
+/**
+ * The claim sheet, V2: the slider (8 Dec, the user's team: the free brokerage grows with the amount added, 1 : 1, so let
+ * people slide and watch it grow — "Add more, get more"). Same job as V1 (DepositClaimSheet, the keypad): pick an amount,
+ * then Add money at it. Pick V1 / V2 in the prototype settings (Home → Claim sheet look).
+ *
+ * Top to bottom:
+ *  - "Add more, get more" on a small gold pill: the promise, said once;
+ *  - the hero: "You get" ₹5,000 (gold, big) "free brokerage", and "₹0 brokerage on your next 250 orders";
+ *  - "for adding ₹5,000 to your wallet" — the money stays theirs (to invest or withdraw), the brokerage is on top;
+ *  - the slider: a gold track that fills as it moves, a checkpoint at each of the offer's amounts (₹2,000 · ₹5,000
+ *    RECOMMENDED: a green tag with a dotted line down to its checkpoint, which pulses · ₹10,000 · ₹25,000) that lights up once passed, the free orders under each. The checkpoints sit evenly
+ *    (each stretch is a quarter of the track), so the small amounts aren't squeezed into the left edge. It moves in ₹500
+ *    steps (₹1,000 above ₹10,000) and snaps to a checkpoint when close to one;
+ *  - the nudge: what the next checkpoint adds ("Add ₹5,000 more for 250 more free orders"), or, at the top, that this is
+ *    the most on offer;
+ *  - Add ₹5,000 & claim → the first-deposit Add money at that amount (deposit-28), as in V1.
+ * The slider is a real range input: arrow keys move it a step, its value is read out as "₹5,000, get ₹5,000 free
+ * brokerage".
+ * FLAG · L3 gap: no slider in L3; the track, checkpoints and thumb are drawn here on L3 tokens and honey hues.
+ */
+import { useCallback, useState, type CSSProperties } from 'react'
+import { Button } from '@l3/components/Button'
+import { ButtonGroup } from '@l3/components/ButtonGroup'
+import { Icon } from '@l3/components/Icon'
+import { msBoltFill, msCheckCircleFill } from '@l3/icons/material'
+import { formatInr } from '../../../shared/money'
+import { Sheet } from '../../../shared/ui/Sheet'
+import { freeBrokerageFor, freeOrdersFor, offerDefault, offerTiers } from '../../../shared/data/brokerageOffer'
+import { t } from '../copy'
+import styles from './DepositClaimSlider.module.css'
+
+const inr = (n: number) => formatInr(n, { decimals: 0 })
+
+/** Where the track starts, then the offer's amounts: one even stretch between each. */
+const STOPS = [1000, ...offerTiers]
+const SEGMENTS = STOPS.length - 1
+/** The range input's resolution: 100 per stretch. */
+const PER_SEGMENT = 100
+const MAX_POS = SEGMENTS * PER_SEGMENT
+/** Snap to a checkpoint within this many positions of it. */
+const SNAP = 4
+
+/** Track position → amount, in steps of ₹500 (₹1,000 above ₹10,000). */
+function amountAt(pos: number) {
+  const seg = Math.min(SEGMENTS - 1, Math.floor(pos / PER_SEGMENT))
+  const within = (pos - seg * PER_SEGMENT) / PER_SEGMENT
+  const raw = STOPS[seg] + (STOPS[seg + 1] - STOPS[seg]) * within
+  const step = raw >= 10000 ? 1000 : 500
+  return Math.round(raw / step) * step
+}
+
+/** Amount → track position (the inverse, for the start amount). */
+function posOf(amount: number) {
+  const a = Math.min(STOPS[SEGMENTS], Math.max(STOPS[0], amount))
+  const seg = Math.max(0, STOPS.findIndex((s, i) => i < SEGMENTS && a <= STOPS[i + 1]))
+  return seg * PER_SEGMENT + ((a - STOPS[seg]) / (STOPS[seg + 1] - STOPS[seg])) * PER_SEGMENT
+}
+
+/** A checkpoint's place along the track (0–1). */
+const tierAt = (i: number) => (i + 1) / SEGMENTS
+
+export function DepositClaimSlider({ onClose, onAdd, startAmount = offerDefault }: {
+  onClose: () => void
+  /** The amount the slider starts on. */
+  startAmount?: number
+  /** Add money at this amount (the first-deposit Add money). */
+  onAdd: (amount?: number) => void
+}) {
+  const [pos, setPos] = useState(() => posOf(startAmount))
+  const amount = amountAt(pos)
+  const free = freeBrokerageFor(amount)
+  const orders = freeOrdersFor(amount)
+  const next = offerTiers.find((q) => q > amount)
+
+  // The L3 sheet closes on a downward drag anywhere on it, so a slide that drifts down shut the sheet (8 Dec, the user).
+  // Keep the slider's pointer and touch events from reaching the sheet's (native) drag listeners.
+  // L3 gap: BottomSheet has no way to exempt a control from drag-to-close.
+  // A callback ref: the sheet's content is drawn by the screen's SheetHost after this component mounts, so the element
+  // shows up later than a mount effect would look for it.
+  const sliderRef = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return
+    const stop = (e: Event) => e.stopPropagation()
+    for (const k of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove']) el.addEventListener(k, stop, { passive: true })
+  }, [])
+
+  const move = (raw: number) => {
+    const near = offerTiers.map((_, i) => tierAt(i) * MAX_POS).find((p) => Math.abs(p - raw) <= SNAP)
+    setPos(near ?? raw)
+  }
+
+  const footer = (
+    <ButtonGroup aria-label={t('claimSheet.title')}>
+      <Button variant="primary" size="lg" fullWidth onClick={() => onAdd(amount)}>{t('claimSheet.cta', { amount: inr(amount) })}</Button>
+    </ButtonGroup>
+  )
+
+  return (
+    <Sheet label={t('claimSheet.title')} onClose={onClose} footer={footer} className={styles.surface}>
+      <div className={styles.body}>
+        <span className={styles.eyebrow}><Icon icon={msBoltFill} size={14} />{t('claimSlider.eyebrow')}</span>
+
+        <div className={styles.hero} aria-live="polite">
+          <p className={styles.getLabel}>{t('claimSlider.get')}</p>
+          <p key={offerTiers.filter((q) => q <= amount).length} className={styles.free}>{inr(free)}</p>
+          <p className={styles.freeNoun}>{t('claimSlider.noun')}</p>
+          <p className={styles.orders}>{t('claimSheet.orders', { count: orders.toLocaleString('en-IN') })}</p>
+        </div>
+
+        <p className={styles.add}>{t('claimSlider.forAdding', { amount: inr(amount) })}</p>
+
+        <div ref={sliderRef} className={styles.slider} style={{ '--p': pos / MAX_POS } as CSSProperties}>
+          <div className={styles.rail}>
+            <span className={styles.track} aria-hidden="true"><span className={styles.fill} /></span>
+            {offerTiers.map((q, i) => (
+              <span key={q} className={styles.check} data-on={amount >= q || undefined} data-rec={q === offerDefault || undefined} style={{ '--at': tierAt(i) } as CSSProperties} aria-hidden="true">
+                {/* RECOMMENDED as a tag with a dotted line down to the ₹5,000 checkpoint, which pulses green (8 Dec, the
+                    user: it wasn't clear which amount the pill meant) */}
+                {q === offerDefault && <span className={styles.recommended}>{t('claimSheet.recommended')}<span className={styles.leader} /></span>}
+              </span>
+            ))}
+            <input
+              className={styles.range}
+              type="range"
+              min={0}
+              max={MAX_POS}
+              step={1}
+              value={pos}
+              onChange={(e) => move(Number(e.target.value))}
+              aria-label={t('claimSlider.label')}
+              aria-valuetext={t('claimSheet.chipLabel', { amount: inr(amount), free: inr(free) })}
+            />
+          </div>
+          <div className={styles.labels} aria-hidden="true">
+            {offerTiers.map((q, i) => (
+              <button key={q} type="button" tabIndex={-1} className={styles.label} data-on={amount >= q || undefined} data-picked={amount === q || undefined} style={{ '--at': tierAt(i) } as CSSProperties} onClick={() => setPos(tierAt(i) * MAX_POS)}>
+                <span className={styles.labelAmount}>{inr(q)}</span>
+                <span className={styles.labelOrders}>{t('claimSlider.tierOrders', { count: freeOrdersFor(q).toLocaleString('en-IN') })}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <p className={styles.nudge} data-max={!next || undefined}>
+          <Icon icon={next ? msBoltFill : msCheckCircleFill} size={16} />
+          <span>
+            {next
+              ? t('claimSlider.next', { more: inr(next - amount), orders: (freeOrdersFor(next) - orders).toLocaleString('en-IN') })
+              : t('claimSlider.max')}
+          </span>
+        </p>
+      </div>
+    </Sheet>
+  )
+}
+```
+
+### `src/flows/stocks/archive/DepositRewardBurst.module.css`
+
+```css
+/*
+ * The reward takeover V4, the burst (DepositRewardBurst.tsx): V3's stage (full screen, rays, glow, flash, rings, sparks,
+ * confetti, the same card), but it starts as a small sealed envelope instead of a grey, locked card: the envelope
+ * pops in, shakes harder and harder, bursts (its four flaps fly apart, the seal blows off), and the card comes out of
+ * it. No lock, no grey card.
+ * Base styles are the END state (what reduced motion shows: the card, no envelope); every animation plays from its
+ * start with fill `both`.
+ * FLAG: hand-made overlay, envelope, card, rays, sparks and confetti (no L3 celebration). Tokens only; masks are alpha
+ * only (black is not a colour on screen).
+ */
+.layer {
+  --reveal: 1700ms; /* the burst: keep in step with REVEAL_MS */
+  /* The accent every effect is drawn in: success green, or gold (data-style="gold"). */
+  --fx: var(--l3-surface-accent-success-default);
+  --fx-deep: var(--l3-content-accent-success-default);
+  --fx-light: var(--l3-surface-accent-success-light);
+  --fx-text: var(--l3-content-accent-success-default);
+  position: absolute;
+  z-index: var(--app-layer-sheet);
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bg {
+  position: absolute;
+  inset: 0;
+  background: var(--l3-surface-primary); /* full screen: Home is gone, not dimmed */
+  animation: fadeIn 300ms var(--l3-motion-easing-standard) both;
+}
+
+.close {
+  position: absolute;
+  z-index: 2;
+  top: var(--l3-spacing-16);
+  right: var(--l3-spacing-16);
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-32);
+  height: var(--l3-size-32);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light);
+  color: var(--l3-content-primary);
+  cursor: pointer;
+  animation: fadeIn 300ms var(--l3-motion-easing-standard) calc(var(--reveal) + 600ms) both;
+}
+
+.content {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--l3-spacing-40);
+  padding: var(--l3-spacing-48) var(--l3-spacing-24) 0;
+}
+
+/* The stage: the card, with every effect centred on it. */
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--l3-spacing-96) * 3 + var(--l3-spacing-24));
+}
+
+.raysOff,
+.raysOn,
+.glow,
+.flash,
+.ring,
+.sparks,
+.confetti {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+}
+
+/* Rays: thin beams fanning out from the card, fading at their ends, turning slowly. Grey while it's an envelope, the accent after. */
+.raysOff,
+.raysOn {
+  width: calc(var(--l3-spacing-96) * 6); /* reduced from 7 and about half as strong (7 Dec, the user: reduce the rays) */
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -3) 0 0 calc(var(--l3-spacing-96) * -3);
+  border-radius: var(--l3-radius-full);
+  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 72%);
+  mask: radial-gradient(closest-side, black 10%, transparent 72%);
+}
+
+.raysOff {
+  background: repeating-conic-gradient(color-mix(in srgb, var(--l3-content-secondary) 6%, transparent) 0 4deg, transparent 4deg 15deg);
+  opacity: 0;
+  animation:
+    raysOff var(--reveal) var(--l3-motion-easing-standard) both,
+    turn 60s linear infinite;
+}
+
+.raysOn {
+  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 18%, transparent) 0 5deg, transparent 5deg 15deg);
+  animation:
+    fadeIn 500ms var(--l3-motion-easing-standard) var(--reveal) both,
+    turn 60s linear infinite;
+}
+
+/* The light behind the card: a little while the envelope shakes, full once it bursts; it breathes after. */
+.glow {
+  width: calc(var(--l3-spacing-96) * 4);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -2) 0 0 calc(var(--l3-spacing-96) * -2);
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--fx) 55%, transparent), color-mix(in srgb, var(--fx) 15%, transparent) 60%, transparent);
+  animation:
+    glowIn calc(var(--reveal) + 200ms) var(--l3-motion-easing-standard) both,
+    breathe 2800ms var(--l3-motion-easing-standard) calc(var(--reveal) + 400ms) infinite alternate;
+}
+
+/* The flash: a bloom that swells over the card and clears. */
+.flash {
+  width: calc(var(--l3-spacing-96) * 3);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -1.5) 0 0 calc(var(--l3-spacing-96) * -1.5);
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(closest-side, var(--fx-light), color-mix(in srgb, var(--fx) 50%, transparent) 50%, transparent);
+  opacity: 0;
+  animation: flash 650ms var(--l3-motion-easing-decelerate) calc(var(--reveal) - 60ms) both;
+}
+
+/* The shock rings: a circle racing out from the card. */
+.ring {
+  width: calc(var(--l3-spacing-96) * 2);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -1) 0 0 calc(var(--l3-spacing-96) * -1);
+  border: 2px solid var(--fx); /* 2px hairline */
+  border-radius: var(--l3-radius-full);
+  opacity: 0;
+  animation: ring 800ms var(--l3-motion-easing-decelerate) var(--reveal) both;
+}
+
+.ring[data-late] {
+  border-width: 1px; /* 1px hairline */
+  animation-duration: 1200ms;
+  animation-delay: calc(var(--reveal) + 150ms);
+}
+
+/* Sparks: short lines shooting out all round. */
+.sparks > i {
+  position: absolute;
+  top: calc(-1 * var(--l3-spacing-12));
+  left: -1px; /* centres a 2px line */
+  width: 2px; /* 2px hairline */
+  height: var(--l3-spacing-24);
+  border-radius: var(--l3-radius-full);
+  background: var(--fx);
+  opacity: 0;
+  transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96) * 1.6));
+  animation: spark 550ms var(--l3-motion-easing-decelerate) var(--reveal) both;
+}
+
+/* The bob once it has landed. */
+.float {
+  animation: bob 3400ms var(--l3-motion-easing-standard) calc(var(--reveal) + 1200ms) infinite alternate;
+}
+
+/* Out of the envelope at the burst: from small in its middle to full size, overshooting a little. */
+.cardWrap {
+  filter: drop-shadow(0 var(--l3-spacing-12) var(--l3-spacing-24) color-mix(in srgb, var(--fx) 35%, transparent));
+  animation: cardOut 700ms var(--l3-motion-easing-ai-pop) calc(var(--reveal) + 40ms) both; /* just after the flaps start to fly */
+}
+
+/*
+ * The card: success green with a banknote-like guilloche, a seal floating in the top right, the label and amount
+ * together, a perforation with a notch on each side, and the details under it. 20 on all four sides, and 20 either
+ * side of the perforation. As V3's card, without the lock and the grey.
+ */
+.card {
+  /* The perforation's line: the padding, the label, the amount, the noun, then 20. */
+  --tear: calc(var(--l3-spacing-20) + var(--l3-text-heading-12-line-height) + var(--l3-spacing-04) + var(--l3-text-heading-36-line-height) + var(--l3-text-heading-16-line-height) + var(--l3-spacing-20));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--l3-spacing-20);
+  overflow: hidden;
+  border-radius: var(--l3-radius-20);
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--l3-static-white) 22%, transparent), transparent 55%),
+    linear-gradient(140deg, var(--fx), color-mix(in srgb, var(--fx) 65%, var(--fx-deep)));
+  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
+  -webkit-mask:
+    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
+}
+
+/* Guilloche: two sets of fine rings, from the top right and the bottom left, fading toward the middle. */
+.pattern {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--l3-static-white) 14%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
+    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--l3-static-white) 10%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
+  -webkit-mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
+  mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
+  pointer-events: none;
+}
+
+/* A shine passing over the card, now and then. */
+.shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--l3-static-white) 35%, transparent), transparent);
+  transform: translateX(-130%) skewX(-14deg);
+  pointer-events: none;
+  animation: shine 4200ms var(--l3-motion-easing-standard) calc(var(--reveal) + 500ms) infinite;
+}
+
+.cardLabel,
+.amount,
+.noun,
+.key,
+.value {
+  position: relative;
+  margin: 0;
+}
+
+.cardLabel {
+  font: var(--l3-text-heading-12);
+  opacity: 0.9;
+}
+
+/* The seal: a discount badge in a ring, floating on the top-right padding edge, out of the text's flow. */
+.seal {
+  position: absolute;
+  top: var(--l3-spacing-20);
+  right: var(--l3-spacing-20);
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-40);
+  height: var(--l3-size-40);
+  border-radius: var(--l3-radius-full);
+  background: color-mix(in srgb, var(--l3-static-white) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l3-static-white) 45%, transparent); /* 1px hairline */
+}
+
+.amount {
+  margin-top: var(--l3-spacing-04);
+  font: var(--l3-text-heading-36);
+  font-variant-numeric: tabular-nums;
+  animation: unblur 400ms var(--l3-motion-easing-decelerate) var(--reveal) both; /* sharpens as it comes out */
+}
+
+.noun {
+  margin-bottom: var(--l3-spacing-40); /* 20 above the perforation, 20 below */
+  font: var(--l3-text-heading-16);
+  opacity: 0.9;
+}
+
+/* The perforation, notch to notch. */
+.tear {
+  position: absolute;
+  top: var(--tear);
+  right: var(--l3-spacing-16);
+  left: var(--l3-spacing-16);
+  border-top: 1px dashed color-mix(in srgb, var(--l3-static-white) 50%, transparent); /* 1px hairline */
+}
+
+.cardBottom {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+}
+
+.cardBottom > [data-end] {
+  text-align: end;
+}
+
+.key {
+  font: var(--l3-text-description-10);
+  opacity: 0.8;
+}
+
+.value {
+  font: var(--l3-text-heading-14);
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The envelope: small, sealed, in the middle of the stage, over the card. Built from five pieces so it can burst: the
+ * back, the left, right and bottom flaps, the top flap (closed, pointing down), and a wax seal on its tip. In the
+ * card's paper (green, or gold metal), each piece a shade apart.
+ */
+.envelope {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--l3-spacing-96) * 2);
+  aspect-ratio: 3 / 2;
+  margin: calc(-1 * var(--l3-spacing-96) * 2 / 3) 0 0 calc(-1 * var(--l3-spacing-96));
+  pointer-events: none;
+  animation: envIn 600ms var(--l3-motion-easing-ai-pop) 150ms both;
+}
+
+/* Shakes harder and harder and swells, as if something inside wants out. */
+.envBody {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 var(--l3-spacing-12) var(--l3-spacing-16) color-mix(in srgb, var(--fx-deep) 40%, transparent));
+  animation: envShake 950ms var(--l3-motion-easing-standard) calc(var(--reveal) - 980ms) both;
+}
+
+.envBody > span {
+  --paper: linear-gradient(140deg, var(--fx), color-mix(in srgb, var(--fx) 65%, var(--fx-deep)));
+  position: absolute;
+  inset: 0;
+  border-radius: var(--l3-radius-08);
+  opacity: 0; /* the end state: burst */
+  animation: burst 600ms var(--l3-motion-easing-decelerate) var(--reveal) both;
+}
+
+.envBack {
+  background: linear-gradient(color-mix(in srgb, var(--l3-static-black) 35%, transparent) 0 0), var(--paper);
+  --to: scale(1.4);
+}
+
+.envLeft {
+  background: linear-gradient(90deg, transparent 40%, color-mix(in srgb, var(--l3-static-black) 14%, transparent)), var(--paper);
+  clip-path: polygon(0 0, 52% 56%, 0 100%);
+  --to: translateX(calc(-1 * var(--l3-spacing-96))) rotate(-35deg);
+}
+
+.envRight {
+  background: linear-gradient(270deg, transparent 40%, color-mix(in srgb, var(--l3-static-black) 14%, transparent)), var(--paper);
+  clip-path: polygon(100% 0, 48% 56%, 100% 100%);
+  --to: translateX(var(--l3-spacing-96)) rotate(35deg);
+}
+
+.envBottom {
+  background: linear-gradient(0deg, transparent 50%, color-mix(in srgb, var(--l3-static-black) 10%, transparent)), var(--paper);
+  clip-path: polygon(0 100%, 50% 46%, 100% 100%);
+  --to: translateY(var(--l3-spacing-80)) rotate(18deg);
+}
+
+/* The top flap's shadow on the flaps under it: the fold reads. */
+.envTopShade {
+  background: color-mix(in srgb, var(--l3-static-black) 22%, transparent);
+  clip-path: polygon(0 0, 100% 0, 50% 68%);
+  --to: translateY(calc(-1 * var(--l3-spacing-96))) rotate(-20deg);
+}
+
+.envTop {
+  background: linear-gradient(color-mix(in srgb, var(--l3-static-white) 18%, transparent) 0 0), var(--paper);
+  clip-path: polygon(0 0, 100% 0, 50% 62%);
+  --to: translateY(calc(-1 * var(--l3-spacing-96))) rotate(-20deg);
+}
+
+/* The wax seal in the envelope's middle, over the top flap's tip: the discount badge. */
+.envBody > .envSeal {
+  inset: auto;
+  top: 50%; /* the envelope's centre (7 Dec, the user), covering the flap's tip */
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-56);
+  height: var(--l3-size-56);
+  margin: calc(-1 * var(--l3-size-56) / 2) 0 0 calc(-1 * var(--l3-size-56) / 2);
+  border-radius: var(--l3-radius-full);
+  background: var(--fx-deep);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--l3-static-white) 35%, transparent), 0 var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 25%, transparent); /* 2px: the seal's rim */
+  color: var(--l3-static-white);
+  --to: scale(2) rotate(40deg);
+  animation-duration: 400ms;
+}
+
+/* Confetti: flies out from the card, then drifts down and fades. Distances are in steps of 4. */
+.confetti > i {
+  position: absolute;
+  width: var(--l3-spacing-06);
+  height: var(--l3-spacing-10);
+  margin: calc(-1 * var(--l3-spacing-04)) 0 0 calc(-1 * var(--l3-spacing-02));
+  border-radius: 1px; /* a paper corner */
+  opacity: 0;
+  animation: confetti var(--dur) cubic-bezier(0.15, 0.7, 0.3, 1) calc(var(--reveal) + var(--d)) both;
+}
+
+.confetti > i[data-round] {
+  width: var(--l3-spacing-06);
+  height: var(--l3-spacing-06);
+  border-radius: var(--l3-radius-full);
+}
+
+.confetti > i[data-c='0'] { background: var(--fx); }
+.confetti > i[data-c='1'] { background: var(--l3-surface-accent-brand-default); }
+.confetti > i[data-c='2'] { background: var(--l3-surface-accent-warning-default); }
+.confetti > i[data-c='3'] { background: var(--fx-deep); }
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  text-align: center;
+}
+
+.eyebrow,
+.title,
+.sub {
+  margin: 0;
+  animation: textIn 600ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 250ms + var(--i, 0) * 120ms) both;
+}
+
+.eyebrow {
+  color: var(--fx-text);
+  font: var(--l3-text-heading-14);
+}
+
+.title {
+  --i: 1;
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-28);
+}
+
+.sub {
+  --i: 2;
+  max-width: calc(var(--l3-spacing-96) * 3);
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-14);
+}
+
+.dock {
+  position: relative;
+  padding: var(--l3-spacing-16);
+  animation: textIn 500ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 700ms) both;
+}
+
+/* Closing: everything fades and drops a little. */
+.layer[data-closing] .bg,
+.layer[data-closing] .close,
+.layer[data-closing] .dock {
+  animation: fadeOut 260ms var(--l3-motion-easing-standard) both;
+}
+
+.layer[data-closing] .content {
+  animation: sinkDown 260ms var(--l3-motion-easing-standard) both;
+}
+
+/* ── Card style (Home → Reward card style). Green is the base above. ── */
+.layer[data-style='gold'] {
+  --fx: var(--app-gold-fx);
+  --fx-deep: var(--app-gold-edge);
+  --fx-light: var(--app-gold-hi);
+  --fx-text: var(--app-gold-text);
+}
+
+.layer[data-style='gold'] .confetti > i[data-c='1'] { background: var(--app-gold-edge); }
+.layer[data-style='gold'] .confetti > i[data-c='2'] { background: var(--app-gold-hi); }
+
+/* Gold: the envelope in the card's metal, brushed; the seal in dark gold ink. */
+.layer[data-style='gold'] .envBody > span {
+  --paper: repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)), var(--app-gold-metal);
+}
+
+.layer[data-style='gold'] .envBody > .envSeal {
+  background: radial-gradient(circle at 35% 30%, var(--app-gold-hi), var(--app-gold-edge) 70%);
+  color: var(--app-gold-ink);
+}
+
+/* The engraved frame: only with depth. */
+.frame {
+  display: none;
+}
+
+/* Depth (Green · depth, Gold): a bevelled edge, an engraved inner frame, embossed text, a tilt, a deeper shadow, and
+   its shadow on the floor under it, shrinking as the card floats up. */
+.layer:is([data-style='depth'], [data-style='gold']) .cardWrap {
+  filter:
+    drop-shadow(0 var(--l3-spacing-04) var(--l3-spacing-06) color-mix(in srgb, var(--l3-static-black) 18%, transparent))
+    drop-shadow(0 var(--l3-spacing-20) var(--l3-spacing-24) color-mix(in srgb, var(--fx-deep) 40%, transparent));
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .card {
+  rotate: -4deg;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
+    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .frame {
+  position: absolute;
+  inset: var(--l3-spacing-08);
+  display: block;
+  border: 1px solid color-mix(in srgb, var(--l3-static-black) 22%, transparent); /* 1px hairline, cut in */
+  border-radius: var(--l3-radius-12);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent), inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent); /* 1px: the light catching the cut */
+  pointer-events: none;
+}
+
+.layer[data-style='depth'] .card {
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed into the card */
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .stage::after {
+  position: absolute;
+  top: calc(100% + var(--l3-spacing-24));
+  right: 18%;
+  left: 18%;
+  height: var(--l3-spacing-16);
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--l3-static-black) 30%, transparent), transparent);
+  content: '';
+  animation:
+    fadeIn 650ms var(--l3-motion-easing-decelerate) 150ms both,
+    floor 3400ms var(--l3-motion-easing-standard) calc(var(--reveal) + 1200ms) infinite alternate;
+}
+
+/* Gold: a metallic ticket with brushed lines; dark engraved ink with a light edge under it. */
+.layer[data-style='gold'] .card {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
+    var(--app-gold-metal);
+  color: var(--app-gold-ink);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
+}
+
+.layer[data-style='gold'] .pattern {
+  background:
+    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--app-gold-ink) 12%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
+    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--app-gold-ink) 9%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
+}
+
+.layer[data-style='gold'] .shine {
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--app-gold-hi) 70%, transparent), transparent);
+}
+
+.layer[data-style='gold'] .tear {
+  border-top-color: color-mix(in srgb, var(--app-gold-ink) 40%, transparent);
+}
+
+.layer[data-style='gold'] .seal {
+  background: color-mix(in srgb, var(--app-gold-ink) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-gold-ink) 35%, transparent), 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 60%, transparent); /* 1px hairlines */
+}
+
+.layer[data-style='gold'] .frame {
+  border-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px */
+}
+
+@keyframes floor {
+  to { opacity: 0.6; transform: scaleX(0.85); }
+}
+
+/* Gold, softer (7 Dec, the user: "the middle shine is too much… a little blur on the colour layer, very little"; then "make all golden cards softer"): the
+   colour is its own layer under the words (::before, a little blurred, overhanging so the card's edge stays crisp),
+   and the bevel is redrawn over it (::after). */
+.layer[data-style='gold'] .card {
+  isolation: isolate;
+}
+
+.layer[data-style='gold'] .card::before {
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--l3-spacing-12));
+  background: var(--app-gold-metal);
+  filter: blur(var(--l3-spacing-04));
+  content: '';
+}
+
+.layer[data-style='gold'] .card::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
+    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
+  pointer-events: none;
+  content: '';
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+}
+
+@keyframes fadeOut {
+  to { opacity: 0; }
+}
+
+@keyframes sinkDown {
+  to { opacity: 0; transform: translateY(var(--l3-spacing-32)); }
+}
+
+@keyframes turn {
+  to { transform: rotate(1turn); }
+}
+
+/* Grey rays: in with the page, out at the burst. */
+@keyframes raysOff {
+  0% { opacity: 0; }
+  25%, 90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes glowIn {
+  0%, 45% { opacity: 0; transform: scale(0.6); }
+  85% { opacity: 0.35; transform: scale(0.8); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes breathe {
+  to { opacity: 0.75; transform: scale(1.06); }
+}
+
+@keyframes flash {
+  0% { opacity: 0; transform: scale(0.3); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.7); }
+}
+
+@keyframes ring {
+  0% { opacity: 0; transform: scale(0.4); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: scale(2.4); }
+}
+
+@keyframes spark {
+  0% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-64))) scaleY(0.4); }
+  20% { opacity: 1; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96))) scaleY(1); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96) * 1.6)) scaleY(0.3); }
+}
+
+@keyframes cardOut {
+  0% { opacity: 0; transform: scale(0.3); }
+  15% { opacity: 1; }
+  60% { transform: scale(1.06); }
+  100% { transform: none; }
+}
+
+@keyframes envIn {
+  from { opacity: 0; transform: translateY(var(--l3-spacing-48)) scale(0.4) rotate(-12deg); }
+}
+
+/* The shake: small and slow at first, bigger, faster and swelling just before it bursts. */
+@keyframes envShake {
+  0% { transform: none; }
+  12% { transform: rotate(-3deg); }
+  24% { transform: rotate(3deg); }
+  34% { transform: rotate(-4deg) scale(1.02); }
+  44% { transform: rotate(5deg) scale(1.03); }
+  52% { transform: rotate(-6deg) scale(1.05) translateY(calc(-1 * var(--l3-spacing-02))); }
+  60% { transform: rotate(6deg) scale(1.06); }
+  67% { transform: rotate(-8deg) scale(1.08) translateY(calc(-1 * var(--l3-spacing-04))); }
+  74% { transform: rotate(8deg) scale(1.09); }
+  80% { transform: rotate(-9deg) scale(1.11); }
+  86% { transform: rotate(9deg) scale(1.12); }
+  92% { transform: rotate(-5deg) scale(1.16); }
+  100% { transform: scale(1.2); }
+}
+
+/* Each piece flies off its own way (--to) and fades. */
+@keyframes burst {
+  0% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: var(--to); }
+}
+
+@keyframes bob {
+  to { transform: translateY(calc(-1 * var(--l3-spacing-08))); }
+}
+
+@keyframes unblur {
+  from { filter: blur(var(--l3-spacing-08)); }
+}
+
+@keyframes confetti {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.4); }
+  2% { opacity: 1; }
+  30% { transform: translate(calc(var(--x) * var(--l3-spacing-04)), calc(var(--y) * var(--l3-spacing-04))) rotate(calc(var(--spin) * 0.4)) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--x) * var(--l3-spacing-04) * 1.25), calc((var(--y) + var(--fall)) * var(--l3-spacing-04))) rotate(var(--spin)) scale(1); }
+}
+
+@keyframes shine {
+  0% { transform: translateX(-130%) skewX(-14deg); }
+  35%, 100% { transform: translateX(330%) skewX(-14deg); }
+}
+
+@keyframes textIn {
+  from { opacity: 0; filter: blur(var(--l3-spacing-06)); transform: translateY(var(--l3-spacing-12)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .layer *,
+  .layer *::before,
+  .layer *::after {
+    animation: none !important;
+  }
+}
+```
+
+### `src/flows/stocks/archive/DepositRewardBurst.tsx`
+
+```tsx
+/**
+ * The reward takeover, V4: the burst (7 Dec, the user, on V3: the grey, locked card doesn't look good before it
+ * unlocks). V3's full-screen reveal, but what's there at first is a small sealed envelope: it pops in, shakes harder
+ * and harder, bursts — its flaps fly apart, the seal blows off — and the reward card comes out of it, with V3's flash,
+ * rings, sparks and confetti. The envelope is gone after. Pick V1–V4 in the prototype settings (Home → Reward sheet
+ * look); V3 stays as it was.
+ *
+ * Plays once as it opens (REVEAL_MS is the burst):
+ *  1. the page fills with its own surface, grey rays turn slowly; the envelope pops in (in the card's paper: green, or
+ *     gold metal), a discount seal on its flap;
+ *  2. it shakes, small then bigger, swelling, a glow building behind it;
+ *  3. the burst: the flaps fly off four ways, the seal blows off, a flash and a shock ring, sparks; the card comes out
+ *     of the middle with a pop, ₹0 → ₹5,000 counts up, confetti, the rays take the accent;
+ *  4. "Reward unlocked", "Free brokerage unlocked" and the line under it fade in, then Claim now.
+ * Claim now (primary: it opens the claim sheet, no money moves yet) → the claim sheet; ✕ or Esc → Home. Both play
+ * the closing animation first. The nav bar takes the page colour (data-nav-surface="primary").
+ * Reduced motion: the card and the text in place, no envelope, no confetti.
+ * FLAG: hand-made overlay, envelope, card, confetti and rays (no L3 celebration / reward card).
+ */
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { msClose, msPercentDiscountFill } from '@l3/icons/material'
+import { formatInr } from '../../../shared/money'
+import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
+import { useCountUp } from '../components/DepositOfferCard'
+import { t } from '../copy'
+import type { RewardCardStyle } from '../components/rewardCardStyle'
+import styles from './DepositRewardBurst.module.css'
+
+const inr = (n: number) => formatInr(n, { decimals: 0 })
+const CLOSE_MS = 260
+/** When the envelope bursts (ms after opening): the card, the flash, the count-up and the confetti. Keep in step with
+ *  --reveal in the CSS. */
+const REVEAL_MS = 1700
+const TITLE_ID = 'deposit-reward-burst-title'
+const SPARKS = 12
+const CONFETTI = 44
+
+type Piece = { x: number, y: number, fall: number, spin: number, delay: number, dur: number, colour: number, round: boolean }
+
+/** The confetti, spread evenly round the card with a little jitter: where each piece flies, how far it then falls. */
+function makeConfetti(): Piece[] {
+  return Array.from({ length: CONFETTI }, (_, i) => {
+    const angle = (i / CONFETTI) * Math.PI * 2 + Math.random() * 0.4
+    const reach = 18 + Math.random() * 26 // in steps of 4 (spacing-04): 72 to 176 out
+    return {
+      x: Math.cos(angle) * reach,
+      y: Math.sin(angle) * reach * 0.8 - 8, // a little upward overall, as a burst
+      fall: 30 + Math.random() * 40,
+      spin: (Math.random() - 0.5) * 900,
+      delay: Math.random() * 120,
+      dur: 2000 + Math.random() * 1200,
+      colour: i % 4,
+      round: i % 5 === 0,
+    }
+  })
+}
+
+export function DepositRewardBurst({ onClaim, onClose, cardStyle = 'green' }: {
+  /** Green, green with depth, or gold (Home → Reward card style). */
+  cardStyle?: RewardCardStyle
+  /** Claim now → the claim sheet over Home. */
+  onClaim: () => void
+  /** ✕ / Esc → Home. */
+  onClose: () => void
+}) {
+  const [closing, setClosing] = useState(false)
+  const leave = (then: () => void) => {
+    if (closing) return
+    setClosing(true)
+    window.setTimeout(then, CLOSE_MS)
+  }
+  const free = freeBrokerageFor(offerDefault)
+  const shown = useCountUp(free, REVEAL_MS)
+  const confetti = useMemo(makeConfetti, [])
+  const close = useRef<HTMLButtonElement>(null)
+  useEffect(() => { close.current?.focus({ preventScroll: true }) }, [])
+
+  return (
+    <div className={styles.layer} data-style={cardStyle} data-closing={closing || undefined} data-nav-surface="primary" onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
+      <div className={styles.bg} aria-hidden="true" />
+      <button ref={close} type="button" className={styles.close} onClick={() => leave(onClose)} aria-label={t('takeover.close')}>
+        <Icon icon={msClose} size={18} />
+      </button>
+      <section className={styles.content} role="dialog" aria-modal="true" aria-labelledby={TITLE_ID}>
+        <div className={styles.stage}>
+          <span className={styles.raysOff} aria-hidden="true" />
+          <span className={styles.raysOn} aria-hidden="true" />
+          <span className={styles.glow} aria-hidden="true" />
+          <span className={styles.flash} aria-hidden="true" />
+          <span className={styles.ring} aria-hidden="true" />
+          <span className={styles.ring} data-late aria-hidden="true" />
+          <span className={styles.sparks} aria-hidden="true">
+            {Array.from({ length: SPARKS }, (_, i) => <i key={i} style={{ '--a': `${(i * 360) / SPARKS}deg` } as CSSProperties} />)}
+          </span>
+          <div className={styles.float}>
+            <div className={styles.cardWrap}>
+              <div className={styles.card} data-replay /* tap: play again (Home) */>
+                <span className={styles.pattern} aria-hidden="true" />
+                <span className={styles.frame} aria-hidden="true" />
+                <span className={styles.shine} aria-hidden="true" />
+                <span className={styles.seal} aria-hidden="true"><Icon icon={msPercentDiscountFill} size={20} /></span>
+                <p className={styles.cardLabel}>{t('claim.eyebrow')}</p>
+                <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
+                <p className={styles.noun}>{t('claim.noun')}</p>
+                <span className={styles.tear} aria-hidden="true" />
+                <div className={styles.cardBottom}>
+                  <div>
+                    <p className={styles.value}>{freeOrdersFor(offerDefault).toLocaleString('en-IN')}</p>
+                    <p className={styles.key}>{t('reveal.orders')}</p>
+                  </div>
+                  <div data-end>
+                    <p className={styles.value}>{t('reveal.add', { amount: inr(offerDefault) })}</p>
+                    <p className={styles.key}>{t('reveal.addTail')}</p>{/* "250 / Orders at ₹0", "Add ₹5,000 / to claim it" (7 Dec, the user) */}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className={styles.envelope} aria-hidden="true">
+            <div className={styles.envBody}>
+              <span className={styles.envBack} />
+              <span className={styles.envLeft} />
+              <span className={styles.envRight} />
+              <span className={styles.envBottom} />
+              <span className={styles.envTopShade} />
+              <span className={styles.envTop} />
+              <span className={styles.envSeal}><Icon icon={msPercentDiscountFill} size={24} /></span>
+            </div>
+          </div>
+          <span className={styles.confetti} aria-hidden="true">
+            {confetti.map((p, i) => (
+              <i
+                key={i}
+                data-c={p.colour}
+                data-round={p.round || undefined}
+                style={{ '--x': p.x, '--y': p.y, '--fall': p.fall, '--spin': `${p.spin}deg`, '--d': `${p.delay}ms`, '--dur': `${p.dur}ms` } as CSSProperties}
+              />
+            ))}
+          </span>
+        </div>
+        <div className={styles.text}>
+          <p className={styles.eyebrow}>{t('reveal.eyebrow')}</p>
+          <h2 id={TITLE_ID} className={styles.title}>{t('takeover.title')}</h2>
+          <p className={styles.sub}>{t('takeover.sub', { add: inr(offerDefault), free: inr(free), count: freeOrdersFor(offerDefault).toLocaleString('en-IN') })}</p>
+        </div>
+      </section>
+      <div className={styles.dock}>
+        <Button variant="primary" size="lg" fullWidth onClick={() => leave(onClaim)}>{t('claim.cta')}</Button>
+      </div>
+    </div>
+  )
+}
+```
+
+### `src/flows/stocks/archive/DepositRewardEnvelope.module.css`
+
+```css
+/*
+ * The reward takeover V2, the envelope (DepositRewardEnvelope.tsx): Home dimmed with the page's own surface; in the
+ * middle a compact white envelope floating in the air (no base) on a green glow with god rays turning slowly behind
+ * it — its back, a flap open upward behind the card, the success-green card standing out of it (white text in both themes), the front pocket with the
+ * classic V over the card's lower part — "Free brokerage unlocked" above and Claim now below.
+ * The envelope is white paper in both themes (7 Dec, the user), so its text is static black, not the theme's content.
+ * FLAG: hand-made overlay, envelope, flap, card and rays (no L3 promo reveal). Tokens only; masks are alpha only.
+ */
+.layer {
+  /* The accent the card, glow and rays are drawn in: success green, or gold (data-style="gold"). */
+  --fx: var(--l3-surface-accent-success-default);
+  --fx-text: var(--l3-content-accent-success-default);
+  position: absolute;
+  z-index: var(--app-layer-sheet);
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Home under a black scrim in both themes (7 Dec, the user); both system bars dim with it (data-scrim="0.75", keep
+   the two in step). */
+.dim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--l3-static-black) 75%, transparent);
+  animation: fadeIn 300ms var(--l3-motion-easing-standard) both;
+}
+
+.close {
+  position: absolute;
+  z-index: 1;
+  top: var(--l3-spacing-16);
+  right: var(--l3-spacing-16);
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-32);
+  height: var(--l3-size-32);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light);
+  color: var(--l3-content-primary);
+  cursor: pointer;
+  animation: fadeIn 300ms var(--l3-motion-easing-standard) 900ms both;
+}
+
+.content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--l3-spacing-32);
+  padding-inline: var(--l3-spacing-32);
+}
+
+/* The slow float, once it has landed. Kept apart from the envelope so the two movements don't fight. */
+.float {
+  width: 100%;
+  max-width: calc(var(--l3-spacing-96) * 3);
+  animation: bob 3200ms var(--l3-motion-easing-standard) 1900ms infinite alternate;
+}
+
+/* The glow: success green light behind the card, so the envelope stands out from the dimmed page in both themes. */
+.float::before {
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * var(--l3-spacing-64));
+  right: calc(-1 * var(--l3-spacing-48));
+  bottom: var(--l3-spacing-24);
+  left: calc(-1 * var(--l3-spacing-48));
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--fx) 60%, transparent), color-mix(in srgb, var(--fx) 22%, transparent) 55%, transparent);
+  content: '';
+  pointer-events: none;
+  animation:
+    fadeIn 800ms var(--l3-motion-easing-standard) 700ms both,
+    pulse 3200ms var(--l3-motion-easing-standard) 1900ms infinite alternate;
+}
+
+/* God rays: green beams fanning out from behind the card, fading at their ends, turning slowly (as V1's rays). */
+.float::after {
+  position: absolute;
+  z-index: -1;
+  top: 36%;
+  left: 50%;
+  width: calc(var(--l3-spacing-96) * 5);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -2.5) 0 0 calc(var(--l3-spacing-96) * -2.5);
+  border-radius: var(--l3-radius-full);
+  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 35%, transparent) 0 6deg, transparent 6deg 18deg);
+  -webkit-mask: radial-gradient(closest-side, black 15%, transparent);
+  mask: radial-gradient(closest-side, black 15%, transparent);
+  content: '';
+  pointer-events: none;
+  animation:
+    fadeIn 900ms var(--l3-motion-easing-standard) 600ms both,
+    turn 40s linear infinite;
+}
+
+/*
+ * The envelope, white paper; the card is the green. Two heights set it out: the card's part above the pocket
+ * (peek) and the pocket itself (body). Back and front fill the body — square top corners, so the flap meets them
+ * edge to edge; rounded bottom — the flap stands on the body's top edge; the card starts at the top.
+ */
+.envelope {
+  --env-peek: calc(var(--l3-spacing-96) + var(--l3-spacing-24)); /* 120 */
+  --env-body: calc(var(--l3-spacing-96) + var(--l3-spacing-64)); /* 160 */
+  --env-flap: var(--l3-spacing-96);
+  /* V5's envelope paper (7 Dec, the user: use V5's envelope): white with a faint accent tint and fine diagonal fibres;
+     the inside a striped security liner. --fx-deep: the darker accent for the fibres and edges. */
+  --fx-deep: var(--l3-content-accent-success-default);
+  --paper:
+    repeating-linear-gradient(115deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--fx-deep) 4%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
+    linear-gradient(160deg, color-mix(in srgb, var(--fx) 5%, var(--l3-static-white)), color-mix(in srgb, var(--fx) 16%, var(--l3-static-white)));
+  --liner:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--fx) 30%, var(--l3-static-white)) 0 var(--l3-spacing-04), color-mix(in srgb, var(--fx) 12%, var(--l3-static-white)) var(--l3-spacing-04) var(--l3-spacing-08));
+  position: relative;
+  height: calc(var(--env-peek) + var(--env-body));
+  perspective: calc(var(--l3-spacing-96) * 8);
+  animation: envelopeIn 600ms var(--l3-motion-easing-ai-pop) 80ms both;
+}
+
+/* The inside: the paper's shaded side, with the float's soft shadow. */
+.back {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--env-body);
+  border-radius: 0 0 var(--l3-radius-16) var(--l3-radius-16);
+  background: linear-gradient(color-mix(in srgb, var(--l3-static-black) 8%, transparent), transparent 60%), var(--liner); /* the liner, shaded at the top (V5) */
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--fx-deep) 18%, transparent), /* 1px hairline: the paper's edge */
+    var(--l3-shadow-elevation-high);
+}
+
+/* The flap: a triangle with a softened tip on the body's top edge, its base exactly the body's width. Closed it folds
+   down over the pocket; it opens upward, behind the card. */
+.flap {
+  position: absolute;
+  z-index: 0;
+  top: calc(var(--env-peek) - var(--env-flap));
+  right: 0;
+  left: 0;
+  height: var(--env-flap);
+  filter: drop-shadow(0 var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 20%, transparent));
+  transform-origin: 50% 100%;
+  animation: flapOpen 500ms var(--l3-motion-easing-standard) 500ms both;
+}
+
+/* Its paper: the outside while closed, the liner once its inside turns to us (as V5). */
+.flap::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--l3-static-black) 10%, transparent)), var(--liner);
+  clip-path: polygon(0 100%, 43% 9%, 46.5% 3%, 50% 1%, 53.5% 3%, 57% 9%, 100% 100%);
+  content: '';
+  animation: flapFace 500ms var(--l3-motion-easing-standard) 500ms both;
+}
+
+/* V5's seal on the flap's tip: it opens with the flap and is out of sight once the flap's inside faces us. Drawn
+   upside down, since the closed flap is turned over. */
+.seal {
+  position: absolute;
+  top: calc(-1 * var(--l3-size-56) / 2); /* centred on the tip: closed, it straddles the flap and the pocket under it,
+                                            so the envelope reads as stuck shut (7 Dec, the user) */
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-56); /* V5's size (was 40: too small) */
+  height: var(--l3-size-56);
+  margin-left: calc(-1 * var(--l3-size-56) / 2);
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(circle at 35% 65%, color-mix(in srgb, var(--l3-static-white) 30%, var(--fx)), var(--fx-deep) 75%);
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--l3-static-white) 35%, transparent), /* 2px: the rim */
+    0 calc(-1 * var(--l3-spacing-02)) var(--l3-spacing-06) color-mix(in srgb, var(--l3-static-black) 30%, transparent);
+  color: var(--l3-static-white);
+  rotate: 180deg;
+  animation: sealRide 500ms var(--l3-motion-easing-standard) 500ms both;
+}
+
+.seal::after {
+  position: absolute;
+  inset: var(--l3-spacing-06);
+  border: 1px dashed color-mix(in srgb, var(--l3-static-white) 45%, transparent); /* 1px hairline: the stamped ring */
+  border-radius: var(--l3-radius-full);
+  content: '';
+}
+
+/* The card's slot: clips the card at the envelope's bottom, so as it rises it comes out of the pocket and never shows
+   below the envelope (7 Dec, the user: it looked like it came from outside). Open upward for the card's overshoot. */
+.slot {
+  --slot-above: var(--l3-spacing-96);
+  position: absolute;
+  z-index: 1;
+  top: calc(-1 * var(--slot-above));
+  right: 0;
+  bottom: var(--l3-spacing-08);
+  left: 0;
+  overflow: hidden;
+}
+
+/* The card, standing out of the envelope. Its lower part runs into the pocket, behind the front. */
+.card {
+  position: absolute;
+  top: calc(var(--slot-above) + var(--l3-spacing-20)); /* 20 deep in the envelope (7 Dec, the user) */
+  right: var(--l3-spacing-24);
+  left: var(--l3-spacing-24);
+  height: calc(var(--env-peek) + var(--l3-spacing-80));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--l3-spacing-02);
+  overflow: hidden;
+  padding-top: var(--l3-spacing-20);
+  border-radius: var(--l3-radius-16);
+  background: var(--fx);
+  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
+  text-align: center;
+  animation: cardOut 700ms var(--l3-motion-easing-ai-pop) 850ms both;
+}
+
+/* A thin inner frame, like a certificate. */
+.frame {
+  position: absolute;
+  inset: var(--l3-spacing-08);
+  border: 1px solid color-mix(in srgb, var(--l3-static-white) 35%, transparent); /* 1px hairline */
+  border-radius: var(--l3-radius-12);
+  pointer-events: none;
+}
+
+/* The shine: a soft white band that sweeps across the card. */
+.shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--l3-static-white) 30%, transparent), transparent);
+  transform: translateX(-120%) skewX(-12deg);
+  pointer-events: none;
+  animation: shine 3600ms var(--l3-motion-easing-standard) 1800ms infinite;
+}
+
+.eyebrow,
+.amount,
+.noun {
+  position: relative;
+  margin: 0;
+}
+
+.eyebrow {
+  font: var(--l3-text-heading-12);
+  opacity: 0.85;
+}
+
+.amount {
+  font: var(--l3-text-heading-36);
+  font-variant-numeric: tabular-nums;
+}
+
+.noun {
+  font: var(--l3-text-heading-18);
+}
+
+/* The front pocket: the body with a V cut from its top corners down to the middle, so the card shows through. White,
+   shading a touch toward the bottom; the 1px of the parent showing along the V is the paper's crease. */
+.front {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--env-body);
+  border-radius: 0 0 var(--l3-radius-16) var(--l3-radius-16);
+  background: color-mix(in srgb, var(--fx-deep) 30%, var(--l3-static-white)); /* the crease along the V */
+  clip-path: polygon(0 0, 50% 42%, 100% 0, 100% 100%, 0 100%);
+}
+
+.front::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  /* V5's paper, with its side folds shaded toward the edges (7 Dec, the user). */
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--l3-static-black) 6%, transparent), transparent 30%, transparent 70%, color-mix(in srgb, var(--l3-static-black) 6%, transparent)),
+    var(--paper);
+  clip-path: polygon(0 0, 50% 42%, 100% 0, 100% 100%, 0 100%);
+  content: '';
+  transform: translateY(1px); /* 1px hairline: the V's edge */
+}
+
+/* The offer on the pocket, under the V. */
+.pocketText {
+  position: absolute;
+  z-index: 3;
+  right: var(--l3-spacing-16);
+  bottom: var(--l3-spacing-20);
+  left: var(--l3-spacing-16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--l3-spacing-02);
+  text-align: center;
+  animation: rise 500ms var(--l3-motion-easing-decelerate) 1400ms both;
+}
+
+.pocketTitle,
+.pocketSub {
+  margin: 0;
+}
+
+.pocketTitle {
+  color: var(--l3-static-black); /* on white paper in both themes */
+  font: var(--l3-text-heading-16);
+}
+
+.pocketSub {
+  color: color-mix(in srgb, var(--l3-static-black) 60%, transparent); /* secondary on white paper in both themes */
+  font: var(--l3-text-description-12);
+}
+
+.cta {
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--l3-spacing-96) * 3); /* as wide as the envelope (.float) */
+  /* Then a small shake now and then (7 Dec, the user: shake, rest ~1.6 s, shake again — not too much). On `rotate`, so
+     it doesn't fight the rise's transform. */
+  animation:
+    rise 500ms var(--l3-motion-easing-decelerate) 1500ms both,
+    nudge 2000ms linear 2200ms infinite;
+}
+
+/* Closing: everything fades and drops a little. */
+.layer[data-closing] .dim,
+.layer[data-closing] .close {
+  animation: fadeOut 260ms var(--l3-motion-easing-standard) both;
+}
+
+.layer[data-closing] .content {
+  animation: sinkDown 260ms var(--l3-motion-easing-standard) both;
+}
+
+/* ── Card style (Home → Reward card style). Green is the base above. ── */
+.layer[data-style='gold'] {
+  --fx: var(--app-gold-fx);
+  --fx-text: var(--app-gold-text);
+}
+
+.layer[data-style='gold'] .envelope {
+  --fx-deep: var(--app-gold-edge);
+}
+
+/* Gold: the seal in gold metal, dark ink (as V5). */
+.layer[data-style='gold'] .seal {
+  background: radial-gradient(circle at 35% 65%, var(--app-gold-hi), var(--app-gold-edge) 70%);
+  color: var(--app-gold-ink);
+}
+
+.layer[data-style='gold'] .seal::after {
+  border-color: color-mix(in srgb, var(--app-gold-ink) 40%, transparent);
+}
+
+/* Depth (Green · depth, Gold): the card gets a bevelled edge, its frame is cut in, its text pressed in. */
+.layer:is([data-style='depth'], [data-style='gold']) .card {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed in */
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .frame {
+  border-color: color-mix(in srgb, var(--l3-static-black) 22%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent), inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent); /* 1px: the cut catching the light */
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .float {
+  filter: drop-shadow(0 var(--l3-spacing-16) var(--l3-spacing-20) color-mix(in srgb, var(--l3-static-black) 22%, transparent));
+}
+
+/* Gold: a metallic card with brushed lines, dark engraved ink. */
+.layer[data-style='gold'] .card {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
+    var(--app-gold-metal);
+  color: var(--app-gold-ink);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
+}
+
+.layer[data-style='gold'] .eyebrow {
+  color: var(--app-gold-ink);
+}
+
+.layer[data-style='gold'] .frame {
+  border-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px */
+}
+
+.layer[data-style='gold'] .shine {
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--app-gold-hi) 70%, transparent), transparent);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+}
+
+@keyframes fadeOut {
+  to { opacity: 0; }
+}
+
+@keyframes envelopeIn {
+  from { opacity: 0; transform: translateY(var(--l3-spacing-48)) scale(0.9); }
+}
+
+@keyframes turn {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes pulse {
+  to { opacity: 0.7; transform: scale(1.06); }
+}
+
+@keyframes bob {
+  to { transform: translateY(calc(-1 * var(--l3-spacing-08))); }
+}
+
+@keyframes sinkDown {
+  to { opacity: 0; transform: translateY(var(--l3-spacing-32)); }
+}
+
+/* z-index flips halfway: the flap is over the pocket while closed, behind the card once open. */
+@keyframes flapOpen {
+  from { z-index: 4; transform: rotateX(180deg); }
+  49% { z-index: 4; }
+  51% { z-index: 0; }
+  to { z-index: 0; transform: rotateX(0deg); }
+}
+
+/* The flap's face: its paper side while turned over (closed), the liner once open. */
+@keyframes flapFace {
+  0%, 49% { background: linear-gradient(color-mix(in srgb, var(--l3-static-white) 35%, transparent), transparent), var(--paper); }
+  51%, 100% { background: linear-gradient(transparent, color-mix(in srgb, var(--l3-static-black) 10%, transparent)), var(--liner); }
+}
+
+/* The seal on the flap: shown while the flap is over the pocket, gone past upright. */
+@keyframes sealRide {
+  0%, 49% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+@keyframes cardOut {
+  from { opacity: 0; transform: translateY(var(--env-peek)); }
+  25% { opacity: 1; }
+}
+
+@keyframes shine {
+  0% { transform: translateX(-120%) skewX(-12deg); }
+  40%, 100% { transform: translateX(320%) skewX(-12deg); }
+}
+
+/* 0–20% (400ms): a small wobble, dying out; 20–100%: rest. */
+@keyframes nudge {
+  0%, 20%, 100% { rotate: 0deg; }
+  4% { rotate: -2deg; }
+  8% { rotate: 2deg; }
+  12% { rotate: -1.5deg; }
+  16% { rotate: 1deg; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(var(--l3-spacing-12)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .layer *,
+  .layer *::before,
+  .layer *::after {
+    animation: none !important;
+  }
+}
+```
+
+### `src/flows/stocks/archive/DepositRewardEnvelope.tsx`
+
+```tsx
+/**
+ * The reward takeover, V2: the envelope (7 Dec, the user, after a shopping app's "benefits unlocked" reveal: a card
+ * coming out of an envelope, the brokerage on the card, the button at the bottom). Over Home on landing after KYC,
+ * like V1 (DepositRewardTakeover); pick V1 / V2 in the prototype settings (Home → Reward sheet look).
+ *
+ * 7 Dec, the user: it felt broken, and the envelope can float in the air, no base. So: a compact envelope in the middle
+ * of the dimmed Home, bobbing gently — a back, a rounded flap that opens upward, a front pocket with the classic V —
+ * the card standing out of it, the button floating under it.
+ *
+ * Plays once as it opens:
+ *  1. Home dims; the envelope floats in, closed;
+ *  2. its flap opens, and the card rises out of it: "Welcome reward", ₹5,000 counting up from ₹0, "free brokerage";
+ *     a shine sweeps across the card;
+ *  3. on the pocket "Add ₹5,000 to claim" · "₹0 brokerage on your next 250 orders";
+ *     Claim now under it. Then the envelope keeps a slow float.
+ * Claim now (primary: it opens the claim sheet, no money moves yet) → the claim sheet; ✕, the dimmed Home or Esc →
+ * Home. Both play the closing animation first. Home sits under a black scrim in both themes; both system bars dim with it (data-scrim).
+ * Reduced motion: everything in place.
+ * FLAG: hand-made overlay, envelope and card instead of L3 BottomSheet / Overlay / Card (no promo reveal in L3).
+ */
+import { useEffect, useRef, useState } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { msClose, msPercentDiscountFill } from '@l3/icons/material'
+import { formatInr } from '../../../shared/money'
+import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
+import { useCountUp } from '../components/DepositOfferCard'
+import { t } from '../copy'
+import type { RewardCardStyle } from '../components/rewardCardStyle'
+import styles from './DepositRewardEnvelope.module.css'
+
+const inr = (n: number) => formatInr(n, { decimals: 0 })
+const CLOSE_MS = 260
+
+export function DepositRewardEnvelope({ onClaim, onClose, cardStyle = 'green' }: {
+  /** Green, green with depth, or gold (Home → Reward card style). */
+  cardStyle?: RewardCardStyle
+  /** Claim now → the claim sheet over Home. */
+  onClaim: () => void
+  /** ✕ / the dimmed Home / Esc → Home. */
+  onClose: () => void
+}) {
+  const [closing, setClosing] = useState(false)
+  const leave = (then: () => void) => {
+    if (closing) return
+    setClosing(true)
+    window.setTimeout(then, CLOSE_MS)
+  }
+  const free = freeBrokerageFor(offerDefault)
+  const shown = useCountUp(free, 1200)
+  const close = useRef<HTMLButtonElement>(null)
+  useEffect(() => { close.current?.focus({ preventScroll: true }) }, [])
+
+  return (
+    <div className={styles.layer} data-style={cardStyle} data-closing={closing || undefined} data-scrim="0.75" onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
+      <div className={styles.dim} onClick={() => leave(onClose)} aria-hidden="true" />
+      <button ref={close} type="button" className={styles.close} data-product="lm" data-mode="dark" onClick={() => leave(onClose)} aria-label={t('takeover.close')}>
+        <Icon icon={msClose} size={18} />
+      </button>
+      <section className={styles.content} role="dialog" aria-modal="true" aria-label={t('takeover.title')} /* no visible title (7 Dec, the user); the card says it */>
+        <div className={styles.float}>
+          <div className={styles.envelope}>
+            <span className={styles.back} aria-hidden="true" />
+            <span className={styles.flap} aria-hidden="true">{/* V5's envelope (7 Dec, the user): its paper, liner and seal on the flap */}
+              <span className={styles.seal}><Icon icon={msPercentDiscountFill} size={24} /></span>
+            </span>
+            <div className={styles.slot}>
+              <div className={styles.card} data-replay /* tap: play again (Home) */>
+                <span className={styles.frame} aria-hidden="true" />
+                <span className={styles.shine} aria-hidden="true" />
+                <p className={styles.eyebrow}>{t('claim.eyebrow')}</p>
+                <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
+                <p className={styles.noun}>{t('claim.noun')}</p>
+              </div>
+            </div>
+            <span className={styles.front} aria-hidden="true" />
+            <div className={styles.pocketText}>
+              <p className={styles.pocketTitle}>{t('story5.eyebrow', { amount: inr(offerDefault) })}</p>
+              <p className={styles.pocketSub}>{t('claimSheet.orders', { count: freeOrdersFor(offerDefault).toLocaleString('en-IN') })}</p>
+            </div>
+          </div>
+        </div>
+        <div className={styles.cta} data-product="lm" data-mode="dark">{/* on the black scrim the button and ✕ take L3 dark (light button), in both themes */}
+          <Button variant="primary" size="lg" fullWidth onClick={() => leave(onClaim)}>{t('claim.cta')}</Button>
+        </div>
+      </section>
+    </div>
+  )
+}
+```
+
+### `src/flows/stocks/archive/DepositRewardReveal.module.css`
+
+```css
+/*
+ * The reward takeover V3, the reveal (DepositRewardReveal.tsx): full screen in the page's own surface; the reward card
+ * in the middle on turning rays, locked and grey, then flash → colour → confetti; the text under it, Claim now at the
+ * bottom. Success green; the card's text white in both themes.
+ * Base styles are the END state (what reduced motion shows); every animation plays from its start with fill `both`.
+ * FLAG: hand-made overlay, card, rays, sparks and confetti (no L3 celebration). Tokens only; masks are alpha only
+ * (black is not a colour on screen).
+ */
+.layer {
+  --reveal: 1500ms; /* the flash: keep in step with REVEAL_MS */
+  /* The accent every effect is drawn in: success green, or gold (data-style="gold"). */
+  --fx: var(--l3-surface-accent-success-default);
+  --fx-deep: var(--l3-content-accent-success-default);
+  --fx-light: var(--l3-surface-accent-success-light);
+  --fx-text: var(--l3-content-accent-success-default);
+  position: absolute;
+  z-index: var(--app-layer-sheet);
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bg {
+  position: absolute;
+  inset: 0;
+  background: var(--l3-surface-primary); /* full screen: Home is gone, not dimmed */
+  animation: fadeIn 300ms var(--l3-motion-easing-standard) both;
+}
+
+.close {
+  position: absolute;
+  z-index: 2;
+  top: var(--l3-spacing-16);
+  right: var(--l3-spacing-16);
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-32);
+  height: var(--l3-size-32);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light);
+  color: var(--l3-content-primary);
+  cursor: pointer;
+  animation: fadeIn 300ms var(--l3-motion-easing-standard) calc(var(--reveal) + 600ms) both;
+}
+
+.content {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--l3-spacing-40);
+  padding: var(--l3-spacing-48) var(--l3-spacing-24) 0;
+}
+
+/* The stage: the card, with every effect centred on it. */
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--l3-spacing-96) * 3 + var(--l3-spacing-24));
+}
+
+.raysOff,
+.raysOn,
+.glow,
+.flash,
+.ring,
+.sparks,
+.confetti {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+}
+
+/* Rays: thin beams fanning out from the card, fading at their ends, turning slowly. Grey while locked, green after. */
+.raysOff,
+.raysOn {
+  width: calc(var(--l3-spacing-96) * 6); /* reduced from 7 and about half as strong (7 Dec, the user: reduce the rays) */
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -3) 0 0 calc(var(--l3-spacing-96) * -3);
+  border-radius: var(--l3-radius-full);
+  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 72%);
+  mask: radial-gradient(closest-side, black 10%, transparent 72%);
+}
+
+.raysOff {
+  background: repeating-conic-gradient(color-mix(in srgb, var(--l3-content-secondary) 6%, transparent) 0 4deg, transparent 4deg 15deg);
+  opacity: 0;
+  animation:
+    raysOff var(--reveal) var(--l3-motion-easing-standard) both,
+    turn 60s linear infinite;
+}
+
+.raysOn {
+  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 18%, transparent) 0 5deg, transparent 5deg 15deg);
+  animation:
+    fadeIn 500ms var(--l3-motion-easing-standard) var(--reveal) both,
+    turn 60s linear infinite;
+}
+
+/* The light behind the card: a little while it charges, full once it's unlocked; it breathes after. */
+.glow {
+  width: calc(var(--l3-spacing-96) * 4);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -2) 0 0 calc(var(--l3-spacing-96) * -2);
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--fx) 55%, transparent), color-mix(in srgb, var(--fx) 15%, transparent) 60%, transparent);
+  animation:
+    glowIn calc(var(--reveal) + 200ms) var(--l3-motion-easing-standard) both,
+    breathe 2800ms var(--l3-motion-easing-standard) calc(var(--reveal) + 400ms) infinite alternate;
+}
+
+/* The flash: a bloom that swells over the card and clears. */
+.flash {
+  width: calc(var(--l3-spacing-96) * 3);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -1.5) 0 0 calc(var(--l3-spacing-96) * -1.5);
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(closest-side, var(--fx-light), color-mix(in srgb, var(--fx) 50%, transparent) 50%, transparent);
+  opacity: 0;
+  animation: flash 650ms var(--l3-motion-easing-decelerate) calc(var(--reveal) - 60ms) both;
+}
+
+/* The shock rings: a circle racing out from the card. */
+.ring {
+  width: calc(var(--l3-spacing-96) * 2);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -1) 0 0 calc(var(--l3-spacing-96) * -1);
+  border: 2px solid var(--fx); /* 2px hairline */
+  border-radius: var(--l3-radius-full);
+  opacity: 0;
+  animation: ring 800ms var(--l3-motion-easing-decelerate) var(--reveal) both;
+}
+
+.ring[data-late] {
+  border-width: 1px; /* 1px hairline */
+  animation-duration: 1200ms;
+  animation-delay: calc(var(--reveal) + 150ms);
+}
+
+/* Sparks: short lines shooting out all round. */
+.sparks > i {
+  position: absolute;
+  top: calc(-1 * var(--l3-spacing-12));
+  left: -1px; /* centres a 2px line */
+  width: 2px; /* 2px hairline */
+  height: var(--l3-spacing-24);
+  border-radius: var(--l3-radius-full);
+  background: var(--fx);
+  opacity: 0;
+  transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96) * 1.6));
+  animation: spark 550ms var(--l3-motion-easing-decelerate) var(--reveal) both;
+}
+
+/* The bob once it has landed. */
+.float {
+  animation: bob 3400ms var(--l3-motion-easing-standard) calc(var(--reveal) + 1200ms) infinite alternate;
+}
+
+/* Rises in, then pops at the unlock. */
+.cardWrap {
+  filter: drop-shadow(0 var(--l3-spacing-12) var(--l3-spacing-24) color-mix(in srgb, var(--fx) 35%, transparent));
+  animation:
+    rise 650ms var(--l3-motion-easing-decelerate) 150ms both,
+    pop 550ms var(--l3-motion-easing-ai-pop) var(--reveal);
+}
+
+/*
+ * The card: success green with a banknote-like guilloche, a seal floating in the top right, the label and amount
+ * together, a perforation with a notch on each side, and the details under it. 20 on all four sides, and 20 either
+ * side of the perforation (7 Dec, the user: even padding, label close to the amount). Locked it is grey (a filter), no lock icon (7 Dec, the user); it shakes as it charges.
+ */
+.card {
+  /* The perforation's line: the padding, the label, the amount, the noun, then 20. */
+  --tear: calc(var(--l3-spacing-20) + var(--l3-text-heading-12-line-height) + var(--l3-spacing-04) + var(--l3-text-heading-36-line-height) + var(--l3-text-heading-16-line-height) + var(--l3-spacing-20));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--l3-spacing-20);
+  overflow: hidden;
+  border-radius: var(--l3-radius-20);
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--l3-static-white) 22%, transparent), transparent 55%),
+    linear-gradient(140deg, var(--fx), color-mix(in srgb, var(--fx) 65%, var(--fx-deep)));
+  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
+  -webkit-mask:
+    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
+  animation:
+    charge 600ms var(--l3-motion-easing-standard) calc(var(--reveal) - 650ms),
+    unlock 450ms var(--l3-motion-easing-standard) calc(var(--reveal) - 40ms) both;
+}
+
+/* Guilloche: two sets of fine rings, from the top right and the bottom left, fading toward the middle. */
+.pattern {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--l3-static-white) 14%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
+    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--l3-static-white) 10%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
+  -webkit-mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
+  mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
+  pointer-events: none;
+}
+
+/* A shine passing over the card, now and then. */
+.shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--l3-static-white) 35%, transparent), transparent);
+  transform: translateX(-130%) skewX(-14deg);
+  pointer-events: none;
+  animation: shine 4200ms var(--l3-motion-easing-standard) calc(var(--reveal) + 500ms) infinite;
+}
+
+.cardLabel,
+.amount,
+.noun,
+.key,
+.value {
+  position: relative;
+  margin: 0;
+}
+
+.cardLabel {
+  font: var(--l3-text-heading-12);
+  opacity: 0.9;
+}
+
+/* The seal: a discount badge in a ring, floating on the top-right padding edge, out of the text's flow. */
+.seal {
+  position: absolute;
+  top: var(--l3-spacing-20);
+  right: var(--l3-spacing-20);
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-40);
+  height: var(--l3-size-40);
+  border-radius: var(--l3-radius-full);
+  background: color-mix(in srgb, var(--l3-static-white) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l3-static-white) 45%, transparent); /* 1px hairline */
+}
+
+.amount {
+  margin-top: var(--l3-spacing-04);
+  font: var(--l3-text-heading-36);
+  font-variant-numeric: tabular-nums;
+  animation: unblur 400ms var(--l3-motion-easing-decelerate) var(--reveal) both; /* hidden while locked */
+}
+
+.noun {
+  margin-bottom: var(--l3-spacing-40); /* 20 above the perforation, 20 below */
+  font: var(--l3-text-heading-16);
+  opacity: 0.9;
+}
+
+/* The perforation, notch to notch. */
+.tear {
+  position: absolute;
+  top: var(--tear);
+  right: var(--l3-spacing-16);
+  left: var(--l3-spacing-16);
+  border-top: 1px dashed color-mix(in srgb, var(--l3-static-white) 50%, transparent); /* 1px hairline */
+}
+
+.cardBottom {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+}
+
+.cardBottom > [data-end] {
+  text-align: end;
+}
+
+.key {
+  font: var(--l3-text-description-10);
+  opacity: 0.8;
+}
+
+.value {
+  font: var(--l3-text-heading-14);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Confetti: flies out from the card, then drifts down and fades. Distances are in steps of 4. */
+.confetti > i {
+  position: absolute;
+  width: var(--l3-spacing-06);
+  height: var(--l3-spacing-10);
+  margin: calc(-1 * var(--l3-spacing-04)) 0 0 calc(-1 * var(--l3-spacing-02));
+  border-radius: 1px; /* a paper corner */
+  opacity: 0;
+  animation: confetti var(--dur) cubic-bezier(0.15, 0.7, 0.3, 1) calc(var(--reveal) + var(--d)) both;
+}
+
+.confetti > i[data-round] {
+  width: var(--l3-spacing-06);
+  height: var(--l3-spacing-06);
+  border-radius: var(--l3-radius-full);
+}
+
+.confetti > i[data-c='0'] { background: var(--fx); }
+.confetti > i[data-c='1'] { background: var(--l3-surface-accent-brand-default); }
+.confetti > i[data-c='2'] { background: var(--l3-surface-accent-warning-default); }
+.confetti > i[data-c='3'] { background: var(--fx-deep); }
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  text-align: center;
+}
+
+.eyebrow,
+.title,
+.sub {
+  margin: 0;
+  animation: textIn 600ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 250ms + var(--i, 0) * 120ms) both;
+}
+
+.eyebrow {
+  color: var(--fx-text);
+  font: var(--l3-text-heading-14);
+}
+
+.title {
+  --i: 1;
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-28);
+}
+
+.sub {
+  --i: 2;
+  max-width: calc(var(--l3-spacing-96) * 3);
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-14);
+}
+
+.dock {
+  position: relative;
+  padding: var(--l3-spacing-16);
+  animation: textIn 500ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 700ms) both;
+}
+
+/* Closing: everything fades and drops a little. */
+.layer[data-closing] .bg,
+.layer[data-closing] .close,
+.layer[data-closing] .dock {
+  animation: fadeOut 260ms var(--l3-motion-easing-standard) both;
+}
+
+.layer[data-closing] .content {
+  animation: sinkDown 260ms var(--l3-motion-easing-standard) both;
+}
+
+/* ── Card style (Home → Reward card style). Green is the base above. ── */
+.layer[data-style='gold'] {
+  --fx: var(--app-gold-fx);
+  --fx-deep: var(--app-gold-edge);
+  --fx-light: var(--app-gold-hi);
+  --fx-text: var(--app-gold-text);
+}
+
+.layer[data-style='gold'] .confetti > i[data-c='1'] { background: var(--app-gold-edge); }
+.layer[data-style='gold'] .confetti > i[data-c='2'] { background: var(--app-gold-hi); }
+
+/* The engraved frame: only with depth. */
+.frame {
+  display: none;
+}
+
+/* Depth (Green · depth, Gold): a bevelled edge, an engraved inner frame, embossed text, a tilt, a deeper shadow, and
+   its shadow on the floor under it, shrinking as the card floats up. */
+.layer:is([data-style='depth'], [data-style='gold']) .cardWrap {
+  filter:
+    drop-shadow(0 var(--l3-spacing-04) var(--l3-spacing-06) color-mix(in srgb, var(--l3-static-black) 18%, transparent))
+    drop-shadow(0 var(--l3-spacing-20) var(--l3-spacing-24) color-mix(in srgb, var(--fx-deep) 40%, transparent));
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .card {
+  rotate: -4deg;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
+    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .frame {
+  position: absolute;
+  inset: var(--l3-spacing-08);
+  display: block;
+  border: 1px solid color-mix(in srgb, var(--l3-static-black) 22%, transparent); /* 1px hairline, cut in */
+  border-radius: var(--l3-radius-12);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent), inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent); /* 1px: the light catching the cut */
+  pointer-events: none;
+}
+
+.layer[data-style='depth'] .card {
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed into the card */
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .stage::after {
+  position: absolute;
+  top: calc(100% + var(--l3-spacing-24));
+  right: 18%;
+  left: 18%;
+  height: var(--l3-spacing-16);
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--l3-static-black) 30%, transparent), transparent);
+  content: '';
+  animation:
+    fadeIn 650ms var(--l3-motion-easing-decelerate) 150ms both,
+    floor 3400ms var(--l3-motion-easing-standard) calc(var(--reveal) + 1200ms) infinite alternate;
+}
+
+/* Gold: a metallic ticket with brushed lines; dark engraved ink with a light edge under it. */
+.layer[data-style='gold'] .card {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
+    var(--app-gold-metal);
+  color: var(--app-gold-ink);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
+}
+
+.layer[data-style='gold'] .pattern {
+  background:
+    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--app-gold-ink) 12%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
+    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--app-gold-ink) 9%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
+}
+
+.layer[data-style='gold'] .shine {
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--app-gold-hi) 70%, transparent), transparent);
+}
+
+.layer[data-style='gold'] .tear {
+  border-top-color: color-mix(in srgb, var(--app-gold-ink) 40%, transparent);
+}
+
+.layer[data-style='gold'] .seal {
+  background: color-mix(in srgb, var(--app-gold-ink) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-gold-ink) 35%, transparent), 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 60%, transparent); /* 1px hairlines */
+}
+
+.layer[data-style='gold'] .frame {
+  border-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px */
+}
+
+@keyframes floor {
+  to { opacity: 0.6; transform: scaleX(0.85); }
+}
+
+/* Gold, softer (7 Dec, the user: "the middle shine is too much… a little blur on the colour layer, very little"; then "make all golden cards softer"): the
+   colour is its own layer under the words (::before, a little blurred, overhanging so the card's edge stays crisp),
+   and the bevel is redrawn over it (::after). */
+.layer[data-style='gold'] .card {
+  isolation: isolate;
+}
+
+.layer[data-style='gold'] .card::before {
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--l3-spacing-12));
+  background: var(--app-gold-metal);
+  filter: blur(var(--l3-spacing-04));
+  content: '';
+}
+
+.layer[data-style='gold'] .card::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
+    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
+  pointer-events: none;
+  content: '';
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+}
+
+@keyframes fadeOut {
+  to { opacity: 0; }
+}
+
+@keyframes sinkDown {
+  to { opacity: 0; transform: translateY(var(--l3-spacing-32)); }
+}
+
+@keyframes turn {
+  to { transform: rotate(1turn); }
+}
+
+/* Grey rays: in with the page, out at the unlock. */
+@keyframes raysOff {
+  0% { opacity: 0; }
+  25%, 90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes glowIn {
+  0%, 45% { opacity: 0; transform: scale(0.6); }
+  85% { opacity: 0.35; transform: scale(0.8); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes breathe {
+  to { opacity: 0.75; transform: scale(1.06); }
+}
+
+@keyframes flash {
+  0% { opacity: 0; transform: scale(0.3); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.7); }
+}
+
+@keyframes ring {
+  0% { opacity: 0; transform: scale(0.4); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: scale(2.4); }
+}
+
+@keyframes spark {
+  0% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-64))) scaleY(0.4); }
+  20% { opacity: 1; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96))) scaleY(1); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96) * 1.6)) scaleY(0.3); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(var(--l3-spacing-48)) scale(0.85); }
+}
+
+@keyframes pop {
+  35% { transform: scale(1.1); }
+}
+
+@keyframes bob {
+  to { transform: translateY(calc(-1 * var(--l3-spacing-08))); }
+}
+
+/* Charging: a tight shake that builds. */
+@keyframes charge {
+  0%, 100% { transform: none; }
+  15% { transform: rotate(-1deg); }
+  30% { transform: rotate(1.5deg); }
+  45% { transform: rotate(-2deg) scale(1.01); }
+  60% { transform: rotate(2.5deg) scale(1.02); }
+  75% { transform: rotate(-3deg) scale(1.03); }
+  90% { transform: rotate(2deg) scale(1.03); }
+}
+
+/* Grey → colour, with a bright beat in between. */
+@keyframes unlock {
+  0% { filter: grayscale(1) brightness(0.9); }
+  40% { filter: grayscale(0) brightness(1.5); }
+  100% { filter: none; }
+}
+
+@keyframes unblur {
+  from { filter: blur(var(--l3-spacing-08)); }
+}
+
+@keyframes confetti {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.4); }
+  2% { opacity: 1; }
+  30% { transform: translate(calc(var(--x) * var(--l3-spacing-04)), calc(var(--y) * var(--l3-spacing-04))) rotate(calc(var(--spin) * 0.4)) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--x) * var(--l3-spacing-04) * 1.25), calc((var(--y) + var(--fall)) * var(--l3-spacing-04))) rotate(var(--spin)) scale(1); }
+}
+
+@keyframes shine {
+  0% { transform: translateX(-130%) skewX(-14deg); }
+  35%, 100% { transform: translateX(330%) skewX(-14deg); }
+}
+
+@keyframes textIn {
+  from { opacity: 0; filter: blur(var(--l3-spacing-06)); transform: translateY(var(--l3-spacing-12)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .layer *,
+  .layer *::before,
+  .layer *::after {
+    animation: none !important;
+  }
+}
+```
+
+### `src/flows/stocks/archive/DepositRewardReveal.tsx`
+
+```tsx
+/**
+ * The reward takeover, V3: the reveal (7 Dec, the user, after a sports app's "badge unlocked" video: a locked badge
+ * charges up, flashes, turns to colour with confetti, rays and the name under it). Full screen over Home, not a sheet;
+ * one reveal, because there is one thing to show: ₹5,000 of free brokerage. Pick V1 / V2 / V3 in the prototype
+ * settings (Home → Reward sheet look).
+ *
+ * Plays once as it opens (REVEAL_MS is the flash):
+ *  1. the page dims to its own surface, grey rays turn slowly; the reward card rises in, locked (grey; no lock icon on
+ *     it — 7 Dec, the user);
+ *  2. it charges: a small shake, a green glow building behind it;
+ *  3. the flash: a bloom, a shock ring, sparks shooting out; the card snaps to colour with a pop, ₹0 →
+ *     ₹5,000 counts up, confetti bursts out and falls, the rays turn green;
+ *  4. "Reward unlocked", "Free brokerage unlocked" and the line under it fade in, then Claim now.
+ * The card: success green, a fine guilloche pattern like a banknote, a discount seal, "Welcome reward", ₹5,000 free
+ * brokerage; a perforation with notches; under it the orders at ₹0 and the amount to add. A shine passes over it now
+ * and then.
+ * Claim now (primary: it opens the claim sheet, no money moves yet) → the claim sheet; ✕ or Esc → Home. Both play
+ * the closing animation first. The nav bar takes the page colour (data-nav-surface="primary").
+ * Reduced motion: the unlocked card and the text in place, no confetti.
+ * FLAG: hand-made overlay, card, confetti and rays (no L3 celebration / reward card).
+ */
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { msClose, msPercentDiscountFill } from '@l3/icons/material'
+import { formatInr } from '../../../shared/money'
+import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
+import { useCountUp } from '../components/DepositOfferCard'
+import { t } from '../copy'
+import type { RewardCardStyle } from '../components/rewardCardStyle'
+import styles from './DepositRewardReveal.module.css'
+
+const inr = (n: number) => formatInr(n, { decimals: 0 })
+const CLOSE_MS = 260
+/** When the card unlocks (ms after opening): the flash, the colour, the count-up and the confetti. Keep in step with
+ *  --reveal in the CSS. */
+const REVEAL_MS = 1500
+const TITLE_ID = 'deposit-reward-reveal-title'
+const SPARKS = 12
+const CONFETTI = 44
+
+type Piece = { x: number, y: number, fall: number, spin: number, delay: number, dur: number, colour: number, round: boolean }
+
+/** The confetti, spread evenly round the card with a little jitter: where each piece flies, how far it then falls. */
+function makeConfetti(): Piece[] {
+  return Array.from({ length: CONFETTI }, (_, i) => {
+    const angle = (i / CONFETTI) * Math.PI * 2 + Math.random() * 0.4
+    const reach = 18 + Math.random() * 26 // in steps of 4 (spacing-04): 72 to 176 out
+    return {
+      x: Math.cos(angle) * reach,
+      y: Math.sin(angle) * reach * 0.8 - 8, // a little upward overall, as a burst
+      fall: 30 + Math.random() * 40,
+      spin: (Math.random() - 0.5) * 900,
+      delay: Math.random() * 120,
+      dur: 2000 + Math.random() * 1200,
+      colour: i % 4,
+      round: i % 5 === 0,
+    }
+  })
+}
+
+export function DepositRewardReveal({ onClaim, onClose, cardStyle = 'green' }: {
+  /** Green, green with depth, or gold (Home → Reward card style). */
+  cardStyle?: RewardCardStyle
+  /** Claim now → the claim sheet over Home. */
+  onClaim: () => void
+  /** ✕ / Esc → Home. */
+  onClose: () => void
+}) {
+  const [closing, setClosing] = useState(false)
+  const leave = (then: () => void) => {
+    if (closing) return
+    setClosing(true)
+    window.setTimeout(then, CLOSE_MS)
+  }
+  const free = freeBrokerageFor(offerDefault)
+  const shown = useCountUp(free, REVEAL_MS)
+  const confetti = useMemo(makeConfetti, [])
+  const close = useRef<HTMLButtonElement>(null)
+  useEffect(() => { close.current?.focus({ preventScroll: true }) }, [])
+
+  return (
+    <div className={styles.layer} data-style={cardStyle} data-closing={closing || undefined} data-nav-surface="primary" onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
+      <div className={styles.bg} aria-hidden="true" />
+      <button ref={close} type="button" className={styles.close} onClick={() => leave(onClose)} aria-label={t('takeover.close')}>
+        <Icon icon={msClose} size={18} />
+      </button>
+      <section className={styles.content} role="dialog" aria-modal="true" aria-labelledby={TITLE_ID}>
+        <div className={styles.stage}>
+          <span className={styles.raysOff} aria-hidden="true" />
+          <span className={styles.raysOn} aria-hidden="true" />
+          <span className={styles.glow} aria-hidden="true" />
+          <span className={styles.flash} aria-hidden="true" />
+          <span className={styles.ring} aria-hidden="true" />
+          <span className={styles.ring} data-late aria-hidden="true" />
+          <span className={styles.sparks} aria-hidden="true">
+            {Array.from({ length: SPARKS }, (_, i) => <i key={i} style={{ '--a': `${(i * 360) / SPARKS}deg` } as CSSProperties} />)}
+          </span>
+          <div className={styles.float}>
+            <div className={styles.cardWrap}>
+              <div className={styles.card} data-replay /* tap: play again (Home) */>
+                <span className={styles.pattern} aria-hidden="true" />
+                <span className={styles.frame} aria-hidden="true" />
+                <span className={styles.shine} aria-hidden="true" />
+                <span className={styles.seal} aria-hidden="true"><Icon icon={msPercentDiscountFill} size={20} /></span>
+                <p className={styles.cardLabel}>{t('claim.eyebrow')}</p>
+                <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
+                <p className={styles.noun}>{t('claim.noun')}</p>
+                <span className={styles.tear} aria-hidden="true" />
+                <div className={styles.cardBottom}>
+                  <div>
+                    <p className={styles.value}>{freeOrdersFor(offerDefault).toLocaleString('en-IN')}</p>
+                    <p className={styles.key}>{t('reveal.orders')}</p>
+                  </div>
+                  <div data-end>
+                    <p className={styles.value}>{t('reveal.add', { amount: inr(offerDefault) })}</p>
+                    <p className={styles.key}>{t('reveal.addTail')}</p>{/* "250 / Orders at ₹0", "Add ₹5,000 / to claim it" (7 Dec, the user) */}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <span className={styles.confetti} aria-hidden="true">
+            {confetti.map((p, i) => (
+              <i
+                key={i}
+                data-c={p.colour}
+                data-round={p.round || undefined}
+                style={{ '--x': p.x, '--y': p.y, '--fall': p.fall, '--spin': `${p.spin}deg`, '--d': `${p.delay}ms`, '--dur': `${p.dur}ms` } as CSSProperties}
+              />
+            ))}
+          </span>
+        </div>
+        <div className={styles.text}>
+          <p className={styles.eyebrow}>{t('reveal.eyebrow')}</p>
+          <h2 id={TITLE_ID} className={styles.title}>{t('takeover.title')}</h2>
+          <p className={styles.sub}>{t('takeover.sub', { add: inr(offerDefault), free: inr(free), count: freeOrdersFor(offerDefault).toLocaleString('en-IN') })}</p>
+        </div>
+      </section>
+      <div className={styles.dock}>
+        <Button variant="primary" size="lg" fullWidth onClick={() => leave(onClaim)}>{t('claim.cta')}</Button>
+      </div>
+    </div>
+  )
+}
+```
+
+### `src/flows/stocks/archive/DepositRewardSpin.module.css`
+
+```css
+/*
+ * The reward takeover V6, the spin (DepositRewardSpin.tsx): full screen in the page's own surface; a starburst of
+ * accent rays, then the V4 card spins in from a point, washed out by the light, a shock ring racing out; it lands
+ * square, once (no wobble), its colour comes back, its words fade in and the amount counts up. The text under it, Claim
+ * now at the bottom. After a shopping app's red-packet reveal (7 Dec, the user).
+ * Base styles are the END state (what reduced motion shows); every animation plays from its start with fill `both`.
+ * FLAG: hand-made overlay, card, rays and rings (no L3 celebration). Tokens only; masks are alpha only (black is not a
+ * colour on screen).
+ */
+.layer {
+  --reveal: 800ms; /* the card lands: keep in step with REVEAL_MS */
+  /* The accent every effect is drawn in: success green, or gold (data-style="gold"). */
+  --fx: var(--l3-surface-accent-success-default);
+  --fx-deep: var(--l3-content-accent-success-default);
+  --fx-light: var(--l3-surface-accent-success-light);
+  --fx-text: var(--l3-content-accent-success-default);
+  position: absolute;
+  z-index: var(--app-layer-sheet);
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bg {
+  position: absolute;
+  inset: 0;
+  background: var(--l3-surface-primary); /* full screen: Home is gone, not dimmed */
+  animation: fadeIn 200ms var(--l3-motion-easing-standard) both;
+}
+
+.close {
+  position: absolute;
+  z-index: 2;
+  top: var(--l3-spacing-16);
+  right: var(--l3-spacing-16);
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-32);
+  height: var(--l3-size-32);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light);
+  color: var(--l3-content-primary);
+  cursor: pointer;
+  animation: fadeIn 300ms var(--l3-motion-easing-standard) calc(var(--reveal) + 600ms) both;
+}
+
+.content {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--l3-spacing-40);
+  padding: var(--l3-spacing-48) var(--l3-spacing-24) 0;
+}
+
+/* The stage: the card, with every effect centred on it. */
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--l3-spacing-96) * 3 + var(--l3-spacing-24));
+}
+
+.rays,
+.glow,
+.flash,
+.ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+}
+
+/* Rays: thin beams fanning out from the card, fading at their ends, turning slowly. They burst out first — big, bright
+   — and calm down as the card lands (scale and filter, so the turn keeps the transform). */
+.rays {
+  width: calc(var(--l3-spacing-96) * 6); /* reduced from 7 and about half as strong (7 Dec, the user: reduce the rays) */
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -3) 0 0 calc(var(--l3-spacing-96) * -3);
+  border-radius: var(--l3-radius-full);
+  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 22%, transparent) 0 5deg, transparent 5deg 15deg);
+  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 72%);
+  mask: radial-gradient(closest-side, black 10%, transparent 72%);
+  animation:
+    raysBurst calc(var(--reveal) + 500ms) var(--l3-motion-easing-decelerate) both,
+    turn 60s linear infinite;
+}
+
+/* The light behind the card: grows with it, full once it lands; it breathes after. */
+.glow {
+  width: calc(var(--l3-spacing-96) * 4);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -2) 0 0 calc(var(--l3-spacing-96) * -2);
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--fx) 55%, transparent), color-mix(in srgb, var(--fx) 15%, transparent) 60%, transparent);
+  animation:
+    glowIn calc(var(--reveal) + 200ms) var(--l3-motion-easing-standard) both,
+    breathe 2800ms var(--l3-motion-easing-standard) calc(var(--reveal) + 400ms) infinite alternate;
+}
+
+/* The flash: the starburst's bright core, before the card. */
+.flash {
+  width: calc(var(--l3-spacing-96) * 3);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -1.5) 0 0 calc(var(--l3-spacing-96) * -1.5);
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(closest-side, var(--fx-light), color-mix(in srgb, var(--fx) 50%, transparent) 50%, transparent);
+  opacity: 0;
+  animation: flash 650ms var(--l3-motion-easing-decelerate) 60ms both;
+}
+
+/* The shock rings: a circle racing out from the card. */
+.ring {
+  width: calc(var(--l3-spacing-96) * 2);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -1) 0 0 calc(var(--l3-spacing-96) * -1);
+  border: 2px solid var(--fx); /* 2px hairline */
+  border-radius: var(--l3-radius-full);
+  opacity: 0;
+  animation: ring 900ms var(--l3-motion-easing-decelerate) 160ms both; /* as the card appears */
+}
+
+.ring[data-late] {
+  border-width: 1px; /* 1px hairline */
+  animation-duration: 1200ms;
+  animation-delay: calc(var(--reveal) - 100ms); /* as it lands */
+}
+
+/* The bob once it has landed. */
+.float {
+  animation: bob 3400ms var(--l3-motion-easing-standard) calc(var(--reveal) + 1200ms) infinite alternate;
+}
+
+/* Spins in from a point: a turn and a bit about its upright axis, growing to full size, landing square, once. */
+.cardWrap {
+  filter: drop-shadow(0 var(--l3-spacing-12) var(--l3-spacing-24) color-mix(in srgb, var(--fx) 35%, transparent));
+  animation: spinIn calc(var(--reveal) + 250ms) linear 100ms both;
+}
+
+/*
+ * The card: success green with a banknote-like guilloche, a seal floating in the top right, the label and amount
+ * together, a perforation with a notch on each side, and the details under it. 20 on all four sides, and 20 either
+ * side of the perforation. As V3's card, without the lock and the grey.
+ */
+.card {
+  /* The perforation's line: the padding, the label, the amount, the noun, then 20. */
+  --tear: calc(var(--l3-spacing-20) + var(--l3-text-heading-12-line-height) + var(--l3-spacing-04) + var(--l3-text-heading-36-line-height) + var(--l3-text-heading-16-line-height) + var(--l3-spacing-20));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--l3-spacing-20);
+  overflow: hidden;
+  border-radius: var(--l3-radius-20);
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--l3-static-white) 22%, transparent), transparent 55%),
+    linear-gradient(140deg, var(--fx), color-mix(in srgb, var(--fx) 65%, var(--fx-deep)));
+  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
+  -webkit-mask:
+    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
+  animation: overexposed calc(var(--reveal) + 250ms) linear 100ms both; /* washed out by the light, colour back as it lands */
+}
+
+/* The words come once it has landed (while it spins it's a blank card; its back would read mirrored). */
+.seal,
+.cardLabel,
+.noun,
+.tear,
+.cardBottom {
+  animation: wordsIn 300ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 50ms) both; /* once it has landed */
+}
+
+/* Guilloche: two sets of fine rings, from the top right and the bottom left, fading toward the middle. */
+.pattern {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--l3-static-white) 14%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
+    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--l3-static-white) 10%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
+  -webkit-mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
+  mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
+  pointer-events: none;
+}
+
+/* A shine passing over the card, now and then. */
+.shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--l3-static-white) 35%, transparent), transparent);
+  transform: translateX(-130%) skewX(-14deg);
+  pointer-events: none;
+  animation: shine 4200ms var(--l3-motion-easing-standard) calc(var(--reveal) + 500ms) infinite;
+}
+
+.cardLabel,
+.amount,
+.noun,
+.key,
+.value {
+  position: relative;
+  margin: 0;
+}
+
+.cardLabel {
+  font: var(--l3-text-heading-12);
+  opacity: 0.9;
+}
+
+/* The seal: a discount badge in a ring, floating on the top-right padding edge, out of the text's flow. */
+.seal {
+  position: absolute;
+  top: var(--l3-spacing-20);
+  right: var(--l3-spacing-20);
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-40);
+  height: var(--l3-size-40);
+  border-radius: var(--l3-radius-full);
+  background: color-mix(in srgb, var(--l3-static-white) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l3-static-white) 45%, transparent); /* 1px hairline */
+}
+
+.amount {
+  margin-top: var(--l3-spacing-04);
+  font: var(--l3-text-heading-36);
+  font-variant-numeric: tabular-nums;
+  animation:
+    wordsIn 300ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 50ms) both,
+    unblur 400ms var(--l3-motion-easing-decelerate) var(--reveal) both; /* sharpens as it counts up */
+}
+
+.noun {
+  margin-bottom: var(--l3-spacing-40); /* 20 above the perforation, 20 below */
+  font: var(--l3-text-heading-16);
+  opacity: 0.9;
+}
+
+/* The perforation, notch to notch. */
+.tear {
+  position: absolute;
+  top: var(--tear);
+  right: var(--l3-spacing-16);
+  left: var(--l3-spacing-16);
+  border-top: 1px dashed color-mix(in srgb, var(--l3-static-white) 50%, transparent); /* 1px hairline */
+}
+
+.cardBottom {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+}
+
+.cardBottom > [data-end] {
+  text-align: end;
+}
+
+.key {
+  font: var(--l3-text-description-10);
+  opacity: 0.8;
+}
+
+.value {
+  font: var(--l3-text-heading-14);
+  font-variant-numeric: tabular-nums;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  text-align: center;
+}
+
+.eyebrow,
+.title,
+.sub {
+  margin: 0;
+  animation: textIn 600ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 250ms + var(--i, 0) * 120ms) both;
+}
+
+.eyebrow {
+  color: var(--fx-text);
+  font: var(--l3-text-heading-14);
+}
+
+.title {
+  --i: 1;
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-28);
+}
+
+.sub {
+  --i: 2;
+  max-width: calc(var(--l3-spacing-96) * 3);
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-14);
+}
+
+.dock {
+  position: relative;
+  padding: var(--l3-spacing-16);
+  animation: textIn 500ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 700ms) both;
+}
+
+/* Closing: everything fades and drops a little. */
+.layer[data-closing] .bg,
+.layer[data-closing] .close,
+.layer[data-closing] .dock {
+  animation: fadeOut 260ms var(--l3-motion-easing-standard) both;
+}
+
+.layer[data-closing] .content {
+  animation: sinkDown 260ms var(--l3-motion-easing-standard) both;
+}
+
+/* ── Card style (Home → Reward card style). Green is the base above. ── */
+.layer[data-style='gold'] {
+  --fx: var(--app-gold-fx);
+  --fx-deep: var(--app-gold-edge);
+  --fx-light: var(--app-gold-hi);
+  --fx-text: var(--app-gold-text);
+}
+
+/* The engraved frame: only with depth. */
+.frame {
+  display: none;
+}
+
+/* Depth (Green · depth, Gold): a bevelled edge, an engraved inner frame, embossed text, a tilt, a deeper shadow. No
+   floor shadow under it (as V5). */
+.layer:is([data-style='depth'], [data-style='gold']) .cardWrap {
+  filter:
+    drop-shadow(0 var(--l3-spacing-04) var(--l3-spacing-06) color-mix(in srgb, var(--l3-static-black) 18%, transparent))
+    drop-shadow(0 var(--l3-spacing-20) var(--l3-spacing-24) color-mix(in srgb, var(--fx-deep) 40%, transparent));
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .card {
+  rotate: -4deg;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
+    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .frame {
+  position: absolute;
+  inset: var(--l3-spacing-08);
+  display: block;
+  border: 1px solid color-mix(in srgb, var(--l3-static-black) 22%, transparent); /* 1px hairline, cut in */
+  border-radius: var(--l3-radius-12);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent), inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent); /* 1px: the light catching the cut */
+  pointer-events: none;
+}
+
+.layer[data-style='depth'] .card {
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed into the card */
+}
+
+
+/* Gold: a metallic ticket with brushed lines; dark engraved ink with a light edge under it. */
+.layer[data-style='gold'] .card {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
+    var(--app-gold-metal);
+  color: var(--app-gold-ink);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
+}
+
+.layer[data-style='gold'] .pattern {
+  background:
+    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--app-gold-ink) 12%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
+    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--app-gold-ink) 9%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
+}
+
+.layer[data-style='gold'] .shine {
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--app-gold-hi) 70%, transparent), transparent);
+}
+
+.layer[data-style='gold'] .tear {
+  border-top-color: color-mix(in srgb, var(--app-gold-ink) 40%, transparent);
+}
+
+.layer[data-style='gold'] .seal {
+  background: color-mix(in srgb, var(--app-gold-ink) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-gold-ink) 35%, transparent), 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 60%, transparent); /* 1px hairlines */
+}
+
+.layer[data-style='gold'] .frame {
+  border-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px */
+}
+
+/* Gold, softer (7 Dec, the user: "the middle shine is too much… a little blur on the colour layer, very little"; then "make all golden cards softer"): the
+   colour is its own layer under the words (::before, a little blurred, overhanging so the card's edge stays crisp),
+   and the bevel is redrawn over it (::after). */
+.layer[data-style='gold'] .card {
+  isolation: isolate;
+}
+
+.layer[data-style='gold'] .card::before {
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--l3-spacing-12));
+  background: var(--app-gold-metal);
+  filter: blur(var(--l3-spacing-04));
+  content: '';
+}
+
+.layer[data-style='gold'] .card::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
+    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
+  pointer-events: none;
+  content: '';
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+}
+
+@keyframes fadeOut {
+  to { opacity: 0; }
+}
+
+@keyframes sinkDown {
+  to { opacity: 0; transform: translateY(var(--l3-spacing-32)); }
+}
+
+@keyframes turn {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes glowIn {
+  0%, 45% { opacity: 0; transform: scale(0.6); }
+  85% { opacity: 0.35; transform: scale(0.8); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes breathe {
+  to { opacity: 0.75; transform: scale(1.06); }
+}
+
+@keyframes flash {
+  0% { opacity: 0; transform: scale(0.3); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.7); }
+}
+
+@keyframes ring {
+  0% { opacity: 0; transform: scale(0.4); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: scale(2.4); }
+}
+
+/* The starburst: rays out from a point, at full strength while the card spins, calmer once it lands. */
+@keyframes raysBurst {
+  0% { opacity: 0; scale: 0.2; filter: brightness(1.6); }
+  15% { opacity: 1; }
+  55% { scale: 1.08; filter: brightness(1.6); }
+  100% { opacity: 0.6; scale: 1; filter: none; }
+}
+
+/* The spin (100 → reveal + 350): from a point to full size through a turn and a bit — edge on at 90° and 270° — and
+   it lands square at about the reveal and stays there: one spin, no wobble or turn back once its words show (7 Dec,
+   the user). Only the size settles after. (Stops for --reveal 800.) */
+@keyframes spinIn {
+  0% { opacity: 0; transform: perspective(calc(var(--l3-spacing-96) * 8)) rotateY(-30deg) scale(0.05); animation-timing-function: var(--l3-motion-easing-decelerate); }
+  8% { opacity: 1; }
+  70% { transform: perspective(calc(var(--l3-spacing-96) * 8)) rotateY(360deg) scale(1.03); animation-timing-function: var(--l3-motion-easing-standard); }
+  100% { opacity: 1; transform: perspective(calc(var(--l3-spacing-96) * 8)) rotateY(360deg) scale(1); } /* stays at 360 (= square): to none would turn it back a whole turn */
+}
+
+/* Washed out by the light while it spins; its colour back as it lands. */
+@keyframes overexposed {
+  0%, 45% { filter: brightness(1.3) saturate(0.55); } /* pale, not white: it still reads on a light page */
+  100% { filter: none; }
+}
+
+@keyframes wordsIn {
+  from { opacity: 0; }
+}
+
+@keyframes bob {
+  to { transform: translateY(calc(-1 * var(--l3-spacing-08))); }
+}
+
+@keyframes unblur {
+  from { filter: blur(var(--l3-spacing-08)); }
+}
+
+@keyframes shine {
+  0% { transform: translateX(-130%) skewX(-14deg); }
+  35%, 100% { transform: translateX(330%) skewX(-14deg); }
+}
+
+@keyframes textIn {
+  from { opacity: 0; filter: blur(var(--l3-spacing-06)); transform: translateY(var(--l3-spacing-12)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .layer *,
+  .layer *::before,
+  .layer *::after {
+    animation: none !important;
+  }
+}
+```
+
+### `src/flows/stocks/archive/DepositRewardSpin.tsx`
+
+```tsx
+/**
+ * The reward takeover, V6: the spin (7 Dec, the user, after a shopping app's red-packet reveal: a burst of golden light,
+ * the packet spinning in from nothing, washed out by the light, settling into colour, then the amount counting up).
+ * The V4 card, no envelope. Pick V1–V6 in the prototype settings (Home → Reward sheet look).
+ *
+ * Plays once as it opens (REVEAL_MS is when the card lands):
+ *  1. the page fills with its own surface; a starburst of accent rays bursts out from the middle with a bright core;
+ *  2. the card spins in from a point — a turn and a bit about its upright axis, growing to full size, overexposed
+ *     (almost white) by the light; a shock ring races out;
+ *  3. it lands square, once (no wobble or turn back: 7 Dec, the user), as the light leaves it and its colour comes
+ *     back; its words fade in and ₹0 → ₹5,000 counts up; the rays calm down and keep turning;
+ *  4. "Reward unlocked", "Free brokerage unlocked" and the line under it fade in, then Claim now.
+ * Claim now (primary: it opens the claim sheet, no money moves yet) → the claim sheet; ✕ or Esc → Home. Both play
+ * the closing animation first. The nav bar takes the page colour (data-nav-surface="primary").
+ * Reduced motion: the card and the text in place.
+ * FLAG: hand-made overlay, card, rays and ring (no L3 celebration / reward card).
+ */
+import { useEffect, useRef, useState } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { msClose, msPercentDiscountFill } from '@l3/icons/material'
+import { formatInr } from '../../../shared/money'
+import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
+import { useCountUp } from '../components/DepositOfferCard'
+import { t } from '../copy'
+import type { RewardCardStyle } from '../components/rewardCardStyle'
+import styles from './DepositRewardSpin.module.css'
+
+const inr = (n: number) => formatInr(n, { decimals: 0 })
+const CLOSE_MS = 260
+/** When the card lands (ms after opening): its words, the count-up. Keep in step with --reveal in the CSS. */
+const REVEAL_MS = 800
+const TITLE_ID = 'deposit-reward-spin-title'
+
+export function DepositRewardSpin({ onClaim, onClose, cardStyle = 'green' }: {
+  /** Green, green with depth, or gold (Home → Reward card style). */
+  cardStyle?: RewardCardStyle
+  /** Claim now → the claim sheet over Home. */
+  onClaim: () => void
+  /** ✕ / Esc → Home. */
+  onClose: () => void
+}) {
+  const [closing, setClosing] = useState(false)
+  const leave = (then: () => void) => {
+    if (closing) return
+    setClosing(true)
+    window.setTimeout(then, CLOSE_MS)
+  }
+  const free = freeBrokerageFor(offerDefault)
+  const shown = useCountUp(free, REVEAL_MS)
+  const close = useRef<HTMLButtonElement>(null)
+  useEffect(() => { close.current?.focus({ preventScroll: true }) }, [])
+
+  return (
+    <div className={styles.layer} data-style={cardStyle} data-closing={closing || undefined} data-nav-surface="primary" onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
+      <div className={styles.bg} aria-hidden="true" />
+      <button ref={close} type="button" className={styles.close} onClick={() => leave(onClose)} aria-label={t('takeover.close')}>
+        <Icon icon={msClose} size={18} />
+      </button>
+      <section className={styles.content} role="dialog" aria-modal="true" aria-labelledby={TITLE_ID}>
+        <div className={styles.stage}>
+          <span className={styles.rays} aria-hidden="true" />
+          <span className={styles.glow} aria-hidden="true" />
+          <span className={styles.flash} aria-hidden="true" />
+          <span className={styles.ring} aria-hidden="true" />
+          <span className={styles.ring} data-late aria-hidden="true" />
+          <div className={styles.float}>
+            <div className={styles.cardWrap}>
+              <div className={styles.card} data-replay /* tap: play again (Home) */>
+                <span className={styles.pattern} aria-hidden="true" />
+                <span className={styles.frame} aria-hidden="true" />
+                <span className={styles.shine} aria-hidden="true" />
+                <span className={styles.seal} aria-hidden="true"><Icon icon={msPercentDiscountFill} size={20} /></span>
+                <p className={styles.cardLabel}>{t('claim.eyebrow')}</p>
+                <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
+                <p className={styles.noun}>{t('claim.noun')}</p>
+                <span className={styles.tear} aria-hidden="true" />
+                <div className={styles.cardBottom}>
+                  <div>
+                    <p className={styles.value}>{freeOrdersFor(offerDefault).toLocaleString('en-IN')}</p>
+                    <p className={styles.key}>{t('reveal.orders')}</p>
+                  </div>
+                  <div data-end>
+                    <p className={styles.value}>{t('reveal.add', { amount: inr(offerDefault) })}</p>
+                    <p className={styles.key}>{t('reveal.addTail')}</p>{/* "250 / Orders at ₹0", "Add ₹5,000 / to claim it" (7 Dec, the user) */}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className={styles.text}>
+          <p className={styles.eyebrow}>{t('reveal.eyebrow')}</p>
+          <h2 id={TITLE_ID} className={styles.title}>{t('takeover.title')}</h2>
+          <p className={styles.sub}>{t('takeover.sub', { add: inr(offerDefault), free: inr(free), count: freeOrdersFor(offerDefault).toLocaleString('en-IN') })}</p>
+        </div>
+      </section>
+      <div className={styles.dock}>
+        <Button variant="primary" size="lg" fullWidth onClick={() => leave(onClaim)}>{t('claim.cta')}</Button>
+      </div>
+    </div>
+  )
+}
+```
+
+### `src/flows/stocks/archive/DepositRewardTakeover.module.css`
+
+```css
+/*
+ * The reward takeover (DepositRewardTakeover.tsx): Home dimmed, a green light rising from the bottom edge, the offer
+ * floating on it — no white sheet. Success green throughout (the V5 / V6 banners' colour).
+ * FLAG: hand-made overlay, glow, rays and ticket instead of L3 BottomSheet / Overlay (no promo takeover in L3). Tokens
+ * only; masks are alpha only (black is not a colour on screen).
+ */
+.layer {
+  /* The accent the light, rays and ticket are drawn in: success green, or gold (data-style="gold"). --fx-light is the
+     flat bottom edge, the nav bar's colour (data-nav-surface success-light / warning-light). */
+  --fx: var(--l3-surface-accent-success-default);
+  --fx-light: var(--l3-surface-accent-success-light);
+  --fx-text: var(--l3-content-accent-success-default);
+  position: absolute;
+  z-index: var(--app-layer-sheet);
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+/* Home, dimmed with the page's own surface (as the US intro does). */
+.dim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--l3-surface-primary) 70%, transparent);
+  animation: fadeIn 300ms var(--l3-motion-easing-standard) both;
+}
+
+/* The light (green, or gold): rising from the bottom edge (flat --fx-light there, like the nav bar under it), fading up into
+   the dimmed Home. */
+.glow {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 78%;
+  background:
+    radial-gradient(90% 45% at 50% 55%, color-mix(in srgb, var(--fx) 40%, transparent), transparent 70%), /* brightest behind the ticket; the bottom edge stays flat --fx-light, the nav bar's colour */
+    linear-gradient(transparent, var(--fx-light) 45%, var(--fx-light));
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  animation: glowUp 700ms var(--l3-motion-easing-decelerate) 60ms both;
+}
+
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--l3-spacing-24);
+  padding: var(--l3-spacing-24) var(--l3-spacing-16) var(--l3-spacing-16);
+  animation: panelUp 560ms var(--l3-motion-easing-decelerate) 80ms both;
+}
+
+.close {
+  position: absolute;
+  top: 0;
+  right: var(--l3-spacing-16);
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-32);
+  height: var(--l3-size-32);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light);
+  color: var(--l3-content-primary);
+  cursor: pointer;
+}
+
+/* The ticket on turning rays. */
+.art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding-block: var(--l3-spacing-24);
+}
+
+.rays {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--l3-spacing-96) * 3);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -1.5) 0 0 calc(var(--l3-spacing-96) * -1.5);
+  border-radius: var(--l3-radius-full);
+  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 22%, transparent) 0 8deg, transparent 8deg 16deg);
+  -webkit-mask: radial-gradient(closest-side, black 25%, transparent);
+  mask: radial-gradient(closest-side, black 25%, transparent);
+  animation:
+    fadeIn 600ms var(--l3-motion-easing-standard) 300ms both,
+    turn 30s linear infinite;
+}
+
+/* A coupon with a notch on each side, tilted. */
+.ticket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--l3-spacing-16) var(--l3-spacing-32);
+  border-radius: var(--l3-radius-16);
+  background: var(--fx);
+  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
+  transform: rotate(-6deg);
+  -webkit-mask:
+    radial-gradient(circle var(--l3-spacing-10) at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-10) at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--l3-spacing-10) at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-10) at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
+  animation:
+    ticketIn 650ms var(--l3-motion-easing-ai-pop) 350ms both,
+    ticketFloat 3200ms var(--l3-motion-easing-standard) 1300ms infinite alternate;
+}
+
+.ticketValue {
+  font: var(--l3-text-heading-36);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ticketLabel {
+  font: var(--l3-text-heading-16);
+}
+
+.spark {
+  position: absolute;
+  color: var(--fx-text);
+  font: var(--l3-text-heading-20);
+  opacity: 0;
+  animation: twinkle 1400ms var(--l3-motion-easing-standard) 900ms infinite;
+}
+
+.spark[data-n='1'] { top: var(--l3-spacing-08); right: calc(var(--l3-spacing-16) * -1); }
+.spark[data-n='2'] { bottom: var(--l3-spacing-12); left: calc(var(--l3-spacing-24) * -1); font: var(--l3-text-heading-16); animation-delay: 1300ms; }
+.spark[data-n='3'] { top: var(--l3-spacing-16); left: calc(var(--l3-spacing-12) * -1); font: var(--l3-text-heading-12); animation-delay: 1700ms; }
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-24);
+}
+
+.sub {
+  margin: 0;
+  max-width: calc(var(--l3-spacing-96) * 3);
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-14);
+}
+
+.dock {
+  align-self: stretch;
+}
+
+.title,
+.sub,
+.dock {
+  animation: rise 500ms var(--l3-motion-easing-decelerate) calc(800ms + var(--i) * 100ms) both;
+}
+
+/* Closing: everything sinks back down and fades. */
+.layer[data-closing] .dim,
+.layer[data-closing] .glow {
+  animation: fadeOut 260ms var(--l3-motion-easing-standard) both;
+}
+
+.layer[data-closing] .panel {
+  animation: panelDown 260ms var(--l3-motion-easing-standard) both;
+}
+
+/* ── Card style (Home → Reward card style). Green is the base above. ── */
+.layer[data-style='gold'] {
+  --fx: var(--app-gold-fx);
+  --fx-light: var(--app-gold-wash);
+  --fx-text: var(--app-gold-text);
+}
+
+/* Depth (Green · depth, Gold): the ticket gets a bevelled edge, an engraved frame, pressed-in text, and its shadow on
+   the light under it. */
+.layer:is([data-style='depth'], [data-style='gold']) .ticket {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent); /* the thick lower edge */
+  outline: 1px solid color-mix(in srgb, var(--l3-static-black) 22%, transparent); /* 1px: the engraved frame */
+  outline-offset: calc(-1 * var(--l3-spacing-08));
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed in */
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .art::after {
+  position: absolute;
+  bottom: calc(-1 * var(--l3-spacing-04));
+  left: 50%;
+  width: calc(var(--l3-spacing-96) * 2);
+  height: var(--l3-spacing-16);
+  margin-left: calc(-1 * var(--l3-spacing-96));
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--l3-static-black) 25%, transparent), transparent);
+  content: '';
+  animation:
+    fadeIn 650ms var(--l3-motion-easing-standard) 500ms both,
+    floor 3200ms var(--l3-motion-easing-standard) 1300ms infinite alternate;
+}
+
+/* Gold: a metallic ticket with brushed lines, dark engraved ink. */
+.layer[data-style='gold'] .ticket {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
+    var(--app-gold-metal);
+  color: var(--app-gold-ink);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 80%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--app-gold-edge) 60%, transparent); /* the thick lower edge */
+  outline-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent); /* the engraved frame */
+}
+
+@keyframes floor {
+  to { opacity: 0.6; transform: scaleX(0.85); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+}
+
+@keyframes fadeOut {
+  to { opacity: 0; }
+}
+
+@keyframes glowUp {
+  from { opacity: 0; transform: scaleY(0.3); }
+}
+
+@keyframes panelUp {
+  from { opacity: 0; transform: translateY(var(--l3-spacing-48)); }
+}
+
+@keyframes panelDown {
+  to { opacity: 0; transform: translateY(var(--l3-spacing-48)); }
+}
+
+@keyframes turn {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes ticketIn {
+  from { opacity: 0; transform: translateY(calc(-1 * var(--l3-spacing-48))) scale(0.5) rotate(-30deg); }
+}
+
+@keyframes ticketFloat {
+  to { transform: translateY(calc(-1 * var(--l3-spacing-06))) rotate(-3deg); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.7); }
+  50% { opacity: 1; transform: none; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(var(--l3-spacing-12)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer *,
+  .layer {
+    animation: none !important;
+  }
+
+  .spark {
+    opacity: 1;
+  }
+}
+```
+
+### `src/flows/stocks/archive/DepositRewardTakeover.tsx`
+
+```tsx
+/**
+ * The reward takeover: the first-deposit offer shown over Home the moment the user lands after KYC, every time the app opens (7 Dec, the user:
+ * like the full-width offer a food-delivery app raises from the bottom — "more like a bottom sheet, but not exactly").
+ * Not a white sheet: Home dims, a green light rises from the bottom edge, and the offer floats on it.
+ *
+ * Plays once as it opens:
+ *  1. the light rises, rays start turning;
+ *  2. the ticket drops in, tilted, and counts up ₹0 → ₹5,000 ("free brokerage" under it), sparkles twinkle;
+ *  3. "Free brokerage unlocked", then "Add ₹5,000 and trade 250 orders at ₹0 brokerage", then Claim now rise in.
+ * Claim now (primary: it opens the claim sheet, no money moves yet) → the claim sheet; ✕, the dimmed Home or Esc →
+ * Home, where the banner still carries the offer. Both play the closing animation first.
+ * Reduced motion: everything in place, no movement.
+ * FLAG: hand-made overlay, glow, ticket and rays instead of L3 BottomSheet / Overlay (L3 has no promo takeover), as the
+ * US Stocks intro sheet does.
+ */
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { msClose } from '@l3/icons/material'
+import { formatInr } from '../../../shared/money'
+import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
+import { useCountUp } from '../components/DepositOfferCard'
+import { t } from '../copy'
+import type { RewardCardStyle } from '../components/rewardCardStyle'
+import styles from './DepositRewardTakeover.module.css'
+
+const inr = (n: number) => formatInr(n, { decimals: 0 })
+/** How long the closing animation runs (ms) before the parent unmounts it. */
+const CLOSE_MS = 260
+const TITLE_ID = 'deposit-reward-takeover-title'
+
+export function DepositRewardTakeover({ onClaim, onClose, cardStyle = 'green' }: {
+  /** Green, green with depth, or gold (Home → Reward card style). */
+  cardStyle?: RewardCardStyle
+  /** Claim now → the claim sheet over Home. */
+  onClaim: () => void
+  /** ✕ / the dimmed Home / Esc → Home. */
+  onClose: () => void
+}) {
+  const [closing, setClosing] = useState(false)
+  const leave = (then: () => void) => {
+    if (closing) return
+    setClosing(true)
+    window.setTimeout(then, CLOSE_MS)
+  }
+  const free = freeBrokerageFor(offerDefault)
+  const shown = useCountUp(free, 650)
+  const close = useRef<HTMLButtonElement>(null)
+  useEffect(() => { close.current?.focus({ preventScroll: true }) }, [])
+
+  return (
+    <div className={styles.layer} data-style={cardStyle} data-closing={closing || undefined} onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
+      <div className={styles.dim} onClick={() => leave(onClose)} aria-hidden="true" />
+      <span className={styles.glow} aria-hidden="true" />
+      <section className={styles.panel} data-nav-surface={cardStyle === 'gold' ? 'warning-light' : 'success-light'} role="dialog" aria-modal="true" aria-labelledby={TITLE_ID}>
+        <button ref={close} type="button" className={styles.close} onClick={() => leave(onClose)} aria-label={t('takeover.close')}>
+          <Icon icon={msClose} size={18} />
+        </button>
+        <div className={styles.art} aria-hidden="true">
+          <span className={styles.rays} />
+          <span className={styles.ticket} data-replay /* tap: play again (Home) */>
+            <span className={styles.ticketValue}>{inr(shown)}</span>
+            <span className={styles.ticketLabel}>{t('claim.noun')}</span>
+          </span>
+          <span className={styles.spark} data-n="1">✦</span>
+          <span className={styles.spark} data-n="2">✦</span>
+          <span className={styles.spark} data-n="3">✦</span>
+        </div>
+        <div className={styles.text}>
+          <h2 id={TITLE_ID} className={styles.title} style={{ '--i': 0 } as CSSProperties}>{t('takeover.title')}</h2>
+          <p className={styles.sub} style={{ '--i': 1 } as CSSProperties}>
+            {t('takeover.sub', { add: inr(offerDefault), free: inr(free), count: freeOrdersFor(offerDefault).toLocaleString('en-IN') })}
+          </p>
+        </div>
+        {/* The button straight on the light, no dock behind it (7 Dec, the user). */}
+        <div className={styles.dock} style={{ '--i': 2 } as CSSProperties}>
+          <Button variant="primary" size="lg" fullWidth onClick={() => leave(onClaim)}>{t('claim.cta')}</Button>
+        </div>
+      </section>
+    </div>
+  )
+}
+```
 
 ### `src/flows/stocks/archive/DepositRewardTicket.module.css`
 
@@ -1657,6 +5374,1021 @@ export function DepositRewardTicket({ onClaim, onClose }: {
               </div>
             </div>
           </div>
+        </div>
+        <div className={styles.text}>
+          <p className={styles.eyebrow}>{t('reveal.eyebrow')}</p>
+          <h2 id={TITLE_ID} className={styles.title}>{t('takeover.title')}</h2>
+          <p className={styles.sub}>{t('takeover.sub', { add: inr(offerDefault), free: inr(free), count: freeOrdersFor(offerDefault).toLocaleString('en-IN') })}</p>
+        </div>
+      </section>
+      <div className={styles.dock}>
+        <Button variant="primary" size="lg" fullWidth onClick={() => leave(onClaim)}>{t('claim.cta')}</Button>
+      </div>
+    </div>
+  )
+}
+```
+
+### `src/flows/stocks/archive/DepositRewardUnseal.module.css`
+
+```css
+/*
+ * The reward takeover V5, the unseal (DepositRewardUnseal.tsx): V3's stage (full screen, rays, glow, flash, rings,
+ * sparks, confetti, the same card), but the card is mailed: a white envelope, sealed, pops in; the seal comes off, the
+ * flap swings open, the card rises out of the pocket, then the envelope drops away as the card grows to full size.
+ * (7 Dec, the user, after a travel app's referral, where the card goes INTO an envelope: this is that in reverse.)
+ * Base styles are the END state (what reduced motion shows: the card, no envelope); every animation plays from its
+ * start with fill `both` (the envelope's leaving: `forwards`).
+ * FLAG: hand-made overlay, envelope, card, rays, sparks and confetti (no L3 celebration). Tokens only; masks are alpha
+ * only (black is not a colour on screen).
+ */
+.layer {
+  --reveal: 1900ms; /* the card is out and at full size: keep in step with REVEAL_MS */
+  /* The accent every effect is drawn in: success green, or gold (data-style="gold"). */
+  --fx: var(--l3-surface-accent-success-default);
+  --fx-deep: var(--l3-content-accent-success-default);
+  --fx-light: var(--l3-surface-accent-success-light);
+  --fx-text: var(--l3-content-accent-success-default);
+  position: absolute;
+  z-index: var(--app-layer-sheet);
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bg {
+  position: absolute;
+  inset: 0;
+  background: var(--l3-surface-primary); /* full screen: Home is gone, not dimmed */
+  animation: fadeIn 300ms var(--l3-motion-easing-standard) both;
+}
+
+.close {
+  position: absolute;
+  z-index: 2;
+  top: var(--l3-spacing-16);
+  right: var(--l3-spacing-16);
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-32);
+  height: var(--l3-size-32);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light);
+  color: var(--l3-content-primary);
+  cursor: pointer;
+  animation: fadeIn 300ms var(--l3-motion-easing-standard) calc(var(--reveal) + 600ms) both;
+}
+
+.content {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--l3-spacing-40);
+  padding: var(--l3-spacing-48) var(--l3-spacing-24) 0;
+}
+
+/* The stage: the card, with every effect centred on it. */
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--l3-spacing-96) * 3 + var(--l3-spacing-24));
+}
+
+.raysOff,
+.raysOn,
+.glow,
+.flash,
+.ring,
+.sparks,
+.confetti {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+}
+
+/* Rays: thin beams fanning out from the card, fading at their ends, turning slowly. Grey while it's in the envelope, the accent after. */
+.raysOff,
+.raysOn {
+  width: calc(var(--l3-spacing-96) * 6); /* reduced from 7 and about half as strong (7 Dec, the user: reduce the rays) */
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -3) 0 0 calc(var(--l3-spacing-96) * -3);
+  border-radius: var(--l3-radius-full);
+  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 72%);
+  mask: radial-gradient(closest-side, black 10%, transparent 72%);
+}
+
+.raysOff {
+  background: repeating-conic-gradient(color-mix(in srgb, var(--l3-content-secondary) 6%, transparent) 0 4deg, transparent 4deg 15deg);
+  opacity: 0;
+  animation:
+    raysOff var(--reveal) var(--l3-motion-easing-standard) both,
+    turn 60s linear infinite;
+}
+
+.raysOn {
+  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 18%, transparent) 0 5deg, transparent 5deg 15deg);
+  animation:
+    fadeIn 500ms var(--l3-motion-easing-standard) var(--reveal) both,
+    turn 60s linear infinite;
+}
+
+/* The light behind the card: a little while it opens, full once the card is out; it breathes after. */
+.glow {
+  width: calc(var(--l3-spacing-96) * 4);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -2) 0 0 calc(var(--l3-spacing-96) * -2);
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--fx) 55%, transparent), color-mix(in srgb, var(--fx) 15%, transparent) 60%, transparent);
+  animation:
+    glowIn calc(var(--reveal) + 200ms) var(--l3-motion-easing-standard) both,
+    breathe 2800ms var(--l3-motion-easing-standard) calc(var(--reveal) + 400ms) infinite alternate;
+}
+
+/* The flash: a bloom that swells over the card and clears. */
+.flash {
+  width: calc(var(--l3-spacing-96) * 3);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -1.5) 0 0 calc(var(--l3-spacing-96) * -1.5);
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(closest-side, var(--fx-light), color-mix(in srgb, var(--fx) 50%, transparent) 50%, transparent);
+  opacity: 0;
+  animation: flash 650ms var(--l3-motion-easing-decelerate) calc(var(--reveal) - 60ms) both;
+}
+
+/* The shock rings: a circle racing out from the card. */
+.ring {
+  width: calc(var(--l3-spacing-96) * 2);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -1) 0 0 calc(var(--l3-spacing-96) * -1);
+  border: 2px solid var(--fx); /* 2px hairline */
+  border-radius: var(--l3-radius-full);
+  opacity: 0;
+  animation: ring 800ms var(--l3-motion-easing-decelerate) var(--reveal) both;
+}
+
+.ring[data-late] {
+  border-width: 1px; /* 1px hairline */
+  animation-duration: 1200ms;
+  animation-delay: calc(var(--reveal) + 150ms);
+}
+
+/* Sparks: short lines shooting out all round. */
+.sparks > i {
+  position: absolute;
+  top: calc(-1 * var(--l3-spacing-12));
+  left: -1px; /* centres a 2px line */
+  width: 2px; /* 2px hairline */
+  height: var(--l3-spacing-24);
+  border-radius: var(--l3-radius-full);
+  background: var(--fx);
+  opacity: 0;
+  transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96) * 1.6));
+  animation: spark 550ms var(--l3-motion-easing-decelerate) var(--reveal) both;
+}
+
+/* The bob once it has landed. Between the envelope's back and its front, so it comes out of the pocket. */
+.float {
+  position: relative;
+  z-index: 2;
+  animation: bob 3400ms var(--l3-motion-easing-standard) calc(var(--reveal) + 1200ms) infinite alternate;
+}
+
+/* In the envelope at 60%; once the flap is open it is pushed up out of the pocket as the envelope slides down, and
+   it grows to full size while still rising, then settles in the middle — one motion (7 Dec, the user: "it feels like
+   separate animations put together"). Rising (translate) and growing (scale) are separate, overlapping animations so
+   neither stops for the other. */
+.cardWrap {
+  filter: drop-shadow(0 var(--l3-spacing-12) var(--l3-spacing-24) color-mix(in srgb, var(--fx) 35%, transparent));
+  animation:
+    inPocket 750ms step-end both, /* hidden until the envelope is in (it's inside) */
+    cardRise 950ms linear calc(var(--reveal) - 750ms) both,
+    cardGrow 850ms linear calc(var(--reveal) - 450ms) both;
+}
+
+/*
+ * The card: success green with a banknote-like guilloche, a seal floating in the top right, the label and amount
+ * together, a perforation with a notch on each side, and the details under it. 20 on all four sides, and 20 either
+ * side of the perforation. As V3's card, without the lock and the grey.
+ */
+.card {
+  /* The perforation's line: the padding, the label, the amount, the noun, then 20. */
+  --tear: calc(var(--l3-spacing-20) + var(--l3-text-heading-12-line-height) + var(--l3-spacing-04) + var(--l3-text-heading-36-line-height) + var(--l3-text-heading-16-line-height) + var(--l3-spacing-20));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--l3-spacing-20);
+  overflow: hidden;
+  border-radius: var(--l3-radius-20);
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--l3-static-white) 22%, transparent), transparent 55%),
+    linear-gradient(140deg, var(--fx), color-mix(in srgb, var(--fx) 65%, var(--fx-deep)));
+  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
+  -webkit-mask:
+    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
+}
+
+/* Guilloche: two sets of fine rings, from the top right and the bottom left, fading toward the middle. */
+.pattern {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--l3-static-white) 14%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
+    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--l3-static-white) 10%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
+  -webkit-mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
+  mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
+  pointer-events: none;
+}
+
+/* A shine passing over the card, now and then. */
+.shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--l3-static-white) 35%, transparent), transparent);
+  transform: translateX(-130%) skewX(-14deg);
+  pointer-events: none;
+  animation: shine 4200ms var(--l3-motion-easing-standard) calc(var(--reveal) + 500ms) infinite;
+}
+
+.cardLabel,
+.amount,
+.noun,
+.key,
+.value {
+  position: relative;
+  margin: 0;
+}
+
+.cardLabel {
+  font: var(--l3-text-heading-12);
+  opacity: 0.9;
+}
+
+/* The seal: a discount badge in a ring, floating on the top-right padding edge, out of the text's flow. */
+.seal {
+  position: absolute;
+  top: var(--l3-spacing-20);
+  right: var(--l3-spacing-20);
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-40);
+  height: var(--l3-size-40);
+  border-radius: var(--l3-radius-full);
+  background: color-mix(in srgb, var(--l3-static-white) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l3-static-white) 45%, transparent); /* 1px hairline */
+}
+
+.amount {
+  margin-top: var(--l3-spacing-04);
+  font: var(--l3-text-heading-36);
+  font-variant-numeric: tabular-nums;
+  /* no blur: it's readable as it comes out of the envelope (7 Dec, the user) */
+}
+
+.noun {
+  margin-bottom: var(--l3-spacing-40); /* 20 above the perforation, 20 below */
+  font: var(--l3-text-heading-16);
+  opacity: 0.9;
+}
+
+/* The perforation, notch to notch. */
+.tear {
+  position: absolute;
+  top: var(--tear);
+  right: var(--l3-spacing-16);
+  left: var(--l3-spacing-16);
+  border-top: 1px dashed color-mix(in srgb, var(--l3-static-white) 50%, transparent); /* 1px hairline */
+}
+
+.cardBottom {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+}
+
+.cardBottom > [data-end] {
+  text-align: end;
+}
+
+.key {
+  font: var(--l3-text-description-10);
+  opacity: 0.8;
+}
+
+.value {
+  font: var(--l3-text-heading-14);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The scene: the envelope and the card in it, lying tilted back in perspective (it has depth, the flap lifts toward
+   you); it comes upright as the card is presented. (7 Dec, the user: the opening didn't feel real.) */
+.scene {
+  position: relative; /* the envelope's layers are sized on it (= the card) */
+  animation: sceneTilt 700ms var(--l3-motion-easing-standard) calc(var(--reveal) - 600ms) both; /* upright as the card comes out */
+}
+
+/*
+ * The envelope (flap side, as it arrives): laid paper with a faint accent tint, in four layers round the card — the
+ * back (its inside: a patterned security liner) under the card; the pocket over it, folded like a real one (two side
+ * flaps meeting in the middle, the bottom flap over them, each casting a soft shadow on the one under it); the top
+ * flap (closed over the pocket, the liner on its inside; it swings up and back behind the card); and the seal in the
+ * middle over the flap's tip. Each layer is envelope-sized and centred on the stage; they come in and leave together.
+ * (7 Dec, the user: it didn't look like a real envelope.)
+ */
+.env {
+  /* Laid paper: fine diagonal lines over a soft tint, lit from the top left. */
+  --paper:
+    repeating-linear-gradient(115deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--fx-deep) 4%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
+    linear-gradient(160deg, color-mix(in srgb, var(--fx) 5%, var(--l3-static-white)), color-mix(in srgb, var(--fx) 16%, var(--l3-static-white)));
+  /* The security liner inside: accent stripes. */
+  --liner:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--fx) 30%, var(--l3-static-white)) 0 var(--l3-spacing-04), color-mix(in srgb, var(--fx) 12%, var(--l3-static-white)) var(--l3-spacing-04) var(--l3-spacing-08));
+  position: absolute;
+  inset: 17%; /* 66% of the stage = of the card, so the card's own shape (7 Dec, the user: it should look like it holds
+                 the card); the card sits in it at 60% */
+  opacity: 0; /* the end state: gone */
+  pointer-events: none;
+  animation:
+    envIn 600ms var(--l3-motion-easing-ai-pop) 150ms both,
+    envAway 800ms var(--l3-motion-easing-accelerate) calc(var(--reveal) - 750ms) forwards; /* slides down off the screen as the card is pushed out */
+}
+
+.env > span {
+  position: absolute;
+}
+
+.envBack { z-index: 1; }
+.envFront { z-index: 3; }
+
+.envBack > span {
+  inset: 0;
+  border-radius: var(--l3-radius-08);
+  background: linear-gradient(color-mix(in srgb, var(--l3-static-black) 8%, transparent), transparent 60%), var(--liner); /* the inside, shaded at the top */
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--fx-deep) 18%, transparent), /* 1px hairline: the paper's edge */
+    0 var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 12%, transparent),
+    0 var(--l3-spacing-16) var(--l3-spacing-32) color-mix(in srgb, var(--l3-static-black) 20%, transparent);
+}
+
+/* The pocket: the side flaps meeting in the middle, the bottom flap folded up over them. Each fold is a wrapper (its
+   shadow) round a clipped piece of paper (::before). */
+.envFront > span {
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--l3-radius-08);
+}
+
+.envFront > span > i {
+  position: absolute;
+  inset: 0;
+}
+
+.envFront > span > i::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.envFront > span > i[data-fold='l'] {
+  filter: drop-shadow(1px 0 var(--l3-spacing-02) color-mix(in srgb, var(--l3-static-black) 14%, transparent)); /* 1px: the fold's edge */
+}
+
+.envFront > span > i[data-fold='l']::before {
+  background: linear-gradient(90deg, transparent 30%, color-mix(in srgb, var(--l3-static-black) 7%, transparent)), var(--paper);
+  clip-path: polygon(0 0, 2% 0, 54% 52%, 2% 100%, 0 100%);
+}
+
+.envFront > span > i[data-fold='r'] {
+  filter: drop-shadow(-1px 0 var(--l3-spacing-02) color-mix(in srgb, var(--l3-static-black) 14%, transparent)); /* 1px: the fold's edge */
+}
+
+.envFront > span > i[data-fold='r']::before {
+  background: linear-gradient(270deg, transparent 30%, color-mix(in srgb, var(--l3-static-black) 7%, transparent)), var(--paper);
+  clip-path: polygon(100% 0, 98% 0, 46% 52%, 98% 100%, 100% 100%);
+}
+
+.envFront > span > i[data-fold='b'] {
+  filter: drop-shadow(0 -1px var(--l3-spacing-02) color-mix(in srgb, var(--l3-static-black) 16%, transparent)); /* 1px: the fold's edge */
+}
+
+.envFront > span > i[data-fold='b']::before {
+  background: linear-gradient(0deg, transparent 40%, color-mix(in srgb, var(--l3-static-white) 45%, transparent)), var(--paper);
+  clip-path: polygon(0 100%, 0 97%, 44% 52%, 50% 49%, 56% 52%, 100% 97%, 100% 100%);
+}
+
+/* The closed flap's shadow on the pocket: lifts as the flap opens. */
+.envFront > span > i[data-fold='shade']::before {
+  background: color-mix(in srgb, var(--l3-static-black) 10%, transparent);
+  clip-path: polygon(0 0, 100% 0, 54% 62%, 50% 66%, 46% 62%);
+  filter: blur(var(--l3-spacing-02));
+}
+
+.envFront > span > i[data-fold='shade'] {
+  animation: fadeOut 300ms var(--l3-motion-easing-standard) calc(var(--reveal) - 1000ms) both;
+}
+
+/* The card inside, its edges pressing through the paper; gone as it's pulled out. */
+.envFront > span > i[data-fold='press'] {
+  inset: 5% 4.5%;
+  border-radius: var(--l3-radius-08);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 60%, transparent), /* 1px: the lit edge */
+    inset 0 0 0 1px color-mix(in srgb, var(--fx-deep) 10%, transparent), /* 1px hairline: the card's outline */
+    0 1px 0 color-mix(in srgb, var(--l3-static-black) 5%, transparent); /* 1px */
+  animation: fadeOut 300ms var(--l3-motion-easing-standard) calc(var(--reveal) - 750ms) both;
+}
+
+/* The flap: in front while closed, behind the card once it has swung past upright (flapZ). */
+.envFlap {
+  z-index: 4;
+  animation:
+    envIn 600ms var(--l3-motion-easing-ai-pop) 150ms both,
+    envAway 800ms var(--l3-motion-easing-accelerate) calc(var(--reveal) - 750ms) forwards,
+    flapZ 600ms linear calc(var(--reveal) - 1050ms) both;
+}
+
+.envFlap > span {
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 56%;
+  filter: drop-shadow(0 var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 20%, transparent));
+  transform-origin: 50% 0;
+  animation: flapOpen 600ms linear calc(var(--reveal) - 1050ms) both;
+}
+
+.envFlap > span::before {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--l3-radius-08) var(--l3-radius-08) 0 0;
+  background: linear-gradient(color-mix(in srgb, var(--l3-static-white) 35%, transparent), transparent), var(--paper);
+  clip-path: polygon(0 0, 100% 0, 56% 93%, 50% 100%, 44% 93%); /* a softened tip, under the seal */
+  content: '';
+  animation: flapFace 600ms linear calc(var(--reveal) - 1050ms) both; /* the liner once its inside faces us */
+}
+
+/* The seal: the discount badge stuck on the flap's tip, over the pocket — at the envelope's centre (89% down the flap,
+   which is 56% of the envelope). It is part of the flap, so it opens with it (7 Dec, the user: not taken off first, it
+   goes with the opening flap as on a real envelope); once the flap's inside turns to us it is on the far side, hidden. */
+.envSeal {
+  position: absolute;
+  top: 89%;
+  left: 50%;
+}
+
+.envSeal > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--l3-size-56);
+  height: var(--l3-size-56);
+  margin: calc(-1 * var(--l3-size-56) / 2) 0 0 calc(-1 * var(--l3-size-56) / 2);
+  rotate: 45deg; /* the light and shadows below are drawn for a seal turned 45° */
+  opacity: 0; /* the end state: on the open flap's far side */
+  animation: sealRide 600ms linear calc(var(--reveal) - 1050ms) both; /* in step with flapOpen */
+}
+
+.envSeal [data-face] {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--l3-radius-full);
+}
+
+/* The badge. */
+.envSeal [data-face='stuck'] {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 25% 46%, color-mix(in srgb, var(--l3-static-white) 30%, var(--fx)), var(--fx-deep) 75%); /* lit from the top left of the screen */
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--l3-static-white) 35%, transparent), /* 2px: the rim */
+    inset calc(-1 * var(--l3-spacing-02)) calc(-1 * var(--l3-spacing-02)) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 25%, transparent), /* darker under */
+    var(--l3-spacing-02) var(--l3-spacing-02) var(--l3-spacing-06) color-mix(in srgb, var(--l3-static-black) 30%, transparent);
+  color: var(--l3-static-white);
+}
+
+.envSeal [data-icon] {
+  display: grid;
+  rotate: -45deg; /* upright on screen */
+}
+
+/* Confetti: flies out from the card, then drifts down and fades. Distances are in steps of 4. Over the card. */
+.confetti {
+  z-index: 6;
+}
+
+.confetti > i {
+  position: absolute;
+  width: var(--l3-spacing-06);
+  height: var(--l3-spacing-10);
+  margin: calc(-1 * var(--l3-spacing-04)) 0 0 calc(-1 * var(--l3-spacing-02));
+  border-radius: 1px; /* a paper corner */
+  opacity: 0;
+  animation: confetti var(--dur) cubic-bezier(0.15, 0.7, 0.3, 1) calc(var(--reveal) + var(--d)) both;
+}
+
+.confetti > i[data-round] {
+  width: var(--l3-spacing-06);
+  height: var(--l3-spacing-06);
+  border-radius: var(--l3-radius-full);
+}
+
+.confetti > i[data-c='0'] { background: var(--fx); }
+.confetti > i[data-c='1'] { background: var(--l3-surface-accent-brand-default); }
+.confetti > i[data-c='2'] { background: var(--l3-surface-accent-warning-default); }
+.confetti > i[data-c='3'] { background: var(--fx-deep); }
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  text-align: center;
+}
+
+.eyebrow,
+.title,
+.sub {
+  margin: 0;
+  animation: textIn 600ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 250ms + var(--i, 0) * 120ms) both;
+}
+
+.eyebrow {
+  color: var(--fx-text);
+  font: var(--l3-text-heading-14);
+}
+
+.title {
+  --i: 1;
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-28);
+}
+
+.sub {
+  --i: 2;
+  max-width: calc(var(--l3-spacing-96) * 3);
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-14);
+}
+
+.dock {
+  position: relative;
+  padding: var(--l3-spacing-16);
+  animation: textIn 500ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 700ms) both;
+}
+
+/* Closing: everything fades and drops a little. */
+.layer[data-closing] .bg,
+.layer[data-closing] .close,
+.layer[data-closing] .dock {
+  animation: fadeOut 260ms var(--l3-motion-easing-standard) both;
+}
+
+.layer[data-closing] .content {
+  animation: sinkDown 260ms var(--l3-motion-easing-standard) both;
+}
+
+/* ── Card style (Home → Reward card style). Green is the base above. ── */
+.layer[data-style='gold'] {
+  --fx: var(--app-gold-fx);
+  --fx-deep: var(--app-gold-edge);
+  --fx-light: var(--app-gold-hi);
+  --fx-text: var(--app-gold-text);
+}
+
+.layer[data-style='gold'] .confetti > i[data-c='1'] { background: var(--app-gold-edge); }
+.layer[data-style='gold'] .confetti > i[data-c='2'] { background: var(--app-gold-hi); }
+
+/* The seal's stamped ring. */
+.envSeal [data-face='stuck']::after {
+  position: absolute;
+  inset: var(--l3-spacing-06);
+  border: 1px dashed color-mix(in srgb, var(--l3-static-white) 45%, transparent); /* 1px hairline */
+  border-radius: var(--l3-radius-full);
+  content: '';
+}
+
+.layer[data-style='gold'] .envSeal [data-face='stuck']::after {
+  border-color: color-mix(in srgb, var(--app-gold-ink) 40%, transparent);
+}
+
+/* Gold: the seal in gold metal, dark ink. */
+.layer[data-style='gold'] .envSeal [data-face='stuck'] {
+  background: radial-gradient(circle at 25% 46%, var(--app-gold-hi), var(--app-gold-edge) 70%);
+  color: var(--app-gold-ink);
+}
+
+/* The engraved frame: only with depth. */
+.frame {
+  display: none;
+}
+
+/* Depth (Green · depth, Gold): a bevelled edge, an engraved inner frame, embossed text, a tilt, a deeper shadow. No
+   floor shadow under it in V5 (7 Dec, the user). */
+.layer:is([data-style='depth'], [data-style='gold']) .cardWrap {
+  filter:
+    drop-shadow(0 var(--l3-spacing-04) var(--l3-spacing-06) color-mix(in srgb, var(--l3-static-black) 18%, transparent))
+    drop-shadow(0 var(--l3-spacing-20) var(--l3-spacing-24) color-mix(in srgb, var(--fx-deep) 40%, transparent));
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .card {
+  rotate: -4deg;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
+    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
+}
+
+.layer:is([data-style='depth'], [data-style='gold']) .frame {
+  position: absolute;
+  inset: var(--l3-spacing-08);
+  display: block;
+  border: 1px solid color-mix(in srgb, var(--l3-static-black) 22%, transparent); /* 1px hairline, cut in */
+  border-radius: var(--l3-radius-12);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent), inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent); /* 1px: the light catching the cut */
+  pointer-events: none;
+}
+
+.layer[data-style='depth'] .card {
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed into the card */
+}
+
+
+/* Gold: a metallic ticket with brushed lines; dark engraved ink with a light edge under it. */
+.layer[data-style='gold'] .card {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
+    var(--app-gold-metal);
+  color: var(--app-gold-ink);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
+}
+
+.layer[data-style='gold'] .pattern {
+  background:
+    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--app-gold-ink) 12%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
+    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--app-gold-ink) 9%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
+}
+
+.layer[data-style='gold'] .shine {
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--app-gold-hi) 70%, transparent), transparent);
+}
+
+.layer[data-style='gold'] .tear {
+  border-top-color: color-mix(in srgb, var(--app-gold-ink) 40%, transparent);
+}
+
+.layer[data-style='gold'] .seal {
+  background: color-mix(in srgb, var(--app-gold-ink) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-gold-ink) 35%, transparent), 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 60%, transparent); /* 1px hairlines */
+}
+
+.layer[data-style='gold'] .frame {
+  border-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px */
+}
+
+/* Gold, softer (7 Dec, the user: "the middle shine is too much… a little blur on the colour layer, very little"): the
+   colour is its own layer under the words (::before, a little blurred, overhanging so the card's edge stays crisp),
+   and the bevel is redrawn over it (::after). */
+.layer[data-style='gold'] .card {
+  isolation: isolate;
+}
+
+.layer[data-style='gold'] .card::before {
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--l3-spacing-12));
+  background: var(--app-gold-metal);
+  filter: blur(var(--l3-spacing-04));
+  content: '';
+}
+
+.layer[data-style='gold'] .card::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
+    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
+  pointer-events: none;
+  content: '';
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+}
+
+@keyframes fadeOut {
+  to { opacity: 0; }
+}
+
+@keyframes sinkDown {
+  to { opacity: 0; transform: translateY(var(--l3-spacing-32)); }
+}
+
+@keyframes turn {
+  to { transform: rotate(1turn); }
+}
+
+/* Grey rays: in with the page, out when the card is out. */
+@keyframes raysOff {
+  0% { opacity: 0; }
+  25%, 90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes glowIn {
+  0%, 45% { opacity: 0; transform: scale(0.6); }
+  85% { opacity: 0.35; transform: scale(0.8); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes breathe {
+  to { opacity: 0.75; transform: scale(1.06); }
+}
+
+@keyframes flash {
+  0% { opacity: 0; transform: scale(0.3); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.7); }
+}
+
+@keyframes ring {
+  0% { opacity: 0; transform: scale(0.4); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: scale(2.4); }
+}
+
+@keyframes spark {
+  0% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-64))) scaleY(0.4); }
+  20% { opacity: 1; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96))) scaleY(1); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96) * 1.6)) scaleY(0.3); }
+}
+
+/* Hidden in the pocket until the envelope has popped in (step-end: then the base, shown). */
+@keyframes inPocket {
+  from { opacity: 0; }
+}
+
+/* Pushed up out of the pocket, then settling back to the middle as it grows: one arc, no stop. */
+@keyframes cardRise {
+  0% { translate: 0 0; animation-timing-function: var(--l3-motion-easing-decelerate); }
+  45% { translate: 0 calc(-1 * var(--l3-spacing-40)); animation-timing-function: var(--l3-motion-easing-standard); }
+  100% { translate: 0 0; }
+}
+
+/* From 60% (in the pocket) to full size, a little over, settling. Starts while it's still rising. */
+@keyframes cardGrow {
+  0% { scale: 0.6; animation-timing-function: var(--l3-motion-easing-standard); }
+  70% { scale: 1.04; animation-timing-function: var(--l3-motion-easing-standard); }
+  100% { scale: 1; }
+}
+
+/* Lying back while it's opened; upright as the card comes out. */
+@keyframes sceneTilt {
+  from { transform: perspective(calc(var(--l3-spacing-96) * 8)) rotateX(14deg); }
+  to { transform: none; }
+}
+
+@keyframes envIn {
+  from { opacity: 0; transform: translateY(var(--l3-spacing-48)) scale(0.6) rotate(-8deg); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The envelope as the card is pushed out (from reveal − 750): it slides down, speeding up, off the bottom of the
+   screen, fading only at the end. */
+@keyframes envAway {
+  0% { opacity: 1; transform: none; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(calc(var(--l3-spacing-96) * 4)); }
+}
+
+/* The seal on the flap: shown while the flap's outside faces us, gone once it turns past upright (flapFace's 40%). */
+@keyframes sealRide {
+  0%, 39% { opacity: 1; }
+  40%, 100% { opacity: 0; }
+}
+
+/* The flap, as paper: it unsticks slowly, swings over past upright, settles back; darker as it turns from the light,
+   its inside lighter as it comes round. */
+@keyframes flapOpen {
+  0% { transform: perspective(calc(var(--l3-spacing-96) * 6)) rotateX(0deg); filter: drop-shadow(0 var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 20%, transparent)) brightness(1); animation-timing-function: var(--l3-motion-easing-accelerate); }
+  18% { transform: perspective(calc(var(--l3-spacing-96) * 6)) rotateX(14deg); animation-timing-function: var(--l3-motion-easing-standard); }
+  39% { filter: drop-shadow(0 var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 20%, transparent)) brightness(0.82); }
+  41% { filter: drop-shadow(0 var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 20%, transparent)) brightness(0.8); }
+  70% { transform: perspective(calc(var(--l3-spacing-96) * 6)) rotateX(194deg); animation-timing-function: var(--l3-motion-easing-standard); }
+  85% { transform: perspective(calc(var(--l3-spacing-96) * 6)) rotateX(176deg); }
+  100% { transform: perspective(calc(var(--l3-spacing-96) * 6)) rotateX(180deg); filter: drop-shadow(0 var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 20%, transparent)) brightness(0.96); }
+}
+
+/* The flap's face: its paper side, then (past upright, as its inside turns to us) the liner. */
+@keyframes flapFace {
+  0%, 39% { background: linear-gradient(color-mix(in srgb, var(--l3-static-white) 35%, transparent), transparent), var(--paper); }
+  40%, 100% { background: linear-gradient(transparent, color-mix(in srgb, var(--l3-static-black) 10%, transparent)), var(--liner); }
+}
+
+/* In front of the card while it covers the pocket; behind it once upright. */
+@keyframes flapZ {
+  0%, 39% { z-index: 4; }
+  40%, 100% { z-index: 1; }
+}
+
+@keyframes bob {
+  to { transform: translateY(calc(-1 * var(--l3-spacing-08))); }
+}
+
+@keyframes confetti {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.4); }
+  2% { opacity: 1; }
+  30% { transform: translate(calc(var(--x) * var(--l3-spacing-04)), calc(var(--y) * var(--l3-spacing-04))) rotate(calc(var(--spin) * 0.4)) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--x) * var(--l3-spacing-04) * 1.25), calc((var(--y) + var(--fall)) * var(--l3-spacing-04))) rotate(var(--spin)) scale(1); }
+}
+
+@keyframes shine {
+  0% { transform: translateX(-130%) skewX(-14deg); }
+  35%, 100% { transform: translateX(330%) skewX(-14deg); }
+}
+
+@keyframes textIn {
+  from { opacity: 0; filter: blur(var(--l3-spacing-06)); transform: translateY(var(--l3-spacing-12)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .layer *,
+  .layer *::before,
+  .layer *::after {
+    animation: none !important;
+  }
+}
+```
+
+### `src/flows/stocks/archive/DepositRewardUnseal.tsx`
+
+```tsx
+/**
+ * The reward takeover, V5: the unseal (7 Dec, the user, after a travel app's referral where the card goes into an
+ * envelope and is sealed: the same, in reverse). V3's full-screen reveal, but the card arrives mailed: a white
+ * envelope, sealed with the discount badge; the flap swings open with the seal on it, the card rises out of the
+ * pocket, then the envelope drops away as the card grows to full size, with V3's flash, rings, sparks and confetti.
+ * Pick V1–V5 in the prototype settings (Home → Reward sheet look); V4 stays as it was.
+ *
+ * Plays once as it opens (REVEAL_MS is when the card is out at full size):
+ *  1. the page fills with its own surface, grey rays turn slowly; the envelope pops in, sealed (white paper with a
+ *     faint accent tint; the seal green, or gold metal);
+ *  2. the flap swings open with the seal still stuck on its tip, as on a real envelope (7 Dec, the user: the seal
+ *     isn't taken off first; it goes up with the flap and out of sight as the flap's inside turns to us); the flap swings
+ *     over past upright,
+ *     darkening as it turns from the light (no shake: tried, undone — 7 Dec, the user). The envelope lies tilted back
+ *     in perspective, coming upright as the card comes out;
+ *  3. one continuous motion (7 Dec, the user: "it feels like separate animations put together"): the card is pushed
+ *     up out of the pocket as the envelope slides down off the screen, and it grows to full size while still rising,
+ *     then settles in the middle, ₹0 → ₹5,000 counting up on it as it comes out (sharp, never blurred); flash,
+ *     ring, sparks, confetti, the rays take the accent;
+ *  4. "Reward unlocked", "Free brokerage unlocked" and the line under it fade in, then Claim now.
+ * Claim now (primary: it opens the claim sheet, no money moves yet) → the claim sheet; ✕ or Esc → Home. Both play
+ * the closing animation first. The nav bar takes the page colour (data-nav-surface="primary").
+ * Reduced motion: the card and the text in place, no envelope, no confetti.
+ * FLAG: hand-made overlay, envelope, card, confetti and rays (no L3 celebration / reward card).
+ */
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { msClose, msPercentDiscountFill } from '@l3/icons/material'
+import { formatInr } from '../../../shared/money'
+import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
+import { useCountUp } from '../components/DepositOfferCard'
+import { t } from '../copy'
+import type { RewardCardStyle } from '../components/rewardCardStyle'
+import styles from './DepositRewardUnseal.module.css'
+
+const inr = (n: number) => formatInr(n, { decimals: 0 })
+const CLOSE_MS = 260
+/** When the card is out and at full size (ms after opening): the flash, the count-up and the confetti. Keep in step
+ *  with --reveal in the CSS. */
+const REVEAL_MS = 1900
+const TITLE_ID = 'deposit-reward-unseal-title'
+const SPARKS = 12
+const CONFETTI = 44
+
+type Piece = { x: number, y: number, fall: number, spin: number, delay: number, dur: number, colour: number, round: boolean }
+
+/** The confetti, spread evenly round the card with a little jitter: where each piece flies, how far it then falls. */
+function makeConfetti(): Piece[] {
+  return Array.from({ length: CONFETTI }, (_, i) => {
+    const angle = (i / CONFETTI) * Math.PI * 2 + Math.random() * 0.4
+    const reach = 18 + Math.random() * 26 // in steps of 4 (spacing-04): 72 to 176 out
+    return {
+      x: Math.cos(angle) * reach,
+      y: Math.sin(angle) * reach * 0.8 - 8, // a little upward overall, as a burst
+      fall: 30 + Math.random() * 40,
+      spin: (Math.random() - 0.5) * 900,
+      delay: Math.random() * 120,
+      dur: 2000 + Math.random() * 1200,
+      colour: i % 4,
+      round: i % 5 === 0,
+    }
+  })
+}
+
+export function DepositRewardUnseal({ onClaim, onClose, cardStyle = 'green' }: {
+  /** Green, green with depth, or gold (Home → Reward card style). */
+  cardStyle?: RewardCardStyle
+  /** Claim now → the claim sheet over Home. */
+  onClaim: () => void
+  /** ✕ / Esc → Home. */
+  onClose: () => void
+}) {
+  const [closing, setClosing] = useState(false)
+  const leave = (then: () => void) => {
+    if (closing) return
+    setClosing(true)
+    window.setTimeout(then, CLOSE_MS)
+  }
+  const free = freeBrokerageFor(offerDefault)
+  const shown = useCountUp(free, REVEAL_MS - 750) // counts up as the card comes out, sharp (no blur: 7 Dec, the user)
+  const confetti = useMemo(makeConfetti, [])
+  const close = useRef<HTMLButtonElement>(null)
+  useEffect(() => { close.current?.focus({ preventScroll: true }) }, [])
+
+  return (
+    <div className={styles.layer} data-style={cardStyle} data-closing={closing || undefined} data-nav-surface="primary" onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
+      <div className={styles.bg} aria-hidden="true" />
+      <button ref={close} type="button" className={styles.close} onClick={() => leave(onClose)} aria-label={t('takeover.close')}>
+        <Icon icon={msClose} size={18} />
+      </button>
+      <section className={styles.content} role="dialog" aria-modal="true" aria-labelledby={TITLE_ID}>
+        <div className={styles.stage}>
+          <span className={styles.raysOff} aria-hidden="true" />
+          <span className={styles.raysOn} aria-hidden="true" />
+          <span className={styles.glow} aria-hidden="true" />
+          <span className={styles.flash} aria-hidden="true" />
+          <span className={styles.ring} aria-hidden="true" />
+          <span className={styles.ring} data-late aria-hidden="true" />
+          <span className={styles.sparks} aria-hidden="true">
+            {Array.from({ length: SPARKS }, (_, i) => <i key={i} style={{ '--a': `${(i * 360) / SPARKS}deg` } as CSSProperties} />)}
+          </span>
+          {/* The envelope's layers round the card: back under it; pocket, flap and seal over it. Tilted back together. */}
+          <div className={styles.scene}>
+          <span className={`${styles.env} ${styles.envBack}`} aria-hidden="true"><span /></span>
+          <div className={styles.float}>
+            <div className={styles.cardWrap}>
+              <div className={styles.card} data-replay /* tap: play again (Home) */>
+                <span className={styles.pattern} aria-hidden="true" />
+                <span className={styles.frame} aria-hidden="true" />
+                <span className={styles.shine} aria-hidden="true" />
+                <span className={styles.seal} aria-hidden="true"><Icon icon={msPercentDiscountFill} size={20} /></span>
+                <p className={styles.cardLabel}>{t('claim.eyebrow')}</p>
+                <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
+                <p className={styles.noun}>{t('claim.noun')}</p>
+                <span className={styles.tear} aria-hidden="true" />
+                <div className={styles.cardBottom}>
+                  <div>
+                    <p className={styles.value}>{freeOrdersFor(offerDefault).toLocaleString('en-IN')}</p>
+                    <p className={styles.key}>{t('reveal.orders')}</p>
+                  </div>
+                  <div data-end>
+                    <p className={styles.value}>{t('reveal.add', { amount: inr(offerDefault) })}</p>
+                    <p className={styles.key}>{t('reveal.addTail')}</p>{/* "250 / Orders at ₹0", "Add ₹5,000 / to claim it" (7 Dec, the user) */}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <span className={`${styles.env} ${styles.envFront}`} aria-hidden="true"><span><i data-fold="l" /><i data-fold="r" /><i data-fold="b" /><i data-fold="shade" /><i data-fold="press" /></span></span>
+          <span className={`${styles.env} ${styles.envFlap}`} aria-hidden="true">
+            <span>{/* the flap, and the seal stuck on its tip: it opens with the flap (7 Dec, the user) */}
+              <span className={styles.envSeal}>
+                <span><span data-face="stuck"><i data-icon><Icon icon={msPercentDiscountFill} size={24} /></i></span></span>
+              </span>
+            </span>
+          </span>
+          </div>
+          <span className={styles.confetti} aria-hidden="true">
+            {confetti.map((p, i) => (
+              <i
+                key={i}
+                data-c={p.colour}
+                data-round={p.round || undefined}
+                style={{ '--x': p.x, '--y': p.y, '--fall': p.fall, '--spin': `${p.spin}deg`, '--d': `${p.delay}ms`, '--dur': `${p.dur}ms` } as CSSProperties}
+              />
+            ))}
+          </span>
         </div>
         <div className={styles.text}>
           <p className={styles.eyebrow}>{t('reveal.eyebrow')}</p>
@@ -23531,2855 +28263,6 @@ export function DepositOfferStory({ onAddMoney, play = true }: {
 }
 ```
 
-### `src/flows/stocks/components/DepositRewardBurst.module.css`
-
-```css
-/*
- * The reward takeover V4, the burst (DepositRewardBurst.tsx): V3's stage (full screen, rays, glow, flash, rings, sparks,
- * confetti, the same card), but it starts as a small sealed envelope instead of a grey, locked card: the envelope
- * pops in, shakes harder and harder, bursts (its four flaps fly apart, the seal blows off), and the card comes out of
- * it. No lock, no grey card.
- * Base styles are the END state (what reduced motion shows: the card, no envelope); every animation plays from its
- * start with fill `both`.
- * FLAG: hand-made overlay, envelope, card, rays, sparks and confetti (no L3 celebration). Tokens only; masks are alpha
- * only (black is not a colour on screen).
- */
-.layer {
-  --reveal: 1700ms; /* the burst: keep in step with REVEAL_MS */
-  /* The accent every effect is drawn in: success green, or gold (data-style="gold"). */
-  --fx: var(--l3-surface-accent-success-default);
-  --fx-deep: var(--l3-content-accent-success-default);
-  --fx-light: var(--l3-surface-accent-success-light);
-  --fx-text: var(--l3-content-accent-success-default);
-  position: absolute;
-  z-index: var(--app-layer-sheet);
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.bg {
-  position: absolute;
-  inset: 0;
-  background: var(--l3-surface-primary); /* full screen: Home is gone, not dimmed */
-  animation: fadeIn 300ms var(--l3-motion-easing-standard) both;
-}
-
-.close {
-  position: absolute;
-  z-index: 2;
-  top: var(--l3-spacing-16);
-  right: var(--l3-spacing-16);
-  display: grid;
-  place-items: center;
-  width: var(--l3-size-32);
-  height: var(--l3-size-32);
-  padding: 0;
-  border: 0;
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-surface-primary);
-  box-shadow: inset 0 0 0 1px var(--l3-border-light);
-  color: var(--l3-content-primary);
-  cursor: pointer;
-  animation: fadeIn 300ms var(--l3-motion-easing-standard) calc(var(--reveal) + 600ms) both;
-}
-
-.content {
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--l3-spacing-40);
-  padding: var(--l3-spacing-48) var(--l3-spacing-24) 0;
-}
-
-/* The stage: the card, with every effect centred on it. */
-.stage {
-  position: relative;
-  width: 100%;
-  max-width: calc(var(--l3-spacing-96) * 3 + var(--l3-spacing-24));
-}
-
-.raysOff,
-.raysOn,
-.glow,
-.flash,
-.ring,
-.sparks,
-.confetti {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  pointer-events: none;
-}
-
-/* Rays: thin beams fanning out from the card, fading at their ends, turning slowly. Grey while it's an envelope, the accent after. */
-.raysOff,
-.raysOn {
-  width: calc(var(--l3-spacing-96) * 6); /* reduced from 7 and about half as strong (7 Dec, the user: reduce the rays) */
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -3) 0 0 calc(var(--l3-spacing-96) * -3);
-  border-radius: var(--l3-radius-full);
-  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 72%);
-  mask: radial-gradient(closest-side, black 10%, transparent 72%);
-}
-
-.raysOff {
-  background: repeating-conic-gradient(color-mix(in srgb, var(--l3-content-secondary) 6%, transparent) 0 4deg, transparent 4deg 15deg);
-  opacity: 0;
-  animation:
-    raysOff var(--reveal) var(--l3-motion-easing-standard) both,
-    turn 60s linear infinite;
-}
-
-.raysOn {
-  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 18%, transparent) 0 5deg, transparent 5deg 15deg);
-  animation:
-    fadeIn 500ms var(--l3-motion-easing-standard) var(--reveal) both,
-    turn 60s linear infinite;
-}
-
-/* The light behind the card: a little while the envelope shakes, full once it bursts; it breathes after. */
-.glow {
-  width: calc(var(--l3-spacing-96) * 4);
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -2) 0 0 calc(var(--l3-spacing-96) * -2);
-  border-radius: var(--l3-radius-full);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--fx) 55%, transparent), color-mix(in srgb, var(--fx) 15%, transparent) 60%, transparent);
-  animation:
-    glowIn calc(var(--reveal) + 200ms) var(--l3-motion-easing-standard) both,
-    breathe 2800ms var(--l3-motion-easing-standard) calc(var(--reveal) + 400ms) infinite alternate;
-}
-
-/* The flash: a bloom that swells over the card and clears. */
-.flash {
-  width: calc(var(--l3-spacing-96) * 3);
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -1.5) 0 0 calc(var(--l3-spacing-96) * -1.5);
-  border-radius: var(--l3-radius-full);
-  background: radial-gradient(closest-side, var(--fx-light), color-mix(in srgb, var(--fx) 50%, transparent) 50%, transparent);
-  opacity: 0;
-  animation: flash 650ms var(--l3-motion-easing-decelerate) calc(var(--reveal) - 60ms) both;
-}
-
-/* The shock rings: a circle racing out from the card. */
-.ring {
-  width: calc(var(--l3-spacing-96) * 2);
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -1) 0 0 calc(var(--l3-spacing-96) * -1);
-  border: 2px solid var(--fx); /* 2px hairline */
-  border-radius: var(--l3-radius-full);
-  opacity: 0;
-  animation: ring 800ms var(--l3-motion-easing-decelerate) var(--reveal) both;
-}
-
-.ring[data-late] {
-  border-width: 1px; /* 1px hairline */
-  animation-duration: 1200ms;
-  animation-delay: calc(var(--reveal) + 150ms);
-}
-
-/* Sparks: short lines shooting out all round. */
-.sparks > i {
-  position: absolute;
-  top: calc(-1 * var(--l3-spacing-12));
-  left: -1px; /* centres a 2px line */
-  width: 2px; /* 2px hairline */
-  height: var(--l3-spacing-24);
-  border-radius: var(--l3-radius-full);
-  background: var(--fx);
-  opacity: 0;
-  transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96) * 1.6));
-  animation: spark 550ms var(--l3-motion-easing-decelerate) var(--reveal) both;
-}
-
-/* The bob once it has landed. */
-.float {
-  animation: bob 3400ms var(--l3-motion-easing-standard) calc(var(--reveal) + 1200ms) infinite alternate;
-}
-
-/* Out of the envelope at the burst: from small in its middle to full size, overshooting a little. */
-.cardWrap {
-  filter: drop-shadow(0 var(--l3-spacing-12) var(--l3-spacing-24) color-mix(in srgb, var(--fx) 35%, transparent));
-  animation: cardOut 700ms var(--l3-motion-easing-ai-pop) calc(var(--reveal) + 40ms) both; /* just after the flaps start to fly */
-}
-
-/*
- * The card: success green with a banknote-like guilloche, a seal floating in the top right, the label and amount
- * together, a perforation with a notch on each side, and the details under it. 20 on all four sides, and 20 either
- * side of the perforation. As V3's card, without the lock and the grey.
- */
-.card {
-  /* The perforation's line: the padding, the label, the amount, the noun, then 20. */
-  --tear: calc(var(--l3-spacing-20) + var(--l3-text-heading-12-line-height) + var(--l3-spacing-04) + var(--l3-text-heading-36-line-height) + var(--l3-text-heading-16-line-height) + var(--l3-spacing-20));
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: var(--l3-spacing-20);
-  overflow: hidden;
-  border-radius: var(--l3-radius-20);
-  background:
-    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--l3-static-white) 22%, transparent), transparent 55%),
-    linear-gradient(140deg, var(--fx), color-mix(in srgb, var(--fx) 65%, var(--fx-deep)));
-  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
-  -webkit-mask:
-    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
-  mask:
-    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
-}
-
-/* Guilloche: two sets of fine rings, from the top right and the bottom left, fading toward the middle. */
-.pattern {
-  position: absolute;
-  inset: 0;
-  background:
-    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--l3-static-white) 14%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
-    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--l3-static-white) 10%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
-  -webkit-mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
-  mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
-  pointer-events: none;
-}
-
-/* A shine passing over the card, now and then. */
-.shine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 45%;
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--l3-static-white) 35%, transparent), transparent);
-  transform: translateX(-130%) skewX(-14deg);
-  pointer-events: none;
-  animation: shine 4200ms var(--l3-motion-easing-standard) calc(var(--reveal) + 500ms) infinite;
-}
-
-.cardLabel,
-.amount,
-.noun,
-.key,
-.value {
-  position: relative;
-  margin: 0;
-}
-
-.cardLabel {
-  font: var(--l3-text-heading-12);
-  opacity: 0.9;
-}
-
-/* The seal: a discount badge in a ring, floating on the top-right padding edge, out of the text's flow. */
-.seal {
-  position: absolute;
-  top: var(--l3-spacing-20);
-  right: var(--l3-spacing-20);
-  display: grid;
-  place-items: center;
-  width: var(--l3-size-40);
-  height: var(--l3-size-40);
-  border-radius: var(--l3-radius-full);
-  background: color-mix(in srgb, var(--l3-static-white) 18%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l3-static-white) 45%, transparent); /* 1px hairline */
-}
-
-.amount {
-  margin-top: var(--l3-spacing-04);
-  font: var(--l3-text-heading-36);
-  font-variant-numeric: tabular-nums;
-  animation: unblur 400ms var(--l3-motion-easing-decelerate) var(--reveal) both; /* sharpens as it comes out */
-}
-
-.noun {
-  margin-bottom: var(--l3-spacing-40); /* 20 above the perforation, 20 below */
-  font: var(--l3-text-heading-16);
-  opacity: 0.9;
-}
-
-/* The perforation, notch to notch. */
-.tear {
-  position: absolute;
-  top: var(--tear);
-  right: var(--l3-spacing-16);
-  left: var(--l3-spacing-16);
-  border-top: 1px dashed color-mix(in srgb, var(--l3-static-white) 50%, transparent); /* 1px hairline */
-}
-
-.cardBottom {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-}
-
-.cardBottom > [data-end] {
-  text-align: end;
-}
-
-.key {
-  font: var(--l3-text-description-10);
-  opacity: 0.8;
-}
-
-.value {
-  font: var(--l3-text-heading-14);
-  font-variant-numeric: tabular-nums;
-}
-
-/*
- * The envelope: small, sealed, in the middle of the stage, over the card. Built from five pieces so it can burst: the
- * back, the left, right and bottom flaps, the top flap (closed, pointing down), and a wax seal on its tip. In the
- * card's paper (green, or gold metal), each piece a shade apart.
- */
-.envelope {
-  position: absolute;
-  z-index: 1;
-  top: 50%;
-  left: 50%;
-  width: calc(var(--l3-spacing-96) * 2);
-  aspect-ratio: 3 / 2;
-  margin: calc(-1 * var(--l3-spacing-96) * 2 / 3) 0 0 calc(-1 * var(--l3-spacing-96));
-  pointer-events: none;
-  animation: envIn 600ms var(--l3-motion-easing-ai-pop) 150ms both;
-}
-
-/* Shakes harder and harder and swells, as if something inside wants out. */
-.envBody {
-  position: absolute;
-  inset: 0;
-  filter: drop-shadow(0 var(--l3-spacing-12) var(--l3-spacing-16) color-mix(in srgb, var(--fx-deep) 40%, transparent));
-  animation: envShake 950ms var(--l3-motion-easing-standard) calc(var(--reveal) - 980ms) both;
-}
-
-.envBody > span {
-  --paper: linear-gradient(140deg, var(--fx), color-mix(in srgb, var(--fx) 65%, var(--fx-deep)));
-  position: absolute;
-  inset: 0;
-  border-radius: var(--l3-radius-08);
-  opacity: 0; /* the end state: burst */
-  animation: burst 600ms var(--l3-motion-easing-decelerate) var(--reveal) both;
-}
-
-.envBack {
-  background: linear-gradient(color-mix(in srgb, var(--l3-static-black) 35%, transparent) 0 0), var(--paper);
-  --to: scale(1.4);
-}
-
-.envLeft {
-  background: linear-gradient(90deg, transparent 40%, color-mix(in srgb, var(--l3-static-black) 14%, transparent)), var(--paper);
-  clip-path: polygon(0 0, 52% 56%, 0 100%);
-  --to: translateX(calc(-1 * var(--l3-spacing-96))) rotate(-35deg);
-}
-
-.envRight {
-  background: linear-gradient(270deg, transparent 40%, color-mix(in srgb, var(--l3-static-black) 14%, transparent)), var(--paper);
-  clip-path: polygon(100% 0, 48% 56%, 100% 100%);
-  --to: translateX(var(--l3-spacing-96)) rotate(35deg);
-}
-
-.envBottom {
-  background: linear-gradient(0deg, transparent 50%, color-mix(in srgb, var(--l3-static-black) 10%, transparent)), var(--paper);
-  clip-path: polygon(0 100%, 50% 46%, 100% 100%);
-  --to: translateY(var(--l3-spacing-80)) rotate(18deg);
-}
-
-/* The top flap's shadow on the flaps under it: the fold reads. */
-.envTopShade {
-  background: color-mix(in srgb, var(--l3-static-black) 22%, transparent);
-  clip-path: polygon(0 0, 100% 0, 50% 68%);
-  --to: translateY(calc(-1 * var(--l3-spacing-96))) rotate(-20deg);
-}
-
-.envTop {
-  background: linear-gradient(color-mix(in srgb, var(--l3-static-white) 18%, transparent) 0 0), var(--paper);
-  clip-path: polygon(0 0, 100% 0, 50% 62%);
-  --to: translateY(calc(-1 * var(--l3-spacing-96))) rotate(-20deg);
-}
-
-/* The wax seal in the envelope's middle, over the top flap's tip: the discount badge. */
-.envBody > .envSeal {
-  inset: auto;
-  top: 50%; /* the envelope's centre (7 Dec, the user), covering the flap's tip */
-  left: 50%;
-  display: grid;
-  place-items: center;
-  width: var(--l3-size-56);
-  height: var(--l3-size-56);
-  margin: calc(-1 * var(--l3-size-56) / 2) 0 0 calc(-1 * var(--l3-size-56) / 2);
-  border-radius: var(--l3-radius-full);
-  background: var(--fx-deep);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--l3-static-white) 35%, transparent), 0 var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 25%, transparent); /* 2px: the seal's rim */
-  color: var(--l3-static-white);
-  --to: scale(2) rotate(40deg);
-  animation-duration: 400ms;
-}
-
-/* Confetti: flies out from the card, then drifts down and fades. Distances are in steps of 4. */
-.confetti > i {
-  position: absolute;
-  width: var(--l3-spacing-06);
-  height: var(--l3-spacing-10);
-  margin: calc(-1 * var(--l3-spacing-04)) 0 0 calc(-1 * var(--l3-spacing-02));
-  border-radius: 1px; /* a paper corner */
-  opacity: 0;
-  animation: confetti var(--dur) cubic-bezier(0.15, 0.7, 0.3, 1) calc(var(--reveal) + var(--d)) both;
-}
-
-.confetti > i[data-round] {
-  width: var(--l3-spacing-06);
-  height: var(--l3-spacing-06);
-  border-radius: var(--l3-radius-full);
-}
-
-.confetti > i[data-c='0'] { background: var(--fx); }
-.confetti > i[data-c='1'] { background: var(--l3-surface-accent-brand-default); }
-.confetti > i[data-c='2'] { background: var(--l3-surface-accent-warning-default); }
-.confetti > i[data-c='3'] { background: var(--fx-deep); }
-
-.text {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--l3-spacing-08);
-  text-align: center;
-}
-
-.eyebrow,
-.title,
-.sub {
-  margin: 0;
-  animation: textIn 600ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 250ms + var(--i, 0) * 120ms) both;
-}
-
-.eyebrow {
-  color: var(--fx-text);
-  font: var(--l3-text-heading-14);
-}
-
-.title {
-  --i: 1;
-  color: var(--l3-content-primary);
-  font: var(--l3-text-heading-28);
-}
-
-.sub {
-  --i: 2;
-  max-width: calc(var(--l3-spacing-96) * 3);
-  color: var(--l3-content-secondary);
-  font: var(--l3-text-description-14);
-}
-
-.dock {
-  position: relative;
-  padding: var(--l3-spacing-16);
-  animation: textIn 500ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 700ms) both;
-}
-
-/* Closing: everything fades and drops a little. */
-.layer[data-closing] .bg,
-.layer[data-closing] .close,
-.layer[data-closing] .dock {
-  animation: fadeOut 260ms var(--l3-motion-easing-standard) both;
-}
-
-.layer[data-closing] .content {
-  animation: sinkDown 260ms var(--l3-motion-easing-standard) both;
-}
-
-/* ── Card style (Home → Reward card style). Green is the base above. ── */
-.layer[data-style='gold'] {
-  --fx: var(--app-gold-fx);
-  --fx-deep: var(--app-gold-edge);
-  --fx-light: var(--app-gold-hi);
-  --fx-text: var(--app-gold-text);
-}
-
-.layer[data-style='gold'] .confetti > i[data-c='1'] { background: var(--app-gold-edge); }
-.layer[data-style='gold'] .confetti > i[data-c='2'] { background: var(--app-gold-hi); }
-
-/* Gold: the envelope in the card's metal, brushed; the seal in dark gold ink. */
-.layer[data-style='gold'] .envBody > span {
-  --paper: repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)), var(--app-gold-metal);
-}
-
-.layer[data-style='gold'] .envBody > .envSeal {
-  background: radial-gradient(circle at 35% 30%, var(--app-gold-hi), var(--app-gold-edge) 70%);
-  color: var(--app-gold-ink);
-}
-
-/* The engraved frame: only with depth. */
-.frame {
-  display: none;
-}
-
-/* Depth (Green · depth, Gold): a bevelled edge, an engraved inner frame, embossed text, a tilt, a deeper shadow, and
-   its shadow on the floor under it, shrinking as the card floats up. */
-.layer:is([data-style='depth'], [data-style='gold']) .cardWrap {
-  filter:
-    drop-shadow(0 var(--l3-spacing-04) var(--l3-spacing-06) color-mix(in srgb, var(--l3-static-black) 18%, transparent))
-    drop-shadow(0 var(--l3-spacing-20) var(--l3-spacing-24) color-mix(in srgb, var(--fx-deep) 40%, transparent));
-}
-
-.layer:is([data-style='depth'], [data-style='gold']) .card {
-  rotate: -4deg;
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
-    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
-    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
-}
-
-.layer:is([data-style='depth'], [data-style='gold']) .frame {
-  position: absolute;
-  inset: var(--l3-spacing-08);
-  display: block;
-  border: 1px solid color-mix(in srgb, var(--l3-static-black) 22%, transparent); /* 1px hairline, cut in */
-  border-radius: var(--l3-radius-12);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent), inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent); /* 1px: the light catching the cut */
-  pointer-events: none;
-}
-
-.layer[data-style='depth'] .card {
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed into the card */
-}
-
-.layer:is([data-style='depth'], [data-style='gold']) .stage::after {
-  position: absolute;
-  top: calc(100% + var(--l3-spacing-24));
-  right: 18%;
-  left: 18%;
-  height: var(--l3-spacing-16);
-  border-radius: var(--l3-radius-full);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--l3-static-black) 30%, transparent), transparent);
-  content: '';
-  animation:
-    fadeIn 650ms var(--l3-motion-easing-decelerate) 150ms both,
-    floor 3400ms var(--l3-motion-easing-standard) calc(var(--reveal) + 1200ms) infinite alternate;
-}
-
-/* Gold: a metallic ticket with brushed lines; dark engraved ink with a light edge under it. */
-.layer[data-style='gold'] .card {
-  background:
-    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
-    var(--app-gold-metal);
-  color: var(--app-gold-ink);
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
-}
-
-.layer[data-style='gold'] .pattern {
-  background:
-    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--app-gold-ink) 12%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
-    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--app-gold-ink) 9%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
-}
-
-.layer[data-style='gold'] .shine {
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--app-gold-hi) 70%, transparent), transparent);
-}
-
-.layer[data-style='gold'] .tear {
-  border-top-color: color-mix(in srgb, var(--app-gold-ink) 40%, transparent);
-}
-
-.layer[data-style='gold'] .seal {
-  background: color-mix(in srgb, var(--app-gold-ink) 10%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-gold-ink) 35%, transparent), 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 60%, transparent); /* 1px hairlines */
-}
-
-.layer[data-style='gold'] .frame {
-  border-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px */
-}
-
-@keyframes floor {
-  to { opacity: 0.6; transform: scaleX(0.85); }
-}
-
-/* Gold, softer (7 Dec, the user: "the middle shine is too much… a little blur on the colour layer, very little"; then "make all golden cards softer"): the
-   colour is its own layer under the words (::before, a little blurred, overhanging so the card's edge stays crisp),
-   and the bevel is redrawn over it (::after). */
-.layer[data-style='gold'] .card {
-  isolation: isolate;
-}
-
-.layer[data-style='gold'] .card::before {
-  position: absolute;
-  z-index: -1;
-  inset: calc(-1 * var(--l3-spacing-12));
-  background: var(--app-gold-metal);
-  filter: blur(var(--l3-spacing-04));
-  content: '';
-}
-
-.layer[data-style='gold'] .card::after {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
-    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
-    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
-  pointer-events: none;
-  content: '';
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-}
-
-@keyframes fadeOut {
-  to { opacity: 0; }
-}
-
-@keyframes sinkDown {
-  to { opacity: 0; transform: translateY(var(--l3-spacing-32)); }
-}
-
-@keyframes turn {
-  to { transform: rotate(1turn); }
-}
-
-/* Grey rays: in with the page, out at the burst. */
-@keyframes raysOff {
-  0% { opacity: 0; }
-  25%, 90% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-@keyframes glowIn {
-  0%, 45% { opacity: 0; transform: scale(0.6); }
-  85% { opacity: 0.35; transform: scale(0.8); }
-  100% { opacity: 1; transform: none; }
-}
-
-@keyframes breathe {
-  to { opacity: 0.75; transform: scale(1.06); }
-}
-
-@keyframes flash {
-  0% { opacity: 0; transform: scale(0.3); }
-  25% { opacity: 1; }
-  100% { opacity: 0; transform: scale(1.7); }
-}
-
-@keyframes ring {
-  0% { opacity: 0; transform: scale(0.4); }
-  10% { opacity: 1; }
-  100% { opacity: 0; transform: scale(2.4); }
-}
-
-@keyframes spark {
-  0% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-64))) scaleY(0.4); }
-  20% { opacity: 1; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96))) scaleY(1); }
-  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96) * 1.6)) scaleY(0.3); }
-}
-
-@keyframes cardOut {
-  0% { opacity: 0; transform: scale(0.3); }
-  15% { opacity: 1; }
-  60% { transform: scale(1.06); }
-  100% { transform: none; }
-}
-
-@keyframes envIn {
-  from { opacity: 0; transform: translateY(var(--l3-spacing-48)) scale(0.4) rotate(-12deg); }
-}
-
-/* The shake: small and slow at first, bigger, faster and swelling just before it bursts. */
-@keyframes envShake {
-  0% { transform: none; }
-  12% { transform: rotate(-3deg); }
-  24% { transform: rotate(3deg); }
-  34% { transform: rotate(-4deg) scale(1.02); }
-  44% { transform: rotate(5deg) scale(1.03); }
-  52% { transform: rotate(-6deg) scale(1.05) translateY(calc(-1 * var(--l3-spacing-02))); }
-  60% { transform: rotate(6deg) scale(1.06); }
-  67% { transform: rotate(-8deg) scale(1.08) translateY(calc(-1 * var(--l3-spacing-04))); }
-  74% { transform: rotate(8deg) scale(1.09); }
-  80% { transform: rotate(-9deg) scale(1.11); }
-  86% { transform: rotate(9deg) scale(1.12); }
-  92% { transform: rotate(-5deg) scale(1.16); }
-  100% { transform: scale(1.2); }
-}
-
-/* Each piece flies off its own way (--to) and fades. */
-@keyframes burst {
-  0% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: var(--to); }
-}
-
-@keyframes bob {
-  to { transform: translateY(calc(-1 * var(--l3-spacing-08))); }
-}
-
-@keyframes unblur {
-  from { filter: blur(var(--l3-spacing-08)); }
-}
-
-@keyframes confetti {
-  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.4); }
-  2% { opacity: 1; }
-  30% { transform: translate(calc(var(--x) * var(--l3-spacing-04)), calc(var(--y) * var(--l3-spacing-04))) rotate(calc(var(--spin) * 0.4)) scale(1); }
-  80% { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc(var(--x) * var(--l3-spacing-04) * 1.25), calc((var(--y) + var(--fall)) * var(--l3-spacing-04))) rotate(var(--spin)) scale(1); }
-}
-
-@keyframes shine {
-  0% { transform: translateX(-130%) skewX(-14deg); }
-  35%, 100% { transform: translateX(330%) skewX(-14deg); }
-}
-
-@keyframes textIn {
-  from { opacity: 0; filter: blur(var(--l3-spacing-06)); transform: translateY(var(--l3-spacing-12)); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .layer,
-  .layer *,
-  .layer *::before,
-  .layer *::after {
-    animation: none !important;
-  }
-}
-```
-
-### `src/flows/stocks/components/DepositRewardBurst.tsx`
-
-```tsx
-/**
- * The reward takeover, V4: the burst (7 Dec, the user, on V3: the grey, locked card doesn't look good before it
- * unlocks). V3's full-screen reveal, but what's there at first is a small sealed envelope: it pops in, shakes harder
- * and harder, bursts — its flaps fly apart, the seal blows off — and the reward card comes out of it, with V3's flash,
- * rings, sparks and confetti. The envelope is gone after. Pick V1–V4 in the prototype settings (Home → Reward sheet
- * look); V3 stays as it was.
- *
- * Plays once as it opens (REVEAL_MS is the burst):
- *  1. the page fills with its own surface, grey rays turn slowly; the envelope pops in (in the card's paper: green, or
- *     gold metal), a discount seal on its flap;
- *  2. it shakes, small then bigger, swelling, a glow building behind it;
- *  3. the burst: the flaps fly off four ways, the seal blows off, a flash and a shock ring, sparks; the card comes out
- *     of the middle with a pop, ₹0 → ₹5,000 counts up, confetti, the rays take the accent;
- *  4. "Reward unlocked", "Free brokerage unlocked" and the line under it fade in, then Claim now.
- * Claim now (primary: it opens the claim sheet, no money moves yet) → the claim sheet; ✕ or Esc → Home. Both play
- * the closing animation first. The nav bar takes the page colour (data-nav-surface="primary").
- * Reduced motion: the card and the text in place, no envelope, no confetti.
- * FLAG: hand-made overlay, envelope, card, confetti and rays (no L3 celebration / reward card).
- */
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { Button } from '@l3/components/Button'
-import { Icon } from '@l3/components/Icon'
-import { msClose, msPercentDiscountFill } from '@l3/icons/material'
-import { formatInr } from '../../../shared/money'
-import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
-import { useCountUp } from './DepositOfferCard'
-import { t } from '../copy'
-import type { RewardCardStyle } from './rewardCardStyle'
-import styles from './DepositRewardBurst.module.css'
-
-const inr = (n: number) => formatInr(n, { decimals: 0 })
-const CLOSE_MS = 260
-/** When the envelope bursts (ms after opening): the card, the flash, the count-up and the confetti. Keep in step with
- *  --reveal in the CSS. */
-const REVEAL_MS = 1700
-const TITLE_ID = 'deposit-reward-burst-title'
-const SPARKS = 12
-const CONFETTI = 44
-
-type Piece = { x: number, y: number, fall: number, spin: number, delay: number, dur: number, colour: number, round: boolean }
-
-/** The confetti, spread evenly round the card with a little jitter: where each piece flies, how far it then falls. */
-function makeConfetti(): Piece[] {
-  return Array.from({ length: CONFETTI }, (_, i) => {
-    const angle = (i / CONFETTI) * Math.PI * 2 + Math.random() * 0.4
-    const reach = 18 + Math.random() * 26 // in steps of 4 (spacing-04): 72 to 176 out
-    return {
-      x: Math.cos(angle) * reach,
-      y: Math.sin(angle) * reach * 0.8 - 8, // a little upward overall, as a burst
-      fall: 30 + Math.random() * 40,
-      spin: (Math.random() - 0.5) * 900,
-      delay: Math.random() * 120,
-      dur: 2000 + Math.random() * 1200,
-      colour: i % 4,
-      round: i % 5 === 0,
-    }
-  })
-}
-
-export function DepositRewardBurst({ onClaim, onClose, cardStyle = 'green' }: {
-  /** Green, green with depth, or gold (Home → Reward card style). */
-  cardStyle?: RewardCardStyle
-  /** Claim now → the claim sheet over Home. */
-  onClaim: () => void
-  /** ✕ / Esc → Home. */
-  onClose: () => void
-}) {
-  const [closing, setClosing] = useState(false)
-  const leave = (then: () => void) => {
-    if (closing) return
-    setClosing(true)
-    window.setTimeout(then, CLOSE_MS)
-  }
-  const free = freeBrokerageFor(offerDefault)
-  const shown = useCountUp(free, REVEAL_MS)
-  const confetti = useMemo(makeConfetti, [])
-  const close = useRef<HTMLButtonElement>(null)
-  useEffect(() => { close.current?.focus({ preventScroll: true }) }, [])
-
-  return (
-    <div className={styles.layer} data-style={cardStyle} data-closing={closing || undefined} data-nav-surface="primary" onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
-      <div className={styles.bg} aria-hidden="true" />
-      <button ref={close} type="button" className={styles.close} onClick={() => leave(onClose)} aria-label={t('takeover.close')}>
-        <Icon icon={msClose} size={18} />
-      </button>
-      <section className={styles.content} role="dialog" aria-modal="true" aria-labelledby={TITLE_ID}>
-        <div className={styles.stage}>
-          <span className={styles.raysOff} aria-hidden="true" />
-          <span className={styles.raysOn} aria-hidden="true" />
-          <span className={styles.glow} aria-hidden="true" />
-          <span className={styles.flash} aria-hidden="true" />
-          <span className={styles.ring} aria-hidden="true" />
-          <span className={styles.ring} data-late aria-hidden="true" />
-          <span className={styles.sparks} aria-hidden="true">
-            {Array.from({ length: SPARKS }, (_, i) => <i key={i} style={{ '--a': `${(i * 360) / SPARKS}deg` } as CSSProperties} />)}
-          </span>
-          <div className={styles.float}>
-            <div className={styles.cardWrap}>
-              <div className={styles.card} data-replay /* tap: play again (Home) */>
-                <span className={styles.pattern} aria-hidden="true" />
-                <span className={styles.frame} aria-hidden="true" />
-                <span className={styles.shine} aria-hidden="true" />
-                <span className={styles.seal} aria-hidden="true"><Icon icon={msPercentDiscountFill} size={20} /></span>
-                <p className={styles.cardLabel}>{t('claim.eyebrow')}</p>
-                <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
-                <p className={styles.noun}>{t('claim.noun')}</p>
-                <span className={styles.tear} aria-hidden="true" />
-                <div className={styles.cardBottom}>
-                  <div>
-                    <p className={styles.value}>{freeOrdersFor(offerDefault).toLocaleString('en-IN')}</p>
-                    <p className={styles.key}>{t('reveal.orders')}</p>
-                  </div>
-                  <div data-end>
-                    <p className={styles.value}>{t('reveal.add', { amount: inr(offerDefault) })}</p>
-                    <p className={styles.key}>{t('reveal.addTail')}</p>{/* "250 / Orders at ₹0", "Add ₹5,000 / to claim it" (7 Dec, the user) */}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className={styles.envelope} aria-hidden="true">
-            <div className={styles.envBody}>
-              <span className={styles.envBack} />
-              <span className={styles.envLeft} />
-              <span className={styles.envRight} />
-              <span className={styles.envBottom} />
-              <span className={styles.envTopShade} />
-              <span className={styles.envTop} />
-              <span className={styles.envSeal}><Icon icon={msPercentDiscountFill} size={24} /></span>
-            </div>
-          </div>
-          <span className={styles.confetti} aria-hidden="true">
-            {confetti.map((p, i) => (
-              <i
-                key={i}
-                data-c={p.colour}
-                data-round={p.round || undefined}
-                style={{ '--x': p.x, '--y': p.y, '--fall': p.fall, '--spin': `${p.spin}deg`, '--d': `${p.delay}ms`, '--dur': `${p.dur}ms` } as CSSProperties}
-              />
-            ))}
-          </span>
-        </div>
-        <div className={styles.text}>
-          <p className={styles.eyebrow}>{t('reveal.eyebrow')}</p>
-          <h2 id={TITLE_ID} className={styles.title}>{t('takeover.title')}</h2>
-          <p className={styles.sub}>{t('takeover.sub', { add: inr(offerDefault), free: inr(free), count: freeOrdersFor(offerDefault).toLocaleString('en-IN') })}</p>
-        </div>
-      </section>
-      <div className={styles.dock}>
-        <Button variant="primary" size="lg" fullWidth onClick={() => leave(onClaim)}>{t('claim.cta')}</Button>
-      </div>
-    </div>
-  )
-}
-```
-
-### `src/flows/stocks/components/DepositRewardEnvelope.module.css`
-
-```css
-/*
- * The reward takeover V2, the envelope (DepositRewardEnvelope.tsx): Home dimmed with the page's own surface; in the
- * middle a compact white envelope floating in the air (no base) on a green glow with god rays turning slowly behind
- * it — its back, a flap open upward behind the card, the success-green card standing out of it (white text in both themes), the front pocket with the
- * classic V over the card's lower part — "Free brokerage unlocked" above and Claim now below.
- * The envelope is white paper in both themes (7 Dec, the user), so its text is static black, not the theme's content.
- * FLAG: hand-made overlay, envelope, flap, card and rays (no L3 promo reveal). Tokens only; masks are alpha only.
- */
-.layer {
-  /* The accent the card, glow and rays are drawn in: success green, or gold (data-style="gold"). */
-  --fx: var(--l3-surface-accent-success-default);
-  --fx-text: var(--l3-content-accent-success-default);
-  position: absolute;
-  z-index: var(--app-layer-sheet);
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  overflow: hidden;
-}
-
-/* Home under a black scrim in both themes (7 Dec, the user); both system bars dim with it (data-scrim="0.75", keep
-   the two in step). */
-.dim {
-  position: absolute;
-  inset: 0;
-  background: color-mix(in srgb, var(--l3-static-black) 75%, transparent);
-  animation: fadeIn 300ms var(--l3-motion-easing-standard) both;
-}
-
-.close {
-  position: absolute;
-  z-index: 1;
-  top: var(--l3-spacing-16);
-  right: var(--l3-spacing-16);
-  display: grid;
-  place-items: center;
-  width: var(--l3-size-32);
-  height: var(--l3-size-32);
-  padding: 0;
-  border: 0;
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-surface-primary);
-  box-shadow: inset 0 0 0 1px var(--l3-border-light);
-  color: var(--l3-content-primary);
-  cursor: pointer;
-  animation: fadeIn 300ms var(--l3-motion-easing-standard) 900ms both;
-}
-
-.content {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--l3-spacing-32);
-  padding-inline: var(--l3-spacing-32);
-}
-
-/* The slow float, once it has landed. Kept apart from the envelope so the two movements don't fight. */
-.float {
-  width: 100%;
-  max-width: calc(var(--l3-spacing-96) * 3);
-  animation: bob 3200ms var(--l3-motion-easing-standard) 1900ms infinite alternate;
-}
-
-/* The glow: success green light behind the card, so the envelope stands out from the dimmed page in both themes. */
-.float::before {
-  position: absolute;
-  z-index: -1;
-  top: calc(-1 * var(--l3-spacing-64));
-  right: calc(-1 * var(--l3-spacing-48));
-  bottom: var(--l3-spacing-24);
-  left: calc(-1 * var(--l3-spacing-48));
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--fx) 60%, transparent), color-mix(in srgb, var(--fx) 22%, transparent) 55%, transparent);
-  content: '';
-  pointer-events: none;
-  animation:
-    fadeIn 800ms var(--l3-motion-easing-standard) 700ms both,
-    pulse 3200ms var(--l3-motion-easing-standard) 1900ms infinite alternate;
-}
-
-/* God rays: green beams fanning out from behind the card, fading at their ends, turning slowly (as V1's rays). */
-.float::after {
-  position: absolute;
-  z-index: -1;
-  top: 36%;
-  left: 50%;
-  width: calc(var(--l3-spacing-96) * 5);
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -2.5) 0 0 calc(var(--l3-spacing-96) * -2.5);
-  border-radius: var(--l3-radius-full);
-  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 35%, transparent) 0 6deg, transparent 6deg 18deg);
-  -webkit-mask: radial-gradient(closest-side, black 15%, transparent);
-  mask: radial-gradient(closest-side, black 15%, transparent);
-  content: '';
-  pointer-events: none;
-  animation:
-    fadeIn 900ms var(--l3-motion-easing-standard) 600ms both,
-    turn 40s linear infinite;
-}
-
-/*
- * The envelope, white paper; the card is the green. Two heights set it out: the card's part above the pocket
- * (peek) and the pocket itself (body). Back and front fill the body — square top corners, so the flap meets them
- * edge to edge; rounded bottom — the flap stands on the body's top edge; the card starts at the top.
- */
-.envelope {
-  --env-peek: calc(var(--l3-spacing-96) + var(--l3-spacing-24)); /* 120 */
-  --env-body: calc(var(--l3-spacing-96) + var(--l3-spacing-64)); /* 160 */
-  --env-flap: var(--l3-spacing-96);
-  /* V5's envelope paper (7 Dec, the user: use V5's envelope): white with a faint accent tint and fine diagonal fibres;
-     the inside a striped security liner. --fx-deep: the darker accent for the fibres and edges. */
-  --fx-deep: var(--l3-content-accent-success-default);
-  --paper:
-    repeating-linear-gradient(115deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--fx-deep) 4%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
-    linear-gradient(160deg, color-mix(in srgb, var(--fx) 5%, var(--l3-static-white)), color-mix(in srgb, var(--fx) 16%, var(--l3-static-white)));
-  --liner:
-    repeating-linear-gradient(45deg, color-mix(in srgb, var(--fx) 30%, var(--l3-static-white)) 0 var(--l3-spacing-04), color-mix(in srgb, var(--fx) 12%, var(--l3-static-white)) var(--l3-spacing-04) var(--l3-spacing-08));
-  position: relative;
-  height: calc(var(--env-peek) + var(--env-body));
-  perspective: calc(var(--l3-spacing-96) * 8);
-  animation: envelopeIn 600ms var(--l3-motion-easing-ai-pop) 80ms both;
-}
-
-/* The inside: the paper's shaded side, with the float's soft shadow. */
-.back {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: var(--env-body);
-  border-radius: 0 0 var(--l3-radius-16) var(--l3-radius-16);
-  background: linear-gradient(color-mix(in srgb, var(--l3-static-black) 8%, transparent), transparent 60%), var(--liner); /* the liner, shaded at the top (V5) */
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--fx-deep) 18%, transparent), /* 1px hairline: the paper's edge */
-    var(--l3-shadow-elevation-high);
-}
-
-/* The flap: a triangle with a softened tip on the body's top edge, its base exactly the body's width. Closed it folds
-   down over the pocket; it opens upward, behind the card. */
-.flap {
-  position: absolute;
-  z-index: 0;
-  top: calc(var(--env-peek) - var(--env-flap));
-  right: 0;
-  left: 0;
-  height: var(--env-flap);
-  filter: drop-shadow(0 var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 20%, transparent));
-  transform-origin: 50% 100%;
-  animation: flapOpen 500ms var(--l3-motion-easing-standard) 500ms both;
-}
-
-/* Its paper: the outside while closed, the liner once its inside turns to us (as V5). */
-.flap::before {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(transparent, color-mix(in srgb, var(--l3-static-black) 10%, transparent)), var(--liner);
-  clip-path: polygon(0 100%, 43% 9%, 46.5% 3%, 50% 1%, 53.5% 3%, 57% 9%, 100% 100%);
-  content: '';
-  animation: flapFace 500ms var(--l3-motion-easing-standard) 500ms both;
-}
-
-/* V5's seal on the flap's tip: it opens with the flap and is out of sight once the flap's inside faces us. Drawn
-   upside down, since the closed flap is turned over. */
-.seal {
-  position: absolute;
-  top: calc(-1 * var(--l3-size-56) / 2); /* centred on the tip: closed, it straddles the flap and the pocket under it,
-                                            so the envelope reads as stuck shut (7 Dec, the user) */
-  left: 50%;
-  display: grid;
-  place-items: center;
-  width: var(--l3-size-56); /* V5's size (was 40: too small) */
-  height: var(--l3-size-56);
-  margin-left: calc(-1 * var(--l3-size-56) / 2);
-  border-radius: var(--l3-radius-full);
-  background: radial-gradient(circle at 35% 65%, color-mix(in srgb, var(--l3-static-white) 30%, var(--fx)), var(--fx-deep) 75%);
-  box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--l3-static-white) 35%, transparent), /* 2px: the rim */
-    0 calc(-1 * var(--l3-spacing-02)) var(--l3-spacing-06) color-mix(in srgb, var(--l3-static-black) 30%, transparent);
-  color: var(--l3-static-white);
-  rotate: 180deg;
-  animation: sealRide 500ms var(--l3-motion-easing-standard) 500ms both;
-}
-
-.seal::after {
-  position: absolute;
-  inset: var(--l3-spacing-06);
-  border: 1px dashed color-mix(in srgb, var(--l3-static-white) 45%, transparent); /* 1px hairline: the stamped ring */
-  border-radius: var(--l3-radius-full);
-  content: '';
-}
-
-/* The card's slot: clips the card at the envelope's bottom, so as it rises it comes out of the pocket and never shows
-   below the envelope (7 Dec, the user: it looked like it came from outside). Open upward for the card's overshoot. */
-.slot {
-  --slot-above: var(--l3-spacing-96);
-  position: absolute;
-  z-index: 1;
-  top: calc(-1 * var(--slot-above));
-  right: 0;
-  bottom: var(--l3-spacing-08);
-  left: 0;
-  overflow: hidden;
-}
-
-/* The card, standing out of the envelope. Its lower part runs into the pocket, behind the front. */
-.card {
-  position: absolute;
-  top: calc(var(--slot-above) + var(--l3-spacing-20)); /* 20 deep in the envelope (7 Dec, the user) */
-  right: var(--l3-spacing-24);
-  left: var(--l3-spacing-24);
-  height: calc(var(--env-peek) + var(--l3-spacing-80));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--l3-spacing-02);
-  overflow: hidden;
-  padding-top: var(--l3-spacing-20);
-  border-radius: var(--l3-radius-16);
-  background: var(--fx);
-  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
-  text-align: center;
-  animation: cardOut 700ms var(--l3-motion-easing-ai-pop) 850ms both;
-}
-
-/* A thin inner frame, like a certificate. */
-.frame {
-  position: absolute;
-  inset: var(--l3-spacing-08);
-  border: 1px solid color-mix(in srgb, var(--l3-static-white) 35%, transparent); /* 1px hairline */
-  border-radius: var(--l3-radius-12);
-  pointer-events: none;
-}
-
-/* The shine: a soft white band that sweeps across the card. */
-.shine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 40%;
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--l3-static-white) 30%, transparent), transparent);
-  transform: translateX(-120%) skewX(-12deg);
-  pointer-events: none;
-  animation: shine 3600ms var(--l3-motion-easing-standard) 1800ms infinite;
-}
-
-.eyebrow,
-.amount,
-.noun {
-  position: relative;
-  margin: 0;
-}
-
-.eyebrow {
-  font: var(--l3-text-heading-12);
-  opacity: 0.85;
-}
-
-.amount {
-  font: var(--l3-text-heading-36);
-  font-variant-numeric: tabular-nums;
-}
-
-.noun {
-  font: var(--l3-text-heading-18);
-}
-
-/* The front pocket: the body with a V cut from its top corners down to the middle, so the card shows through. White,
-   shading a touch toward the bottom; the 1px of the parent showing along the V is the paper's crease. */
-.front {
-  position: absolute;
-  z-index: 2;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: var(--env-body);
-  border-radius: 0 0 var(--l3-radius-16) var(--l3-radius-16);
-  background: color-mix(in srgb, var(--fx-deep) 30%, var(--l3-static-white)); /* the crease along the V */
-  clip-path: polygon(0 0, 50% 42%, 100% 0, 100% 100%, 0 100%);
-}
-
-.front::before {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  /* V5's paper, with its side folds shaded toward the edges (7 Dec, the user). */
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--l3-static-black) 6%, transparent), transparent 30%, transparent 70%, color-mix(in srgb, var(--l3-static-black) 6%, transparent)),
-    var(--paper);
-  clip-path: polygon(0 0, 50% 42%, 100% 0, 100% 100%, 0 100%);
-  content: '';
-  transform: translateY(1px); /* 1px hairline: the V's edge */
-}
-
-/* The offer on the pocket, under the V. */
-.pocketText {
-  position: absolute;
-  z-index: 3;
-  right: var(--l3-spacing-16);
-  bottom: var(--l3-spacing-20);
-  left: var(--l3-spacing-16);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--l3-spacing-02);
-  text-align: center;
-  animation: rise 500ms var(--l3-motion-easing-decelerate) 1400ms both;
-}
-
-.pocketTitle,
-.pocketSub {
-  margin: 0;
-}
-
-.pocketTitle {
-  color: var(--l3-static-black); /* on white paper in both themes */
-  font: var(--l3-text-heading-16);
-}
-
-.pocketSub {
-  color: color-mix(in srgb, var(--l3-static-black) 60%, transparent); /* secondary on white paper in both themes */
-  font: var(--l3-text-description-12);
-}
-
-.cta {
-  position: relative;
-  width: 100%;
-  max-width: calc(var(--l3-spacing-96) * 3); /* as wide as the envelope (.float) */
-  /* Then a small shake now and then (7 Dec, the user: shake, rest ~1.6 s, shake again — not too much). On `rotate`, so
-     it doesn't fight the rise's transform. */
-  animation:
-    rise 500ms var(--l3-motion-easing-decelerate) 1500ms both,
-    nudge 2000ms linear 2200ms infinite;
-}
-
-/* Closing: everything fades and drops a little. */
-.layer[data-closing] .dim,
-.layer[data-closing] .close {
-  animation: fadeOut 260ms var(--l3-motion-easing-standard) both;
-}
-
-.layer[data-closing] .content {
-  animation: sinkDown 260ms var(--l3-motion-easing-standard) both;
-}
-
-/* ── Card style (Home → Reward card style). Green is the base above. ── */
-.layer[data-style='gold'] {
-  --fx: var(--app-gold-fx);
-  --fx-text: var(--app-gold-text);
-}
-
-.layer[data-style='gold'] .envelope {
-  --fx-deep: var(--app-gold-edge);
-}
-
-/* Gold: the seal in gold metal, dark ink (as V5). */
-.layer[data-style='gold'] .seal {
-  background: radial-gradient(circle at 35% 65%, var(--app-gold-hi), var(--app-gold-edge) 70%);
-  color: var(--app-gold-ink);
-}
-
-.layer[data-style='gold'] .seal::after {
-  border-color: color-mix(in srgb, var(--app-gold-ink) 40%, transparent);
-}
-
-/* Depth (Green · depth, Gold): the card gets a bevelled edge, its frame is cut in, its text pressed in. */
-.layer:is([data-style='depth'], [data-style='gold']) .card {
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
-    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed in */
-}
-
-.layer:is([data-style='depth'], [data-style='gold']) .frame {
-  border-color: color-mix(in srgb, var(--l3-static-black) 22%, transparent);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent), inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent); /* 1px: the cut catching the light */
-}
-
-.layer:is([data-style='depth'], [data-style='gold']) .float {
-  filter: drop-shadow(0 var(--l3-spacing-16) var(--l3-spacing-20) color-mix(in srgb, var(--l3-static-black) 22%, transparent));
-}
-
-/* Gold: a metallic card with brushed lines, dark engraved ink. */
-.layer[data-style='gold'] .card {
-  background:
-    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
-    var(--app-gold-metal);
-  color: var(--app-gold-ink);
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
-}
-
-.layer[data-style='gold'] .eyebrow {
-  color: var(--app-gold-ink);
-}
-
-.layer[data-style='gold'] .frame {
-  border-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px */
-}
-
-.layer[data-style='gold'] .shine {
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--app-gold-hi) 70%, transparent), transparent);
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-}
-
-@keyframes fadeOut {
-  to { opacity: 0; }
-}
-
-@keyframes envelopeIn {
-  from { opacity: 0; transform: translateY(var(--l3-spacing-48)) scale(0.9); }
-}
-
-@keyframes turn {
-  to { transform: rotate(1turn); }
-}
-
-@keyframes pulse {
-  to { opacity: 0.7; transform: scale(1.06); }
-}
-
-@keyframes bob {
-  to { transform: translateY(calc(-1 * var(--l3-spacing-08))); }
-}
-
-@keyframes sinkDown {
-  to { opacity: 0; transform: translateY(var(--l3-spacing-32)); }
-}
-
-/* z-index flips halfway: the flap is over the pocket while closed, behind the card once open. */
-@keyframes flapOpen {
-  from { z-index: 4; transform: rotateX(180deg); }
-  49% { z-index: 4; }
-  51% { z-index: 0; }
-  to { z-index: 0; transform: rotateX(0deg); }
-}
-
-/* The flap's face: its paper side while turned over (closed), the liner once open. */
-@keyframes flapFace {
-  0%, 49% { background: linear-gradient(color-mix(in srgb, var(--l3-static-white) 35%, transparent), transparent), var(--paper); }
-  51%, 100% { background: linear-gradient(transparent, color-mix(in srgb, var(--l3-static-black) 10%, transparent)), var(--liner); }
-}
-
-/* The seal on the flap: shown while the flap is over the pocket, gone past upright. */
-@keyframes sealRide {
-  0%, 49% { opacity: 1; }
-  51%, 100% { opacity: 0; }
-}
-
-@keyframes cardOut {
-  from { opacity: 0; transform: translateY(var(--env-peek)); }
-  25% { opacity: 1; }
-}
-
-@keyframes shine {
-  0% { transform: translateX(-120%) skewX(-12deg); }
-  40%, 100% { transform: translateX(320%) skewX(-12deg); }
-}
-
-/* 0–20% (400ms): a small wobble, dying out; 20–100%: rest. */
-@keyframes nudge {
-  0%, 20%, 100% { rotate: 0deg; }
-  4% { rotate: -2deg; }
-  8% { rotate: 2deg; }
-  12% { rotate: -1.5deg; }
-  16% { rotate: 1deg; }
-}
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(var(--l3-spacing-12)); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .layer,
-  .layer *,
-  .layer *::before,
-  .layer *::after {
-    animation: none !important;
-  }
-}
-```
-
-### `src/flows/stocks/components/DepositRewardEnvelope.tsx`
-
-```tsx
-/**
- * The reward takeover, V2: the envelope (7 Dec, the user, after a shopping app's "benefits unlocked" reveal: a card
- * coming out of an envelope, the brokerage on the card, the button at the bottom). Over Home on landing after KYC,
- * like V1 (DepositRewardTakeover); pick V1 / V2 in the prototype settings (Home → Reward sheet look).
- *
- * 7 Dec, the user: it felt broken, and the envelope can float in the air, no base. So: a compact envelope in the middle
- * of the dimmed Home, bobbing gently — a back, a rounded flap that opens upward, a front pocket with the classic V —
- * the card standing out of it, the button floating under it.
- *
- * Plays once as it opens:
- *  1. Home dims; the envelope floats in, closed;
- *  2. its flap opens, and the card rises out of it: "Welcome reward", ₹5,000 counting up from ₹0, "free brokerage";
- *     a shine sweeps across the card;
- *  3. on the pocket "Add ₹5,000 to claim" · "₹0 brokerage on your next 250 orders";
- *     Claim now under it. Then the envelope keeps a slow float.
- * Claim now (primary: it opens the claim sheet, no money moves yet) → the claim sheet; ✕, the dimmed Home or Esc →
- * Home. Both play the closing animation first. Home sits under a black scrim in both themes; both system bars dim with it (data-scrim).
- * Reduced motion: everything in place.
- * FLAG: hand-made overlay, envelope and card instead of L3 BottomSheet / Overlay / Card (no promo reveal in L3).
- */
-import { useEffect, useRef, useState } from 'react'
-import { Button } from '@l3/components/Button'
-import { Icon } from '@l3/components/Icon'
-import { msClose, msPercentDiscountFill } from '@l3/icons/material'
-import { formatInr } from '../../../shared/money'
-import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
-import { useCountUp } from './DepositOfferCard'
-import { t } from '../copy'
-import type { RewardCardStyle } from './rewardCardStyle'
-import styles from './DepositRewardEnvelope.module.css'
-
-const inr = (n: number) => formatInr(n, { decimals: 0 })
-const CLOSE_MS = 260
-
-export function DepositRewardEnvelope({ onClaim, onClose, cardStyle = 'green' }: {
-  /** Green, green with depth, or gold (Home → Reward card style). */
-  cardStyle?: RewardCardStyle
-  /** Claim now → the claim sheet over Home. */
-  onClaim: () => void
-  /** ✕ / the dimmed Home / Esc → Home. */
-  onClose: () => void
-}) {
-  const [closing, setClosing] = useState(false)
-  const leave = (then: () => void) => {
-    if (closing) return
-    setClosing(true)
-    window.setTimeout(then, CLOSE_MS)
-  }
-  const free = freeBrokerageFor(offerDefault)
-  const shown = useCountUp(free, 1200)
-  const close = useRef<HTMLButtonElement>(null)
-  useEffect(() => { close.current?.focus({ preventScroll: true }) }, [])
-
-  return (
-    <div className={styles.layer} data-style={cardStyle} data-closing={closing || undefined} data-scrim="0.75" onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
-      <div className={styles.dim} onClick={() => leave(onClose)} aria-hidden="true" />
-      <button ref={close} type="button" className={styles.close} data-product="lm" data-mode="dark" onClick={() => leave(onClose)} aria-label={t('takeover.close')}>
-        <Icon icon={msClose} size={18} />
-      </button>
-      <section className={styles.content} role="dialog" aria-modal="true" aria-label={t('takeover.title')} /* no visible title (7 Dec, the user); the card says it */>
-        <div className={styles.float}>
-          <div className={styles.envelope}>
-            <span className={styles.back} aria-hidden="true" />
-            <span className={styles.flap} aria-hidden="true">{/* V5's envelope (7 Dec, the user): its paper, liner and seal on the flap */}
-              <span className={styles.seal}><Icon icon={msPercentDiscountFill} size={24} /></span>
-            </span>
-            <div className={styles.slot}>
-              <div className={styles.card} data-replay /* tap: play again (Home) */>
-                <span className={styles.frame} aria-hidden="true" />
-                <span className={styles.shine} aria-hidden="true" />
-                <p className={styles.eyebrow}>{t('claim.eyebrow')}</p>
-                <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
-                <p className={styles.noun}>{t('claim.noun')}</p>
-              </div>
-            </div>
-            <span className={styles.front} aria-hidden="true" />
-            <div className={styles.pocketText}>
-              <p className={styles.pocketTitle}>{t('story5.eyebrow', { amount: inr(offerDefault) })}</p>
-              <p className={styles.pocketSub}>{t('claimSheet.orders', { count: freeOrdersFor(offerDefault).toLocaleString('en-IN') })}</p>
-            </div>
-          </div>
-        </div>
-        <div className={styles.cta} data-product="lm" data-mode="dark">{/* on the black scrim the button and ✕ take L3 dark (light button), in both themes */}
-          <Button variant="primary" size="lg" fullWidth onClick={() => leave(onClaim)}>{t('claim.cta')}</Button>
-        </div>
-      </section>
-    </div>
-  )
-}
-```
-
-### `src/flows/stocks/components/DepositRewardReveal.module.css`
-
-```css
-/*
- * The reward takeover V3, the reveal (DepositRewardReveal.tsx): full screen in the page's own surface; the reward card
- * in the middle on turning rays, locked and grey, then flash → colour → confetti; the text under it, Claim now at the
- * bottom. Success green; the card's text white in both themes.
- * Base styles are the END state (what reduced motion shows); every animation plays from its start with fill `both`.
- * FLAG: hand-made overlay, card, rays, sparks and confetti (no L3 celebration). Tokens only; masks are alpha only
- * (black is not a colour on screen).
- */
-.layer {
-  --reveal: 1500ms; /* the flash: keep in step with REVEAL_MS */
-  /* The accent every effect is drawn in: success green, or gold (data-style="gold"). */
-  --fx: var(--l3-surface-accent-success-default);
-  --fx-deep: var(--l3-content-accent-success-default);
-  --fx-light: var(--l3-surface-accent-success-light);
-  --fx-text: var(--l3-content-accent-success-default);
-  position: absolute;
-  z-index: var(--app-layer-sheet);
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.bg {
-  position: absolute;
-  inset: 0;
-  background: var(--l3-surface-primary); /* full screen: Home is gone, not dimmed */
-  animation: fadeIn 300ms var(--l3-motion-easing-standard) both;
-}
-
-.close {
-  position: absolute;
-  z-index: 2;
-  top: var(--l3-spacing-16);
-  right: var(--l3-spacing-16);
-  display: grid;
-  place-items: center;
-  width: var(--l3-size-32);
-  height: var(--l3-size-32);
-  padding: 0;
-  border: 0;
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-surface-primary);
-  box-shadow: inset 0 0 0 1px var(--l3-border-light);
-  color: var(--l3-content-primary);
-  cursor: pointer;
-  animation: fadeIn 300ms var(--l3-motion-easing-standard) calc(var(--reveal) + 600ms) both;
-}
-
-.content {
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--l3-spacing-40);
-  padding: var(--l3-spacing-48) var(--l3-spacing-24) 0;
-}
-
-/* The stage: the card, with every effect centred on it. */
-.stage {
-  position: relative;
-  width: 100%;
-  max-width: calc(var(--l3-spacing-96) * 3 + var(--l3-spacing-24));
-}
-
-.raysOff,
-.raysOn,
-.glow,
-.flash,
-.ring,
-.sparks,
-.confetti {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  pointer-events: none;
-}
-
-/* Rays: thin beams fanning out from the card, fading at their ends, turning slowly. Grey while locked, green after. */
-.raysOff,
-.raysOn {
-  width: calc(var(--l3-spacing-96) * 6); /* reduced from 7 and about half as strong (7 Dec, the user: reduce the rays) */
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -3) 0 0 calc(var(--l3-spacing-96) * -3);
-  border-radius: var(--l3-radius-full);
-  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 72%);
-  mask: radial-gradient(closest-side, black 10%, transparent 72%);
-}
-
-.raysOff {
-  background: repeating-conic-gradient(color-mix(in srgb, var(--l3-content-secondary) 6%, transparent) 0 4deg, transparent 4deg 15deg);
-  opacity: 0;
-  animation:
-    raysOff var(--reveal) var(--l3-motion-easing-standard) both,
-    turn 60s linear infinite;
-}
-
-.raysOn {
-  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 18%, transparent) 0 5deg, transparent 5deg 15deg);
-  animation:
-    fadeIn 500ms var(--l3-motion-easing-standard) var(--reveal) both,
-    turn 60s linear infinite;
-}
-
-/* The light behind the card: a little while it charges, full once it's unlocked; it breathes after. */
-.glow {
-  width: calc(var(--l3-spacing-96) * 4);
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -2) 0 0 calc(var(--l3-spacing-96) * -2);
-  border-radius: var(--l3-radius-full);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--fx) 55%, transparent), color-mix(in srgb, var(--fx) 15%, transparent) 60%, transparent);
-  animation:
-    glowIn calc(var(--reveal) + 200ms) var(--l3-motion-easing-standard) both,
-    breathe 2800ms var(--l3-motion-easing-standard) calc(var(--reveal) + 400ms) infinite alternate;
-}
-
-/* The flash: a bloom that swells over the card and clears. */
-.flash {
-  width: calc(var(--l3-spacing-96) * 3);
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -1.5) 0 0 calc(var(--l3-spacing-96) * -1.5);
-  border-radius: var(--l3-radius-full);
-  background: radial-gradient(closest-side, var(--fx-light), color-mix(in srgb, var(--fx) 50%, transparent) 50%, transparent);
-  opacity: 0;
-  animation: flash 650ms var(--l3-motion-easing-decelerate) calc(var(--reveal) - 60ms) both;
-}
-
-/* The shock rings: a circle racing out from the card. */
-.ring {
-  width: calc(var(--l3-spacing-96) * 2);
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -1) 0 0 calc(var(--l3-spacing-96) * -1);
-  border: 2px solid var(--fx); /* 2px hairline */
-  border-radius: var(--l3-radius-full);
-  opacity: 0;
-  animation: ring 800ms var(--l3-motion-easing-decelerate) var(--reveal) both;
-}
-
-.ring[data-late] {
-  border-width: 1px; /* 1px hairline */
-  animation-duration: 1200ms;
-  animation-delay: calc(var(--reveal) + 150ms);
-}
-
-/* Sparks: short lines shooting out all round. */
-.sparks > i {
-  position: absolute;
-  top: calc(-1 * var(--l3-spacing-12));
-  left: -1px; /* centres a 2px line */
-  width: 2px; /* 2px hairline */
-  height: var(--l3-spacing-24);
-  border-radius: var(--l3-radius-full);
-  background: var(--fx);
-  opacity: 0;
-  transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96) * 1.6));
-  animation: spark 550ms var(--l3-motion-easing-decelerate) var(--reveal) both;
-}
-
-/* The bob once it has landed. */
-.float {
-  animation: bob 3400ms var(--l3-motion-easing-standard) calc(var(--reveal) + 1200ms) infinite alternate;
-}
-
-/* Rises in, then pops at the unlock. */
-.cardWrap {
-  filter: drop-shadow(0 var(--l3-spacing-12) var(--l3-spacing-24) color-mix(in srgb, var(--fx) 35%, transparent));
-  animation:
-    rise 650ms var(--l3-motion-easing-decelerate) 150ms both,
-    pop 550ms var(--l3-motion-easing-ai-pop) var(--reveal);
-}
-
-/*
- * The card: success green with a banknote-like guilloche, a seal floating in the top right, the label and amount
- * together, a perforation with a notch on each side, and the details under it. 20 on all four sides, and 20 either
- * side of the perforation (7 Dec, the user: even padding, label close to the amount). Locked it is grey (a filter), no lock icon (7 Dec, the user); it shakes as it charges.
- */
-.card {
-  /* The perforation's line: the padding, the label, the amount, the noun, then 20. */
-  --tear: calc(var(--l3-spacing-20) + var(--l3-text-heading-12-line-height) + var(--l3-spacing-04) + var(--l3-text-heading-36-line-height) + var(--l3-text-heading-16-line-height) + var(--l3-spacing-20));
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: var(--l3-spacing-20);
-  overflow: hidden;
-  border-radius: var(--l3-radius-20);
-  background:
-    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--l3-static-white) 22%, transparent), transparent 55%),
-    linear-gradient(140deg, var(--fx), color-mix(in srgb, var(--fx) 65%, var(--fx-deep)));
-  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
-  -webkit-mask:
-    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
-  mask:
-    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
-  animation:
-    charge 600ms var(--l3-motion-easing-standard) calc(var(--reveal) - 650ms),
-    unlock 450ms var(--l3-motion-easing-standard) calc(var(--reveal) - 40ms) both;
-}
-
-/* Guilloche: two sets of fine rings, from the top right and the bottom left, fading toward the middle. */
-.pattern {
-  position: absolute;
-  inset: 0;
-  background:
-    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--l3-static-white) 14%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
-    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--l3-static-white) 10%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
-  -webkit-mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
-  mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
-  pointer-events: none;
-}
-
-/* A shine passing over the card, now and then. */
-.shine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 45%;
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--l3-static-white) 35%, transparent), transparent);
-  transform: translateX(-130%) skewX(-14deg);
-  pointer-events: none;
-  animation: shine 4200ms var(--l3-motion-easing-standard) calc(var(--reveal) + 500ms) infinite;
-}
-
-.cardLabel,
-.amount,
-.noun,
-.key,
-.value {
-  position: relative;
-  margin: 0;
-}
-
-.cardLabel {
-  font: var(--l3-text-heading-12);
-  opacity: 0.9;
-}
-
-/* The seal: a discount badge in a ring, floating on the top-right padding edge, out of the text's flow. */
-.seal {
-  position: absolute;
-  top: var(--l3-spacing-20);
-  right: var(--l3-spacing-20);
-  display: grid;
-  place-items: center;
-  width: var(--l3-size-40);
-  height: var(--l3-size-40);
-  border-radius: var(--l3-radius-full);
-  background: color-mix(in srgb, var(--l3-static-white) 18%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l3-static-white) 45%, transparent); /* 1px hairline */
-}
-
-.amount {
-  margin-top: var(--l3-spacing-04);
-  font: var(--l3-text-heading-36);
-  font-variant-numeric: tabular-nums;
-  animation: unblur 400ms var(--l3-motion-easing-decelerate) var(--reveal) both; /* hidden while locked */
-}
-
-.noun {
-  margin-bottom: var(--l3-spacing-40); /* 20 above the perforation, 20 below */
-  font: var(--l3-text-heading-16);
-  opacity: 0.9;
-}
-
-/* The perforation, notch to notch. */
-.tear {
-  position: absolute;
-  top: var(--tear);
-  right: var(--l3-spacing-16);
-  left: var(--l3-spacing-16);
-  border-top: 1px dashed color-mix(in srgb, var(--l3-static-white) 50%, transparent); /* 1px hairline */
-}
-
-.cardBottom {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-}
-
-.cardBottom > [data-end] {
-  text-align: end;
-}
-
-.key {
-  font: var(--l3-text-description-10);
-  opacity: 0.8;
-}
-
-.value {
-  font: var(--l3-text-heading-14);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Confetti: flies out from the card, then drifts down and fades. Distances are in steps of 4. */
-.confetti > i {
-  position: absolute;
-  width: var(--l3-spacing-06);
-  height: var(--l3-spacing-10);
-  margin: calc(-1 * var(--l3-spacing-04)) 0 0 calc(-1 * var(--l3-spacing-02));
-  border-radius: 1px; /* a paper corner */
-  opacity: 0;
-  animation: confetti var(--dur) cubic-bezier(0.15, 0.7, 0.3, 1) calc(var(--reveal) + var(--d)) both;
-}
-
-.confetti > i[data-round] {
-  width: var(--l3-spacing-06);
-  height: var(--l3-spacing-06);
-  border-radius: var(--l3-radius-full);
-}
-
-.confetti > i[data-c='0'] { background: var(--fx); }
-.confetti > i[data-c='1'] { background: var(--l3-surface-accent-brand-default); }
-.confetti > i[data-c='2'] { background: var(--l3-surface-accent-warning-default); }
-.confetti > i[data-c='3'] { background: var(--fx-deep); }
-
-.text {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--l3-spacing-08);
-  text-align: center;
-}
-
-.eyebrow,
-.title,
-.sub {
-  margin: 0;
-  animation: textIn 600ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 250ms + var(--i, 0) * 120ms) both;
-}
-
-.eyebrow {
-  color: var(--fx-text);
-  font: var(--l3-text-heading-14);
-}
-
-.title {
-  --i: 1;
-  color: var(--l3-content-primary);
-  font: var(--l3-text-heading-28);
-}
-
-.sub {
-  --i: 2;
-  max-width: calc(var(--l3-spacing-96) * 3);
-  color: var(--l3-content-secondary);
-  font: var(--l3-text-description-14);
-}
-
-.dock {
-  position: relative;
-  padding: var(--l3-spacing-16);
-  animation: textIn 500ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 700ms) both;
-}
-
-/* Closing: everything fades and drops a little. */
-.layer[data-closing] .bg,
-.layer[data-closing] .close,
-.layer[data-closing] .dock {
-  animation: fadeOut 260ms var(--l3-motion-easing-standard) both;
-}
-
-.layer[data-closing] .content {
-  animation: sinkDown 260ms var(--l3-motion-easing-standard) both;
-}
-
-/* ── Card style (Home → Reward card style). Green is the base above. ── */
-.layer[data-style='gold'] {
-  --fx: var(--app-gold-fx);
-  --fx-deep: var(--app-gold-edge);
-  --fx-light: var(--app-gold-hi);
-  --fx-text: var(--app-gold-text);
-}
-
-.layer[data-style='gold'] .confetti > i[data-c='1'] { background: var(--app-gold-edge); }
-.layer[data-style='gold'] .confetti > i[data-c='2'] { background: var(--app-gold-hi); }
-
-/* The engraved frame: only with depth. */
-.frame {
-  display: none;
-}
-
-/* Depth (Green · depth, Gold): a bevelled edge, an engraved inner frame, embossed text, a tilt, a deeper shadow, and
-   its shadow on the floor under it, shrinking as the card floats up. */
-.layer:is([data-style='depth'], [data-style='gold']) .cardWrap {
-  filter:
-    drop-shadow(0 var(--l3-spacing-04) var(--l3-spacing-06) color-mix(in srgb, var(--l3-static-black) 18%, transparent))
-    drop-shadow(0 var(--l3-spacing-20) var(--l3-spacing-24) color-mix(in srgb, var(--fx-deep) 40%, transparent));
-}
-
-.layer:is([data-style='depth'], [data-style='gold']) .card {
-  rotate: -4deg;
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
-    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
-    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
-}
-
-.layer:is([data-style='depth'], [data-style='gold']) .frame {
-  position: absolute;
-  inset: var(--l3-spacing-08);
-  display: block;
-  border: 1px solid color-mix(in srgb, var(--l3-static-black) 22%, transparent); /* 1px hairline, cut in */
-  border-radius: var(--l3-radius-12);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent), inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent); /* 1px: the light catching the cut */
-  pointer-events: none;
-}
-
-.layer[data-style='depth'] .card {
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed into the card */
-}
-
-.layer:is([data-style='depth'], [data-style='gold']) .stage::after {
-  position: absolute;
-  top: calc(100% + var(--l3-spacing-24));
-  right: 18%;
-  left: 18%;
-  height: var(--l3-spacing-16);
-  border-radius: var(--l3-radius-full);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--l3-static-black) 30%, transparent), transparent);
-  content: '';
-  animation:
-    fadeIn 650ms var(--l3-motion-easing-decelerate) 150ms both,
-    floor 3400ms var(--l3-motion-easing-standard) calc(var(--reveal) + 1200ms) infinite alternate;
-}
-
-/* Gold: a metallic ticket with brushed lines; dark engraved ink with a light edge under it. */
-.layer[data-style='gold'] .card {
-  background:
-    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
-    var(--app-gold-metal);
-  color: var(--app-gold-ink);
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
-}
-
-.layer[data-style='gold'] .pattern {
-  background:
-    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--app-gold-ink) 12%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
-    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--app-gold-ink) 9%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
-}
-
-.layer[data-style='gold'] .shine {
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--app-gold-hi) 70%, transparent), transparent);
-}
-
-.layer[data-style='gold'] .tear {
-  border-top-color: color-mix(in srgb, var(--app-gold-ink) 40%, transparent);
-}
-
-.layer[data-style='gold'] .seal {
-  background: color-mix(in srgb, var(--app-gold-ink) 10%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-gold-ink) 35%, transparent), 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 60%, transparent); /* 1px hairlines */
-}
-
-.layer[data-style='gold'] .frame {
-  border-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px */
-}
-
-@keyframes floor {
-  to { opacity: 0.6; transform: scaleX(0.85); }
-}
-
-/* Gold, softer (7 Dec, the user: "the middle shine is too much… a little blur on the colour layer, very little"; then "make all golden cards softer"): the
-   colour is its own layer under the words (::before, a little blurred, overhanging so the card's edge stays crisp),
-   and the bevel is redrawn over it (::after). */
-.layer[data-style='gold'] .card {
-  isolation: isolate;
-}
-
-.layer[data-style='gold'] .card::before {
-  position: absolute;
-  z-index: -1;
-  inset: calc(-1 * var(--l3-spacing-12));
-  background: var(--app-gold-metal);
-  filter: blur(var(--l3-spacing-04));
-  content: '';
-}
-
-.layer[data-style='gold'] .card::after {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
-    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
-    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
-  pointer-events: none;
-  content: '';
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-}
-
-@keyframes fadeOut {
-  to { opacity: 0; }
-}
-
-@keyframes sinkDown {
-  to { opacity: 0; transform: translateY(var(--l3-spacing-32)); }
-}
-
-@keyframes turn {
-  to { transform: rotate(1turn); }
-}
-
-/* Grey rays: in with the page, out at the unlock. */
-@keyframes raysOff {
-  0% { opacity: 0; }
-  25%, 90% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-@keyframes glowIn {
-  0%, 45% { opacity: 0; transform: scale(0.6); }
-  85% { opacity: 0.35; transform: scale(0.8); }
-  100% { opacity: 1; transform: none; }
-}
-
-@keyframes breathe {
-  to { opacity: 0.75; transform: scale(1.06); }
-}
-
-@keyframes flash {
-  0% { opacity: 0; transform: scale(0.3); }
-  25% { opacity: 1; }
-  100% { opacity: 0; transform: scale(1.7); }
-}
-
-@keyframes ring {
-  0% { opacity: 0; transform: scale(0.4); }
-  10% { opacity: 1; }
-  100% { opacity: 0; transform: scale(2.4); }
-}
-
-@keyframes spark {
-  0% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-64))) scaleY(0.4); }
-  20% { opacity: 1; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96))) scaleY(1); }
-  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96) * 1.6)) scaleY(0.3); }
-}
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(var(--l3-spacing-48)) scale(0.85); }
-}
-
-@keyframes pop {
-  35% { transform: scale(1.1); }
-}
-
-@keyframes bob {
-  to { transform: translateY(calc(-1 * var(--l3-spacing-08))); }
-}
-
-/* Charging: a tight shake that builds. */
-@keyframes charge {
-  0%, 100% { transform: none; }
-  15% { transform: rotate(-1deg); }
-  30% { transform: rotate(1.5deg); }
-  45% { transform: rotate(-2deg) scale(1.01); }
-  60% { transform: rotate(2.5deg) scale(1.02); }
-  75% { transform: rotate(-3deg) scale(1.03); }
-  90% { transform: rotate(2deg) scale(1.03); }
-}
-
-/* Grey → colour, with a bright beat in between. */
-@keyframes unlock {
-  0% { filter: grayscale(1) brightness(0.9); }
-  40% { filter: grayscale(0) brightness(1.5); }
-  100% { filter: none; }
-}
-
-@keyframes unblur {
-  from { filter: blur(var(--l3-spacing-08)); }
-}
-
-@keyframes confetti {
-  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.4); }
-  2% { opacity: 1; }
-  30% { transform: translate(calc(var(--x) * var(--l3-spacing-04)), calc(var(--y) * var(--l3-spacing-04))) rotate(calc(var(--spin) * 0.4)) scale(1); }
-  80% { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc(var(--x) * var(--l3-spacing-04) * 1.25), calc((var(--y) + var(--fall)) * var(--l3-spacing-04))) rotate(var(--spin)) scale(1); }
-}
-
-@keyframes shine {
-  0% { transform: translateX(-130%) skewX(-14deg); }
-  35%, 100% { transform: translateX(330%) skewX(-14deg); }
-}
-
-@keyframes textIn {
-  from { opacity: 0; filter: blur(var(--l3-spacing-06)); transform: translateY(var(--l3-spacing-12)); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .layer,
-  .layer *,
-  .layer *::before,
-  .layer *::after {
-    animation: none !important;
-  }
-}
-```
-
-### `src/flows/stocks/components/DepositRewardReveal.tsx`
-
-```tsx
-/**
- * The reward takeover, V3: the reveal (7 Dec, the user, after a sports app's "badge unlocked" video: a locked badge
- * charges up, flashes, turns to colour with confetti, rays and the name under it). Full screen over Home, not a sheet;
- * one reveal, because there is one thing to show: ₹5,000 of free brokerage. Pick V1 / V2 / V3 in the prototype
- * settings (Home → Reward sheet look).
- *
- * Plays once as it opens (REVEAL_MS is the flash):
- *  1. the page dims to its own surface, grey rays turn slowly; the reward card rises in, locked (grey; no lock icon on
- *     it — 7 Dec, the user);
- *  2. it charges: a small shake, a green glow building behind it;
- *  3. the flash: a bloom, a shock ring, sparks shooting out; the card snaps to colour with a pop, ₹0 →
- *     ₹5,000 counts up, confetti bursts out and falls, the rays turn green;
- *  4. "Reward unlocked", "Free brokerage unlocked" and the line under it fade in, then Claim now.
- * The card: success green, a fine guilloche pattern like a banknote, a discount seal, "Welcome reward", ₹5,000 free
- * brokerage; a perforation with notches; under it the orders at ₹0 and the amount to add. A shine passes over it now
- * and then.
- * Claim now (primary: it opens the claim sheet, no money moves yet) → the claim sheet; ✕ or Esc → Home. Both play
- * the closing animation first. The nav bar takes the page colour (data-nav-surface="primary").
- * Reduced motion: the unlocked card and the text in place, no confetti.
- * FLAG: hand-made overlay, card, confetti and rays (no L3 celebration / reward card).
- */
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { Button } from '@l3/components/Button'
-import { Icon } from '@l3/components/Icon'
-import { msClose, msPercentDiscountFill } from '@l3/icons/material'
-import { formatInr } from '../../../shared/money'
-import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
-import { useCountUp } from './DepositOfferCard'
-import { t } from '../copy'
-import type { RewardCardStyle } from './rewardCardStyle'
-import styles from './DepositRewardReveal.module.css'
-
-const inr = (n: number) => formatInr(n, { decimals: 0 })
-const CLOSE_MS = 260
-/** When the card unlocks (ms after opening): the flash, the colour, the count-up and the confetti. Keep in step with
- *  --reveal in the CSS. */
-const REVEAL_MS = 1500
-const TITLE_ID = 'deposit-reward-reveal-title'
-const SPARKS = 12
-const CONFETTI = 44
-
-type Piece = { x: number, y: number, fall: number, spin: number, delay: number, dur: number, colour: number, round: boolean }
-
-/** The confetti, spread evenly round the card with a little jitter: where each piece flies, how far it then falls. */
-function makeConfetti(): Piece[] {
-  return Array.from({ length: CONFETTI }, (_, i) => {
-    const angle = (i / CONFETTI) * Math.PI * 2 + Math.random() * 0.4
-    const reach = 18 + Math.random() * 26 // in steps of 4 (spacing-04): 72 to 176 out
-    return {
-      x: Math.cos(angle) * reach,
-      y: Math.sin(angle) * reach * 0.8 - 8, // a little upward overall, as a burst
-      fall: 30 + Math.random() * 40,
-      spin: (Math.random() - 0.5) * 900,
-      delay: Math.random() * 120,
-      dur: 2000 + Math.random() * 1200,
-      colour: i % 4,
-      round: i % 5 === 0,
-    }
-  })
-}
-
-export function DepositRewardReveal({ onClaim, onClose, cardStyle = 'green' }: {
-  /** Green, green with depth, or gold (Home → Reward card style). */
-  cardStyle?: RewardCardStyle
-  /** Claim now → the claim sheet over Home. */
-  onClaim: () => void
-  /** ✕ / Esc → Home. */
-  onClose: () => void
-}) {
-  const [closing, setClosing] = useState(false)
-  const leave = (then: () => void) => {
-    if (closing) return
-    setClosing(true)
-    window.setTimeout(then, CLOSE_MS)
-  }
-  const free = freeBrokerageFor(offerDefault)
-  const shown = useCountUp(free, REVEAL_MS)
-  const confetti = useMemo(makeConfetti, [])
-  const close = useRef<HTMLButtonElement>(null)
-  useEffect(() => { close.current?.focus({ preventScroll: true }) }, [])
-
-  return (
-    <div className={styles.layer} data-style={cardStyle} data-closing={closing || undefined} data-nav-surface="primary" onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
-      <div className={styles.bg} aria-hidden="true" />
-      <button ref={close} type="button" className={styles.close} onClick={() => leave(onClose)} aria-label={t('takeover.close')}>
-        <Icon icon={msClose} size={18} />
-      </button>
-      <section className={styles.content} role="dialog" aria-modal="true" aria-labelledby={TITLE_ID}>
-        <div className={styles.stage}>
-          <span className={styles.raysOff} aria-hidden="true" />
-          <span className={styles.raysOn} aria-hidden="true" />
-          <span className={styles.glow} aria-hidden="true" />
-          <span className={styles.flash} aria-hidden="true" />
-          <span className={styles.ring} aria-hidden="true" />
-          <span className={styles.ring} data-late aria-hidden="true" />
-          <span className={styles.sparks} aria-hidden="true">
-            {Array.from({ length: SPARKS }, (_, i) => <i key={i} style={{ '--a': `${(i * 360) / SPARKS}deg` } as CSSProperties} />)}
-          </span>
-          <div className={styles.float}>
-            <div className={styles.cardWrap}>
-              <div className={styles.card} data-replay /* tap: play again (Home) */>
-                <span className={styles.pattern} aria-hidden="true" />
-                <span className={styles.frame} aria-hidden="true" />
-                <span className={styles.shine} aria-hidden="true" />
-                <span className={styles.seal} aria-hidden="true"><Icon icon={msPercentDiscountFill} size={20} /></span>
-                <p className={styles.cardLabel}>{t('claim.eyebrow')}</p>
-                <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
-                <p className={styles.noun}>{t('claim.noun')}</p>
-                <span className={styles.tear} aria-hidden="true" />
-                <div className={styles.cardBottom}>
-                  <div>
-                    <p className={styles.value}>{freeOrdersFor(offerDefault).toLocaleString('en-IN')}</p>
-                    <p className={styles.key}>{t('reveal.orders')}</p>
-                  </div>
-                  <div data-end>
-                    <p className={styles.value}>{t('reveal.add', { amount: inr(offerDefault) })}</p>
-                    <p className={styles.key}>{t('reveal.addTail')}</p>{/* "250 / Orders at ₹0", "Add ₹5,000 / to claim it" (7 Dec, the user) */}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <span className={styles.confetti} aria-hidden="true">
-            {confetti.map((p, i) => (
-              <i
-                key={i}
-                data-c={p.colour}
-                data-round={p.round || undefined}
-                style={{ '--x': p.x, '--y': p.y, '--fall': p.fall, '--spin': `${p.spin}deg`, '--d': `${p.delay}ms`, '--dur': `${p.dur}ms` } as CSSProperties}
-              />
-            ))}
-          </span>
-        </div>
-        <div className={styles.text}>
-          <p className={styles.eyebrow}>{t('reveal.eyebrow')}</p>
-          <h2 id={TITLE_ID} className={styles.title}>{t('takeover.title')}</h2>
-          <p className={styles.sub}>{t('takeover.sub', { add: inr(offerDefault), free: inr(free), count: freeOrdersFor(offerDefault).toLocaleString('en-IN') })}</p>
-        </div>
-      </section>
-      <div className={styles.dock}>
-        <Button variant="primary" size="lg" fullWidth onClick={() => leave(onClaim)}>{t('claim.cta')}</Button>
-      </div>
-    </div>
-  )
-}
-```
-
-### `src/flows/stocks/components/DepositRewardSpin.module.css`
-
-```css
-/*
- * The reward takeover V6, the spin (DepositRewardSpin.tsx): full screen in the page's own surface; a starburst of
- * accent rays, then the V4 card spins in from a point, washed out by the light, a shock ring racing out; it lands
- * square, once (no wobble), its colour comes back, its words fade in and the amount counts up. The text under it, Claim
- * now at the bottom. After a shopping app's red-packet reveal (7 Dec, the user).
- * Base styles are the END state (what reduced motion shows); every animation plays from its start with fill `both`.
- * FLAG: hand-made overlay, card, rays and rings (no L3 celebration). Tokens only; masks are alpha only (black is not a
- * colour on screen).
- */
-.layer {
-  --reveal: 800ms; /* the card lands: keep in step with REVEAL_MS */
-  /* The accent every effect is drawn in: success green, or gold (data-style="gold"). */
-  --fx: var(--l3-surface-accent-success-default);
-  --fx-deep: var(--l3-content-accent-success-default);
-  --fx-light: var(--l3-surface-accent-success-light);
-  --fx-text: var(--l3-content-accent-success-default);
-  position: absolute;
-  z-index: var(--app-layer-sheet);
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.bg {
-  position: absolute;
-  inset: 0;
-  background: var(--l3-surface-primary); /* full screen: Home is gone, not dimmed */
-  animation: fadeIn 200ms var(--l3-motion-easing-standard) both;
-}
-
-.close {
-  position: absolute;
-  z-index: 2;
-  top: var(--l3-spacing-16);
-  right: var(--l3-spacing-16);
-  display: grid;
-  place-items: center;
-  width: var(--l3-size-32);
-  height: var(--l3-size-32);
-  padding: 0;
-  border: 0;
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-surface-primary);
-  box-shadow: inset 0 0 0 1px var(--l3-border-light);
-  color: var(--l3-content-primary);
-  cursor: pointer;
-  animation: fadeIn 300ms var(--l3-motion-easing-standard) calc(var(--reveal) + 600ms) both;
-}
-
-.content {
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--l3-spacing-40);
-  padding: var(--l3-spacing-48) var(--l3-spacing-24) 0;
-}
-
-/* The stage: the card, with every effect centred on it. */
-.stage {
-  position: relative;
-  width: 100%;
-  max-width: calc(var(--l3-spacing-96) * 3 + var(--l3-spacing-24));
-}
-
-.rays,
-.glow,
-.flash,
-.ring {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  pointer-events: none;
-}
-
-/* Rays: thin beams fanning out from the card, fading at their ends, turning slowly. They burst out first — big, bright
-   — and calm down as the card lands (scale and filter, so the turn keeps the transform). */
-.rays {
-  width: calc(var(--l3-spacing-96) * 6); /* reduced from 7 and about half as strong (7 Dec, the user: reduce the rays) */
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -3) 0 0 calc(var(--l3-spacing-96) * -3);
-  border-radius: var(--l3-radius-full);
-  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 22%, transparent) 0 5deg, transparent 5deg 15deg);
-  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 72%);
-  mask: radial-gradient(closest-side, black 10%, transparent 72%);
-  animation:
-    raysBurst calc(var(--reveal) + 500ms) var(--l3-motion-easing-decelerate) both,
-    turn 60s linear infinite;
-}
-
-/* The light behind the card: grows with it, full once it lands; it breathes after. */
-.glow {
-  width: calc(var(--l3-spacing-96) * 4);
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -2) 0 0 calc(var(--l3-spacing-96) * -2);
-  border-radius: var(--l3-radius-full);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--fx) 55%, transparent), color-mix(in srgb, var(--fx) 15%, transparent) 60%, transparent);
-  animation:
-    glowIn calc(var(--reveal) + 200ms) var(--l3-motion-easing-standard) both,
-    breathe 2800ms var(--l3-motion-easing-standard) calc(var(--reveal) + 400ms) infinite alternate;
-}
-
-/* The flash: the starburst's bright core, before the card. */
-.flash {
-  width: calc(var(--l3-spacing-96) * 3);
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -1.5) 0 0 calc(var(--l3-spacing-96) * -1.5);
-  border-radius: var(--l3-radius-full);
-  background: radial-gradient(closest-side, var(--fx-light), color-mix(in srgb, var(--fx) 50%, transparent) 50%, transparent);
-  opacity: 0;
-  animation: flash 650ms var(--l3-motion-easing-decelerate) 60ms both;
-}
-
-/* The shock rings: a circle racing out from the card. */
-.ring {
-  width: calc(var(--l3-spacing-96) * 2);
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -1) 0 0 calc(var(--l3-spacing-96) * -1);
-  border: 2px solid var(--fx); /* 2px hairline */
-  border-radius: var(--l3-radius-full);
-  opacity: 0;
-  animation: ring 900ms var(--l3-motion-easing-decelerate) 160ms both; /* as the card appears */
-}
-
-.ring[data-late] {
-  border-width: 1px; /* 1px hairline */
-  animation-duration: 1200ms;
-  animation-delay: calc(var(--reveal) - 100ms); /* as it lands */
-}
-
-/* The bob once it has landed. */
-.float {
-  animation: bob 3400ms var(--l3-motion-easing-standard) calc(var(--reveal) + 1200ms) infinite alternate;
-}
-
-/* Spins in from a point: a turn and a bit about its upright axis, growing to full size, landing square, once. */
-.cardWrap {
-  filter: drop-shadow(0 var(--l3-spacing-12) var(--l3-spacing-24) color-mix(in srgb, var(--fx) 35%, transparent));
-  animation: spinIn calc(var(--reveal) + 250ms) linear 100ms both;
-}
-
-/*
- * The card: success green with a banknote-like guilloche, a seal floating in the top right, the label and amount
- * together, a perforation with a notch on each side, and the details under it. 20 on all four sides, and 20 either
- * side of the perforation. As V3's card, without the lock and the grey.
- */
-.card {
-  /* The perforation's line: the padding, the label, the amount, the noun, then 20. */
-  --tear: calc(var(--l3-spacing-20) + var(--l3-text-heading-12-line-height) + var(--l3-spacing-04) + var(--l3-text-heading-36-line-height) + var(--l3-text-heading-16-line-height) + var(--l3-spacing-20));
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: var(--l3-spacing-20);
-  overflow: hidden;
-  border-radius: var(--l3-radius-20);
-  background:
-    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--l3-static-white) 22%, transparent), transparent 55%),
-    linear-gradient(140deg, var(--fx), color-mix(in srgb, var(--fx) 65%, var(--fx-deep)));
-  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
-  -webkit-mask:
-    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
-  mask:
-    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
-  animation: overexposed calc(var(--reveal) + 250ms) linear 100ms both; /* washed out by the light, colour back as it lands */
-}
-
-/* The words come once it has landed (while it spins it's a blank card; its back would read mirrored). */
-.seal,
-.cardLabel,
-.noun,
-.tear,
-.cardBottom {
-  animation: wordsIn 300ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 50ms) both; /* once it has landed */
-}
-
-/* Guilloche: two sets of fine rings, from the top right and the bottom left, fading toward the middle. */
-.pattern {
-  position: absolute;
-  inset: 0;
-  background:
-    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--l3-static-white) 14%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
-    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--l3-static-white) 10%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
-  -webkit-mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
-  mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
-  pointer-events: none;
-}
-
-/* A shine passing over the card, now and then. */
-.shine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 45%;
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--l3-static-white) 35%, transparent), transparent);
-  transform: translateX(-130%) skewX(-14deg);
-  pointer-events: none;
-  animation: shine 4200ms var(--l3-motion-easing-standard) calc(var(--reveal) + 500ms) infinite;
-}
-
-.cardLabel,
-.amount,
-.noun,
-.key,
-.value {
-  position: relative;
-  margin: 0;
-}
-
-.cardLabel {
-  font: var(--l3-text-heading-12);
-  opacity: 0.9;
-}
-
-/* The seal: a discount badge in a ring, floating on the top-right padding edge, out of the text's flow. */
-.seal {
-  position: absolute;
-  top: var(--l3-spacing-20);
-  right: var(--l3-spacing-20);
-  display: grid;
-  place-items: center;
-  width: var(--l3-size-40);
-  height: var(--l3-size-40);
-  border-radius: var(--l3-radius-full);
-  background: color-mix(in srgb, var(--l3-static-white) 18%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l3-static-white) 45%, transparent); /* 1px hairline */
-}
-
-.amount {
-  margin-top: var(--l3-spacing-04);
-  font: var(--l3-text-heading-36);
-  font-variant-numeric: tabular-nums;
-  animation:
-    wordsIn 300ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 50ms) both,
-    unblur 400ms var(--l3-motion-easing-decelerate) var(--reveal) both; /* sharpens as it counts up */
-}
-
-.noun {
-  margin-bottom: var(--l3-spacing-40); /* 20 above the perforation, 20 below */
-  font: var(--l3-text-heading-16);
-  opacity: 0.9;
-}
-
-/* The perforation, notch to notch. */
-.tear {
-  position: absolute;
-  top: var(--tear);
-  right: var(--l3-spacing-16);
-  left: var(--l3-spacing-16);
-  border-top: 1px dashed color-mix(in srgb, var(--l3-static-white) 50%, transparent); /* 1px hairline */
-}
-
-.cardBottom {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-}
-
-.cardBottom > [data-end] {
-  text-align: end;
-}
-
-.key {
-  font: var(--l3-text-description-10);
-  opacity: 0.8;
-}
-
-.value {
-  font: var(--l3-text-heading-14);
-  font-variant-numeric: tabular-nums;
-}
-
-.text {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--l3-spacing-08);
-  text-align: center;
-}
-
-.eyebrow,
-.title,
-.sub {
-  margin: 0;
-  animation: textIn 600ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 250ms + var(--i, 0) * 120ms) both;
-}
-
-.eyebrow {
-  color: var(--fx-text);
-  font: var(--l3-text-heading-14);
-}
-
-.title {
-  --i: 1;
-  color: var(--l3-content-primary);
-  font: var(--l3-text-heading-28);
-}
-
-.sub {
-  --i: 2;
-  max-width: calc(var(--l3-spacing-96) * 3);
-  color: var(--l3-content-secondary);
-  font: var(--l3-text-description-14);
-}
-
-.dock {
-  position: relative;
-  padding: var(--l3-spacing-16);
-  animation: textIn 500ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 700ms) both;
-}
-
-/* Closing: everything fades and drops a little. */
-.layer[data-closing] .bg,
-.layer[data-closing] .close,
-.layer[data-closing] .dock {
-  animation: fadeOut 260ms var(--l3-motion-easing-standard) both;
-}
-
-.layer[data-closing] .content {
-  animation: sinkDown 260ms var(--l3-motion-easing-standard) both;
-}
-
-/* ── Card style (Home → Reward card style). Green is the base above. ── */
-.layer[data-style='gold'] {
-  --fx: var(--app-gold-fx);
-  --fx-deep: var(--app-gold-edge);
-  --fx-light: var(--app-gold-hi);
-  --fx-text: var(--app-gold-text);
-}
-
-/* The engraved frame: only with depth. */
-.frame {
-  display: none;
-}
-
-/* Depth (Green · depth, Gold): a bevelled edge, an engraved inner frame, embossed text, a tilt, a deeper shadow. No
-   floor shadow under it (as V5). */
-.layer:is([data-style='depth'], [data-style='gold']) .cardWrap {
-  filter:
-    drop-shadow(0 var(--l3-spacing-04) var(--l3-spacing-06) color-mix(in srgb, var(--l3-static-black) 18%, transparent))
-    drop-shadow(0 var(--l3-spacing-20) var(--l3-spacing-24) color-mix(in srgb, var(--fx-deep) 40%, transparent));
-}
-
-.layer:is([data-style='depth'], [data-style='gold']) .card {
-  rotate: -4deg;
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
-    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
-    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
-}
-
-.layer:is([data-style='depth'], [data-style='gold']) .frame {
-  position: absolute;
-  inset: var(--l3-spacing-08);
-  display: block;
-  border: 1px solid color-mix(in srgb, var(--l3-static-black) 22%, transparent); /* 1px hairline, cut in */
-  border-radius: var(--l3-radius-12);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent), inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent); /* 1px: the light catching the cut */
-  pointer-events: none;
-}
-
-.layer[data-style='depth'] .card {
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed into the card */
-}
-
-
-/* Gold: a metallic ticket with brushed lines; dark engraved ink with a light edge under it. */
-.layer[data-style='gold'] .card {
-  background:
-    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
-    var(--app-gold-metal);
-  color: var(--app-gold-ink);
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
-}
-
-.layer[data-style='gold'] .pattern {
-  background:
-    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--app-gold-ink) 12%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
-    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--app-gold-ink) 9%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
-}
-
-.layer[data-style='gold'] .shine {
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--app-gold-hi) 70%, transparent), transparent);
-}
-
-.layer[data-style='gold'] .tear {
-  border-top-color: color-mix(in srgb, var(--app-gold-ink) 40%, transparent);
-}
-
-.layer[data-style='gold'] .seal {
-  background: color-mix(in srgb, var(--app-gold-ink) 10%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-gold-ink) 35%, transparent), 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 60%, transparent); /* 1px hairlines */
-}
-
-.layer[data-style='gold'] .frame {
-  border-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px */
-}
-
-/* Gold, softer (7 Dec, the user: "the middle shine is too much… a little blur on the colour layer, very little"; then "make all golden cards softer"): the
-   colour is its own layer under the words (::before, a little blurred, overhanging so the card's edge stays crisp),
-   and the bevel is redrawn over it (::after). */
-.layer[data-style='gold'] .card {
-  isolation: isolate;
-}
-
-.layer[data-style='gold'] .card::before {
-  position: absolute;
-  z-index: -1;
-  inset: calc(-1 * var(--l3-spacing-12));
-  background: var(--app-gold-metal);
-  filter: blur(var(--l3-spacing-04));
-  content: '';
-}
-
-.layer[data-style='gold'] .card::after {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
-    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
-    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
-  pointer-events: none;
-  content: '';
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-}
-
-@keyframes fadeOut {
-  to { opacity: 0; }
-}
-
-@keyframes sinkDown {
-  to { opacity: 0; transform: translateY(var(--l3-spacing-32)); }
-}
-
-@keyframes turn {
-  to { transform: rotate(1turn); }
-}
-
-@keyframes glowIn {
-  0%, 45% { opacity: 0; transform: scale(0.6); }
-  85% { opacity: 0.35; transform: scale(0.8); }
-  100% { opacity: 1; transform: none; }
-}
-
-@keyframes breathe {
-  to { opacity: 0.75; transform: scale(1.06); }
-}
-
-@keyframes flash {
-  0% { opacity: 0; transform: scale(0.3); }
-  25% { opacity: 1; }
-  100% { opacity: 0; transform: scale(1.7); }
-}
-
-@keyframes ring {
-  0% { opacity: 0; transform: scale(0.4); }
-  10% { opacity: 1; }
-  100% { opacity: 0; transform: scale(2.4); }
-}
-
-/* The starburst: rays out from a point, at full strength while the card spins, calmer once it lands. */
-@keyframes raysBurst {
-  0% { opacity: 0; scale: 0.2; filter: brightness(1.6); }
-  15% { opacity: 1; }
-  55% { scale: 1.08; filter: brightness(1.6); }
-  100% { opacity: 0.6; scale: 1; filter: none; }
-}
-
-/* The spin (100 → reveal + 350): from a point to full size through a turn and a bit — edge on at 90° and 270° — and
-   it lands square at about the reveal and stays there: one spin, no wobble or turn back once its words show (7 Dec,
-   the user). Only the size settles after. (Stops for --reveal 800.) */
-@keyframes spinIn {
-  0% { opacity: 0; transform: perspective(calc(var(--l3-spacing-96) * 8)) rotateY(-30deg) scale(0.05); animation-timing-function: var(--l3-motion-easing-decelerate); }
-  8% { opacity: 1; }
-  70% { transform: perspective(calc(var(--l3-spacing-96) * 8)) rotateY(360deg) scale(1.03); animation-timing-function: var(--l3-motion-easing-standard); }
-  100% { opacity: 1; transform: perspective(calc(var(--l3-spacing-96) * 8)) rotateY(360deg) scale(1); } /* stays at 360 (= square): to none would turn it back a whole turn */
-}
-
-/* Washed out by the light while it spins; its colour back as it lands. */
-@keyframes overexposed {
-  0%, 45% { filter: brightness(1.3) saturate(0.55); } /* pale, not white: it still reads on a light page */
-  100% { filter: none; }
-}
-
-@keyframes wordsIn {
-  from { opacity: 0; }
-}
-
-@keyframes bob {
-  to { transform: translateY(calc(-1 * var(--l3-spacing-08))); }
-}
-
-@keyframes unblur {
-  from { filter: blur(var(--l3-spacing-08)); }
-}
-
-@keyframes shine {
-  0% { transform: translateX(-130%) skewX(-14deg); }
-  35%, 100% { transform: translateX(330%) skewX(-14deg); }
-}
-
-@keyframes textIn {
-  from { opacity: 0; filter: blur(var(--l3-spacing-06)); transform: translateY(var(--l3-spacing-12)); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .layer,
-  .layer *,
-  .layer *::before,
-  .layer *::after {
-    animation: none !important;
-  }
-}
-```
-
-### `src/flows/stocks/components/DepositRewardSpin.tsx`
-
-```tsx
-/**
- * The reward takeover, V6: the spin (7 Dec, the user, after a shopping app's red-packet reveal: a burst of golden light,
- * the packet spinning in from nothing, washed out by the light, settling into colour, then the amount counting up).
- * The V4 card, no envelope. Pick V1–V6 in the prototype settings (Home → Reward sheet look).
- *
- * Plays once as it opens (REVEAL_MS is when the card lands):
- *  1. the page fills with its own surface; a starburst of accent rays bursts out from the middle with a bright core;
- *  2. the card spins in from a point — a turn and a bit about its upright axis, growing to full size, overexposed
- *     (almost white) by the light; a shock ring races out;
- *  3. it lands square, once (no wobble or turn back: 7 Dec, the user), as the light leaves it and its colour comes
- *     back; its words fade in and ₹0 → ₹5,000 counts up; the rays calm down and keep turning;
- *  4. "Reward unlocked", "Free brokerage unlocked" and the line under it fade in, then Claim now.
- * Claim now (primary: it opens the claim sheet, no money moves yet) → the claim sheet; ✕ or Esc → Home. Both play
- * the closing animation first. The nav bar takes the page colour (data-nav-surface="primary").
- * Reduced motion: the card and the text in place.
- * FLAG: hand-made overlay, card, rays and ring (no L3 celebration / reward card).
- */
-import { useEffect, useRef, useState } from 'react'
-import { Button } from '@l3/components/Button'
-import { Icon } from '@l3/components/Icon'
-import { msClose, msPercentDiscountFill } from '@l3/icons/material'
-import { formatInr } from '../../../shared/money'
-import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
-import { useCountUp } from './DepositOfferCard'
-import { t } from '../copy'
-import type { RewardCardStyle } from './rewardCardStyle'
-import styles from './DepositRewardSpin.module.css'
-
-const inr = (n: number) => formatInr(n, { decimals: 0 })
-const CLOSE_MS = 260
-/** When the card lands (ms after opening): its words, the count-up. Keep in step with --reveal in the CSS. */
-const REVEAL_MS = 800
-const TITLE_ID = 'deposit-reward-spin-title'
-
-export function DepositRewardSpin({ onClaim, onClose, cardStyle = 'green' }: {
-  /** Green, green with depth, or gold (Home → Reward card style). */
-  cardStyle?: RewardCardStyle
-  /** Claim now → the claim sheet over Home. */
-  onClaim: () => void
-  /** ✕ / Esc → Home. */
-  onClose: () => void
-}) {
-  const [closing, setClosing] = useState(false)
-  const leave = (then: () => void) => {
-    if (closing) return
-    setClosing(true)
-    window.setTimeout(then, CLOSE_MS)
-  }
-  const free = freeBrokerageFor(offerDefault)
-  const shown = useCountUp(free, REVEAL_MS)
-  const close = useRef<HTMLButtonElement>(null)
-  useEffect(() => { close.current?.focus({ preventScroll: true }) }, [])
-
-  return (
-    <div className={styles.layer} data-style={cardStyle} data-closing={closing || undefined} data-nav-surface="primary" onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
-      <div className={styles.bg} aria-hidden="true" />
-      <button ref={close} type="button" className={styles.close} onClick={() => leave(onClose)} aria-label={t('takeover.close')}>
-        <Icon icon={msClose} size={18} />
-      </button>
-      <section className={styles.content} role="dialog" aria-modal="true" aria-labelledby={TITLE_ID}>
-        <div className={styles.stage}>
-          <span className={styles.rays} aria-hidden="true" />
-          <span className={styles.glow} aria-hidden="true" />
-          <span className={styles.flash} aria-hidden="true" />
-          <span className={styles.ring} aria-hidden="true" />
-          <span className={styles.ring} data-late aria-hidden="true" />
-          <div className={styles.float}>
-            <div className={styles.cardWrap}>
-              <div className={styles.card} data-replay /* tap: play again (Home) */>
-                <span className={styles.pattern} aria-hidden="true" />
-                <span className={styles.frame} aria-hidden="true" />
-                <span className={styles.shine} aria-hidden="true" />
-                <span className={styles.seal} aria-hidden="true"><Icon icon={msPercentDiscountFill} size={20} /></span>
-                <p className={styles.cardLabel}>{t('claim.eyebrow')}</p>
-                <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
-                <p className={styles.noun}>{t('claim.noun')}</p>
-                <span className={styles.tear} aria-hidden="true" />
-                <div className={styles.cardBottom}>
-                  <div>
-                    <p className={styles.value}>{freeOrdersFor(offerDefault).toLocaleString('en-IN')}</p>
-                    <p className={styles.key}>{t('reveal.orders')}</p>
-                  </div>
-                  <div data-end>
-                    <p className={styles.value}>{t('reveal.add', { amount: inr(offerDefault) })}</p>
-                    <p className={styles.key}>{t('reveal.addTail')}</p>{/* "250 / Orders at ₹0", "Add ₹5,000 / to claim it" (7 Dec, the user) */}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className={styles.text}>
-          <p className={styles.eyebrow}>{t('reveal.eyebrow')}</p>
-          <h2 id={TITLE_ID} className={styles.title}>{t('takeover.title')}</h2>
-          <p className={styles.sub}>{t('takeover.sub', { add: inr(offerDefault), free: inr(free), count: freeOrdersFor(offerDefault).toLocaleString('en-IN') })}</p>
-        </div>
-      </section>
-      <div className={styles.dock}>
-        <Button variant="primary" size="lg" fullWidth onClick={() => leave(onClaim)}>{t('claim.cta')}</Button>
-      </div>
-    </div>
-  )
-}
-```
-
 ### `src/flows/stocks/components/DepositRewardStamp.module.css`
 
 ```css
@@ -27558,1395 +29441,6 @@ export function DepositRewardStory({ onClaim, play = true, animated = true, card
         </div>
       </div>
     </section>
-  )
-}
-```
-
-### `src/flows/stocks/components/DepositRewardTakeover.module.css`
-
-```css
-/*
- * The reward takeover (DepositRewardTakeover.tsx): Home dimmed, a green light rising from the bottom edge, the offer
- * floating on it — no white sheet. Success green throughout (the V5 / V6 banners' colour).
- * FLAG: hand-made overlay, glow, rays and ticket instead of L3 BottomSheet / Overlay (no promo takeover in L3). Tokens
- * only; masks are alpha only (black is not a colour on screen).
- */
-.layer {
-  /* The accent the light, rays and ticket are drawn in: success green, or gold (data-style="gold"). --fx-light is the
-     flat bottom edge, the nav bar's colour (data-nav-surface success-light / warning-light). */
-  --fx: var(--l3-surface-accent-success-default);
-  --fx-light: var(--l3-surface-accent-success-light);
-  --fx-text: var(--l3-content-accent-success-default);
-  position: absolute;
-  z-index: var(--app-layer-sheet);
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  overflow: hidden;
-}
-
-/* Home, dimmed with the page's own surface (as the US intro does). */
-.dim {
-  position: absolute;
-  inset: 0;
-  background: color-mix(in srgb, var(--l3-surface-primary) 70%, transparent);
-  animation: fadeIn 300ms var(--l3-motion-easing-standard) both;
-}
-
-/* The light (green, or gold): rising from the bottom edge (flat --fx-light there, like the nav bar under it), fading up into
-   the dimmed Home. */
-.glow {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 78%;
-  background:
-    radial-gradient(90% 45% at 50% 55%, color-mix(in srgb, var(--fx) 40%, transparent), transparent 70%), /* brightest behind the ticket; the bottom edge stays flat --fx-light, the nav bar's colour */
-    linear-gradient(transparent, var(--fx-light) 45%, var(--fx-light));
-  pointer-events: none;
-  transform-origin: 50% 100%;
-  animation: glowUp 700ms var(--l3-motion-easing-decelerate) 60ms both;
-}
-
-.panel {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--l3-spacing-24);
-  padding: var(--l3-spacing-24) var(--l3-spacing-16) var(--l3-spacing-16);
-  animation: panelUp 560ms var(--l3-motion-easing-decelerate) 80ms both;
-}
-
-.close {
-  position: absolute;
-  top: 0;
-  right: var(--l3-spacing-16);
-  display: grid;
-  place-items: center;
-  width: var(--l3-size-32);
-  height: var(--l3-size-32);
-  padding: 0;
-  border: 0;
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-surface-primary);
-  box-shadow: inset 0 0 0 1px var(--l3-border-light);
-  color: var(--l3-content-primary);
-  cursor: pointer;
-}
-
-/* The ticket on turning rays. */
-.art {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding-block: var(--l3-spacing-24);
-}
-
-.rays {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: calc(var(--l3-spacing-96) * 3);
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -1.5) 0 0 calc(var(--l3-spacing-96) * -1.5);
-  border-radius: var(--l3-radius-full);
-  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 22%, transparent) 0 8deg, transparent 8deg 16deg);
-  -webkit-mask: radial-gradient(closest-side, black 25%, transparent);
-  mask: radial-gradient(closest-side, black 25%, transparent);
-  animation:
-    fadeIn 600ms var(--l3-motion-easing-standard) 300ms both,
-    turn 30s linear infinite;
-}
-
-/* A coupon with a notch on each side, tilted. */
-.ticket {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: var(--l3-spacing-16) var(--l3-spacing-32);
-  border-radius: var(--l3-radius-16);
-  background: var(--fx);
-  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
-  transform: rotate(-6deg);
-  -webkit-mask:
-    radial-gradient(circle var(--l3-spacing-10) at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--l3-spacing-10) at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
-  mask:
-    radial-gradient(circle var(--l3-spacing-10) at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--l3-spacing-10) at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
-  animation:
-    ticketIn 650ms var(--l3-motion-easing-ai-pop) 350ms both,
-    ticketFloat 3200ms var(--l3-motion-easing-standard) 1300ms infinite alternate;
-}
-
-.ticketValue {
-  font: var(--l3-text-heading-36);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.ticketLabel {
-  font: var(--l3-text-heading-16);
-}
-
-.spark {
-  position: absolute;
-  color: var(--fx-text);
-  font: var(--l3-text-heading-20);
-  opacity: 0;
-  animation: twinkle 1400ms var(--l3-motion-easing-standard) 900ms infinite;
-}
-
-.spark[data-n='1'] { top: var(--l3-spacing-08); right: calc(var(--l3-spacing-16) * -1); }
-.spark[data-n='2'] { bottom: var(--l3-spacing-12); left: calc(var(--l3-spacing-24) * -1); font: var(--l3-text-heading-16); animation-delay: 1300ms; }
-.spark[data-n='3'] { top: var(--l3-spacing-16); left: calc(var(--l3-spacing-12) * -1); font: var(--l3-text-heading-12); animation-delay: 1700ms; }
-
-.text {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--l3-spacing-08);
-  text-align: center;
-}
-
-.title {
-  margin: 0;
-  color: var(--l3-content-primary);
-  font: var(--l3-text-heading-24);
-}
-
-.sub {
-  margin: 0;
-  max-width: calc(var(--l3-spacing-96) * 3);
-  color: var(--l3-content-secondary);
-  font: var(--l3-text-description-14);
-}
-
-.dock {
-  align-self: stretch;
-}
-
-.title,
-.sub,
-.dock {
-  animation: rise 500ms var(--l3-motion-easing-decelerate) calc(800ms + var(--i) * 100ms) both;
-}
-
-/* Closing: everything sinks back down and fades. */
-.layer[data-closing] .dim,
-.layer[data-closing] .glow {
-  animation: fadeOut 260ms var(--l3-motion-easing-standard) both;
-}
-
-.layer[data-closing] .panel {
-  animation: panelDown 260ms var(--l3-motion-easing-standard) both;
-}
-
-/* ── Card style (Home → Reward card style). Green is the base above. ── */
-.layer[data-style='gold'] {
-  --fx: var(--app-gold-fx);
-  --fx-light: var(--app-gold-wash);
-  --fx-text: var(--app-gold-text);
-}
-
-/* Depth (Green · depth, Gold): the ticket gets a bevelled edge, an engraved frame, pressed-in text, and its shadow on
-   the light under it. */
-.layer:is([data-style='depth'], [data-style='gold']) .ticket {
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
-    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent); /* the thick lower edge */
-  outline: 1px solid color-mix(in srgb, var(--l3-static-black) 22%, transparent); /* 1px: the engraved frame */
-  outline-offset: calc(-1 * var(--l3-spacing-08));
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed in */
-}
-
-.layer:is([data-style='depth'], [data-style='gold']) .art::after {
-  position: absolute;
-  bottom: calc(-1 * var(--l3-spacing-04));
-  left: 50%;
-  width: calc(var(--l3-spacing-96) * 2);
-  height: var(--l3-spacing-16);
-  margin-left: calc(-1 * var(--l3-spacing-96));
-  border-radius: var(--l3-radius-full);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--l3-static-black) 25%, transparent), transparent);
-  content: '';
-  animation:
-    fadeIn 650ms var(--l3-motion-easing-standard) 500ms both,
-    floor 3200ms var(--l3-motion-easing-standard) 1300ms infinite alternate;
-}
-
-/* Gold: a metallic ticket with brushed lines, dark engraved ink. */
-.layer[data-style='gold'] .ticket {
-  background:
-    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
-    var(--app-gold-metal);
-  color: var(--app-gold-ink);
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 80%, transparent), /* 1px hairline: the lit top edge */
-    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--app-gold-edge) 60%, transparent); /* the thick lower edge */
-  outline-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent); /* the engraved frame */
-}
-
-@keyframes floor {
-  to { opacity: 0.6; transform: scaleX(0.85); }
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-}
-
-@keyframes fadeOut {
-  to { opacity: 0; }
-}
-
-@keyframes glowUp {
-  from { opacity: 0; transform: scaleY(0.3); }
-}
-
-@keyframes panelUp {
-  from { opacity: 0; transform: translateY(var(--l3-spacing-48)); }
-}
-
-@keyframes panelDown {
-  to { opacity: 0; transform: translateY(var(--l3-spacing-48)); }
-}
-
-@keyframes turn {
-  to { transform: rotate(1turn); }
-}
-
-@keyframes ticketIn {
-  from { opacity: 0; transform: translateY(calc(-1 * var(--l3-spacing-48))) scale(0.5) rotate(-30deg); }
-}
-
-@keyframes ticketFloat {
-  to { transform: translateY(calc(-1 * var(--l3-spacing-06))) rotate(-3deg); }
-}
-
-@keyframes twinkle {
-  0%, 100% { opacity: 0.2; transform: scale(0.7); }
-  50% { opacity: 1; transform: none; }
-}
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(var(--l3-spacing-12)); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .layer *,
-  .layer {
-    animation: none !important;
-  }
-
-  .spark {
-    opacity: 1;
-  }
-}
-```
-
-### `src/flows/stocks/components/DepositRewardTakeover.tsx`
-
-```tsx
-/**
- * The reward takeover: the first-deposit offer shown over Home the moment the user lands after KYC, every time the app opens (7 Dec, the user:
- * like the full-width offer a food-delivery app raises from the bottom — "more like a bottom sheet, but not exactly").
- * Not a white sheet: Home dims, a green light rises from the bottom edge, and the offer floats on it.
- *
- * Plays once as it opens:
- *  1. the light rises, rays start turning;
- *  2. the ticket drops in, tilted, and counts up ₹0 → ₹5,000 ("free brokerage" under it), sparkles twinkle;
- *  3. "Free brokerage unlocked", then "Add ₹5,000 and trade 250 orders at ₹0 brokerage", then Claim now rise in.
- * Claim now (primary: it opens the claim sheet, no money moves yet) → the claim sheet; ✕, the dimmed Home or Esc →
- * Home, where the banner still carries the offer. Both play the closing animation first.
- * Reduced motion: everything in place, no movement.
- * FLAG: hand-made overlay, glow, ticket and rays instead of L3 BottomSheet / Overlay (L3 has no promo takeover), as the
- * US Stocks intro sheet does.
- */
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { Button } from '@l3/components/Button'
-import { Icon } from '@l3/components/Icon'
-import { msClose } from '@l3/icons/material'
-import { formatInr } from '../../../shared/money'
-import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
-import { useCountUp } from './DepositOfferCard'
-import { t } from '../copy'
-import type { RewardCardStyle } from './rewardCardStyle'
-import styles from './DepositRewardTakeover.module.css'
-
-const inr = (n: number) => formatInr(n, { decimals: 0 })
-/** How long the closing animation runs (ms) before the parent unmounts it. */
-const CLOSE_MS = 260
-const TITLE_ID = 'deposit-reward-takeover-title'
-
-export function DepositRewardTakeover({ onClaim, onClose, cardStyle = 'green' }: {
-  /** Green, green with depth, or gold (Home → Reward card style). */
-  cardStyle?: RewardCardStyle
-  /** Claim now → the claim sheet over Home. */
-  onClaim: () => void
-  /** ✕ / the dimmed Home / Esc → Home. */
-  onClose: () => void
-}) {
-  const [closing, setClosing] = useState(false)
-  const leave = (then: () => void) => {
-    if (closing) return
-    setClosing(true)
-    window.setTimeout(then, CLOSE_MS)
-  }
-  const free = freeBrokerageFor(offerDefault)
-  const shown = useCountUp(free, 650)
-  const close = useRef<HTMLButtonElement>(null)
-  useEffect(() => { close.current?.focus({ preventScroll: true }) }, [])
-
-  return (
-    <div className={styles.layer} data-style={cardStyle} data-closing={closing || undefined} onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
-      <div className={styles.dim} onClick={() => leave(onClose)} aria-hidden="true" />
-      <span className={styles.glow} aria-hidden="true" />
-      <section className={styles.panel} data-nav-surface={cardStyle === 'gold' ? 'warning-light' : 'success-light'} role="dialog" aria-modal="true" aria-labelledby={TITLE_ID}>
-        <button ref={close} type="button" className={styles.close} onClick={() => leave(onClose)} aria-label={t('takeover.close')}>
-          <Icon icon={msClose} size={18} />
-        </button>
-        <div className={styles.art} aria-hidden="true">
-          <span className={styles.rays} />
-          <span className={styles.ticket} data-replay /* tap: play again (Home) */>
-            <span className={styles.ticketValue}>{inr(shown)}</span>
-            <span className={styles.ticketLabel}>{t('claim.noun')}</span>
-          </span>
-          <span className={styles.spark} data-n="1">✦</span>
-          <span className={styles.spark} data-n="2">✦</span>
-          <span className={styles.spark} data-n="3">✦</span>
-        </div>
-        <div className={styles.text}>
-          <h2 id={TITLE_ID} className={styles.title} style={{ '--i': 0 } as CSSProperties}>{t('takeover.title')}</h2>
-          <p className={styles.sub} style={{ '--i': 1 } as CSSProperties}>
-            {t('takeover.sub', { add: inr(offerDefault), free: inr(free), count: freeOrdersFor(offerDefault).toLocaleString('en-IN') })}
-          </p>
-        </div>
-        {/* The button straight on the light, no dock behind it (7 Dec, the user). */}
-        <div className={styles.dock} style={{ '--i': 2 } as CSSProperties}>
-          <Button variant="primary" size="lg" fullWidth onClick={() => leave(onClaim)}>{t('claim.cta')}</Button>
-        </div>
-      </section>
-    </div>
-  )
-}
-```
-
-### `src/flows/stocks/components/DepositRewardUnseal.module.css`
-
-```css
-/*
- * The reward takeover V5, the unseal (DepositRewardUnseal.tsx): V3's stage (full screen, rays, glow, flash, rings,
- * sparks, confetti, the same card), but the card is mailed: a white envelope, sealed, pops in; the seal comes off, the
- * flap swings open, the card rises out of the pocket, then the envelope drops away as the card grows to full size.
- * (7 Dec, the user, after a travel app's referral, where the card goes INTO an envelope: this is that in reverse.)
- * Base styles are the END state (what reduced motion shows: the card, no envelope); every animation plays from its
- * start with fill `both` (the envelope's leaving: `forwards`).
- * FLAG: hand-made overlay, envelope, card, rays, sparks and confetti (no L3 celebration). Tokens only; masks are alpha
- * only (black is not a colour on screen).
- */
-.layer {
-  --reveal: 1900ms; /* the card is out and at full size: keep in step with REVEAL_MS */
-  /* The accent every effect is drawn in: success green, or gold (data-style="gold"). */
-  --fx: var(--l3-surface-accent-success-default);
-  --fx-deep: var(--l3-content-accent-success-default);
-  --fx-light: var(--l3-surface-accent-success-light);
-  --fx-text: var(--l3-content-accent-success-default);
-  position: absolute;
-  z-index: var(--app-layer-sheet);
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.bg {
-  position: absolute;
-  inset: 0;
-  background: var(--l3-surface-primary); /* full screen: Home is gone, not dimmed */
-  animation: fadeIn 300ms var(--l3-motion-easing-standard) both;
-}
-
-.close {
-  position: absolute;
-  z-index: 2;
-  top: var(--l3-spacing-16);
-  right: var(--l3-spacing-16);
-  display: grid;
-  place-items: center;
-  width: var(--l3-size-32);
-  height: var(--l3-size-32);
-  padding: 0;
-  border: 0;
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-surface-primary);
-  box-shadow: inset 0 0 0 1px var(--l3-border-light);
-  color: var(--l3-content-primary);
-  cursor: pointer;
-  animation: fadeIn 300ms var(--l3-motion-easing-standard) calc(var(--reveal) + 600ms) both;
-}
-
-.content {
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--l3-spacing-40);
-  padding: var(--l3-spacing-48) var(--l3-spacing-24) 0;
-}
-
-/* The stage: the card, with every effect centred on it. */
-.stage {
-  position: relative;
-  width: 100%;
-  max-width: calc(var(--l3-spacing-96) * 3 + var(--l3-spacing-24));
-}
-
-.raysOff,
-.raysOn,
-.glow,
-.flash,
-.ring,
-.sparks,
-.confetti {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  pointer-events: none;
-}
-
-/* Rays: thin beams fanning out from the card, fading at their ends, turning slowly. Grey while it's in the envelope, the accent after. */
-.raysOff,
-.raysOn {
-  width: calc(var(--l3-spacing-96) * 6); /* reduced from 7 and about half as strong (7 Dec, the user: reduce the rays) */
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -3) 0 0 calc(var(--l3-spacing-96) * -3);
-  border-radius: var(--l3-radius-full);
-  -webkit-mask: radial-gradient(closest-side, black 10%, transparent 72%);
-  mask: radial-gradient(closest-side, black 10%, transparent 72%);
-}
-
-.raysOff {
-  background: repeating-conic-gradient(color-mix(in srgb, var(--l3-content-secondary) 6%, transparent) 0 4deg, transparent 4deg 15deg);
-  opacity: 0;
-  animation:
-    raysOff var(--reveal) var(--l3-motion-easing-standard) both,
-    turn 60s linear infinite;
-}
-
-.raysOn {
-  background: repeating-conic-gradient(color-mix(in srgb, var(--fx) 18%, transparent) 0 5deg, transparent 5deg 15deg);
-  animation:
-    fadeIn 500ms var(--l3-motion-easing-standard) var(--reveal) both,
-    turn 60s linear infinite;
-}
-
-/* The light behind the card: a little while it opens, full once the card is out; it breathes after. */
-.glow {
-  width: calc(var(--l3-spacing-96) * 4);
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -2) 0 0 calc(var(--l3-spacing-96) * -2);
-  border-radius: var(--l3-radius-full);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--fx) 55%, transparent), color-mix(in srgb, var(--fx) 15%, transparent) 60%, transparent);
-  animation:
-    glowIn calc(var(--reveal) + 200ms) var(--l3-motion-easing-standard) both,
-    breathe 2800ms var(--l3-motion-easing-standard) calc(var(--reveal) + 400ms) infinite alternate;
-}
-
-/* The flash: a bloom that swells over the card and clears. */
-.flash {
-  width: calc(var(--l3-spacing-96) * 3);
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -1.5) 0 0 calc(var(--l3-spacing-96) * -1.5);
-  border-radius: var(--l3-radius-full);
-  background: radial-gradient(closest-side, var(--fx-light), color-mix(in srgb, var(--fx) 50%, transparent) 50%, transparent);
-  opacity: 0;
-  animation: flash 650ms var(--l3-motion-easing-decelerate) calc(var(--reveal) - 60ms) both;
-}
-
-/* The shock rings: a circle racing out from the card. */
-.ring {
-  width: calc(var(--l3-spacing-96) * 2);
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -1) 0 0 calc(var(--l3-spacing-96) * -1);
-  border: 2px solid var(--fx); /* 2px hairline */
-  border-radius: var(--l3-radius-full);
-  opacity: 0;
-  animation: ring 800ms var(--l3-motion-easing-decelerate) var(--reveal) both;
-}
-
-.ring[data-late] {
-  border-width: 1px; /* 1px hairline */
-  animation-duration: 1200ms;
-  animation-delay: calc(var(--reveal) + 150ms);
-}
-
-/* Sparks: short lines shooting out all round. */
-.sparks > i {
-  position: absolute;
-  top: calc(-1 * var(--l3-spacing-12));
-  left: -1px; /* centres a 2px line */
-  width: 2px; /* 2px hairline */
-  height: var(--l3-spacing-24);
-  border-radius: var(--l3-radius-full);
-  background: var(--fx);
-  opacity: 0;
-  transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96) * 1.6));
-  animation: spark 550ms var(--l3-motion-easing-decelerate) var(--reveal) both;
-}
-
-/* The bob once it has landed. Between the envelope's back and its front, so it comes out of the pocket. */
-.float {
-  position: relative;
-  z-index: 2;
-  animation: bob 3400ms var(--l3-motion-easing-standard) calc(var(--reveal) + 1200ms) infinite alternate;
-}
-
-/* In the envelope at 60%; once the flap is open it is pushed up out of the pocket as the envelope slides down, and
-   it grows to full size while still rising, then settles in the middle — one motion (7 Dec, the user: "it feels like
-   separate animations put together"). Rising (translate) and growing (scale) are separate, overlapping animations so
-   neither stops for the other. */
-.cardWrap {
-  filter: drop-shadow(0 var(--l3-spacing-12) var(--l3-spacing-24) color-mix(in srgb, var(--fx) 35%, transparent));
-  animation:
-    inPocket 750ms step-end both, /* hidden until the envelope is in (it's inside) */
-    cardRise 950ms linear calc(var(--reveal) - 750ms) both,
-    cardGrow 850ms linear calc(var(--reveal) - 450ms) both;
-}
-
-/*
- * The card: success green with a banknote-like guilloche, a seal floating in the top right, the label and amount
- * together, a perforation with a notch on each side, and the details under it. 20 on all four sides, and 20 either
- * side of the perforation. As V3's card, without the lock and the grey.
- */
-.card {
-  /* The perforation's line: the padding, the label, the amount, the noun, then 20. */
-  --tear: calc(var(--l3-spacing-20) + var(--l3-text-heading-12-line-height) + var(--l3-spacing-04) + var(--l3-text-heading-36-line-height) + var(--l3-text-heading-16-line-height) + var(--l3-spacing-20));
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: var(--l3-spacing-20);
-  overflow: hidden;
-  border-radius: var(--l3-radius-20);
-  background:
-    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--l3-static-white) 22%, transparent), transparent 55%),
-    linear-gradient(140deg, var(--fx), color-mix(in srgb, var(--fx) 65%, var(--fx-deep)));
-  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
-  -webkit-mask:
-    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
-  mask:
-    radial-gradient(circle var(--l3-spacing-10) at 0 var(--tear), transparent 98%, black) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--l3-spacing-10) at 100% var(--tear), transparent 98%, black) right / 51% 100% no-repeat;
-}
-
-/* Guilloche: two sets of fine rings, from the top right and the bottom left, fading toward the middle. */
-.pattern {
-  position: absolute;
-  inset: 0;
-  background:
-    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--l3-static-white) 14%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
-    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--l3-static-white) 10%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
-  -webkit-mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
-  mask: linear-gradient(135deg, black, transparent 45%, transparent 55%, black);
-  pointer-events: none;
-}
-
-/* A shine passing over the card, now and then. */
-.shine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 45%;
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--l3-static-white) 35%, transparent), transparent);
-  transform: translateX(-130%) skewX(-14deg);
-  pointer-events: none;
-  animation: shine 4200ms var(--l3-motion-easing-standard) calc(var(--reveal) + 500ms) infinite;
-}
-
-.cardLabel,
-.amount,
-.noun,
-.key,
-.value {
-  position: relative;
-  margin: 0;
-}
-
-.cardLabel {
-  font: var(--l3-text-heading-12);
-  opacity: 0.9;
-}
-
-/* The seal: a discount badge in a ring, floating on the top-right padding edge, out of the text's flow. */
-.seal {
-  position: absolute;
-  top: var(--l3-spacing-20);
-  right: var(--l3-spacing-20);
-  display: grid;
-  place-items: center;
-  width: var(--l3-size-40);
-  height: var(--l3-size-40);
-  border-radius: var(--l3-radius-full);
-  background: color-mix(in srgb, var(--l3-static-white) 18%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l3-static-white) 45%, transparent); /* 1px hairline */
-}
-
-.amount {
-  margin-top: var(--l3-spacing-04);
-  font: var(--l3-text-heading-36);
-  font-variant-numeric: tabular-nums;
-  /* no blur: it's readable as it comes out of the envelope (7 Dec, the user) */
-}
-
-.noun {
-  margin-bottom: var(--l3-spacing-40); /* 20 above the perforation, 20 below */
-  font: var(--l3-text-heading-16);
-  opacity: 0.9;
-}
-
-/* The perforation, notch to notch. */
-.tear {
-  position: absolute;
-  top: var(--tear);
-  right: var(--l3-spacing-16);
-  left: var(--l3-spacing-16);
-  border-top: 1px dashed color-mix(in srgb, var(--l3-static-white) 50%, transparent); /* 1px hairline */
-}
-
-.cardBottom {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-}
-
-.cardBottom > [data-end] {
-  text-align: end;
-}
-
-.key {
-  font: var(--l3-text-description-10);
-  opacity: 0.8;
-}
-
-.value {
-  font: var(--l3-text-heading-14);
-  font-variant-numeric: tabular-nums;
-}
-
-/* The scene: the envelope and the card in it, lying tilted back in perspective (it has depth, the flap lifts toward
-   you); it comes upright as the card is presented. (7 Dec, the user: the opening didn't feel real.) */
-.scene {
-  position: relative; /* the envelope's layers are sized on it (= the card) */
-  animation: sceneTilt 700ms var(--l3-motion-easing-standard) calc(var(--reveal) - 600ms) both; /* upright as the card comes out */
-}
-
-/*
- * The envelope (flap side, as it arrives): laid paper with a faint accent tint, in four layers round the card — the
- * back (its inside: a patterned security liner) under the card; the pocket over it, folded like a real one (two side
- * flaps meeting in the middle, the bottom flap over them, each casting a soft shadow on the one under it); the top
- * flap (closed over the pocket, the liner on its inside; it swings up and back behind the card); and the seal in the
- * middle over the flap's tip. Each layer is envelope-sized and centred on the stage; they come in and leave together.
- * (7 Dec, the user: it didn't look like a real envelope.)
- */
-.env {
-  /* Laid paper: fine diagonal lines over a soft tint, lit from the top left. */
-  --paper:
-    repeating-linear-gradient(115deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--fx-deep) 4%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
-    linear-gradient(160deg, color-mix(in srgb, var(--fx) 5%, var(--l3-static-white)), color-mix(in srgb, var(--fx) 16%, var(--l3-static-white)));
-  /* The security liner inside: accent stripes. */
-  --liner:
-    repeating-linear-gradient(45deg, color-mix(in srgb, var(--fx) 30%, var(--l3-static-white)) 0 var(--l3-spacing-04), color-mix(in srgb, var(--fx) 12%, var(--l3-static-white)) var(--l3-spacing-04) var(--l3-spacing-08));
-  position: absolute;
-  inset: 17%; /* 66% of the stage = of the card, so the card's own shape (7 Dec, the user: it should look like it holds
-                 the card); the card sits in it at 60% */
-  opacity: 0; /* the end state: gone */
-  pointer-events: none;
-  animation:
-    envIn 600ms var(--l3-motion-easing-ai-pop) 150ms both,
-    envAway 800ms var(--l3-motion-easing-accelerate) calc(var(--reveal) - 750ms) forwards; /* slides down off the screen as the card is pushed out */
-}
-
-.env > span {
-  position: absolute;
-}
-
-.envBack { z-index: 1; }
-.envFront { z-index: 3; }
-
-.envBack > span {
-  inset: 0;
-  border-radius: var(--l3-radius-08);
-  background: linear-gradient(color-mix(in srgb, var(--l3-static-black) 8%, transparent), transparent 60%), var(--liner); /* the inside, shaded at the top */
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--fx-deep) 18%, transparent), /* 1px hairline: the paper's edge */
-    0 var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 12%, transparent),
-    0 var(--l3-spacing-16) var(--l3-spacing-32) color-mix(in srgb, var(--l3-static-black) 20%, transparent);
-}
-
-/* The pocket: the side flaps meeting in the middle, the bottom flap folded up over them. Each fold is a wrapper (its
-   shadow) round a clipped piece of paper (::before). */
-.envFront > span {
-  inset: 0;
-  overflow: hidden;
-  border-radius: var(--l3-radius-08);
-}
-
-.envFront > span > i {
-  position: absolute;
-  inset: 0;
-}
-
-.envFront > span > i::before {
-  position: absolute;
-  inset: 0;
-  content: '';
-}
-
-.envFront > span > i[data-fold='l'] {
-  filter: drop-shadow(1px 0 var(--l3-spacing-02) color-mix(in srgb, var(--l3-static-black) 14%, transparent)); /* 1px: the fold's edge */
-}
-
-.envFront > span > i[data-fold='l']::before {
-  background: linear-gradient(90deg, transparent 30%, color-mix(in srgb, var(--l3-static-black) 7%, transparent)), var(--paper);
-  clip-path: polygon(0 0, 2% 0, 54% 52%, 2% 100%, 0 100%);
-}
-
-.envFront > span > i[data-fold='r'] {
-  filter: drop-shadow(-1px 0 var(--l3-spacing-02) color-mix(in srgb, var(--l3-static-black) 14%, transparent)); /* 1px: the fold's edge */
-}
-
-.envFront > span > i[data-fold='r']::before {
-  background: linear-gradient(270deg, transparent 30%, color-mix(in srgb, var(--l3-static-black) 7%, transparent)), var(--paper);
-  clip-path: polygon(100% 0, 98% 0, 46% 52%, 98% 100%, 100% 100%);
-}
-
-.envFront > span > i[data-fold='b'] {
-  filter: drop-shadow(0 -1px var(--l3-spacing-02) color-mix(in srgb, var(--l3-static-black) 16%, transparent)); /* 1px: the fold's edge */
-}
-
-.envFront > span > i[data-fold='b']::before {
-  background: linear-gradient(0deg, transparent 40%, color-mix(in srgb, var(--l3-static-white) 45%, transparent)), var(--paper);
-  clip-path: polygon(0 100%, 0 97%, 44% 52%, 50% 49%, 56% 52%, 100% 97%, 100% 100%);
-}
-
-/* The closed flap's shadow on the pocket: lifts as the flap opens. */
-.envFront > span > i[data-fold='shade']::before {
-  background: color-mix(in srgb, var(--l3-static-black) 10%, transparent);
-  clip-path: polygon(0 0, 100% 0, 54% 62%, 50% 66%, 46% 62%);
-  filter: blur(var(--l3-spacing-02));
-}
-
-.envFront > span > i[data-fold='shade'] {
-  animation: fadeOut 300ms var(--l3-motion-easing-standard) calc(var(--reveal) - 1000ms) both;
-}
-
-/* The card inside, its edges pressing through the paper; gone as it's pulled out. */
-.envFront > span > i[data-fold='press'] {
-  inset: 5% 4.5%;
-  border-radius: var(--l3-radius-08);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 60%, transparent), /* 1px: the lit edge */
-    inset 0 0 0 1px color-mix(in srgb, var(--fx-deep) 10%, transparent), /* 1px hairline: the card's outline */
-    0 1px 0 color-mix(in srgb, var(--l3-static-black) 5%, transparent); /* 1px */
-  animation: fadeOut 300ms var(--l3-motion-easing-standard) calc(var(--reveal) - 750ms) both;
-}
-
-/* The flap: in front while closed, behind the card once it has swung past upright (flapZ). */
-.envFlap {
-  z-index: 4;
-  animation:
-    envIn 600ms var(--l3-motion-easing-ai-pop) 150ms both,
-    envAway 800ms var(--l3-motion-easing-accelerate) calc(var(--reveal) - 750ms) forwards,
-    flapZ 600ms linear calc(var(--reveal) - 1050ms) both;
-}
-
-.envFlap > span {
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 56%;
-  filter: drop-shadow(0 var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 20%, transparent));
-  transform-origin: 50% 0;
-  animation: flapOpen 600ms linear calc(var(--reveal) - 1050ms) both;
-}
-
-.envFlap > span::before {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--l3-radius-08) var(--l3-radius-08) 0 0;
-  background: linear-gradient(color-mix(in srgb, var(--l3-static-white) 35%, transparent), transparent), var(--paper);
-  clip-path: polygon(0 0, 100% 0, 56% 93%, 50% 100%, 44% 93%); /* a softened tip, under the seal */
-  content: '';
-  animation: flapFace 600ms linear calc(var(--reveal) - 1050ms) both; /* the liner once its inside faces us */
-}
-
-/* The seal: the discount badge stuck on the flap's tip, over the pocket — at the envelope's centre (89% down the flap,
-   which is 56% of the envelope). It is part of the flap, so it opens with it (7 Dec, the user: not taken off first, it
-   goes with the opening flap as on a real envelope); once the flap's inside turns to us it is on the far side, hidden. */
-.envSeal {
-  position: absolute;
-  top: 89%;
-  left: 50%;
-}
-
-.envSeal > span {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--l3-size-56);
-  height: var(--l3-size-56);
-  margin: calc(-1 * var(--l3-size-56) / 2) 0 0 calc(-1 * var(--l3-size-56) / 2);
-  rotate: 45deg; /* the light and shadows below are drawn for a seal turned 45° */
-  opacity: 0; /* the end state: on the open flap's far side */
-  animation: sealRide 600ms linear calc(var(--reveal) - 1050ms) both; /* in step with flapOpen */
-}
-
-.envSeal [data-face] {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--l3-radius-full);
-}
-
-/* The badge. */
-.envSeal [data-face='stuck'] {
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 25% 46%, color-mix(in srgb, var(--l3-static-white) 30%, var(--fx)), var(--fx-deep) 75%); /* lit from the top left of the screen */
-  box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--l3-static-white) 35%, transparent), /* 2px: the rim */
-    inset calc(-1 * var(--l3-spacing-02)) calc(-1 * var(--l3-spacing-02)) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 25%, transparent), /* darker under */
-    var(--l3-spacing-02) var(--l3-spacing-02) var(--l3-spacing-06) color-mix(in srgb, var(--l3-static-black) 30%, transparent);
-  color: var(--l3-static-white);
-}
-
-.envSeal [data-icon] {
-  display: grid;
-  rotate: -45deg; /* upright on screen */
-}
-
-/* Confetti: flies out from the card, then drifts down and fades. Distances are in steps of 4. Over the card. */
-.confetti {
-  z-index: 6;
-}
-
-.confetti > i {
-  position: absolute;
-  width: var(--l3-spacing-06);
-  height: var(--l3-spacing-10);
-  margin: calc(-1 * var(--l3-spacing-04)) 0 0 calc(-1 * var(--l3-spacing-02));
-  border-radius: 1px; /* a paper corner */
-  opacity: 0;
-  animation: confetti var(--dur) cubic-bezier(0.15, 0.7, 0.3, 1) calc(var(--reveal) + var(--d)) both;
-}
-
-.confetti > i[data-round] {
-  width: var(--l3-spacing-06);
-  height: var(--l3-spacing-06);
-  border-radius: var(--l3-radius-full);
-}
-
-.confetti > i[data-c='0'] { background: var(--fx); }
-.confetti > i[data-c='1'] { background: var(--l3-surface-accent-brand-default); }
-.confetti > i[data-c='2'] { background: var(--l3-surface-accent-warning-default); }
-.confetti > i[data-c='3'] { background: var(--fx-deep); }
-
-.text {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--l3-spacing-08);
-  text-align: center;
-}
-
-.eyebrow,
-.title,
-.sub {
-  margin: 0;
-  animation: textIn 600ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 250ms + var(--i, 0) * 120ms) both;
-}
-
-.eyebrow {
-  color: var(--fx-text);
-  font: var(--l3-text-heading-14);
-}
-
-.title {
-  --i: 1;
-  color: var(--l3-content-primary);
-  font: var(--l3-text-heading-28);
-}
-
-.sub {
-  --i: 2;
-  max-width: calc(var(--l3-spacing-96) * 3);
-  color: var(--l3-content-secondary);
-  font: var(--l3-text-description-14);
-}
-
-.dock {
-  position: relative;
-  padding: var(--l3-spacing-16);
-  animation: textIn 500ms var(--l3-motion-easing-decelerate) calc(var(--reveal) + 700ms) both;
-}
-
-/* Closing: everything fades and drops a little. */
-.layer[data-closing] .bg,
-.layer[data-closing] .close,
-.layer[data-closing] .dock {
-  animation: fadeOut 260ms var(--l3-motion-easing-standard) both;
-}
-
-.layer[data-closing] .content {
-  animation: sinkDown 260ms var(--l3-motion-easing-standard) both;
-}
-
-/* ── Card style (Home → Reward card style). Green is the base above. ── */
-.layer[data-style='gold'] {
-  --fx: var(--app-gold-fx);
-  --fx-deep: var(--app-gold-edge);
-  --fx-light: var(--app-gold-hi);
-  --fx-text: var(--app-gold-text);
-}
-
-.layer[data-style='gold'] .confetti > i[data-c='1'] { background: var(--app-gold-edge); }
-.layer[data-style='gold'] .confetti > i[data-c='2'] { background: var(--app-gold-hi); }
-
-/* The seal's stamped ring. */
-.envSeal [data-face='stuck']::after {
-  position: absolute;
-  inset: var(--l3-spacing-06);
-  border: 1px dashed color-mix(in srgb, var(--l3-static-white) 45%, transparent); /* 1px hairline */
-  border-radius: var(--l3-radius-full);
-  content: '';
-}
-
-.layer[data-style='gold'] .envSeal [data-face='stuck']::after {
-  border-color: color-mix(in srgb, var(--app-gold-ink) 40%, transparent);
-}
-
-/* Gold: the seal in gold metal, dark ink. */
-.layer[data-style='gold'] .envSeal [data-face='stuck'] {
-  background: radial-gradient(circle at 25% 46%, var(--app-gold-hi), var(--app-gold-edge) 70%);
-  color: var(--app-gold-ink);
-}
-
-/* The engraved frame: only with depth. */
-.frame {
-  display: none;
-}
-
-/* Depth (Green · depth, Gold): a bevelled edge, an engraved inner frame, embossed text, a tilt, a deeper shadow. No
-   floor shadow under it in V5 (7 Dec, the user). */
-.layer:is([data-style='depth'], [data-style='gold']) .cardWrap {
-  filter:
-    drop-shadow(0 var(--l3-spacing-04) var(--l3-spacing-06) color-mix(in srgb, var(--l3-static-black) 18%, transparent))
-    drop-shadow(0 var(--l3-spacing-20) var(--l3-spacing-24) color-mix(in srgb, var(--fx-deep) 40%, transparent));
-}
-
-.layer:is([data-style='depth'], [data-style='gold']) .card {
-  rotate: -4deg;
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
-    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
-    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
-}
-
-.layer:is([data-style='depth'], [data-style='gold']) .frame {
-  position: absolute;
-  inset: var(--l3-spacing-08);
-  display: block;
-  border: 1px solid color-mix(in srgb, var(--l3-static-black) 22%, transparent); /* 1px hairline, cut in */
-  border-radius: var(--l3-radius-12);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent), inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 30%, transparent); /* 1px: the light catching the cut */
-  pointer-events: none;
-}
-
-.layer[data-style='depth'] .card {
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed into the card */
-}
-
-
-/* Gold: a metallic ticket with brushed lines; dark engraved ink with a light edge under it. */
-.layer[data-style='gold'] .card {
-  background:
-    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
-    var(--app-gold-metal);
-  color: var(--app-gold-ink);
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
-}
-
-.layer[data-style='gold'] .pattern {
-  background:
-    repeating-radial-gradient(circle at 105% -5%, transparent 0 var(--l3-spacing-06), color-mix(in srgb, var(--app-gold-ink) 12%, transparent) var(--l3-spacing-06) calc(var(--l3-spacing-06) + 1px)),
-    repeating-radial-gradient(circle at -5% 110%, transparent 0 var(--l3-spacing-08), color-mix(in srgb, var(--app-gold-ink) 9%, transparent) var(--l3-spacing-08) calc(var(--l3-spacing-08) + 1px));
-}
-
-.layer[data-style='gold'] .shine {
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--app-gold-hi) 70%, transparent), transparent);
-}
-
-.layer[data-style='gold'] .tear {
-  border-top-color: color-mix(in srgb, var(--app-gold-ink) 40%, transparent);
-}
-
-.layer[data-style='gold'] .seal {
-  background: color-mix(in srgb, var(--app-gold-ink) 10%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-gold-ink) 35%, transparent), 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 60%, transparent); /* 1px hairlines */
-}
-
-.layer[data-style='gold'] .frame {
-  border-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px */
-}
-
-/* Gold, softer (7 Dec, the user: "the middle shine is too much… a little blur on the colour layer, very little"): the
-   colour is its own layer under the words (::before, a little blurred, overhanging so the card's edge stays crisp),
-   and the bevel is redrawn over it (::after). */
-.layer[data-style='gold'] .card {
-  isolation: isolate;
-}
-
-.layer[data-style='gold'] .card::before {
-  position: absolute;
-  z-index: -1;
-  inset: calc(-1 * var(--l3-spacing-12));
-  background: var(--app-gold-metal);
-  filter: blur(var(--l3-spacing-04));
-  content: '';
-}
-
-.layer[data-style='gold'] .card::after {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
-    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent), /* the thick lower edge */
-    inset 0 0 0 1px color-mix(in srgb, var(--l3-static-black) 12%, transparent); /* 1px hairline */
-  pointer-events: none;
-  content: '';
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-}
-
-@keyframes fadeOut {
-  to { opacity: 0; }
-}
-
-@keyframes sinkDown {
-  to { opacity: 0; transform: translateY(var(--l3-spacing-32)); }
-}
-
-@keyframes turn {
-  to { transform: rotate(1turn); }
-}
-
-/* Grey rays: in with the page, out when the card is out. */
-@keyframes raysOff {
-  0% { opacity: 0; }
-  25%, 90% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-@keyframes glowIn {
-  0%, 45% { opacity: 0; transform: scale(0.6); }
-  85% { opacity: 0.35; transform: scale(0.8); }
-  100% { opacity: 1; transform: none; }
-}
-
-@keyframes breathe {
-  to { opacity: 0.75; transform: scale(1.06); }
-}
-
-@keyframes flash {
-  0% { opacity: 0; transform: scale(0.3); }
-  25% { opacity: 1; }
-  100% { opacity: 0; transform: scale(1.7); }
-}
-
-@keyframes ring {
-  0% { opacity: 0; transform: scale(0.4); }
-  10% { opacity: 1; }
-  100% { opacity: 0; transform: scale(2.4); }
-}
-
-@keyframes spark {
-  0% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-64))) scaleY(0.4); }
-  20% { opacity: 1; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96))) scaleY(1); }
-  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--l3-spacing-96) * 1.6)) scaleY(0.3); }
-}
-
-/* Hidden in the pocket until the envelope has popped in (step-end: then the base, shown). */
-@keyframes inPocket {
-  from { opacity: 0; }
-}
-
-/* Pushed up out of the pocket, then settling back to the middle as it grows: one arc, no stop. */
-@keyframes cardRise {
-  0% { translate: 0 0; animation-timing-function: var(--l3-motion-easing-decelerate); }
-  45% { translate: 0 calc(-1 * var(--l3-spacing-40)); animation-timing-function: var(--l3-motion-easing-standard); }
-  100% { translate: 0 0; }
-}
-
-/* From 60% (in the pocket) to full size, a little over, settling. Starts while it's still rising. */
-@keyframes cardGrow {
-  0% { scale: 0.6; animation-timing-function: var(--l3-motion-easing-standard); }
-  70% { scale: 1.04; animation-timing-function: var(--l3-motion-easing-standard); }
-  100% { scale: 1; }
-}
-
-/* Lying back while it's opened; upright as the card comes out. */
-@keyframes sceneTilt {
-  from { transform: perspective(calc(var(--l3-spacing-96) * 8)) rotateX(14deg); }
-  to { transform: none; }
-}
-
-@keyframes envIn {
-  from { opacity: 0; transform: translateY(var(--l3-spacing-48)) scale(0.6) rotate(-8deg); }
-  to { opacity: 1; transform: none; }
-}
-
-/* The envelope as the card is pushed out (from reveal − 750): it slides down, speeding up, off the bottom of the
-   screen, fading only at the end. */
-@keyframes envAway {
-  0% { opacity: 1; transform: none; }
-  80% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(calc(var(--l3-spacing-96) * 4)); }
-}
-
-/* The seal on the flap: shown while the flap's outside faces us, gone once it turns past upright (flapFace's 40%). */
-@keyframes sealRide {
-  0%, 39% { opacity: 1; }
-  40%, 100% { opacity: 0; }
-}
-
-/* The flap, as paper: it unsticks slowly, swings over past upright, settles back; darker as it turns from the light,
-   its inside lighter as it comes round. */
-@keyframes flapOpen {
-  0% { transform: perspective(calc(var(--l3-spacing-96) * 6)) rotateX(0deg); filter: drop-shadow(0 var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 20%, transparent)) brightness(1); animation-timing-function: var(--l3-motion-easing-accelerate); }
-  18% { transform: perspective(calc(var(--l3-spacing-96) * 6)) rotateX(14deg); animation-timing-function: var(--l3-motion-easing-standard); }
-  39% { filter: drop-shadow(0 var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 20%, transparent)) brightness(0.82); }
-  41% { filter: drop-shadow(0 var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 20%, transparent)) brightness(0.8); }
-  70% { transform: perspective(calc(var(--l3-spacing-96) * 6)) rotateX(194deg); animation-timing-function: var(--l3-motion-easing-standard); }
-  85% { transform: perspective(calc(var(--l3-spacing-96) * 6)) rotateX(176deg); }
-  100% { transform: perspective(calc(var(--l3-spacing-96) * 6)) rotateX(180deg); filter: drop-shadow(0 var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--l3-static-black) 20%, transparent)) brightness(0.96); }
-}
-
-/* The flap's face: its paper side, then (past upright, as its inside turns to us) the liner. */
-@keyframes flapFace {
-  0%, 39% { background: linear-gradient(color-mix(in srgb, var(--l3-static-white) 35%, transparent), transparent), var(--paper); }
-  40%, 100% { background: linear-gradient(transparent, color-mix(in srgb, var(--l3-static-black) 10%, transparent)), var(--liner); }
-}
-
-/* In front of the card while it covers the pocket; behind it once upright. */
-@keyframes flapZ {
-  0%, 39% { z-index: 4; }
-  40%, 100% { z-index: 1; }
-}
-
-@keyframes bob {
-  to { transform: translateY(calc(-1 * var(--l3-spacing-08))); }
-}
-
-@keyframes confetti {
-  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.4); }
-  2% { opacity: 1; }
-  30% { transform: translate(calc(var(--x) * var(--l3-spacing-04)), calc(var(--y) * var(--l3-spacing-04))) rotate(calc(var(--spin) * 0.4)) scale(1); }
-  80% { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc(var(--x) * var(--l3-spacing-04) * 1.25), calc((var(--y) + var(--fall)) * var(--l3-spacing-04))) rotate(var(--spin)) scale(1); }
-}
-
-@keyframes shine {
-  0% { transform: translateX(-130%) skewX(-14deg); }
-  35%, 100% { transform: translateX(330%) skewX(-14deg); }
-}
-
-@keyframes textIn {
-  from { opacity: 0; filter: blur(var(--l3-spacing-06)); transform: translateY(var(--l3-spacing-12)); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .layer,
-  .layer *,
-  .layer *::before,
-  .layer *::after {
-    animation: none !important;
-  }
-}
-```
-
-### `src/flows/stocks/components/DepositRewardUnseal.tsx`
-
-```tsx
-/**
- * The reward takeover, V5: the unseal (7 Dec, the user, after a travel app's referral where the card goes into an
- * envelope and is sealed: the same, in reverse). V3's full-screen reveal, but the card arrives mailed: a white
- * envelope, sealed with the discount badge; the flap swings open with the seal on it, the card rises out of the
- * pocket, then the envelope drops away as the card grows to full size, with V3's flash, rings, sparks and confetti.
- * Pick V1–V5 in the prototype settings (Home → Reward sheet look); V4 stays as it was.
- *
- * Plays once as it opens (REVEAL_MS is when the card is out at full size):
- *  1. the page fills with its own surface, grey rays turn slowly; the envelope pops in, sealed (white paper with a
- *     faint accent tint; the seal green, or gold metal);
- *  2. the flap swings open with the seal still stuck on its tip, as on a real envelope (7 Dec, the user: the seal
- *     isn't taken off first; it goes up with the flap and out of sight as the flap's inside turns to us); the flap swings
- *     over past upright,
- *     darkening as it turns from the light (no shake: tried, undone — 7 Dec, the user). The envelope lies tilted back
- *     in perspective, coming upright as the card comes out;
- *  3. one continuous motion (7 Dec, the user: "it feels like separate animations put together"): the card is pushed
- *     up out of the pocket as the envelope slides down off the screen, and it grows to full size while still rising,
- *     then settles in the middle, ₹0 → ₹5,000 counting up on it as it comes out (sharp, never blurred); flash,
- *     ring, sparks, confetti, the rays take the accent;
- *  4. "Reward unlocked", "Free brokerage unlocked" and the line under it fade in, then Claim now.
- * Claim now (primary: it opens the claim sheet, no money moves yet) → the claim sheet; ✕ or Esc → Home. Both play
- * the closing animation first. The nav bar takes the page colour (data-nav-surface="primary").
- * Reduced motion: the card and the text in place, no envelope, no confetti.
- * FLAG: hand-made overlay, envelope, card, confetti and rays (no L3 celebration / reward card).
- */
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { Button } from '@l3/components/Button'
-import { Icon } from '@l3/components/Icon'
-import { msClose, msPercentDiscountFill } from '@l3/icons/material'
-import { formatInr } from '../../../shared/money'
-import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
-import { useCountUp } from './DepositOfferCard'
-import { t } from '../copy'
-import type { RewardCardStyle } from './rewardCardStyle'
-import styles from './DepositRewardUnseal.module.css'
-
-const inr = (n: number) => formatInr(n, { decimals: 0 })
-const CLOSE_MS = 260
-/** When the card is out and at full size (ms after opening): the flash, the count-up and the confetti. Keep in step
- *  with --reveal in the CSS. */
-const REVEAL_MS = 1900
-const TITLE_ID = 'deposit-reward-unseal-title'
-const SPARKS = 12
-const CONFETTI = 44
-
-type Piece = { x: number, y: number, fall: number, spin: number, delay: number, dur: number, colour: number, round: boolean }
-
-/** The confetti, spread evenly round the card with a little jitter: where each piece flies, how far it then falls. */
-function makeConfetti(): Piece[] {
-  return Array.from({ length: CONFETTI }, (_, i) => {
-    const angle = (i / CONFETTI) * Math.PI * 2 + Math.random() * 0.4
-    const reach = 18 + Math.random() * 26 // in steps of 4 (spacing-04): 72 to 176 out
-    return {
-      x: Math.cos(angle) * reach,
-      y: Math.sin(angle) * reach * 0.8 - 8, // a little upward overall, as a burst
-      fall: 30 + Math.random() * 40,
-      spin: (Math.random() - 0.5) * 900,
-      delay: Math.random() * 120,
-      dur: 2000 + Math.random() * 1200,
-      colour: i % 4,
-      round: i % 5 === 0,
-    }
-  })
-}
-
-export function DepositRewardUnseal({ onClaim, onClose, cardStyle = 'green' }: {
-  /** Green, green with depth, or gold (Home → Reward card style). */
-  cardStyle?: RewardCardStyle
-  /** Claim now → the claim sheet over Home. */
-  onClaim: () => void
-  /** ✕ / Esc → Home. */
-  onClose: () => void
-}) {
-  const [closing, setClosing] = useState(false)
-  const leave = (then: () => void) => {
-    if (closing) return
-    setClosing(true)
-    window.setTimeout(then, CLOSE_MS)
-  }
-  const free = freeBrokerageFor(offerDefault)
-  const shown = useCountUp(free, REVEAL_MS - 750) // counts up as the card comes out, sharp (no blur: 7 Dec, the user)
-  const confetti = useMemo(makeConfetti, [])
-  const close = useRef<HTMLButtonElement>(null)
-  useEffect(() => { close.current?.focus({ preventScroll: true }) }, [])
-
-  return (
-    <div className={styles.layer} data-style={cardStyle} data-closing={closing || undefined} data-nav-surface="primary" onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
-      <div className={styles.bg} aria-hidden="true" />
-      <button ref={close} type="button" className={styles.close} onClick={() => leave(onClose)} aria-label={t('takeover.close')}>
-        <Icon icon={msClose} size={18} />
-      </button>
-      <section className={styles.content} role="dialog" aria-modal="true" aria-labelledby={TITLE_ID}>
-        <div className={styles.stage}>
-          <span className={styles.raysOff} aria-hidden="true" />
-          <span className={styles.raysOn} aria-hidden="true" />
-          <span className={styles.glow} aria-hidden="true" />
-          <span className={styles.flash} aria-hidden="true" />
-          <span className={styles.ring} aria-hidden="true" />
-          <span className={styles.ring} data-late aria-hidden="true" />
-          <span className={styles.sparks} aria-hidden="true">
-            {Array.from({ length: SPARKS }, (_, i) => <i key={i} style={{ '--a': `${(i * 360) / SPARKS}deg` } as CSSProperties} />)}
-          </span>
-          {/* The envelope's layers round the card: back under it; pocket, flap and seal over it. Tilted back together. */}
-          <div className={styles.scene}>
-          <span className={`${styles.env} ${styles.envBack}`} aria-hidden="true"><span /></span>
-          <div className={styles.float}>
-            <div className={styles.cardWrap}>
-              <div className={styles.card} data-replay /* tap: play again (Home) */>
-                <span className={styles.pattern} aria-hidden="true" />
-                <span className={styles.frame} aria-hidden="true" />
-                <span className={styles.shine} aria-hidden="true" />
-                <span className={styles.seal} aria-hidden="true"><Icon icon={msPercentDiscountFill} size={20} /></span>
-                <p className={styles.cardLabel}>{t('claim.eyebrow')}</p>
-                <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
-                <p className={styles.noun}>{t('claim.noun')}</p>
-                <span className={styles.tear} aria-hidden="true" />
-                <div className={styles.cardBottom}>
-                  <div>
-                    <p className={styles.value}>{freeOrdersFor(offerDefault).toLocaleString('en-IN')}</p>
-                    <p className={styles.key}>{t('reveal.orders')}</p>
-                  </div>
-                  <div data-end>
-                    <p className={styles.value}>{t('reveal.add', { amount: inr(offerDefault) })}</p>
-                    <p className={styles.key}>{t('reveal.addTail')}</p>{/* "250 / Orders at ₹0", "Add ₹5,000 / to claim it" (7 Dec, the user) */}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <span className={`${styles.env} ${styles.envFront}`} aria-hidden="true"><span><i data-fold="l" /><i data-fold="r" /><i data-fold="b" /><i data-fold="shade" /><i data-fold="press" /></span></span>
-          <span className={`${styles.env} ${styles.envFlap}`} aria-hidden="true">
-            <span>{/* the flap, and the seal stuck on its tip: it opens with the flap (7 Dec, the user) */}
-              <span className={styles.envSeal}>
-                <span><span data-face="stuck"><i data-icon><Icon icon={msPercentDiscountFill} size={24} /></i></span></span>
-              </span>
-            </span>
-          </span>
-          </div>
-          <span className={styles.confetti} aria-hidden="true">
-            {confetti.map((p, i) => (
-              <i
-                key={i}
-                data-c={p.colour}
-                data-round={p.round || undefined}
-                style={{ '--x': p.x, '--y': p.y, '--fall': p.fall, '--spin': `${p.spin}deg`, '--d': `${p.delay}ms`, '--dur': `${p.dur}ms` } as CSSProperties}
-              />
-            ))}
-          </span>
-        </div>
-        <div className={styles.text}>
-          <p className={styles.eyebrow}>{t('reveal.eyebrow')}</p>
-          <h2 id={TITLE_ID} className={styles.title}>{t('takeover.title')}</h2>
-          <p className={styles.sub}>{t('takeover.sub', { add: inr(offerDefault), free: inr(free), count: freeOrdersFor(offerDefault).toLocaleString('en-IN') })}</p>
-        </div>
-      </section>
-      <div className={styles.dock}>
-        <Button variant="primary" size="lg" fullWidth onClick={() => leave(onClaim)}>{t('claim.cta')}</Button>
-      </div>
-    </div>
   )
 }
 ```
@@ -30539,7 +31033,6 @@ import { msCheck, msChevronLeft, msChevronRight, msDragIndicator, msKeyboardArro
 import type { FlowOption } from '../../types'
 import { setFlowOption, useFlowOption, usePreview } from '../../../shared/prototype'
 import { setUsJourney, USER_STATUS, userStatusOptions } from '../../../shared/userStatus'
-import { DEFAULT_REWARD_SHEET_LOOK, REWARD_SHEET_LOOKS } from './rewardSheetLooks'
 import { t } from '../copy'
 import styles from './HomeSwitcher.module.css'
 
@@ -30572,9 +31065,6 @@ const usePhone = () =>
   )
 
 const userStatus = (id: string) => userStatusOptions.find((o) => o.id === id)!
-const rewardLookOption: FlowOption = {
-  id: 'rewardSheetLook', label: 'Reward reveal', default: DEFAULT_REWARD_SHEET_LOOK, values: REWARD_SHEET_LOOKS,
-}
 
 /** Play the reward reveal (again) over Home. It belongs to the new user — US account not active, Indian KYC just
  *  complete (where the first-deposit offer is) — so the Home is put in that state too: on a phone there's no account
@@ -30588,9 +31078,8 @@ function playReveal() {
 
 // The pill: the reward reveal's version (picking one plays it). The US account state pill is gone (7 Dec, the user: no
 // KYC cases on a phone now), and so is the Homepage version (7 Dec, the user: Home has one version now).
-const items: Item[] = [
-  { owner: 'stocks', option: rewardLookOption, short: (_v, label) => label, after: playReveal },
-]
+// The reward reveal's version picker is gone too (8 Dec, the user: V8 · Stamp is final for now); only ↻ stays.
+const items: Item[] = []
 
 /**
  * PROTOTYPE ONLY — not part of the design. On a phone (the prototype running as the app), a small floating pill over
@@ -34309,27 +34798,6 @@ export const homeVersion = (id: string) =>
  * Each takeover puts it on its layer as data-style and its CSS does the rest.
  */
 export type RewardCardStyle = 'green' | 'depth' | 'gold'
-```
-
-### `src/flows/stocks/components/rewardSheetLooks.ts`
-
-```ts
-/**
- * The reward sheet — the full-page reveal over Home once KYC is complete: its versions (newest first) and the default.
- * One list for the prototype settings (index.tsx, "Reward sheet look") and the phone's floating Home pill
- * (HomeSwitcher). V7 · Golden ticket is archived (archive/DepositRewardTicket; a saved V7 plays V8).
- */
-export const REWARD_SHEET_LOOKS = [
-  { value: 'v8', label: 'V8 · Stamp' },
-  { value: 'v6', label: 'V6 · Spin' },
-  { value: 'v5', label: 'V5 · Unseal' },
-  { value: 'v4', label: 'V4 · Burst' },
-  { value: 'v3', label: 'V3 · Reveal' },
-  { value: 'v2', label: 'V2 · Envelope' },
-  { value: 'v1', label: 'V1 · Green light' },
-]
-
-export const DEFAULT_REWARD_SHEET_LOOK = 'v8'
 ```
 
 ### `src/flows/stocks/components/us/ThemeCard.module.css`
@@ -39629,7 +40097,6 @@ import { ideaBaskets, ideaScreenId } from './data'
 import { BrandsPage } from './screens/BrandsPage'
 import { AnalystPicksPage } from './screens/AnalystPicksPage'
 import { setUsJourney, useUsJourney } from '../../shared/userStatus'
-import { DEFAULT_REWARD_SHEET_LOOK, REWARD_SHEET_LOOKS } from './components/rewardSheetLooks'
 import { ActivationApprovedSheet } from './components/us/sheets/ActivationApprovedSheet'
 import { ActivationSubmittedSheet } from './components/us/sheets/ActivationSubmittedSheet'
 import { UsFtuxSheet } from './components/us/sheets/UsFtuxSheet'
@@ -39767,9 +40234,7 @@ export const stocks: Flow = {
     { id: 'depositOffer', group: 'Home', label: 'First deposit offer', values: [{ value: 'v6', label: 'V6 · Coupon reel' }, { value: 'v5', label: 'V5 · Reward story' }, /* V4 · Claim reward archived 8 Dec (the user); its code stays in Home */ { value: 'v3', label: 'V3 · Story' }, { value: 'v2', label: 'V2 · Dark banner' }, { value: 'v1', label: 'V1 · Card' }], default: 'v5', floatOn: HOME_SCREEN_IDS, floatPicker: 'dropdown' }, // a dropdown beside the phone too (7 Dec, the user)
     { id: 'etfFlags', group: 'Home', label: 'ETF region flags', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off' },
     { id: 'rewardTakeover', group: 'Home', label: 'Replay reward sheet', picker: 'replay', values: [], default: '0', floatOn: HOME_SCREEN_IDS }, // always on (7 Dec, the user); ↻ plays it again
-    // Archived 7 Dec (the user's call): Reward sheet look V7 · Golden ticket (stocks/archive/DepositRewardTicket); a saved V7 plays V8.
-    { id: 'rewardSheetLook', group: 'Home', label: 'Reward sheet look', values: REWARD_SHEET_LOOKS, default: DEFAULT_REWARD_SHEET_LOOK, floatOn: HOME_SCREEN_IDS, floatPicker: 'dropdown' }, // also on the phone's floating Home pill (HomeSwitcher)
-    { id: 'claimSheetLook', group: 'Home', label: 'Claim sheet look', values: [{ value: 'keypad', label: 'V1 · Keypad' }, { value: 'slider', label: 'V2 · Slider' }, { value: 'panel', label: 'V3 · Keypad panel' }], default: 'panel', floatOn: HOME_SCREEN_IDS, floatPicker: 'dropdown' }, // 8 Dec, the user's team: try a slider; V3 the default (8 Dec, the user)
+    // Reward sheet look and Claim sheet look removed 8 Dec (the user): V8 · Stamp and V3 · Keypad panel are final for now; the other versions are in stocks/archive.
     // Reward card style: Gold only (8 Dec, the user); Green · depth and Green archived (their CSS stays in the takeovers).
     { id: 'switchGuide', group: 'Home', label: 'Market switch guide', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off' },
   ],
@@ -40815,7 +41280,6 @@ import { MarketSwitch, MarketTabs, PinnedMarketTabs, type Market } from '../comp
 import { DEFAULT_HOME_VERSION, homeVersion, type HomeVersion } from '../components/homeVersions'
 import { MarketSwitchGuide } from '../components/MarketSwitchGuide'
 import { HomeSwitcher } from '../components/HomeSwitcher'
-import { DEFAULT_REWARD_SHEET_LOOK } from '../components/rewardSheetLooks'
 import { HubSummary } from '../components/HubSummary'
 import { TopBar } from '../components/TopBar'
 import { useDepositsOnTheWay } from '../../../shared/data/usDeposit'
@@ -40823,17 +41287,10 @@ import { DepositProgressSheet } from '../../../shared/ui/DepositProgressSheet'
 import { DepositClaimCard } from '../components/DepositClaimCard'
 import { DepositRewardStory } from '../components/DepositRewardStory'
 import { DepositCouponReel } from '../components/DepositCouponReel'
-import { DepositRewardTakeover } from '../components/DepositRewardTakeover'
-import { DepositRewardEnvelope } from '../components/DepositRewardEnvelope'
-import { DepositRewardReveal } from '../components/DepositRewardReveal'
-import { DepositRewardBurst } from '../components/DepositRewardBurst'
-import { DepositRewardUnseal } from '../components/DepositRewardUnseal'
-import { DepositRewardSpin } from '../components/DepositRewardSpin'
 import { DepositRewardStamp } from '../components/DepositRewardStamp'
 import type { RewardCardStyle } from '../components/rewardCardStyle'
 import { offerDefault } from '../../../shared/data/brokerageOffer'
 import { DepositClaimSheet } from '../../../shared/ui/DepositClaimSheet'
-import { DepositClaimSlider } from '../sheets/DepositClaimSlider'
 import { TransferStatusCard } from '../components/us/TransferProgress'
 import { activatedStates, usIndices, type ThemeId, type UsState } from '../components/us/data'
 import { InKycCard } from '../components/InKycCard'
@@ -41042,9 +41499,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   // The reward takeover: open on landing (every app open) or on its own screen; shown only once KYC is done (below).
   // Always on (7 Dec, the user); the floating ↻ (Replay reward sheet) stores a new value on each tap to play it again.
   const takeoverReplay = useFlowOption('stocks', 'rewardTakeover', '0')
-  // V8 · Stamp (V5's card slams onto a plain screen, the screen shakes), V6 · Spin (the card spins in on a starburst), V5 · Unseal (an envelope opens, the card comes out), V4 · Burst (an envelope bursts), V3 · Reveal, V2 · Envelope or V1 · Green light.
-  const pickedLook = useFlowOption('stocks', 'rewardSheetLook', DEFAULT_REWARD_SHEET_LOOK)
-  const takeoverLook = pickedLook === 'v7' ? 'v8' : pickedLook // V7 · Golden ticket archived 7 Dec (stocks/archive): a saved V7 plays V8
+  // Reward sheet: V8 · Stamp only (8 Dec, the user: final for now). V1–V7 archived in stocks/archive.
   const cardStyle: RewardCardStyle = 'gold' // Gold only (8 Dec, the user); Green · depth and Green archived
   const [takeover, setTakeover] = useState(() => showTakeover || !takeoverSeen())
   const endTakeover = (then?: () => void) => { markTakeoverSeen(); setTakeover(false); then?.() }
@@ -41077,8 +41532,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   const usComingSoon = useUsComingSoon() // User account state: US Stocks coming soon
   // First-deposit offer version (prototype setting): V3 story banner, V2 dark banner, V1 card.
   const depositOffer = useFlowOption('stocks', 'depositOffer', 'v5')
-  // Claim sheet look (prototype setting, 8 Dec): V1 the keypad, V2 the slider.
-  const claimLook = useFlowOption('stocks', 'claimSheetLook', 'panel')
+  // Claim sheet: V3 · Keypad panel only (8 Dec, the user). V2 · Slider archived in stocks/archive; V1 · Keypad stays as the sheet's look="keypad".
   const tickerLook = TICKER_LOOK
   // Archived 3 Nov: the "Header" setting. The holdings are always on the page; flip this to see them inside the top card.
   const headerCard = HEADER_CARD
@@ -41643,7 +42097,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
 
   return (
     <Screen
-      sheet={sheet ?? (risk ? <RiskDisclosureSheet onAgree={agreeRisk} onClose={() => { setRisk(false); switchTo('in') }} /> : explaining ? <DepositProgressSheet deposits={depositsOnTheWay} onClose={() => setExplaining(false)} onRetry={onUsAddMoney} /> : claiming && onDepositOffer ? (claimLook === 'slider' ? <DepositClaimSlider key={claimAt} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} /> : <DepositClaimSheet key={claimAt} look={claimLook === 'panel' ? 'panel' : 'keypad'} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} />) : takeoverOpen ? (takeoverLook === 'v1' ? <DepositRewardTakeover key={`green-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v8' ? <DepositRewardStamp key={`stamp-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v6' ? <DepositRewardSpin key={`spin-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v5' ? <DepositRewardUnseal key={`unseal-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v4' ? <DepositRewardBurst key={`burst-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : takeoverLook === 'v3' ? <DepositRewardReveal key={`reveal-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : <DepositRewardEnvelope key={`envelope-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} />) : intro && f1 ? introSheet : guiding && <MarketSwitchGuide key={version.id} onView={() => switchInPage('us')} onClose={() => setGuideDoneFor(version.id)} />)}
+      sheet={sheet ?? (risk ? <RiskDisclosureSheet onAgree={agreeRisk} onClose={() => { setRisk(false); switchTo('in') }} /> : explaining ? <DepositProgressSheet deposits={depositsOnTheWay} onClose={() => setExplaining(false)} onRetry={onUsAddMoney} /> : claiming && onDepositOffer ? <DepositClaimSheet key={claimAt} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} /> : takeoverOpen ? <DepositRewardStamp key={`stamp-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : intro && f1 ? introSheet : guiding && <MarketSwitchGuide key={version.id} onView={() => switchInPage('us')} onClose={() => setGuideDoneFor(version.id)} />)}
       toast={showToast && <Aerobar type="success" floating icon={<Icon icon={msCheckCircle} />} heading={t('us.ready.title')} paragraph={t('us.ready.subtitle')} duration={3000} action={{ label: t('us.ready.ok'), onClick: () => setToastGone(true) }} onDismiss={() => setToastGone(true)} />}
       bottom={<MainNav value="stocks" onChange={onTab} />}
     >
@@ -42591,499 +43045,6 @@ export function ThemePage({ theme: initialTheme, onStock, onBack }: ThemePagePro
         </div>
       </div>
     </Screen>
-  )
-}
-```
-
-### `src/flows/stocks/sheets/DepositClaimSlider.module.css`
-
-```css
-/*
- * The claim sheet, V2: the slider (DepositClaimSlider.tsx). A gold pill, the free brokerage big in gold, the amount added
- * under it, a gold slider with a checkpoint at each of the offer's amounts, and a nudge to the next one.
- * FLAG · L3 gap: no slider in L3 (track, checkpoints, thumb drawn here); honey base hues for the gold (no gold token).
- * 1px hairlines and the 2px focus ring are the only raw px.
- */
-
-/* Home dims behind this sheet as behind V1: the scrim at 75% black, not L3's 60%. */
-:global(div):has(> [role='dialog'] .surface) {
-  --l3-surface-overlay: color-mix(in srgb, var(--l3-base-neutral-black-base) 75%, transparent);
-}
-
-.surface {
-  /* hook for the scrim rule above */
-}
-
-.body {
-  --thumb: var(--l3-size-28);
-  --gold: var(--app-gold-text);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--l3-spacing-16);
-  padding-top: var(--l3-spacing-16);
-  text-align: center;
-}
-
-/* "Add more, get more" */
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--l3-spacing-04);
-  padding: var(--l3-spacing-04) var(--l3-spacing-10);
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-base-hue-honey-100);
-  color: var(--l3-base-hue-honey-800);
-  font: var(--l3-text-heading-12);
-  text-transform: uppercase;
-}
-
-.hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.hero p {
-  margin: 0;
-}
-
-.getLabel {
-  color: var(--l3-content-secondary);
-  font: var(--l3-text-description-14);
-}
-
-/* The free brokerage: the hero number, in gold. It pops each time a checkpoint is reached (keyed on the count passed). */
-.free {
-  color: var(--gold);
-  font: var(--app-text-amount-40);
-  font-variant-numeric: tabular-nums;
-  animation: pop var(--l3-motion-duration-medium) var(--l3-motion-easing-ai-pop) both;
-}
-
-.freeNoun {
-  color: var(--l3-content-primary);
-  font: var(--l3-text-heading-16);
-}
-
-.orders {
-  margin-top: var(--l3-spacing-04) !important;
-  color: var(--l3-content-secondary);
-  font: var(--l3-text-description-12);
-}
-
-/* "for adding ₹5,000 to your wallet" */
-.add {
-  margin: 0;
-  padding: var(--l3-spacing-06) var(--l3-spacing-12);
-  border-radius: var(--l3-radius-08);
-  background: var(--l3-surface-secondary);
-  color: var(--l3-content-primary);
-  font: var(--l3-text-heading-14);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ── The slider ── */
-.slider {
-  align-self: stretch;
-  padding-top: var(--l3-spacing-40); /* room for the RECOMMENDED tag and its dotted line */
-}
-
-/* The track, the checkpoints and the (invisible-track) range input share one box; the thumb travels from half a thumb in
-   to half a thumb from the end, so the fill and the checkpoints use the same span. */
-.rail {
-  position: relative;
-  height: var(--thumb);
-}
-
-.track {
-  position: absolute;
-  top: 50%;
-  right: calc(var(--thumb) / 2);
-  left: calc(var(--thumb) / 2);
-  height: var(--l3-spacing-08);
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-surface-tertiary);
-  transform: translateY(-50%);
-  overflow: hidden;
-}
-
-.fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: calc(var(--p) * 100%);
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--l3-base-hue-honey-200), var(--l3-base-hue-honey-400));
-}
-
-/* A checkpoint: a small ring on the track, filled gold once passed. */
-.check {
-  position: absolute;
-  top: 50%;
-  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
-  width: var(--l3-size-12);
-  height: var(--l3-size-12);
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-surface-primary);
-  box-shadow: inset 0 0 0 2px var(--l3-border-light); /* 2px ring */
-  transform: translate(-50%, -50%);
-  transition: background-color var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
-}
-
-.check[data-on] {
-  background: var(--l3-base-hue-honey-400);
-  box-shadow: inset 0 0 0 2px var(--l3-surface-primary); /* 2px ring */
-}
-
-/* The recommended checkpoint (₹5,000): a green ring, and a green pulse coming out of it now and then. */
-.check[data-rec] {
-  box-shadow: inset 0 0 0 2px var(--l3-surface-accent-success-default); /* 2px ring */
-}
-
-.check[data-rec]::after {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: 0 0 0 2px var(--l3-surface-accent-success-default); /* 2px ring */
-  content: '';
-  animation: recPulse 2000ms var(--l3-motion-easing-decelerate) infinite;
-}
-
-/* RECOMMENDED: a green tag above the track, joined to its checkpoint by a dotted line. */
-.recommended {
-  position: absolute;
-  bottom: calc(100% + var(--l3-spacing-20));
-  left: 50%;
-  padding: var(--l3-spacing-02) var(--l3-spacing-08);
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-surface-accent-success-default);
-  color: var(--l3-static-white);
-  font: var(--l3-text-label-08);
-  text-transform: uppercase;
-  white-space: nowrap;
-  transform: translateX(-50%);
-}
-
-.leader {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  height: var(--l3-spacing-20);
-  border-left: 2px dotted var(--l3-surface-accent-success-default); /* 2px dotted line */
-  transform: translateX(-50%);
-}
-
-/* The native range input on top: transparent track, a white thumb with a gold ring. */
-.range {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  background: transparent;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.range::-webkit-slider-runnable-track {
-  height: 100%;
-  background: transparent;
-}
-
-.range::-moz-range-track {
-  height: 100%;
-  background: transparent;
-}
-
-.range::-webkit-slider-thumb {
-  width: var(--thumb);
-  height: var(--thumb);
-  border: var(--l3-spacing-04) solid var(--l3-base-hue-honey-400);
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-static-white);
-  box-shadow: var(--l3-shadow-elevation-low);
-  -webkit-appearance: none;
-  appearance: none;
-  transition: transform var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
-}
-
-.range::-moz-range-thumb {
-  width: var(--thumb);
-  height: var(--thumb);
-  box-sizing: border-box;
-  border: var(--l3-spacing-04) solid var(--l3-base-hue-honey-400);
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-static-white);
-}
-
-.range:active::-webkit-slider-thumb {
-  transform: scale(1.12);
-}
-
-.range:focus-visible {
-  outline: none;
-}
-
-.range:focus-visible::-webkit-slider-thumb {
-  outline: 2px solid var(--l3-content-primary);
-  outline-offset: 2px;
-}
-
-/* Under each checkpoint: its amount and the free orders it brings; a tap jumps there. */
-.labels {
-  position: relative;
-  height: var(--l3-size-40);
-  margin-top: var(--l3-spacing-06);
-}
-
-.label {
-  position: absolute;
-  top: 0;
-  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--l3-content-secondary);
-  cursor: pointer;
-  transform: translateX(-50%);
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* The last one (at the end of the track) sits right-aligned so it stays on the sheet. */
-.label:last-child {
-  align-items: flex-end;
-  transform: translateX(calc(-100% + var(--thumb) / 2));
-}
-
-.labelAmount {
-  font: var(--l3-text-heading-12);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.labelOrders {
-  font: var(--l3-text-description-10);
-  white-space: nowrap;
-}
-
-.label[data-on] {
-  color: var(--l3-content-primary);
-}
-
-.label[data-picked] .labelOrders {
-  color: var(--gold);
-}
-
-/* The nudge to the next checkpoint. */
-.nudge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--l3-spacing-06);
-  margin: 0;
-  padding: var(--l3-spacing-08) var(--l3-spacing-12);
-  border-radius: var(--l3-radius-full);
-  background: color-mix(in srgb, var(--l3-base-hue-honey-100) 60%, transparent);
-  color: var(--l3-content-primary);
-  font: var(--l3-text-description-12);
-  text-align: left;
-}
-
-.nudge > :first-child {
-  flex: none;
-  color: var(--gold);
-}
-
-.nudge[data-max] > :first-child {
-  color: var(--l3-content-accent-success-default);
-}
-
-@keyframes recPulse {
-  0% {
-    opacity: 0.8;
-    transform: scale(1);
-  }
-  70%,
-  100% {
-    opacity: 0;
-    transform: scale(2.2);
-  }
-}
-
-@keyframes pop {
-  from {
-    opacity: 0.5;
-    transform: scale(0.9);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .free,
-  .check[data-rec]::after {
-    animation: none;
-  }
-}
-```
-
-### `src/flows/stocks/sheets/DepositClaimSlider.tsx`
-
-```tsx
-/**
- * The claim sheet, V2: the slider (8 Dec, the user's team: the free brokerage grows with the amount added, 1 : 1, so let
- * people slide and watch it grow — "Add more, get more"). Same job as V1 (DepositClaimSheet, the keypad): pick an amount,
- * then Add money at it. Pick V1 / V2 in the prototype settings (Home → Claim sheet look).
- *
- * Top to bottom:
- *  - "Add more, get more" on a small gold pill: the promise, said once;
- *  - the hero: "You get" ₹5,000 (gold, big) "free brokerage", and "₹0 brokerage on your next 250 orders";
- *  - "for adding ₹5,000 to your wallet" — the money stays theirs (to invest or withdraw), the brokerage is on top;
- *  - the slider: a gold track that fills as it moves, a checkpoint at each of the offer's amounts (₹2,000 · ₹5,000
- *    RECOMMENDED: a green tag with a dotted line down to its checkpoint, which pulses · ₹10,000 · ₹25,000) that lights up once passed, the free orders under each. The checkpoints sit evenly
- *    (each stretch is a quarter of the track), so the small amounts aren't squeezed into the left edge. It moves in ₹500
- *    steps (₹1,000 above ₹10,000) and snaps to a checkpoint when close to one;
- *  - the nudge: what the next checkpoint adds ("Add ₹5,000 more for 250 more free orders"), or, at the top, that this is
- *    the most on offer;
- *  - Add ₹5,000 & claim → the first-deposit Add money at that amount (deposit-28), as in V1.
- * The slider is a real range input: arrow keys move it a step, its value is read out as "₹5,000, get ₹5,000 free
- * brokerage".
- * FLAG · L3 gap: no slider in L3; the track, checkpoints and thumb are drawn here on L3 tokens and honey hues.
- */
-import { useCallback, useState, type CSSProperties } from 'react'
-import { Button } from '@l3/components/Button'
-import { ButtonGroup } from '@l3/components/ButtonGroup'
-import { Icon } from '@l3/components/Icon'
-import { msBoltFill, msCheckCircleFill } from '@l3/icons/material'
-import { formatInr } from '../../../shared/money'
-import { Sheet } from '../../../shared/ui/Sheet'
-import { freeBrokerageFor, freeOrdersFor, offerDefault, offerTiers } from '../../../shared/data/brokerageOffer'
-import { t } from '../copy'
-import styles from './DepositClaimSlider.module.css'
-
-const inr = (n: number) => formatInr(n, { decimals: 0 })
-
-/** Where the track starts, then the offer's amounts: one even stretch between each. */
-const STOPS = [1000, ...offerTiers]
-const SEGMENTS = STOPS.length - 1
-/** The range input's resolution: 100 per stretch. */
-const PER_SEGMENT = 100
-const MAX_POS = SEGMENTS * PER_SEGMENT
-/** Snap to a checkpoint within this many positions of it. */
-const SNAP = 4
-
-/** Track position → amount, in steps of ₹500 (₹1,000 above ₹10,000). */
-function amountAt(pos: number) {
-  const seg = Math.min(SEGMENTS - 1, Math.floor(pos / PER_SEGMENT))
-  const within = (pos - seg * PER_SEGMENT) / PER_SEGMENT
-  const raw = STOPS[seg] + (STOPS[seg + 1] - STOPS[seg]) * within
-  const step = raw >= 10000 ? 1000 : 500
-  return Math.round(raw / step) * step
-}
-
-/** Amount → track position (the inverse, for the start amount). */
-function posOf(amount: number) {
-  const a = Math.min(STOPS[SEGMENTS], Math.max(STOPS[0], amount))
-  const seg = Math.max(0, STOPS.findIndex((s, i) => i < SEGMENTS && a <= STOPS[i + 1]))
-  return seg * PER_SEGMENT + ((a - STOPS[seg]) / (STOPS[seg + 1] - STOPS[seg])) * PER_SEGMENT
-}
-
-/** A checkpoint's place along the track (0–1). */
-const tierAt = (i: number) => (i + 1) / SEGMENTS
-
-export function DepositClaimSlider({ onClose, onAdd, startAmount = offerDefault }: {
-  onClose: () => void
-  /** The amount the slider starts on. */
-  startAmount?: number
-  /** Add money at this amount (the first-deposit Add money). */
-  onAdd: (amount?: number) => void
-}) {
-  const [pos, setPos] = useState(() => posOf(startAmount))
-  const amount = amountAt(pos)
-  const free = freeBrokerageFor(amount)
-  const orders = freeOrdersFor(amount)
-  const next = offerTiers.find((q) => q > amount)
-
-  // The L3 sheet closes on a downward drag anywhere on it, so a slide that drifts down shut the sheet (8 Dec, the user).
-  // Keep the slider's pointer and touch events from reaching the sheet's (native) drag listeners.
-  // L3 gap: BottomSheet has no way to exempt a control from drag-to-close.
-  // A callback ref: the sheet's content is drawn by the screen's SheetHost after this component mounts, so the element
-  // shows up later than a mount effect would look for it.
-  const sliderRef = useCallback((el: HTMLDivElement | null) => {
-    if (!el) return
-    const stop = (e: Event) => e.stopPropagation()
-    for (const k of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove']) el.addEventListener(k, stop, { passive: true })
-  }, [])
-
-  const move = (raw: number) => {
-    const near = offerTiers.map((_, i) => tierAt(i) * MAX_POS).find((p) => Math.abs(p - raw) <= SNAP)
-    setPos(near ?? raw)
-  }
-
-  const footer = (
-    <ButtonGroup aria-label={t('claimSheet.title')}>
-      <Button variant="primary" size="lg" fullWidth onClick={() => onAdd(amount)}>{t('claimSheet.cta', { amount: inr(amount) })}</Button>
-    </ButtonGroup>
-  )
-
-  return (
-    <Sheet label={t('claimSheet.title')} onClose={onClose} footer={footer} className={styles.surface}>
-      <div className={styles.body}>
-        <span className={styles.eyebrow}><Icon icon={msBoltFill} size={14} />{t('claimSlider.eyebrow')}</span>
-
-        <div className={styles.hero} aria-live="polite">
-          <p className={styles.getLabel}>{t('claimSlider.get')}</p>
-          <p key={offerTiers.filter((q) => q <= amount).length} className={styles.free}>{inr(free)}</p>
-          <p className={styles.freeNoun}>{t('claimSlider.noun')}</p>
-          <p className={styles.orders}>{t('claimSheet.orders', { count: orders.toLocaleString('en-IN') })}</p>
-        </div>
-
-        <p className={styles.add}>{t('claimSlider.forAdding', { amount: inr(amount) })}</p>
-
-        <div ref={sliderRef} className={styles.slider} style={{ '--p': pos / MAX_POS } as CSSProperties}>
-          <div className={styles.rail}>
-            <span className={styles.track} aria-hidden="true"><span className={styles.fill} /></span>
-            {offerTiers.map((q, i) => (
-              <span key={q} className={styles.check} data-on={amount >= q || undefined} data-rec={q === offerDefault || undefined} style={{ '--at': tierAt(i) } as CSSProperties} aria-hidden="true">
-                {/* RECOMMENDED as a tag with a dotted line down to the ₹5,000 checkpoint, which pulses green (8 Dec, the
-                    user: it wasn't clear which amount the pill meant) */}
-                {q === offerDefault && <span className={styles.recommended}>{t('claimSheet.recommended')}<span className={styles.leader} /></span>}
-              </span>
-            ))}
-            <input
-              className={styles.range}
-              type="range"
-              min={0}
-              max={MAX_POS}
-              step={1}
-              value={pos}
-              onChange={(e) => move(Number(e.target.value))}
-              aria-label={t('claimSlider.label')}
-              aria-valuetext={t('claimSheet.chipLabel', { amount: inr(amount), free: inr(free) })}
-            />
-          </div>
-          <div className={styles.labels} aria-hidden="true">
-            {offerTiers.map((q, i) => (
-              <button key={q} type="button" tabIndex={-1} className={styles.label} data-on={amount >= q || undefined} data-picked={amount === q || undefined} style={{ '--at': tierAt(i) } as CSSProperties} onClick={() => setPos(tierAt(i) * MAX_POS)}>
-                <span className={styles.labelAmount}>{inr(q)}</span>
-                <span className={styles.labelOrders}>{t('claimSlider.tierOrders', { count: freeOrdersFor(q).toLocaleString('en-IN') })}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <p className={styles.nudge} data-max={!next || undefined}>
-          <Icon icon={next ? msBoltFill : msCheckCircleFill} size={16} />
-          <span>
-            {next
-              ? t('claimSlider.next', { more: inr(next - amount), orders: (freeOrdersFor(next) - orders).toLocaleString('en-IN') })
-              : t('claimSlider.max')}
-          </span>
-        </p>
-      </div>
-    </Sheet>
   )
 }
 ```
@@ -69600,7 +69561,7 @@ const t = makeCopy('depositClaim', copy)
 
 const inr = (n: number) => formatInr(n, { decimals: 0 })
 
-export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, look = 'keypad' }: {
+export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, look = 'panel' }: {
   onClose: () => void
   /** 'keypad': V1, the wallet's keypad on the sheet. 'panel': V3 (8 Dec, the user's mock-up), a grey panel at the
    *  bottom with "The more money you add the more you get", white key boxes and the button; RECOMMENDED as a green tab
