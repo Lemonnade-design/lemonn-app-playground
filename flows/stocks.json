@@ -531,8 +531,6 @@
     "src/flows/stocks/screens/StockPage.tsx",
     "src/flows/stocks/screens/ThemePage.module.css",
     "src/flows/stocks/screens/ThemePage.tsx",
-    "src/flows/stocks/sheets/DepositClaimSheet.module.css",
-    "src/flows/stocks/sheets/DepositClaimSheet.tsx",
     "src/flows/stocks/sheets/DepositClaimSlider.module.css",
     "src/flows/stocks/sheets/DepositClaimSlider.tsx",
     "src/flows/stocks/sheets/EventSheets.tsx"
@@ -576,6 +574,9 @@
     "src/shared/ui/AmountEntry.tsx",
     "src/shared/ui/CenteredTabs.module.css",
     "src/shared/ui/CenteredTabs.tsx",
+    "src/shared/ui/DepositClaimSheet.copy.json",
+    "src/shared/ui/DepositClaimSheet.module.css",
+    "src/shared/ui/DepositClaimSheet.tsx",
     "src/shared/ui/DepositProgressSheet.module.css",
     "src/shared/ui/DepositProgressSheet.tsx",
     "src/shared/ui/Flag.module.css",

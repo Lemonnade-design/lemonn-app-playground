@@ -427,7 +427,6 @@ From `src/shared/data/user.ts` (fictional sample user) and `data.ts`:
   "options.upiBank": "Use only this bank in your UPI app",
   "options.transferHow": "How to pay with NEFT / IMPS",
   "options.pay": "Pay {amount}",
-  "options.netHint": "Use UPI for a higher success rate",
   "options.upiBankLabel": "UPI bank: {bank}. Change",
   "method.upi": "UPI · {app}",
   "method.netbanking": "Net banking",
@@ -631,6 +630,7 @@ import { defaultAmount, findUpiApp, firstBalance, newBank, setBankBeingAdded, se
 import { linkedBanks } from '../../shared/data/user'
 import { offerAmount } from '../../shared/data/brokerageOffer'
 import { t } from './copy'
+import { PAYMENT_CASE } from './paymentCase'
 
 /** The INR wallet (Wallet · Indian tab) in the US Stocks flow: where "Deposit" there comes from and returns to. */
 const WALLET = 'us-stocks-53'
@@ -697,6 +697,21 @@ export const deposit: Flow = {
   description: 'Add money after account setup: amount, payment options (UPI, net banking, bank transfer), confirmation, receipt, pending or failure.',
   figmaFile: 'sG24GPizTdwbMBxLm0IpTA',
   options: [
+    // 8 Dec: the cases Payment options can be in (live app logic, see paymentCase.ts), beside the phone.
+    {
+      id: PAYMENT_CASE.id,
+      group: 'Payment options',
+      label: 'Payment case',
+      values: [
+        { value: 'first', label: 'First deposit · 1 KYC bank' },
+        { value: 'many', label: 'More banks linked' },
+        { value: 'noUpi', label: 'No UPI apps on the phone' },
+        { value: 'noNb', label: 'Bank without net banking' },
+        { value: 'transferOnly', label: 'No UPI, no net banking' },
+      ],
+      default: PAYMENT_CASE.default,
+      floatOn: ['deposit-19', 'deposit-20', 'deposit-26', 'deposit-27', 'deposit-22', 'deposit-31'],
+    },
     // 28 Nov: Add bank account's ₹1 name check — so "not added" (deposit-15) can be reached in the prototype, not only
     // from the screen list.
     {
@@ -766,6 +781,22 @@ function AddBankBack({ usStocks, initial, fallback, onVerify }: { usStocks: bool
   const leave = () => { startAddBank(); if (!back?.()) fallback() }
   return <AddBank usStocks={usStocks} initial={initial} onBack={leave} onVerify={(bank) => { setBankBeingAdded(bank); onVerify() }} />
 }
+```
+
+### `src/flows/deposit/paymentCase.ts`
+
+```ts
+/**
+ * Prototype setting "Payment case" for Payment options (deposit-19, -31, -22 …), 8 Dec. The cases a user can be in,
+ * from the live app's logic (lemonn-prod-source, features/deposit):
+ *  · banks = the accounts linked to the user (backend `banksList`); a first deposit has one, the bank checked at KYC.
+ *  · UPI apps = what the payment SDKs find installed on the phone (none → net banking is picked).
+ *  · net banking lists only the linked banks it supports; none → the section is gone.
+ *  · no UPI app and no net banking → bank transfer only.
+ */
+export type PaymentCase = 'first' | 'many' | 'noUpi' | 'noNb' | 'transferOnly'
+
+export const PAYMENT_CASE = { id: 'paymentCase', default: 'first' } as const
 ```
 
 ### `src/flows/deposit/screens/AddBank.tsx`
@@ -1494,31 +1525,40 @@ export function DepositError({ onRetry }: { onRetry?: () => void }) {
 ```css
 /* Payment options (deposit-19, deposit-31). L3 ListCell rows on the page; this file only draws what L3 has no option for. */
 
-/* 8 Dec, the user's reference layout: no cards. The list runs to the screen edges' 16 (ListCell brings its own 16), so
-   the logos line up with the headings. */
-.list { margin-inline: calc(var(--l3-spacing-16) * -1); }
-.item { position: relative; }
+/* 8 Dec, the user: each option a card of its own, 8 apart (not one flat list). */
+.choice { overflow: hidden; }
+/* Card lays its children 8 apart; the row and its opened part touch (the opened part brings its own spacing). */
+.choice.choice { gap: 0; }
 
 /* Rows 56 tall (8 Dec, the user). L3 gap: ListCell has sm (32) and md (48), no 56. Repeated class beats ListCell's
    [data-variant][data-size] rule. */
-.item.item.item.item > :first-child { min-height: var(--l3-size-56); }
+.choice.choice.choice.choice > :first-child { min-height: var(--l3-size-56); padding: var(--l3-spacing-12); }
+/* 8 Dec, the user: the same 12 on all four sides of a card's row (L3 Card's own padding); 12 + 32 logo + 12 = 56. */
 
-/* Hairline between rows, starting where the name starts (16 padding + 32 logo + 16 gap). L3 gap: ListCell has no
-   divider (its USAGE.md marks it PENDING). 1px hairline. */
-.item + .item::before,
-[role='radiogroup'] + .item::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: calc(var(--l3-spacing-16) * 2 + var(--l3-size-32));
-  border-top: 1px solid var(--l3-border-light);
+/* Press (8 Dec, the user): the grey pressed layer stays full size and only the row's content scales down — L3 ListCell
+   scales the whole row, which left empty corners inside the card. L3 gap: no "scale content only" press. */
+.choice.choice.choice.choice > :first-child:active { transform: none; }
+.choice > :first-child > * { transition: transform var(--l3-motion-duration-short) var(--l3-motion-easing-standard); }
+.choice > :first-child:active > * { transform: scale(var(--l3-motion-scale-press-default)); }
+@media (prefers-reduced-motion: reduce) { .choice > :first-child:active > * { transform: none; } }
+
+/* The chosen card opens by height, quickly (motion short, standard easing). */
+.expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
 }
+.expand[data-open] { grid-template-rows: 1fr; }
+.expandClip { min-height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .expand { transition: none; } }
 
-/* The chosen row opened in place: under the name, to the right edge's 16, 16 below. */
+/* The opened part: under the name (12 padding + 32 logo + 16 gap), to the right edge's 12, 12 below. */
 .open {
-  padding: 0 var(--l3-spacing-16) var(--l3-spacing-16) calc(var(--l3-spacing-16) * 2 + var(--l3-size-32));
+  padding: 0 var(--l3-spacing-12) var(--l3-spacing-12) calc(var(--l3-spacing-12) + var(--l3-size-32) + var(--l3-spacing-16));
 }
+
+/* More UPI apps' + in content/primary (8 Dec, the user). L3 gap: Avatar's icon is fixed at content/secondary 60%. */
+.addIcon.addIcon > span { color: var(--l3-content-primary); opacity: 1; }
 
 /* The section's limit in its heading, "(Max: ₹5 Lakhs)", small (Label 12) in secondary (8 Dec, the user). */
 .max { color: var(--l3-content-secondary); font: var(--l3-text-label-12); }
@@ -1530,21 +1570,22 @@ export function DepositError({ onRetry }: { onRetry?: () => void }) {
 ### `src/flows/deposit/screens/PaymentOptions.tsx`
 
 ```tsx
-import { useId, useState } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { Actionbar } from '@l3/components/Actionbar'
 import { Aerobar } from '@l3/components/Aerobar'
 import { Avatar } from '@l3/components/Avatar'
 import { BottomSheetHeader } from '@l3/components/BottomSheet'
 import { Button } from '@l3/components/Button'
+import { Card } from '@l3/components/Card'
 import { Radio } from '@l3/components/Checkbox'
 import { Icon } from '@l3/components/Icon'
 import { ListCell } from '@l3/components/ListCell'
 import { Section } from '@l3/components/Section'
 import { SectionHeader } from '@l3/components/SectionHeader'
 import { Stack } from '@l3/components/Stack'
-import { msAccountBalance, msChevronRight, msInfo, msKeyboardArrowDown, msPayments } from '@l3/icons/material'
+import { msAccountBalance, msAdd, msChevronRight, msInfo, msKeyboardArrowDown } from '@l3/icons/material'
 import { inr } from '../../../shared/data/format'
-import { usePreview } from '../../../shared/prototype'
+import { useFlowOption, usePreview } from '../../../shared/prototype'
 import { bankLogoUrl } from '../../../shared/data/usBanks'
 import type { LinkedBank } from '../../../shared/data/user'
 import { BankSheet, bankLine, type BankPickerCopy } from '../../../shared/ui/BankPicker'
@@ -1553,10 +1594,26 @@ import { Sheet } from '../../../shared/ui/Sheet'
 import { useLinkedBanks } from '../../../shared/userStatus'
 import { depositMethod, findUpiApp, MAX_DEPOSIT, moreUpiApps, upiApps, UPI_LIMIT, type DepositMethod, type PaymentMethod } from '../data'
 import { t } from '../copy'
+import { PAYMENT_CASE, type PaymentCase } from '../paymentCase'
 import styles from './Deposit.module.css'
 import rowStyles from './PaymentOptions.module.css'
 
 const bankAvatar = (bank: LinkedBank, size: 24 | 32 = 32) => <Avatar src={bankLogoUrl(bank.logoSymbol)} initials={bank.bank.slice(0, 1)} shape="rounded" size={size} label={bank.bank} />
+
+/** Each option is a card of its own (8 Dec, the user: "contain each UPI app in a box of its own"). The chosen one keeps
+ * the same light border (8 Dec, the user: no dark border); its radio and opened part show the choice. */
+const choice = (_on: boolean) => rowStyles.choice
+
+/** The chosen card's extra part (bank, Pay): always rendered, opened by height — quick (motion short). */
+function Expand({ open, children }: { open: boolean; children: ReactNode }) {
+  return (
+    <div className={rowStyles.expand} data-open={open || undefined} inert={!open}>
+      <div className={rowStyles.expandClip}>
+        <Stack gap="12" className={rowStyles.open}>{children}</Stack>
+      </div>
+    </div>
+  )
+}
 
 /** A UPI app as a radio row: its real logo (initials when we have none), the name, the radio. `card`: a bordered card
  * of its own, flat (the More UPI apps sheet); otherwise a plain row inside the page's one UPI card. */
@@ -1607,15 +1664,28 @@ export function PaymentOptions({ amount, aboveUpi = false, moreOpen = false, ban
 }) {
   const { back } = usePreview()
   const leave = () => { if (!back?.()) onBack?.() }
-  const banks = useLinkedBanks()
+  // Prototype setting "Payment case" (8 Dec, the user), matching the live app's logic: the banks are the ones linked
+  // to the account (a first deposit: the one bank checked at KYC); UPI apps are read from the phone; net banking only
+  // lists banks it supports.
+  const payCase = useFlowOption('deposit', PAYMENT_CASE.id, PAYMENT_CASE.default) as PaymentCase
+  const linked = useLinkedBanks()
+  const banks = payCase === 'many' ? linked : linked.slice(0, 1)
+  const upiOff = aboveUpi || noUpiApps || payCase === 'noUpi' || payCase === 'transferOnly'
+  const netBanks = payCase === 'noNb' || payCase === 'transferOnly' ? [] : banks
   const name = useId()
   const sheetId = useId()
-  // The choice being made (kept on Select only). Above the UPI limit a UPI choice turns into net banking on its bank;
-  // with no UPI app on the phone, the first bank's net banking.
-  const [draft, setDraft] = useState<DepositMethod>(() => {
+  // The choice being made. Like the live app: UPI first; no UPI app (or above the UPI limit) → net banking on the first
+  // bank that has it; neither → nothing to pick, bank transfer only.
+  const initialDraft = (): DepositMethod => {
     const now = depositMethod()
-    return (aboveUpi || noUpiApps) && now.kind === 'upi' ? { kind: 'netbanking', bankId: now.bankId } : now
-  })
+    const bankId = banks.some((b) => b.id === now.bankId) ? now.bankId : banks[0]?.id
+    if (upiOff) return { kind: 'netbanking', bankId: netBanks[0]?.id ?? bankId }
+    if (now.kind === 'netbanking' && netBanks.length === 0) return { kind: 'upi', appId: upiApps[0].id, bankId }
+    return { ...now, bankId }
+  }
+  const [draft, setDraft] = useState<DepositMethod>(initialDraft)
+  // A new case from the setting starts the choice over.
+  useEffect(() => { setDraft(initialDraft()) }, [payCase]) // eslint-disable-line react-hooks/exhaustive-deps
   const [sheet, setSheet] = useState<'more' | 'bank' | null>(moreOpen ? 'more' : bankOpen ? 'bank' : null)
   const chosenBank = banks.find((b) => b.id === draft.bankId) ?? banks[0]
   // An app picked from “More UPI apps” joins the three.
@@ -1650,7 +1720,7 @@ export function PaymentOptions({ amount, aboveUpi = false, moreOpen = false, ban
             </Stack>
           </Sheet>
         ) : sheet === 'bank' && chosenBank ? (
-          <BankSheet raised={false} banks={banks} selected={chosenBank.id} copy={bankCopy} onSelect={(id) => setDraft({ ...draft, bankId: id })} onAdd={() => { setSheet(null); onAddBank?.() }} onClose={() => setSheet(null)} />
+          <BankSheet raised={false} banks={banks} selected={chosenBank.id} copy={bankCopy} onSelect={(id) => setDraft({ ...draft, bankId: id })} onClose={() => setSheet(null)} />
         ) : undefined
       }
     >
@@ -1663,72 +1733,67 @@ export function PaymentOptions({ amount, aboveUpi = false, moreOpen = false, ban
         {!aboveUpi && (
           <Stack as="section" gap="08" aria-label={t('options.upiTitle')}>
             {heading(t('options.upiTitle'), UPI_LIMIT)}
-            {noUpiApps ? (
+            {upiOff ? (
               <p className={styles.fine}>{t('options.noUpi')}</p>
             ) : (
-              <div className={rowStyles.list}>
-                <div role="radiogroup" aria-label={t('options.upiLabel')}>
+              <Stack gap="08">
+                <Stack gap="08" role="radiogroup" aria-label={t('options.upiLabel')}>
                   {shown.map((app) => {
                     const on = draft.kind === 'upi' && draft.appId === app.id
                     return (
-                      <div key={app.id} className={rowStyles.item}>
+                      <Card key={app.id} padding="none" className={choice(on)}>
                         <ListCell as="label" raised={false} iconLeft={<Avatar src={app.logo} initials={app.name} shape="rounded" size={32} label={app.name} />} label={app.name}
                           trailing={<Radio name={name} checked={on} onChange={() => pickUpi(app.id)} />} />
-                        {on && (
-                          <Stack gap="12" className={rowStyles.open}>
-                            {/* The live app only takes UPI from the bank on record: which one, and a way to change it. */}
-                            {chosenBank && (
-                              <ListCell as="button" variant="card" size="sm" raised={false} iconLeft={bankAvatar(chosenBank, 24)} label={bankLine(chosenBank)}
-                                iconRight={<Icon icon={msKeyboardArrowDown} />} onClick={() => setSheet('bank')} aria-label={t('options.upiBankLabel', { bank: bankLine(chosenBank) })} />
-                            )}
-                            {action}
-                          </Stack>
-                        )}
-                      </div>
+                        <Expand open={on}>
+                          {/* The live app only takes UPI from the bank on record. One bank (a first deposit): just which
+                              bank — nothing to change. More: tap → Pay from. */}
+                          {chosenBank && (banks.length > 1 ? (
+                            <ListCell as="button" variant="card" size="sm" raised={false} iconLeft={bankAvatar(chosenBank, 24)} label={bankLine(chosenBank)} description={t('options.upiBank')}
+                              iconRight={<Icon icon={msKeyboardArrowDown} />} onClick={() => setSheet('bank')} aria-label={t('options.upiBankLabel', { bank: bankLine(chosenBank) })} />
+                          ) : (
+                            <ListCell variant="card" size="sm" raised={false} iconLeft={bankAvatar(chosenBank, 24)} label={bankLine(chosenBank)} description={t('options.upiBank')} />
+                          ))}
+                          {action}
+                        </Expand>
+                      </Card>
                     )
                   })}
-                </div>
-                <div className={rowStyles.item}>
-                  <ListCell as="button" iconLeft={<Avatar icon={<Icon icon={msPayments} />} shape="rounded" size={32} />} label={t('options.moreUpi')} iconRight={<Icon icon={msChevronRight} />} onClick={() => setSheet('more')} />
-                </div>
-              </div>
+                </Stack>
+                <Card padding="none" className={choice(false)}>
+                  <ListCell as="button" iconLeft={<Avatar icon={<Icon icon={msAdd} />} shape="rounded" size={32} className={rowStyles.addIcon} />} label={t('options.moreUpi')} onClick={() => setSheet('more')} />
+                </Card>
+              </Stack>
             )}
           </Stack>
         )}
 
-        {banks.length > 0 && (
+        {netBanks.length > 0 && (
           <Stack as="section" gap="08" aria-label={t('options.netTitle')}>
             {heading(t('options.netTitle'), MAX_DEPOSIT)}
-            <div role="radiogroup" aria-label={t('options.netLabel')} className={rowStyles.list}>
-              {banks.map((bank) => {
+            <Stack gap="08" role="radiogroup" aria-label={t('options.netLabel')}>
+              {netBanks.map((bank) => {
                 const on = draft.kind === 'netbanking' && chosenBank?.id === bank.id
                 return (
-                  <div key={bank.id} className={rowStyles.item}>
+                  <Card key={bank.id} padding="none" className={choice(on)}>
                     <ListCell as="label" raised={false} iconLeft={bankAvatar(bank)} label={bankLine(bank)}
                       trailing={<Radio name={name} checked={on} onChange={() => setDraft({ kind: 'netbanking', bankId: bank.id })} />} />
-                    {on && (
-                      <Stack gap="12" className={rowStyles.open}>
-                        {!aboveUpi && <Aerobar floating placement="inline" type="primary" icon={<Icon icon={msInfo} />} heading={t('options.netHint')} />}
-                        {action}
-                      </Stack>
-                    )}
-                  </div>
+                    <Expand open={on}>
+                      {action}
+                    </Expand>
+                  </Card>
                 )
               })}
-            </div>
+            </Stack>
           </Stack>
         )}
 
         <Stack as="section" gap="08" aria-label={t('options.transferTitle')}>
           <SectionHeader className={styles.heading} title={t('options.transferTitle')} />
-          <div className={rowStyles.list}>
-            <div className={rowStyles.item}>
-              <ListCell as="button" iconLeft={<Avatar icon={<Icon icon={msAccountBalance} />} shape="rounded" size={32} />} label={t('options.transferHow')} description={t('options.transferDescription')} iconRight={<Icon icon={msChevronRight} />} onClick={onTransfer} />
-            </div>
-          </div>
+          <Card padding="none" className={choice(false)}>
+            <ListCell as="button" iconLeft={<Avatar icon={<Icon icon={msAccountBalance} />} shape="rounded" size={32} />} label={t('options.transferHow')} description={t('options.transferDescription')} iconRight={<Icon icon={msChevronRight} />} onClick={onTransfer} />
+          </Card>
         </Stack>
 
-        {/* The refund notice, at the page's end now that there is no dock. */}
         <p className={rowStyles.dockNote}>{t('options.info')}</p>
       </Section>
     </Screen>
@@ -17723,7 +17788,8 @@ export function BankSheet({ banks, selected, copy, onSelect, onAdd, onClose, rai
   selected: string
   copy: BankPickerCopy
   onSelect: (id: string) => void
-  onAdd: () => void
+  /** Leave out for no “Add another bank account” (Payment options: the live app adds banks elsewhere). */
+  onAdd?: () => void
   onClose: () => void
 }) {
   const id = useId()
@@ -17732,7 +17798,7 @@ export function BankSheet({ banks, selected, copy, onSelect, onAdd, onClose, rai
       labelledBy={id}
       onClose={onClose}
       header={<BottomSheetHeader heading={copy.sheetTitle} headingId={id} />}
-      footer={
+      footer={onAdd &&
         <ButtonGroup aria-label={copy.sheetTitle}>
           <Button variant="tertiary" size="lg" fullWidth iconLeft={<Icon icon={msAdd} />} onClick={onAdd}>{copy.addAnother}</Button>
         </ButtonGroup>
@@ -18723,7 +18789,7 @@ const BANK_SCREENS = ['deposit-01', 'deposit-06', 'deposit-07', 'deposit-08', 'd
 /** F&O home, one per product tab: the KYC card in its hero changes with the KYC and F&O / Commodities statuses. */
 const FNO_HOME_SCREENS = ['fno-01', 'fno-08', 'fno-15', 'fno-16']
 
-const STATUS_SCREENS = ['stocks-01', 'stocks-09', 'stocks-10', 'stocks-13', 'stocks-14', 'stocks-15', 'stocks-16', 'stocks-17', 'stocks-19', 'stocks-20', 'stocks-21', 'us-stocks-13', 'us-stocks-54']
+const STATUS_SCREENS = ['stocks-01', 'stocks-09', 'stocks-10', 'stocks-13', 'stocks-14', 'stocks-15', 'stocks-16', 'stocks-17', 'stocks-19', 'stocks-20', 'stocks-21', 'us-stocks-13', 'us-stocks-53', 'us-stocks-54']
 
 /** The app-level user status settings. */
 export const userStatusOptions: FlowOption[] = [
@@ -18738,9 +18804,6 @@ export const userStatusOptions: FlowOption[] = [
     picker: 'dropdown',
     floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
     values: [
-      // Before US Stocks launches (7 Dec, the user: was a separate "US Stocks coming soon" toggle on Stocks → Home): the
-      // US tab is a coming-soon page; everywhere else the account counts as not active.
-      { value: 'soon', label: 'US Stocks coming soon' },
       { value: 'kyc', label: 'Not active · KYC pending' },
       { value: 'activate', label: 'Not active' },
       { value: 'review', label: 'Under review' },
@@ -18750,6 +18813,9 @@ export const userStatusOptions: FlowOption[] = [
       { value: 'onTheWay', label: 'Active · money on the way' },
       { value: 'ready', label: 'Active · has money' },
       { value: 'holding', label: 'Active · US holdings' },
+      // Before US Stocks launches (7 Dec, the user: was a separate "US Stocks coming soon" toggle on Stocks → Home): the
+      // US tab is a coming-soon page; everywhere else the account counts as not active. Last in the list (8 Dec, the user).
+      { value: 'soon', label: 'US Stocks coming soon' },
     ],
     // The prototype opens on a user who's all set: activated, money in the wallet, holding US stocks.
     default: 'holding',
@@ -18858,8 +18924,19 @@ const journeyOf = (account: string): UsJourney => (account === 'soon' ? 'activat
 /** US Stocks hasn't launched yet ("User account state: US Stocks coming soon"): the Home's US tab is a coming-soon page. */
 export const useUsComingSoon = () => useStatus('account') === 'soon'
 
-/** True when the user has no Indian holdings or orders ("User status → Indian stocks: Empty"). */
-export const useInPortfolioEmpty = () => useStatus('inPortfolio') === 'none'
+/**
+ * A new user with no money yet (8 Dec, the user: "the app end to end feels like a new user"): KYC just completed
+ * ("User account state: Not active · KYC pending" + "KYC status: Completed"), no first deposit. The INR wallet is ₹0
+ * and its Deposit opens the first-deposit claim sheet; Indian stocks are empty. After the first deposit the user is on
+ * the normal journey (pick another state).
+ */
+export const useNewUser = () => useStatus('account') === 'kyc' && useStatus('kycStep') === 'completed'
+
+/** True when the user has no Indian holdings or orders ("User status → Indian stocks: Empty", or a new user). */
+export const useInPortfolioEmpty = () => {
+  const newUser = useNewUser()
+  return useStatus('inPortfolio') === 'none' || newUser
+}
 
 export type FnoKyc = 'active' | 'notStarted' | 'processing' | 'proofReceived' | 'failed' | 'reset'
 /** Where the user is with F&O / Commodities activation ("User status → F&O & Commodities"). */

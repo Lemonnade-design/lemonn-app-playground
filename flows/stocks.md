@@ -497,6 +497,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-08 — Home claim banner: the rays behind the ticket at 50% opacity.
 - 2026-12-08 — Claim sheet: "Add ₹X & claim" goes straight to Payment options (deposit-31), whose "Add ₹X" pays; no Add money step.
 - 2026-12-08 — Claim sheet V3: the low-amount line shakes on every amount entered at ₹2,000 or less, not only when it first appears.
+- 2026-12-08 — The claim sheet moved to src/shared/ui/DepositClaimSheet (its own copy file) so the INR wallet can open it too: a new user (KYC completed, no money) sees ₹0 in the wallet, Profile and Indian portfolio, and the wallet's Deposit opens the claim sheet → Payment options (deposit-31).
 - 2026-12-07 · Claim sheet: the picked amount card shows only a dark edge; its band stays grey (was filled black).
 - 2026-12-07 · Claim sheet: 4 more under the amount (68 to the ticket); Home dims more behind it (scrim 75% black, L3's is 60%; L3 gap).
 - 2026-12-07 · Claim sheet spacing matched to the Figma: 40 above the amount, 64 from the amount to the ticket, 40 from the orders line to the cards, the cards full width (360) with 12 between them, 24 below.
@@ -39139,18 +39140,12 @@ export function useLiveHeatmap(symbols: string[] = heatSymbols): HeatValue[] {
   "story6.free": "free",
   "story6.add": "add {add}",
   "claimSheet.title": "Claim your free brokerage",
-  "claimSheet.get": "+{free} free brokerage",
   "claimSheet.orders": "₹0 brokerage on your next {count} orders",
   "claimSheet.cta": "Add {amount} & claim",
-  "claimSheet.addMoney": "Add money",
-  "claimSheet.suggest": "Suggested amounts",
-  "claimSheet.chipFree": "Extra {free}",
   "claimSheet.recommended": "Recommended",
-  "claimSheet.discountLine": "Get 25% brokerage off on every order",
   "claim.ticketOffValue": "25%",
   "claim.ticketOffLine1": "brokerage off",
   "claim.ticketOffLine2": "on every order",
-  "claimSheet.lowLine": "With {amount}, you can buy very few contracts",
   "claimSlider.eyebrow": "Add more, get more",
   "claimSlider.get": "You get",
   "claimSlider.noun": "free brokerage",
@@ -40837,7 +40832,7 @@ import { DepositRewardSpin } from '../components/DepositRewardSpin'
 import { DepositRewardStamp } from '../components/DepositRewardStamp'
 import type { RewardCardStyle } from '../components/rewardCardStyle'
 import { offerDefault } from '../../../shared/data/brokerageOffer'
-import { DepositClaimSheet } from '../sheets/DepositClaimSheet'
+import { DepositClaimSheet } from '../../../shared/ui/DepositClaimSheet'
 import { DepositClaimSlider } from '../sheets/DepositClaimSlider'
 import { TransferStatusCard } from '../components/us/TransferProgress'
 import { activatedStates, usIndices, type ThemeId, type UsState } from '../components/us/data'
@@ -42596,398 +42591,6 @@ export function ThemePage({ theme: initialTheme, onStock, onBack }: ThemePagePro
         </div>
       </div>
     </Screen>
-  )
-}
-```
-
-### `src/flows/stocks/sheets/DepositClaimSheet.module.css`
-
-```css
-/*
- * The claim sheet (DepositClaimSheet.tsx): the wallet's amount entry, and under it what the amount gets — a gold ticket
- * "+₹6,000 free brokerage", plain gold (a notch on each side; masks are alpha only, black is not a colour on screen) and one line.
- * FLAG: hand-made ticket (no L3 reward component). Tokens only.
- */
-/* Home dims more behind this sheet (7 Dec, the user): the scrim at 75% black, not L3's 60%. The sheet root holding this
-   surface redefines the overlay token for its own L3 Overlay. FLAG · L3 gap: no deeper overlay token. */
-:global(div):has(> [role='dialog'] .surface) {
-  --l3-surface-overlay: color-mix(in srgb, var(--l3-base-neutral-black-base) 75%, transparent);
-}
-
-.surface {
-  /* hook for the scrim rule above */
-}
-
-/* Spacing to the user's Figma (4249:663, 7 Dec): the sheet's own 16 sides and top, plus 24 here = 40 above the amount;
-   24 under the cards (the sheet's bottom padding), no extra sides. */
-.entry > div {
-  padding: var(--l3-spacing-24) 0 0;
-}
-
-.reward {
-  padding-top: var(--l3-spacing-10); /* 68 from the amount's top to the ticket: the Figma's 64, +4 (7 Dec, the user) */
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--l3-spacing-08);
-}
-
-.ticket {
-  padding: var(--l3-spacing-08) var(--l3-spacing-20);
-  border-radius: var(--l3-radius-08);
-  /* Toned down (7 Dec, the user): plain flat gold with dark gold text — no metal, brushed lines, bevel, frame or
-     engraving. Same in both themes. FLAG · L3 gap: honey base hues (no gold surface / content token in L3). */
-  background: var(--l3-base-hue-honey-100); /* gold 100 (7 Dec, the user; was 200) */
-  color: var(--l3-base-hue-honey-800);
-  font: var(--l3-text-heading-16); /* 16 (7 Dec, the user; was 18) */
-  font-variant-numeric: tabular-nums;
-  -webkit-mask:
-    radial-gradient(circle var(--l3-spacing-06) at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--l3-spacing-06) at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
-  mask:
-    radial-gradient(circle var(--l3-spacing-06) at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--l3-spacing-06) at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
-  animation: ticketPop var(--l3-motion-duration-medium) var(--l3-motion-easing-ai-pop) both;
-}
-
-.orders {
-  color: var(--l3-content-secondary);
-  font: var(--l3-text-description-12); /* 12 (7 Dec, the user; was 14) */
-}
-
-/* Suggested amounts (7 Dec, the user's Figma, node 4249:663): a grey card (surface secondary → tertiary, top to bottom)
-   whose 1px edge frames a white top with the amount, and whose bottom band holds "Extra ₹6,000". Room above the row for
-   the RECOMMENDED pill. The amount picked: a dark 1px edge, the band stays grey.
-   FLAG · L3 gap: hand-made card button and pill; the pill's 7px Figma text is label-08 (L3's smallest). */
-.tiers {
-  align-self: stretch; /* full width (360), as in the Figma */
-  padding-top: var(--l3-spacing-16); /* 40 from the orders line to the cards, as in the Figma (24 gap + 16) */
-}
-
-.tier {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 1px; /* 1px: the grey edge */
-  border: 0;
-  border-radius: var(--l3-radius-12);
-  background: linear-gradient(var(--l3-surface-secondary), var(--l3-surface-tertiary));
-  color: var(--l3-content-primary);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
-}
-
-.tier:active {
-  transform: scale(0.96);
-}
-
-.tier:focus-visible {
-  outline: 2px solid var(--l3-content-primary);
-  outline-offset: 2px;
-}
-
-.tierAmount {
-  display: flex;
-  flex: 1; /* fills the card where there's no band (₹2,000), so the cards stay one height */
-  align-items: center;
-  justify-content: center;
-  padding: var(--l3-spacing-08) var(--l3-spacing-04); /* 8, not the Figma's 10: L3's 20 line height on 14 type already adds 3 (card 60 vs 61) */
-  border-radius: calc(var(--l3-radius-12) - 1px) calc(var(--l3-radius-12) - 1px) 0 0;
-  background: var(--l3-surface-primary);
-  font: var(--l3-text-heading-14);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.tierFree {
-  padding: var(--l3-spacing-04) var(--l3-spacing-02) var(--l3-spacing-06);
-  color: var(--l3-content-primary);
-  font: var(--l3-text-description-10);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* The ₹2,000 card has no band (8 Dec, the user): its white top rounds at the bottom too. */
-.tierAmount:last-child {
-  border-radius: calc(var(--l3-radius-12) - 1px);
-}
-
-/* The amount picked: only a dark 1px edge (7 Dec, the user); the band stays grey. */
-.tier[data-picked] {
-  box-shadow: inset 0 0 0 1px var(--l3-content-primary); /* 1px hairline: drawn in the card's 1px padding */
-}
-
-/* RECOMMENDED, a small green pill on the card's top edge. */
-.recommended {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 1;
-  padding: var(--l3-spacing-02) var(--l3-spacing-06);
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-surface-accent-success-default);
-  color: var(--l3-static-white);
-  font: var(--l3-text-label-08);
-  text-transform: uppercase;
-  white-space: nowrap;
-  transform: translate(-50%, -50%);
-}
-
-/* Under one order's worth: keeps its space, not shown. */
-.orders[data-hidden] {
-  visibility: hidden;
-}
-
-@keyframes ticketPop {
-  from {
-    opacity: 0.4;
-    transform: scale(0.92);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ticket {
-    animation: none;
-  }
-}
-
-/* ── V3 (8 Dec, the user's Figma 4277:2900). Sizes and spacing from the frame:
-   amount top → ticket 62 (ticket 8 / 16 padding); orders → cards 48 (32 + the 16 tab); cards 8 apart, a white top over a
-   grey band (secondary) inside a 1px tertiary edge; RECOMMENDED a 16-tall light-green tab behind the ₹5,000 card (label
-   7 in Figma, 8 here: L3's smallest); the panel 16 all round, 20 between the line, the keys and the button, 32 corners;
-   the line 14 semibold; keys 60 tall, 4 apart, white, 12 corners, digits 24.
-   FLAG · L3 gap: hand-made panel and key boxes (no L3 keypad); no size-60 token. */
-.entry[data-look='panel'] .reward {
-  padding-top: var(--l3-spacing-04); /* 50 line + 8 + 4 = 62 from the amount's top to the ticket */
-}
-
-.entry[data-look='panel'] .ticket {
-  padding-inline: var(--l3-spacing-16);
-}
-
-/* V3 (8 Dec, the user): only "+₹5,000 free brokerage" at 18 in the ticket; the 25% line is the panel line. */
-.ticket[data-look='panel'] {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font: var(--l3-text-heading-18);
-}
-
-
-.panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--l3-spacing-20);
-  padding: var(--l3-spacing-16);
-  border-radius: var(--l3-radius-32) var(--l3-radius-32) 0 0;
-  background: var(--l3-surface-secondary);
-}
-
-.panel {
-  padding-top: var(--l3-spacing-20); /* mock-up: the line sits 20 below the panel's top */
-}
-
-/* The line at 14 with a green % badge before it (8 Dec, the user). */
-.panelLine {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--l3-spacing-08); /* 8, not the mock's 12: L3's heading 16 is bolder (750) and wider, so this keeps it one line at 392 */
-  margin: 0;
-
-  color: var(--l3-content-primary);
-  font: var(--l3-text-heading-14); /* 14 (8 Dec, the user; was 16) */
-  text-align: center;
-}
-
-.panelLine > :first-child {
-  flex: none;
-  color: var(--l3-content-accent-success-default); /* green (8 Dec, the user; was gold) */
-}
-
-.panelKeys {
-  gap: var(--l3-spacing-04);
-  padding: 0;
-  border-top: 0 !important;
-}
-
-.panelKeys > * {
-  height: calc(var(--l3-size-56) + var(--l3-spacing-04)); /* 60 (Figma 61; L3 has no size-60) */
-  border-radius: var(--l3-radius-12);
-  background: var(--l3-surface-primary);
-}
-
-.panelKeys > * {
-  font: var(--l3-text-label-18); /* L3 label font (8 Dec, the user; was heading 28). 18 is L3's biggest label; V1 keeps heading 24 */
-}
-
-.panelKeys > :active {
-  background: var(--l3-surface-tertiary);
-}
-
-/* ₹2,000 or less: the warning line, its icon black, shaking side to side once as it comes in. */
-.panelLine[data-low] > :first-child {
-  color: var(--l3-content-primary); /* black, like the text (8 Dec, the user; was warning orange) */
-}
-
-.panelLine[data-low] {
-  animation: shake var(--l3-motion-duration-long) var(--l3-motion-easing-standard);
-}
-
-@keyframes shake {
-  15%,
-  55% {
-    transform: translateX(calc(-1 * var(--l3-spacing-06)));
-  }
-
-  35%,
-  75% {
-    transform: translateX(var(--l3-spacing-06));
-  }
-
-  90% {
-    transform: translateX(calc(-1 * var(--l3-spacing-02)));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .panelLine[data-low] {
-    animation: none;
-  }
-}
-
-/* V3 cards are V1's (8 Dec, the user). 32 under them to the panel (the sheet's 24 + 8). */
-.entry[data-look='panel'] {
-  padding-bottom: var(--l3-spacing-08);
-}
-```
-
-### `src/flows/stocks/sheets/DepositClaimSheet.tsx`
-
-```tsx
-/**
- * The claim sheet (V4 / V5 first-deposit offer, opened by Claim now on the home banner).
- *
- * 4 Dec, the user: the slips and amount buttons all pulled for attention and nothing read. Make it the wallet's own
- * amount entry and dock (AmountEntry + AmountDock, as on Add money): one big amount (₹5,000 typed in on open, the caret
- * blinking, the wallet's keypad below), the offer's amounts as chips (₹2,000 · ₹5,000 · ₹10,000 · ₹25,000; a tap sets
- * it; each a small card: the amount on white, "Extra ₹5,000" in a grey band under it, ₹5,000 marked RECOMMENDED — 7 Dec,
- * the user's Figma), and under the amount only what it gets:
- *  - "+₹5,000 free brokerage" on a gold ticket with depth (7 Dec, the user; was lime) (the "+" says it comes on top of the money, not in place of it), then
- *    "₹0 brokerage on your next 250 orders" (the 100% rule is not shown: 7 Dec, the user — users don't need it);
- *  - every amount earns it (7 Dec, the user: no minimum), so the ticket always shows (₹80 → +₹80).
- * Add ₹5,000 & claim (primary, 7 Dec, the user — an exception to "money buttons are brand", so the lime doesn't fight
- * the gold ticket) → the first-deposit Add money at that amount (deposit-28); empty, "Add
- * money" (disabled).
- * No header (7 Dec, the user): the amount opens the sheet; "Claim your free brokerage" is its accessible name only.
- * L3 gap: no big amount input or keypad (shared AmountEntry, FLAG); the ticket and the amount coupons are hand-made (no L3
- * reward or coupon component).
- */
-import { useState } from 'react'
-import { Button } from '@l3/components/Button'
-import { ButtonGroup } from '@l3/components/ButtonGroup'
-import { Grid } from '@l3/components/Grid'
-import { Icon } from '@l3/components/Icon'
-import { msPercentDiscountFill, msWarningFill } from '@l3/icons/material'
-import { formatInr } from '../../../shared/money'
-import { Sheet } from '../../../shared/ui/Sheet'
-import { RollingNumber } from '../../../shared/ui/RollingNumber'
-import { AmountDock, AmountEntry, AmountKeypad, amountValue, typeAmount } from '../../../shared/ui/AmountEntry'
-import { freeBrokerageFor, freeOrdersFor, offerDefault, offerTiers } from '../../../shared/data/brokerageOffer'
-import { t } from '../copy'
-import styles from './DepositClaimSheet.module.css'
-
-const inr = (n: number) => formatInr(n, { decimals: 0 })
-
-export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, look = 'keypad' }: {
-  onClose: () => void
-  /** 'keypad': V1, the wallet's keypad on the sheet. 'panel': V3 (8 Dec, the user's mock-up), a grey panel at the
-   *  bottom with "The more money you add the more you get", white key boxes and the button; RECOMMENDED as a green tab
-   *  behind the ₹5,000 card. */
-  look?: 'keypad' | 'panel'
-  /** The amount typed in on open (V6: the coupon tapped). */
-  startAmount?: number
-  /** Add money at this amount (the first-deposit Add money). */
-  onAdd: (amount?: number) => void
-}) {
-  const [text, setText] = useState(String(startAmount))
-  const amount = amountValue(text)
-  const free = freeBrokerageFor(amount)
-  const orders = freeOrdersFor(amount)
-  // "+₹5,000 free brokerage" with the amount rolling digit by digit to each new value (8 Dec, the user: it jumped
-  // instantly). The copy is split around the amount so the words stay in copy.json.
-  const [getBefore, getAfter] = t('claimSheet.get', { free: '\u0000' }).split('\u0000')
-  const getLine = <>{getBefore}<RollingNumber value={inr(free)} />{getAfter}</>
-  // Every amount earns free brokerage (7 Dec, the user), so the ticket always shows. Under a single order's worth the
-  // orders line keeps its space but stays hidden (the sheet doesn't jump).
-  // V3 (8 Dec, the user): the ticket holds only the free brokerage; "Get 25% brokerage off on every order" is the
-  // panel line above the keypad.
-  const reward = look === 'panel' ? (
-    <span className={styles.reward}>
-      <span className={styles.ticket} data-look="panel">
-        <span>{getLine}</span>
-      </span>
-    </span>
-  ) : (
-    <span className={styles.reward}>
-      <span className={styles.ticket}>{getLine}</span>
-      <span className={styles.orders} data-hidden={orders === 0 || undefined}>{t('claimSheet.orders', { count: orders.toLocaleString('en-IN') })}</span>
-    </span>
-  )
-  /** A small amount: at or under the smallest suggested amount (₹2,000), but not empty. */
-  const low = amount > 0 && amount <= offerTiers[0]
-  const onKey = (k: string) => setText((v) => typeAmount(v, k, { decimals: 0, maxDigits: 7 }))
-  const action = (
-    <ButtonGroup aria-label={t('claimSheet.title')}>
-      <Button variant="primary" size="lg" fullWidth disabled={amount === 0} onClick={() => onAdd(amount)}>
-        {amount === 0 ? t('claimSheet.addMoney') : t('claimSheet.cta', { amount: inr(amount) })}
-      </Button>
-    </ButtonGroup>
-  )
-  // V1: the wallet's own dock (keypad + button), as on Add money. V3: a grey panel with rounded top corners — the line,
-  // the keypad as white key boxes, the button (8 Dec, the user's mock-up).
-  const footer = look === 'panel' ? (
-    <div className={styles.panel} data-surface="secondary">
-      {/* ₹2,000 or less (8 Dec, the user): the line warns that this buys very few contracts, to push for more. It shakes
-          on every amount entered while low (keyed on the amount); the normal line stays still. */}
-      <p key={low ? `low-${amount}` : 'more'} className={styles.panelLine} data-low={low || undefined} aria-live="polite">
-        <Icon icon={low ? msWarningFill : msPercentDiscountFill} size={20} />
-        {low ? t('claimSheet.lowLine', { amount: inr(amount) }) : t('claimSheet.discountLine')}
-      </p>
-      <AmountKeypad onKey={onKey} className={styles.panelKeys} />
-      {/* the button straight on the grey panel (no ButtonGroup dock, which brings its own white surface) */}
-      <Button variant="primary" size="lg" fullWidth disabled={amount === 0} onClick={() => onAdd(amount)}>
-        {amount === 0 ? t('claimSheet.addMoney') : t('claimSheet.cta', { amount: inr(amount) })}
-      </Button>
-    </div>
-  ) : (
-    <AmountDock onKey={onKey} action={action} />
-  )
-  // V3 uses these same cards as V1 (8 Dec, the user).
-  // Suggested amounts (7 Dec, the user's Figma, node 4249:663): a white top with the amount, on a grey card whose 1px
-  // edge and bottom band show "Extra ₹5,000". The offer's own amount (₹5,000) wears a small green RECOMMENDED pill on
-  // its top edge. A tap sets the amount; the one picked gets a dark edge, its band stays grey (not in the Figma, which shows none
-  // picked).
-  const chips = (
-    <Grid className={styles.tiers} columns={4} gap="12" role="group" aria-label={t('claimSheet.suggest')}>
-      {offerTiers.map((q) => (
-        <button key={q} type="button" className={styles.tier} data-picked={q === amount || undefined} aria-pressed={q === amount} aria-label={t('claimSheet.chipLabel', { amount: inr(q), free: inr(freeBrokerageFor(q)) })} onClick={() => setText(String(q))}>
-          {q === offerDefault && <span className={styles.recommended} aria-hidden="true">{t('claimSheet.recommended')}</span>}
-          <span className={styles.tierAmount}>{inr(q)}</span>
-          {/* no "Extra" band on the smallest card (8 Dec, the user) */}
-          {q !== offerTiers[0] && <span className={styles.tierFree}>{t('claimSheet.chipFree', { free: inr(freeBrokerageFor(q)) })}</span>}
-        </button>
-      ))}
-    </Grid>
-  )
-  return (
-    <Sheet label={t('claimSheet.title')} onClose={onClose} footer={footer} className={styles.surface}>{/* no header (7 Dec, the user): the sheet is named for screen readers only */}
-      <div className={styles.entry} data-look={look}>{/* the Figma's spacing (7 Dec, the user): 40 above the amount, 24 below the cards */}
-        <AmountEntry amount={text} currency="₹" size="lg" below={<span aria-live="polite">{reward}</span>} chips={chips} />
-      </div>
-    </Sheet>
   )
 }
 ```
@@ -69674,6 +69277,420 @@ export function CenteredTabs(props: ComponentProps<typeof Tabs>) {
 }
 ```
 
+### `src/shared/ui/DepositClaimSheet.copy.json`
+
+```json
+{
+  "claimSheet.addMoney": "Add money",
+  "claimSheet.chipFree": "Extra {free}",
+  "claimSheet.chipLabel": "{amount}, get {free} free brokerage",
+  "claimSheet.cta": "Add {amount} & claim",
+  "claimSheet.discountLine": "Get 25% brokerage off on every order",
+  "claimSheet.get": "+{free} free brokerage",
+  "claimSheet.lowLine": "With {amount}, you can buy very few contracts",
+  "claimSheet.orders": "₹0 brokerage on your next {count} orders",
+  "claimSheet.recommended": "Recommended",
+  "claimSheet.suggest": "Suggested amounts",
+  "claimSheet.title": "Claim your free brokerage"
+}
+```
+
+### `src/shared/ui/DepositClaimSheet.module.css`
+
+```css
+/*
+ * The claim sheet (DepositClaimSheet.tsx): the wallet's amount entry, and under it what the amount gets — a gold ticket
+ * "+₹6,000 free brokerage", plain gold (a notch on each side; masks are alpha only, black is not a colour on screen) and one line.
+ * FLAG: hand-made ticket (no L3 reward component). Tokens only.
+ */
+/* Home dims more behind this sheet (7 Dec, the user): the scrim at 75% black, not L3's 60%. The sheet root holding this
+   surface redefines the overlay token for its own L3 Overlay. FLAG · L3 gap: no deeper overlay token. */
+:global(div):has(> [role='dialog'] .surface) {
+  --l3-surface-overlay: color-mix(in srgb, var(--l3-base-neutral-black-base) 75%, transparent);
+}
+
+.surface {
+  /* hook for the scrim rule above */
+}
+
+/* Spacing to the user's Figma (4249:663, 7 Dec): the sheet's own 16 sides and top, plus 24 here = 40 above the amount;
+   24 under the cards (the sheet's bottom padding), no extra sides. */
+.entry > div {
+  padding: var(--l3-spacing-24) 0 0;
+}
+
+.reward {
+  padding-top: var(--l3-spacing-10); /* 68 from the amount's top to the ticket: the Figma's 64, +4 (7 Dec, the user) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+}
+
+.ticket {
+  padding: var(--l3-spacing-08) var(--l3-spacing-20);
+  border-radius: var(--l3-radius-08);
+  /* Toned down (7 Dec, the user): plain flat gold with dark gold text — no metal, brushed lines, bevel, frame or
+     engraving. Same in both themes. FLAG · L3 gap: honey base hues (no gold surface / content token in L3). */
+  background: var(--l3-base-hue-honey-100); /* gold 100 (7 Dec, the user; was 200) */
+  color: var(--l3-base-hue-honey-800);
+  font: var(--l3-text-heading-16); /* 16 (7 Dec, the user; was 18) */
+  font-variant-numeric: tabular-nums;
+  -webkit-mask:
+    radial-gradient(circle var(--l3-spacing-06) at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-06) at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--l3-spacing-06) at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-06) at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
+  animation: ticketPop var(--l3-motion-duration-medium) var(--l3-motion-easing-ai-pop) both;
+}
+
+.orders {
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-12); /* 12 (7 Dec, the user; was 14) */
+}
+
+/* Suggested amounts (7 Dec, the user's Figma, node 4249:663): a grey card (surface secondary → tertiary, top to bottom)
+   whose 1px edge frames a white top with the amount, and whose bottom band holds "Extra ₹6,000". Room above the row for
+   the RECOMMENDED pill. The amount picked: a dark 1px edge, the band stays grey.
+   FLAG · L3 gap: hand-made card button and pill; the pill's 7px Figma text is label-08 (L3's smallest). */
+.tiers {
+  align-self: stretch; /* full width (360), as in the Figma */
+  padding-top: var(--l3-spacing-16); /* 40 from the orders line to the cards, as in the Figma (24 gap + 16) */
+}
+
+.tier {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1px; /* 1px: the grey edge */
+  border: 0;
+  border-radius: var(--l3-radius-12);
+  background: linear-gradient(var(--l3-surface-secondary), var(--l3-surface-tertiary));
+  color: var(--l3-content-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
+}
+
+.tier:active {
+  transform: scale(0.96);
+}
+
+.tier:focus-visible {
+  outline: 2px solid var(--l3-content-primary);
+  outline-offset: 2px;
+}
+
+.tierAmount {
+  display: flex;
+  flex: 1; /* fills the card where there's no band (₹2,000), so the cards stay one height */
+  align-items: center;
+  justify-content: center;
+  padding: var(--l3-spacing-08) var(--l3-spacing-04); /* 8, not the Figma's 10: L3's 20 line height on 14 type already adds 3 (card 60 vs 61) */
+  border-radius: calc(var(--l3-radius-12) - 1px) calc(var(--l3-radius-12) - 1px) 0 0;
+  background: var(--l3-surface-primary);
+  font: var(--l3-text-heading-14);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tierFree {
+  padding: var(--l3-spacing-04) var(--l3-spacing-02) var(--l3-spacing-06);
+  color: var(--l3-content-primary);
+  font: var(--l3-text-description-10);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The ₹2,000 card has no band (8 Dec, the user): its white top rounds at the bottom too. */
+.tierAmount:last-child {
+  border-radius: calc(var(--l3-radius-12) - 1px);
+}
+
+/* The amount picked: only a dark 1px edge (7 Dec, the user); the band stays grey. */
+.tier[data-picked] {
+  box-shadow: inset 0 0 0 1px var(--l3-content-primary); /* 1px hairline: drawn in the card's 1px padding */
+}
+
+/* RECOMMENDED, a small green pill on the card's top edge. */
+.recommended {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  padding: var(--l3-spacing-02) var(--l3-spacing-06);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-accent-success-default);
+  color: var(--l3-static-white);
+  font: var(--l3-text-label-08);
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+/* Under one order's worth: keeps its space, not shown. */
+.orders[data-hidden] {
+  visibility: hidden;
+}
+
+@keyframes ticketPop {
+  from {
+    opacity: 0.4;
+    transform: scale(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket {
+    animation: none;
+  }
+}
+
+/* ── V3 (8 Dec, the user's Figma 4277:2900). Sizes and spacing from the frame:
+   amount top → ticket 62 (ticket 8 / 16 padding); orders → cards 48 (32 + the 16 tab); cards 8 apart, a white top over a
+   grey band (secondary) inside a 1px tertiary edge; RECOMMENDED a 16-tall light-green tab behind the ₹5,000 card (label
+   7 in Figma, 8 here: L3's smallest); the panel 16 all round, 20 between the line, the keys and the button, 32 corners;
+   the line 14 semibold; keys 60 tall, 4 apart, white, 12 corners, digits 24.
+   FLAG · L3 gap: hand-made panel and key boxes (no L3 keypad); no size-60 token. */
+.entry[data-look='panel'] .reward {
+  padding-top: var(--l3-spacing-04); /* 50 line + 8 + 4 = 62 from the amount's top to the ticket */
+}
+
+.entry[data-look='panel'] .ticket {
+  padding-inline: var(--l3-spacing-16);
+}
+
+/* V3 (8 Dec, the user): only "+₹5,000 free brokerage" at 18 in the ticket; the 25% line is the panel line. */
+.ticket[data-look='panel'] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font: var(--l3-text-heading-18);
+}
+
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-20);
+  padding: var(--l3-spacing-16);
+  border-radius: var(--l3-radius-32) var(--l3-radius-32) 0 0;
+  background: var(--l3-surface-secondary);
+}
+
+.panel {
+  padding-top: var(--l3-spacing-20); /* mock-up: the line sits 20 below the panel's top */
+}
+
+/* The line at 14 with a green % badge before it (8 Dec, the user). */
+.panelLine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--l3-spacing-08); /* 8, not the mock's 12: L3's heading 16 is bolder (750) and wider, so this keeps it one line at 392 */
+  margin: 0;
+
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-14); /* 14 (8 Dec, the user; was 16) */
+  text-align: center;
+}
+
+.panelLine > :first-child {
+  flex: none;
+  color: var(--l3-content-accent-success-default); /* green (8 Dec, the user; was gold) */
+}
+
+.panelKeys {
+  gap: var(--l3-spacing-04);
+  padding: 0;
+  border-top: 0 !important;
+}
+
+.panelKeys > * {
+  height: calc(var(--l3-size-56) + var(--l3-spacing-04)); /* 60 (Figma 61; L3 has no size-60) */
+  border-radius: var(--l3-radius-12);
+  background: var(--l3-surface-primary);
+}
+
+.panelKeys > * {
+  font: var(--l3-text-label-18); /* L3 label font (8 Dec, the user; was heading 28). 18 is L3's biggest label; V1 keeps heading 24 */
+}
+
+.panelKeys > :active {
+  background: var(--l3-surface-tertiary);
+}
+
+/* ₹2,000 or less: the warning line, its icon black, shaking side to side once as it comes in. */
+.panelLine[data-low] > :first-child {
+  color: var(--l3-content-primary); /* black, like the text (8 Dec, the user; was warning orange) */
+}
+
+.panelLine[data-low] {
+  animation: shake var(--l3-motion-duration-long) var(--l3-motion-easing-standard);
+}
+
+@keyframes shake {
+  15%,
+  55% {
+    transform: translateX(calc(-1 * var(--l3-spacing-06)));
+  }
+
+  35%,
+  75% {
+    transform: translateX(var(--l3-spacing-06));
+  }
+
+  90% {
+    transform: translateX(calc(-1 * var(--l3-spacing-02)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panelLine[data-low] {
+    animation: none;
+  }
+}
+
+/* V3 cards are V1's (8 Dec, the user). 32 under them to the panel (the sheet's 24 + 8). */
+.entry[data-look='panel'] {
+  padding-bottom: var(--l3-spacing-08);
+}
+```
+
+### `src/shared/ui/DepositClaimSheet.tsx`
+
+```tsx
+/**
+ * The claim sheet (V4 / V5 first-deposit offer, opened by Claim now on the home banner).
+ *
+ * 4 Dec, the user: the slips and amount buttons all pulled for attention and nothing read. Make it the wallet's own
+ * amount entry and dock (AmountEntry + AmountDock, as on Add money): one big amount (₹5,000 typed in on open, the caret
+ * blinking, the wallet's keypad below), the offer's amounts as chips (₹2,000 · ₹5,000 · ₹10,000 · ₹25,000; a tap sets
+ * it; each a small card: the amount on white, "Extra ₹5,000" in a grey band under it, ₹5,000 marked RECOMMENDED — 7 Dec,
+ * the user's Figma), and under the amount only what it gets:
+ *  - "+₹5,000 free brokerage" on a gold ticket with depth (7 Dec, the user; was lime) (the "+" says it comes on top of the money, not in place of it), then
+ *    "₹0 brokerage on your next 250 orders" (the 100% rule is not shown: 7 Dec, the user — users don't need it);
+ *  - every amount earns it (7 Dec, the user: no minimum), so the ticket always shows (₹80 → +₹80).
+ * Add ₹5,000 & claim (primary, 7 Dec, the user — an exception to "money buttons are brand", so the lime doesn't fight
+ * the gold ticket) → the first-deposit Add money at that amount (deposit-28); empty, "Add
+ * money" (disabled).
+ * No header (7 Dec, the user): the amount opens the sheet; "Claim your free brokerage" is its accessible name only.
+ * L3 gap: no big amount input or keypad (shared AmountEntry, FLAG); the ticket and the amount coupons are hand-made (no L3
+ * reward or coupon component).
+ */
+import { useState } from 'react'
+import { Button } from '@l3/components/Button'
+import { ButtonGroup } from '@l3/components/ButtonGroup'
+import { Grid } from '@l3/components/Grid'
+import { Icon } from '@l3/components/Icon'
+import { msPercentDiscountFill, msWarningFill } from '@l3/icons/material'
+import { formatInr } from '../money'
+import { Sheet } from './Sheet'
+import { RollingNumber } from './RollingNumber'
+import { AmountDock, AmountEntry, AmountKeypad, amountValue, typeAmount } from './AmountEntry'
+import { freeBrokerageFor, freeOrdersFor, offerDefault, offerTiers } from '../data/brokerageOffer'
+import { makeCopy } from '../copy'
+import copy from './DepositClaimSheet.copy.json'
+import styles from './DepositClaimSheet.module.css'
+
+// Shared (8 Dec): the Stocks home's Claim now and the INR wallet's first Deposit both open it; its words live beside it.
+const t = makeCopy('depositClaim', copy)
+
+const inr = (n: number) => formatInr(n, { decimals: 0 })
+
+export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, look = 'keypad' }: {
+  onClose: () => void
+  /** 'keypad': V1, the wallet's keypad on the sheet. 'panel': V3 (8 Dec, the user's mock-up), a grey panel at the
+   *  bottom with "The more money you add the more you get", white key boxes and the button; RECOMMENDED as a green tab
+   *  behind the ₹5,000 card. */
+  look?: 'keypad' | 'panel'
+  /** The amount typed in on open (V6: the coupon tapped). */
+  startAmount?: number
+  /** Add money at this amount (the first-deposit Add money). */
+  onAdd: (amount?: number) => void
+}) {
+  const [text, setText] = useState(String(startAmount))
+  const amount = amountValue(text)
+  const free = freeBrokerageFor(amount)
+  const orders = freeOrdersFor(amount)
+  // "+₹5,000 free brokerage" with the amount rolling digit by digit to each new value (8 Dec, the user: it jumped
+  // instantly). The copy is split around the amount so the words stay in copy.json.
+  const [getBefore, getAfter] = t('claimSheet.get', { free: '\u0000' }).split('\u0000')
+  const getLine = <>{getBefore}<RollingNumber value={inr(free)} />{getAfter}</>
+  // Every amount earns free brokerage (7 Dec, the user), so the ticket always shows. Under a single order's worth the
+  // orders line keeps its space but stays hidden (the sheet doesn't jump).
+  // V3 (8 Dec, the user): the ticket holds only the free brokerage; "Get 25% brokerage off on every order" is the
+  // panel line above the keypad.
+  const reward = look === 'panel' ? (
+    <span className={styles.reward}>
+      <span className={styles.ticket} data-look="panel">
+        <span>{getLine}</span>
+      </span>
+    </span>
+  ) : (
+    <span className={styles.reward}>
+      <span className={styles.ticket}>{getLine}</span>
+      <span className={styles.orders} data-hidden={orders === 0 || undefined}>{t('claimSheet.orders', { count: orders.toLocaleString('en-IN') })}</span>
+    </span>
+  )
+  /** A small amount: at or under the smallest suggested amount (₹2,000), but not empty. */
+  const low = amount > 0 && amount <= offerTiers[0]
+  const onKey = (k: string) => setText((v) => typeAmount(v, k, { decimals: 0, maxDigits: 7 }))
+  const action = (
+    <ButtonGroup aria-label={t('claimSheet.title')}>
+      <Button variant="primary" size="lg" fullWidth disabled={amount === 0} onClick={() => onAdd(amount)}>
+        {amount === 0 ? t('claimSheet.addMoney') : t('claimSheet.cta', { amount: inr(amount) })}
+      </Button>
+    </ButtonGroup>
+  )
+  // V1: the wallet's own dock (keypad + button), as on Add money. V3: a grey panel with rounded top corners — the line,
+  // the keypad as white key boxes, the button (8 Dec, the user's mock-up).
+  const footer = look === 'panel' ? (
+    <div className={styles.panel} data-surface="secondary">
+      {/* ₹2,000 or less (8 Dec, the user): the line warns that this buys very few contracts, to push for more. It shakes
+          on every amount entered while low (keyed on the amount); the normal line stays still. */}
+      <p key={low ? `low-${amount}` : 'more'} className={styles.panelLine} data-low={low || undefined} aria-live="polite">
+        <Icon icon={low ? msWarningFill : msPercentDiscountFill} size={20} />
+        {low ? t('claimSheet.lowLine', { amount: inr(amount) }) : t('claimSheet.discountLine')}
+      </p>
+      <AmountKeypad onKey={onKey} className={styles.panelKeys} />
+      {/* the button straight on the grey panel (no ButtonGroup dock, which brings its own white surface) */}
+      <Button variant="primary" size="lg" fullWidth disabled={amount === 0} onClick={() => onAdd(amount)}>
+        {amount === 0 ? t('claimSheet.addMoney') : t('claimSheet.cta', { amount: inr(amount) })}
+      </Button>
+    </div>
+  ) : (
+    <AmountDock onKey={onKey} action={action} />
+  )
+  // V3 uses these same cards as V1 (8 Dec, the user).
+  // Suggested amounts (7 Dec, the user's Figma, node 4249:663): a white top with the amount, on a grey card whose 1px
+  // edge and bottom band show "Extra ₹5,000". The offer's own amount (₹5,000) wears a small green RECOMMENDED pill on
+  // its top edge. A tap sets the amount; the one picked gets a dark edge, its band stays grey (not in the Figma, which shows none
+  // picked).
+  const chips = (
+    <Grid className={styles.tiers} columns={4} gap="12" role="group" aria-label={t('claimSheet.suggest')}>
+      {offerTiers.map((q) => (
+        <button key={q} type="button" className={styles.tier} data-picked={q === amount || undefined} aria-pressed={q === amount} aria-label={t('claimSheet.chipLabel', { amount: inr(q), free: inr(freeBrokerageFor(q)) })} onClick={() => setText(String(q))}>
+          {q === offerDefault && <span className={styles.recommended} aria-hidden="true">{t('claimSheet.recommended')}</span>}
+          <span className={styles.tierAmount}>{inr(q)}</span>
+          {/* no "Extra" band on the smallest card (8 Dec, the user) */}
+          {q !== offerTiers[0] && <span className={styles.tierFree}>{t('claimSheet.chipFree', { free: inr(freeBrokerageFor(q)) })}</span>}
+        </button>
+      ))}
+    </Grid>
+  )
+  return (
+    <Sheet label={t('claimSheet.title')} onClose={onClose} footer={footer} className={styles.surface}>{/* no header (7 Dec, the user): the sheet is named for screen readers only */}
+      <div className={styles.entry} data-look={look}>{/* the Figma's spacing (7 Dec, the user): 40 above the amount, 24 below the cards */}
+        <AmountEntry amount={text} currency="₹" size="lg" below={<span aria-live="polite">{reward}</span>} chips={chips} />
+      </div>
+    </Sheet>
+  )
+}
+```
+
 ### `src/shared/ui/DepositProgressSheet.module.css`
 
 ```css
@@ -72292,7 +72309,7 @@ const BANK_SCREENS = ['deposit-01', 'deposit-06', 'deposit-07', 'deposit-08', 'd
 /** F&O home, one per product tab: the KYC card in its hero changes with the KYC and F&O / Commodities statuses. */
 const FNO_HOME_SCREENS = ['fno-01', 'fno-08', 'fno-15', 'fno-16']
 
-const STATUS_SCREENS = ['stocks-01', 'stocks-09', 'stocks-10', 'stocks-13', 'stocks-14', 'stocks-15', 'stocks-16', 'stocks-17', 'stocks-19', 'stocks-20', 'stocks-21', 'us-stocks-13', 'us-stocks-54']
+const STATUS_SCREENS = ['stocks-01', 'stocks-09', 'stocks-10', 'stocks-13', 'stocks-14', 'stocks-15', 'stocks-16', 'stocks-17', 'stocks-19', 'stocks-20', 'stocks-21', 'us-stocks-13', 'us-stocks-53', 'us-stocks-54']
 
 /** The app-level user status settings. */
 export const userStatusOptions: FlowOption[] = [
@@ -72307,9 +72324,6 @@ export const userStatusOptions: FlowOption[] = [
     picker: 'dropdown',
     floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
     values: [
-      // Before US Stocks launches (7 Dec, the user: was a separate "US Stocks coming soon" toggle on Stocks → Home): the
-      // US tab is a coming-soon page; everywhere else the account counts as not active.
-      { value: 'soon', label: 'US Stocks coming soon' },
       { value: 'kyc', label: 'Not active · KYC pending' },
       { value: 'activate', label: 'Not active' },
       { value: 'review', label: 'Under review' },
@@ -72319,6 +72333,9 @@ export const userStatusOptions: FlowOption[] = [
       { value: 'onTheWay', label: 'Active · money on the way' },
       { value: 'ready', label: 'Active · has money' },
       { value: 'holding', label: 'Active · US holdings' },
+      // Before US Stocks launches (7 Dec, the user: was a separate "US Stocks coming soon" toggle on Stocks → Home): the
+      // US tab is a coming-soon page; everywhere else the account counts as not active. Last in the list (8 Dec, the user).
+      { value: 'soon', label: 'US Stocks coming soon' },
     ],
     // The prototype opens on a user who's all set: activated, money in the wallet, holding US stocks.
     default: 'holding',
@@ -72427,8 +72444,19 @@ const journeyOf = (account: string): UsJourney => (account === 'soon' ? 'activat
 /** US Stocks hasn't launched yet ("User account state: US Stocks coming soon"): the Home's US tab is a coming-soon page. */
 export const useUsComingSoon = () => useStatus('account') === 'soon'
 
-/** True when the user has no Indian holdings or orders ("User status → Indian stocks: Empty"). */
-export const useInPortfolioEmpty = () => useStatus('inPortfolio') === 'none'
+/**
+ * A new user with no money yet (8 Dec, the user: "the app end to end feels like a new user"): KYC just completed
+ * ("User account state: Not active · KYC pending" + "KYC status: Completed"), no first deposit. The INR wallet is ₹0
+ * and its Deposit opens the first-deposit claim sheet; Indian stocks are empty. After the first deposit the user is on
+ * the normal journey (pick another state).
+ */
+export const useNewUser = () => useStatus('account') === 'kyc' && useStatus('kycStep') === 'completed'
+
+/** True when the user has no Indian holdings or orders ("User status → Indian stocks: Empty", or a new user). */
+export const useInPortfolioEmpty = () => {
+  const newUser = useNewUser()
+  return useStatus('inPortfolio') === 'none' || newUser
+}
 
 export type FnoKyc = 'active' | 'notStarted' | 'processing' | 'proofReceived' | 'failed' | 'reset'
 /** Where the user is with F&O / Commodities activation ("User status → F&O & Commodities"). */

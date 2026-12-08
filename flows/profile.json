@@ -101,6 +101,7 @@
     "src/shared/ui/Screen.module.css",
     "src/shared/ui/Screen.tsx",
     "src/shared/ui/Sheet.module.css",
-    "src/shared/ui/Sheet.tsx"
+    "src/shared/ui/Sheet.tsx",
+    "src/shared/userStatus.ts"
   ]
 }

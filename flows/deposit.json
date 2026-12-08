@@ -288,6 +288,7 @@
     "src/flows/deposit/copy.ts",
     "src/flows/deposit/data.ts",
     "src/flows/deposit/index.tsx",
+    "src/flows/deposit/paymentCase.ts",
     "src/flows/deposit/screens/AddBank.tsx",
     "src/flows/deposit/screens/AddMoney.module.css",
     "src/flows/deposit/screens/AddMoney.tsx",

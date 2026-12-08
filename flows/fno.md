@@ -51650,7 +51650,7 @@ const BANK_SCREENS = ['deposit-01', 'deposit-06', 'deposit-07', 'deposit-08', 'd
 /** F&O home, one per product tab: the KYC card in its hero changes with the KYC and F&O / Commodities statuses. */
 const FNO_HOME_SCREENS = ['fno-01', 'fno-08', 'fno-15', 'fno-16']
 
-const STATUS_SCREENS = ['stocks-01', 'stocks-09', 'stocks-10', 'stocks-13', 'stocks-14', 'stocks-15', 'stocks-16', 'stocks-17', 'stocks-19', 'stocks-20', 'stocks-21', 'us-stocks-13', 'us-stocks-54']
+const STATUS_SCREENS = ['stocks-01', 'stocks-09', 'stocks-10', 'stocks-13', 'stocks-14', 'stocks-15', 'stocks-16', 'stocks-17', 'stocks-19', 'stocks-20', 'stocks-21', 'us-stocks-13', 'us-stocks-53', 'us-stocks-54']
 
 /** The app-level user status settings. */
 export const userStatusOptions: FlowOption[] = [
@@ -51665,9 +51665,6 @@ export const userStatusOptions: FlowOption[] = [
     picker: 'dropdown',
     floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
     values: [
-      // Before US Stocks launches (7 Dec, the user: was a separate "US Stocks coming soon" toggle on Stocks → Home): the
-      // US tab is a coming-soon page; everywhere else the account counts as not active.
-      { value: 'soon', label: 'US Stocks coming soon' },
       { value: 'kyc', label: 'Not active · KYC pending' },
       { value: 'activate', label: 'Not active' },
       { value: 'review', label: 'Under review' },
@@ -51677,6 +51674,9 @@ export const userStatusOptions: FlowOption[] = [
       { value: 'onTheWay', label: 'Active · money on the way' },
       { value: 'ready', label: 'Active · has money' },
       { value: 'holding', label: 'Active · US holdings' },
+      // Before US Stocks launches (7 Dec, the user: was a separate "US Stocks coming soon" toggle on Stocks → Home): the
+      // US tab is a coming-soon page; everywhere else the account counts as not active. Last in the list (8 Dec, the user).
+      { value: 'soon', label: 'US Stocks coming soon' },
     ],
     // The prototype opens on a user who's all set: activated, money in the wallet, holding US stocks.
     default: 'holding',
@@ -51785,8 +51785,19 @@ const journeyOf = (account: string): UsJourney => (account === 'soon' ? 'activat
 /** US Stocks hasn't launched yet ("User account state: US Stocks coming soon"): the Home's US tab is a coming-soon page. */
 export const useUsComingSoon = () => useStatus('account') === 'soon'
 
-/** True when the user has no Indian holdings or orders ("User status → Indian stocks: Empty"). */
-export const useInPortfolioEmpty = () => useStatus('inPortfolio') === 'none'
+/**
+ * A new user with no money yet (8 Dec, the user: "the app end to end feels like a new user"): KYC just completed
+ * ("User account state: Not active · KYC pending" + "KYC status: Completed"), no first deposit. The INR wallet is ₹0
+ * and its Deposit opens the first-deposit claim sheet; Indian stocks are empty. After the first deposit the user is on
+ * the normal journey (pick another state).
+ */
+export const useNewUser = () => useStatus('account') === 'kyc' && useStatus('kycStep') === 'completed'
+
+/** True when the user has no Indian holdings or orders ("User status → Indian stocks: Empty", or a new user). */
+export const useInPortfolioEmpty = () => {
+  const newUser = useNewUser()
+  return useStatus('inPortfolio') === 'none' || newUser
+}
 
 export type FnoKyc = 'active' | 'notStarted' | 'processing' | 'proofReceived' | 'failed' | 'reset'
 /** Where the user is with F&O / Commodities activation ("User status → F&O & Commodities"). */
