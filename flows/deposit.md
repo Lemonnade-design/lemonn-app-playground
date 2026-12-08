@@ -1657,7 +1657,7 @@ export function PaymentOptions({ amount, aboveUpi = false, moreOpen = false, ban
       {/* 8 Dec, rebuilt on the user's reference layout: no cards — each section is a heading over a flat list of 56-tall
           rows (logo, name, radio), hairlines starting at the name. The chosen row opens in place: for a UPI app, the bank
           it must pay from (tap → Pay from) and the button; for a net banking bank, a hint and the button. No dock. */}
-      <Section paddingBlock="24" paddingInline="16" gap="32">
+      <Section paddingBlock="24" paddingInline="16" gap="40">
         {aboveUpi && <Aerobar floating placement="inline" type="discover" icon={<Icon icon={msInfo} />} heading={t('options.netNoteAbove', { max })} />}
 
         {!aboveUpi && (
