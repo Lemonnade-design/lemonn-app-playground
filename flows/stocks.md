@@ -491,6 +491,9 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-08 · Claim sheet V3: the low-amount warning icon is black (content primary), not orange.
 - 2026-12-08 · Claim sheet look: V3 (keypad panel) is now the default; V1 and V2 stay in the settings.
 - 2026-12-08 · Add money · offer (deposit-28, where Claim leads): the "What you get" card (wallet + free brokerage rows) removed.
+- 2026-12-08 · Claim sheet V3: a description line is back inside the ticket under the amount, now "Get 25% brokerage off on every order" (the user).
+- 2026-12-08 · Home claim banner (Gold): the gold ticket reads "25% · brokerage off · on every order" (was "₹0 · brokerage fee · on 250 orders").
+- 2026-12-08 — Claim sheet V3: "Get 25% brokerage off on every order" moved from the ticket to the panel line above the keypad (replaces "Add more money, get more free brokerage").
 - 2026-12-07 · Claim sheet: the picked amount card shows only a dark edge; its band stays grey (was filled black).
 - 2026-12-07 · Claim sheet: 4 more under the amount (68 to the ticket); Home dims more behind it (scrim 75% black, L3's is 60%; L3 gap).
 - 2026-12-07 · Claim sheet spacing matched to the Figma: 40 above the amount, 64 from the amount to the ticket, 40 from the orders line to the cards, the cards full width (360) with 12 between them, 24 below.
@@ -27536,10 +27539,10 @@ export function DepositRewardStory({ onClaim, play = true, animated = true, card
             <div className={styles.art} aria-hidden="true">
               <span className={styles.burst} />
               <span className={styles.ticket}>
-                <span className={styles.ticketValue}>{inr(0)}</span>
-                {/* Two lines under ₹0, so it says what's free (7 Dec, the user): brokerage fee · on 250 orders. */}
-                <span className={styles.ticketLabel}>{t('claim.ticketFee')}</span>
-                <span className={styles.ticketLabel}>{t('claim.ticket', { count: orders })}</span>
+                {/* 25% brokerage off (8 Dec, the user; was "₹0 · brokerage fee · on 250 orders"). */}
+                <span className={styles.ticketValue}>{t('claim.ticketOffValue')}</span>
+                <span className={styles.ticketLabel}>{t('claim.ticketOffLine1')}</span>
+                <span className={styles.ticketLabel}>{t('claim.ticketOffLine2')}</span>
               </span>
             </div>
           </div>
@@ -39138,7 +39141,10 @@ export function useLiveHeatmap(symbols: string[] = heatSymbols): HeatValue[] {
   "claimSheet.suggest": "Suggested amounts",
   "claimSheet.chipFree": "Extra {free}",
   "claimSheet.recommended": "Recommended",
-  "claimSheet.moreLine": "Add more money, get more free brokerage",
+  "claimSheet.discountLine": "Get 25% brokerage off on every order",
+  "claim.ticketOffValue": "25%",
+  "claim.ticketOffLine1": "brokerage off",
+  "claim.ticketOffLine2": "on every order",
   "claimSheet.lowLine": "With {amount}, you can buy very few contracts",
   "claimSlider.eyebrow": "Add more, get more",
   "claimSlider.get": "You get",
@@ -42756,7 +42762,7 @@ export function ThemePage({ theme: initialTheme, onStock, onBack }: ThemePagePro
   padding-inline: var(--l3-spacing-16);
 }
 
-/* V3 (8 Dec, the user): "+₹5,000 free brokerage" at 18, alone on the ticket (the orders line is hidden). */
+/* V3 (8 Dec, the user): only "+₹5,000 free brokerage" at 18 in the ticket; the 25% line is the panel line. */
 .ticket[data-look='panel'] {
   display: flex;
   flex-direction: column;
@@ -42911,7 +42917,8 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, 
   const getLine = <>{getBefore}<RollingNumber value={inr(free)} />{getAfter}</>
   // Every amount earns free brokerage (7 Dec, the user), so the ticket always shows. Under a single order's worth the
   // orders line keeps its space but stays hidden (the sheet doesn't jump).
-  // V3 (8 Dec, the user): the ticket alone — the orders line is hidden.
+  // V3 (8 Dec, the user): the ticket holds only the free brokerage; "Get 25% brokerage off on every order" is the
+  // panel line above the keypad.
   const reward = look === 'panel' ? (
     <span className={styles.reward}>
       <span className={styles.ticket} data-look="panel">
@@ -42942,7 +42949,7 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, 
           as it switches (keyed on the state, so it shakes once on the way in, not on every key). */}
       <p key={low ? 'low' : 'more'} className={styles.panelLine} data-low={low || undefined} aria-live="polite">
         <Icon icon={low ? msWarningFill : msPercentDiscountFill} size={20} />
-        {low ? t('claimSheet.lowLine', { amount: inr(amount) }) : t('claimSheet.moreLine')}
+        {low ? t('claimSheet.lowLine', { amount: inr(amount) }) : t('claimSheet.discountLine')}
       </p>
       <AmountKeypad onKey={onKey} className={styles.panelKeys} />
       {/* the button straight on the grey panel (no ButtonGroup dock, which brings its own white surface) */}
