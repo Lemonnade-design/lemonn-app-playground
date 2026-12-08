@@ -490,6 +490,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-08 · Claim sheet V3: at ₹2,000 or less the panel line becomes "With ₹2,000, you can buy very few contracts" (orange warning icon) and shakes once as it switches, to push for a bigger amount; above ₹2,000 (or empty) it's back to "Add more money, get more free brokerage".
 - 2026-12-08 · Claim sheet V3: the low-amount warning icon is black (content primary), not orange.
 - 2026-12-08 · Claim sheet look: V3 (keypad panel) is now the default; V1 and V2 stay in the settings.
+- 2026-12-08 · Add money · offer (deposit-28, where Claim leads): the "What you get" card (wallet + free brokerage rows) removed.
 - 2026-12-07 · Claim sheet: the picked amount card shows only a dark edge; its band stays grey (was filled black).
 - 2026-12-07 · Claim sheet: 4 more under the amount (68 to the ticket); Home dims more behind it (scrim 75% black, L3's is 60%; L3 gap).
 - 2026-12-07 · Claim sheet spacing matched to the Figma: 40 above the amount, 64 from the amount to the ticket, 40 from the orders line to the cards, the cards full width (360) with 12 between them, 24 below.

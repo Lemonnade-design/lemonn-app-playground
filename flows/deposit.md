@@ -478,13 +478,7 @@ From `src/shared/data/user.ts` (fictional sample user) and `data.ts`:
   "ftux.moreTitle": "Add {more} more to get free brokerage",
   "ftux.rate": "{count} orders at ₹0 brokerage for every ₹1,000 you add",
   "ftux.progressLabel": "Towards free brokerage",
-  "ftux.progressValue": "{amount} of {min}",
-  "ftux.getTitle": "What you get",
-  "ftux.wallet": "In your wallet",
-  "ftux.walletNote": "Yours to invest or withdraw",
-  "ftux.free": "Free brokerage",
-  "ftux.freeNote": "Worth {worth}. Not cash.",
-  "ftux.orders": "{count} orders"
+  "ftux.progressValue": "{amount} of {min}"
 }
 ```
 
@@ -907,11 +901,8 @@ export function AddBank({ usStocks = false, initial, onBack, onVerify }: {
 .methodNote strong { font: var(--l3-text-label-12); color: var(--l3-content-primary); }
 
 /* Add money · offer (first-deposit offer panel). */
-.offerHeading { margin: 0; font: var(--l3-text-heading-16); color: var(--l3-content-primary); }
 .offerTitle { margin: 0; font: var(--l3-text-label-16); color: var(--l3-content-primary); }
 .offerText { margin: 0; font: var(--l3-text-description-14); color: var(--l3-content-secondary); }
-.offerValue { font: var(--l3-text-label-16); color: var(--l3-content-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.offerGain { font: var(--l3-text-label-16); color: var(--l3-content-accent-success-default); font-variant-numeric: tabular-nums; white-space: nowrap; }
 ```
 
 ### `src/flows/deposit/screens/AddMoney.tsx`
@@ -920,7 +911,6 @@ export function AddBank({ usStocks = false, initial, onBack, onVerify }: {
 import { useState } from 'react'
 import { Actionbar } from '@l3/components/Actionbar'
 import { Card } from '@l3/components/Card'
-import { ListCell } from '@l3/components/ListCell'
 import { ProgressBar } from '@l3/components/ProgressBar'
 import { Aerobar } from '@l3/components/Aerobar'
 import { Button } from '@l3/components/Button'
@@ -1085,7 +1075,7 @@ export function AddMoney({ initial = '', first = true, offer = false, balance = 
 
 /**
  * The first-deposit offer for the amount typed (Add money · offer). Below the minimum: how far to go, on an L3 progress
- * bar. From it: what the user gets, as two rows — the money (theirs) and the free brokerage (orders, not cash).
+ * bar. From it: nothing (8 Dec, the user removed the "What you get" card).
  */
 function OfferPanel({ amount }: { amount: number }) {
   if (amount < offerMinimum) {
@@ -1106,23 +1096,8 @@ function OfferPanel({ amount }: { amount: number }) {
       </Section>
     )
   }
-  const orders = freeOrdersFor(amount).toLocaleString('en-IN')
-  return (
-    <Section paddingBlock="16" paddingInline="16">
-      <Stack gap="08">
-        <p className={noteStyles.offerHeading}>{t('ftux.getTitle')}</p>
-        <Card padding="none">
-          <ListCell multiline label={t('ftux.wallet')} description={t('ftux.walletNote')} trailing={<span className={noteStyles.offerValue}>{inr(amount, 0)}</span>} />
-          <ListCell
-            multiline
-            label={t('ftux.free')}
-            description={t('ftux.freeNote', { worth: inr(freeBrokerageFor(amount), 0) })}
-            trailing={<span className={noteStyles.offerGain}>{t('ftux.orders', { count: orders })}</span>}
-          />
-        </Card>
-      </Stack>
-    </Section>
-  )
+  // From the minimum: nothing more here (8 Dec, the user: the "What you get" card — wallet + free brokerage rows — wasn't needed).
+  return null
 }
 ```
 
