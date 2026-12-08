@@ -66,6 +66,22 @@ confetti burst; the eyebrow becomes "Reward claimed" and the title "Your free br
 active" (or "Your ₹10,000 brokerage waiver is active"), both coming into focus; the button becomes **Complete KYC** →
 KYC (kyc-01). Tapping the card plays the welcome again from the start.
 
+**Card look · Reward coin · 3D ₹** (from the user's "You won £10" reference): the dark pass with a lime hairline and
+a soft green glow; the label in lime capitals; the figure in lime; on the right a 3D lime ₹ coin (a face, a back and
+eight edge discs, so it has thickness when it turns) in a blurred lime-green glow with four sparkles. Motion: the glow
+blooms, the coin spins in two and a half turns and lands with a small bounce, then floats and sways in 3D, a glint
+crossing its face every few seconds; the sparkles twinkle in turn; the card's lime glow breathes. The chip makes way
+for the coin. L3 gap: no coin / 3D object.
+
+**Intro** (setting, also beside the phone): **Card rises in** (the default, above) or **Envelope unfolds (E7)** — the
+page opens on the sealed E7 envelope (silver on off-white, grey inside, the green seal with the white tick): it pops in
+small (0.2–0.8 s); the seal lifts off (1.05–1.4 s); the top flap opens up on the grey inside (1.15–1.7 s); the front
+clears and the card rises out of it, growing to full size (1.65–2.45 s), while the back sinks away (1.8–2.2 s); then
+the usual reveal (figure, sparks, text), 0.8 s later than with the card rising in. Claim now then plays whichever
+claim animation and envelope are picked. Reduced motion: no envelope, the card in place.
+
+**Replay welcome** (a ↻ button in the settings and beside the phone) plays rewards-01 again from the start.
+
 **Claim animation** (setting, also beside the phone) picks what Claim now plays: **Into the folder** (above, the
 default) or **Into an envelope · seal** (from the user's Airbnb reference). Envelope, 0 = the tap: the text and the
 lines under the card fade out (0–0.3 s); an open envelope (Lemonn lime paper: back, front pocket, flap) rises in from
@@ -83,6 +99,16 @@ rises (2.2 s). Then the sealed envelope sways slowly in 3D. The card keeps its l
   the flap is open), a pointed flap deepening to silver at its point, and a V-topped pocket (the card shows in the V);
   a filled green seal (64) at the point with a large white tick.
 - **E4 · Noir & gold**: a charcoal envelope with gold edges and a gold lining; lime seal (goes with the titanium card).
+- **E5 · Burst envelope · green** / **E6 · Burst envelope · gold**: the Stocks reward sheet's envelope (V4 · Burst), with
+  this flow's card going into it — a dark inside, a pocket of three folded flaps (left, right, bottom, each shaded
+  toward its fold), a pointed top flap casting its shadow on them; in success green, or the gold card's brushed metal
+  (`--app-gold-metal`); the filled green seal with the white tick on the flap's point. (Copied, not imported: a flow
+  never imports from another.)
+- **E7 · Wrap (burst in reverse) · silver**: the Burst envelope assembling round the card — its burst played backwards.
+  The card shrinks to envelope size (0–0.6 s); the back grows in behind it (0.35 s); the left, right and bottom flaps
+  fly in from where Burst throws them, one after another (0.55–1.2 s), landing with a slight overshoot; the top flap
+  snaps down (0.95–1.45 s); the green seal pops (1.45 s) and its white tick draws. Classic V colours (off-white merging
+  into silver), grey inside — no gold.
 
 **Opening sweep (~1.4 s, from the user's 1080x1350 reference):** as the page opens, one soft, heavily blurred band of
 lime (a touch of green at its heart) rises from the bottom of the whole screen to off the top in one even, linear move
@@ -163,6 +189,15 @@ Same information order in all: what you have now (free orders) → what it's wor
 
 ### Changelog
 
+- 2026-12-08 — New card look Reward coin · 3D ₹: the dark card with a 3D lime ₹ coin on the right, glow and sparkles,
+  the coin spinning in, then swaying and glinting.
+- 2026-12-08 — New setting Intro: Envelope unfolds (E7) — the sealed silver envelope comes in first, opens and the
+  card rises out of it; the claim then plays as picked.
+- 2026-12-08 — Envelope E7 · Wrap: the Burst envelope's pieces fly in and wrap the card (the burst in reverse), silver
+  on off-white with a grey inside. New ↻ Replay welcome button in the settings and the floating filters (web view).
+- 2026-12-08 — Envelope E5 / E6: the Stocks V4 · Burst envelope (green / brushed gold) as claim envelopes. Fix: the open
+  flap's inside face was drawn upside down (its point toward the hinge); it is now mirrored, so every flap opens the
+  right way up.
 - 2026-12-08 — E3 Classic V: gold-foil lining inside (from E2); the seal is filled green (surface/accent-success) with a
   larger white tick (seal 64, tick 40). Fix: the flap no longer fades in with opacity (that flattened its 3D, so the open
   flap showed its outside, not the lining) — it now folds as a real 3D flap.
@@ -412,7 +447,8 @@ export function RestartPill({ onRestart }: { onRestart: () => void }) {
   "save.zeroWas": "₹0 brokerage · was {per} per order",
   "save.onNext": "on your next {orders} orders",
   "save.totalWorth": "Total worth",
-  "proto.restart": "Restart"
+  "proto.restart": "Restart",
+  "welcome.coinSymbol": "₹"
 }
 ```
 
@@ -491,7 +527,7 @@ import { msRedeem } from '@l3/icons/material'
 import { useFlowOption } from '../../shared/prototype'
 import type { Flow, Go } from '../types'
 import { Brokerage, type Version } from './screens/Brokerage'
-import { Welcome, type Claim, type EnvStyle, type Look, type Reward, type Savings } from './screens/Welcome'
+import { Welcome, type Claim, type EnvStyle, type Intro, type Look, type Reward, type Savings } from './screens/Welcome'
 
 const VERSION = { id: 'version', default: 'v1' }
 const REWARD = { id: 'reward', default: 'free' }
@@ -499,6 +535,8 @@ const LOOK = { id: 'look', default: 'flat' }
 const SAVINGS = { id: 'savings', default: 'off' }
 const CLAIM = { id: 'claim', default: 'folder' }
 const ENV = { id: 'envelope', default: 'ivory' }
+const REPLAY = { id: 'replay', default: '0' }
+const INTRO = { id: 'intro', default: 'rise' }
 
 /** The welcome for the reward picked in the panel (or beside the phone). */
 function WelcomePage({ go }: { go: Go }) {
@@ -507,7 +545,10 @@ function WelcomePage({ go }: { go: Go }) {
   const savings = useFlowOption('rewards', SAVINGS.id, SAVINGS.default) as Savings
   const claim = useFlowOption('rewards', CLAIM.id, CLAIM.default) as Claim
   const env = useFlowOption('rewards', ENV.id, ENV.default) as EnvStyle
-  return <Welcome reward={reward} look={look} savings={savings} claim={claim} env={env} onClose={() => go('rewards-02')} onStart={() => go('kyc-01')} />
+  // Replay (settings / beside the phone): each tap stores a new value; the new key plays the welcome again from the start.
+  const replay = useFlowOption('rewards', REPLAY.id, REPLAY.default)
+  const intro = useFlowOption('rewards', INTRO.id, INTRO.default) as Intro
+  return <Welcome key={replay} reward={reward} look={look} savings={savings} claim={claim} env={env} intro={intro} onClose={() => go('rewards-02')} onStart={() => go('kyc-01')} />
 }
 
 /** The Brokerage page in the version picked in the panel (or beside the phone). */
@@ -523,6 +564,7 @@ export const rewards: Flow = {
   description: 'First-login reward (₹0 brokerage on 100 orders), Lemonn vs other brokers, and the brokerage waiver — eight versions of the Brokerage page.',
   figmaFile: '',
   options: [
+    { id: REPLAY.id, label: 'Replay welcome', group: 'Welcome reward', picker: 'replay', values: [], default: REPLAY.default, floatOn: ['rewards-01'] },
     {
       id: REWARD.id,
       label: 'Reward',
@@ -542,8 +584,20 @@ export const rewards: Flow = {
       values: [
         { value: 'flat', label: 'Flat pass' },
         { value: 'titanium', label: 'Titanium · 3D' },
+        { value: 'coin', label: 'Reward coin · 3D ₹' },
       ],
       default: LOOK.default,
+      floatOn: ['rewards-01'],
+    },
+    {
+      id: INTRO.id,
+      label: 'Intro',
+      group: 'Welcome reward',
+      values: [
+        { value: 'rise', label: 'Card rises in' },
+        { value: 'unfold', label: 'Envelope unfolds (E7)' },
+      ],
+      default: INTRO.default,
       floatOn: ['rewards-01'],
     },
     {
@@ -567,6 +621,9 @@ export const rewards: Flow = {
         { value: 'foil', label: 'E2 · Gold-foil lining' },
         { value: 'classic', label: 'E3 · Classic V flap' },
         { value: 'noir', label: 'E4 · Noir & gold' },
+        { value: 'burst', label: 'E5 · Burst envelope · green' },
+        { value: 'burstGold', label: 'E6 · Burst envelope · gold' },
+        { value: 'wrap', label: 'E7 · Wrap (burst in reverse) · silver' },
       ],
       picker: 'dropdown',
       default: ENV.default,
@@ -1971,6 +2028,174 @@ export function Brokerage({ version, onBack, onRestart, orderOpen = false }: Pro
   75% { rotate: 1 1 0 -5deg; }
 }
 
+/* ── Card look: Reward coin · 3D ₹ (design ask, 8 Dec, from a "You won £10" reference) ── the dark pass with a lime
+   hairline and a soft green glow, the label in lime capitals, the figure in lime, and a 3D lime ₹ coin on the right in
+   the same blurred green glow, sparkles twinkling round it. The chip makes way for the coin. Motion (ms after the
+   screen opens): the glow blooms (--s + 100); the coin spins in, two and a half turns, landing with a little bounce
+   (--s + 200, 1.3 s); then it floats and sways in 3D, a glint crossing its face every few seconds; the sparkles
+   twinkle in turn; the card's glow breathes. L3 gap: no coin / 3D object; built from L3 lime and green. */
+.page[data-look='coin'] .pass {
+  background:
+    radial-gradient(55% 75% at 88% 38%, color-mix(in srgb, var(--app-rewards-lime) 26%, transparent), transparent 70%),
+    radial-gradient(120% 90% at 0% 100%, color-mix(in srgb, var(--l3-content-accent-success-default) 14%, transparent), transparent 60%),
+    var(--app-rewards-pass);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--app-rewards-lime) 22%, transparent),
+    0 var(--l3-spacing-16) var(--l3-spacing-48) calc(-1 * var(--l3-spacing-16)) color-mix(in srgb, var(--app-rewards-lime) 45%, transparent),
+    var(--l3-shadow-elevation-high);
+  animation:
+    passIn 900ms var(--l3-motion-easing-decelerate) calc(var(--s) - 200ms) backwards,
+    cardBreathe 4s ease-in-out calc(var(--d) + 1500ms) infinite;
+}
+
+.page[data-look='coin'] .passLabel {
+  font: var(--l3-text-label-10);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--app-rewards-lime);
+}
+
+.page[data-look='coin'] :is(.passChip, .saveBadge) {
+  display: none;
+}
+
+/* Room for the coin: the figure and the lines above the foot stop short of it. */
+.page[data-look='coin'] .pass > :is(.passTop, .drop, .count, .heroLabel, .passUnit) {
+  max-width: calc(100% - var(--l3-size-96) - var(--l3-spacing-08));
+}
+
+.coinWrap {
+  position: absolute;
+  top: var(--l3-spacing-16);
+  right: var(--l3-spacing-16);
+  width: var(--l3-size-96);
+  height: var(--l3-size-96);
+  perspective: 500px;
+  pointer-events: none;
+}
+
+/* The same soft blurred glow as the reference, behind the coin. */
+.coinGlow {
+  position: absolute;
+  inset: -40%;
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(circle, color-mix(in srgb, var(--app-rewards-lime) 90%, transparent) 0%, color-mix(in srgb, var(--app-rewards-lime) 45%, transparent) 35%, color-mix(in srgb, var(--l3-content-accent-success-default) 25%, transparent) 55%, transparent 72%);
+  filter: blur(var(--l3-spacing-16));
+  opacity: 0.8;
+  animation:
+    coinGlowIn 900ms var(--ease-out) calc(var(--s) + 100ms) both,
+    coinGlowPulse 3s ease-in-out calc(var(--s) + 1400ms) infinite;
+}
+
+.coin {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation:
+    coinSpin 1300ms cubic-bezier(0.2, 0.8, 0.25, 1.05) calc(var(--s) + 200ms) both,
+    coinSway 5s ease-in-out calc(var(--s) + 1500ms) infinite;
+}
+
+/* The edge: discs stacked through the coin's thickness, darker green, so it reads as solid when it turns. */
+.coinEdge {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--l3-radius-full);
+  background: color-mix(in srgb, var(--l3-content-accent-success-default) 75%, var(--l3-base-neutral-black-base));
+  transform: translateZ(var(--z));
+}
+
+.coinFace {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--app-rewards-lime) 55%, var(--l3-base-neutral-white-base)) 0%, var(--app-rewards-lime) 35%, color-mix(in srgb, var(--app-rewards-lime) 55%, var(--l3-content-accent-success-default)) 75%, var(--l3-content-accent-success-default) 100%);
+  box-shadow:
+    inset 0 0 0 var(--l3-spacing-04) color-mix(in srgb, var(--l3-content-accent-success-default) 45%, transparent),
+    inset 0 0 0 var(--l3-spacing-06) color-mix(in srgb, var(--app-rewards-lime) 60%, transparent),
+    inset 0 calc(-1 * var(--l3-spacing-04)) var(--l3-spacing-08) color-mix(in srgb, var(--l3-base-neutral-black-base) 25%, transparent);
+  transform: translateZ(4px);
+  backface-visibility: hidden;
+}
+
+.coinBack {
+  transform: rotateY(180deg) translateZ(4px);
+}
+
+/* The ₹, struck into the coin: dark green, with a light lip under it. */
+.coinSym {
+  font: var(--l3-text-heading-36);
+  font-size: var(--l3-size-48);
+  line-height: 1;
+  color: color-mix(in srgb, var(--l3-content-accent-success-default) 85%, var(--l3-base-neutral-black-base));
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-base-neutral-white-base) 45%, transparent), 0 -1px 0 color-mix(in srgb, var(--l3-base-neutral-black-base) 20%, transparent);
+}
+
+/* A glint crossing the face every few seconds. */
+.coinShine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--l3-base-neutral-white-base) 70%, transparent) 50%, transparent 65%);
+  translate: -120% 0;
+  animation: coinShine 3.2s ease-in-out calc(var(--s) + 1600ms) infinite;
+}
+
+/* Sparkles: four-point lime stars round the coin, twinkling in turn. */
+.star {
+  position: absolute;
+  width: var(--l3-size-12);
+  height: var(--l3-size-12);
+  background: var(--app-rewards-lime);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+.star[data-i='0'] { top: -6%; left: -8%; animation-delay: calc(var(--s) + 900ms); }
+.star[data-i='1'] { top: 2%; right: -14%; width: var(--l3-size-08); height: var(--l3-size-08); animation-delay: calc(var(--s) + 1500ms); }
+.star[data-i='2'] { bottom: -4%; right: -6%; width: var(--l3-size-16); height: var(--l3-size-16); animation-delay: calc(var(--s) + 1200ms); }
+.star[data-i='3'] { bottom: 6%; left: -16%; width: var(--l3-size-08); height: var(--l3-size-08); animation-delay: calc(var(--s) + 1900ms); }
+
+@keyframes coinSpin {
+  0% { opacity: 0; transform: translateY(var(--l3-spacing-16)) scale(0.3) rotateY(-900deg); }
+  20% { opacity: 1; }
+  80% { transform: translateY(calc(-1 * var(--l3-spacing-04))) scale(1.06) rotateY(-10deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes coinSway {
+  0%, 100% { rotate: 0 1 0 -16deg; translate: 0 0; }
+  50% { rotate: 0 1 0 16deg; translate: 0 calc(-1 * var(--l3-spacing-04)); }
+}
+
+@keyframes coinGlowIn {
+  from { opacity: 0; scale: 0.4; }
+}
+
+@keyframes coinGlowPulse {
+  0%, 100% { opacity: 0.8; scale: 1; }
+  50% { opacity: 1; scale: 1.12; }
+}
+
+@keyframes coinShine {
+  0%, 55% { translate: -120% 0; }
+  85%, 100% { translate: 120% 0; }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0; scale: 0.2; rotate: 0deg; }
+  20% { opacity: 1; scale: 1; rotate: 45deg; }
+  40% { opacity: 0; scale: 0.2; rotate: 90deg; }
+}
+
+@keyframes cardBreathe {
+  0%, 100% { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-rewards-lime) 22%, transparent), 0 var(--l3-spacing-16) var(--l3-spacing-48) calc(-1 * var(--l3-spacing-16)) color-mix(in srgb, var(--app-rewards-lime) 45%, transparent), var(--l3-shadow-elevation-high); }
+  50% { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-rewards-lime) 34%, transparent), 0 var(--l3-spacing-16) var(--l3-spacing-48) calc(-1 * var(--l3-spacing-08)) color-mix(in srgb, var(--app-rewards-lime) 60%, transparent), var(--l3-shadow-elevation-high); }
+}
+
 /* ── Savings (free orders) ── how much the next 100 orders save: ₹20 × 100 orders = ₹2,000. */
 
 /* S1 · in the card's foot: "₹20 × 100 orders = ₹2,000 saved", the saving in the figure colour. */
@@ -2284,6 +2509,7 @@ export function Brokerage({ version, onBack, onRestart, orderOpen = false }: Pro
   --pocket-clip: polygon(0 6%, 3% 0, 97% 0, 100% 6%, 100% 100%, 0 100%);
   --flap-h: 58%;
   --flap-clip: polygon(0 0, 100% 0, 100% 80%, 90% 100%, 10% 100%, 0 80%);
+  --flap-clip-in: polygon(0 100%, 100% 100%, 100% 20%, 90% 0, 10% 0, 0 20%); /* the same shape mirrored: the inside face is flipped on its centre */
   --seal-top: 56%;
   --seal-bg: var(--app-rewards-lime);
   --seal-ring: color-mix(in srgb, var(--app-rewards-lime) 30%, transparent);
@@ -2318,6 +2544,7 @@ export function Brokerage({ version, onBack, onRestart, orderOpen = false }: Pro
   --pocket-clip: polygon(0 2%, 50% 52%, 100% 2%, 100% 100%, 0 100%);
   --flap-h: 60%;
   --flap-clip: polygon(0 0, 100% 0, 52% 98%, 50% 100%, 48% 98%);
+  --flap-clip-in: polygon(0 100%, 100% 100%, 52% 2%, 50% 0, 48% 2%);
   --seal-top: 58%;
   --seal-bg: var(--l3-surface-accent-success-default);
   --seal-ring: color-mix(in srgb, var(--l3-surface-accent-success-default) 22%, transparent);
@@ -2335,6 +2562,143 @@ export function Brokerage({ version, onBack, onRestart, orderOpen = false }: Pro
   --env-flap-in: linear-gradient(0deg, var(--l3-extra-gold-100), var(--l3-extra-gold-300));
   --env-edge: var(--l3-extra-gold-300);
   --env-shadow: color-mix(in srgb, var(--l3-base-neutral-black-base) 45%, transparent);
+}
+
+/* E5 / E6 — the Stocks reward sheet's envelope (V4 · Burst, design ask 8 Dec: "copy this envelope"), with this flow's
+   card going into it: a back (the dark inside), a pocket of three folded flaps (left, right, bottom, each shaded toward
+   its fold), a pointed top flap with its shadow on the flaps under it, all in the card's paper — success green (E5) or
+   brushed gold metal (E6); the filled green seal with the white tick on the flap's point. */
+.page[data-claim='envelope']:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap']) {
+  --bx: var(--l3-surface-accent-success-default);
+  --bx-deep: var(--l3-content-accent-success-default);
+  --paper-b: linear-gradient(140deg, var(--bx), color-mix(in srgb, var(--bx) 65%, var(--bx-deep)));
+  --env-back: linear-gradient(color-mix(in srgb, var(--l3-static-black) 35%, transparent) 0 0), var(--paper-b);
+  --env-flap-out: linear-gradient(color-mix(in srgb, var(--l3-static-white) 18%, transparent) 0 0), var(--paper-b);
+  --env-flap-in: linear-gradient(color-mix(in srgb, var(--l3-static-black) 25%, transparent) 0 0), var(--paper-b);
+  --env-edge: transparent;
+  --env-shadow: color-mix(in srgb, var(--bx-deep) 30%, transparent);
+  --flap-h: 100%;
+  --flap-clip: polygon(0 0, 100% 0, 50% 62%);
+  --flap-clip-in: polygon(0 100%, 100% 100%, 50% 38%);
+  --seal-top: 56%;
+  --seal-bg: var(--l3-surface-accent-success-default);
+  --seal-ring: color-mix(in srgb, var(--l3-static-white) 35%, transparent);
+  --seal-ink: var(--l3-static-white);
+  --seal-size: var(--l3-size-64);
+  --tick-size: var(--l3-size-40);
+}
+
+/* E6: the same envelope in the gold card's metal, brushed (as the Stocks gold reward sheet). */
+.page[data-claim='envelope'][data-env='burstGold'] {
+  --bx: var(--app-gold-fx);
+  --bx-deep: var(--app-gold-edge);
+  --paper-b: repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)), var(--app-gold-metal);
+}
+
+/* E7 · Wrap (design ask, 8 Dec: "the burst in reverse"): the Burst envelope's pieces fly IN from where Burst throws
+   them — the back grows in behind the card, the left, right and bottom flaps swing in one after another, then the top
+   flap snaps down — and wrap the card. In the Classic V colours (off-white merging into silver), grey inside (not
+   gold); the green seal with the white tick. Timeline (0 = the tap): the text fades (0–0.3 s); the card shrinks to its
+   envelope size (0–0.6 s); back (0.35 s), left (0.55), right (0.62), bottom (0.69) fly in; the top flap snaps shut
+   (0.95–1.45 s); the seal pops (1.45 s), its tick draws (1.7 s); title (1.65 s); Complete KYC rises. */
+.page[data-claim='envelope'][data-env='wrap'] {
+  --paper: color-mix(in srgb, var(--l3-base-neutral-charcoal-50) 30%, var(--l3-base-neutral-white-base));
+  --paper-deep: color-mix(in srgb, var(--l3-base-neutral-charcoal-200) 55%, var(--l3-base-neutral-white-base));
+  --paper-b: linear-gradient(140deg, var(--paper), var(--paper-deep));
+  --env-back: linear-gradient(180deg, color-mix(in srgb, var(--l3-base-neutral-charcoal-300) 60%, var(--l3-base-neutral-white-base)), color-mix(in srgb, var(--l3-base-neutral-charcoal-200) 55%, var(--l3-base-neutral-white-base)));
+  --env-flap-out: linear-gradient(180deg, var(--paper) 10%, color-mix(in srgb, var(--l3-base-neutral-charcoal-300) 55%, var(--l3-base-neutral-white-base)) 100%);
+  --env-flap-in: var(--env-back);
+  --env-shadow: color-mix(in srgb, var(--l3-base-neutral-charcoal-900) 14%, transparent);
+}
+
+.page[data-env='wrap'][data-claimed] .stage {
+  animation:
+    envShrink 600ms var(--l3-motion-easing-standard) 0ms both,
+    envSway 7s ease-in-out 2300ms infinite;
+}
+
+.page[data-env='wrap'][data-claimed] .pass {
+  animation: wrapCard 600ms var(--l3-motion-easing-standard) both;
+}
+
+.page[data-env='wrap'] .env {
+  animation: none;
+}
+
+.page[data-env='wrap'] :is(.envBack, .envL, .envR, .envB, .envFlap) {
+  animation: wrapIn 520ms cubic-bezier(0.22, 1.25, 0.36, 1) both; /* flies in, overshooting a touch as it lands */
+}
+
+.page[data-env='wrap'] .envBack { --from: scale(1.4); animation-duration: 450ms; animation-delay: 350ms; }
+.page[data-env='wrap'] .envL { --from: translateX(calc(-1 * var(--l3-spacing-96))) rotate(-35deg); animation-delay: 550ms; }
+.page[data-env='wrap'] .envR { --from: translateX(var(--l3-spacing-96)) rotate(35deg); animation-delay: 620ms; }
+.page[data-env='wrap'] .envB { --from: translateY(var(--l3-spacing-80)) rotate(18deg); animation-delay: 690ms; }
+.page[data-env='wrap'] .envFlap { --from: translateY(calc(-1 * var(--l3-spacing-96))) rotate(-20deg); animation-duration: 500ms; animation-delay: 950ms; }
+
+.page[data-env='wrap'] .seal { animation-delay: 1450ms; }
+.page[data-env='wrap'] .seal path { animation-delay: 1700ms; }
+.page[data-env='wrap'][data-claimed] .eyebrow { animation-delay: 1650ms; }
+.page[data-env='wrap'][data-claimed] .title { animation-delay: 1720ms; }
+.page[data-env='wrap'] .claimConfetti { --d: 1450ms; }
+
+/* The reverse of the burst: each piece comes in from where it would fly off to, fading in. */
+@keyframes wrapIn {
+  from { opacity: 0; transform: var(--from); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The card settles a little as the envelope gathers round it. */
+@keyframes wrapCard {
+  0% { transform: none; }
+  40% { transform: translateY(-3%) rotateX(6deg); }
+  100% { transform: none; }
+}
+
+.envL,
+.envR,
+.envB,
+.flapShade {
+  display: none;
+}
+
+.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap']) .envPocket {
+  display: none;
+}
+
+.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap']) :is(.envL, .envR, .envB) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: var(--l3-radius-08);
+}
+
+.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap']) .envL {
+  background: linear-gradient(90deg, transparent 40%, color-mix(in srgb, var(--l3-static-black) 14%, transparent)), var(--paper-b);
+  clip-path: polygon(0 0, 52% 56%, 0 100%);
+}
+
+.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap']) .envR {
+  background: linear-gradient(270deg, transparent 40%, color-mix(in srgb, var(--l3-static-black) 14%, transparent)), var(--paper-b);
+  clip-path: polygon(100% 0, 48% 56%, 100% 100%);
+}
+
+.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap']) .envB {
+  background: linear-gradient(0deg, transparent 50%, color-mix(in srgb, var(--l3-static-black) 10%, transparent)), var(--paper-b);
+  clip-path: polygon(0 100%, 50% 46%, 100% 100%);
+}
+
+/* The top flap's shadow on the flaps under it (the fold reads); it turns with the flap, on its outside only. */
+.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap']) .flapShade {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: color-mix(in srgb, var(--l3-static-black) 22%, transparent);
+  clip-path: polygon(0 0, 100% 0, 50% 68%);
+  backface-visibility: hidden;
+}
+
+.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap']) :is(.flapOut, .flapIn) {
+  border-radius: var(--l3-radius-08);
 }
 
 .env {
@@ -2395,6 +2759,10 @@ export function Brokerage({ version, onBack, onRestart, orderOpen = false }: Pro
 }
 
 .flapIn {
+  /* Flipped on its centre, so its shape is mirrored (--flap-clip-in): open, the flap shows its inside the right way up,
+     its point away from the hinge. */
+  clip-path: var(--flap-clip-in);
+  border-radius: var(--l3-radius-08) var(--l3-radius-08) var(--l3-radius-12) var(--l3-radius-12);
   transform: rotateX(180deg);
   background: var(--env-flap-in);
 }
@@ -2461,6 +2829,81 @@ export function Brokerage({ version, onBack, onRestart, orderOpen = false }: Pro
   0% { visibility: hidden; transform: rotateX(180deg); }
   0.1% { visibility: visible; transform: rotateX(180deg); }
   100% { visibility: visible; transform: rotateX(0deg); }
+}
+
+/* ── Intro · Envelope unfolds (design ask, 8 Dec: "first the envelope comes, then it unfolds the card") ── the page opens
+   on the sealed E7 envelope (silver on off-white, grey inside, the green seal): it pops in small (0.2–0.8 s); the seal
+   lifts off (1.05–1.4 s); the top flap opens up, showing the grey inside (1.15–1.7 s); the card rises out of it and
+   grows to full size (1.65–2.45 s) while the envelope sinks away and fades (1.75–2.15 s); then the usual reveal (the
+   figure, sparks, the text) — the timeline (--s) is later by 0.8 s. Claim now then plays the picked claim animation. */
+.page[data-intro='unfold']:not([data-claimed]) {
+  --s: 2200ms;
+}
+
+.page[data-intro='unfold']:not([data-claimed]) .stage {
+  animation: unfoldStage 800ms var(--l3-motion-easing-decelerate) 1650ms backwards;
+}
+
+.page[data-intro='unfold']:not([data-claimed]) .env {
+  animation:
+    unfoldEnvIn 600ms var(--spring) 200ms both,
+    unfoldEnvOut 400ms var(--l3-motion-easing-accelerate) 1800ms forwards;
+}
+
+/* The front (pocket, flap) clears first, as the card starts to rise, so the card comes out clean, in front; the back
+   lingers behind it a moment. */
+.page[data-intro='unfold']:not([data-claimed]) .envFront {
+  animation:
+    unfoldEnvIn 600ms var(--spring) 200ms both,
+    unfoldEnvOut 280ms var(--l3-motion-easing-accelerate) 1650ms forwards;
+}
+
+.page[data-intro='unfold']:not([data-claimed]) :is(.envL, .envR, .envB) {
+  animation: none;
+}
+
+.page[data-intro='unfold']:not([data-claimed]) .envFlap {
+  animation: unfoldFlap 550ms cubic-bezier(0.45, 0, 0.2, 1) 1150ms both;
+}
+
+.page[data-intro='unfold']:not([data-claimed]) .seal {
+  animation: unfoldSealOff 350ms var(--l3-motion-easing-accelerate) 1050ms both;
+}
+
+.page[data-intro='unfold']:not([data-claimed]) .seal path {
+  animation: none;
+  stroke-dashoffset: 0; /* sealed: the tick is already there */
+}
+
+.page[data-intro='unfold']:not([data-claimed]) .pass {
+  animation: unfoldCard 800ms var(--l3-motion-easing-decelerate) 1650ms backwards; /* hidden in the envelope until then */
+}
+
+@keyframes unfoldStage {
+  from { scale: 0.7; }
+}
+
+@keyframes unfoldEnvIn {
+  from { opacity: 0; transform: translateY(var(--l3-spacing-24)) scale(0.6) rotate(-6deg); }
+}
+
+@keyframes unfoldEnvOut {
+  to { opacity: 0; transform: translateY(30%) scale(0.92); }
+}
+
+@keyframes unfoldFlap {
+  from { transform: rotateX(0deg); }
+  to { transform: rotateX(180deg); }
+}
+
+@keyframes unfoldSealOff {
+  to { opacity: 0; scale: 1.6; }
+}
+
+@keyframes unfoldCard {
+  from { opacity: 0; transform: translateY(18%) scale(0.82); }
+  30% { opacity: 1; }
+  to { opacity: 1; transform: none; }
 }
 
 /* ── The celebration ── confetti over the whole screen, above everything, never in the way of a tap. */
@@ -2570,8 +3013,10 @@ export function Brokerage({ version, onBack, onRestart, orderOpen = false }: Pro
   .glow { opacity: 0.18; }
   .tilt { transition: none; }
   .holo { display: none; }
+  .star { display: none; }
   .tick path, .seal path { stroke-dashoffset: 0; }
   .sweep2 { display: none; }
+  .page[data-intro='unfold']:not([data-claimed]) .env { display: none; } /* no envelope: the card in place */
 }
 ```
 
@@ -2601,12 +3046,16 @@ import styles from './Welcome.module.css'
 export type Reward = 'free' | 'waiver'
 /** The card: a flat pass, or a real-looking 3D titanium card (thickness, depth, a holographic shimmer). (Silver, Lime
  *  metal and Frosted glass were tried and removed, 8 Dec.) */
-export type Look = 'flat' | 'titanium'
+export type Look = 'flat' | 'titanium' | 'coin'
 /** What Claim now plays: the card goes back into the folder (folder), or Airbnb-style into an envelope that seals
     with a tick (envelope). */
 export type Claim = 'folder' | 'envelope'
-/** The envelope's style: E1 ivory with gold depth, E2 gold-foil lining, E3 classic V flap, E4 noir & gold. */
-export type EnvStyle = 'ivory' | 'foil' | 'classic' | 'noir'
+/** The envelope's style: E1 ivory with gold depth, E2 gold-foil lining, E3 classic V flap, E4 noir & gold, and the
+    Stocks reward sheet's (V4 · Burst) envelope — E5 green, E6 gold — and E7, that envelope's burst in reverse (it
+    wraps the card), in silver. */
+/** How the page opens: the card rises in (rise), or the sealed E7 envelope comes in first and unfolds the card (unfold). */
+export type Intro = 'rise' | 'unfold'
+export type EnvStyle = 'ivory' | 'foil' | 'classic' | 'noir' | 'burst' | 'burstGold' | 'wrap'
 /** How the saving is shown (free orders): not at all, as an equation in the card's foot, as a badge on the card, as
  *  the card's hero figure, or as a strip under the card. */
 export type Savings = 'off' | 'equation' | 'badge' | 'hero' | 'strip'
@@ -2614,7 +3063,7 @@ const SAVED = BROKERAGE.others * freeOrders.total
 /** The lime sweep that opens the page, before the card (Welcome.module.css --s). */
 const SWEEP_MS = 1400
 
-type Props = { reward: Reward; look?: Look; savings?: Savings; claim?: Claim; env?: EnvStyle; onClose: () => void; onStart: () => void }
+type Props = { reward: Reward; look?: Look; savings?: Savings; claim?: Claim; env?: EnvStyle; intro?: Intro; onClose: () => void; onStart: () => void }
 
 const rupees = (n: number) => inr(n, 0)
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -2800,8 +3249,50 @@ function WaiverBelow() {
   )
 }
 
-export function Welcome({ reward, look = 'flat', savings = 'off', claim = 'folder', env = 'ivory', onClose, onStart }: Props) {
+/** Coin look (design ask, 8 Dec, from a "You won £10" reference): a 3D lime ₹ coin on the card's right — a face, a
+    back and a stack of edge discs between them, so it has real thickness when it turns — in a soft green glow, with
+    four sparkles twinkling round it. It spins in as the card lands, then sways and catches the light. */
+const COIN_EDGE = 8
+function Coin() {
+  return (
+    <span className={styles.coinWrap} aria-hidden="true">
+      <span className={styles.coinGlow} />
+      {[0, 1, 2, 3].map((i) => <span key={i} className={styles.star} data-i={i} />)}
+      <span className={styles.coin}>
+        {Array.from({ length: COIN_EDGE }, (_, i) => (
+          <span key={i} className={styles.coinEdge} style={{ ['--z' as string]: `${i - (COIN_EDGE - 1) / 2}px` }} />
+        ))}
+        <span className={`${styles.coinFace} ${styles.coinBack}`}><span className={styles.coinSym}>{t('welcome.coinSymbol')}</span></span>
+        <span className={styles.coinFace}><span className={styles.coinSym}>{t('welcome.coinSymbol')}</span><span className={styles.coinShine} /></span>
+      </span>
+    </span>
+  )
+}
+
+/** The envelope's front: the pocket (one piece, or E5–E7's three folded flaps — left, right, bottom), the top flap
+    (its shadow, outside and inside) and the seal with its tick. Its back is a separate layer behind the card. */
+function EnvFront() {
+  return (
+    <span className={`${styles.env} ${styles.envFront}`} aria-hidden="true">
+      <span className={styles.envPocket} />
+      <span className={styles.envL} />
+      <span className={styles.envR} />
+      <span className={styles.envB} />
+      <span className={styles.envFlap}>
+        <span className={styles.flapShade} />
+        <span className={styles.flapOut} />
+        <span className={styles.flapIn} />
+      </span>
+      <span className={styles.seal}>
+        <svg viewBox="0 0 24 24" width="24" height="24"><path d="M6 12.5l4 4 8-9" /></svg>
+      </span>
+    </span>
+  )
+}
+
+export function Welcome({ reward, look = 'flat', savings = 'off', claim = 'folder', env = 'ivory', intro = 'rise', onClose, onStart }: Props) {
   const envelope = claim === 'envelope'
+  const unfold = intro === 'unfold'
   const offset = SWEEP_MS
   // Tapping the pass replays the reveal (a new key restarts every animation).
   const [run, setRun] = useState(0)
@@ -2838,7 +3329,10 @@ export function Welcome({ reward, look = 'flat', savings = 'off', claim = 'folde
         </ButtonGroup>
       }
     >
-      <div key={`${reward}-${run}`} className={styles.page} data-reward={reward} data-look={look} data-claim={claim} data-env={env} data-claimed={claimed || undefined}>
+      <div key={`${reward}-${run}`} className={styles.page} data-reward={reward} data-look={look} data-intro={intro}
+        // Unfold intro: until the claim, the page wears the E7 envelope (its colours and pieces); the claim then uses
+        // whichever claim animation and envelope are picked.
+        data-claim={!claimed && unfold ? 'envelope' : claim} data-env={!claimed && unfold ? 'wrap' : env} data-claimed={claimed || undefined}>
         <span data-edge-to-edge="" hidden />
         <Sweep />
         <Confetti />
@@ -2858,7 +3352,7 @@ export function Welcome({ reward, look = 'flat', savings = 'off', claim = 'folde
             </span>
           )}
           {/* Envelope claim: the envelope's back, behind the card (its front pocket, flap and seal are drawn over it). */}
-          {claimed && envelope && <span className={`${styles.env} ${styles.envBack}`} aria-hidden="true" />}
+          {(claimed ? envelope : unfold) && <span className={`${styles.env} ${styles.envBack}`} aria-hidden="true" />}
           <Sparks />
           {/* Apple Wallet: the card tilts toward the finger (or cursor) and its sheen follows; at rest it floats. */}
           <span className={styles.tilt} onPointerMove={tilt} onPointerLeave={untilt} onPointerCancel={untilt}>
@@ -2870,21 +3364,11 @@ export function Welcome({ reward, look = 'flat', savings = 'off', claim = 'folde
               <span className={styles.shine} />
               <span className={styles.sweep} />
             </span>
+            {look === 'coin' && <Coin />}
             {free ? <FreePass run={run} offset={offset} savings={savings} /> : <WaiverPass run={run} offset={offset} />}
           </button>
           </span>
-          {claimed && envelope && (
-            <span className={`${styles.env} ${styles.envFront}`} aria-hidden="true">
-              <span className={styles.envPocket} />
-              <span className={styles.envFlap}>
-                <span className={styles.flapOut} />
-                <span className={styles.flapIn} />
-              </span>
-              <span className={styles.seal}>
-                <svg viewBox="0 0 24 24" width="24" height="24"><path d="M6 12.5l4 4 8-9" /></svg>
-              </span>
-            </span>
-          )}
+          {(claimed ? envelope : unfold) && <EnvFront />}
           {claimed && !envelope && (
             <span className={`${styles.cfolder} ${styles.cTop}`} aria-hidden="true">
               <span className={`${styles.folderCover} ${styles.cCover}`}>
