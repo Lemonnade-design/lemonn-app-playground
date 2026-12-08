@@ -901,6 +901,8 @@
     "src/flows/fno/components/BreakevenExplainer.tsx",
     "src/flows/fno/components/BreakevenIcon.module.css",
     "src/flows/fno/components/BreakevenIcon.tsx",
+    "src/flows/fno/components/CommodityTabIcon.module.css",
+    "src/flows/fno/components/CommodityTabIcon.tsx",
     "src/flows/fno/components/ContractSection.tsx",
     "src/flows/fno/components/Discovery.tsx",
     "src/flows/fno/components/FixedWidth.module.css",
