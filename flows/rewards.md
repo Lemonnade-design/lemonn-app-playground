@@ -63,8 +63,26 @@ starting within 0.5 s). Never in the way of a tap.
 rises in behind the card; the card lifts a little, then shrinks down into the folder's lower half; the cover swings
 shut over it on the middle hinge; a lime tick pops onto the closed folder and draws itself (1.1–1.7 s); a second
 confetti burst; the eyebrow becomes "Reward claimed" and the title "Your free brokerage for the next 100 orders is
-active" (or "Your ₹10,000 brokerage waiver is active"), both coming into focus; the button becomes **Done** → the
-Brokerage page (rewards-02). Tapping the card plays the welcome again from the start.
+active" (or "Your ₹10,000 brokerage waiver is active"), both coming into focus; the button becomes **Complete KYC** →
+KYC (kyc-01). Tapping the card plays the welcome again from the start.
+
+**Claim animation** (setting, also beside the phone) picks what Claim now plays: **Into the folder** (above, the
+default) or **Into an envelope · seal** (from the user's Airbnb reference). Envelope, 0 = the tap: the text and the
+lines under the card fade out (0–0.3 s); an open envelope (Lemonn lime paper: back, front pocket, flap) rises in from
+below, its pocket coming up over the card's lower half while the card lifts a touch and tips back in 3D (0.15–0.9 s);
+card and envelope shrink together to 70% (0.55–1.35 s), the card's top half still showing above the pocket; the flap,
+standing open above the envelope, swings down over the card (1.05–1.7 s); a lime seal pops onto the flap's tip and
+its tick draws (1.65–2.3 s); a second confetti burst; "Reward claimed" and the new title come into focus (1.9 s); Complete KYC
+rises (2.2 s). Then the sealed envelope sways slowly in 3D. The card keeps its look (flat or titanium 3D) all the way in.
+
+**Envelope** (setting, shown with the envelope claim): paper, not UI — it keeps its colours in light and dark mode.
+- **E1 · Ivory, gold depth** (default): off-white paper, warming to a soft gold toward the folds and inside; lime seal.
+- **E2 · Gold-foil lining**: the same ivory outside, a gold-foil lining inside (the back and the flap's underside);
+  a gold seal.
+- **E3 · Classic V flap**: off-white paper merging into silver toward the folds, lined with gold foil inside (seen while
+  the flap is open), a pointed flap deepening to silver at its point, and a V-topped pocket (the card shows in the V);
+  a filled green seal (64) at the point with a large white tick.
+- **E4 · Noir & gold**: a charcoal envelope with gold edges and a gold lining; lime seal (goes with the titanium card).
 
 **Opening sweep (~1.4 s, from the user's 1080x1350 reference):** as the page opens, one soft, heavily blurred band of
 lime (a touch of green at its heart) rises from the bottom of the whole screen to off the top in one even, linear move
@@ -103,6 +121,9 @@ motion: no animation, everything in place.
 
 ### The eight versions of rewards-02
 
+**Restart (prototype only):** a small black translucent pill floats above the dock — a restart icon and "Restart".
+A tap starts the flow again from the welcome reward (rewards-01); drag it anywhere and it stays there until a reload.
+
 Same information order in all: what you have now (free orders) → what it's worth against others → what comes next
 (the waiver). One action at the foot. They differ in how the three are drawn.
 
@@ -137,10 +158,24 @@ Same information order in all: what you have now (free orders) → what it's wor
 - No spring easing token: the pass and ₹0 land with a local overshoot curve.
 - No perspective / 3D tokens: the card's 900 px perspective and tilt angles are local.
 - No fixed-dark "pass" surface: `--app-rewards-pass` / `-pass-text` / `-lime` in local-tokens.css name L3 base colours.
+- No paper / envelope colours: the claim envelopes mix L3 white, gold and charcoal (Welcome.module.css).
 - No segmented "dot meter" or stacked-card component: V5's dots and V6's stack are local (L3 tokens only).
 
 ### Changelog
 
+- 2026-12-08 — E3 Classic V: gold-foil lining inside (from E2); the seal is filled green (surface/accent-success) with a
+  larger white tick (seal 64, tick 40). Fix: the flap no longer fades in with opacity (that flattened its 3D, so the open
+  flap showed its outside, not the lining) — it now folds as a real 3D flap.
+- 2026-12-08 — E3 Classic V is silver on off-white (was gold), with a silver seal and a green tick. Every envelope's
+  shadow is softer (a faint contact shadow + a wide, light one) and the card's own shadow fades as it goes in. The flap
+  folds in one smooth in-out motion (850 ms, wider perspective), after the shrink has finished.
+- 2026-12-08 — The claim envelope is off-white with a golden depth (was lime); new setting **Envelope** with four styles:
+  E1 Ivory · gold depth, E2 Gold-foil lining, E3 Classic V flap, E4 Noir & gold.
+- 2026-12-08 — After Claim now the button reads **Complete KYC** (was Done) and opens KYC (kyc-01).
+- 2026-12-08 — Brokerage page (rewards-02/03): a floating, draggable **Restart** pill (black translucent, like the F&O
+  one; `components/RestartPill`) starts the flow again from the welcome reward (rewards-01). Prototype only.
+- 2026-12-08 — New setting Claim animation: Into the folder (as before) or Into an envelope · seal (Airbnb-style:
+  the card slides into a lime envelope, the flap closes, a tick seal draws, then the envelope sways in 3D).
 - 2026-12-08 — The counting figure (₹10,000 waiver; the S3 saving) is smaller: 1.2× Heading/36 (was 1.6×, like the ₹0).
 
 - 2026-12-08 — S2 badge: the card's foot reads “Total worth ₹2,000”.
@@ -179,6 +214,100 @@ Same information order in all: what you have now (free orders) → what it's wor
 
 
 ## Source — this flow
+
+### `src/flows/rewards/components/RestartPill.module.css`
+
+```css
+/* The prototype pill (RestartPill.tsx): small, black translucent (surface/inverted at 72%, the page blurred under it),
+   a restart icon and "Restart" in white Label/12 — floating at the right above the dock (or where it was dragged).
+   Under every sheet (and its scrim). Same look as the F&O Positions pill. */
+.pill {
+  position: absolute;
+  right: var(--l3-spacing-16);
+  bottom: calc(var(--l3-size-128) + var(--l3-spacing-16)); /* clear of the dock */
+  z-index: calc(var(--app-layer-scrim) - 1);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--l3-spacing-06);
+  height: var(--l3-size-32);
+  padding: 0 var(--l3-spacing-12) 0 var(--l3-spacing-10);
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: color-mix(in srgb, var(--l3-surface-inverted) 72%, transparent);
+  backdrop-filter: blur(var(--l3-spacing-08));
+  color: var(--l3-content-inverted);
+  font: var(--l3-text-label-12);
+  cursor: grab;
+  touch-action: none; /* drag it without scrolling the page */
+  user-select: none;
+}
+```
+
+### `src/flows/rewards/components/RestartPill.tsx`
+
+```tsx
+// Prototype control on the Brokerage page (8 Dec, the user): a small black translucent pill floating over the page —
+// a restart icon and "Restart". A tap starts the flow again from the welcome reward (rewards-01: the card, Claim now,
+// the claim animation, Done → back here). Drag it anywhere; it stays where it was left (until a reload). Prototype only.
+import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
+import { createPortal } from 'react-dom'
+import { Icon } from '@l3/components/Icon'
+import { msRestartAlt } from '@l3/icons/material'
+import { t } from '../copy'
+import styles from './RestartPill.module.css'
+
+/** Where it was dragged to (page coordinates), kept across screens; null = its default spot (CSS). */
+let spot: { x: number; y: number } | null = null
+/** Movement under this (px) is a tap, not a drag. */
+const SLOP = 4
+
+export function RestartPill({ onRestart }: { onRestart: () => void }) {
+  const anchor = useRef<HTMLSpanElement>(null)
+  const [host, setHost] = useState<HTMLElement | null>(null)
+  useLayoutEffect(() => { setHost(anchor.current?.closest<HTMLElement>('[data-part="page"]') ?? null) }, [])
+  const [pos, setPos] = useState(spot)
+  const drag = useRef<{ dx: number; dy: number; sx: number; sy: number; moved: boolean } | null>(null)
+  // The page may be scaled in the preview's phone frame: pointer px → page px.
+  const scale = () => (host ? host.getBoundingClientRect().width / host.offsetWidth || 1 : 1)
+  const down = (e: PointerEvent<HTMLButtonElement>) => {
+    if (!host) return
+    const b = e.currentTarget.getBoundingClientRect(), k = scale()
+    drag.current = { dx: (e.clientX - b.left) / k, dy: (e.clientY - b.top) / k, sx: e.clientX, sy: e.clientY, moved: false }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  const move = (e: PointerEvent<HTMLButtonElement>) => {
+    const d = drag.current
+    if (!d || !host) return
+    if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < SLOP) return
+    d.moved = true
+    const h = host.getBoundingClientRect(), k = scale(), b = e.currentTarget
+    const x = Math.min(Math.max((e.clientX - h.left) / k - d.dx, 0), host.offsetWidth - b.offsetWidth)
+    const y = Math.min(Math.max((e.clientY - h.top) / k - d.dy, 0), host.offsetHeight - b.offsetHeight)
+    spot = { x, y }
+    setPos(spot)
+  }
+  const up = () => {
+    const d = drag.current
+    drag.current = null
+    if (d && !d.moved) onRestart()
+  }
+  return (
+    <>
+      <span ref={anchor} hidden />
+      {host && createPortal(
+        <button type="button" className={styles.pill} aria-label={t('proto.restart')}
+          style={pos ? { left: pos.x, top: pos.y, right: 'auto', bottom: 'auto' } : undefined}
+          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null }}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onRestart() } }}>
+          <Icon icon={msRestartAlt} size={16} />
+          <span>{t('proto.restart')}</span>
+        </button>,
+        host,
+      )}
+    </>
+  )
+}
+```
 
 ### `src/flows/rewards/copy.json`
 
@@ -274,7 +403,7 @@ Same information order in all: what you have now (free orders) → what it's wor
   "welcome.claimedEyebrow": "Reward claimed",
   "welcome.claimedFree": "Your free brokerage for the next {orders} orders is active",
   "welcome.claimedWaiver": "Your {amount} brokerage waiver is active",
-  "welcome.done": "Done",
+  "welcome.done": "Complete KYC",
   "save.equation": "{per} × {orders} orders",
   "save.saved": "{amount} saved",
   "save.badge": "Save {amount}",
@@ -282,7 +411,8 @@ Same information order in all: what you have now (free orders) → what it's wor
   "save.heroUnit": "on your next {orders} orders",
   "save.zeroWas": "₹0 brokerage · was {per} per order",
   "save.onNext": "on your next {orders} orders",
-  "save.totalWorth": "Total worth"
+  "save.totalWorth": "Total worth",
+  "proto.restart": "Restart"
 }
 ```
 
@@ -361,25 +491,29 @@ import { msRedeem } from '@l3/icons/material'
 import { useFlowOption } from '../../shared/prototype'
 import type { Flow, Go } from '../types'
 import { Brokerage, type Version } from './screens/Brokerage'
-import { Welcome, type Look, type Reward, type Savings } from './screens/Welcome'
+import { Welcome, type Claim, type EnvStyle, type Look, type Reward, type Savings } from './screens/Welcome'
 
 const VERSION = { id: 'version', default: 'v1' }
 const REWARD = { id: 'reward', default: 'free' }
 const LOOK = { id: 'look', default: 'flat' }
 const SAVINGS = { id: 'savings', default: 'off' }
+const CLAIM = { id: 'claim', default: 'folder' }
+const ENV = { id: 'envelope', default: 'ivory' }
 
 /** The welcome for the reward picked in the panel (or beside the phone). */
 function WelcomePage({ go }: { go: Go }) {
   const reward = useFlowOption('rewards', REWARD.id, REWARD.default) as Reward
   const look = useFlowOption('rewards', LOOK.id, LOOK.default) as Look
   const savings = useFlowOption('rewards', SAVINGS.id, SAVINGS.default) as Savings
-  return <Welcome reward={reward} look={look} savings={savings} onClose={() => go('rewards-02')} onStart={() => go('rewards-02')} />
+  const claim = useFlowOption('rewards', CLAIM.id, CLAIM.default) as Claim
+  const env = useFlowOption('rewards', ENV.id, ENV.default) as EnvStyle
+  return <Welcome reward={reward} look={look} savings={savings} claim={claim} env={env} onClose={() => go('rewards-02')} onStart={() => go('kyc-01')} />
 }
 
 /** The Brokerage page in the version picked in the panel (or beside the phone). */
 function BrokeragePage({ go, orderOpen }: { go: Go; orderOpen?: boolean }) {
   const version = useFlowOption('rewards', VERSION.id, VERSION.default) as Version
-  return <Brokerage key={version} version={version} orderOpen={orderOpen} onBack={() => go('rewards-01')} />
+  return <Brokerage key={version} version={version} orderOpen={orderOpen} onBack={() => go('rewards-01')} onRestart={() => go('rewards-01')} />
 }
 
 export const rewards: Flow = {
@@ -410,6 +544,32 @@ export const rewards: Flow = {
         { value: 'titanium', label: 'Titanium · 3D' },
       ],
       default: LOOK.default,
+      floatOn: ['rewards-01'],
+    },
+    {
+      id: CLAIM.id,
+      label: 'Claim animation',
+      group: 'Welcome reward',
+      values: [
+        { value: 'folder', label: 'Into the folder' },
+        { value: 'envelope', label: 'Into an envelope · seal (Airbnb)' },
+      ],
+      default: CLAIM.default,
+      floatOn: ['rewards-01'],
+    },
+    {
+      id: ENV.id,
+      label: 'Envelope',
+      group: 'Welcome reward',
+      showIf: { claim: ['envelope'] },
+      values: [
+        { value: 'ivory', label: 'E1 · Ivory, gold depth' },
+        { value: 'foil', label: 'E2 · Gold-foil lining' },
+        { value: 'classic', label: 'E3 · Classic V flap' },
+        { value: 'noir', label: 'E4 · Noir & gold' },
+      ],
+      picker: 'dropdown',
+      default: ENV.default,
       floatOn: ['rewards-01'],
     },
     {
@@ -1028,6 +1188,7 @@ import { ProgressBar } from '@l3/components/ProgressBar'
 import { Stack } from '@l3/components/Stack'
 import { Tabs } from '@l3/components/Tabs'
 import { msCheck, msLock } from '@l3/icons/material'
+import { RestartPill } from '../components/RestartPill'
 import { useState, type ReactNode } from 'react'
 import { inr } from '../../../shared/data/format'
 import { Screen } from '../../../shared/ui/Screen'
@@ -1041,6 +1202,8 @@ export type Version = 'v1' | 'v2' | 'v3' | 'v4' | 'v5' | 'v6' | 'v7' | 'v8'
 type Props = {
   version: Version
   onBack: () => void
+  /** Prototype: start the flow again from the welcome reward (the floating Restart pill). */
+  onRestart?: () => void
   /** Open with the order charges sheet up (rewards-03). */
   orderOpen?: boolean
 }
@@ -1276,7 +1439,7 @@ function V8() {
 
 const VERSIONS: Record<Version, () => ReactNode> = { v1: V1, v2: V2, v3: V3, v4: V4, v5: V5, v6: V6, v7: V7, v8: V8 }
 
-export function Brokerage({ version, onBack, orderOpen = false }: Props) {
+export function Brokerage({ version, onBack, onRestart, orderOpen = false }: Props) {
   const Body = VERSIONS[version]
   // "See it on an order": the order charges sheet over this page.
   const [order, setOrder] = useState(orderOpen)
@@ -1287,6 +1450,7 @@ export function Brokerage({ version, onBack, orderOpen = false }: Props) {
       bottom={<ButtonGroup aria-label={t('page.title')}><Button size="lg" variant="secondary" fullWidth onClick={() => setOrder(true)}>{t('how.cta')}</Button></ButtonGroup>}
     >
       <div className={styles.page} data-version={version}>
+        {onRestart && <RestartPill onRestart={onRestart} />}
         <Body />
         <section className={styles.recent} aria-label={t('recent.title')}>
           <h2 className={styles.overline}>{t('recent.title')}</h2>
@@ -2060,6 +2224,245 @@ export function Brokerage({ version, onBack, orderOpen = false }: Props) {
   to { opacity: 0; translate: 0 var(--l3-spacing-08); }
 }
 
+/* ── Claim now · Envelope (Airbnb-style, design ask 8 Dec) ── (0 = the tap) the text and the lines under the card fade
+   out (0–0.3 s); an open envelope rises in from below, its front pocket coming up over the card's lower half while the
+   card lifts a touch and tips back (0.15–0.9 s); card and envelope shrink together to the middle of the screen, the card
+   settling inside (0.55–1.3 s); the flap, open above, swings shut over it (1.05–1.7 s); a lime seal pops onto the flap's
+   tip and its tick draws (1.65–2.2 s); confetti; "Reward claimed" and the new title come into focus; Done rises. Then
+   the sealed envelope sways slowly in 3D. The card keeps its look (flat or titanium 3D) all the way in. */
+.page[data-claim='envelope'][data-claimed] .pass {
+  box-shadow: none;
+  transition: box-shadow 500ms var(--ease-out) 300ms; /* the card's own (titanium: deep) shadow fades as it goes in */
+  animation: envCard 1100ms var(--l3-motion-easing-standard) both;
+}
+
+.page[data-claim='envelope'][data-claimed] .tilt {
+  animation: none;
+  transform: none;
+  pointer-events: none;
+}
+
+.page[data-claim='envelope'][data-claimed] .stage {
+  transform-style: flat;
+  animation:
+    envShrink 700ms var(--l3-motion-easing-standard) 450ms both, /* done before the flap starts folding (1 s) */
+    envSway 7s ease-in-out 2400ms infinite;
+}
+
+.page[data-claim='envelope'][data-claimed] :is(.eyebrow, .title) {
+  animation-delay: 1900ms;
+}
+
+.page[data-claim='envelope'][data-claimed] .title {
+  animation-delay: 1970ms;
+}
+
+.page[data-claim='envelope'] .claimConfetti {
+  --d: 1750ms;
+}
+
+.doneLate {
+  animation-delay: 2200ms;
+}
+
+/* The envelope: a little wider and taller than the card, so the card fits inside it. Back and front are two layers (the
+   card is between them) that rise together. Paper, not UI: it keeps its colours in light and dark mode. Every colour and
+   shape is a variable, so the envelope styles (setting "Envelope", data-env) only swap values:
+   E1 Ivory · gold depth (default) · E2 Gold-foil lining · E3 Classic V flap · E4 Noir & gold.
+   L3 gap: no paper / envelope colours — mixed from L3 white, gold and charcoal. */
+.page[data-claim='envelope'] {
+  --paper: color-mix(in srgb, var(--l3-extra-gold-50) 45%, var(--l3-base-neutral-white-base));
+  --paper-deep: color-mix(in srgb, var(--l3-extra-gold-100) 70%, var(--l3-base-neutral-white-base));
+  --paper-gold: var(--l3-extra-gold-200);
+  --env-back: linear-gradient(180deg, var(--paper-deep), var(--paper) 70%);
+  --env-pocket: linear-gradient(180deg, var(--paper) 0%, var(--paper) 55%, var(--paper-deep) 100%);
+  --env-flap-out: linear-gradient(180deg, var(--paper) 0%, var(--paper) 50%, var(--paper-deep) 100%);
+  --env-flap-in: linear-gradient(0deg, var(--paper), var(--paper-deep));
+  --env-edge: color-mix(in srgb, var(--paper-gold) 70%, transparent);
+  --env-shadow: color-mix(in srgb, var(--l3-extra-gold-800) 18%, transparent);
+  --pocket-top: 48%;
+  --pocket-clip: polygon(0 6%, 3% 0, 97% 0, 100% 6%, 100% 100%, 0 100%);
+  --flap-h: 58%;
+  --flap-clip: polygon(0 0, 100% 0, 100% 80%, 90% 100%, 10% 100%, 0 80%);
+  --seal-top: 56%;
+  --seal-bg: var(--app-rewards-lime);
+  --seal-ring: color-mix(in srgb, var(--app-rewards-lime) 30%, transparent);
+  --seal-ink: var(--app-rewards-pass);
+}
+
+/* E2 Gold-foil lining: the same ivory outside; inside (the back and the flap's underside) a gold foil, light moving
+   across it; a gold seal. */
+.page[data-claim='envelope'][data-env='foil'] {
+  --env-back: linear-gradient(115deg, var(--l3-extra-gold-200), var(--l3-extra-gold-100) 30%, var(--l3-extra-gold-300) 55%, var(--l3-extra-gold-100) 80%, var(--l3-extra-gold-200));
+  --env-flap-in: linear-gradient(115deg, var(--l3-extra-gold-300), var(--l3-extra-gold-100) 45%, var(--l3-extra-gold-200));
+  --seal-bg: radial-gradient(circle at 35% 30%, var(--l3-extra-gold-200), var(--l3-extra-gold-500) 70%);
+  --seal-ring: color-mix(in srgb, var(--l3-extra-gold-300) 35%, transparent);
+  --seal-ink: var(--l3-base-neutral-white-base);
+}
+
+/* E3 Classic V flap (design asks, 8 Dec: silver, not gold; then the gold-foil lining of E2 kept): off-white paper
+   merging into a cool silver toward the folds, lined with gold foil inside (the back and the flap's underside, seen
+   while the flap is open), a pointed flap whose point deepens to silver, and a pocket whose top runs from the corners
+   down to the middle (the card shows in the V); a filled green seal at the point with a large white tick. */
+.page[data-claim='envelope'][data-env='classic'] {
+  --paper: color-mix(in srgb, var(--l3-base-neutral-charcoal-50) 30%, var(--l3-base-neutral-white-base));
+  --paper-deep: color-mix(in srgb, var(--l3-base-neutral-charcoal-200) 55%, var(--l3-base-neutral-white-base));
+  --paper-gold: var(--l3-base-neutral-charcoal-200);
+  --env-back: linear-gradient(115deg, var(--l3-extra-gold-200), var(--l3-extra-gold-100) 30%, var(--l3-extra-gold-300) 55%, var(--l3-extra-gold-100) 80%, var(--l3-extra-gold-200));
+  --env-pocket: linear-gradient(160deg, var(--paper) 0%, var(--paper) 45%, var(--paper-deep) 100%);
+  --env-flap-out: linear-gradient(180deg, var(--paper) 10%, color-mix(in srgb, var(--l3-base-neutral-charcoal-300) 55%, var(--l3-base-neutral-white-base)) 100%); /* silver toward the point, so the V reads over the pocket */
+  --env-flap-in: linear-gradient(115deg, var(--l3-extra-gold-300), var(--l3-extra-gold-100) 45%, var(--l3-extra-gold-200));
+  --env-edge: color-mix(in srgb, var(--l3-base-neutral-charcoal-200) 55%, transparent);
+  --env-shadow: color-mix(in srgb, var(--l3-base-neutral-charcoal-900) 14%, transparent);
+  --pocket-top: 0%;
+  --pocket-clip: polygon(0 2%, 50% 52%, 100% 2%, 100% 100%, 0 100%);
+  --flap-h: 60%;
+  --flap-clip: polygon(0 0, 100% 0, 52% 98%, 50% 100%, 48% 98%);
+  --seal-top: 58%;
+  --seal-bg: var(--l3-surface-accent-success-default);
+  --seal-ring: color-mix(in srgb, var(--l3-surface-accent-success-default) 22%, transparent);
+  --seal-ink: var(--l3-base-neutral-white-base);
+  --seal-size: var(--l3-size-64);
+  --tick-size: var(--l3-size-40);
+}
+
+/* E4 Noir & gold: a charcoal envelope with gold edges and a gold lining; the lime seal. Goes with the titanium card. */
+.page[data-claim='envelope'][data-env='noir'] {
+  --paper: var(--l3-base-neutral-charcoal-800);
+  --paper-deep: var(--l3-base-neutral-charcoal-900);
+  --paper-gold: var(--l3-extra-gold-300);
+  --env-back: linear-gradient(180deg, var(--l3-extra-gold-300), var(--l3-extra-gold-100) 45%, var(--l3-extra-gold-200));
+  --env-flap-in: linear-gradient(0deg, var(--l3-extra-gold-100), var(--l3-extra-gold-300));
+  --env-edge: var(--l3-extra-gold-300);
+  --env-shadow: color-mix(in srgb, var(--l3-base-neutral-black-base) 45%, transparent);
+}
+
+.env {
+  position: absolute;
+  inset: -9% -4% -6%;
+  pointer-events: none;
+  animation: envRise 750ms var(--l3-motion-easing-decelerate) 150ms both;
+}
+
+.envBack {
+  border-radius: var(--l3-radius-12);
+  background: var(--env-back);
+  /* A soft, wide shadow (design ask, 8 Dec: not harsh): a faint contact shadow and a broad, very light one under it. */
+  box-shadow:
+    inset 0 0 0 1px var(--env-edge),
+    0 var(--l3-spacing-02) var(--l3-spacing-06) color-mix(in srgb, var(--env-shadow) 60%, transparent),
+    0 var(--l3-spacing-24) var(--l3-spacing-48) calc(-1 * var(--l3-spacing-12)) color-mix(in srgb, var(--env-shadow) 70%, transparent);
+}
+
+.envFront {
+  perspective: 1100px; /* wide, so the flap's point doesn't balloon toward the viewer as it folds */
+}
+
+/* The front pocket: its top corners folded in a little (E3: a V), a gold edge along its top and a warmer, deeper tone
+   toward the bottom; the card's top shows above it until the flap closes, as in the Airbnb reference. */
+.envPocket {
+  position: absolute;
+  inset: var(--pocket-top) 0 0;
+  border-radius: var(--l3-radius-04) var(--l3-radius-04) var(--l3-radius-12) var(--l3-radius-12);
+  clip-path: var(--pocket-clip);
+  background: var(--env-pocket);
+  box-shadow: inset 0 1px 0 var(--env-edge), inset 0 calc(-1 * var(--l3-spacing-06)) var(--l3-spacing-12) calc(-1 * var(--l3-spacing-06)) var(--env-shadow);
+}
+
+/* The flap: hinged on the envelope's top edge; open, it stands up above the envelope (its inside showing), then swings
+   down over the card. */
+.envFlap {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--flap-h);
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: envFlap 850ms cubic-bezier(0.45, 0, 0.2, 1) 1000ms both; /* one smooth in-out fold (was 650 ms, sharper) */
+}
+
+.flapOut,
+.flapIn {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--l3-radius-12) var(--l3-radius-12) var(--l3-radius-08) var(--l3-radius-08);
+  clip-path: var(--flap-clip); /* sides reach past the pocket's top, so no card shows at the corners */
+  backface-visibility: hidden;
+}
+
+.flapOut {
+  background: var(--env-flap-out);
+}
+
+.flapIn {
+  transform: rotateX(180deg);
+  background: var(--env-flap-in);
+}
+
+/* The seal: a disc at the flap's tip (lime, or gold wax in E2 / E3), popping in; its tick draws from left to right. */
+.seal {
+  position: absolute;
+  inset: var(--seal-top) auto auto 50%;
+  display: grid;
+  place-items: center;
+  width: var(--seal-size, var(--l3-size-48));
+  height: var(--seal-size, var(--l3-size-48));
+  border-radius: var(--l3-radius-full);
+  background: var(--seal-bg);
+  box-shadow: 0 0 0 var(--l3-spacing-06) var(--seal-ring), var(--l3-shadow-elevation-medium);
+  translate: -50% -50%;
+  transform: translateZ(1px);
+  animation: tickIn 450ms var(--spring) 1800ms both;
+}
+
+.seal svg {
+  width: var(--tick-size, var(--l3-size-24));
+  height: var(--tick-size, var(--l3-size-24));
+}
+
+.seal path {
+  fill: none;
+  stroke: var(--seal-ink);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: tickDraw 380ms var(--ease-out) 2050ms forwards;
+}
+
+/* The card lifts a touch and tips back as the envelope comes up under it, then settles into it. */
+@keyframes envCard {
+  0% { transform: none; }
+  35% { transform: translateY(-6%) rotateX(10deg); }
+  100% { transform: translateY(2%) rotateX(0deg); }
+}
+
+@keyframes envRise {
+  0% { opacity: 0; translate: 0 140%; }
+  25% { opacity: 1; }
+  100% { opacity: 1; translate: 0 0; }
+}
+
+@keyframes envShrink {
+  to { scale: 0.7; translate: 0 var(--l3-spacing-24); }
+}
+
+/* Sealed: a slow 3D sway, so it reads as a real envelope. */
+@keyframes envSway {
+  0%, 100% { transform: perspective(800px) rotateX(0deg) rotateY(0deg); }
+  30% { transform: perspective(800px) rotateX(6deg) rotateY(-8deg); }
+  65% { transform: perspective(800px) rotateX(-4deg) rotateY(7deg); }
+}
+
+/* Hidden (visibility, not opacity: an opacity animation flattens the flap's 3D, showing its outside instead of the
+   lining) until it starts folding. */
+@keyframes envFlap {
+  0% { visibility: hidden; transform: rotateX(180deg); }
+  0.1% { visibility: visible; transform: rotateX(180deg); }
+  100% { visibility: visible; transform: rotateX(0deg); }
+}
+
 /* ── The celebration ── confetti over the whole screen, above everything, never in the way of a tap. */
 .confetti {
   position: absolute;
@@ -2167,7 +2570,7 @@ export function Brokerage({ version, onBack, orderOpen = false }: Props) {
   .glow { opacity: 0.18; }
   .tilt { transition: none; }
   .holo { display: none; }
-  .tick path { stroke-dashoffset: 0; }
+  .tick path, .seal path { stroke-dashoffset: 0; }
   .sweep2 { display: none; }
 }
 ```
@@ -2199,6 +2602,11 @@ export type Reward = 'free' | 'waiver'
 /** The card: a flat pass, or a real-looking 3D titanium card (thickness, depth, a holographic shimmer). (Silver, Lime
  *  metal and Frosted glass were tried and removed, 8 Dec.) */
 export type Look = 'flat' | 'titanium'
+/** What Claim now plays: the card goes back into the folder (folder), or Airbnb-style into an envelope that seals
+    with a tick (envelope). */
+export type Claim = 'folder' | 'envelope'
+/** The envelope's style: E1 ivory with gold depth, E2 gold-foil lining, E3 classic V flap, E4 noir & gold. */
+export type EnvStyle = 'ivory' | 'foil' | 'classic' | 'noir'
 /** How the saving is shown (free orders): not at all, as an equation in the card's foot, as a badge on the card, as
  *  the card's hero figure, or as a strip under the card. */
 export type Savings = 'off' | 'equation' | 'badge' | 'hero' | 'strip'
@@ -2206,7 +2614,7 @@ const SAVED = BROKERAGE.others * freeOrders.total
 /** The lime sweep that opens the page, before the card (Welcome.module.css --s). */
 const SWEEP_MS = 1400
 
-type Props = { reward: Reward; look?: Look; savings?: Savings; onClose: () => void; onStart: () => void }
+type Props = { reward: Reward; look?: Look; savings?: Savings; claim?: Claim; env?: EnvStyle; onClose: () => void; onStart: () => void }
 
 const rupees = (n: number) => inr(n, 0)
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -2392,13 +2800,14 @@ function WaiverBelow() {
   )
 }
 
-export function Welcome({ reward, look = 'flat', savings = 'off', onClose, onStart }: Props) {
+export function Welcome({ reward, look = 'flat', savings = 'off', claim = 'folder', env = 'ivory', onClose, onStart }: Props) {
+  const envelope = claim === 'envelope'
   const offset = SWEEP_MS
   // Tapping the pass replays the reveal (a new key restarts every animation).
   const [run, setRun] = useState(0)
   const free = reward === 'free'
   // Claim now plays the intro in reverse: the card goes back into the folder, the cover closes over it, a tick draws on
-  // it and the page says the reward is active; the button becomes Done (→ the Brokerage page).
+  // it and the page says the reward is active; the button becomes Complete KYC (→ KYC, kyc-01).
   const [claimed, setClaimed] = useState(false)
   const replay = () => { setClaimed(false); setRun((n) => n + 1) }
   // Tilt: up to 8° each way from where the pointer sits on the card; the sheen moves to the same spot.
@@ -2424,12 +2833,12 @@ export function Welcome({ reward, look = 'flat', savings = 'off', onClose, onSta
         // One action (design ask, 8 Dec): Claim now. "See how it works" is archived — the Brokerage page explains it.
         <ButtonGroup aria-label={t('welcome.cta')} className={styles.dock}>
           {claimed
-            ? <Button key="done" size="lg" fullWidth className={styles.doneBtn} onClick={onStart}>{t('welcome.done')}</Button>
+            ? <Button key="done" size="lg" fullWidth className={`${styles.doneBtn} ${envelope ? styles.doneLate : ''}`} onClick={onStart}>{t('welcome.done')}</Button>
             : <Button size="lg" fullWidth onClick={() => setClaimed(true)}>{t('welcome.cta')}</Button>}
         </ButtonGroup>
       }
     >
-      <div key={`${reward}-${run}`} className={styles.page} data-reward={reward} data-look={look} data-claimed={claimed || undefined}>
+      <div key={`${reward}-${run}`} className={styles.page} data-reward={reward} data-look={look} data-claim={claim} data-env={env} data-claimed={claimed || undefined}>
         <span data-edge-to-edge="" hidden />
         <Sweep />
         <Confetti />
@@ -2443,11 +2852,13 @@ export function Welcome({ reward, look = 'flat', savings = 'off', onClose, onSta
         <div className={styles.stage}>
           <span className={styles.glow} aria-hidden="true" />
           {/* Claimed: the folder comes back, open — its base behind the card (the cover and the tick are drawn over it). */}
-          {claimed && (
+          {claimed && !envelope && (
             <span className={`${styles.cfolder} ${styles.cBase}`} aria-hidden="true">
               <span className={styles.folderBase}><span className={styles.pocket} /></span>
             </span>
           )}
+          {/* Envelope claim: the envelope's back, behind the card (its front pocket, flap and seal are drawn over it). */}
+          {claimed && envelope && <span className={`${styles.env} ${styles.envBack}`} aria-hidden="true" />}
           <Sparks />
           {/* Apple Wallet: the card tilts toward the finger (or cursor) and its sheen follows; at rest it floats. */}
           <span className={styles.tilt} onPointerMove={tilt} onPointerLeave={untilt} onPointerCancel={untilt}>
@@ -2462,7 +2873,19 @@ export function Welcome({ reward, look = 'flat', savings = 'off', onClose, onSta
             {free ? <FreePass run={run} offset={offset} savings={savings} /> : <WaiverPass run={run} offset={offset} />}
           </button>
           </span>
-          {claimed && (
+          {claimed && envelope && (
+            <span className={`${styles.env} ${styles.envFront}`} aria-hidden="true">
+              <span className={styles.envPocket} />
+              <span className={styles.envFlap}>
+                <span className={styles.flapOut} />
+                <span className={styles.flapIn} />
+              </span>
+              <span className={styles.seal}>
+                <svg viewBox="0 0 24 24" width="24" height="24"><path d="M6 12.5l4 4 8-9" /></svg>
+              </span>
+            </span>
+          )}
+          {claimed && !envelope && (
             <span className={`${styles.cfolder} ${styles.cTop}`} aria-hidden="true">
               <span className={`${styles.folderCover} ${styles.cCover}`}>
                 <span className={styles.coverOut} />

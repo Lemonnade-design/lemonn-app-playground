@@ -39,6 +39,8 @@
   ],
   "files": [
     "src/flows/rewards/README.md",
+    "src/flows/rewards/components/RestartPill.module.css",
+    "src/flows/rewards/components/RestartPill.tsx",
     "src/flows/rewards/copy.json",
     "src/flows/rewards/copy.ts",
     "src/flows/rewards/data.ts",
