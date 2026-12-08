@@ -983,10 +983,12 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-08 — Home: the Commodity tab's icon and label now slide together (one row, `CommodityTabFace`), a plain slide up (ease in-out, 250 ms, no snap), centred in the tab, each step 0.8 s; the V2 tag slides in the same way.
+- 2026-12-08 — Home: the Commodity tab's label follows its icon: Commodity → Gold → Silver → Crude oil → Live till 11:30.
 - 2026-12-08 — Home: the Commodity tab's icons only slide in and out (ease in-out), no fade.
 - 2026-12-08 — Home: the P&L hero no longer shows the % change tag under the amount (the user).
 - 2026-12-08 — Home: setting "Commodity tab · live": V1 · Label (default; the tab's icon and label become the green dot and "Live till 11:30") or V2 · Tag (the tab shows one green L3 Tag, tertiary success, with the dot and the text, popping in).
-- 2026-12-08 — Home: the Commodities tab icon cycles through commodity assets (its own commodities icon → gold → silver → crude oil, the feed's commodity art; natural gas dropped), each rolling up into place every 1 s (4 s for the four icons) (`components/CommodityTabIcon`); still under reduced motion. The tab's label reads "Commodity" (was "Commodities"). The cycle ends on a green dot (steady, a ring scaling out behind it) with the label "Live till 11:30" (3 s), then starts again (tabs on top, V2; the archived ribbon tabs cycle the icons only).
+- 2026-12-08 — Home: the Commodities tab icon cycles through commodity assets (its own commodities icon → gold → silver → crude oil, the feed's commodity art; natural gas dropped), each rolling up into place every 0.5 s (`components/CommodityTabIcon`); still under reduced motion. The tab's label reads "Commodity" (was "Commodities"). The cycle ends on a green dot (steady, a ring scaling out behind it) with the label "Live till 11:30" (3 s), then starts again (tabs on top, V2; the archived ribbon tabs cycle the icons only).
 - 2026-12-04 — Header audit (the user: Stocks and F&O home headers should share one layout): the hero is 24 under the tabs, 24 between its content (P&L or status card) and its bottom row (ticker / index cards), 16 at its foot, and the first section starts 24 below it, on both homes and every state. F&O: foot 20 → 16; Equity and Commodities shortcuts lost an extra 8 (were 32 below the hero).
 - 2026-12-04 — KYC audit against prod: before the stocks KYC is done, F&O / Commodities can't be activated — Activate opens the new “can't activate yet” sheet (worded by the stocks KYC status) instead of the activation sheet; the segment card shows its own status (Not started, or In review / Proof received) instead of always “in review”; the F&O & Commodities setting now also shows under KYC pending.
 - 2026-12-04 — KYC card: now the shared `KycStateCard` (the Stocks home's card: tint, white panel, benefit carousel). Cash card has an in-progress state (teal, % ring as prod); once the KYC is submitted but not done, the F&O / MCX card shows under review.
@@ -9130,6 +9132,67 @@ export function BreakevenIcon({ variant, className }: BreakevenIconProps) {
     transform: translateY(-100%);
   }
 }
+
+/* ── The whole tab face (CommodityTabFace): icon + label in one row that rolls. The box clips only top and bottom, so a
+   wider outgoing label isn't cut at the sides. Height fits the tag (V2). */
+.face {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: var(--l3-size-24);
+  overflow-x: visible;
+  overflow-y: clip;
+  font: var(--tab-font, var(--l3-text-label-14));
+}
+
+.row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tab-gap, var(--l3-spacing-04));
+  height: 100%;
+  white-space: nowrap;
+}
+
+.rowIcon {
+  display: inline-flex;
+  flex: none;
+  width: var(--l3-icon-size-16);
+  height: var(--l3-icon-size-16);
+}
+
+.rowIcon > * {
+  width: 100%;
+  height: 100%;
+}
+
+/* The outgoing row is centred on the incoming one (8 Dec, the user: content centre-aligned), whatever their widths. */
+.rowOut {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  animation: rowOut var(--l3-motion-duration-medium) ease-in-out both;
+}
+
+/* In: a plain slide up, ease in-out (8 Dec, the user: no snap). FLAG · L3 gap: no ease-in-out easing token. */
+.rowIn {
+  animation: rollIn var(--l3-motion-duration-medium) ease-in-out both;
+}
+
+@keyframes rowOut {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translate(-50%, -100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rowIn,
+  .rowOut {
+    animation: none;
+  }
+}
 ```
 
 ### `src/flows/fno/components/CommodityTabIcon.tsx`
@@ -9139,7 +9202,7 @@ export function BreakevenIcon({ variant, className }: BreakevenIconProps) {
  * The Commodity tab's icon, cycling through commodity assets (8 Dec, the user): the tab's own commodities icon → gold →
  * silver → crude oil → a green "live" dot with a ring scaling out (while the tab reads "Live till 11:30") → back, using the
  * commodity art from the Commodities feed (the shortcut circles). Each one rolls up into the 16 box as the last rolls out,
- * every 1 s — the four icons take 4 s together — and the live step stays 3 s, long enough to read. Reduced motion: the commodities icon only, still.
+ * every 0.8 s — and the live step stays 3 s, long enough to read. Reduced motion: the commodities icon only, still.
  *
  * The tab's label has to change with the live step, and Tabs takes a plain string label, so the tab row owns the cycle:
  * it calls `useCommodityCycle()` and passes the tick here and `isLiveStep(tick)` to pick the label. Without a tick (the
@@ -9148,6 +9211,7 @@ export function BreakevenIcon({ variant, className }: BreakevenIconProps) {
  */
 import { useEffect, useState } from 'react'
 import { MaskIcon } from '@l3/components/MaskIcon'
+import { Tag } from '@l3/components/Tag'
 import gold from '../commodities/assets/gold.png'
 import silver from '../commodities/assets/silver.png'
 import crudeOil from '../commodities/assets/crude-oil.png'
@@ -9156,13 +9220,18 @@ import styles from './CommodityTabIcon.module.css'
 /** The commodity art, after the tab's own icon (8 Dec, the user: the feed's shortcut art). */
 const ASSETS = [gold, silver, crudeOil] // natural gas dropped (8 Dec, the user)
 /** How long each icon stays, in ms; the live step stays longer so "Live till 11:30" can be read. */
-const HOLD_MS = 1000 // 4 icon steps × 1 s = 4 s in all (8 Dec, the user)
+const HOLD_MS = 800 // each icon (and its label) 0.8 s (8 Dec, the user; was 0.5 s)
 const LIVE_HOLD_MS = 3000
 /** Steps: 0 the tab's icon, 1–3 the art, 4 live. */
 const LIVE_STEP = ASSETS.length + 1
 const STEPS_WITH_LIVE = ASSETS.length + 2
 
 const stepOf = (tick: number, withLive: boolean) => tick % (withLive ? STEPS_WITH_LIVE : STEPS_WITH_LIVE - 1)
+
+/** What the tab's label says at this tick (8 Dec, the user: the label follows the icon). */
+export type CommodityLabel = 'base' | 'gold' | 'silver' | 'crudeOil' | 'live'
+const LABELS: CommodityLabel[] = ['base', 'gold', 'silver', 'crudeOil', 'live']
+export const labelAt = (tick: number): CommodityLabel => LABELS[stepOf(tick, true)]
 
 /** True while the tab should read "Live till 11:30". */
 export const isLiveStep = (tick: number) => stepOf(tick, true) === LIVE_STEP
@@ -9200,6 +9269,45 @@ export function CommodityTabIcon({ base, tick: givenTick }: {
     <span className={styles.slot} aria-hidden="true">
       {tick > 0 && draw(stepOf(tick - 1, withLive), `out${tick}`, styles.out)}
       {draw(stepOf(tick, withLive), `in${tick}`, tick > 0 ? styles.in : undefined)}
+    </span>
+  )
+}
+
+/**
+ * The whole Commodity tab face (F&O home V2 tabs, 8 Dec, the user): the icon AND its label slide together, the new row
+ * sliding up from below as the old row slides out the top, both centred in the tab. Tabs only takes a
+ * string label, so the tab row puts this in the Tab's badge slot and hides its own label visually (kept for screen
+ * readers). With `liveTag` (Commodity tab · live V2) the live row is one green tag instead of the dot + text.
+ */
+export function CommodityTabFace({ base, tick, labelFor, liveTag = false }: {
+  base: string
+  tick: number
+  /** The label for a step ('base' | 'gold' | … | 'live'). */
+  labelFor: (step: CommodityLabel) => string
+  liveTag?: boolean
+}) {
+  const row = (t: number, key: string, className?: string) => {
+    const step = stepOf(t, true)
+    const label = labelFor(LABELS[step])
+    return (
+      <span key={key} className={[styles.row, className].filter(Boolean).join(' ')}>
+        {step === LIVE_STEP && liveTag
+          ? <Tag variant="tertiary" color="success" size="sm" iconLeft={<LiveDot />}>{label}</Tag>
+          : <>
+              <span className={styles.rowIcon}>
+                {step === 0 ? <MaskIcon src={base} />
+                  : step === LIVE_STEP ? <LiveDot />
+                  : <img src={ASSETS[step - 1]} alt="" className={styles.art} />}
+              </span>
+              <span className={styles.rowLabel}>{label}</span>
+            </>}
+      </span>
+    )
+  }
+  return (
+    <span className={styles.face} aria-hidden="true">
+      {tick > 0 && row(tick - 1, `out${tick}`, styles.rowOut)}
+      {row(tick, `in${tick}`, tick > 0 ? styles.rowIn : undefined)}
     </span>
   )
 }
@@ -9648,26 +9756,19 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
 .tabs [role='tablist'] > [role='tab'][aria-selected='true'] .tabIcon {
   color: var(--l3-content-primary);
 }
-/* Commodity tab · live V2: the green tag alone; the Tab's (empty) label span is hidden so the tag sits centred. It pops in. */
-.tabs [role='tablist'] > [role='tab']:has(> .liveTag) > :not(.liveTag) {
-  display: none;
+/* The Commodity tab: its sliding face (icon + label) in the badge slot; the Tab's own label is kept for screen readers
+   only (visually hidden), so the face is what shows. */
+.tabs [role='tablist'] > [role='tab']:has(> .commodityFace) > :first-child:not(.commodityFace) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.liveTag {
-  animation: liveTagIn var(--l3-motion-duration-medium) var(--l3-motion-easing-ai-pop) both;
-}
-
-@keyframes liveTagIn {
-  from {
-    opacity: 0;
-    transform: translateY(50%) scale(0.9);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .liveTag {
-    animation: none;
-  }
+.commodityFace {
+  display: inline-flex;
 }
 
 .tabIcon {
@@ -9931,7 +10032,7 @@ import { Tag } from '@l3/components/Tag'
 import { msArrowOutward } from '@l3/icons/material'
 import { DashEntry } from '../../../shared/ui/dash/DashEntry'
 import { MarketIndices } from './Overview'
-import { CommodityTabIcon, LiveDot, isLiveStep, useCommodityCycle } from './CommodityTabIcon'
+import { CommodityTabFace, labelAt, useCommodityCycle } from './CommodityTabIcon'
 import { useFlowOption } from '../../../shared/prototype'
 import { SearchWalletActions } from '../../../shared/ui/TopBarAction'
 import { heroIndices, heroPnl } from '../data'
@@ -9963,6 +10064,8 @@ const ZING_DELAY_MS = 500
 /** Equity / Commodities / Strategies as underline tabs in equal thirds, each with its product icon (V1's), under the top
  * bar (Stocks' IN / US tabs). */
 const productIcon: Record<Product, string> = { equity, commodities, strategies }
+const commodityLabel = (step: ReturnType<typeof labelAt>) =>
+  step === 'base' ? t('commodities') : step === 'live' ? t('v2.commodityLive') : t(`v2.commodityTab.${step}`)
 export function ProductTabsV2({ value, onChange, children }: { value: Product; onChange: (product: Product) => void; children?: ReactNode }) {
   const tick = useCommodityCycle()
   // How the Commodity tab shows "Live till 11:30" at the end of its cycle (8 Dec, the user): V1 the tab's own icon and
@@ -9979,16 +10082,17 @@ export function ProductTabsV2({ value, onChange, children }: { value: Product; o
         onChange={(next) => onChange(next as Product)}
         items={(['equity', 'commodities', 'strategies'] as const).map((product) => ({
           value: product,
-          ...(product === 'commodities' && isLiveStep(tick) && liveTag
+          ...(product === 'commodities'
             ? {
-                // V2: no icon or label, only the green tag (in the Tab's badge slot; the empty label is hidden in CSS).
-                label: '',
-                badge: <Tag key={tick} variant="tertiary" color="success" size="sm" iconLeft={<LiveDot />} className={styles.liveTag}>{t('v2.commodityLive')}</Tag>,
+                // The Commodity tab (8 Dec, the user): icon and label cycle together — Commodity → Gold → Silver →
+                // Crude oil → Live till 11:30 — sliding with a snap. The face sits in the badge slot; the plain label
+                // (the same text) stays for screen readers, hidden on screen.
+                label: commodityLabel(labelAt(tick)),
+                badge: <span className={styles.commodityFace}><CommodityTabFace base={commodities} tick={tick} labelFor={commodityLabel} liveTag={liveTag} /></span>,
               }
             : {
-                // V1: the Commodity tab ends its icon cycle on "Live till 11:30" with the green live dot (8 Dec, the user).
-                label: product === 'commodities' && isLiveStep(tick) ? t('v2.commodityLive') : t(product),
-                iconLeft: <span className={styles.tabIcon}>{product === 'commodities' ? <CommodityTabIcon base={commodities} tick={tick} /> : <MaskIcon src={productIcon[product]} />}</span>,
+                label: t(product),
+                iconLeft: <span className={styles.tabIcon}><MaskIcon src={productIcon[product]} /></span>,
               }),
         }))}
       />
@@ -11337,6 +11441,9 @@ function addMinutes(start: string, add: number) {
   "equity": "Equity",
   "commodities": "Commodity",
   "v2.commodityLive": "Live till 11:30",
+  "v2.commodityTab.gold": "Gold",
+  "v2.commodityTab.silver": "Silver",
+  "v2.commodityTab.crudeOil": "Crude oil",
   "strategies": "Strategies",
   "us.eyebrow": "US MARKETS •",
   "us.live": "LIVE",
