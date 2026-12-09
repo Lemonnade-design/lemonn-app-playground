@@ -307,6 +307,7 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 ### Changelog
 - 9 Dec: Indian order pad — the US pad's Amount ⇄ Shares switch (₹ in amount mode; it opens on shares); share chips +10 / +50 / +100 / +200; validity is off the pad and in the "Advance options" sheet (two cards: Validity, the whole card one tap, with a line on what it means and the value ⇕ cycling Day → Instant → Year as the order allows; Disclosed quantity, a switch that opens the shares shown in the same card; Apply sets both). A changed validity gets its own card (Edit opens the sheet, Delete goes back to the default), and the Advance options pill stays under the cards.
 - 9 Dec: Indian order pad — the Buy / Sell button always says the quantity ("Buy 21 qty"), in the amount mode too (the whole shares the amount buys); the short-of-balance "Buy N qty" is in shares there as well.
+- 9 Dec: Indian order pad — a changed validity no longer gets its own card on the pad: a dot (L3 Badge, discover) on the top-right of the Advance options icon says it is set; the disclosed quantity keeps its card.
 - 1 Dec: Indian orders — "Load more" is a Small secondary button (the user's call; differs from the app's Large-button rule). 12 more space above "Active SIPs (n)".
 - 1 Dec: DASH note strip has no right margin — it runs to the card's right edge; Place at market stays 16 in, in line with the figures above.
 - 1 Dec: Indian order card DASH note — the green tint now fades into surface default instead of the grey footer fill, so it blends with the card.
@@ -41376,6 +41377,7 @@ export const IN_DETAILS_STATES: { value: string; label: string }[] = [
 // FLAG: copy hard-coded like the rest of the pad (no copy.ts in this flow yet).
 import { useEffect, useState } from 'react'
 import { BottomSheet, BottomSheetHeader } from '@l3/components/BottomSheet'
+import { Badge } from '@l3/components/Badge'
 import { Button } from '@l3/components/Button'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
 import { Icon } from '@l3/components/Icon'
@@ -41415,13 +41417,11 @@ export function DisclosedQtyControl({ orderQty, validity }: { orderQty: number; 
     : disclosed > orderQty ? `More than your order of ${qtyText(orderQty)}`
       : disclosed < minFor(orderQty) ? `At least ${qtyText(minFor(orderQty))} (10% of your order)`
         : null
-  // Validity has a card too (9 Dec, the user) once it is set to something other than the order type's default.
-  const validityCard = validity && validity.value !== validity.defaultValue ? validity : null
+  // A changed validity has no card (9 Dec, the user, replacing that day's card): a dot on the Advance options pill says
+  // something in there is set away from the order type's default.
+  const validityChanged = Boolean(validity && validity.value !== validity.defaultValue)
   return (
     <>
-      <Reveal show={Boolean(validityCard)} space="16">
-        <AppliedCard label="Validity" value={validityCard?.label ?? ''} name="validity" onEdit={() => setSheetOpen(true)} onRemove={() => validity?.onChange(validity.defaultValue)} />
-      </Reveal>
       <Reveal show={disclosed !== null} space="16">
         <Stack gap="04">
           <AppliedCard label="Disclosed quantity" value={qtyText(disclosed ?? 0)} of={`of ${qtyText(orderQty)} QTY`} error={Boolean(error)} name="disclosed quantity" onEdit={() => setSheetOpen(true)} onRemove={() => setDisclosed(null)} />
@@ -41430,7 +41430,8 @@ export function DisclosedQtyControl({ orderQty, validity }: { orderQty: number; 
       </Reveal>
       {/* The pill stays under the cards (9 Dec, the user): with a disclosed quantity set, validity is still one tap away. */}
       <Reveal show space="16" align="center" className={styles.tight}>
-        <Tab appearance="pill" size="md" emphasis="tertiary" action raised="none" className={styles.pill} iconLeft={<Icon icon={msTune} size={16} />} onClick={() => setSheetOpen(true)}>
+        {/* The dot sits on the icon's top-right (9 Dec, the user). */}
+        <Tab appearance="pill" size="md" emphasis="tertiary" action raised="none" className={styles.pill} iconLeft={<Badge dot={validityChanged} color="discover" label={`Validity: ${validity?.label ?? ''}`}><Icon icon={msTune} size={16} /></Badge>} onClick={() => setSheetOpen(true)}>
           Advance options
         </Tab>
       </Reveal>
@@ -41447,7 +41448,7 @@ export function DisclosedQtyControl({ orderQty, validity }: { orderQty: number; 
   )
 }
 
-/** An applied option as one card row: label over the value, Edit · Remove at the right (icons only, neutral primary,
+/** An applied option (the disclosed quantity) as one card row: label over the value, Edit · Remove at the right (icons only, neutral primary,
  *  27 Nov, user). A button row (data-button-row), so L3 draws each ghost as a full 40 × 40 Medium button. */
 function AppliedCard({ label, value, of, error = false, name, onEdit, onRemove }: { label: string; value: string; of?: string; error?: boolean; name: string; onEdit: () => void; onRemove: () => void }) {
   return (

@@ -500,6 +500,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-08 — The claim sheet moved to src/shared/ui/DepositClaimSheet (its own copy file) so the INR wallet can open it too: a new user (KYC completed, no money) sees ₹0 in the wallet, Profile and Indian portfolio, and the wallet's Deposit opens the claim sheet → Payment options (deposit-31).
 - 2026-12-08 · Reward sheet V8 · Stamp and Claim sheet V3 · Keypad panel are final for now (the user): the Reward sheet look and Claim sheet look settings are gone (beside the phone and on the phone's Home pill, which keeps only ↻). V1–V6 reward sheets and the V2 slider claim sheet moved to stocks/archive (nothing imports them); V1 · Keypad stays in the shared claim sheet as look="keypad".
 - 2026-12-09 · Stock page: the NSE / BSE switch beside the advanced-chart button is a Tertiary Small button with the ⇕ icon (was a subtle Select), matching the chart button.
+- 2026-12-09 · **Final: First deposit offer is V5 · Reward story.** V1 · Card, V2 · Dark banner, V3 · Story, V4 · Claim reward and V6 · Coupon reel moved to `archive/` (DepositOfferCard, DepositOfferBanner, DepositOfferStory, DepositClaimCard, DepositCouponReel); the setting is gone. `useCountUp` moved out of DepositOfferCard into `components/useCountUp.ts`.
 - 2026-12-07 · Claim sheet: the picked amount card shows only a dark edge; its band stays grey (was filled black).
 - 2026-12-07 · Claim sheet: 4 more under the amount (68 to the ticket); Home dims more behind it (scrim 75% black, L3's is 60%; L3 gap).
 - 2026-12-07 · Claim sheet spacing matched to the Figma: 40 above the amount, 64 from the amount to the ticket, 40 from the orders line to the cards, the cards full width (360) with 12 between them, 24 below.
@@ -970,6 +971,286 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 
 
 ## Source — this flow
+
+### `src/flows/stocks/archive/DepositClaimCard.module.css`
+
+```css
+/*
+ * First-deposit offer V4, the claim card (DepositClaimCard.tsx). A poster: one big figure on the left, the ticket on a
+ * turning green burst on the right, bleeding off the card's edge. Light: the page's surface with a faint green and lime
+ * wash and a hairline, like V3. The ticket is on the brand lime (the brand button's own colours, which read in both
+ * modes). FLAG: hand-made card, burst, ticket and sparkles (no L3 promo banner). Tokens only.
+ */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-12);
+  overflow: hidden;
+  padding: var(--l3-spacing-16);
+  border-radius: var(--l3-radius-16);
+  background:
+    radial-gradient(90% 120% at 100% 0%, var(--l3-surface-accent-success-light), transparent 70%),
+    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--l3-surface-accent-brand-light) 60%, transparent), transparent 70%),
+    var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light);
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-04);
+  margin: 0;
+  color: var(--l3-content-accent-success-default);
+  font: var(--l3-text-heading-12);
+}
+
+/* The figure and the ticket share one row; the ticket's burst runs off the card's right edge. */
+.stage {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+}
+
+/* "Welcome reward" sits right above the figure, in the same column (4 Dec, the user: no line of its own). */
+.text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-06);
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.amount {
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-36);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.noun {
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-18);
+  white-space: nowrap;
+}
+
+.art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-right: var(--l3-spacing-08);
+  padding-block: var(--l3-spacing-12);
+}
+
+/* Rays behind the ticket, fading out from its centre (the mask is alpha only; black is not a colour on screen). */
+.burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--l3-spacing-96) * 2);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -1) 0 0 calc(var(--l3-spacing-96) * -1);
+  border-radius: var(--l3-radius-full);
+  background: repeating-conic-gradient(var(--l3-surface-accent-success-light) 0 9deg, transparent 9deg 18deg);
+  -webkit-mask: radial-gradient(closest-side, black 30%, transparent);
+  mask: radial-gradient(closest-side, black 30%, transparent);
+}
+
+/* The ticket: a coupon with a notch on each side. */
+.ticket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--l3-spacing-10) var(--l3-spacing-20);
+  border-radius: var(--l3-radius-12);
+  background: var(--l3-button-brand-surface);
+  color: var(--l3-button-brand-content);
+  transform: rotate(-8deg);
+  -webkit-mask:
+    radial-gradient(circle var(--l3-spacing-06) at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-06) at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--l3-spacing-06) at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-06) at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
+}
+
+.ticketValue {
+  font: var(--l3-text-heading-36);
+}
+
+.ticketLabel {
+  font: var(--l3-text-label-12);
+  white-space: nowrap;
+}
+
+.spark {
+  position: absolute;
+  color: var(--l3-content-accent-success-default);
+  font: var(--l3-text-heading-14);
+}
+
+.spark[data-n='1'] { top: 0; right: calc(var(--l3-spacing-04) * -1); }
+.spark[data-n='2'] { bottom: 0; left: calc(var(--l3-spacing-04) * -1); font: var(--l3-text-heading-12); }
+.spark[data-n='3'] { top: var(--l3-spacing-08); left: 0; font: var(--l3-text-description-10); }
+
+/* ── Motion: once when first uncovered; held while covered; off with reduced motion. ── */
+.eyebrow,
+.hero,
+.cta {
+  animation: claimRise var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) both;
+}
+
+.hero { animation-delay: 60ms; }
+.cta { animation-delay: 160ms; }
+
+/* The ticket drops in, then keeps a slow float; the burst turns; the sparkles twinkle. */
+.ticket {
+  animation:
+    ticketIn var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) 200ms both,
+    ticketFloat 3200ms var(--l3-motion-easing-standard) 1000ms infinite alternate;
+}
+
+.burst {
+  animation: burstTurn 24s linear infinite;
+}
+
+.spark {
+  animation: twinkle 1600ms var(--l3-motion-easing-standard) infinite;
+}
+
+.spark[data-n='2'] { animation-delay: 500ms; }
+.spark[data-n='3'] { animation-delay: 1000ms; }
+
+@keyframes claimRise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--l3-spacing-12));
+  }
+}
+
+@keyframes ticketIn {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-30deg);
+  }
+}
+
+@keyframes ticketFloat {
+  to {
+    transform: translateY(calc(-1 * var(--l3-spacing-06))) rotate(-4deg);
+  }
+}
+
+@keyframes burstTurn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.7); }
+  50% { opacity: 1; transform: none; }
+}
+
+.card:not([data-play]) *,
+.card:not([data-play]) *::after {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eyebrow,
+  .hero,
+  .cta,
+  .ticket,
+  .burst,
+  .spark {
+    animation: none;
+  }
+}
+```
+
+### `src/flows/stocks/archive/DepositClaimCard.tsx`
+
+```tsx
+/**
+ * First-deposit offer, V4: the claim card (4 Dec, the user: "Add money" up front gives the user nothing to want. Lead
+ * with the reward instead — "claim ₹5,000 free brokerage" — as the PM's deposit-nudge prototype does, and explain the
+ * amounts in a sheet). Pick V1–V4 in the prototype settings (Home → First deposit offer).
+ *
+ * A poster, not a UI block (4 Dec, the user: too much text, the same thing said three times, an empty middle). Each fact
+ * appears once and the card reads in one scan:
+ *  - "Welcome reward" (eyebrow);
+ *  - ₹5,000 (counts up, the biggest thing) / free brokerage;
+ *  - the ticket, on a slowly turning burst: ₹0 / on 250 orders — what the reward means, in the art itself;
+ *  - Claim now (primary: it opens the sheet, no money moves yet) → the claim sheet (DepositClaimSheet).
+ * Noun rule (PM review): every brokerage figure says "free brokerage", so it is never read as cash.
+ * FLAG: hand-made promo card, burst and ticket art — L3 has no promo banner.
+ */
+import { useEffect, useId, useState } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { msArrowForward, msRedeem } from '@l3/icons/material'
+import { formatInr } from '../../../shared/money'
+import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
+import { useCountUp } from '../components/useCountUp'
+import { t } from '../copy'
+import styles from './DepositClaimCard.module.css'
+
+const inr = (n: number) => formatInr(n, { decimals: 0 })
+/** The figure starts counting once the card has risen in. */
+const COUNT_DELAY_MS = 250
+
+export function DepositClaimCard({ onClaim, play = true }: {
+  /** Claim → the claim sheet over Home. */
+  onClaim: () => void
+  /** False while something covers Home (a sheet): the motion waits, then plays once. */
+  play?: boolean
+}) {
+  const [started, setStarted] = useState(play)
+  useEffect(() => { if (play) setStarted(true) }, [play])
+  const titleId = useId()
+  const free = freeBrokerageFor(offerDefault)
+  const orders = freeOrdersFor(offerDefault).toLocaleString('en-IN')
+  const shown = useCountUp(started ? free : 0, COUNT_DELAY_MS)
+  return (
+    <section className={styles.card} aria-labelledby={titleId} data-play={started || undefined}>
+      <div className={styles.stage}>
+        <div className={styles.text}>
+          <p className={styles.eyebrow}><Icon icon={msRedeem} size={16} />{t('claim.eyebrow')}</p>
+          {/* The figure counts; screen readers get the whole offer once. */}
+          <h2 id={titleId} className={styles.hero} aria-label={t('claim.heroLabel', { amount: inr(free), count: orders })}>
+            <span className={styles.amount} aria-hidden="true">{inr(shown)}</span>
+            <span className={styles.noun} aria-hidden="true">{t('claim.noun')}</span>
+          </h2>
+        </div>
+        <div className={styles.art} aria-hidden="true">
+          <span className={styles.burst} />
+          <span className={styles.ticket}>
+            <span className={styles.ticketValue}>{inr(0)}</span>
+            <span className={styles.ticketLabel}>{t('claim.ticket', { count: orders })}</span>
+          </span>
+          <span className={styles.spark} data-n="1">✦</span>
+          <span className={styles.spark} data-n="2">✦</span>
+          <span className={styles.spark} data-n="3">✦</span>
+        </div>
+      </div>
+      <div className={styles.cta}>
+        <Button variant="primary" size="lg" fullWidth iconRight={<Icon icon={msArrowForward} size={20} />} onClick={onClaim}>
+          {t('claim.cta')}
+        </Button>
+      </div>
+    </section>
+  )
+}
+```
 
 ### `src/flows/stocks/archive/DepositClaimSlider.module.css`
 
@@ -1460,6 +1741,1475 @@ export function DepositClaimSlider({ onClose, onAdd, startAmount = offerDefault 
         </p>
       </div>
     </Sheet>
+  )
+}
+```
+
+### `src/flows/stocks/archive/DepositCouponReel.module.css`
+
+```css
+/*
+ * First-deposit offer V6, the coupon reel (DepositCouponReel.tsx): three scenes in one slot, as tall as the last one.
+ * Same light card as V3–V5 (the page's surface, a faint green and lime wash, a hairline). Success green throughout.
+ * FLAG: hand-made banner, badge and coupons (no L3 promo banner or coupon). Tokens only; masks are alpha only (black is
+ * not a colour on screen).
+ */
+.card {
+  /* The accent the reel is drawn in: success green, or gold (data-style="gold", Home → Reward card style). */
+  --fx: var(--l3-surface-accent-success-default);
+  --fx-light: var(--l3-surface-accent-success-light);
+  --fx-text: var(--l3-content-accent-success-default);
+  position: relative;
+  overflow: hidden;
+  padding: var(--l3-spacing-16);
+  border-radius: var(--l3-radius-16);
+  background:
+    radial-gradient(90% 120% at 100% 0%, var(--fx-light), transparent 70%),
+    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--l3-surface-accent-brand-light) 60%, transparent), transparent 70%),
+    var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light);
+}
+
+/* One slot: every scene in the same cell, one shows at a time. */
+.stage {
+  display: grid;
+}
+
+.scene,
+.final {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    transform var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    visibility 0s linear var(--l3-motion-duration-medium);
+}
+
+.scene[data-past] {
+  transform: scale(0.92);
+}
+
+.scene[data-active],
+.final[data-active] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate),
+    transform var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate);
+}
+
+/* Scenes 1 and 2: title cards, centred. */
+.scene {
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  text-align: center;
+  cursor: pointer;
+}
+
+.check {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--l3-spacing-64);
+  height: var(--l3-spacing-64);
+  border-radius: var(--l3-radius-full);
+  background: var(--fx);
+  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
+}
+
+/* L3 icons stop at 24; the art scales the glyph up (FLAG: no larger icon size). */
+.check > :first-child {
+  transform: scale(1.4);
+}
+
+.check::after {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--fx);
+  border-radius: inherit;
+  content: '';
+  opacity: 0;
+}
+
+.title {
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-24);
+}
+
+.sub {
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-14);
+}
+
+.slamRow,
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-12);
+}
+
+/* The discount badge: success green, the glyph in the page's surface colour. */
+.badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--l3-spacing-48);
+  height: var(--l3-spacing-48);
+  border-radius: var(--l3-radius-full);
+  background: var(--fx);
+  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
+}
+
+.badge > :first-child {
+  transform: scale(1.3);
+}
+
+.slam,
+.headline {
+  color: var(--fx-text);
+  font: var(--l3-text-heading-36);
+  white-space: nowrap;
+}
+
+/* Scene 3: the offer. */
+.final {
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-12);
+}
+
+.headline {
+  font: var(--l3-text-heading-32);
+}
+
+.ticks {
+  display: flex;
+  justify-content: space-between; /* one line, spread across the card */
+  gap: var(--l3-spacing-04);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tick {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  gap: var(--l3-spacing-04);
+  color: var(--l3-content-primary);
+  font: var(--l3-text-label-12);
+}
+
+.tick > :first-child {
+  color: var(--fx-text);
+}
+
+/* Four coupons, one row: the free brokerage on top, a dashed tear line, the amount to add below. */
+.coupons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--l3-spacing-08);
+}
+
+.coupon {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-12);
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light);
+  color: var(--l3-content-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* A notch on each side, on the tear line. */
+  -webkit-mask:
+    radial-gradient(circle var(--l3-spacing-04) at 0 58%, transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-04) at 100% 58%, transparent 98%, black) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--l3-spacing-04) at 0 58%, transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-04) at 100% 58%, transparent 98%, black) right / 51% 100% no-repeat;
+}
+
+.coupon:active {
+  transform: scale(0.96);
+}
+
+.coupon:focus-visible {
+  outline: 2px solid var(--l3-border-accent-success-default);
+  outline-offset: 2px;
+}
+
+.couponTop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--l3-spacing-08) var(--l3-spacing-04) var(--l3-spacing-06);
+  border-bottom: 1px dashed var(--l3-border-light); /* 1px hairline: the tear line */
+}
+
+.couponValue {
+  color: var(--fx-text);
+  font: var(--l3-text-heading-16);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.couponFree {
+  color: var(--fx-text);
+  font: var(--l3-text-label-12);
+}
+
+.couponBottom {
+  padding: var(--l3-spacing-06) var(--l3-spacing-02) var(--l3-spacing-08);
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-10);
+  white-space: nowrap;
+}
+
+/* The amount the home promotes: green, so the eye lands on it. */
+.coupon[data-pick] {
+  background: var(--fx);
+  box-shadow: none;
+}
+
+.coupon[data-pick] .couponTop {
+  border-bottom-color: color-mix(in srgb, var(--l3-static-white) 50%, transparent);
+}
+
+.coupon[data-pick] .couponValue,
+.coupon[data-pick] .couponFree,
+.coupon[data-pick] .couponBottom {
+  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
+}
+
+/* ── Card style (Home → Reward card style). Green is the base above. ── */
+.card[data-style='gold'] {
+  --fx: var(--app-gold-fx);
+  --fx-light: var(--app-gold-wash);
+  --fx-text: var(--app-gold-text);
+  background:
+    radial-gradient(90% 120% at 100% 0%, var(--app-gold-wash), transparent 70%),
+    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--app-gold-fx) 14%, transparent), transparent 70%),
+    var(--l3-surface-primary);
+}
+
+/* Depth (Green · depth, Gold): the check, the badge and the picked coupon get a bevelled edge (lit top, thick lower
+   edge) and pressed-in text; the check and badge a soft shadow; every coupon a lit top edge, as if raised. */
+.card:is([data-style='depth'], [data-style='gold']) :is(.check, .badge, .coupon[data-pick]) {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent); /* the thick lower edge */
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed in */
+}
+
+.card:is([data-style='depth'], [data-style='gold']) :is(.check, .badge) {
+  filter: drop-shadow(0 var(--l3-spacing-04) var(--l3-spacing-08) color-mix(in srgb, var(--l3-static-black) 22%, transparent));
+}
+
+.card:is([data-style='depth'], [data-style='gold']) .coupon:not([data-pick]) {
+  box-shadow:
+    inset 0 0 0 1px var(--l3-border-light), /* 1px hairline */
+    inset 0 calc(-1 * var(--l3-spacing-02)) 0 var(--l3-border-light); /* the lower edge */
+}
+
+/* Gold: the check, badge and picked coupon are metallic with brushed lines and dark engraved ink. */
+.card[data-style='gold'] :is(.check, .badge, .coupon[data-pick]) {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
+    var(--app-gold-metal);
+  color: var(--app-gold-ink);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 80%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--app-gold-edge) 60%, transparent); /* the thick lower edge */
+}
+
+.card[data-style='gold'] .coupon[data-pick] :is(.couponValue, .couponFree, .couponBottom) {
+  color: var(--app-gold-ink);
+}
+
+.card[data-style='gold'] .coupon[data-pick] .couponTop {
+  border-bottom-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
+}
+
+/* ── Motion: each scene's art plays when it comes in. Held while covered; off with reduced motion. ── */
+.scene[data-active] .check {
+  animation: pop var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) 100ms both;
+}
+
+.scene[data-active] .check::after {
+  animation: ripple 900ms var(--l3-motion-easing-decelerate) 400ms;
+}
+
+.scene[data-active] .title,
+.scene[data-active] .sub {
+  animation: rise var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) 250ms both;
+}
+
+/* The slam: big type drops from larger and lands hard; the badge spins in after it. */
+.scene[data-active] .slam {
+  animation: slam 450ms var(--l3-motion-easing-ai-pop) 100ms both;
+}
+
+.scene[data-active] .badge {
+  animation: spinIn 600ms var(--l3-motion-easing-ai-pop) 350ms both;
+}
+
+.scene[data-active] .sub {
+  animation-delay: 600ms;
+}
+
+.final[data-active] .head {
+  animation: rise var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) both;
+}
+
+.final[data-active] .tick {
+  animation: tickIn 400ms var(--l3-motion-easing-ai-pop) calc(350ms + var(--i) * 180ms) both;
+}
+
+.final[data-active] .coupon {
+  animation: deal 500ms var(--l3-motion-easing-ai-pop) calc(900ms + var(--i) * 110ms) both;
+}
+
+.final[data-active] .coupon[data-pick] {
+  animation:
+    deal 500ms var(--l3-motion-easing-ai-pop) calc(900ms + var(--i) * 110ms) both,
+    breathe 900ms var(--l3-motion-easing-standard) 1700ms 2;
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.3); }
+}
+
+@keyframes ripple {
+  from { opacity: 0.6; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.8); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(var(--l3-spacing-08)); }
+}
+
+@keyframes slam {
+  0% { opacity: 0; transform: scale(2.2); }
+  70% { opacity: 1; transform: scale(0.94); }
+}
+
+@keyframes spinIn {
+  from { opacity: 0; transform: rotate(-180deg) scale(0.3); }
+}
+
+@keyframes tickIn {
+  from { opacity: 0; transform: translateX(calc(-1 * var(--l3-spacing-08))); }
+}
+
+@keyframes deal {
+  from { opacity: 0; transform: translateY(var(--l3-spacing-24)) rotate(-6deg); }
+}
+
+@keyframes breathe {
+  50% { transform: scale(1.06); }
+}
+
+.card:not([data-play]) *,
+.card:not([data-play]) *::after {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .final {
+    transition: none;
+  }
+
+  .card *,
+  .card *::after {
+    animation: none !important;
+  }
+}
+```
+
+### `src/flows/stocks/archive/DepositCouponReel.tsx`
+
+```tsx
+/**
+ * First-deposit offer, V6: the coupon reel (7 Dec, the user: "a proper video type banner", its last frame like a
+ * grocery app's "₹0 fees" offer strip: a big claim, three ticks, a row of coupons). Pick V1–V6 in the prototype
+ * settings (Home → First deposit offer).
+ *
+ * Plays once, like a short video; a tap on a playing scene skips to the end:
+ *  1. KYC complete — a green check pops with a ripple;
+ *  2. "₹0 brokerage" slams in, big, as a discount badge spins in beside it;
+ *  3. rests on the offer: the badge and "₹0 brokerage" in one line, three ticks (any amount · money stays yours ·
+ *     auto-applied) checking in one by one, then four coupons dealt in from below — "₹5,000 free / add ₹5,000"
+ *     for each suggested amount (the 100% rule, worked out, never spelled out). A coupon opens the claim sheet at its
+ *     amount; ₹5,000 (the one the home promotes) is green and breathes once.
+ * Screen readers get the whole offer once, as the banner's label, and the coupons as buttons.
+ * Reduced motion: straight to scene 3.
+ * FLAG: hand-made banner, badge and coupons — L3 has no promo banner, story progress or coupon.
+ */
+import { useEffect, useState, type CSSProperties } from 'react'
+import { Icon } from '@l3/components/Icon'
+import { msCheck, msCheckCircleFill, msPercentDiscountFill } from '@l3/icons/material'
+import { formatInr } from '../../../shared/money'
+import { freeBrokerageFor, offerDefault, offerTiers } from '../../../shared/data/brokerageOffer'
+import { t } from '../copy'
+import type { RewardCardStyle } from '../components/rewardCardStyle'
+import styles from './DepositCouponReel.module.css'
+
+const inr = (n: number) => formatInr(n, { decimals: 0 })
+/** How long scenes 1 and 2 show (ms). */
+const SCENE_MS = 1600
+/** The scene the reel rests on. */
+const FINAL = 2
+
+export function DepositCouponReel({ onClaim, play = true, cardStyle = 'green' }: {
+  /** Green, green with depth, or gold (Home → Reward card style, shared with the reward takeovers). */
+  cardStyle?: RewardCardStyle
+  /** A coupon → the claim sheet over Home, at that coupon's amount. */
+  onClaim: (amount: number) => void
+  /** False while something covers Home (a sheet): the reel waits, then plays once. */
+  play?: boolean
+}) {
+  const [started, setStarted] = useState(play)
+  useEffect(() => { if (play) setStarted(true) }, [play])
+  const [scene, setScene] = useState(0)
+  useEffect(() => {
+    if (!started) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setScene(FINAL); return }
+    const timers = Array.from({ length: FINAL }, (_, i) => window.setTimeout(() => setScene((s) => Math.max(s, i + 1)), (i + 1) * SCENE_MS))
+    return () => timers.forEach(window.clearTimeout)
+  }, [started])
+  const skip = () => setScene(FINAL)
+  const frame = (i: number) => ({ 'data-active': scene === i || undefined, 'data-past': scene > i || undefined })
+  const ticks = [t('story6.tick1'), t('story6.tick2'), t('story6.tick3')]
+
+  return (
+    <section className={styles.card} data-style={cardStyle} aria-label={t('story6.label', { amount: inr(freeBrokerageFor(offerDefault)), add: inr(offerDefault) })} data-play={started || undefined} data-scene={scene}>
+      <div className={styles.stage}>
+        {/* 1 · KYC complete */}
+        <div className={styles.scene} {...frame(0)} aria-hidden="true" onClick={skip}>
+          <span className={styles.check}><Icon icon={msCheck} size={24} /></span>
+          <span className={styles.title}>{t('story5.kyc')}</span>
+        </div>
+        {/* 2 · ₹0 brokerage slams in */}
+        <div className={styles.scene} {...frame(1)} aria-hidden="true" onClick={skip}>
+          <span className={styles.slamRow}>
+            <span className={styles.badge}><Icon icon={msPercentDiscountFill} size={24} /></span>
+            <span className={styles.slam}>{t('story6.zero')}</span>
+          </span>
+          <span className={styles.sub}>{t('story6.unlocked')}</span>
+        </div>
+        {/* 3 · The offer, where it rests */}
+        <div className={styles.final} {...frame(FINAL)}>
+          <div className={styles.head} aria-hidden="true">
+            <span className={styles.badge}><Icon icon={msPercentDiscountFill} size={24} /></span>
+            <span className={styles.headline}>{t('story6.zero')}</span>
+          </div>
+          <ul className={styles.ticks} aria-hidden="true">
+            {ticks.map((tick, i) => (
+              <li key={tick} className={styles.tick} style={{ '--i': i } as CSSProperties}>
+                <Icon icon={msCheckCircleFill} size={16} />
+                {tick}
+              </li>
+            ))}
+          </ul>
+          <div className={styles.coupons} role="group" aria-label={t('story6.couponsLabel')}>
+            {offerTiers.map((add, i) => (
+              <button
+                key={add}
+                type="button"
+                className={styles.coupon}
+                data-pick={add === offerDefault || undefined}
+                style={{ '--i': i } as CSSProperties}
+                aria-label={t('story6.couponLabel', { free: inr(freeBrokerageFor(add)), add: inr(add) })}
+                onClick={() => onClaim(add)}
+              >
+                <span className={styles.couponTop}>
+                  <span className={styles.couponValue}>{inr(freeBrokerageFor(add))}</span>
+                  <span className={styles.couponFree}>{t('story6.free')}</span>
+                </span>
+                <span className={styles.couponBottom}>{t('story6.add', { add: inr(add) })}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+```
+
+### `src/flows/stocks/archive/DepositOfferBanner.module.css`
+
+```css
+/*
+ * First-deposit offer V2, the banner (DepositOfferBanner.tsx). An inverted card (charcoal in light mode, near-white in
+ * dark) so it stands apart from the hero like a promo banner; the lime accents use the brand button's own colours, which
+ * read on both. FLAG: hand-made banner, slips and stamp (no L3 promo banner). Tokens only.
+ */
+.banner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-16);
+  overflow: hidden;
+  padding: var(--l3-spacing-16);
+  border-radius: var(--l3-radius-16);
+  background: var(--l3-surface-inverted);
+  isolation: isolate;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: 1fr var(--l3-spacing-96);
+  align-items: center;
+  gap: var(--l3-spacing-12);
+}
+
+.text {
+  min-width: 0;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--l3-content-inverted-secondary);
+  font: var(--l3-text-heading-12);
+}
+
+.title {
+  margin: 0;
+  color: var(--l3-content-inverted);
+  font: var(--l3-text-heading-24);
+}
+
+/* "300 orders free" on a lime marker. */
+.free {
+  padding: 0 var(--l3-spacing-06);
+  border-radius: var(--l3-radius-06);
+  background: var(--l3-button-brand-surface);
+  color: var(--l3-button-brand-content);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.stays {
+  margin: 0;
+  color: var(--l3-content-inverted-secondary);
+  font: var(--l3-text-description-12);
+}
+
+/* Three order slips ("Order 1 · ₹20"), fanned, with the ₹0 stamp landing on them. */
+.art {
+  position: relative;
+  height: var(--l3-spacing-96);
+}
+
+.slip {
+  position: absolute;
+  top: calc(var(--i) * var(--l3-spacing-28));
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--l3-spacing-04);
+  padding: var(--l3-spacing-04) var(--l3-spacing-08);
+  border-radius: var(--l3-radius-08);
+  background: var(--l3-surface-primary);
+  transform: rotate(calc((var(--i) - 1) * 4deg));
+}
+
+.slipLabel {
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-10);
+}
+
+.slipValue {
+  position: relative;
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-14);
+  text-decoration: none;
+}
+
+.slipValue::after {
+  position: absolute;
+  top: 50%;
+  right: calc(-1 * var(--l3-spacing-02));
+  left: calc(-1 * var(--l3-spacing-02));
+  height: 2px; /* hairline, doubled to read at this size */
+  background: var(--l3-content-accent-error-default);
+  content: '';
+  transform-origin: left;
+}
+
+.stamp {
+  position: absolute;
+  /* Lands on the left of the slips, so the struck ₹20s stay in view. */
+  left: calc(-1 * var(--l3-spacing-12));
+  bottom: calc(-1 * var(--l3-spacing-08));
+  display: grid;
+  place-items: center;
+  width: var(--l3-spacing-56);
+  height: var(--l3-spacing-56);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-button-brand-surface);
+  box-shadow: 0 0 0 3px var(--l3-surface-inverted);
+  color: var(--l3-button-brand-content);
+  font: var(--l3-text-heading-20);
+  transform: rotate(-12deg);
+}
+
+/* ── Motion (DepositOfferBanner.tsx has the sequence). Once; held while covered; off with reduced motion. ── */
+.text > * {
+  animation: bannerRise var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) both;
+}
+
+.text > :nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.text > :nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.cta {
+  animation: bannerRise var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) 180ms both;
+}
+
+.slip {
+  animation: slipDrop var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) calc(var(--i) * 150ms) both;
+}
+
+.slipValue::after {
+  animation: slipStrike var(--l3-motion-duration-medium) var(--l3-motion-easing-standard) calc(900ms + var(--i) * 120ms) both;
+}
+
+.stamp {
+  animation: stampLand var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) 1300ms both;
+}
+
+@keyframes bannerRise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--l3-spacing-12));
+  }
+}
+
+@keyframes slipDrop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--l3-spacing-16))) rotate(0deg);
+  }
+}
+
+@keyframes slipStrike {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes stampLand {
+  from {
+    opacity: 0;
+    transform: scale(1.8) rotate(-30deg);
+  }
+}
+
+.banner:not([data-play]) *,
+.banner:not([data-play]) *::after {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text > *,
+  .cta,
+  .slip,
+  .slipValue::after,
+  .stamp {
+    animation: none;
+  }
+}
+```
+
+### `src/flows/stocks/archive/DepositOfferBanner.tsx`
+
+```tsx
+/**
+ * First-deposit offer, V2: a banner (4 Dec, the user: V1's "You get ₹5,000" reads like money in the wallet; try a quick,
+ * catchy banner like the food / quick-commerce apps', and leave the full explanation to Add money). Pick V1 / V2 in the
+ * prototype settings (Home → First deposit offer).
+ *
+ * One idea only: "Every ₹1,000 you add gets you 60 free orders" (4 Dec, the user: not everyone can add ₹5,000 up front,
+ * so the banner sells the rate and its button is just "Add money"). No brokerage figure in ₹ (the ₹5,000 is what
+ * got misread); one plain line says the money stays theirs and we pay the brokerage. Beside it, three order slips
+ * ("Order 1 · ₹20", the brokerage on each) are struck out and a "₹0" stamp lands on them. Add money (brand: it moves money) → the first-deposit Add money
+ * (deposit-28), which works out the offer for the amount typed.
+ * FLAG: hand-made banner, slips and stamp — L3 has no promo banner.
+ */
+import { useEffect, useId, useState, type CSSProperties } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { Stack } from '@l3/components/Stack'
+import { msArrowForward } from '@l3/icons/material'
+import { formatInr } from '../../../shared/money'
+import { BROKERAGE_PER_ORDER, offerMinimum, ordersPerThousand } from '../../../shared/data/brokerageOffer'
+import { useCountUp } from '../components/useCountUp'
+import { t } from '../copy'
+import styles from './DepositOfferBanner.module.css'
+
+const inr = (n: number) => formatInr(n, { decimals: 0 })
+/**
+ * The motion, once when the banner is first uncovered:
+ *  0 ms    the lines rise in; three slips drop in on the right;
+ *  300 ms  the order count runs up from 0;
+ *  900 ms  the slips are struck out, one after another;
+ *  1300 ms the ₹0 stamp lands on them; then a light sweeps across the button.
+ * Reduced motion: none of it, the end state shows.
+ */
+const COUNT_DELAY_MS = 300
+const SLIPS = 3
+
+export function DepositOfferBanner({ onAddMoney, play = true }: {
+  /** Add money → the first-deposit Add money, nothing typed. */
+  onAddMoney: () => void
+  /** False while something covers Home (a sheet): the motion waits, then plays once. */
+  play?: boolean
+}) {
+  const [started, setStarted] = useState(play)
+  useEffect(() => { if (play) setStarted(true) }, [play])
+  const titleId = useId()
+  const orders = ordersPerThousand
+  const min = inr(offerMinimum)
+  const shown = useCountUp(started ? orders : 0, COUNT_DELAY_MS)
+  const count = (n: number) => n.toLocaleString('en-IN')
+  return (
+    <section className={styles.banner} aria-labelledby={titleId} data-play={started || undefined}>
+      <div className={styles.body}>
+        <Stack gap="08" className={styles.text}>
+          <p className={styles.eyebrow}>{t('offer2.eyebrow')}</p>
+          {/* The count runs; screen readers get the sentence once. */}
+          <h2 id={titleId} className={styles.title} aria-label={t('offer2.label', { min, count: count(orders) })}>
+            <span aria-hidden="true">{t('offer2.lead')}</span>{' '}
+            <span className={styles.free} aria-hidden="true">{t('offer2.free', { count: count(shown) })}</span>
+          </h2>
+          <p className={styles.stays}>{t('offer2.stays', { min })}</p>
+        </Stack>
+        <div className={styles.art} aria-hidden="true">
+          {Array.from({ length: SLIPS }, (_, i) => (
+            <span key={i} className={styles.slip} style={{ '--i': i } as CSSProperties}>
+              <span className={styles.slipLabel}>{t('offer2.slip', { n: i + 1 })}</span>
+              <s className={styles.slipValue}>{inr(BROKERAGE_PER_ORDER)}</s>
+            </span>
+          ))}
+          <span className={styles.stamp}>{t('offer2.stamp')}</span>
+        </div>
+      </div>
+      <div className={styles.cta}>
+        <Button variant="brand" size="lg" fullWidth iconRight={<Icon icon={msArrowForward} size={20} />} onClick={() => onAddMoney()}>
+          {t('offer2.cta')}
+        </Button>
+      </div>
+    </section>
+  )
+}
+```
+
+### `src/flows/stocks/archive/DepositOfferCard.module.css`
+
+```css
+/*
+ * First-deposit offer card (DepositOfferCard.tsx). Same frame as the KYC state card it replaces (shared/ui/KycStateCard:
+ * radius 16, 1px tinted border, a white panel inset 4) so the hero keeps one card shape. FLAG: hand-made card, no L3
+ * promo card. Tokens only.
+ */
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--l3-radius-16);
+  background: var(--l3-surface-accent-success-light);
+  box-shadow: inset 0 0 0 1px var(--l3-border-accent-success-light);
+}
+
+.top {
+  padding: var(--l3-spacing-16) var(--l3-spacing-16) var(--l3-spacing-12);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-heading-12);
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--l3-spacing-04) var(--l3-spacing-08);
+  margin: 0;
+}
+
+.heroAmount {
+  color: var(--l3-content-accent-success-default);
+  font: var(--l3-text-heading-32);
+  font-variant-numeric: tabular-nums;
+}
+
+.heroNoun {
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-18);
+}
+
+.orders {
+  margin: 0;
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-14);
+}
+
+.panel {
+  margin: 0 var(--l3-spacing-04) var(--l3-spacing-04);
+  padding: var(--l3-spacing-16) var(--l3-spacing-12) var(--l3-spacing-12);
+  border-radius: var(--l3-radius-12);
+  background: var(--l3-surface-primary);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-02);
+  min-width: 0;
+  padding: var(--l3-spacing-12);
+  border-radius: var(--l3-radius-12);
+  background: var(--l3-surface-secondary);
+}
+
+.sideLabel,
+.sideNote {
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-12);
+}
+
+.sideValue {
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-18);
+  font-variant-numeric: tabular-nums;
+}
+
+.gain {
+  color: var(--l3-content-accent-success-default);
+}
+
+.plus {
+  display: flex;
+  color: var(--l3-content-secondary);
+}
+
+.pickLabel {
+  margin: 0;
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-14);
+}
+
+.fine {
+  margin: 0;
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-12);
+  text-align: center;
+}
+
+/* ── Motion (DepositOfferCard.tsx has the sequence). Once on show; off with reduced motion. ── */
+.card {
+  position: relative;
+  isolation: isolate;
+}
+
+/* 1 · The lines rise in, one after another. */
+.top > *,
+.panel {
+  animation: offerRise var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) both;
+}
+
+.top > :nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.panel {
+  animation-delay: 160ms;
+}
+
+@keyframes offerRise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--l3-spacing-12));
+  }
+}
+
+/* 3 · "₹20" is crossed out, then "₹0" pops in: orders cost nothing. */
+.was {
+  position: relative;
+  text-decoration: none;
+  animation: offerFade var(--l3-motion-duration-medium) var(--l3-motion-easing-standard) 1000ms both;
+}
+
+.was::after {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px; /* hairline */
+  background: currentColor;
+  content: '';
+  transform-origin: left;
+  animation: offerStrike var(--l3-motion-duration-medium) var(--l3-motion-easing-standard) 1000ms both;
+}
+
+.now {
+  display: inline-block;
+  color: var(--l3-content-accent-success-default);
+  font: var(--l3-text-heading-14);
+  animation: offerPop var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) 1250ms both;
+}
+
+@keyframes offerStrike {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes offerFade {
+  to {
+    opacity: 0.6;
+  }
+}
+
+@keyframes offerPop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* Picking another amount: "You add" / "You get" pop to the new value. */
+.sideValue[data-pop] {
+  display: inline-block;
+  animation: offerPop var(--l3-motion-duration-medium) var(--l3-motion-easing-ai-pop) both;
+  transform-origin: left center;
+}
+
+/* 4 · A light sweeps across the card once. */
+.sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--l3-surface-primary) 70%, transparent) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: offerSheen 900ms var(--l3-motion-easing-standard) 1500ms both;
+}
+
+@keyframes offerSheen {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Held on the first frame until the card is uncovered (`play`). */
+.card:not([data-play]) *,
+.card:not([data-play]) .sheen {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top > *,
+  .panel,
+  .was,
+  .was::after,
+  .now,
+  .sideValue[data-pop],
+  .sheen {
+    animation: none;
+  }
+
+  .was {
+    opacity: 0.6;
+  }
+
+  .sheen {
+    display: none;
+  }
+}
+```
+
+### `src/flows/stocks/archive/DepositOfferCard.tsx`
+
+```tsx
+/**
+ * The Stocks home's first-deposit offer (4 Dec, the user: once KYC is done, the top card asks for the first deposit and
+ * sells the free brokerage). Replaces "You're all set" on the KYC card's spot. Offer numbers: shared/data/brokerageOffer.
+ *
+ * Reads in three steps, the order the user needs it:
+ *  1. the sell — "₹5,000 free brokerage", counting up when it shows and when the amount changes;
+ *  2. what it means — "≈ 250 orders at ₹0 brokerage";
+ *  3. the trust line — "You add ₹5,000 (stays yours to invest)" + "You get ₹5,000 (brokerage on us)", side by side, so the
+ *     free brokerage is never mistaken for cash in the wallet.
+ * Then the amount (one small L3 button per tier) and Add ₹X (brand: it moves money) → Add money with that amount.
+ * FLAG: hand-made card and the count-up figure — L3 has no promo / offer card.
+ */
+import { useEffect, useId, useRef, useState } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { Stack } from '@l3/components/Stack'
+import { Grid } from '@l3/components/Grid'
+import { Tag } from '@l3/components/Tag'
+import { msAdd, msArrowForward } from '@l3/icons/material'
+import { formatInr } from '../../../shared/money'
+import { BROKERAGE_PER_ORDER, freeBrokerageFor, freeOrdersFor, offerDefault, offerTiers } from '../../../shared/data/brokerageOffer'
+import { t } from '../copy'
+import styles from './DepositOfferCard.module.css'
+
+const inr = (n: number) => formatInr(n, { decimals: 0 })
+/**
+ * The motion, once when the card shows (4 Dec, the user: "add animation"), so the offer reads in order:
+ *  0 ms   the card's lines rise in, one after another;
+ *  250 ms the figure counts up from ₹0;
+ *  1000 ms "₹20" (brokerage per order) is crossed out and "₹0" pops in — what the free brokerage means;
+ *  1500 ms a light sweeps across the card once.
+ * Picking another amount re-counts the figure and pops "You add" / "You get". Reduced motion: none of it (CSS + hook).
+ */
+const ENTER_MS = 250
+
+const short = (n: number) => `₹${n >= 1000 ? `${n / 1000}K` : n}`
+
+import { useCountUp } from '../components/useCountUp'
+
+export function DepositOfferCard({ onAddMoney, play = true }: {
+  /** Add ₹X → Add money, starting at the picked amount. */
+  onAddMoney: (amount: number) => void
+  /** False while something covers the card (a sheet over Home): the motion waits, then plays once. */
+  play?: boolean
+}) {
+  // Latches: once it has played, closing or opening a sheet doesn't replay it.
+  const [started, setStarted] = useState(play)
+  useEffect(() => { if (play) setStarted(true) }, [play])
+  const titleId = useId()
+  const [amount, setAmount] = useState<number>(offerDefault)
+  // Set once the user picks an amount: from then on the values pop when they change (not on the first show).
+  const [picked, setPicked] = useState(false)
+  const free = freeBrokerageFor(amount)
+  const shown = useCountUp(started ? free : 0, ENTER_MS)
+  return (
+    <section className={styles.card} aria-labelledby={titleId} data-play={started || undefined}>
+      <span className={styles.sheen} aria-hidden="true" />
+      <Stack gap="16" className={styles.top}>
+        <Stack direction="horizontal" align="center" justify="between" gap="08">
+          <p className={styles.eyebrow}>{t('offer.eyebrow')}</p>
+          <Tag variant="tertiary" color="success" size="sm">{t('offer.kycDone')}</Tag>
+        </Stack>
+        <Stack gap="04">
+          {/* The figure counts; screen readers get the final value once. */}
+          <h2 id={titleId} className={styles.hero} aria-label={t('offer.heroLabel', { amount: inr(free) })}>
+            <span className={styles.heroAmount} aria-hidden="true">{inr(shown)}</span>
+            <span className={styles.heroNoun} aria-hidden="true">{t('offer.heroNoun')}</span>
+          </h2>
+          <p className={styles.orders} aria-label={t('offer.orders', { count: freeOrdersFor(amount).toLocaleString('en-IN') })}>
+            <span aria-hidden="true">
+              {t('offer.ordersLead', { count: freeOrdersFor(amount).toLocaleString('en-IN') })}{' '}
+              <s className={styles.was}>{inr(BROKERAGE_PER_ORDER)}</s>{' '}
+              <span className={styles.now}>{inr(0)}</span>{' '}
+              {t('offer.ordersTail')}
+            </span>
+          </p>
+        </Stack>
+      </Stack>
+      <div className={styles.panel}>
+        <Stack gap="16">
+          {/* You add + you get, two different kinds of thing: the money stays the user's, the brokerage is waived. */}
+          <div className={styles.split}>
+            <div className={styles.side}>
+              <span className={styles.sideLabel}>{t('offer.youAdd')}</span>
+              <span key={amount} className={styles.sideValue} data-pop={picked || undefined}>{inr(amount)}</span>
+              <span className={styles.sideNote}>{t('offer.youAddNote')}</span>
+            </div>
+            <span className={styles.plus} aria-hidden="true"><Icon icon={msAdd} size={16} /></span>
+            <div className={styles.side}>
+              <span className={styles.sideLabel}>{t('offer.youGet')}</span>
+              <span key={free} className={`${styles.sideValue} ${styles.gain}`} data-pop={picked || undefined}>{inr(free)}</span>
+              <span className={styles.sideNote}>{t('offer.youGetNote')}</span>
+            </div>
+          </div>
+          <Stack gap="08">
+            <p className={styles.pickLabel}>{t('offer.pick')}</p>
+            {/* L3 Buttons, 4 across (as Add money's amount chips), the picked one primary. Not L3 Tabs: they scroll the picked
+                pill into view, which slid the whole hero sideways (it scrolls between markets). */}
+            <Grid columns={4} gap="08" role="group" aria-label={t('offer.pick')}>
+              {offerTiers.map((tier) => (
+                <Button key={tier} variant={tier === amount ? 'primary' : 'tertiary'} size="sm" fullWidth aria-pressed={tier === amount} onClick={() => { setAmount(tier); setPicked(true) }}>
+                  {short(tier)}
+                </Button>
+              ))}
+            </Grid>
+          </Stack>
+          <Stack gap="08">
+            <Button variant="brand" size="lg" fullWidth iconRight={<Icon icon={msArrowForward} size={20} />} onClick={() => onAddMoney(amount)}>
+              {t('offer.cta', { amount: inr(amount) })}
+            </Button>
+            <p className={styles.fine}>{t('offer.fine')}</p>
+          </Stack>
+        </Stack>
+      </div>
+    </section>
+  )
+}
+```
+
+### `src/flows/stocks/archive/DepositOfferStory.module.css`
+
+```css
+/*
+ * First-deposit offer V3, the story banner (DepositOfferStory.tsx). A light card: the page's surface with two faint washes
+ * (green top right, lime bottom left) and a hairline border, so it sits with the home instead of shouting.
+ * FLAG: hand-made banner, story bars and tiles (no L3 promo banner). Tokens only.
+ */
+.banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-16);
+  padding: var(--l3-spacing-16);
+  border-radius: var(--l3-radius-16);
+  background:
+    radial-gradient(90% 120% at 100% 0%, var(--l3-surface-accent-success-light), transparent 70%),
+    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--l3-surface-accent-brand-light) 60%, transparent), transparent 70%),
+    var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--l3-spacing-08);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-heading-12);
+}
+
+/* Story bars: the beat playing fills, the ones before it are full. */
+.bars {
+  display: flex;
+  gap: var(--l3-spacing-04);
+}
+
+.bar {
+  position: relative;
+  overflow: hidden;
+  width: var(--l3-spacing-20);
+  height: var(--l3-spacing-04);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-border-light);
+}
+
+.bar::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--l3-content-accent-success-default);
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.bar[data-state='done']::after {
+  transform: none;
+}
+
+.bar[data-state='on']::after {
+  animation: barFill 1800ms linear forwards; /* = BEAT_MS */
+}
+
+@keyframes barFill {
+  to {
+    transform: none;
+  }
+}
+
+/* One slot: every frame sits in the same cell (as tall as the tallest), one shows at a time. */
+.stage {
+  display: grid;
+}
+
+.frame {
+  display: flex;
+  grid-area: 1 / 1;
+  align-self: center; /* shorter beats sit in the middle of the slot */
+  align-items: center;
+  gap: var(--l3-spacing-12);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(var(--l3-spacing-12));
+  transition:
+    opacity var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    transform var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    visibility 0s linear var(--l3-motion-duration-medium);
+}
+
+.frame[data-past] {
+  transform: translateY(calc(-1 * var(--l3-spacing-12)));
+}
+
+.frame[data-active] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate),
+    transform var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate);
+}
+
+.tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--l3-spacing-48);
+  height: var(--l3-spacing-48);
+  border-radius: var(--l3-radius-12);
+  background: var(--l3-surface-accent-success-light);
+  color: var(--l3-content-accent-success-default);
+}
+
+/* The summary's ₹0, on the brand colour. */
+.tile[data-summary] {
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-button-brand-surface);
+  color: var(--l3-button-brand-content);
+  font: var(--l3-text-heading-18);
+}
+
+.frame[data-active] .tile {
+  animation: tilePop var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) both;
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-02);
+  min-width: 0;
+}
+
+.title {
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-20);
+  font-variant-numeric: tabular-nums;
+}
+
+.sub {
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-14);
+}
+
+/* Beat 3's tile: ₹20 is struck out, then ₹0 takes its place. */
+.fee {
+  display: grid;
+  place-items: center;
+}
+
+.was,
+.now {
+  grid-area: 1 / 1;
+  font: var(--l3-text-heading-14);
+}
+
+.was {
+  position: relative;
+  color: var(--l3-content-secondary);
+  text-decoration: none;
+}
+
+.was::after {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px; /* hairline */
+  background: currentColor;
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.now {
+  font: var(--l3-text-heading-18);
+  opacity: 0;
+}
+
+.frame[data-active] .was::after,
+.frame[data-past] .was::after {
+  animation: feeStrike var(--l3-motion-duration-medium) var(--l3-motion-easing-standard) 300ms both;
+}
+
+.frame[data-active] .was {
+  animation: feeOut var(--l3-motion-duration-medium) var(--l3-motion-easing-standard) 800ms both;
+}
+
+.frame[data-active] .now {
+  animation: tilePop var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) 900ms both;
+}
+
+@keyframes tilePop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes feeStrike {
+  to {
+    transform: none;
+  }
+}
+
+@keyframes feeOut {
+  to {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--l3-spacing-08)));
+  }
+}
+
+.banner:not([data-play]) *,
+.banner:not([data-play]) *::after {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame,
+  .frame[data-active] {
+    transition: none;
+  }
+
+  .frame[data-active] .tile,
+  .frame[data-active] .now,
+  .frame[data-active] .was,
+  .bar[data-state='on']::after {
+    animation: none;
+  }
+}
+```
+
+### `src/flows/stocks/archive/DepositOfferStory.tsx`
+
+```tsx
+/**
+ * First-deposit offer, V3: a story banner (4 Dec, the user, on V2: the dark banner is too loud on the light home, and
+ * "Add ₹5,000, trade 250 orders free" reads as one run-on line. Try a light card with a subtle gradient that tells it
+ * like a short video, one idea at a time). Pick V1 / V2 / V3 in the prototype settings (Home → First deposit offer).
+ *
+ * 4 Dec, the user: not every user can add ₹5,000 up front, so the banner asks for no amount: it sells the rate (60 free
+ * orders for every ₹1,000, from ₹2,000) and its button is just "Add money".
+ *
+ * Plays three beats in one slot, with story bars showing where it is:
+ *  1. Add money — from ₹2,000, it stays yours to invest (a wallet);
+ *  2. Get 60 free orders — for every ₹1,000 you add (the count runs up);
+ *  3. Pay ₹0 brokerage — we pay the ₹20 on each (₹20 is struck out, ₹0 pops in);
+ * then rests on the summary: "60 free orders for every ₹1,000" (+ "Add ₹2,000 or more. It stays yours."), with
+ * Add money (brand: it moves money) → the first-deposit Add money (deposit-28), empty, which works out the offer for
+ * the amount typed. The whole sentence is read once by screen readers.
+ * FLAG: hand-made banner, story bars and tiles — L3 has no promo banner or story progress.
+ */
+import { useEffect, useState, type ReactNode } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { msAccountBalanceWallet, msArrowForward, msCandlestickChart } from '@l3/icons/material'
+import { formatInr } from '../../../shared/money'
+import { BROKERAGE_PER_ORDER, offerMinimum, ordersPerThousand } from '../../../shared/data/brokerageOffer'
+import { useCountUp } from '../components/useCountUp'
+import { t } from '../copy'
+import styles from './DepositOfferStory.module.css'
+
+const inr = (n: number) => formatInr(n, { decimals: 0 })
+/** How long each beat shows (ms); the bars fill over it. */
+const BEAT_MS = 1800
+const BEATS = 3
+/** The last frame, after the beats. */
+const SUMMARY = BEATS
+
+export function DepositOfferStory({ onAddMoney, play = true }: {
+  /** Add money → the first-deposit Add money, nothing typed. */
+  onAddMoney: () => void
+  /** False while something covers Home (a sheet): the story waits, then plays once. */
+  play?: boolean
+}) {
+  const [started, setStarted] = useState(play)
+  useEffect(() => { if (play) setStarted(true) }, [play])
+  const orders = ordersPerThousand
+  const min = inr(offerMinimum)
+  const [step, setStep] = useState(0)
+  useEffect(() => {
+    if (!started) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setStep(SUMMARY); return }
+    const timers = Array.from({ length: BEATS }, (_, i) => window.setTimeout(() => setStep(i + 1), (i + 1) * BEAT_MS))
+    return () => timers.forEach(window.clearTimeout)
+  }, [started])
+  const shownOrders = useCountUp(started && step >= 1 ? orders : 0)
+  const count = (n: number) => n.toLocaleString('en-IN')
+
+  const frames: { tile: ReactNode; title: ReactNode; sub: string; summary?: boolean }[] = [
+    { tile: <Icon icon={msAccountBalanceWallet} size={24} />, title: t('offer3.add'), sub: t('offer3.addSub', { min }) },
+    { tile: <Icon icon={msCandlestickChart} size={24} />, title: t('offer3.trade', { count: count(shownOrders) }), sub: t('offer3.tradeSub') },
+    {
+      tile: <span className={styles.fee}><s className={styles.was}>{inr(BROKERAGE_PER_ORDER)}</s><span className={styles.now}>{inr(0)}</span></span>,
+      title: t('offer3.pay'),
+      sub: t('offer3.paySub', { fee: inr(BROKERAGE_PER_ORDER) }),
+    },
+    { tile: inr(0), title: t('offer3.summary', { count: count(orders) }), sub: t('offer3.summarySub', { min }), summary: true },
+  ]
+
+  return (
+    <section className={styles.banner} aria-label={t('offer3.label', { min, count: count(orders) })} data-play={started || undefined}>
+      <div className={styles.head} aria-hidden="true">
+        <p className={styles.eyebrow}>{t('offer3.eyebrow')}</p>
+        <span className={styles.bars}>
+          {Array.from({ length: BEATS }, (_, i) => (
+            <span key={i} className={styles.bar} data-state={step > i ? 'done' : step === i && started ? 'on' : undefined} />
+          ))}
+        </span>
+      </div>
+      <div className={styles.stage} aria-hidden="true">
+        {frames.map((f, i) => (
+          <div key={i} className={styles.frame} data-active={step === i || undefined} data-past={step > i || undefined}>
+            <span className={styles.tile} data-summary={f.summary || undefined}>{f.tile}</span>
+            <span className={styles.words}>
+              <span className={styles.title}>{f.title}</span>
+              <span className={styles.sub}>{f.sub}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+      <Button variant="brand" size="lg" fullWidth iconRight={<Icon icon={msArrowForward} size={20} />} onClick={() => onAddMoney()}>
+        {t('offer3.cta')}
+      </Button>
+    </section>
   )
 }
 ```
@@ -2204,7 +3954,7 @@ import { Icon } from '@l3/components/Icon'
 import { msClose, msPercentDiscountFill } from '@l3/icons/material'
 import { formatInr } from '../../../shared/money'
 import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
-import { useCountUp } from '../components/DepositOfferCard'
+import { useCountUp } from '../components/useCountUp'
 import { t } from '../copy'
 import type { RewardCardStyle } from '../components/rewardCardStyle'
 import styles from './DepositRewardBurst.module.css'
@@ -2853,7 +4603,7 @@ import { Icon } from '@l3/components/Icon'
 import { msClose, msPercentDiscountFill } from '@l3/icons/material'
 import { formatInr } from '../../../shared/money'
 import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
-import { useCountUp } from '../components/DepositOfferCard'
+import { useCountUp } from '../components/useCountUp'
 import { t } from '../copy'
 import type { RewardCardStyle } from '../components/rewardCardStyle'
 import styles from './DepositRewardEnvelope.module.css'
@@ -3557,7 +5307,7 @@ import { Icon } from '@l3/components/Icon'
 import { msClose, msPercentDiscountFill } from '@l3/icons/material'
 import { formatInr } from '../../../shared/money'
 import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
-import { useCountUp } from '../components/DepositOfferCard'
+import { useCountUp } from '../components/useCountUp'
 import { t } from '../copy'
 import type { RewardCardStyle } from '../components/rewardCardStyle'
 import styles from './DepositRewardReveal.module.css'
@@ -4231,7 +5981,7 @@ import { Icon } from '@l3/components/Icon'
 import { msClose, msPercentDiscountFill } from '@l3/icons/material'
 import { formatInr } from '../../../shared/money'
 import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
-import { useCountUp } from '../components/DepositOfferCard'
+import { useCountUp } from '../components/useCountUp'
 import { t } from '../copy'
 import type { RewardCardStyle } from '../components/rewardCardStyle'
 import styles from './DepositRewardSpin.module.css'
@@ -4624,7 +6374,7 @@ import { Icon } from '@l3/components/Icon'
 import { msClose } from '@l3/icons/material'
 import { formatInr } from '../../../shared/money'
 import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
-import { useCountUp } from '../components/DepositOfferCard'
+import { useCountUp } from '../components/useCountUp'
 import { t } from '../copy'
 import type { RewardCardStyle } from '../components/rewardCardStyle'
 import styles from './DepositRewardTakeover.module.css'
@@ -5311,7 +7061,7 @@ import { Icon } from '@l3/components/Icon'
 import { msClose, msPercentDiscountFill } from '@l3/icons/material'
 import { formatInr } from '../../../shared/money'
 import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
-import { useCountUp } from '../components/DepositOfferCard'
+import { useCountUp } from '../components/useCountUp'
 import { t } from '../copy'
 import styles from './DepositRewardTicket.module.css'
 
@@ -6273,7 +8023,7 @@ import { Icon } from '@l3/components/Icon'
 import { msClose, msPercentDiscountFill } from '@l3/icons/material'
 import { formatInr } from '../../../shared/money'
 import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
-import { useCountUp } from '../components/DepositOfferCard'
+import { useCountUp } from '../components/useCountUp'
 import { t } from '../copy'
 import type { RewardCardStyle } from '../components/rewardCardStyle'
 import styles from './DepositRewardUnseal.module.css'
@@ -26492,1778 +28242,6 @@ h��ha�E�  @����=O������S��m���㡦8�
 </svg>
 ```
 
-### `src/flows/stocks/components/DepositClaimCard.module.css`
-
-```css
-/*
- * First-deposit offer V4, the claim card (DepositClaimCard.tsx). A poster: one big figure on the left, the ticket on a
- * turning green burst on the right, bleeding off the card's edge. Light: the page's surface with a faint green and lime
- * wash and a hairline, like V3. The ticket is on the brand lime (the brand button's own colours, which read in both
- * modes). FLAG: hand-made card, burst, ticket and sparkles (no L3 promo banner). Tokens only.
- */
-.card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--l3-spacing-12);
-  overflow: hidden;
-  padding: var(--l3-spacing-16);
-  border-radius: var(--l3-radius-16);
-  background:
-    radial-gradient(90% 120% at 100% 0%, var(--l3-surface-accent-success-light), transparent 70%),
-    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--l3-surface-accent-brand-light) 60%, transparent), transparent 70%),
-    var(--l3-surface-primary);
-  box-shadow: inset 0 0 0 1px var(--l3-border-light);
-}
-
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: var(--l3-spacing-04);
-  margin: 0;
-  color: var(--l3-content-accent-success-default);
-  font: var(--l3-text-heading-12);
-}
-
-/* The figure and the ticket share one row; the ticket's burst runs off the card's right edge. */
-.stage {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: var(--l3-spacing-08);
-}
-
-/* "Welcome reward" sits right above the figure, in the same column (4 Dec, the user: no line of its own). */
-.text {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--l3-spacing-06);
-}
-
-.hero {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-}
-
-.amount {
-  color: var(--l3-content-primary);
-  font: var(--l3-text-heading-36);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.noun {
-  color: var(--l3-content-primary);
-  font: var(--l3-text-heading-18);
-  white-space: nowrap;
-}
-
-.art {
-  position: relative;
-  display: grid;
-  place-items: center;
-  margin-right: var(--l3-spacing-08);
-  padding-block: var(--l3-spacing-12);
-}
-
-/* Rays behind the ticket, fading out from its centre (the mask is alpha only; black is not a colour on screen). */
-.burst {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: calc(var(--l3-spacing-96) * 2);
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -1) 0 0 calc(var(--l3-spacing-96) * -1);
-  border-radius: var(--l3-radius-full);
-  background: repeating-conic-gradient(var(--l3-surface-accent-success-light) 0 9deg, transparent 9deg 18deg);
-  -webkit-mask: radial-gradient(closest-side, black 30%, transparent);
-  mask: radial-gradient(closest-side, black 30%, transparent);
-}
-
-/* The ticket: a coupon with a notch on each side. */
-.ticket {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: var(--l3-spacing-10) var(--l3-spacing-20);
-  border-radius: var(--l3-radius-12);
-  background: var(--l3-button-brand-surface);
-  color: var(--l3-button-brand-content);
-  transform: rotate(-8deg);
-  -webkit-mask:
-    radial-gradient(circle var(--l3-spacing-06) at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--l3-spacing-06) at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
-  mask:
-    radial-gradient(circle var(--l3-spacing-06) at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--l3-spacing-06) at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
-}
-
-.ticketValue {
-  font: var(--l3-text-heading-36);
-}
-
-.ticketLabel {
-  font: var(--l3-text-label-12);
-  white-space: nowrap;
-}
-
-.spark {
-  position: absolute;
-  color: var(--l3-content-accent-success-default);
-  font: var(--l3-text-heading-14);
-}
-
-.spark[data-n='1'] { top: 0; right: calc(var(--l3-spacing-04) * -1); }
-.spark[data-n='2'] { bottom: 0; left: calc(var(--l3-spacing-04) * -1); font: var(--l3-text-heading-12); }
-.spark[data-n='3'] { top: var(--l3-spacing-08); left: 0; font: var(--l3-text-description-10); }
-
-/* ── Motion: once when first uncovered; held while covered; off with reduced motion. ── */
-.eyebrow,
-.hero,
-.cta {
-  animation: claimRise var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) both;
-}
-
-.hero { animation-delay: 60ms; }
-.cta { animation-delay: 160ms; }
-
-/* The ticket drops in, then keeps a slow float; the burst turns; the sparkles twinkle. */
-.ticket {
-  animation:
-    ticketIn var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) 200ms both,
-    ticketFloat 3200ms var(--l3-motion-easing-standard) 1000ms infinite alternate;
-}
-
-.burst {
-  animation: burstTurn 24s linear infinite;
-}
-
-.spark {
-  animation: twinkle 1600ms var(--l3-motion-easing-standard) infinite;
-}
-
-.spark[data-n='2'] { animation-delay: 500ms; }
-.spark[data-n='3'] { animation-delay: 1000ms; }
-
-@keyframes claimRise {
-  from {
-    opacity: 0;
-    transform: translateY(var(--l3-spacing-12));
-  }
-}
-
-@keyframes ticketIn {
-  from {
-    opacity: 0;
-    transform: scale(0.4) rotate(-30deg);
-  }
-}
-
-@keyframes ticketFloat {
-  to {
-    transform: translateY(calc(-1 * var(--l3-spacing-06))) rotate(-4deg);
-  }
-}
-
-@keyframes burstTurn {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
-@keyframes twinkle {
-  0%, 100% { opacity: 0.2; transform: scale(0.7); }
-  50% { opacity: 1; transform: none; }
-}
-
-.card:not([data-play]) *,
-.card:not([data-play]) *::after {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .eyebrow,
-  .hero,
-  .cta,
-  .ticket,
-  .burst,
-  .spark {
-    animation: none;
-  }
-}
-```
-
-### `src/flows/stocks/components/DepositClaimCard.tsx`
-
-```tsx
-/**
- * First-deposit offer, V4: the claim card (4 Dec, the user: "Add money" up front gives the user nothing to want. Lead
- * with the reward instead — "claim ₹5,000 free brokerage" — as the PM's deposit-nudge prototype does, and explain the
- * amounts in a sheet). Pick V1–V4 in the prototype settings (Home → First deposit offer).
- *
- * A poster, not a UI block (4 Dec, the user: too much text, the same thing said three times, an empty middle). Each fact
- * appears once and the card reads in one scan:
- *  - "Welcome reward" (eyebrow);
- *  - ₹5,000 (counts up, the biggest thing) / free brokerage;
- *  - the ticket, on a slowly turning burst: ₹0 / on 250 orders — what the reward means, in the art itself;
- *  - Claim now (primary: it opens the sheet, no money moves yet) → the claim sheet (DepositClaimSheet).
- * Noun rule (PM review): every brokerage figure says "free brokerage", so it is never read as cash.
- * FLAG: hand-made promo card, burst and ticket art — L3 has no promo banner.
- */
-import { useEffect, useId, useState } from 'react'
-import { Button } from '@l3/components/Button'
-import { Icon } from '@l3/components/Icon'
-import { msArrowForward, msRedeem } from '@l3/icons/material'
-import { formatInr } from '../../../shared/money'
-import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
-import { useCountUp } from './DepositOfferCard'
-import { t } from '../copy'
-import styles from './DepositClaimCard.module.css'
-
-const inr = (n: number) => formatInr(n, { decimals: 0 })
-/** The figure starts counting once the card has risen in. */
-const COUNT_DELAY_MS = 250
-
-export function DepositClaimCard({ onClaim, play = true }: {
-  /** Claim → the claim sheet over Home. */
-  onClaim: () => void
-  /** False while something covers Home (a sheet): the motion waits, then plays once. */
-  play?: boolean
-}) {
-  const [started, setStarted] = useState(play)
-  useEffect(() => { if (play) setStarted(true) }, [play])
-  const titleId = useId()
-  const free = freeBrokerageFor(offerDefault)
-  const orders = freeOrdersFor(offerDefault).toLocaleString('en-IN')
-  const shown = useCountUp(started ? free : 0, COUNT_DELAY_MS)
-  return (
-    <section className={styles.card} aria-labelledby={titleId} data-play={started || undefined}>
-      <div className={styles.stage}>
-        <div className={styles.text}>
-          <p className={styles.eyebrow}><Icon icon={msRedeem} size={16} />{t('claim.eyebrow')}</p>
-          {/* The figure counts; screen readers get the whole offer once. */}
-          <h2 id={titleId} className={styles.hero} aria-label={t('claim.heroLabel', { amount: inr(free), count: orders })}>
-            <span className={styles.amount} aria-hidden="true">{inr(shown)}</span>
-            <span className={styles.noun} aria-hidden="true">{t('claim.noun')}</span>
-          </h2>
-        </div>
-        <div className={styles.art} aria-hidden="true">
-          <span className={styles.burst} />
-          <span className={styles.ticket}>
-            <span className={styles.ticketValue}>{inr(0)}</span>
-            <span className={styles.ticketLabel}>{t('claim.ticket', { count: orders })}</span>
-          </span>
-          <span className={styles.spark} data-n="1">✦</span>
-          <span className={styles.spark} data-n="2">✦</span>
-          <span className={styles.spark} data-n="3">✦</span>
-        </div>
-      </div>
-      <div className={styles.cta}>
-        <Button variant="primary" size="lg" fullWidth iconRight={<Icon icon={msArrowForward} size={20} />} onClick={onClaim}>
-          {t('claim.cta')}
-        </Button>
-      </div>
-    </section>
-  )
-}
-```
-
-### `src/flows/stocks/components/DepositCouponReel.module.css`
-
-```css
-/*
- * First-deposit offer V6, the coupon reel (DepositCouponReel.tsx): three scenes in one slot, as tall as the last one.
- * Same light card as V3–V5 (the page's surface, a faint green and lime wash, a hairline). Success green throughout.
- * FLAG: hand-made banner, badge and coupons (no L3 promo banner or coupon). Tokens only; masks are alpha only (black is
- * not a colour on screen).
- */
-.card {
-  /* The accent the reel is drawn in: success green, or gold (data-style="gold", Home → Reward card style). */
-  --fx: var(--l3-surface-accent-success-default);
-  --fx-light: var(--l3-surface-accent-success-light);
-  --fx-text: var(--l3-content-accent-success-default);
-  position: relative;
-  overflow: hidden;
-  padding: var(--l3-spacing-16);
-  border-radius: var(--l3-radius-16);
-  background:
-    radial-gradient(90% 120% at 100% 0%, var(--fx-light), transparent 70%),
-    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--l3-surface-accent-brand-light) 60%, transparent), transparent 70%),
-    var(--l3-surface-primary);
-  box-shadow: inset 0 0 0 1px var(--l3-border-light);
-}
-
-/* One slot: every scene in the same cell, one shows at a time. */
-.stage {
-  display: grid;
-}
-
-.scene,
-.final {
-  grid-area: 1 / 1;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
-    transform var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
-    visibility 0s linear var(--l3-motion-duration-medium);
-}
-
-.scene[data-past] {
-  transform: scale(0.92);
-}
-
-.scene[data-active],
-.final[data-active] {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition:
-    opacity var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate),
-    transform var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate);
-}
-
-/* Scenes 1 and 2: title cards, centred. */
-.scene {
-  display: flex;
-  flex-direction: column;
-  align-self: center;
-  align-items: center;
-  gap: var(--l3-spacing-08);
-  text-align: center;
-  cursor: pointer;
-}
-
-.check {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: var(--l3-spacing-64);
-  height: var(--l3-spacing-64);
-  border-radius: var(--l3-radius-full);
-  background: var(--fx);
-  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
-}
-
-/* L3 icons stop at 24; the art scales the glyph up (FLAG: no larger icon size). */
-.check > :first-child {
-  transform: scale(1.4);
-}
-
-.check::after {
-  position: absolute;
-  inset: 0;
-  border: 2px solid var(--fx);
-  border-radius: inherit;
-  content: '';
-  opacity: 0;
-}
-
-.title {
-  color: var(--l3-content-primary);
-  font: var(--l3-text-heading-24);
-}
-
-.sub {
-  color: var(--l3-content-secondary);
-  font: var(--l3-text-description-14);
-}
-
-.slamRow,
-.head {
-  display: flex;
-  align-items: center;
-  gap: var(--l3-spacing-12);
-}
-
-/* The discount badge: success green, the glyph in the page's surface colour. */
-.badge {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--l3-spacing-48);
-  height: var(--l3-spacing-48);
-  border-radius: var(--l3-radius-full);
-  background: var(--fx);
-  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
-}
-
-.badge > :first-child {
-  transform: scale(1.3);
-}
-
-.slam,
-.headline {
-  color: var(--fx-text);
-  font: var(--l3-text-heading-36);
-  white-space: nowrap;
-}
-
-/* Scene 3: the offer. */
-.final {
-  display: flex;
-  flex-direction: column;
-  gap: var(--l3-spacing-12);
-}
-
-.headline {
-  font: var(--l3-text-heading-32);
-}
-
-.ticks {
-  display: flex;
-  justify-content: space-between; /* one line, spread across the card */
-  gap: var(--l3-spacing-04);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tick {
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
-  gap: var(--l3-spacing-04);
-  color: var(--l3-content-primary);
-  font: var(--l3-text-label-12);
-}
-
-.tick > :first-child {
-  color: var(--fx-text);
-}
-
-/* Four coupons, one row: the free brokerage on top, a dashed tear line, the amount to add below. */
-.coupons {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--l3-spacing-08);
-}
-
-.coupon {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  border-radius: var(--l3-radius-12);
-  background: var(--l3-surface-primary);
-  box-shadow: inset 0 0 0 1px var(--l3-border-light);
-  color: var(--l3-content-primary);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  /* A notch on each side, on the tear line. */
-  -webkit-mask:
-    radial-gradient(circle var(--l3-spacing-04) at 0 58%, transparent 98%, black) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--l3-spacing-04) at 100% 58%, transparent 98%, black) right / 51% 100% no-repeat;
-  mask:
-    radial-gradient(circle var(--l3-spacing-04) at 0 58%, transparent 98%, black) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--l3-spacing-04) at 100% 58%, transparent 98%, black) right / 51% 100% no-repeat;
-}
-
-.coupon:active {
-  transform: scale(0.96);
-}
-
-.coupon:focus-visible {
-  outline: 2px solid var(--l3-border-accent-success-default);
-  outline-offset: 2px;
-}
-
-.couponTop {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: var(--l3-spacing-08) var(--l3-spacing-04) var(--l3-spacing-06);
-  border-bottom: 1px dashed var(--l3-border-light); /* 1px hairline: the tear line */
-}
-
-.couponValue {
-  color: var(--fx-text);
-  font: var(--l3-text-heading-16);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.couponFree {
-  color: var(--fx-text);
-  font: var(--l3-text-label-12);
-}
-
-.couponBottom {
-  padding: var(--l3-spacing-06) var(--l3-spacing-02) var(--l3-spacing-08);
-  color: var(--l3-content-secondary);
-  font: var(--l3-text-description-10);
-  white-space: nowrap;
-}
-
-/* The amount the home promotes: green, so the eye lands on it. */
-.coupon[data-pick] {
-  background: var(--fx);
-  box-shadow: none;
-}
-
-.coupon[data-pick] .couponTop {
-  border-bottom-color: color-mix(in srgb, var(--l3-static-white) 50%, transparent);
-}
-
-.coupon[data-pick] .couponValue,
-.coupon[data-pick] .couponFree,
-.coupon[data-pick] .couponBottom {
-  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
-}
-
-/* ── Card style (Home → Reward card style). Green is the base above. ── */
-.card[data-style='gold'] {
-  --fx: var(--app-gold-fx);
-  --fx-light: var(--app-gold-wash);
-  --fx-text: var(--app-gold-text);
-  background:
-    radial-gradient(90% 120% at 100% 0%, var(--app-gold-wash), transparent 70%),
-    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--app-gold-fx) 14%, transparent), transparent 70%),
-    var(--l3-surface-primary);
-}
-
-/* Depth (Green · depth, Gold): the check, the badge and the picked coupon get a bevelled edge (lit top, thick lower
-   edge) and pressed-in text; the check and badge a soft shadow; every coupon a lit top edge, as if raised. */
-.card:is([data-style='depth'], [data-style='gold']) :is(.check, .badge, .coupon[data-pick]) {
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
-    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent); /* the thick lower edge */
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed in */
-}
-
-.card:is([data-style='depth'], [data-style='gold']) :is(.check, .badge) {
-  filter: drop-shadow(0 var(--l3-spacing-04) var(--l3-spacing-08) color-mix(in srgb, var(--l3-static-black) 22%, transparent));
-}
-
-.card:is([data-style='depth'], [data-style='gold']) .coupon:not([data-pick]) {
-  box-shadow:
-    inset 0 0 0 1px var(--l3-border-light), /* 1px hairline */
-    inset 0 calc(-1 * var(--l3-spacing-02)) 0 var(--l3-border-light); /* the lower edge */
-}
-
-/* Gold: the check, badge and picked coupon are metallic with brushed lines and dark engraved ink. */
-.card[data-style='gold'] :is(.check, .badge, .coupon[data-pick]) {
-  background:
-    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
-    var(--app-gold-metal);
-  color: var(--app-gold-ink);
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 80%, transparent), /* 1px hairline: the lit top edge */
-    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--app-gold-edge) 60%, transparent); /* the thick lower edge */
-}
-
-.card[data-style='gold'] .coupon[data-pick] :is(.couponValue, .couponFree, .couponBottom) {
-  color: var(--app-gold-ink);
-}
-
-.card[data-style='gold'] .coupon[data-pick] .couponTop {
-  border-bottom-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
-}
-
-/* ── Motion: each scene's art plays when it comes in. Held while covered; off with reduced motion. ── */
-.scene[data-active] .check {
-  animation: pop var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) 100ms both;
-}
-
-.scene[data-active] .check::after {
-  animation: ripple 900ms var(--l3-motion-easing-decelerate) 400ms;
-}
-
-.scene[data-active] .title,
-.scene[data-active] .sub {
-  animation: rise var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) 250ms both;
-}
-
-/* The slam: big type drops from larger and lands hard; the badge spins in after it. */
-.scene[data-active] .slam {
-  animation: slam 450ms var(--l3-motion-easing-ai-pop) 100ms both;
-}
-
-.scene[data-active] .badge {
-  animation: spinIn 600ms var(--l3-motion-easing-ai-pop) 350ms both;
-}
-
-.scene[data-active] .sub {
-  animation-delay: 600ms;
-}
-
-.final[data-active] .head {
-  animation: rise var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) both;
-}
-
-.final[data-active] .tick {
-  animation: tickIn 400ms var(--l3-motion-easing-ai-pop) calc(350ms + var(--i) * 180ms) both;
-}
-
-.final[data-active] .coupon {
-  animation: deal 500ms var(--l3-motion-easing-ai-pop) calc(900ms + var(--i) * 110ms) both;
-}
-
-.final[data-active] .coupon[data-pick] {
-  animation:
-    deal 500ms var(--l3-motion-easing-ai-pop) calc(900ms + var(--i) * 110ms) both,
-    breathe 900ms var(--l3-motion-easing-standard) 1700ms 2;
-}
-
-@keyframes pop {
-  from { opacity: 0; transform: scale(0.3); }
-}
-
-@keyframes ripple {
-  from { opacity: 0.6; transform: scale(1); }
-  to { opacity: 0; transform: scale(1.8); }
-}
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(var(--l3-spacing-08)); }
-}
-
-@keyframes slam {
-  0% { opacity: 0; transform: scale(2.2); }
-  70% { opacity: 1; transform: scale(0.94); }
-}
-
-@keyframes spinIn {
-  from { opacity: 0; transform: rotate(-180deg) scale(0.3); }
-}
-
-@keyframes tickIn {
-  from { opacity: 0; transform: translateX(calc(-1 * var(--l3-spacing-08))); }
-}
-
-@keyframes deal {
-  from { opacity: 0; transform: translateY(var(--l3-spacing-24)) rotate(-6deg); }
-}
-
-@keyframes breathe {
-  50% { transform: scale(1.06); }
-}
-
-.card:not([data-play]) *,
-.card:not([data-play]) *::after {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scene,
-  .final {
-    transition: none;
-  }
-
-  .card *,
-  .card *::after {
-    animation: none !important;
-  }
-}
-```
-
-### `src/flows/stocks/components/DepositCouponReel.tsx`
-
-```tsx
-/**
- * First-deposit offer, V6: the coupon reel (7 Dec, the user: "a proper video type banner", its last frame like a
- * grocery app's "₹0 fees" offer strip: a big claim, three ticks, a row of coupons). Pick V1–V6 in the prototype
- * settings (Home → First deposit offer).
- *
- * Plays once, like a short video; a tap on a playing scene skips to the end:
- *  1. KYC complete — a green check pops with a ripple;
- *  2. "₹0 brokerage" slams in, big, as a discount badge spins in beside it;
- *  3. rests on the offer: the badge and "₹0 brokerage" in one line, three ticks (any amount · money stays yours ·
- *     auto-applied) checking in one by one, then four coupons dealt in from below — "₹5,000 free / add ₹5,000"
- *     for each suggested amount (the 100% rule, worked out, never spelled out). A coupon opens the claim sheet at its
- *     amount; ₹5,000 (the one the home promotes) is green and breathes once.
- * Screen readers get the whole offer once, as the banner's label, and the coupons as buttons.
- * Reduced motion: straight to scene 3.
- * FLAG: hand-made banner, badge and coupons — L3 has no promo banner, story progress or coupon.
- */
-import { useEffect, useState, type CSSProperties } from 'react'
-import { Icon } from '@l3/components/Icon'
-import { msCheck, msCheckCircleFill, msPercentDiscountFill } from '@l3/icons/material'
-import { formatInr } from '../../../shared/money'
-import { freeBrokerageFor, offerDefault, offerTiers } from '../../../shared/data/brokerageOffer'
-import { t } from '../copy'
-import type { RewardCardStyle } from './rewardCardStyle'
-import styles from './DepositCouponReel.module.css'
-
-const inr = (n: number) => formatInr(n, { decimals: 0 })
-/** How long scenes 1 and 2 show (ms). */
-const SCENE_MS = 1600
-/** The scene the reel rests on. */
-const FINAL = 2
-
-export function DepositCouponReel({ onClaim, play = true, cardStyle = 'green' }: {
-  /** Green, green with depth, or gold (Home → Reward card style, shared with the reward takeovers). */
-  cardStyle?: RewardCardStyle
-  /** A coupon → the claim sheet over Home, at that coupon's amount. */
-  onClaim: (amount: number) => void
-  /** False while something covers Home (a sheet): the reel waits, then plays once. */
-  play?: boolean
-}) {
-  const [started, setStarted] = useState(play)
-  useEffect(() => { if (play) setStarted(true) }, [play])
-  const [scene, setScene] = useState(0)
-  useEffect(() => {
-    if (!started) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setScene(FINAL); return }
-    const timers = Array.from({ length: FINAL }, (_, i) => window.setTimeout(() => setScene((s) => Math.max(s, i + 1)), (i + 1) * SCENE_MS))
-    return () => timers.forEach(window.clearTimeout)
-  }, [started])
-  const skip = () => setScene(FINAL)
-  const frame = (i: number) => ({ 'data-active': scene === i || undefined, 'data-past': scene > i || undefined })
-  const ticks = [t('story6.tick1'), t('story6.tick2'), t('story6.tick3')]
-
-  return (
-    <section className={styles.card} data-style={cardStyle} aria-label={t('story6.label', { amount: inr(freeBrokerageFor(offerDefault)), add: inr(offerDefault) })} data-play={started || undefined} data-scene={scene}>
-      <div className={styles.stage}>
-        {/* 1 · KYC complete */}
-        <div className={styles.scene} {...frame(0)} aria-hidden="true" onClick={skip}>
-          <span className={styles.check}><Icon icon={msCheck} size={24} /></span>
-          <span className={styles.title}>{t('story5.kyc')}</span>
-        </div>
-        {/* 2 · ₹0 brokerage slams in */}
-        <div className={styles.scene} {...frame(1)} aria-hidden="true" onClick={skip}>
-          <span className={styles.slamRow}>
-            <span className={styles.badge}><Icon icon={msPercentDiscountFill} size={24} /></span>
-            <span className={styles.slam}>{t('story6.zero')}</span>
-          </span>
-          <span className={styles.sub}>{t('story6.unlocked')}</span>
-        </div>
-        {/* 3 · The offer, where it rests */}
-        <div className={styles.final} {...frame(FINAL)}>
-          <div className={styles.head} aria-hidden="true">
-            <span className={styles.badge}><Icon icon={msPercentDiscountFill} size={24} /></span>
-            <span className={styles.headline}>{t('story6.zero')}</span>
-          </div>
-          <ul className={styles.ticks} aria-hidden="true">
-            {ticks.map((tick, i) => (
-              <li key={tick} className={styles.tick} style={{ '--i': i } as CSSProperties}>
-                <Icon icon={msCheckCircleFill} size={16} />
-                {tick}
-              </li>
-            ))}
-          </ul>
-          <div className={styles.coupons} role="group" aria-label={t('story6.couponsLabel')}>
-            {offerTiers.map((add, i) => (
-              <button
-                key={add}
-                type="button"
-                className={styles.coupon}
-                data-pick={add === offerDefault || undefined}
-                style={{ '--i': i } as CSSProperties}
-                aria-label={t('story6.couponLabel', { free: inr(freeBrokerageFor(add)), add: inr(add) })}
-                onClick={() => onClaim(add)}
-              >
-                <span className={styles.couponTop}>
-                  <span className={styles.couponValue}>{inr(freeBrokerageFor(add))}</span>
-                  <span className={styles.couponFree}>{t('story6.free')}</span>
-                </span>
-                <span className={styles.couponBottom}>{t('story6.add', { add: inr(add) })}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-```
-
-### `src/flows/stocks/components/DepositOfferBanner.module.css`
-
-```css
-/*
- * First-deposit offer V2, the banner (DepositOfferBanner.tsx). An inverted card (charcoal in light mode, near-white in
- * dark) so it stands apart from the hero like a promo banner; the lime accents use the brand button's own colours, which
- * read on both. FLAG: hand-made banner, slips and stamp (no L3 promo banner). Tokens only.
- */
-.banner {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--l3-spacing-16);
-  overflow: hidden;
-  padding: var(--l3-spacing-16);
-  border-radius: var(--l3-radius-16);
-  background: var(--l3-surface-inverted);
-  isolation: isolate;
-}
-
-.body {
-  display: grid;
-  grid-template-columns: 1fr var(--l3-spacing-96);
-  align-items: center;
-  gap: var(--l3-spacing-12);
-}
-
-.text {
-  min-width: 0;
-}
-
-.eyebrow {
-  margin: 0;
-  color: var(--l3-content-inverted-secondary);
-  font: var(--l3-text-heading-12);
-}
-
-.title {
-  margin: 0;
-  color: var(--l3-content-inverted);
-  font: var(--l3-text-heading-24);
-}
-
-/* "300 orders free" on a lime marker. */
-.free {
-  padding: 0 var(--l3-spacing-06);
-  border-radius: var(--l3-radius-06);
-  background: var(--l3-button-brand-surface);
-  color: var(--l3-button-brand-content);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-
-.stays {
-  margin: 0;
-  color: var(--l3-content-inverted-secondary);
-  font: var(--l3-text-description-12);
-}
-
-/* Three order slips ("Order 1 · ₹20"), fanned, with the ₹0 stamp landing on them. */
-.art {
-  position: relative;
-  height: var(--l3-spacing-96);
-}
-
-.slip {
-  position: absolute;
-  top: calc(var(--i) * var(--l3-spacing-28));
-  left: 0;
-  right: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--l3-spacing-04);
-  padding: var(--l3-spacing-04) var(--l3-spacing-08);
-  border-radius: var(--l3-radius-08);
-  background: var(--l3-surface-primary);
-  transform: rotate(calc((var(--i) - 1) * 4deg));
-}
-
-.slipLabel {
-  color: var(--l3-content-secondary);
-  font: var(--l3-text-description-10);
-}
-
-.slipValue {
-  position: relative;
-  color: var(--l3-content-primary);
-  font: var(--l3-text-heading-14);
-  text-decoration: none;
-}
-
-.slipValue::after {
-  position: absolute;
-  top: 50%;
-  right: calc(-1 * var(--l3-spacing-02));
-  left: calc(-1 * var(--l3-spacing-02));
-  height: 2px; /* hairline, doubled to read at this size */
-  background: var(--l3-content-accent-error-default);
-  content: '';
-  transform-origin: left;
-}
-
-.stamp {
-  position: absolute;
-  /* Lands on the left of the slips, so the struck ₹20s stay in view. */
-  left: calc(-1 * var(--l3-spacing-12));
-  bottom: calc(-1 * var(--l3-spacing-08));
-  display: grid;
-  place-items: center;
-  width: var(--l3-spacing-56);
-  height: var(--l3-spacing-56);
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-button-brand-surface);
-  box-shadow: 0 0 0 3px var(--l3-surface-inverted);
-  color: var(--l3-button-brand-content);
-  font: var(--l3-text-heading-20);
-  transform: rotate(-12deg);
-}
-
-/* ── Motion (DepositOfferBanner.tsx has the sequence). Once; held while covered; off with reduced motion. ── */
-.text > * {
-  animation: bannerRise var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) both;
-}
-
-.text > :nth-child(2) {
-  animation-delay: 60ms;
-}
-
-.text > :nth-child(3) {
-  animation-delay: 120ms;
-}
-
-.cta {
-  animation: bannerRise var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) 180ms both;
-}
-
-.slip {
-  animation: slipDrop var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) calc(var(--i) * 150ms) both;
-}
-
-.slipValue::after {
-  animation: slipStrike var(--l3-motion-duration-medium) var(--l3-motion-easing-standard) calc(900ms + var(--i) * 120ms) both;
-}
-
-.stamp {
-  animation: stampLand var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) 1300ms both;
-}
-
-@keyframes bannerRise {
-  from {
-    opacity: 0;
-    transform: translateY(var(--l3-spacing-12));
-  }
-}
-
-@keyframes slipDrop {
-  from {
-    opacity: 0;
-    transform: translateY(calc(-1 * var(--l3-spacing-16))) rotate(0deg);
-  }
-}
-
-@keyframes slipStrike {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-@keyframes stampLand {
-  from {
-    opacity: 0;
-    transform: scale(1.8) rotate(-30deg);
-  }
-}
-
-.banner:not([data-play]) *,
-.banner:not([data-play]) *::after {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .text > *,
-  .cta,
-  .slip,
-  .slipValue::after,
-  .stamp {
-    animation: none;
-  }
-}
-```
-
-### `src/flows/stocks/components/DepositOfferBanner.tsx`
-
-```tsx
-/**
- * First-deposit offer, V2: a banner (4 Dec, the user: V1's "You get ₹5,000" reads like money in the wallet; try a quick,
- * catchy banner like the food / quick-commerce apps', and leave the full explanation to Add money). Pick V1 / V2 in the
- * prototype settings (Home → First deposit offer).
- *
- * One idea only: "Every ₹1,000 you add gets you 60 free orders" (4 Dec, the user: not everyone can add ₹5,000 up front,
- * so the banner sells the rate and its button is just "Add money"). No brokerage figure in ₹ (the ₹5,000 is what
- * got misread); one plain line says the money stays theirs and we pay the brokerage. Beside it, three order slips
- * ("Order 1 · ₹20", the brokerage on each) are struck out and a "₹0" stamp lands on them. Add money (brand: it moves money) → the first-deposit Add money
- * (deposit-28), which works out the offer for the amount typed.
- * FLAG: hand-made banner, slips and stamp — L3 has no promo banner.
- */
-import { useEffect, useId, useState, type CSSProperties } from 'react'
-import { Button } from '@l3/components/Button'
-import { Icon } from '@l3/components/Icon'
-import { Stack } from '@l3/components/Stack'
-import { msArrowForward } from '@l3/icons/material'
-import { formatInr } from '../../../shared/money'
-import { BROKERAGE_PER_ORDER, offerMinimum, ordersPerThousand } from '../../../shared/data/brokerageOffer'
-import { useCountUp } from './DepositOfferCard'
-import { t } from '../copy'
-import styles from './DepositOfferBanner.module.css'
-
-const inr = (n: number) => formatInr(n, { decimals: 0 })
-/**
- * The motion, once when the banner is first uncovered:
- *  0 ms    the lines rise in; three slips drop in on the right;
- *  300 ms  the order count runs up from 0;
- *  900 ms  the slips are struck out, one after another;
- *  1300 ms the ₹0 stamp lands on them; then a light sweeps across the button.
- * Reduced motion: none of it, the end state shows.
- */
-const COUNT_DELAY_MS = 300
-const SLIPS = 3
-
-export function DepositOfferBanner({ onAddMoney, play = true }: {
-  /** Add money → the first-deposit Add money, nothing typed. */
-  onAddMoney: () => void
-  /** False while something covers Home (a sheet): the motion waits, then plays once. */
-  play?: boolean
-}) {
-  const [started, setStarted] = useState(play)
-  useEffect(() => { if (play) setStarted(true) }, [play])
-  const titleId = useId()
-  const orders = ordersPerThousand
-  const min = inr(offerMinimum)
-  const shown = useCountUp(started ? orders : 0, COUNT_DELAY_MS)
-  const count = (n: number) => n.toLocaleString('en-IN')
-  return (
-    <section className={styles.banner} aria-labelledby={titleId} data-play={started || undefined}>
-      <div className={styles.body}>
-        <Stack gap="08" className={styles.text}>
-          <p className={styles.eyebrow}>{t('offer2.eyebrow')}</p>
-          {/* The count runs; screen readers get the sentence once. */}
-          <h2 id={titleId} className={styles.title} aria-label={t('offer2.label', { min, count: count(orders) })}>
-            <span aria-hidden="true">{t('offer2.lead')}</span>{' '}
-            <span className={styles.free} aria-hidden="true">{t('offer2.free', { count: count(shown) })}</span>
-          </h2>
-          <p className={styles.stays}>{t('offer2.stays', { min })}</p>
-        </Stack>
-        <div className={styles.art} aria-hidden="true">
-          {Array.from({ length: SLIPS }, (_, i) => (
-            <span key={i} className={styles.slip} style={{ '--i': i } as CSSProperties}>
-              <span className={styles.slipLabel}>{t('offer2.slip', { n: i + 1 })}</span>
-              <s className={styles.slipValue}>{inr(BROKERAGE_PER_ORDER)}</s>
-            </span>
-          ))}
-          <span className={styles.stamp}>{t('offer2.stamp')}</span>
-        </div>
-      </div>
-      <div className={styles.cta}>
-        <Button variant="brand" size="lg" fullWidth iconRight={<Icon icon={msArrowForward} size={20} />} onClick={() => onAddMoney()}>
-          {t('offer2.cta')}
-        </Button>
-      </div>
-    </section>
-  )
-}
-```
-
-### `src/flows/stocks/components/DepositOfferCard.module.css`
-
-```css
-/*
- * First-deposit offer card (DepositOfferCard.tsx). Same frame as the KYC state card it replaces (shared/ui/KycStateCard:
- * radius 16, 1px tinted border, a white panel inset 4) so the hero keeps one card shape. FLAG: hand-made card, no L3
- * promo card. Tokens only.
- */
-.card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: var(--l3-radius-16);
-  background: var(--l3-surface-accent-success-light);
-  box-shadow: inset 0 0 0 1px var(--l3-border-accent-success-light);
-}
-
-.top {
-  padding: var(--l3-spacing-16) var(--l3-spacing-16) var(--l3-spacing-12);
-}
-
-.eyebrow {
-  margin: 0;
-  color: var(--l3-content-secondary);
-  font: var(--l3-text-heading-12);
-}
-
-.hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--l3-spacing-04) var(--l3-spacing-08);
-  margin: 0;
-}
-
-.heroAmount {
-  color: var(--l3-content-accent-success-default);
-  font: var(--l3-text-heading-32);
-  font-variant-numeric: tabular-nums;
-}
-
-.heroNoun {
-  color: var(--l3-content-primary);
-  font: var(--l3-text-heading-18);
-}
-
-.orders {
-  margin: 0;
-  color: var(--l3-content-secondary);
-  font: var(--l3-text-description-14);
-}
-
-.panel {
-  margin: 0 var(--l3-spacing-04) var(--l3-spacing-04);
-  padding: var(--l3-spacing-16) var(--l3-spacing-12) var(--l3-spacing-12);
-  border-radius: var(--l3-radius-12);
-  background: var(--l3-surface-primary);
-}
-
-.split {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: var(--l3-spacing-08);
-}
-
-.side {
-  display: flex;
-  flex-direction: column;
-  gap: var(--l3-spacing-02);
-  min-width: 0;
-  padding: var(--l3-spacing-12);
-  border-radius: var(--l3-radius-12);
-  background: var(--l3-surface-secondary);
-}
-
-.sideLabel,
-.sideNote {
-  color: var(--l3-content-secondary);
-  font: var(--l3-text-description-12);
-}
-
-.sideValue {
-  color: var(--l3-content-primary);
-  font: var(--l3-text-heading-18);
-  font-variant-numeric: tabular-nums;
-}
-
-.gain {
-  color: var(--l3-content-accent-success-default);
-}
-
-.plus {
-  display: flex;
-  color: var(--l3-content-secondary);
-}
-
-.pickLabel {
-  margin: 0;
-  color: var(--l3-content-primary);
-  font: var(--l3-text-heading-14);
-}
-
-.fine {
-  margin: 0;
-  color: var(--l3-content-secondary);
-  font: var(--l3-text-description-12);
-  text-align: center;
-}
-
-/* ── Motion (DepositOfferCard.tsx has the sequence). Once on show; off with reduced motion. ── */
-.card {
-  position: relative;
-  isolation: isolate;
-}
-
-/* 1 · The lines rise in, one after another. */
-.top > *,
-.panel {
-  animation: offerRise var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) both;
-}
-
-.top > :nth-child(2) {
-  animation-delay: 80ms;
-}
-
-.panel {
-  animation-delay: 160ms;
-}
-
-@keyframes offerRise {
-  from {
-    opacity: 0;
-    transform: translateY(var(--l3-spacing-12));
-  }
-}
-
-/* 3 · "₹20" is crossed out, then "₹0" pops in: orders cost nothing. */
-.was {
-  position: relative;
-  text-decoration: none;
-  animation: offerFade var(--l3-motion-duration-medium) var(--l3-motion-easing-standard) 1000ms both;
-}
-
-.was::after {
-  position: absolute;
-  top: 50%;
-  right: 0;
-  left: 0;
-  height: 1px; /* hairline */
-  background: currentColor;
-  content: '';
-  transform-origin: left;
-  animation: offerStrike var(--l3-motion-duration-medium) var(--l3-motion-easing-standard) 1000ms both;
-}
-
-.now {
-  display: inline-block;
-  color: var(--l3-content-accent-success-default);
-  font: var(--l3-text-heading-14);
-  animation: offerPop var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) 1250ms both;
-}
-
-@keyframes offerStrike {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-@keyframes offerFade {
-  to {
-    opacity: 0.6;
-  }
-}
-
-@keyframes offerPop {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-}
-
-/* Picking another amount: "You add" / "You get" pop to the new value. */
-.sideValue[data-pop] {
-  display: inline-block;
-  animation: offerPop var(--l3-motion-duration-medium) var(--l3-motion-easing-ai-pop) both;
-  transform-origin: left center;
-}
-
-/* 4 · A light sweeps across the card once. */
-.sheen {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--l3-surface-primary) 70%, transparent) 50%, transparent 65%);
-  transform: translateX(-100%);
-  animation: offerSheen 900ms var(--l3-motion-easing-standard) 1500ms both;
-}
-
-@keyframes offerSheen {
-  to {
-    transform: translateX(100%);
-  }
-}
-
-/* Held on the first frame until the card is uncovered (`play`). */
-.card:not([data-play]) *,
-.card:not([data-play]) .sheen {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .top > *,
-  .panel,
-  .was,
-  .was::after,
-  .now,
-  .sideValue[data-pop],
-  .sheen {
-    animation: none;
-  }
-
-  .was {
-    opacity: 0.6;
-  }
-
-  .sheen {
-    display: none;
-  }
-}
-```
-
-### `src/flows/stocks/components/DepositOfferCard.tsx`
-
-```tsx
-/**
- * The Stocks home's first-deposit offer (4 Dec, the user: once KYC is done, the top card asks for the first deposit and
- * sells the free brokerage). Replaces "You're all set" on the KYC card's spot. Offer numbers: shared/data/brokerageOffer.
- *
- * Reads in three steps, the order the user needs it:
- *  1. the sell — "₹5,000 free brokerage", counting up when it shows and when the amount changes;
- *  2. what it means — "≈ 250 orders at ₹0 brokerage";
- *  3. the trust line — "You add ₹5,000 (stays yours to invest)" + "You get ₹5,000 (brokerage on us)", side by side, so the
- *     free brokerage is never mistaken for cash in the wallet.
- * Then the amount (one small L3 button per tier) and Add ₹X (brand: it moves money) → Add money with that amount.
- * FLAG: hand-made card and the count-up figure — L3 has no promo / offer card.
- */
-import { useEffect, useId, useRef, useState } from 'react'
-import { Button } from '@l3/components/Button'
-import { Icon } from '@l3/components/Icon'
-import { Stack } from '@l3/components/Stack'
-import { Grid } from '@l3/components/Grid'
-import { Tag } from '@l3/components/Tag'
-import { msAdd, msArrowForward } from '@l3/icons/material'
-import { formatInr } from '../../../shared/money'
-import { BROKERAGE_PER_ORDER, freeBrokerageFor, freeOrdersFor, offerDefault, offerTiers } from '../../../shared/data/brokerageOffer'
-import { t } from '../copy'
-import styles from './DepositOfferCard.module.css'
-
-const inr = (n: number) => formatInr(n, { decimals: 0 })
-/**
- * The motion, once when the card shows (4 Dec, the user: "add animation"), so the offer reads in order:
- *  0 ms   the card's lines rise in, one after another;
- *  250 ms the figure counts up from ₹0;
- *  1000 ms "₹20" (brokerage per order) is crossed out and "₹0" pops in — what the free brokerage means;
- *  1500 ms a light sweeps across the card once.
- * Picking another amount re-counts the figure and pops "You add" / "You get". Reduced motion: none of it (CSS + hook).
- */
-const ENTER_MS = 250
-
-const short = (n: number) => `₹${n >= 1000 ? `${n / 1000}K` : n}`
-
-/** Counts from where it is to `to` (ease-out, 700 ms), the first time after `delay` ms; jumps there with reduced motion. */
-export function useCountUp(to: number, delay = 0) {
-  const first = useRef(true)
-  const [shown, setShown] = useState(0)
-  const from = useRef(0)
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { from.current = to; setShown(to); return }
-    // The delay is for the first real count (not the ₹0 held while the card is covered).
-    const start = performance.now() + (first.current && to > 0 ? delay : 0)
-    if (to > 0) first.current = false
-    const begin = from.current
-    let frame = 0
-    const tick = (now: number) => {
-      const p = Math.max(0, Math.min(1, (now - start) / 700))
-      const value = Math.round(begin + (to - begin) * (1 - (1 - p) ** 3))
-      from.current = value
-      setShown(value)
-      if (p < 1) frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [to])
-  return shown
-}
-
-export function DepositOfferCard({ onAddMoney, play = true }: {
-  /** Add ₹X → Add money, starting at the picked amount. */
-  onAddMoney: (amount: number) => void
-  /** False while something covers the card (a sheet over Home): the motion waits, then plays once. */
-  play?: boolean
-}) {
-  // Latches: once it has played, closing or opening a sheet doesn't replay it.
-  const [started, setStarted] = useState(play)
-  useEffect(() => { if (play) setStarted(true) }, [play])
-  const titleId = useId()
-  const [amount, setAmount] = useState<number>(offerDefault)
-  // Set once the user picks an amount: from then on the values pop when they change (not on the first show).
-  const [picked, setPicked] = useState(false)
-  const free = freeBrokerageFor(amount)
-  const shown = useCountUp(started ? free : 0, ENTER_MS)
-  return (
-    <section className={styles.card} aria-labelledby={titleId} data-play={started || undefined}>
-      <span className={styles.sheen} aria-hidden="true" />
-      <Stack gap="16" className={styles.top}>
-        <Stack direction="horizontal" align="center" justify="between" gap="08">
-          <p className={styles.eyebrow}>{t('offer.eyebrow')}</p>
-          <Tag variant="tertiary" color="success" size="sm">{t('offer.kycDone')}</Tag>
-        </Stack>
-        <Stack gap="04">
-          {/* The figure counts; screen readers get the final value once. */}
-          <h2 id={titleId} className={styles.hero} aria-label={t('offer.heroLabel', { amount: inr(free) })}>
-            <span className={styles.heroAmount} aria-hidden="true">{inr(shown)}</span>
-            <span className={styles.heroNoun} aria-hidden="true">{t('offer.heroNoun')}</span>
-          </h2>
-          <p className={styles.orders} aria-label={t('offer.orders', { count: freeOrdersFor(amount).toLocaleString('en-IN') })}>
-            <span aria-hidden="true">
-              {t('offer.ordersLead', { count: freeOrdersFor(amount).toLocaleString('en-IN') })}{' '}
-              <s className={styles.was}>{inr(BROKERAGE_PER_ORDER)}</s>{' '}
-              <span className={styles.now}>{inr(0)}</span>{' '}
-              {t('offer.ordersTail')}
-            </span>
-          </p>
-        </Stack>
-      </Stack>
-      <div className={styles.panel}>
-        <Stack gap="16">
-          {/* You add + you get, two different kinds of thing: the money stays the user's, the brokerage is waived. */}
-          <div className={styles.split}>
-            <div className={styles.side}>
-              <span className={styles.sideLabel}>{t('offer.youAdd')}</span>
-              <span key={amount} className={styles.sideValue} data-pop={picked || undefined}>{inr(amount)}</span>
-              <span className={styles.sideNote}>{t('offer.youAddNote')}</span>
-            </div>
-            <span className={styles.plus} aria-hidden="true"><Icon icon={msAdd} size={16} /></span>
-            <div className={styles.side}>
-              <span className={styles.sideLabel}>{t('offer.youGet')}</span>
-              <span key={free} className={`${styles.sideValue} ${styles.gain}`} data-pop={picked || undefined}>{inr(free)}</span>
-              <span className={styles.sideNote}>{t('offer.youGetNote')}</span>
-            </div>
-          </div>
-          <Stack gap="08">
-            <p className={styles.pickLabel}>{t('offer.pick')}</p>
-            {/* L3 Buttons, 4 across (as Add money's amount chips), the picked one primary. Not L3 Tabs: they scroll the picked
-                pill into view, which slid the whole hero sideways (it scrolls between markets). */}
-            <Grid columns={4} gap="08" role="group" aria-label={t('offer.pick')}>
-              {offerTiers.map((tier) => (
-                <Button key={tier} variant={tier === amount ? 'primary' : 'tertiary'} size="sm" fullWidth aria-pressed={tier === amount} onClick={() => { setAmount(tier); setPicked(true) }}>
-                  {short(tier)}
-                </Button>
-              ))}
-            </Grid>
-          </Stack>
-          <Stack gap="08">
-            <Button variant="brand" size="lg" fullWidth iconRight={<Icon icon={msArrowForward} size={20} />} onClick={() => onAddMoney(amount)}>
-              {t('offer.cta', { amount: inr(amount) })}
-            </Button>
-            <p className={styles.fine}>{t('offer.fine')}</p>
-          </Stack>
-        </Stack>
-      </div>
-    </section>
-  )
-}
-```
-
-### `src/flows/stocks/components/DepositOfferStory.module.css`
-
-```css
-/*
- * First-deposit offer V3, the story banner (DepositOfferStory.tsx). A light card: the page's surface with two faint washes
- * (green top right, lime bottom left) and a hairline border, so it sits with the home instead of shouting.
- * FLAG: hand-made banner, story bars and tiles (no L3 promo banner). Tokens only.
- */
-.banner {
-  display: flex;
-  flex-direction: column;
-  gap: var(--l3-spacing-16);
-  padding: var(--l3-spacing-16);
-  border-radius: var(--l3-radius-16);
-  background:
-    radial-gradient(90% 120% at 100% 0%, var(--l3-surface-accent-success-light), transparent 70%),
-    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--l3-surface-accent-brand-light) 60%, transparent), transparent 70%),
-    var(--l3-surface-primary);
-  box-shadow: inset 0 0 0 1px var(--l3-border-light);
-}
-
-.head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--l3-spacing-08);
-}
-
-.eyebrow {
-  margin: 0;
-  color: var(--l3-content-secondary);
-  font: var(--l3-text-heading-12);
-}
-
-/* Story bars: the beat playing fills, the ones before it are full. */
-.bars {
-  display: flex;
-  gap: var(--l3-spacing-04);
-}
-
-.bar {
-  position: relative;
-  overflow: hidden;
-  width: var(--l3-spacing-20);
-  height: var(--l3-spacing-04);
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-border-light);
-}
-
-.bar::after {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--l3-content-accent-success-default);
-  content: '';
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-.bar[data-state='done']::after {
-  transform: none;
-}
-
-.bar[data-state='on']::after {
-  animation: barFill 1800ms linear forwards; /* = BEAT_MS */
-}
-
-@keyframes barFill {
-  to {
-    transform: none;
-  }
-}
-
-/* One slot: every frame sits in the same cell (as tall as the tallest), one shows at a time. */
-.stage {
-  display: grid;
-}
-
-.frame {
-  display: flex;
-  grid-area: 1 / 1;
-  align-self: center; /* shorter beats sit in the middle of the slot */
-  align-items: center;
-  gap: var(--l3-spacing-12);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(var(--l3-spacing-12));
-  transition:
-    opacity var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
-    transform var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
-    visibility 0s linear var(--l3-motion-duration-medium);
-}
-
-.frame[data-past] {
-  transform: translateY(calc(-1 * var(--l3-spacing-12)));
-}
-
-.frame[data-active] {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition:
-    opacity var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate),
-    transform var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate);
-}
-
-.tile {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--l3-spacing-48);
-  height: var(--l3-spacing-48);
-  border-radius: var(--l3-radius-12);
-  background: var(--l3-surface-accent-success-light);
-  color: var(--l3-content-accent-success-default);
-}
-
-/* The summary's ₹0, on the brand colour. */
-.tile[data-summary] {
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-button-brand-surface);
-  color: var(--l3-button-brand-content);
-  font: var(--l3-text-heading-18);
-}
-
-.frame[data-active] .tile {
-  animation: tilePop var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) both;
-}
-
-.words {
-  display: flex;
-  flex-direction: column;
-  gap: var(--l3-spacing-02);
-  min-width: 0;
-}
-
-.title {
-  color: var(--l3-content-primary);
-  font: var(--l3-text-heading-20);
-  font-variant-numeric: tabular-nums;
-}
-
-.sub {
-  color: var(--l3-content-secondary);
-  font: var(--l3-text-description-14);
-}
-
-/* Beat 3's tile: ₹20 is struck out, then ₹0 takes its place. */
-.fee {
-  display: grid;
-  place-items: center;
-}
-
-.was,
-.now {
-  grid-area: 1 / 1;
-  font: var(--l3-text-heading-14);
-}
-
-.was {
-  position: relative;
-  color: var(--l3-content-secondary);
-  text-decoration: none;
-}
-
-.was::after {
-  position: absolute;
-  top: 50%;
-  right: 0;
-  left: 0;
-  height: 1px; /* hairline */
-  background: currentColor;
-  content: '';
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-.now {
-  font: var(--l3-text-heading-18);
-  opacity: 0;
-}
-
-.frame[data-active] .was::after,
-.frame[data-past] .was::after {
-  animation: feeStrike var(--l3-motion-duration-medium) var(--l3-motion-easing-standard) 300ms both;
-}
-
-.frame[data-active] .was {
-  animation: feeOut var(--l3-motion-duration-medium) var(--l3-motion-easing-standard) 800ms both;
-}
-
-.frame[data-active] .now {
-  animation: tilePop var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) 900ms both;
-}
-
-@keyframes tilePop {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes feeStrike {
-  to {
-    transform: none;
-  }
-}
-
-@keyframes feeOut {
-  to {
-    opacity: 0;
-    transform: translateY(calc(-1 * var(--l3-spacing-08)));
-  }
-}
-
-.banner:not([data-play]) *,
-.banner:not([data-play]) *::after {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .frame,
-  .frame[data-active] {
-    transition: none;
-  }
-
-  .frame[data-active] .tile,
-  .frame[data-active] .now,
-  .frame[data-active] .was,
-  .bar[data-state='on']::after {
-    animation: none;
-  }
-}
-```
-
-### `src/flows/stocks/components/DepositOfferStory.tsx`
-
-```tsx
-/**
- * First-deposit offer, V3: a story banner (4 Dec, the user, on V2: the dark banner is too loud on the light home, and
- * "Add ₹5,000, trade 250 orders free" reads as one run-on line. Try a light card with a subtle gradient that tells it
- * like a short video, one idea at a time). Pick V1 / V2 / V3 in the prototype settings (Home → First deposit offer).
- *
- * 4 Dec, the user: not every user can add ₹5,000 up front, so the banner asks for no amount: it sells the rate (60 free
- * orders for every ₹1,000, from ₹2,000) and its button is just "Add money".
- *
- * Plays three beats in one slot, with story bars showing where it is:
- *  1. Add money — from ₹2,000, it stays yours to invest (a wallet);
- *  2. Get 60 free orders — for every ₹1,000 you add (the count runs up);
- *  3. Pay ₹0 brokerage — we pay the ₹20 on each (₹20 is struck out, ₹0 pops in);
- * then rests on the summary: "60 free orders for every ₹1,000" (+ "Add ₹2,000 or more. It stays yours."), with
- * Add money (brand: it moves money) → the first-deposit Add money (deposit-28), empty, which works out the offer for
- * the amount typed. The whole sentence is read once by screen readers.
- * FLAG: hand-made banner, story bars and tiles — L3 has no promo banner or story progress.
- */
-import { useEffect, useState, type ReactNode } from 'react'
-import { Button } from '@l3/components/Button'
-import { Icon } from '@l3/components/Icon'
-import { msAccountBalanceWallet, msArrowForward, msCandlestickChart } from '@l3/icons/material'
-import { formatInr } from '../../../shared/money'
-import { BROKERAGE_PER_ORDER, offerMinimum, ordersPerThousand } from '../../../shared/data/brokerageOffer'
-import { useCountUp } from './DepositOfferCard'
-import { t } from '../copy'
-import styles from './DepositOfferStory.module.css'
-
-const inr = (n: number) => formatInr(n, { decimals: 0 })
-/** How long each beat shows (ms); the bars fill over it. */
-const BEAT_MS = 1800
-const BEATS = 3
-/** The last frame, after the beats. */
-const SUMMARY = BEATS
-
-export function DepositOfferStory({ onAddMoney, play = true }: {
-  /** Add money → the first-deposit Add money, nothing typed. */
-  onAddMoney: () => void
-  /** False while something covers Home (a sheet): the story waits, then plays once. */
-  play?: boolean
-}) {
-  const [started, setStarted] = useState(play)
-  useEffect(() => { if (play) setStarted(true) }, [play])
-  const orders = ordersPerThousand
-  const min = inr(offerMinimum)
-  const [step, setStep] = useState(0)
-  useEffect(() => {
-    if (!started) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setStep(SUMMARY); return }
-    const timers = Array.from({ length: BEATS }, (_, i) => window.setTimeout(() => setStep(i + 1), (i + 1) * BEAT_MS))
-    return () => timers.forEach(window.clearTimeout)
-  }, [started])
-  const shownOrders = useCountUp(started && step >= 1 ? orders : 0)
-  const count = (n: number) => n.toLocaleString('en-IN')
-
-  const frames: { tile: ReactNode; title: ReactNode; sub: string; summary?: boolean }[] = [
-    { tile: <Icon icon={msAccountBalanceWallet} size={24} />, title: t('offer3.add'), sub: t('offer3.addSub', { min }) },
-    { tile: <Icon icon={msCandlestickChart} size={24} />, title: t('offer3.trade', { count: count(shownOrders) }), sub: t('offer3.tradeSub') },
-    {
-      tile: <span className={styles.fee}><s className={styles.was}>{inr(BROKERAGE_PER_ORDER)}</s><span className={styles.now}>{inr(0)}</span></span>,
-      title: t('offer3.pay'),
-      sub: t('offer3.paySub', { fee: inr(BROKERAGE_PER_ORDER) }),
-    },
-    { tile: inr(0), title: t('offer3.summary', { count: count(orders) }), sub: t('offer3.summarySub', { min }), summary: true },
-  ]
-
-  return (
-    <section className={styles.banner} aria-label={t('offer3.label', { min, count: count(orders) })} data-play={started || undefined}>
-      <div className={styles.head} aria-hidden="true">
-        <p className={styles.eyebrow}>{t('offer3.eyebrow')}</p>
-        <span className={styles.bars}>
-          {Array.from({ length: BEATS }, (_, i) => (
-            <span key={i} className={styles.bar} data-state={step > i ? 'done' : step === i && started ? 'on' : undefined} />
-          ))}
-        </span>
-      </div>
-      <div className={styles.stage} aria-hidden="true">
-        {frames.map((f, i) => (
-          <div key={i} className={styles.frame} data-active={step === i || undefined} data-past={step > i || undefined}>
-            <span className={styles.tile} data-summary={f.summary || undefined}>{f.tile}</span>
-            <span className={styles.words}>
-              <span className={styles.title}>{f.title}</span>
-              <span className={styles.sub}>{f.sub}</span>
-            </span>
-          </div>
-        ))}
-      </div>
-      <Button variant="brand" size="lg" fullWidth iconRight={<Icon icon={msArrowForward} size={20} />} onClick={() => onAddMoney()}>
-        {t('offer3.cta')}
-      </Button>
-    </section>
-  )
-}
-```
-
 ### `src/flows/stocks/components/DepositRewardStamp.module.css`
 
 ```css
@@ -28819,7 +28797,7 @@ import { Icon } from '@l3/components/Icon'
 import { msClose, msPercentDiscountFill } from '@l3/icons/material'
 import { formatInr } from '../../../shared/money'
 import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
-import { useCountUp } from './DepositOfferCard'
+import { useCountUp } from './useCountUp'
 import { t } from '../copy'
 import type { RewardCardStyle } from './rewardCardStyle'
 import styles from './DepositRewardStamp.module.css'
@@ -29352,7 +29330,7 @@ import { Icon } from '@l3/components/Icon'
 import { msArrowForward, msCheck, msRedeem } from '@l3/icons/material'
 import { formatInr } from '../../../shared/money'
 import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
-import { useCountUp } from './DepositOfferCard'
+import { useCountUp } from './useCountUp'
 import { t } from '../copy'
 import type { RewardCardStyle } from './rewardCardStyle'
 import styles from './DepositRewardStory.module.css'
@@ -39004,6 +38982,37 @@ export function useLiveHeatmap(symbols: string[] = heatSymbols): HeatValue[] {
 }
 ```
 
+### `src/flows/stocks/components/useCountUp.ts`
+
+```ts
+import { useEffect, useRef, useState } from 'react'
+
+/** Counts from where it is to `to` (ease-out, 700 ms), the first time after `delay` ms; jumps there with reduced motion. */
+export function useCountUp(to: number, delay = 0) {
+  const first = useRef(true)
+  const [shown, setShown] = useState(0)
+  const from = useRef(0)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { from.current = to; setShown(to); return }
+    // The delay is for the first real count (not the ₹0 held while the card is covered).
+    const start = performance.now() + (first.current && to > 0 ? delay : 0)
+    if (to > 0) first.current = false
+    const begin = from.current
+    let frame = 0
+    const tick = (now: number) => {
+      const p = Math.max(0, Math.min(1, (now - start) / 700))
+      const value = Math.round(begin + (to - begin) * (1 - (1 - p) ** 3))
+      from.current = value
+      setShown(value)
+      if (p < 1) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [to])
+  return shown
+}
+```
+
 ### `src/flows/stocks/copy.json`
 
 ```json
@@ -40232,7 +40241,7 @@ export const stocks: Flow = {
     { id: 'shortcutFallback', group: 'Home', label: 'Shortcuts removed', values: [{ value: '0', label: 'None' }, { value: '1', label: '1 · Zing fills' }, { value: '2', label: '2 · Zing + ScalpPro fill' }], default: '0' }, // not beside the phone any more (7 Dec, the user: hide); still in the settings panel
     // First-deposit offer on the IN home once KYC is done (4 Dec, the user: try versions and pick one): V5 the reward story (default since 7 Dec), V3 the light story banner,
     // V2 the dark banner, V1 the card with the amount picker. Floats on the Home screens to compare.
-    { id: 'depositOffer', group: 'Home', label: 'First deposit offer', values: [{ value: 'v6', label: 'V6 · Coupon reel' }, { value: 'v5', label: 'V5 · Reward story' }, /* V4 · Claim reward archived 8 Dec (the user); its code stays in Home */ { value: 'v3', label: 'V3 · Story' }, { value: 'v2', label: 'V2 · Dark banner' }, { value: 'v1', label: 'V1 · Card' }], default: 'v5', floatOn: HOME_SCREEN_IDS, floatPicker: 'dropdown' }, // a dropdown beside the phone too (7 Dec, the user)
+    // First deposit offer: V5 · Reward story is final (9 Dec, the user); V1–V4 and V6 are in archive/.
     { id: 'etfFlags', group: 'Home', label: 'ETF region flags', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off' },
     { id: 'rewardTakeover', group: 'Home', label: 'Replay reward sheet', picker: 'replay', values: [], default: '0', floatOn: HOME_SCREEN_IDS }, // always on (7 Dec, the user); ↻ plays it again
     // Reward sheet look and Claim sheet look removed 8 Dec (the user): V8 · Stamp and V3 · Keypad panel are final for now; the other versions are in stocks/archive.
@@ -41285,9 +41294,7 @@ import { HubSummary } from '../components/HubSummary'
 import { TopBar } from '../components/TopBar'
 import { useDepositsOnTheWay } from '../../../shared/data/usDeposit'
 import { DepositProgressSheet } from '../../../shared/ui/DepositProgressSheet'
-import { DepositClaimCard } from '../components/DepositClaimCard'
 import { DepositRewardStory } from '../components/DepositRewardStory'
-import { DepositCouponReel } from '../components/DepositCouponReel'
 import { DepositRewardStamp } from '../components/DepositRewardStamp'
 import type { RewardCardStyle } from '../components/rewardCardStyle'
 import { offerDefault } from '../../../shared/data/brokerageOffer'
@@ -41295,9 +41302,6 @@ import { DepositClaimSheet } from '../../../shared/ui/DepositClaimSheet'
 import { TransferStatusCard } from '../components/us/TransferProgress'
 import { activatedStates, usIndices, type ThemeId, type UsState } from '../components/us/data'
 import { InKycCard } from '../components/InKycCard'
-import { DepositOfferCard } from '../components/DepositOfferCard'
-import { DepositOfferBanner } from '../components/DepositOfferBanner'
-import { DepositOfferStory } from '../components/DepositOfferStory'
 import { useUserStatus, useUsComingSoon } from '../../../shared/userStatus'
 import { UsActivationCard } from '../components/us/UsActivationCard'
 import { UsHome } from '../components/us/UsHome'
@@ -41532,7 +41536,6 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   // US Stocks before launch (24 Nov, the user's call): the US tab is a coming-soon page (no hero, no feed).
   const usComingSoon = useUsComingSoon() // User account state: US Stocks coming soon
   // First-deposit offer version (prototype setting): V3 story banner, V2 dark banner, V1 card.
-  const depositOffer = useFlowOption('stocks', 'depositOffer', 'v5')
   // Claim sheet: V3 · Keypad panel only (8 Dec, the user). V2 · Slider archived in stocks/archive; V1 · Keypad stays as the sheet's look="keypad".
   const tickerLook = TICKER_LOOK
   // Archived 3 Nov: the "Header" setting. The holdings are always on the page; flip this to see them inside the top card.
@@ -41885,17 +41888,8 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   }, [takeoverOpen])
   const offerPlay = !(sheet || risk || explaining || claiming || takeoverOpen || (intro && f1) || guiding)
   const inKyc = kycStep === 'completed' && onDepositOffer
-    ? depositOffer === 'v1'
-      ? <DepositOfferCard onAddMoney={onDepositOffer} play={offerPlay} />
-      : depositOffer === 'v2'
-        ? <DepositOfferBanner onAddMoney={() => onDepositOffer()} play={offerPlay} />
-        : depositOffer === 'v3'
-          ? <DepositOfferStory onAddMoney={() => onDepositOffer()} play={offerPlay} />
-          : depositOffer === 'v4'
-            ? <DepositClaimCard onClaim={() => setClaiming(true)} play={offerPlay} />
-            : depositOffer === 'v5'
-              ? <DepositRewardStory cardStyle={cardStyle} onClaim={() => setClaiming(true)} play={offerPlay} animated={false} /* paused 7 Dec: the takeover already plays the reveal */ />
-              : <DepositCouponReel cardStyle={cardStyle} onClaim={setClaimAt} play={offerPlay} />
+    // First deposit offer: V5 · Reward story is final (9 Dec, the user); V1–V4 and V6 are in archive/.
+    ? <DepositRewardStory cardStyle={cardStyle} onClaim={() => setClaiming(true)} play={offerPlay} animated={false} /* paused 7 Dec: the takeover already plays the reveal */ />
     : <InKycCard step={kycStep} onStart={onActivateUs ?? (() => {})} onExplore={onExploreStocks} />
   const kycPricesNote = kycStep === 'completed' ? null : (
     <Stack align="center" className={styles.kycPricesNote}>
