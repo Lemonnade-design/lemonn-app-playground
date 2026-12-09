@@ -1,6 +1,6 @@
 {
  "source": "Yahoo Finance (public chart + search endpoints)",
- "fetchedAt": "2026-12-09T17:24:20.695Z",
+ "fetchedAt": "2026-12-09T17:45:18.504Z",
  "symbols": [
   "ADANIENT",
   "ADANIGREEN",
@@ -2397,8 +2397,8 @@
      "close": 1090.9
     }
    ],
-   "sector": "Financial Services",
-   "industry": "Credit Services"
+   "sector": null,
+   "industry": null
   },
   "BEL": {
    "price": 411.7,
@@ -12017,8 +12017,8 @@
      "close": 57.75
     }
    ],
-   "sector": "Financial Services",
-   "industry": "Banks—Regional"
+   "sector": null,
+   "industry": null
   },
   "SUNPHARMA": {
    "price": 1937.1,
