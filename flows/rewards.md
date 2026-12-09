@@ -241,6 +241,7 @@ Same information order in all: what you have now (free orders) → what it's wor
 
 ### Changelog
 
+- 2026-12-09 — The Brokerage page and order sheet follow the ₹ journey: waiver ₹0 and "not earned" before the first deposit, ₹5,000 for 1,000 discounted orders right after it, the sample waiver once funded; free orders used and recent uses only once trading.
 - 2026-12-09 — My designs: the saving strip's money icon is Figma's animated GIF (54 frames, 72 px); the confetti is
   thrown and falls smoothly (sideways drift, up then down under gravity, spin, paper flutter, fades only at the end) and
   falls in front of the card; the card's shadow is soft (blurred round its masked shape).
@@ -1204,6 +1205,7 @@ export function RestartPill({ onRestart }: { onRestart: () => void }) {
   "waiver.math": "₹20 brokerage · ₹10 from waiver · you pay ₹10",
   "waiver.covers": "Covers about {orders} orders",
   "waiver.after": "Starts after your free orders",
+  "waiver.notEarned": "Not earned yet. Add money to get it",
   "waiver.locked": "Can't be withdrawn or redeemed",
   "waiver.progress": "Waiver used",
   "waiver.progressText": "{used} of {total} used",
@@ -1231,6 +1233,7 @@ export function RestartPill({ onRestart }: { onRestart: () => void }) {
   "order.total": "Total charges",
   "order.left": "Waiver left after this order: {amount}",
   "order.ok": "Got it",
+  "order.notEarned": "Add money to earn the brokerage waiver.",
   "how.cta": "See it on an order",
   "how.title": "How it works",
   "how.step1": "Your first {orders} orders: ₹0 brokerage.",
@@ -1336,6 +1339,9 @@ export const t = makeCopy('rewards', copy)
 //      brokerage (₹10 of ₹20) and the ₹10 comes off the balance.
 // Order of use: free orders first; once they're used, the waiver.
 
+import { useInrJourney, type InrJourney } from '../../shared/userStatus'
+import { DISCOUNTED_ORDERS, offerDefault } from '../../shared/data/brokerageOffer'
+
 /** What Lemonn charges per order, and the flat fee the comparison uses for other brokers. */
 export const BROKERAGE = { lemonn: 20, others: 20 }
 
@@ -1393,6 +1399,54 @@ const plan = (perLemonn: number): SavingsPlan => ({
   saved: (BROKERAGE.others - perLemonn) * compare.orders,
 })
 export const savingsPlan = { free: plan(0), waiver: plan(BROKERAGE.lemonn - waiverPerOrder) }
+
+/**
+ * The balances the Brokerage page and the order charges sheet show, by where the user is (9 Dec: the app's ₹ journey,
+ * useInrJourney). Before the first deposit (KYC pending, ₹0) the waiver is not earned yet: ₹0, nothing used, no
+ * orders. Right after the first deposit it is the reward just credited: ₹5,000 (the offer's amount) covering the 1,000
+ * discounted orders, none used. With money (funded) or trades (trading) it is the sample above. The free orders and
+ * the recent uses are the user's own orders: used / listed only once they trade.
+ */
+export type RewardBalances = {
+  freeUsed: number
+  freeLeft: number
+  freeSaved: number
+  /** Share of the free orders used, %. */
+  usedPct: number
+  waiverTotal: number
+  waiverUsed: number
+  waiverLeft: number
+  /** Orders the waiver still covers. */
+  waiverOrders: number
+  /** Share of the waiver used, %: 100 when there is none (an empty bar). */
+  waiverPct: number
+  /** Has the waiver been credited yet? */
+  waiverEarned: boolean
+  recent: RewardUse[]
+}
+
+export function balancesFor(journey: InrJourney): RewardBalances {
+  const trading = journey === 'trading'
+  const freeUsed = trading ? freeOrders.used : 0
+  const earned = journey !== 'kyc' && journey !== 'noMoney'
+  const total = journey === 'credited' ? offerDefault : earned ? waiver.total : 0
+  const used = journey === 'credited' ? 0 : earned ? waiver.used : 0
+  const left = total - used
+  return {
+    freeUsed,
+    freeLeft: freeOrders.total - freeUsed,
+    freeSaved: freeUsed * BROKERAGE.lemonn,
+    usedPct: (freeUsed / freeOrders.total) * 100,
+    waiverTotal: total,
+    waiverUsed: used,
+    waiverLeft: left,
+    waiverOrders: journey === 'credited' ? DISCOUNTED_ORDERS : Math.floor(left / waiverPerOrder),
+    waiverPct: total ? (used / total) * 100 : 100,
+    waiverEarned: earned,
+    recent: trading ? recent : [],
+  }
+}
+export const useRewardBalances = () => balancesFor(useInrJourney())
 ```
 
 ### `src/flows/rewards/index.tsx`
@@ -2181,7 +2235,7 @@ import { useState, type ReactNode } from 'react'
 import { inr } from '../../../shared/data/format'
 import { Screen } from '../../../shared/ui/Screen'
 import { t } from '../copy'
-import { BROKERAGE, compare, freeLeft, freeOrders, freeSaved, recent, waiver, waiverLeft, waiverOrders, waiverPerOrder } from '../data'
+import { BROKERAGE, compare, freeOrders, useRewardBalances, waiverPerOrder } from '../data'
 import { OrderSheet } from '../sheets/OrderSheet'
 import styles from './Brokerage.module.css'
 
@@ -2197,8 +2251,6 @@ type Props = {
 }
 
 const rupees = (n: number) => inr(n, 0)
-const usedPct = (freeOrders.used / freeOrders.total) * 100
-const waiverPct = (waiver.used / waiver.total) * 100
 
 /** The fine print every version ends with. */
 const Terms = () => <p className={styles.terms}>{t('terms')}</p>
@@ -2217,18 +2269,19 @@ function Stat({ label, value, sub, align = 'start' }: { label: string; value: Re
 // ── V1 · Wallet pass ── Apple Wallet: each reward is a pass. The free orders are the dark pass on top — one huge "₹0",
 // what's left, a thin progress line; the waiver a light pass under it. The comparison is two quiet rows.
 function V1() {
+  const { freeLeft, freeUsed, usedPct, waiverLeft, waiverEarned } = useRewardBalances()
   return (
     <Stack gap="24">
       <article className={`${styles.pass} ${styles.passDark}`} aria-label={t('free.label')}>
         <span className={styles.passLabel}>{t('free.label')}</span>
         <span className={styles.passHero}>{t('free.amount')}<span className={styles.passUnit}>{t('free.unit')}</span></span>
         <span className={styles.passMeta}>{t('free.left', { left: freeLeft, total: freeOrders.total })} · {t('free.worth', { worth: rupees(freeOrders.worth) })}</span>
-        <ProgressBar value={usedPct} label={t('free.progress')} valueText={t('free.progressText', { used: freeOrders.used, total: freeOrders.total })} className={styles.passBar} />
+        <ProgressBar value={usedPct} label={t('free.progress')} valueText={t('free.progressText', { used: freeUsed, total: freeOrders.total })} className={styles.passBar} />
       </article>
       <article className={styles.pass} aria-label={t('waiver.label')}>
         <span className={styles.passLabelDim}>{t('waiver.label')}</span>
         <span className={styles.passAmount}>{rupees(waiverLeft)}</span>
-        <span className={styles.passMetaDim}>{t('waiver.ruleShort')} · {t('waiver.after')}</span>
+        <span className={styles.passMetaDim}>{t('waiver.ruleShort')} · {waiverEarned ? t('waiver.after') : t('waiver.notEarned')}</span>
       </article>
       <section className={styles.rows} aria-label={t('compare.title', { orders: compare.orders })}>
         <h2 className={styles.overline}>{t('compare.title', { orders: compare.orders })}</h2>
@@ -2242,6 +2295,7 @@ function V1() {
 // ── V2 · Balance first ── Coinbase: the page leads with one number, centred — what the rewards save you — and lists
 // the two rewards under it as plain rows, like assets in a portfolio.
 function V2() {
+  const { freeLeft, waiverLeft, waiverEarned } = useRewardBalances()
   return (
     <Stack gap="32">
       <div className={styles.balance}>
@@ -2252,7 +2306,7 @@ function V2() {
       <div className={styles.list}>
         <div className={styles.listRow}>
           <span className={styles.listMain}><strong>{t('waiver.label')}</strong><span>{t('waiver.ruleShort')}</span></span>
-          <span className={styles.listEnd}><strong>{rupees(waiverLeft)}</strong><span>{t('waiver.after')}</span></span>
+          <span className={styles.listEnd}><strong>{rupees(waiverLeft)}</strong><span>{waiverEarned ? t('waiver.after') : t('waiver.notEarned')}</span></span>
         </div>
         <div className={styles.listRow}>
           <span className={styles.listMain}><strong>{t('compare.lemonn')}</strong><span>{t('compare.perOrderLemonn')}</span></span>
@@ -2270,6 +2324,7 @@ function V2() {
 // ── V3 · Comparison-led ── Linear: one plain sentence, then two bars on the same scale — ₹0 is a sliver, ₹2,000 a full
 // bar — so the saving is seen before it's read. The rewards follow as two compact stats.
 function V3() {
+  const { freeLeft, waiverLeft } = useRewardBalances()
   return (
     <Stack gap="32">
       <section className={styles.lead} aria-label={t('compare.title', { orders: compare.orders })}>
@@ -2290,6 +2345,7 @@ function V3() {
 // ── V4 · Receipt ── Notion: the rewards as what they do to one order's bill — ₹20 brokerage, minus the free order, ₹0;
 // and later ₹20 minus ₹10 from the waiver, ₹10. Two short receipts, nothing decorative.
 function V4() {
+  const { freeLeft, waiverLeft } = useRewardBalances()
   return (
     <Stack gap="24">
       <div className={styles.receiptHead}>
@@ -2320,6 +2376,7 @@ function V4() {
 // ── V5 · Meter ── Arc: the 100 free orders as a 10 × 10 grid of dots — used ones fill in — and the waiver as one long
 // soft bar. Progress you can feel, no numbers to parse first.
 function V5() {
+  const { freeLeft, freeUsed, waiverLeft, waiverUsed, waiverTotal, waiverPct, waiverOrders, waiverEarned } = useRewardBalances()
   return (
     <Stack gap="32">
       <section className={styles.meter} aria-label={t('free.label')}>
@@ -2327,8 +2384,8 @@ function V5() {
           <Stat label={t('free.label')} value={<>{freeLeft}<span className={styles.statSmall}> {t('free.leftOf', { total: freeOrders.total })}</span></>} />
           <span className={styles.chip}>{t('free.amount')} {t('free.unit')}</span>
         </div>
-        <div className={styles.dots} role="img" aria-label={t('free.progressText', { used: freeOrders.used, total: freeOrders.total })}>
-          {Array.from({ length: freeOrders.total }, (_, i) => <span key={i} className={styles.dot} data-used={i < freeOrders.used || undefined} />)}
+        <div className={styles.dots} role="img" aria-label={t('free.progressText', { used: freeUsed, total: freeOrders.total })}>
+          {Array.from({ length: freeOrders.total }, (_, i) => <span key={i} className={styles.dot} data-used={i < freeUsed || undefined} />)}
         </div>
       </section>
       <section className={styles.meter} aria-label={t('waiver.label')}>
@@ -2336,8 +2393,8 @@ function V5() {
           <Stat label={t('waiver.label')} value={rupees(waiverLeft)} />
           <span className={styles.chipDim}>{t('waiver.ruleShort')}</span>
         </div>
-        <ProgressBar value={100 - waiverPct} size="md" status="success" label={t('waiver.progress')} valueText={t('waiver.progressText', { used: rupees(waiver.used), total: rupees(waiver.total) })} />
-        <span className={styles.meterFoot}>{t('waiver.covers', { orders: waiverOrders })} · {t('waiver.after')}</span>
+        <ProgressBar value={100 - waiverPct} size="md" status="success" label={t('waiver.progress')} valueText={t('waiver.progressText', { used: rupees(waiverUsed), total: rupees(waiverTotal) })} />
+        <span className={styles.meterFoot}>{t('waiver.covers', { orders: waiverOrders })} · {waiverEarned ? t('waiver.after') : t('waiver.notEarned')}</span>
       </section>
       <p className={styles.compareLine}>{t('compare.inline', { orders: compare.orders, lemonn: rupees(compare.lemonn), others: rupees(compare.others) })}</p>
     </Stack>
@@ -2347,6 +2404,7 @@ function V5() {
 // ── V6 · Stacked passes ── Wallet's stack: the two rewards as cards stacked one over the other — the free orders in
 // front, the waiver's edge showing behind it ("next"). A tap brings the one behind to the front.
 function V6() {
+  const { freeLeft, waiverLeft, waiverEarned } = useRewardBalances()
   const [front, setFront] = useState<'free' | 'waiver'>('free')
   const free = (
     <button type="button" className={`${styles.stackCard} ${styles.passDark}`} data-front={front === 'free' || undefined} onClick={() => setFront('free')} aria-pressed={front === 'free'}>
@@ -2359,7 +2417,7 @@ function V6() {
     <button type="button" className={`${styles.stackCard} ${styles.passGreen}`} data-front={front === 'waiver' || undefined} onClick={() => setFront('waiver')} aria-pressed={front === 'waiver'}>
       <span className={styles.passLabelDim}>{t('waiver.label')}</span>
       <span className={styles.passHeroDark}>{rupees(waiverLeft)}</span>
-      <span className={styles.passMetaDim}>{t('waiver.ruleShort')} · {t('waiver.after')}</span>
+      <span className={styles.passMetaDim}>{t('waiver.ruleShort')} · {waiverEarned ? t('waiver.after') : t('waiver.notEarned')}</span>
     </button>
   )
   return (
@@ -2380,6 +2438,7 @@ function V6() {
 // ── V7 · Editorial ── no cards at all: three short statements in large type, split by hairlines, the figures carrying
 // the weight. Reads like a well-set page.
 function V7() {
+  const { freeLeft, freeSaved, waiverLeft } = useRewardBalances()
   return (
     <div className={styles.editorial}>
       <section>
@@ -2402,6 +2461,7 @@ function V7() {
 // ── V8 · Toggle ── Notion's segmented switch: "Lemonn · Other brokers" flips one big figure — what the same 100 orders
 // cost — so the comparison is a gesture, not a table. The two rewards sit under it as one grouped card.
 function V8() {
+  const { freeLeft, waiverLeft } = useRewardBalances()
   const [side, setSide] = useState<'lemonn' | 'others'>('lemonn')
   return (
     <Stack gap="32">
@@ -2429,6 +2489,7 @@ const VERSIONS: Record<Version, () => ReactNode> = { v1: V1, v2: V2, v3: V3, v4:
 
 export function Brokerage({ version, onBack, onRestart, orderOpen = false }: Props) {
   const Body = VERSIONS[version]
+  const { recent } = useRewardBalances()
   // "See it on an order": the order charges sheet over this page.
   const [order, setOrder] = useState(orderOpen)
   return (
@@ -2440,7 +2501,7 @@ export function Brokerage({ version, onBack, onRestart, orderOpen = false }: Pro
       <div className={styles.page} data-version={version}>
         {onRestart && <RestartPill onRestart={onRestart} />}
         <Body />
-        <section className={styles.recent} aria-label={t('recent.title')}>
+        {recent.length > 0 && <section className={styles.recent} aria-label={t('recent.title')}>
           <h2 className={styles.overline}>{t('recent.title')}</h2>
           <ul className={styles.recentList}>
             {recent.map((r) => (
@@ -2450,7 +2511,7 @@ export function Brokerage({ version, onBack, onRestart, orderOpen = false }: Pro
               </li>
             ))}
           </ul>
-        </section>
+        </section>}
         <Terms />
       </div>
     </Screen>
@@ -6170,7 +6231,7 @@ import { KeyValueList, KeyValueRow } from '@l3/components/KeyValueList'
 import { inr } from '../../../shared/data/format'
 import { Sheet } from '../../../shared/ui/Sheet'
 import { t } from '../copy'
-import { BROKERAGE, waiverLeft, waiverPerOrder } from '../data'
+import { BROKERAGE, useRewardBalances, waiverPerOrder } from '../data'
 import styles from './OrderSheet.module.css'
 
 /** Statutory charges on the sample order (STT, exchange, SEBI, stamp duty, GST) — never waived. */
@@ -6178,6 +6239,7 @@ const TAXES = 8.42
 
 export function OrderSheet({ onClose }: { onClose: () => void }) {
   const id = useId()
+  const { waiverLeft, waiverEarned } = useRewardBalances()
   const pay = BROKERAGE.lemonn - waiverPerOrder
   return (
     <Sheet labelledBy={id} onClose={onClose}
@@ -6190,7 +6252,7 @@ export function OrderSheet({ onClose }: { onClose: () => void }) {
           <KeyValueRow label={t('order.youPay')} value={inr(pay)} />
           <KeyValueRow label={t('order.taxes')} value={inr(TAXES)} />
         </KeyValueList>
-        <p className={styles.left}>{t('order.left', { amount: inr(waiverLeft - waiverPerOrder, 0) })}</p>
+        <p className={styles.left}>{waiverEarned ? t('order.left', { amount: inr(waiverLeft - waiverPerOrder, 0) }) : t('order.notEarned')}</p>
       </div>
     </Sheet>
   )
@@ -6221,6 +6283,48 @@ export function makeCopy<Copy extends Record<string, string>>(flow: string, copy
     return vars ? template.replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m)) : template
   }
 }
+```
+
+### `src/shared/data/brokerageOffer.ts`
+
+```ts
+/**
+ * First-deposit offer (4 Dec, PM brief "deposit nudge"): once the Lemonn KYC is done, adding money to the wallet earns
+ * free brokerage worth the deposit, 100% (add ₹5,000 → ₹5,000 of brokerage you won't pay, 250 orders at ₹20; 8 Dec, the
+ * user: was 120%).
+ * It is not cash: it can't be withdrawn or invested, it only cancels brokerage fees. Shared by the Stocks home (the
+ * offer card) and Add money (the deposit), which keeps the picked amount and repeats the offer.
+ *
+ * Sample numbers — prod would read the tiers, ratio and the user's per-order brokerage from the offer API.
+ */
+
+/** The amounts the card offers (₹). */
+export const offerTiers = [2000, 5000, 10000, 25000] as const
+/** The one picked to start with. */
+export const offerDefault = 5000
+/** The smallest suggested amount. Not a minimum for the reward any more (7 Dec): Add money's offer panel and the
+ *  V2 / V3 banners still say "from ₹2,000". */
+export const offerMinimum = offerTiers[0]
+/** Free brokerage per ₹1 added. */
+export const OFFER_RATIO = 1 // 100% (8 Dec, the user; was 1.2)
+/** Brokerage per order (₹), to turn the free brokerage into a count of orders. */
+export const BROKERAGE_PER_ORDER = 20
+
+/** Free brokerage (₹) for adding `amount`: every deposit earns it, no minimum (7 Dec, the user). */
+export const freeBrokerageFor = (amount: number) => Math.round(Math.max(0, amount) * OFFER_RATIO)
+/** About how many orders it covers. */
+export const freeOrdersFor = (amount: number) => Math.floor(freeBrokerageFor(amount) / BROKERAGE_PER_ORDER)
+/** Orders the welcome reward discounts (9 Dec, PM copy on the reward ticket: "1000 discounted orders"). */
+export const DISCOUNTED_ORDERS = 1000
+/** Free orders for every ₹1,000 added (50): the home banners say it this way, so no one is asked for a fixed amount. */
+export const ordersPerThousand = Math.floor((1000 * OFFER_RATIO) / BROKERAGE_PER_ORDER)
+
+// The amount picked on the card, handed to Add money (one screen to the next in the prototype).
+let picked: number | undefined
+/** No amount (the V2 / V3 banners' Add money): Add money starts empty. */
+export const pickOfferAmount = (amount?: number) => { picked = amount }
+/** The amount picked on the offer card (Add money starts at it), if the user came from the card. */
+export const offerAmount = () => picked
 ```
 
 ### `src/shared/data/format.ts`
@@ -6295,6 +6399,20 @@ export const otherBank: LinkedBank = { id: 'sbi', bank: 'State Bank of India', a
 
 /** The instant-balance offer (₹, for intraday, MTF and F&O): Profile's row and the Indian wallet's card show it. */
 export const INSTANT_BALANCE = 149
+```
+
+### `src/shared/data/wallet.ts`
+
+```ts
+/**
+ * The ₹ wallet's sample balance for a user with money (9 Dec, the user: one balance for the whole app). Every screen that
+ * shows the balance — the INR wallet, Add money's "available", the Indian order pad's "Balance", F&O's "Avail." and
+ * option-chain "Balance", Profile — reads it through useInrBalance() (shared/userStatus), which gives ₹0 before the first
+ * deposit and the deposit itself right after it.
+ */
+export const INR_BALANCE = 52040
+/** Of it, what can be withdrawn today (the rest is from today's sells, which settle T+1). */
+export const INR_WITHDRAWABLE = 48210.75
 ```
 
 ### `src/shared/prototype.ts`
@@ -6802,5 +6920,325 @@ export function StackedSheet({ open, onClose, header, children, footer, labelled
       {children}
     </BottomSheet>
   )
+}
+```
+
+### `src/shared/userStatus.ts`
+
+```ts
+// Where the user is in the app — the prototype's app-level settings ("User status" in the preview panel, the phone's
+// settings sheet and a floating card beside the phone). Every screen that depends on it reads it here, so they all stay
+// in sync: pick "User account state: Active · money on the way" once and the Home's US tab, a US stock page and the wallet all
+// show that state. Picking never moves on by itself; taps in the prototype don't change it.
+// In a real app these come from the user's account (KYC status, US Stocks activation, wallet, holdings).
+import type { FlowOption } from '../flows/types'
+import { setFlowOption, useFlowOption } from './prototype'
+import { linkedBanks, otherBank, type LinkedBank } from './data/user'
+import { INR_BALANCE, INR_WITHDRAWABLE } from './data/wallet'
+import { offerDefault as FIRST_DEPOSIT } from './data/brokerageOffer'
+
+/** The settings' owner in the preview (as a flow id: where the picks are remembered). */
+export const USER_STATUS = 'app'
+
+export type KycStatus = 'done' | 'pending'
+/** Where the Lemonn KYC is (prod's KycStatus), while the account state is "Not active · KYC pending". */
+export type KycStep = 'notStarted' | 'inProgress' | 'processing' | 'onHold' | 'rejected' | 'failed' | 'addressFailed' | 'completed'
+export type UsActivation = 'kyc' | 'off' | 'review' | 'support' | 'failed' | 'active'
+export type UsWallet = 'empty' | 'onTheWay' | 'funded'
+export type UsHoldings = 'none' | 'some'
+export type BankLinks = 'none' | 'one' | 'two' | 'three' | 'sbi'
+
+/**
+ * Screens that change with the user status: the settings float beside the phone on these (desktop preview). The Home,
+ * its US tab screens (each one sets the status to its own state on arrival, then follows a pick), a US stock page and
+ * the wallet's US tab.
+ */
+/** The add-money screens and the wallet: the bank row and its sheet change with the user's linked banks. */
+const BANK_SCREENS = ['deposit-01', 'deposit-06', 'deposit-07', 'deposit-08', 'deposit-09', 'us-stocks-21', 'us-stocks-22', 'us-stocks-23', 'us-stocks-24', 'us-stocks-53', 'us-stocks-54', 'us-stocks-95']
+
+/** F&O home, one per product tab: the KYC card in its hero changes with the KYC and F&O / Commodities statuses. */
+const FNO_HOME_SCREENS = ['fno-01', 'fno-08', 'fno-15', 'fno-16']
+
+const STATUS_SCREENS = ['stocks-01', 'stocks-09', 'stocks-10', 'stocks-13', 'stocks-14', 'stocks-15', 'stocks-16', 'stocks-17', 'stocks-19', 'stocks-20', 'stocks-21', 'us-stocks-13', 'us-stocks-53', 'us-stocks-54']
+
+/** Screens whose money, trades or buttons follow the Indian journey (useInrJourney): homes, wallet, add money, order pads,
+ *  F&O positions, Profile. The money and trades settings float beside the phone there. */
+const INR_SCREENS = ['stocks-01', 'stocks-12', 'fno-01', 'fno-08', 'fno-15', 'fno-16', 'fno-48', 'deposit-01', 'deposit-09', 'us-stocks-33', 'us-stocks-34', 'us-stocks-47', 'us-stocks-53', 'profile-01', 'market-11', 'dash-01']
+
+/** The app-level user status settings. */
+export const userStatusOptions: FlowOption[] = [
+  {
+    // One list for the whole way in, in order — one row of states (18 Nov, the user's call; was three settings: US
+    // Stocks activation, then USD wallet and US holdings under "Active"): not active while the Lemonn KYC is pending
+    // (US Stocks can't be activated until it's done), not active, the activation steps, then active with $0, money on
+    // the way, money in the wallet, US holdings. The values are the UsJourney steps.
+    id: 'account',
+    group: 'User status',
+    label: 'User account state',
+    picker: 'dropdown',
+    floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
+    values: [
+      { value: 'kyc', label: 'Not active · KYC pending' },
+      { value: 'activate', label: 'Not active' },
+      { value: 'review', label: 'Under review' },
+      { value: 'support', label: 'Under review · contact support' },
+      { value: 'failed', label: 'Activation failed' },
+      { value: 'activated', label: 'Active · $0' },
+      { value: 'onTheWay', label: 'Active · money on the way' },
+      { value: 'ready', label: 'Active · has money' },
+      { value: 'holding', label: 'Active · US holdings' },
+      // Before US Stocks launches (7 Dec, the user: was a separate "US Stocks coming soon" toggle on Stocks → Home): the
+      // US tab is a coming-soon page; everywhere else the account counts as not active. Last in the list (8 Dec, the user).
+      { value: 'soon', label: 'US Stocks coming soon' },
+    ],
+    // The prototype opens on a user who's all set: activated, money in the wallet, holding US stocks.
+    default: 'holding',
+    floatOn: [...STATUS_SCREENS, ...FNO_HOME_SCREENS],
+  },
+  {
+    // Money on the way, more than once: a US deposit takes 1–2 working days, so adding money again before the first one
+    // lands means two or three on the way (20 Nov). The wallet's bar and Home's card add them up; their sheet shows each one.
+    id: 'deposits',
+    group: 'User status',
+    label: 'Deposits on the way',
+    showIf: { account: ['onTheWay'] },
+    values: [{ value: 'one', label: 'One' }, { value: 'two', label: 'Two' }, { value: 'three', label: 'Three' }],
+    default: 'one',
+    floatOn: [...STATUS_SCREENS, 'us-stocks-28', 'us-stocks-93'],
+  },
+  {
+    // How the oldest deposit on the way is doing (20 Nov). Taking longer: past its day, still with the US bank — the
+    // sheet says it's taking longer than usual, the money is safe, and a failed one is refunded to the bank it came from.
+    // Failed: the US bank sent it back — where it stopped, the refund, Try again and Contact support. Home's card and the
+    // wallet's bar say so.
+    id: 'depositStatus',
+    group: 'User status',
+    label: 'Deposit status',
+    showIf: { account: ['onTheWay'] },
+    values: [{ value: 'onTime', label: 'On time' }, { value: 'delayed', label: 'Taking longer' }, { value: 'failed', label: 'Failed' }],
+    default: 'onTime',
+    floatOn: [...STATUS_SCREENS, 'us-stocks-28'],
+  },
+  {
+    // Indian stocks in Portfolio (26 Nov, user: developers need every empty state). Empty = no Indian holdings, no open
+    // orders, no SIPs and no order history: Holdings shows its empty state and ₹0 on the IN P&L card, and each Orders
+    // list (Open, SIP, History) its own. Positions are always empty in the prototype.
+    // 9 Dec, the user ("treat it like a real app"): one of the four steps every Indian screen follows (see useInrJourney):
+    // F&O positions and orders, Stocks holdings, a stock page's "Your holdings", watchlists, DASH. Only counts once there
+    // is money (a user with ₹0 has no trades).
+    id: 'inPortfolio',
+    group: 'User status',
+    label: 'Indian trades',
+    values: [{ value: 'some', label: 'Holdings, positions & orders' }, { value: 'none', label: 'None yet' }],
+    default: 'some',
+    floatOn: [...INR_SCREENS, 'us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92', 'us-stocks-100'],
+  },
+  {
+    // Money in the ₹ wallet (9 Dec, the user): ₹0 (never added) → the first deposit credited (the brokerage waiver lands;
+    // the home celebrates it once) → money in the wallet. Every balance in the app (wallet, Add money, the order pads'
+    // "Balance", F&O "Avail.", Profile) reads useInrBalance(), so they always agree. KYC pending reads as ₹0; a user who
+    // has just finished KYC has not added money yet, so "Has money" reads as ₹0 there too.
+    id: 'inrMoney',
+    group: 'User status',
+    label: 'Money (₹ wallet)',
+    picker: 'dropdown',
+    floatPicker: 'dropdown',
+    values: [{ value: 'none', label: '₹0 · never added' }, { value: 'credited', label: 'First deposit · waiver credited' }, { value: 'funded', label: 'Has money' }],
+    default: 'funded',
+    floatOn: INR_SCREENS,
+  },
+  {
+    // Where the Lemonn KYC is, under "Not active · KYC pending" (4 Dec, the user: every KYC case on the home). Prod's
+    // KycStatus. The Stocks home's card (both tabs) and F&O home's cash card follow it. "Completed" is the green card prod
+    // shows for the first few visits after KYC (the rest of the app then counts KYC as done).
+    id: 'kycStep',
+    group: 'User status',
+    label: 'KYC status',
+    picker: 'dropdown',
+    floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
+    showIf: { account: ['kyc'] },
+    values: [
+      { value: 'notStarted', label: 'Not started' },
+      { value: 'inProgress', label: 'In progress' },
+      { value: 'processing', label: 'Under review' },
+      { value: 'onHold', label: 'On hold (KRA)' },
+      { value: 'rejected', label: 'Rejected' },
+      { value: 'failed', label: 'Failed' },
+      { value: 'addressFailed', label: 'Address check failed' },
+      { value: 'completed', label: 'Completed · success card' },
+    ],
+    default: 'notStarted',
+    floatOn: [...STATUS_SCREENS, ...FNO_HOME_SCREENS],
+  },
+  {
+    // F&O and Commodities activation, after the Lemonn KYC (4 Dec, the user: prod's FnoKycStatus / McxKycStatus). F&O home
+    // shows a card per tab — Equity and Strategies: F&O; Commodities: MCX — until the segment is active. Prod has one
+    // status per segment; the prototype puts both on one pick. "Proof received" is MCX only (F&O reads it as in progress).
+    id: 'fnoKyc',
+    group: 'User status',
+    label: 'F&O & Commodities',
+    picker: 'dropdown',
+    floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
+    // Also under "KYC pending": once the stocks KYC is submitted, F&O home shows the segment's card with its own status
+    // (only Not started / In review / Proof received can happen then; the rest read as Not started).
+    showIf: { account: ['kyc', 'activate', 'review', 'support', 'failed', 'activated', 'onTheWay', 'ready', 'holding'] },
+    values: [
+      { value: 'active', label: 'Active' },
+      { value: 'notStarted', label: 'Not started' },
+      { value: 'processing', label: 'In review' },
+      { value: 'proofReceived', label: 'Proof received (Commodities)' },
+      { value: 'failed', label: 'Failed' },
+      { value: 'reset', label: 'Reset · activate again' },
+    ],
+    default: 'active',
+    floatOn: FNO_HOME_SCREENS,
+  },
+  {
+    // Bank accounts linked to Lemonn (KYC adds the first). None = the add-money screens ask for one first.
+    id: 'banks',
+    group: 'User status',
+    label: 'Bank accounts',
+    picker: 'dropdown', // a dropdown like User account state (18 Nov: five choices didn't fit a segmented row)
+    // Three / SBI only: with an account at a bank US Stocks money can't go from (State Bank of India).
+    values: [{ value: 'none', label: 'None' }, { value: 'one', label: 'One' }, { value: 'two', label: 'Two' }, { value: 'three', label: 'Three (+ SBI)' }, { value: 'sbi', label: 'SBI only' }],
+    default: 'three',
+    floatOn: BANK_SCREENS,
+  },
+]
+
+const option = (id: string) => userStatusOptions.find((o) => o.id === id)!
+const useStatus = (id: string) => useFlowOption(USER_STATUS, id, option(id).default)
+
+/** The account state as a US Stocks step: "US Stocks coming soon" counts as not active. */
+const journeyOf = (account: string): UsJourney => (account === 'soon' ? 'activate' : (account as UsJourney))
+
+/** US Stocks hasn't launched yet ("User account state: US Stocks coming soon"): the Home's US tab is a coming-soon page. */
+export const useUsComingSoon = () => useStatus('account') === 'soon'
+
+/**
+ * The Indian side of the account as one step (9 Dec, the user: "treat it like a real app, the logic should work for all
+ * the things"). Every screen with the user's money or trades reads this (or the hooks below) instead of its own sample:
+ * - 'kyc'      KYC not done: ₹0 everywhere, no trades; trading and adding money lead to finishing KYC.
+ * - 'noMoney'  KYC done, never added money: ₹0, no trades; Buy / Deposit become Add money, the first-deposit offer shows.
+ * - 'credited' The first deposit has landed and the brokerage waiver is credited: the deposit in the wallet, no trades yet;
+ *              the home celebrates the waiver once.
+ * - 'funded'   Money in the wallet, no trades yet: empty positions / holdings / orders, ₹0 P&L.
+ * - 'trading'  Money and trades: the full sample data.
+ */
+export type InrJourney = 'kyc' | 'noMoney' | 'credited' | 'funded' | 'trading'
+
+export function inrJourneyOf(account: string, kycStep: string, money: string, trades: string): InrJourney {
+  if (account === 'kyc' && kycStep !== 'completed') return 'kyc'
+  // Just out of KYC ("Completed · success card"): no money yet unless the first deposit was credited.
+  if (account === 'kyc') return money === 'credited' ? 'credited' : 'noMoney'
+  if (money === 'none') return 'noMoney'
+  if (money === 'credited') return 'credited'
+  return trades === 'some' ? 'trading' : 'funded'
+}
+
+export function useInrJourney(): InrJourney {
+  return inrJourneyOf(useStatus('account'), useStatus('kycStep'), useStatus('inrMoney'), useStatus('inPortfolio'))
+}
+
+/** KYC not done yet: trading, adding money and withdrawing lead to finishing KYC. */
+export const useKycPending = () => useInrJourney() === 'kyc'
+
+/** No money in the ₹ wallet yet (KYC pending or done): ₹0 balances, Add money in place of Buy, the first-deposit offer. */
+export const useNewUser = () => { const j = useInrJourney(); return j === 'kyc' || j === 'noMoney' }
+
+/** No Indian holdings, positions or orders yet (anything short of 'trading'). */
+export const useInPortfolioEmpty = () => useInrJourney() !== 'trading'
+
+/** The ₹ wallet's balance for this step: ₹0, the first deposit, or the sample balance. One number for the whole app. */
+export function inrBalanceFor(journey: InrJourney): number {
+  return journey === 'kyc' || journey === 'noMoney' ? 0 : journey === 'credited' ? FIRST_DEPOSIT : INR_BALANCE
+}
+export const useInrBalance = () => inrBalanceFor(useInrJourney())
+/** What can be withdrawn today: all of a fresh deposit; with the sample balance, what has settled (INR_WITHDRAWABLE). */
+export const useInrWithdrawable = () => { const j = useInrJourney(); return j === 'funded' || j === 'trading' ? INR_WITHDRAWABLE : inrBalanceFor(j) }
+
+/** Marks the first deposit as landed (Money added, from the claim): the home then celebrates the credited waiver. */
+export const creditFirstDeposit = () => setFlowOption(USER_STATUS, 'inrMoney', option('inrMoney').default, 'credited')
+
+export type FnoKyc = 'active' | 'notStarted' | 'processing' | 'proofReceived' | 'failed' | 'reset'
+/** Where the user is with F&O / Commodities activation ("User status → F&O & Commodities"). */
+export const useFnoKyc = () => useStatus('fnoKyc') as FnoKyc
+
+export type UserStatus = { kycStep: KycStep; kyc: KycStatus; us: UsActivation; usWallet: UsWallet; usHoldings: UsHoldings; banks: BankLinks }
+
+/** The user status as picked (settings under one that's off keep their last pick). KYC comes from the activation list. */
+export function useUserStatus(): UserStatus {
+  const account = journeyOf(useStatus('account'))
+  const step = useStatus('kycStep') as KycStep
+  const kycStep: KycStep = account === 'kyc' ? step : 'completed'
+  // Completed: the success card still shows (the Home stays on its KYC layout), but KYC counts as done everywhere else.
+  return { ...statusOf(account), ...(account === 'kyc' && step === 'completed' ? { kyc: 'done' as const } : {}), kycStep, banks: useStatus('banks') as BankLinks }
+}
+
+/** One account state as the activation, wallet and holdings it means. */
+function statusOf(step: UsJourney): Omit<UserStatus, 'banks' | 'kycStep'> {
+  const us: UsActivation = step === 'activate' ? 'off' : ['kyc', 'review', 'support', 'failed'].includes(step) ? (step as UsActivation) : 'active'
+  return {
+    kyc: us === 'kyc' ? 'pending' : 'done',
+    us,
+    usWallet: step === 'activated' ? 'empty' : step === 'onTheWay' ? 'onTheWay' : 'funded',
+    usHoldings: step === 'holding' ? 'some' : 'none',
+  }
+}
+
+/**
+ * The bank accounts the user has linked, as picked in "User status → Bank accounts" (primary first). Money in the USD
+ * wallet (on the way or landed) came from a bank, so then "None" counts as one — as in the real app, a user with money
+ * moving always has a bank.
+ */
+export function useLinkedBanks(): LinkedBank[] {
+  const picked = useStatus('banks') as BankLinks
+  const { us, usWallet } = statusOf(journeyOf(useStatus('account')))
+  const moneyMoved = us === 'active' && usWallet !== 'empty'
+  const banks = picked === 'none' && moneyMoved ? 'one' : picked
+  const linked = { none: [], one: linkedBanks.slice(0, 1), two: linkedBanks, three: [...linkedBanks, otherBank], sbi: [{ ...otherBank, primary: true }] }[banks]
+  return addedBank ? [...linked, addedBank] : linked
+}
+
+// A bank account added in the prototype ("Add bank account" → verified). Kept in memory, so a reload starts without it.
+let addedBank: LinkedBank | undefined
+let addBankOpener: string | undefined
+let addBankForUsStocks = false
+
+/**
+ * An add-money screen (₹ or US) or the US Stocks activation opens "Add bank account": remember which, so the verified
+ * account comes back to it. `usStocks`: the account is for US Stocks, so it must be at a bank that can send money abroad.
+ */
+export const startAddBank = (fromScreen?: string, { usStocks = false }: { usStocks?: boolean } = {}) => { addBankOpener = fromScreen; addBankForUsStocks = usStocks }
+/** "Add bank account" was opened from US Stocks: only the supported banks can be added. */
+export const addBankForUs = () => addBankForUsStocks
+/** The add-money screen that opened "Add bank account" (undefined when it was opened straight from the screen list). */
+export const addBankReturnScreen = () => addBankOpener
+/** The ₹1 check passed: the account joins the linked banks, and the add-money screens pick it. */
+export const linkBank = (bank: LinkedBank) => { addedBank = bank }
+/** The account added in this session, if any. */
+export const newlyLinkedBank = () => addedBank
+
+/**
+ * Where the user is with US Stocks, as one step: KYC pending → 'kyc'; not activated → 'activate'; under review /
+ * contact support / failed; activated → $0 'activated', 'onTheWay', or with money 'ready' / 'holding'.
+ * (The Stocks flow's UsState uses the same names.)
+ */
+export type UsJourney = 'kyc' | 'activate' | 'review' | 'support' | 'failed' | 'activated' | 'onTheWay' | 'ready' | 'holding'
+
+export function usJourney({ kyc, us, usWallet, usHoldings }: UserStatus): UsJourney {
+  if (kyc === 'pending' || us === 'kyc') return 'kyc'
+  if (us === 'off') return 'activate'
+  if (us !== 'active') return us
+  if (usWallet === 'empty') return 'activated'
+  if (usWallet === 'onTheWay') return 'onTheWay'
+  return usHoldings === 'some' ? 'holding' : 'ready'
+}
+
+export const useUsJourney = () => usJourney(useUserStatus())
+
+/** Sets the user status to one US Stocks step (a US tab screen showing its own state sets it on arrival). */
+export function setUsJourney(step: UsJourney) {
+  setFlowOption(USER_STATUS, 'account', option('account').default, step)
 }
 ```

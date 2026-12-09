@@ -72,7 +72,7 @@
       "id": "deposit-09",
       "name": "Add money · from the wallet",
       "figma": "",
-      "note": "Opened by Deposit on the INR wallet: no first-deposit perks, ₹1,100.00 available; after the receipt, Done goes back to the wallet.",
+      "note": "Opened by Deposit on the INR wallet: no first-deposit perks, the user’s ₹ balance available (₹52,040.00 with money, ₹0 before the first deposit); after the receipt, Done goes back to the wallet.",
       "goesTo": [],
       "figmaUrl": ""
     },
@@ -165,7 +165,7 @@
       "id": "deposit-04",
       "name": "Payment · money added",
       "figma": "5436:7955",
-      "note": "First deposit: Start investing → the Stocks home. Opened from the wallet: Done → the wallet. (The prototype remembers the entry; a screen opened straight from the list assumes the first deposit.)",
+      "note": "First deposit (the user had no money yet): not this receipt but the waiver celebration (WaiverCredited) → Start trading → the Stocks home, user status → First deposit · waiver credited. Later deposits: this receipt; Start investing → the Stocks home. Opened from the wallet: Done → the wallet. (The prototype remembers the entry; a screen opened straight from the list assumes the first deposit.)",
       "goesTo": [],
       "figmaUrl": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7955"
     },
@@ -305,9 +305,15 @@
     "src/shared/data/brokerageOffer.ts",
     "src/shared/data/companies.ts",
     "src/shared/data/format.ts",
+    "src/shared/data/live.ts",
     "src/shared/data/market-snapshot.json",
+    "src/shared/data/us-market-snapshot.json",
     "src/shared/data/usBanks.ts",
+    "src/shared/data/usStocks.ts",
     "src/shared/data/user.ts",
+    "src/shared/data/wallet.ts",
+    "src/shared/money.module.css",
+    "src/shared/money.tsx",
     "src/shared/prototype.ts",
     "src/shared/ui/AmountEntry.module.css",
     "src/shared/ui/AmountEntry.tsx",
@@ -328,6 +334,10 @@
     "src/shared/ui/SupportedBanks.tsx",
     "src/shared/ui/TextKeyboard.module.css",
     "src/shared/ui/TextKeyboard.tsx",
+    "src/shared/ui/WaiverCredited.copy.json",
+    "src/shared/ui/WaiverCredited.module.css",
+    "src/shared/ui/WaiverCredited.tsx",
+    "src/shared/ui/useCountUp.ts",
     "src/shared/userStatus.ts"
   ]
 }

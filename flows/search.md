@@ -202,6 +202,7 @@ any screen ─back─▶ where Search was opened from (stocks-01 / market-01)
 - Product rule: illiquid applies to commodity contracts only; equity / index contracts never carry the tag.
 
 ### Changelog
+- 2026-12-09 — "Your watchlist" matches follow the ₹ journey: shown only for a user with money (funded / trading).
 - 2026-11-28 · Screens reached only inside another screen (a tab, filter, sheet or setting) are marked `stateOf` that screen, so `npm run where -- --unlinked` lists only screens no tap reaches.
 - 2026-11-24 · Add to watchlist / Create watchlist sheets: one layer of padding — the sheet's content slot adds none, the list (16 / 24, rows edge to edge) and the form keep theirs. FLAG (L3 gap): BottomSheet has no prop to drop its content padding.
 - 23 Nov 2026 — Search, US tab: the Collections tiles are hidden for now (SHOW_US_COLLECTIONS in Search.tsx); the data stays.
@@ -1252,6 +1253,7 @@ import { GroupHeader, ViewAll } from '../components/GroupHeader'
 import { ResultList } from '../components/ResultList'
 import { SearchChips } from '../components/SearchChips'
 import { Tiles } from '../components/Tiles'
+import { useHasWatchlists } from '../../../shared/data/portfolio'
 import { WatchlistMatches } from '../components/WatchlistMatches'
 import {
   collections, ipoLists, popular, recent, search, signalCategories, usCollections, withLivePrices,
@@ -1384,7 +1386,9 @@ function BeforeTyping({ tab, onSignals, onPick }: { tab: SearchTab; onSignals?: 
 
 /** Something typed and this tab has matches (watchlists, items, or both). */
 function Results({ tab, results, saved, onBookmark, onIlliquid, onOpen }: { tab: SearchTab; results: SearchResults; saved?: string[]; onBookmark?: (item: SearchResult) => void; onIlliquid?: (item: SearchResult) => void; onOpen?: (item: SearchResult) => void }) {
-  const { watchlists, listTitle, items } = results.tabs[tab]!
+  const { watchlists: userLists, listTitle, items } = results.tabs[tab]!
+  // 9 Dec: a user with no money yet has no watchlists to match (the ₹ journey).
+  const watchlists = useHasWatchlists() ? userLists : []
   return (
     <Section paddingBlock="16" gap="24">
       {watchlists.length > 0 && <WatchlistMatches watchlists={watchlists} />}
@@ -2090,6 +2094,48 @@ export function makeCopy<Copy extends Record<string, string>>(flow: string, copy
     return vars ? template.replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m)) : template
   }
 }
+```
+
+### `src/shared/data/brokerageOffer.ts`
+
+```ts
+/**
+ * First-deposit offer (4 Dec, PM brief "deposit nudge"): once the Lemonn KYC is done, adding money to the wallet earns
+ * free brokerage worth the deposit, 100% (add ₹5,000 → ₹5,000 of brokerage you won't pay, 250 orders at ₹20; 8 Dec, the
+ * user: was 120%).
+ * It is not cash: it can't be withdrawn or invested, it only cancels brokerage fees. Shared by the Stocks home (the
+ * offer card) and Add money (the deposit), which keeps the picked amount and repeats the offer.
+ *
+ * Sample numbers — prod would read the tiers, ratio and the user's per-order brokerage from the offer API.
+ */
+
+/** The amounts the card offers (₹). */
+export const offerTiers = [2000, 5000, 10000, 25000] as const
+/** The one picked to start with. */
+export const offerDefault = 5000
+/** The smallest suggested amount. Not a minimum for the reward any more (7 Dec): Add money's offer panel and the
+ *  V2 / V3 banners still say "from ₹2,000". */
+export const offerMinimum = offerTiers[0]
+/** Free brokerage per ₹1 added. */
+export const OFFER_RATIO = 1 // 100% (8 Dec, the user; was 1.2)
+/** Brokerage per order (₹), to turn the free brokerage into a count of orders. */
+export const BROKERAGE_PER_ORDER = 20
+
+/** Free brokerage (₹) for adding `amount`: every deposit earns it, no minimum (7 Dec, the user). */
+export const freeBrokerageFor = (amount: number) => Math.round(Math.max(0, amount) * OFFER_RATIO)
+/** About how many orders it covers. */
+export const freeOrdersFor = (amount: number) => Math.floor(freeBrokerageFor(amount) / BROKERAGE_PER_ORDER)
+/** Orders the welcome reward discounts (9 Dec, PM copy on the reward ticket: "1000 discounted orders"). */
+export const DISCOUNTED_ORDERS = 1000
+/** Free orders for every ₹1,000 added (50): the home banners say it this way, so no one is asked for a fixed amount. */
+export const ordersPerThousand = Math.floor((1000 * OFFER_RATIO) / BROKERAGE_PER_ORDER)
+
+// The amount picked on the card, handed to Add money (one screen to the next in the prototype).
+let picked: number | undefined
+/** No amount (the V2 / V3 banners' Add money): Add money starts empty. */
+export const pickOfferAmount = (amount?: number) => { picked = amount }
+/** The amount picked on the offer card (Add money starts at it), if the user came from the card. */
+export const offerAmount = () => picked
 ```
 
 ### `src/shared/data/companies.ts`
@@ -17544,6 +17590,35 @@ export const stocks = {
 } satisfies Record<string, Stock>
 ```
 
+### `src/shared/data/portfolio.ts`
+
+```ts
+// The sample user's portfolio, shared by the Stocks home and Portfolio. FICTIONAL — never a real customer's holdings.
+import { useInrJourney } from '../userStatus'
+
+/** Does this user have sample watchlists? Only a user with money (9 Dec: the ₹ journey — 'funded' or 'trading'); KYC
+ *  pending, no money yet and the just-credited first deposit have none. Lists created in the session show on top. */
+export const useHasWatchlists = () => { const j = useInrJourney(); return j === 'funded' || j === 'trading' }
+
+export type HoldingsSummary = {
+  /** Current value of everything held, ₹. */
+  current: number
+  /** Overall return on what was invested, %. */
+  returnPct: number
+}
+
+export const holdings: HoldingsSummary = { current: 24860.75, returnPct: -1.92 }
+
+/** The user's watchlists (names are the user's own). */
+export type Watchlist = { id: string; name: string; count: number }
+
+export const watchlists: Watchlist[] = [
+  { id: 'long-term', name: 'Long term', count: 12 },
+  { id: 'banks', name: 'Banks', count: 6 },
+  { id: 'to-research', name: 'To research', count: 0 },
+]
+```
+
 ### `src/shared/data/us-market-snapshot.json`
 
 ```json
@@ -26520,6 +26595,75 @@ export const viewUsStock = (symbol: string) => { viewed = symbol }
 export const viewedUsStock = () => viewed
 ```
 
+### `src/shared/data/user.ts`
+
+```ts
+// The sample user every flow uses. FICTIONAL — the live screenshots contain a real customer's details; never copy them.
+export type User = {
+  name: string
+  fatherName: string
+  mobile: string
+  email: string
+  pan: string
+  dob: string
+  occupation: string
+  maritalStatus: string
+}
+
+export const user: User = {
+  name: 'Rohan Mehta',
+  fatherName: 'Suresh Mehta',
+  mobile: '9876543210',
+  email: 'rohan.mehta@gmail.com',
+  pan: 'ABCPM1234K',
+  dob: '14 Aug 1996',
+  occupation: 'Private sector',
+  maritalStatus: 'Single',
+}
+
+export type BankAccount = { bank: string; accountNumber: string; ifsc: string; type: 'Savings' | 'Current'; branch: string }
+
+export const bankAccount: BankAccount = {
+  bank: 'HDFC Bank',
+  accountNumber: '50100234567821',
+  ifsc: 'HDFC0001234',
+  type: 'Savings',
+  branch: 'Andheri West, Mumbai',
+}
+
+/** A linked bank account as the money screens show it: the bank's logo symbol (companies.ts) and the last 4 digits. */
+export type LinkedBank = BankAccount & { id: string; logoSymbol: string; last4: string; primary?: boolean }
+
+/** The user's linked bank accounts, primary first. "User status → Bank accounts" picks how many the prototype shows. */
+export const linkedBanks: LinkedBank[] = [
+  { ...bankAccount, id: 'hdfc', logoSymbol: 'HDFCBANK', last4: '7821', primary: true },
+  { id: 'icici', bank: 'ICICI Bank', accountNumber: '002101554410', ifsc: 'ICIC0000021', type: 'Savings', branch: 'Powai, Mumbai', logoSymbol: 'ICICIBANK', last4: '4410' },
+]
+
+/**
+ * A linked account at a bank that can't send money abroad for US Stocks (not an LRS partner) — "User status → Bank
+ * accounts: Three" and "SBI only" add it, to show the US Stocks bank step with an account it can't use.
+ */
+export const otherBank: LinkedBank = { id: 'sbi', bank: 'State Bank of India', accountNumber: '38201945520', ifsc: 'SBIN0000300', type: 'Savings', branch: 'Fort, Mumbai', logoSymbol: 'SBIN', last4: '5520' }
+
+/** The instant-balance offer (₹, for intraday, MTF and F&O): Profile's row and the Indian wallet's card show it. */
+export const INSTANT_BALANCE = 149
+```
+
+### `src/shared/data/wallet.ts`
+
+```ts
+/**
+ * The ₹ wallet's sample balance for a user with money (9 Dec, the user: one balance for the whole app). Every screen that
+ * shows the balance — the INR wallet, Add money's "available", the Indian order pad's "Balance", F&O's "Avail." and
+ * option-chain "Balance", Profile — reads it through useInrBalance() (shared/userStatus), which gives ₹0 before the first
+ * deposit and the deposit itself right after it.
+ */
+export const INR_BALANCE = 52040
+/** Of it, what can be withdrawn today (the rest is from today's sells, which settle T+1). */
+export const INR_WITHDRAWABLE = 48210.75
+```
+
 ### `src/shared/prototype.ts`
 
 ```ts
@@ -27300,5 +27444,325 @@ export const typeText = (value: string, key: string) => {
   if (key.length !== 1) return value
   // Like a phone keyboard: the first letter is a capital, the rest lower case.
   return value + (value === '' ? key.toUpperCase() : key.toLowerCase())
+}
+```
+
+### `src/shared/userStatus.ts`
+
+```ts
+// Where the user is in the app — the prototype's app-level settings ("User status" in the preview panel, the phone's
+// settings sheet and a floating card beside the phone). Every screen that depends on it reads it here, so they all stay
+// in sync: pick "User account state: Active · money on the way" once and the Home's US tab, a US stock page and the wallet all
+// show that state. Picking never moves on by itself; taps in the prototype don't change it.
+// In a real app these come from the user's account (KYC status, US Stocks activation, wallet, holdings).
+import type { FlowOption } from '../flows/types'
+import { setFlowOption, useFlowOption } from './prototype'
+import { linkedBanks, otherBank, type LinkedBank } from './data/user'
+import { INR_BALANCE, INR_WITHDRAWABLE } from './data/wallet'
+import { offerDefault as FIRST_DEPOSIT } from './data/brokerageOffer'
+
+/** The settings' owner in the preview (as a flow id: where the picks are remembered). */
+export const USER_STATUS = 'app'
+
+export type KycStatus = 'done' | 'pending'
+/** Where the Lemonn KYC is (prod's KycStatus), while the account state is "Not active · KYC pending". */
+export type KycStep = 'notStarted' | 'inProgress' | 'processing' | 'onHold' | 'rejected' | 'failed' | 'addressFailed' | 'completed'
+export type UsActivation = 'kyc' | 'off' | 'review' | 'support' | 'failed' | 'active'
+export type UsWallet = 'empty' | 'onTheWay' | 'funded'
+export type UsHoldings = 'none' | 'some'
+export type BankLinks = 'none' | 'one' | 'two' | 'three' | 'sbi'
+
+/**
+ * Screens that change with the user status: the settings float beside the phone on these (desktop preview). The Home,
+ * its US tab screens (each one sets the status to its own state on arrival, then follows a pick), a US stock page and
+ * the wallet's US tab.
+ */
+/** The add-money screens and the wallet: the bank row and its sheet change with the user's linked banks. */
+const BANK_SCREENS = ['deposit-01', 'deposit-06', 'deposit-07', 'deposit-08', 'deposit-09', 'us-stocks-21', 'us-stocks-22', 'us-stocks-23', 'us-stocks-24', 'us-stocks-53', 'us-stocks-54', 'us-stocks-95']
+
+/** F&O home, one per product tab: the KYC card in its hero changes with the KYC and F&O / Commodities statuses. */
+const FNO_HOME_SCREENS = ['fno-01', 'fno-08', 'fno-15', 'fno-16']
+
+const STATUS_SCREENS = ['stocks-01', 'stocks-09', 'stocks-10', 'stocks-13', 'stocks-14', 'stocks-15', 'stocks-16', 'stocks-17', 'stocks-19', 'stocks-20', 'stocks-21', 'us-stocks-13', 'us-stocks-53', 'us-stocks-54']
+
+/** Screens whose money, trades or buttons follow the Indian journey (useInrJourney): homes, wallet, add money, order pads,
+ *  F&O positions, Profile. The money and trades settings float beside the phone there. */
+const INR_SCREENS = ['stocks-01', 'stocks-12', 'fno-01', 'fno-08', 'fno-15', 'fno-16', 'fno-48', 'deposit-01', 'deposit-09', 'us-stocks-33', 'us-stocks-34', 'us-stocks-47', 'us-stocks-53', 'profile-01', 'market-11', 'dash-01']
+
+/** The app-level user status settings. */
+export const userStatusOptions: FlowOption[] = [
+  {
+    // One list for the whole way in, in order — one row of states (18 Nov, the user's call; was three settings: US
+    // Stocks activation, then USD wallet and US holdings under "Active"): not active while the Lemonn KYC is pending
+    // (US Stocks can't be activated until it's done), not active, the activation steps, then active with $0, money on
+    // the way, money in the wallet, US holdings. The values are the UsJourney steps.
+    id: 'account',
+    group: 'User status',
+    label: 'User account state',
+    picker: 'dropdown',
+    floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
+    values: [
+      { value: 'kyc', label: 'Not active · KYC pending' },
+      { value: 'activate', label: 'Not active' },
+      { value: 'review', label: 'Under review' },
+      { value: 'support', label: 'Under review · contact support' },
+      { value: 'failed', label: 'Activation failed' },
+      { value: 'activated', label: 'Active · $0' },
+      { value: 'onTheWay', label: 'Active · money on the way' },
+      { value: 'ready', label: 'Active · has money' },
+      { value: 'holding', label: 'Active · US holdings' },
+      // Before US Stocks launches (7 Dec, the user: was a separate "US Stocks coming soon" toggle on Stocks → Home): the
+      // US tab is a coming-soon page; everywhere else the account counts as not active. Last in the list (8 Dec, the user).
+      { value: 'soon', label: 'US Stocks coming soon' },
+    ],
+    // The prototype opens on a user who's all set: activated, money in the wallet, holding US stocks.
+    default: 'holding',
+    floatOn: [...STATUS_SCREENS, ...FNO_HOME_SCREENS],
+  },
+  {
+    // Money on the way, more than once: a US deposit takes 1–2 working days, so adding money again before the first one
+    // lands means two or three on the way (20 Nov). The wallet's bar and Home's card add them up; their sheet shows each one.
+    id: 'deposits',
+    group: 'User status',
+    label: 'Deposits on the way',
+    showIf: { account: ['onTheWay'] },
+    values: [{ value: 'one', label: 'One' }, { value: 'two', label: 'Two' }, { value: 'three', label: 'Three' }],
+    default: 'one',
+    floatOn: [...STATUS_SCREENS, 'us-stocks-28', 'us-stocks-93'],
+  },
+  {
+    // How the oldest deposit on the way is doing (20 Nov). Taking longer: past its day, still with the US bank — the
+    // sheet says it's taking longer than usual, the money is safe, and a failed one is refunded to the bank it came from.
+    // Failed: the US bank sent it back — where it stopped, the refund, Try again and Contact support. Home's card and the
+    // wallet's bar say so.
+    id: 'depositStatus',
+    group: 'User status',
+    label: 'Deposit status',
+    showIf: { account: ['onTheWay'] },
+    values: [{ value: 'onTime', label: 'On time' }, { value: 'delayed', label: 'Taking longer' }, { value: 'failed', label: 'Failed' }],
+    default: 'onTime',
+    floatOn: [...STATUS_SCREENS, 'us-stocks-28'],
+  },
+  {
+    // Indian stocks in Portfolio (26 Nov, user: developers need every empty state). Empty = no Indian holdings, no open
+    // orders, no SIPs and no order history: Holdings shows its empty state and ₹0 on the IN P&L card, and each Orders
+    // list (Open, SIP, History) its own. Positions are always empty in the prototype.
+    // 9 Dec, the user ("treat it like a real app"): one of the four steps every Indian screen follows (see useInrJourney):
+    // F&O positions and orders, Stocks holdings, a stock page's "Your holdings", watchlists, DASH. Only counts once there
+    // is money (a user with ₹0 has no trades).
+    id: 'inPortfolio',
+    group: 'User status',
+    label: 'Indian trades',
+    values: [{ value: 'some', label: 'Holdings, positions & orders' }, { value: 'none', label: 'None yet' }],
+    default: 'some',
+    floatOn: [...INR_SCREENS, 'us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92', 'us-stocks-100'],
+  },
+  {
+    // Money in the ₹ wallet (9 Dec, the user): ₹0 (never added) → the first deposit credited (the brokerage waiver lands;
+    // the home celebrates it once) → money in the wallet. Every balance in the app (wallet, Add money, the order pads'
+    // "Balance", F&O "Avail.", Profile) reads useInrBalance(), so they always agree. KYC pending reads as ₹0; a user who
+    // has just finished KYC has not added money yet, so "Has money" reads as ₹0 there too.
+    id: 'inrMoney',
+    group: 'User status',
+    label: 'Money (₹ wallet)',
+    picker: 'dropdown',
+    floatPicker: 'dropdown',
+    values: [{ value: 'none', label: '₹0 · never added' }, { value: 'credited', label: 'First deposit · waiver credited' }, { value: 'funded', label: 'Has money' }],
+    default: 'funded',
+    floatOn: INR_SCREENS,
+  },
+  {
+    // Where the Lemonn KYC is, under "Not active · KYC pending" (4 Dec, the user: every KYC case on the home). Prod's
+    // KycStatus. The Stocks home's card (both tabs) and F&O home's cash card follow it. "Completed" is the green card prod
+    // shows for the first few visits after KYC (the rest of the app then counts KYC as done).
+    id: 'kycStep',
+    group: 'User status',
+    label: 'KYC status',
+    picker: 'dropdown',
+    floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
+    showIf: { account: ['kyc'] },
+    values: [
+      { value: 'notStarted', label: 'Not started' },
+      { value: 'inProgress', label: 'In progress' },
+      { value: 'processing', label: 'Under review' },
+      { value: 'onHold', label: 'On hold (KRA)' },
+      { value: 'rejected', label: 'Rejected' },
+      { value: 'failed', label: 'Failed' },
+      { value: 'addressFailed', label: 'Address check failed' },
+      { value: 'completed', label: 'Completed · success card' },
+    ],
+    default: 'notStarted',
+    floatOn: [...STATUS_SCREENS, ...FNO_HOME_SCREENS],
+  },
+  {
+    // F&O and Commodities activation, after the Lemonn KYC (4 Dec, the user: prod's FnoKycStatus / McxKycStatus). F&O home
+    // shows a card per tab — Equity and Strategies: F&O; Commodities: MCX — until the segment is active. Prod has one
+    // status per segment; the prototype puts both on one pick. "Proof received" is MCX only (F&O reads it as in progress).
+    id: 'fnoKyc',
+    group: 'User status',
+    label: 'F&O & Commodities',
+    picker: 'dropdown',
+    floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
+    // Also under "KYC pending": once the stocks KYC is submitted, F&O home shows the segment's card with its own status
+    // (only Not started / In review / Proof received can happen then; the rest read as Not started).
+    showIf: { account: ['kyc', 'activate', 'review', 'support', 'failed', 'activated', 'onTheWay', 'ready', 'holding'] },
+    values: [
+      { value: 'active', label: 'Active' },
+      { value: 'notStarted', label: 'Not started' },
+      { value: 'processing', label: 'In review' },
+      { value: 'proofReceived', label: 'Proof received (Commodities)' },
+      { value: 'failed', label: 'Failed' },
+      { value: 'reset', label: 'Reset · activate again' },
+    ],
+    default: 'active',
+    floatOn: FNO_HOME_SCREENS,
+  },
+  {
+    // Bank accounts linked to Lemonn (KYC adds the first). None = the add-money screens ask for one first.
+    id: 'banks',
+    group: 'User status',
+    label: 'Bank accounts',
+    picker: 'dropdown', // a dropdown like User account state (18 Nov: five choices didn't fit a segmented row)
+    // Three / SBI only: with an account at a bank US Stocks money can't go from (State Bank of India).
+    values: [{ value: 'none', label: 'None' }, { value: 'one', label: 'One' }, { value: 'two', label: 'Two' }, { value: 'three', label: 'Three (+ SBI)' }, { value: 'sbi', label: 'SBI only' }],
+    default: 'three',
+    floatOn: BANK_SCREENS,
+  },
+]
+
+const option = (id: string) => userStatusOptions.find((o) => o.id === id)!
+const useStatus = (id: string) => useFlowOption(USER_STATUS, id, option(id).default)
+
+/** The account state as a US Stocks step: "US Stocks coming soon" counts as not active. */
+const journeyOf = (account: string): UsJourney => (account === 'soon' ? 'activate' : (account as UsJourney))
+
+/** US Stocks hasn't launched yet ("User account state: US Stocks coming soon"): the Home's US tab is a coming-soon page. */
+export const useUsComingSoon = () => useStatus('account') === 'soon'
+
+/**
+ * The Indian side of the account as one step (9 Dec, the user: "treat it like a real app, the logic should work for all
+ * the things"). Every screen with the user's money or trades reads this (or the hooks below) instead of its own sample:
+ * - 'kyc'      KYC not done: ₹0 everywhere, no trades; trading and adding money lead to finishing KYC.
+ * - 'noMoney'  KYC done, never added money: ₹0, no trades; Buy / Deposit become Add money, the first-deposit offer shows.
+ * - 'credited' The first deposit has landed and the brokerage waiver is credited: the deposit in the wallet, no trades yet;
+ *              the home celebrates the waiver once.
+ * - 'funded'   Money in the wallet, no trades yet: empty positions / holdings / orders, ₹0 P&L.
+ * - 'trading'  Money and trades: the full sample data.
+ */
+export type InrJourney = 'kyc' | 'noMoney' | 'credited' | 'funded' | 'trading'
+
+export function inrJourneyOf(account: string, kycStep: string, money: string, trades: string): InrJourney {
+  if (account === 'kyc' && kycStep !== 'completed') return 'kyc'
+  // Just out of KYC ("Completed · success card"): no money yet unless the first deposit was credited.
+  if (account === 'kyc') return money === 'credited' ? 'credited' : 'noMoney'
+  if (money === 'none') return 'noMoney'
+  if (money === 'credited') return 'credited'
+  return trades === 'some' ? 'trading' : 'funded'
+}
+
+export function useInrJourney(): InrJourney {
+  return inrJourneyOf(useStatus('account'), useStatus('kycStep'), useStatus('inrMoney'), useStatus('inPortfolio'))
+}
+
+/** KYC not done yet: trading, adding money and withdrawing lead to finishing KYC. */
+export const useKycPending = () => useInrJourney() === 'kyc'
+
+/** No money in the ₹ wallet yet (KYC pending or done): ₹0 balances, Add money in place of Buy, the first-deposit offer. */
+export const useNewUser = () => { const j = useInrJourney(); return j === 'kyc' || j === 'noMoney' }
+
+/** No Indian holdings, positions or orders yet (anything short of 'trading'). */
+export const useInPortfolioEmpty = () => useInrJourney() !== 'trading'
+
+/** The ₹ wallet's balance for this step: ₹0, the first deposit, or the sample balance. One number for the whole app. */
+export function inrBalanceFor(journey: InrJourney): number {
+  return journey === 'kyc' || journey === 'noMoney' ? 0 : journey === 'credited' ? FIRST_DEPOSIT : INR_BALANCE
+}
+export const useInrBalance = () => inrBalanceFor(useInrJourney())
+/** What can be withdrawn today: all of a fresh deposit; with the sample balance, what has settled (INR_WITHDRAWABLE). */
+export const useInrWithdrawable = () => { const j = useInrJourney(); return j === 'funded' || j === 'trading' ? INR_WITHDRAWABLE : inrBalanceFor(j) }
+
+/** Marks the first deposit as landed (Money added, from the claim): the home then celebrates the credited waiver. */
+export const creditFirstDeposit = () => setFlowOption(USER_STATUS, 'inrMoney', option('inrMoney').default, 'credited')
+
+export type FnoKyc = 'active' | 'notStarted' | 'processing' | 'proofReceived' | 'failed' | 'reset'
+/** Where the user is with F&O / Commodities activation ("User status → F&O & Commodities"). */
+export const useFnoKyc = () => useStatus('fnoKyc') as FnoKyc
+
+export type UserStatus = { kycStep: KycStep; kyc: KycStatus; us: UsActivation; usWallet: UsWallet; usHoldings: UsHoldings; banks: BankLinks }
+
+/** The user status as picked (settings under one that's off keep their last pick). KYC comes from the activation list. */
+export function useUserStatus(): UserStatus {
+  const account = journeyOf(useStatus('account'))
+  const step = useStatus('kycStep') as KycStep
+  const kycStep: KycStep = account === 'kyc' ? step : 'completed'
+  // Completed: the success card still shows (the Home stays on its KYC layout), but KYC counts as done everywhere else.
+  return { ...statusOf(account), ...(account === 'kyc' && step === 'completed' ? { kyc: 'done' as const } : {}), kycStep, banks: useStatus('banks') as BankLinks }
+}
+
+/** One account state as the activation, wallet and holdings it means. */
+function statusOf(step: UsJourney): Omit<UserStatus, 'banks' | 'kycStep'> {
+  const us: UsActivation = step === 'activate' ? 'off' : ['kyc', 'review', 'support', 'failed'].includes(step) ? (step as UsActivation) : 'active'
+  return {
+    kyc: us === 'kyc' ? 'pending' : 'done',
+    us,
+    usWallet: step === 'activated' ? 'empty' : step === 'onTheWay' ? 'onTheWay' : 'funded',
+    usHoldings: step === 'holding' ? 'some' : 'none',
+  }
+}
+
+/**
+ * The bank accounts the user has linked, as picked in "User status → Bank accounts" (primary first). Money in the USD
+ * wallet (on the way or landed) came from a bank, so then "None" counts as one — as in the real app, a user with money
+ * moving always has a bank.
+ */
+export function useLinkedBanks(): LinkedBank[] {
+  const picked = useStatus('banks') as BankLinks
+  const { us, usWallet } = statusOf(journeyOf(useStatus('account')))
+  const moneyMoved = us === 'active' && usWallet !== 'empty'
+  const banks = picked === 'none' && moneyMoved ? 'one' : picked
+  const linked = { none: [], one: linkedBanks.slice(0, 1), two: linkedBanks, three: [...linkedBanks, otherBank], sbi: [{ ...otherBank, primary: true }] }[banks]
+  return addedBank ? [...linked, addedBank] : linked
+}
+
+// A bank account added in the prototype ("Add bank account" → verified). Kept in memory, so a reload starts without it.
+let addedBank: LinkedBank | undefined
+let addBankOpener: string | undefined
+let addBankForUsStocks = false
+
+/**
+ * An add-money screen (₹ or US) or the US Stocks activation opens "Add bank account": remember which, so the verified
+ * account comes back to it. `usStocks`: the account is for US Stocks, so it must be at a bank that can send money abroad.
+ */
+export const startAddBank = (fromScreen?: string, { usStocks = false }: { usStocks?: boolean } = {}) => { addBankOpener = fromScreen; addBankForUsStocks = usStocks }
+/** "Add bank account" was opened from US Stocks: only the supported banks can be added. */
+export const addBankForUs = () => addBankForUsStocks
+/** The add-money screen that opened "Add bank account" (undefined when it was opened straight from the screen list). */
+export const addBankReturnScreen = () => addBankOpener
+/** The ₹1 check passed: the account joins the linked banks, and the add-money screens pick it. */
+export const linkBank = (bank: LinkedBank) => { addedBank = bank }
+/** The account added in this session, if any. */
+export const newlyLinkedBank = () => addedBank
+
+/**
+ * Where the user is with US Stocks, as one step: KYC pending → 'kyc'; not activated → 'activate'; under review /
+ * contact support / failed; activated → $0 'activated', 'onTheWay', or with money 'ready' / 'holding'.
+ * (The Stocks flow's UsState uses the same names.)
+ */
+export type UsJourney = 'kyc' | 'activate' | 'review' | 'support' | 'failed' | 'activated' | 'onTheWay' | 'ready' | 'holding'
+
+export function usJourney({ kyc, us, usWallet, usHoldings }: UserStatus): UsJourney {
+  if (kyc === 'pending' || us === 'kyc') return 'kyc'
+  if (us === 'off') return 'activate'
+  if (us !== 'active') return us
+  if (usWallet === 'empty') return 'activated'
+  if (usWallet === 'onTheWay') return 'onTheWay'
+  return usHoldings === 'some' ? 'holding' : 'ready'
+}
+
+export const useUsJourney = () => usJourney(useUserStatus())
+
+/** Sets the user status to one US Stocks step (a US tab screen showing its own state sets it on arrival). */
+export function setUsJourney(step: UsJourney) {
+  setFlowOption(USER_STATUS, 'account', option('account').default, step)
 }
 ```

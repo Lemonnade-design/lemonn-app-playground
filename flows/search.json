@@ -381,13 +381,17 @@
     "src/shared/assets/logos/sagility.png",
     "src/shared/assets/logos/ttml.png",
     "src/shared/copy.ts",
+    "src/shared/data/brokerageOffer.ts",
     "src/shared/data/companies.ts",
     "src/shared/data/format.ts",
     "src/shared/data/live.ts",
     "src/shared/data/market-snapshot.json",
     "src/shared/data/market.ts",
+    "src/shared/data/portfolio.ts",
     "src/shared/data/us-market-snapshot.json",
     "src/shared/data/usStocks.ts",
+    "src/shared/data/user.ts",
+    "src/shared/data/wallet.ts",
     "src/shared/prototype.ts",
     "src/shared/ui/IlliquidSheet.module.css",
     "src/shared/ui/IlliquidSheet.tsx",
@@ -396,6 +400,7 @@
     "src/shared/ui/Sheet.module.css",
     "src/shared/ui/Sheet.tsx",
     "src/shared/ui/TextKeyboard.module.css",
-    "src/shared/ui/TextKeyboard.tsx"
+    "src/shared/ui/TextKeyboard.tsx",
+    "src/shared/userStatus.ts"
   ]
 }

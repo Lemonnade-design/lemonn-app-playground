@@ -94,8 +94,10 @@
   "shared": [
     "src/shared/copy.ts",
     "src/shared/data/broker.ts",
+    "src/shared/data/brokerageOffer.ts",
     "src/shared/data/format.ts",
     "src/shared/data/user.ts",
+    "src/shared/data/wallet.ts",
     "src/shared/prototype.ts",
     "src/shared/textSize.ts",
     "src/shared/ui/Screen.module.css",

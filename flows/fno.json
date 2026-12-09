@@ -60,6 +60,8 @@
       "figma": "",
       "note": "From ScalpPro on F&O home, the Expiring cards, the Expiry calendar or the Scalper bottom-nav tab — always a new page in from the right; back returns to the page it was opened from. The chart-tools sheet groups personal DASH AI indicators separately from Lemon indicators.",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "dash-20"
       ],
       "figmaUrl": ""
@@ -70,6 +72,8 @@
       "figma": "",
       "note": "From DASH AI’s View indicator. Opens the chart-tools sheet directly on Indicators, the saved DASH AI indicator under Your indicators with a focus guide. Tap rows to add / remove indicators (several at once); search filters the list.",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "dash-20"
       ],
       "figmaUrl": ""
@@ -80,6 +84,8 @@
       "figma": "",
       "note": "With the saved DASH AI indicator on the chart: “1 ▾” at the chart’s top-left and illustrative EMA 9 / 21 lines on the NIFTY 50 candles.",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "dash-20"
       ],
       "figmaUrl": ""
@@ -90,6 +96,8 @@
       "figma": "",
       "note": "From “Add more strategies +” at the end of the tab bar. Rebuilt from the real app (prod IndicatorSelectionBottomSheet, strategies, side panel hidden): Zing Trades (ⓘ → About strategies; search icon); Markets | Strategies (2) | Favourites. Markets: Equity | Commodities switch with its filter pills in one row (Equity: All · Popular · Nifty · Sensex; Commodities: Popular · Crude Oil · Gold · Natural Gas · Silver), contracts as cards (commodities with Per Lot). Strategies: Nifty · Sensex · Bank Nifty · FnO Stocks; strategy cards with Signal notification, Last week, Avg. trades, Win rate, ☆ · Learn in 30 secs · Apply; the Note: disclaimer. Apply adds the strategy as a tab and closes the sheet; Remove takes it off. The Intraday Stocks pill (only when the backend serves it) isn’t here.",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "dash-20"
       ],
       "figmaUrl": ""
@@ -100,6 +108,8 @@
       "figma": "",
       "note": "The sheet on Favourites: the starred strategies for the picked index (star or un-star one on Strategies). An index with none shows “No favourites added”.",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "dash-20"
       ],
       "figmaUrl": ""
@@ -110,6 +120,8 @@
       "figma": "",
       "note": "After Apply: the strategy is a tab after All, and up. Open the sheet again and its card reads Remove.",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "dash-20"
       ],
       "figmaUrl": ""
@@ -120,6 +132,8 @@
       "figma": "11756:78739",
       "note": "Version C (Boxed chip): an open position on the option chart — TP pill (drag ⠿ to move, ✕ removes), entry row (Exit · +65 · live P&L), SL pill (+ Add Trail), and the solid warning-light breakeven line with a boxed “Breakeven ⓘ” tag on it, 8 left of the price axis (Figma’s “B/E 105.55”: spelled out, no price — designer’s call; the label still reads the price) (tap → How breakeven works). Breakeven = entry + round-trip charges per unit (data.ts breakevenPrice). Buy at Mkt on fno-05 opens a position the same way; the first buy also opens How breakeven works. Exit buttons are 24 tall to sit on the pills (Figma), not Large.",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11756-78739"
@@ -130,6 +144,8 @@
       "figma": "11783:5569",
       "note": "Two versions (setting “Breakeven sheet”, floating card beside the phone): Version 2 (default) — heading “What is breakeven line?” (no description; “price” → “line”, 19 Nov), the charges table, no info lines; Version 1 — “How breakeven works” with the two info lines, no table. Opens on the first buy and from the B/E chip’s ⓘ (and Settings → Breakeven line ⓘ). The example card loops (a tap replays it): every play opens with the “Introducing Breakeven Line” intro (2.5 s), then a 9.3 s chart copied from the designer’s recording: on a white chart the buy at ₹100; the chart zooms in 2× and the orange charges zone fills one band per charge from the F&O options rate card, in ₹ on the ₹100 buy (top down: STT ₹0.15, transaction ₹0.07, stamp duty, SEBI, then brokerage ₹0.02 last at the bottom with a smaller tag; they come in top down — no GST band: it’s charged on the charges; heights by cost), then zooms back out to one thin zone, the tags sliding down under it and stacking into one “Order charges ≈₹0.26” tag (GST included); the dashed B/E line at ₹100.30 draws along its top with the chart’s “Breakeven” tag (text only, no price), an LTP bubble rides the price line up through B/E (a ringed marker pulses) to “Sold at ₹102”, the green Net Profit zone fills; it holds, then plays again from the intro. “I understand” is locked until the chart has played once (intro + chart, 11.8 s), a loader line filling along its top edge, then turns primary (Figma’s button variants). Reduced motion: the finished chart, button ready. Under the example, the same trade as a calculation table (a card on the secondary surface, no heading, compact L3 key-value rows, one line each, no lines inside): Bought at ₹100.00 · Order charges (incl. GST) ≈₹0.26 — tap the row to open the breakdown (closed by default: STT, transaction, brokerage, stamp duty, SEBI, GST 18%) — and Breakeven price ₹100.30 in bold (L3 total row). Labels are L3’s 12 styles (the recording’s are ~11). The zoomed-in charges aren’t in Figma or the recording (designer’s brief). A V2 (starts zoomed in on a blue ₹0 → ₹100 fill, zooms out true to scale, sold 12% up at ₹112) is archived in fno/archive/BreakevenExplainerV2.tsx.",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11783-5569"
@@ -140,6 +156,8 @@
       "figma": "11754:69563",
       "note": "The chart-tools sheet on Settings: Auto TP/SL (animated mark, Applied), Chart type (Candles / Heikin Ashi / Line), Stop Loss Preference (radio), View on chart (Breakeven line ⓘ New, Buy/Sell executions, Sync Charts). Changes are a draft: Apply keeps them (unticking Breakeven line hides the B/E line and chip), Cancel or closing drops them. Figma’s rail (Bolt, Indicators, Drawings, Settings) is the live app’s six groups here.",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11754-69563"
@@ -150,6 +168,8 @@
       "figma": "6900:23855",
       "note": "From the Active chip at the tool row’s right end (Zing). Figma: file 9r61YQp7QQZAQovDyz8hLF (Enrich signal filter), old Lemonn design system, rebuilt in L3. Top row: filter button | All Signals (4) · Win rate ≥ 50% · Commodity · Nifty · Sensex (L3 pill tabs, Small; counts are worked out from the signals). Active signals (n) with Total P&L, then a card per signal: avatar, strategy, market + win rate tags (or a P&L tag), View; under a line Buy Call 23950 • RR • the rule. A chip with no signals shows the L3 empty state. Filter → fno-40.",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-23855"
@@ -160,6 +180,8 @@
       "figma": "6900:26203",
       "note": "The filter takes the signals sheet over in place, in the Scalper’s Settings sheet look: L3 Side nav Indices · Win rate · Call/Put · Strategies, the white panel with its Heading/16 title row and Clear All, card rows with a checkbox (Indices, Strategies) or radio (Win rate, Call/Put; the chosen one tinted blue), the picks as pills over Cancel / Apply (primary). Cancel or a scrim tap brings the signals back; Apply saves them as Your filter (→ fno-45).",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-26203"
@@ -170,6 +192,8 @@
       "figma": "6900:29666",
       "note": "NIFTY 50 and SENSEX ticked (All Indices unticks itself; untick both and it’s back). The side tab shows how many it picked (Figma: a red 1 — L3 Side nav’s corner flag, in blue). The picks sit as chips over Cancel / Apply; ✕ takes one off.",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-29666"
@@ -180,6 +204,8 @@
       "figma": "6900:27042",
       "note": "Win rate: All · ≥ 50% · ≥ 30% (pick one).",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-27042"
@@ -190,6 +216,8 @@
       "figma": "6900:27889",
       "note": "Call/Put: All · Call · Put (pick one).",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-27889"
@@ -200,6 +228,8 @@
       "figma": "6900:28736",
       "note": "Strategies: one row per Zing strategy with its picture (L3 Avatar 24), pick several. A long name is cut at 140 in its chip (Figma dev note).",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-28736"
@@ -210,6 +240,8 @@
       "figma": "6900:30528",
       "note": "Right after Apply: Your filter (n) comes in first, selected, with ✕ to remove it; the filter button gets a red dot; a blue tooltip “Filter applied & saved for quick access” with ✕ points at it once (Figma’s colour on the L3 tooltip). Figma keeps All Signals selected; here the saved filter is, so the list shows what it picked.",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-30528"
@@ -220,6 +252,8 @@
       "figma": "6900:24637",
       "note": "The same without the tip: next time the sheet opens, Your filter is one tap away.",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-24637"
@@ -230,6 +264,8 @@
       "figma": "6900:25420",
       "note": "Figma’s plain look: an “All Signals” header and every signal. Figma’s ← back is left out: L3 gives the first sheet over a screen no back button.",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-25420"
@@ -263,7 +299,10 @@
       "name": "Order pad · TPSL sheet (Set)",
       "figma": "",
       "note": "Set TPSL on an open position (GOLDM FEB FUT) lands on the F&O order pad — the position’s contract, Sell to exit it — on its TP/SL tab (live app; earlier a sheet). F&O TP/SL is set per quantity, in whole lots: Order (Avg. Buy) with Quantity ⇕ (lot hint, stepper of one lot), Take Profit at Mkt ⇄ Lmt and Stop Loss (price typed or a % from the average buy, Est. Profit / Est. Loss), + Add new TP/SL for another order on part of the position (Remove from Order 2), “Combined qty exceeds total qty” when the orders cover more than is held, TP above / SL below the LTP, Trailing stop loss. Laid out like the stocks TP/SL sheet (header, one price card per leg with its Switch, prices typed from the keypad). Footer: Apply (needs a valid qty and a TP or SL on every order). Closing the sheet leaves the pad; Set TPSL reopens it.",
-      "goesTo": [],
+      "goesTo": [
+        "kyc-01",
+        "deposit-01"
+      ],
       "figmaUrl": ""
     },
     {
@@ -271,7 +310,10 @@
       "name": "Order pad · TPSL sheet (Manage)",
       "figma": "",
       "note": "Manage TPSL (or the green strip’s Qty ›) on NIFTY 25600 Put, 2 lots: the sheet prefilled with what’s set — TP ₹138.50, SL ₹124.00, trailing on. Add a second order to split the 2 lots between two TP/SL pairs.",
-      "goesTo": [],
+      "goesTo": [
+        "kyc-01",
+        "deposit-01"
+      ],
       "figmaUrl": ""
     },
     {
@@ -279,7 +321,10 @@
       "name": "Order pad · TP/SL tab (from a position card)",
       "figma": "",
       "note": "Set / Manage / Edit TP/SL on any position card (fno-48, the Avg position card, the Buy journey card) opens the order pad on its TP/SL tab for that position, as the live app (recording, 2 Dec) — not a bottom sheet. Market · Limit · TP/SL pills; the TP/SL form (Order 1 · Avg. Buy, Cancel; Quantity; Take Profit at Mkt ▾ with its % stepper, Est. Profit, Clear; Stop Loss the same; + Add new TP/SL; Trailing stop loss); dock “TP/SL Qty: 150/150 · Est. P/L: +x/−y” and Modify (Apply when none is set yet).",
-      "goesTo": [],
+      "goesTo": [
+        "kyc-01",
+        "deposit-01"
+      ],
       "figmaUrl": ""
     },
     {
@@ -347,6 +392,8 @@
       "figma": "",
       "note": "Buy More on Position details: the F&O order pad for the same contract at today’s price (the sample market has slipped 3% since the first buy, so buying more averages down). Buy → Positions (fno-102): the card is now the averaged card — Order 1 and Order 2 on its timeline, Qty and Avg. price worked out from both.",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "fno-102"
       ],
       "figmaUrl": ""
@@ -374,7 +421,10 @@
       "name": "Position details · Buy More (order pad)",
       "figma": "",
       "note": "Buy More on Position details (fno-110): the F&O order pad as a Buy for the same contract at today’s price, in steps of its lot. Buy → back to Positions with the green “Your order for NIFTY 25600 Put has been executed successfully” banner, and the card is now the averaged card (Order 1 = what was held, Order 2 = this buy; Qty added up, Avg. price weighted). The first time a position is averaged, its card is introduced once with L3 coach marks (fno-112). Prototype: the buys live in memory (positions/buyMore.ts) until the page reloads.",
-      "goesTo": [],
+      "goesTo": [
+        "kyc-01",
+        "deposit-01"
+      ],
       "figmaUrl": ""
     },
     {
@@ -636,6 +686,8 @@
       "figma": "11630:16785",
       "note": "From Option chain on the F&O chart (any product tab), the Expiry calendar’s option-chain button or the Option Chain bottom-nav tab; Back → the page it was opened from (F&O home when opened directly). Opens scrolled to the spot pill. BankNifty ▾ and Expiry ▾ open sheets; Σ shows delta instead of the day change; the basket and Zing tile open the explanatory sheet. Column heads: Call / Put metric (LTP, OI, OI Chg, IV) and the strike range (All, ±5, ±10). Tap a price to Buy, tap it again to Sell, a third time to clear.",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "fno-21"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11630-16785"
@@ -646,6 +698,8 @@
       "figma": "",
       "note": "Selling a contract you hold (3 Dec): Nifty 50, the 25,600 put selected to Sell. Sell sells those lots from your NIFTY 25600 Put position — as bought this session (Buy More on Position details makes it Order 1 · 2 lots + Order 2 · 1 lot …) — oldest order first, and lands on Positions (fno-48) with the green “order executed” banner and the card open: a sale that ends inside an order leaves a residue, whose line slides in (“75 Qty can only be exited with all positions ⓘ”) and gets the “Remaining positions” coach mark the first time. On a plain (unaveraged) position the lots just come off its Qty. The same works from the Option Chain tab (fno-17) on Nifty 50. Opened directly, the position is first bought twice more (Order 1 · 2 lots, Order 2 · 1, Order 3 · 1), so Sell 1 lot leaves 75 of Order 1 beside two whole orders. With one order left beside a residue the card is a single card (no residue line), as before. If the averaged card’s first-time intro is still due it shows first, then the residue’s.",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "fno-21"
       ],
       "figmaUrl": ""
@@ -656,6 +710,8 @@
       "figma": "11630:16184",
       "note": "A put price tapped once: B badge, green wash, the order dock with the contract, Balance / Req, quantity in lots and Buy (brand). Buy places a sample order (toast) and clears the selection.",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "fno-21"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11630-16184"
@@ -666,6 +722,8 @@
       "figma": "11695:26269",
       "note": "The same put tapped again: S badge, red wash, Sell (secondary) in the dock; Req becomes the margin per lot.",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "fno-21"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11695-26269"
@@ -676,6 +734,8 @@
       "figma": "",
       "note": "Tapping a hot pick on the Commodities tab (fno-08) lands here: the option chain of that commodity (e.g. Crude Oil, strikes 50 apart), on the pick’s expiry, with its contract already selected to Buy — B badge, green wash, the order dock (as fno-18). Back returns to F&O home. Opened directly it shows the first pick (Crude Oil 5,950 Call).",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "fno-21"
       ],
       "figmaUrl": ""
@@ -686,6 +746,8 @@
       "figma": "",
       "note": "Illiquid contracts (deep in-the-money calls, far out-of-the-money puts) carry a block icon beside the price, like Groww. Unlike Groww, a tap never selects them: a tooltip opens just above — “ILLIQUID contract” / “Can’t be traded” ⓘ; tapping away closes it, ⓘ opens a sheet with why it’s blocked, its traded lots and buy–sell gap, and a tip. Opens on the 25,700 put with the tooltip up.",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "fno-21"
       ],
       "figmaUrl": ""
@@ -738,6 +800,8 @@
       "figma": "8671:18433",
       "note": "Commodity option chain order pad (other order pads differ a little). From Buy on the commodity asset page or the Gold Summary Buy / Sell sheet. Delivery / Intraday tabs, Market / Limit / SL pills, Quantity (⇕ lots) in steps of one lot, Set TPSL, Avail. · Req, Buy. Shows the contract tapped on the Buy / Sell sheet (GOLD 19400 Call when opened directly). Buy places it (prototype: in memory) and lands on Positions with the new position on top and the green “order executed” banner (fno-102).",
       "goesTo": [
+        "kyc-01",
+        "deposit-01",
         "fno-102"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433"
@@ -747,7 +811,10 @@
       "name": "Order pad · Buy · Limit",
       "figma": "8671:18433",
       "note": "Limit adds the validity (Day ⇕ → Day / IOC) and a limit price row with a % stepper from the market price.",
-      "goesTo": [],
+      "goesTo": [
+        "kyc-01",
+        "deposit-01"
+      ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433"
     },
     {
@@ -755,7 +822,10 @@
       "name": "Order pad · Buy · SL",
       "figma": "8671:18433",
       "note": "SL adds a trigger price row above the limit row.",
-      "goesTo": [],
+      "goesTo": [
+        "kyc-01",
+        "deposit-01"
+      ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433"
     },
     {
@@ -763,7 +833,10 @@
       "name": "Order pad · Buy · Intraday",
       "figma": "8671:18433",
       "note": "Intraday: “This position will auto close by 11:30 PM” above the dock.",
-      "goesTo": [],
+      "goesTo": [
+        "kyc-01",
+        "deposit-01"
+      ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433"
     },
     {
@@ -771,7 +844,10 @@
       "name": "Order pad · Sell · Market",
       "figma": "8671:18433",
       "note": "Sell adds Margin · Leverage to the line under the quantity; the action is Sell.",
-      "goesTo": [],
+      "goesTo": [
+        "kyc-01",
+        "deposit-01"
+      ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433"
     },
     {
@@ -779,7 +855,10 @@
       "name": "Order pad · Sell · SL",
       "figma": "8671:18433",
       "note": "",
-      "goesTo": [],
+      "goesTo": [
+        "kyc-01",
+        "deposit-01"
+      ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433"
     },
     {
@@ -787,7 +866,10 @@
       "name": "Order pad · Sell · Intraday",
       "figma": "8671:18433",
       "note": "",
-      "goesTo": [],
+      "goesTo": [
+        "kyc-01",
+        "deposit-01"
+      ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433"
     },
     {
@@ -795,7 +877,10 @@
       "name": "Order pad · Buy · ILLIQUID (edge case)",
       "figma": "8671:18433 + product rule",
       "note": "Should never be reached — every entry point blocks illiquid contracts — but if one slips through: ILLIQUID tag in the header (tap → “What does illiquidity mean?”), the blocked note in the dock (tap → same sheet) and Buy disabled. Inputs stay usable.",
-      "goesTo": [],
+      "goesTo": [
+        "kyc-01",
+        "deposit-01"
+      ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433 + product rule"
     },
     {
@@ -803,7 +888,10 @@
       "name": "Order pad · Sell · ILLIQUID (edge case)",
       "figma": "8671:18433 + product rule",
       "note": "The same edge case on the Sell side: Sell disabled.",
-      "goesTo": [],
+      "goesTo": [
+        "kyc-01",
+        "deposit-01"
+      ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433 + product rule"
     }
   ],
@@ -1017,6 +1105,7 @@
     "src/shared/assets/us-banner/us-glow-2.svg",
     "src/shared/assets/us-banner/us-glow.svg",
     "src/shared/copy.ts",
+    "src/shared/data/brokerageOffer.ts",
     "src/shared/data/companies.ts",
     "src/shared/data/format.ts",
     "src/shared/data/live.ts",
@@ -1024,6 +1113,7 @@
     "src/shared/data/us-market-snapshot.json",
     "src/shared/data/usStocks.ts",
     "src/shared/data/user.ts",
+    "src/shared/data/wallet.ts",
     "src/shared/marketStatus.ts",
     "src/shared/money.module.css",
     "src/shared/money.tsx",

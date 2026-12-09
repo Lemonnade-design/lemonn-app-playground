@@ -15,30 +15,30 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/fno · mach
 | `fno-02` | Equity home · watchlists & Smart Options | [11569:41100](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11569-41100) | — | The same long screen, scrolled to watchlists. |
 | `fno-03` | Equity home · Futures Heatmap | [11569:41100](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11569-41100) | — |  |
 | `fno-04` | Equity home · Smart Futures | [11569:41100](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11569-41100) | — |  |
-| `fno-05` | Scalper | — | `dash-20` | From ScalpPro on F&O home, the Expiring cards, the Expiry calendar or the Scalper bottom-nav tab — always a new page in from the right; back returns to the page it was opened from. The chart-tools sheet groups personal DASH AI indicators separately from Lemon indicators. |
-| `fno-06` | Scalper · DASH indicator | — | `dash-20` | From DASH AI’s View indicator. Opens the chart-tools sheet directly on Indicators, the saved DASH AI indicator under Your indicators with a focus guide. Tap rows to add / remove indicators (several at once); search filters the list. |
-| `fno-07` | Scalper · indicator applied | — | `dash-20` | With the saved DASH AI indicator on the chart: “1 ▾” at the chart’s top-left and illustrative EMA 9 / 21 lines on the NIFTY 50 candles. |
-| `fno-123` | Add more strategies (sheet) | — | `dash-20` | From “Add more strategies +” at the end of the tab bar. Rebuilt from the real app (prod IndicatorSelectionBottomSheet, strategies, side panel hidden): Zing Trades (ⓘ → About strategies; search icon); Markets | Strategies (2) | Favourites. Markets: Equity | Commodities switch with its filter pills in one row (Equity: All · Popular · Nifty · Sensex; Commodities: Popular · Crude Oil · Gold · Natural Gas · Silver), contracts as cards (commodities with Per Lot). Strategies: Nifty · Sensex · Bank Nifty · FnO Stocks; strategy cards with Signal notification, Last week, Avg. trades, Win rate, ☆ · Learn in 30 secs · Apply; the Note: disclaimer. Apply adds the strategy as a tab and closes the sheet; Remove takes it off. The Intraday Stocks pill (only when the backend serves it) isn’t here. |
-| `fno-124` | Add more strategies · Favourites | — | `dash-20` | The sheet on Favourites: the starred strategies for the picked index (star or un-star one on Strategies). An index with none shows “No favourites added”. |
-| `fno-125` | Scalper · strategy applied | — | `dash-20` | After Apply: the strategy is a tab after All, and up. Open the sheet again and its card reads Remove. |
-| `fno-35` | Break Even · position + breakeven line | [11756:78739](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11756-78739) | `dash-20` | Version C (Boxed chip): an open position on the option chart — TP pill (drag ⠿ to move, ✕ removes), entry row (Exit · +65 · live P&L), SL pill (+ Add Trail), and the solid warning-light breakeven line with a boxed “Breakeven ⓘ” tag on it, 8 left of the price axis (Figma’s “B/E 105.55”: spelled out, no price — designer’s call; the label still reads the price) (tap → How breakeven works). Breakeven = entry + round-trip charges per unit (data.ts breakevenPrice). Buy at Mkt on fno-05 opens a position the same way; the first buy also opens How breakeven works. Exit buttons are 24 tall to sit on the pills (Figma), not Large. |
-| `fno-36` | Break Even · How breakeven works (sheet) | [11783:5569](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11783-5569) | `dash-20` | Two versions (setting “Breakeven sheet”, floating card beside the phone): Version 2 (default) — heading “What is breakeven line?” (no description; “price” → “line”, 19 Nov), the charges table, no info lines; Version 1 — “How breakeven works” with the two info lines, no table. Opens on the first buy and from the B/E chip’s ⓘ (and Settings → Breakeven line ⓘ). The example card loops (a tap replays it): every play opens with the “Introducing Breakeven Line” intro (2.5 s), then a 9.3 s chart copied from the designer’s recording: on a white chart the buy at ₹100; the chart zooms in 2× and the orange charges zone fills one band per charge from the F&O options rate card, in ₹ on the ₹100 buy (top down: STT ₹0.15, transaction ₹0.07, stamp duty, SEBI, then brokerage ₹0.02 last at the bottom with a smaller tag; they come in top down — no GST band: it’s charged on the charges; heights by cost), then zooms back out to one thin zone, the tags sliding down under it and stacking into one “Order charges ≈₹0.26” tag (GST included); the dashed B/E line at ₹100.30 draws along its top with the chart’s “Breakeven” tag (text only, no price), an LTP bubble rides the price line up through B/E (a ringed marker pulses) to “Sold at ₹102”, the green Net Profit zone fills; it holds, then plays again from the intro. “I understand” is locked until the chart has played once (intro + chart, 11.8 s), a loader line filling along its top edge, then turns primary (Figma’s button variants). Reduced motion: the finished chart, button ready. Under the example, the same trade as a calculation table (a card on the secondary surface, no heading, compact L3 key-value rows, one line each, no lines inside): Bought at ₹100.00 · Order charges (incl. GST) ≈₹0.26 — tap the row to open the breakdown (closed by default: STT, transaction, brokerage, stamp duty, SEBI, GST 18%) — and Breakeven price ₹100.30 in bold (L3 total row). Labels are L3’s 12 styles (the recording’s are ~11). The zoomed-in charges aren’t in Figma or the recording (designer’s brief). A V2 (starts zoomed in on a blue ₹0 → ₹100 fill, zooms out true to scale, sold 12% up at ₹112) is archived in fno/archive/BreakevenExplainerV2.tsx. |
-| `fno-37` | Break Even · chart settings (breakeven line) | [11754:69563](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11754-69563) | `dash-20` | The chart-tools sheet on Settings: Auto TP/SL (animated mark, Applied), Chart type (Candles / Heikin Ashi / Line), Stop Loss Preference (radio), View on chart (Breakeven line ⓘ New, Buy/Sell executions, Sync Charts). Changes are a draft: Apply keeps them (unticking Breakeven line hides the B/E line and chip), Cancel or closing drops them. Figma’s rail (Bolt, Indicators, Drawings, Settings) is the live app’s six groups here. |
-| `fno-39` | Zing signals · All signals | [6900:23855](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-23855) | `dash-20` | From the Active chip at the tool row’s right end (Zing). Figma: file 9r61YQp7QQZAQovDyz8hLF (Enrich signal filter), old Lemonn design system, rebuilt in L3. Top row: filter button | All Signals (4) · Win rate ≥ 50% · Commodity · Nifty · Sensex (L3 pill tabs, Small; counts are worked out from the signals). Active signals (n) with Total P&L, then a card per signal: avatar, strategy, market + win rate tags (or a P&L tag), View; under a line Buy Call 23950 • RR • the rule. A chip with no signals shows the L3 empty state. Filter → fno-40. |
-| `fno-40` | Zing signals · Filter · Indices | [6900:26203](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-26203) | `dash-20` | The filter takes the signals sheet over in place, in the Scalper’s Settings sheet look: L3 Side nav Indices · Win rate · Call/Put · Strategies, the white panel with its Heading/16 title row and Clear All, card rows with a checkbox (Indices, Strategies) or radio (Win rate, Call/Put; the chosen one tinted blue), the picks as pills over Cancel / Apply (primary). Cancel or a scrim tap brings the signals back; Apply saves them as Your filter (→ fno-45). |
-| `fno-41` | Zing signals · Filter · Indices picked | [6900:29666](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-29666) | `dash-20` | NIFTY 50 and SENSEX ticked (All Indices unticks itself; untick both and it’s back). The side tab shows how many it picked (Figma: a red 1 — L3 Side nav’s corner flag, in blue). The picks sit as chips over Cancel / Apply; ✕ takes one off. |
-| `fno-42` | Zing signals · Filter · Win rate | [6900:27042](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-27042) | `dash-20` | Win rate: All · ≥ 50% · ≥ 30% (pick one). |
-| `fno-43` | Zing signals · Filter · Call/Put | [6900:27889](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-27889) | `dash-20` | Call/Put: All · Call · Put (pick one). |
-| `fno-44` | Zing signals · Filter · Strategies | [6900:28736](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-28736) | `dash-20` | Strategies: one row per Zing strategy with its picture (L3 Avatar 24), pick several. A long name is cut at 140 in its chip (Figma dev note). |
-| `fno-45` | Zing signals · Your filter saved (tip) | [6900:30528](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-30528) | `dash-20` | Right after Apply: Your filter (n) comes in first, selected, with ✕ to remove it; the filter button gets a red dot; a blue tooltip “Filter applied & saved for quick access” with ✕ points at it once (Figma’s colour on the L3 tooltip). Figma keeps All Signals selected; here the saved filter is, so the list shows what it picked. |
-| `fno-46` | Zing signals · Your filter saved | [6900:24637](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-24637) | `dash-20` | The same without the tip: next time the sheet opens, Your filter is one tap away. |
-| `fno-47` | Zing signals · All Signals (plain) | [6900:25420](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-25420) | `dash-20` | Figma’s plain look: an “All Signals” header and every signal. Figma’s ← back is left out: L3 gives the first sheet over a screen no back button. |
+| `fno-05` | Scalper | — | `kyc-01`, `deposit-01`, `dash-20` | From ScalpPro on F&O home, the Expiring cards, the Expiry calendar or the Scalper bottom-nav tab — always a new page in from the right; back returns to the page it was opened from. The chart-tools sheet groups personal DASH AI indicators separately from Lemon indicators. |
+| `fno-06` | Scalper · DASH indicator | — | `kyc-01`, `deposit-01`, `dash-20` | From DASH AI’s View indicator. Opens the chart-tools sheet directly on Indicators, the saved DASH AI indicator under Your indicators with a focus guide. Tap rows to add / remove indicators (several at once); search filters the list. |
+| `fno-07` | Scalper · indicator applied | — | `kyc-01`, `deposit-01`, `dash-20` | With the saved DASH AI indicator on the chart: “1 ▾” at the chart’s top-left and illustrative EMA 9 / 21 lines on the NIFTY 50 candles. |
+| `fno-123` | Add more strategies (sheet) | — | `kyc-01`, `deposit-01`, `dash-20` | From “Add more strategies +” at the end of the tab bar. Rebuilt from the real app (prod IndicatorSelectionBottomSheet, strategies, side panel hidden): Zing Trades (ⓘ → About strategies; search icon); Markets | Strategies (2) | Favourites. Markets: Equity | Commodities switch with its filter pills in one row (Equity: All · Popular · Nifty · Sensex; Commodities: Popular · Crude Oil · Gold · Natural Gas · Silver), contracts as cards (commodities with Per Lot). Strategies: Nifty · Sensex · Bank Nifty · FnO Stocks; strategy cards with Signal notification, Last week, Avg. trades, Win rate, ☆ · Learn in 30 secs · Apply; the Note: disclaimer. Apply adds the strategy as a tab and closes the sheet; Remove takes it off. The Intraday Stocks pill (only when the backend serves it) isn’t here. |
+| `fno-124` | Add more strategies · Favourites | — | `kyc-01`, `deposit-01`, `dash-20` | The sheet on Favourites: the starred strategies for the picked index (star or un-star one on Strategies). An index with none shows “No favourites added”. |
+| `fno-125` | Scalper · strategy applied | — | `kyc-01`, `deposit-01`, `dash-20` | After Apply: the strategy is a tab after All, and up. Open the sheet again and its card reads Remove. |
+| `fno-35` | Break Even · position + breakeven line | [11756:78739](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11756-78739) | `kyc-01`, `deposit-01`, `dash-20` | Version C (Boxed chip): an open position on the option chart — TP pill (drag ⠿ to move, ✕ removes), entry row (Exit · +65 · live P&L), SL pill (+ Add Trail), and the solid warning-light breakeven line with a boxed “Breakeven ⓘ” tag on it, 8 left of the price axis (Figma’s “B/E 105.55”: spelled out, no price — designer’s call; the label still reads the price) (tap → How breakeven works). Breakeven = entry + round-trip charges per unit (data.ts breakevenPrice). Buy at Mkt on fno-05 opens a position the same way; the first buy also opens How breakeven works. Exit buttons are 24 tall to sit on the pills (Figma), not Large. |
+| `fno-36` | Break Even · How breakeven works (sheet) | [11783:5569](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11783-5569) | `kyc-01`, `deposit-01`, `dash-20` | Two versions (setting “Breakeven sheet”, floating card beside the phone): Version 2 (default) — heading “What is breakeven line?” (no description; “price” → “line”, 19 Nov), the charges table, no info lines; Version 1 — “How breakeven works” with the two info lines, no table. Opens on the first buy and from the B/E chip’s ⓘ (and Settings → Breakeven line ⓘ). The example card loops (a tap replays it): every play opens with the “Introducing Breakeven Line” intro (2.5 s), then a 9.3 s chart copied from the designer’s recording: on a white chart the buy at ₹100; the chart zooms in 2× and the orange charges zone fills one band per charge from the F&O options rate card, in ₹ on the ₹100 buy (top down: STT ₹0.15, transaction ₹0.07, stamp duty, SEBI, then brokerage ₹0.02 last at the bottom with a smaller tag; they come in top down — no GST band: it’s charged on the charges; heights by cost), then zooms back out to one thin zone, the tags sliding down under it and stacking into one “Order charges ≈₹0.26” tag (GST included); the dashed B/E line at ₹100.30 draws along its top with the chart’s “Breakeven” tag (text only, no price), an LTP bubble rides the price line up through B/E (a ringed marker pulses) to “Sold at ₹102”, the green Net Profit zone fills; it holds, then plays again from the intro. “I understand” is locked until the chart has played once (intro + chart, 11.8 s), a loader line filling along its top edge, then turns primary (Figma’s button variants). Reduced motion: the finished chart, button ready. Under the example, the same trade as a calculation table (a card on the secondary surface, no heading, compact L3 key-value rows, one line each, no lines inside): Bought at ₹100.00 · Order charges (incl. GST) ≈₹0.26 — tap the row to open the breakdown (closed by default: STT, transaction, brokerage, stamp duty, SEBI, GST 18%) — and Breakeven price ₹100.30 in bold (L3 total row). Labels are L3’s 12 styles (the recording’s are ~11). The zoomed-in charges aren’t in Figma or the recording (designer’s brief). A V2 (starts zoomed in on a blue ₹0 → ₹100 fill, zooms out true to scale, sold 12% up at ₹112) is archived in fno/archive/BreakevenExplainerV2.tsx. |
+| `fno-37` | Break Even · chart settings (breakeven line) | [11754:69563](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11754-69563) | `kyc-01`, `deposit-01`, `dash-20` | The chart-tools sheet on Settings: Auto TP/SL (animated mark, Applied), Chart type (Candles / Heikin Ashi / Line), Stop Loss Preference (radio), View on chart (Breakeven line ⓘ New, Buy/Sell executions, Sync Charts). Changes are a draft: Apply keeps them (unticking Breakeven line hides the B/E line and chip), Cancel or closing drops them. Figma’s rail (Bolt, Indicators, Drawings, Settings) is the live app’s six groups here. |
+| `fno-39` | Zing signals · All signals | [6900:23855](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-23855) | `kyc-01`, `deposit-01`, `dash-20` | From the Active chip at the tool row’s right end (Zing). Figma: file 9r61YQp7QQZAQovDyz8hLF (Enrich signal filter), old Lemonn design system, rebuilt in L3. Top row: filter button | All Signals (4) · Win rate ≥ 50% · Commodity · Nifty · Sensex (L3 pill tabs, Small; counts are worked out from the signals). Active signals (n) with Total P&L, then a card per signal: avatar, strategy, market + win rate tags (or a P&L tag), View; under a line Buy Call 23950 • RR • the rule. A chip with no signals shows the L3 empty state. Filter → fno-40. |
+| `fno-40` | Zing signals · Filter · Indices | [6900:26203](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-26203) | `kyc-01`, `deposit-01`, `dash-20` | The filter takes the signals sheet over in place, in the Scalper’s Settings sheet look: L3 Side nav Indices · Win rate · Call/Put · Strategies, the white panel with its Heading/16 title row and Clear All, card rows with a checkbox (Indices, Strategies) or radio (Win rate, Call/Put; the chosen one tinted blue), the picks as pills over Cancel / Apply (primary). Cancel or a scrim tap brings the signals back; Apply saves them as Your filter (→ fno-45). |
+| `fno-41` | Zing signals · Filter · Indices picked | [6900:29666](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-29666) | `kyc-01`, `deposit-01`, `dash-20` | NIFTY 50 and SENSEX ticked (All Indices unticks itself; untick both and it’s back). The side tab shows how many it picked (Figma: a red 1 — L3 Side nav’s corner flag, in blue). The picks sit as chips over Cancel / Apply; ✕ takes one off. |
+| `fno-42` | Zing signals · Filter · Win rate | [6900:27042](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-27042) | `kyc-01`, `deposit-01`, `dash-20` | Win rate: All · ≥ 50% · ≥ 30% (pick one). |
+| `fno-43` | Zing signals · Filter · Call/Put | [6900:27889](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-27889) | `kyc-01`, `deposit-01`, `dash-20` | Call/Put: All · Call · Put (pick one). |
+| `fno-44` | Zing signals · Filter · Strategies | [6900:28736](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-28736) | `kyc-01`, `deposit-01`, `dash-20` | Strategies: one row per Zing strategy with its picture (L3 Avatar 24), pick several. A long name is cut at 140 in its chip (Figma dev note). |
+| `fno-45` | Zing signals · Your filter saved (tip) | [6900:30528](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-30528) | `kyc-01`, `deposit-01`, `dash-20` | Right after Apply: Your filter (n) comes in first, selected, with ✕ to remove it; the filter button gets a red dot; a blue tooltip “Filter applied & saved for quick access” with ✕ points at it once (Figma’s colour on the L3 tooltip). Figma keeps All Signals selected; here the saved filter is, so the list shows what it picked. |
+| `fno-46` | Zing signals · Your filter saved | [6900:24637](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-24637) | `kyc-01`, `deposit-01`, `dash-20` | The same without the tip: next time the sheet opens, Your filter is one tap away. |
+| `fno-47` | Zing signals · All Signals (plain) | [6900:25420](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-25420) | `kyc-01`, `deposit-01`, `dash-20` | Figma’s plain look: an “All Signals” header and every signal. Figma’s ← back is left out: L3 gives the first sheet over a screen no back button. |
 | `fno-48` | Positions | — | — | The F&O navbar’s Positions tab (also the P&L arrow on F&O home), from the live app (screenshots, 27 Nov 2026; no Figma frame yet), on the stocks Portfolio → Positions patterns. Top bar: Positions with search, watchlist (→ market-11) and wallet; Positions | Orders tabs; its hairline shows only once the page scrolls. Grey top: the Total Returns card — “Total Returns ⇕” (₹ ↔ %) over the amount, square D / W / M / Y beside it, Unrealised | Realised, this week’s days with an eye that greys them out (amounts always show), P&L Analysis. White body with rounded top corners: Market Indices (as F&O home), then Your Positions — Refresh, settings, All / Equity / Commodity pills, a card per position: 40 logo, name, “Put | date | Qty.75”, exchange over product, Avg. price | LTP | Returns between dashed lines; open ones get Set TPSL / Manage TPSL + Exit Now, and with TP / TSL set a green strip “✓ TP (₹…) • TSL (₹…)  Qty 75/75 ›”. Unbuilt destinations open the explanatory sheet. |
 | `fno-49` | Positions · scrolled (Total Returns collapsed) | — | — | Once the Total Returns card has gone under the top bar, its one-line form (“Total Returns −₹…”, on a wash of the result’s colour, fading in) stays under the tabs in the Actionbar’s bottom slot; scrolling back up brings the card back. |
 | `fno-50` | Orders · History | — | — | The Orders tab. Sticky under the tabs: Open · History (equal-width pills, the selected one primary) and All Orders with a round filter button. Orders by day as stocks Portfolio → Orders: a closed day is a card cell, an open one a plain row with its cards (the first open). A card: product • time, status tag (Executed blue, Cancelled / Rejected red, Open yellow) and side tag (Buy green, Sell red); logo, contract, filled/qty; Avg. price, a limit, or At Market, and TP • TSL when set. |
-| `fno-52` | Order pad · TPSL sheet (Set) | — | — | Set TPSL on an open position (GOLDM FEB FUT) lands on the F&O order pad — the position’s contract, Sell to exit it — on its TP/SL tab (live app; earlier a sheet). F&O TP/SL is set per quantity, in whole lots: Order (Avg. Buy) with Quantity ⇕ (lot hint, stepper of one lot), Take Profit at Mkt ⇄ Lmt and Stop Loss (price typed or a % from the average buy, Est. Profit / Est. Loss), + Add new TP/SL for another order on part of the position (Remove from Order 2), “Combined qty exceeds total qty” when the orders cover more than is held, TP above / SL below the LTP, Trailing stop loss. Laid out like the stocks TP/SL sheet (header, one price card per leg with its Switch, prices typed from the keypad). Footer: Apply (needs a valid qty and a TP or SL on every order). Closing the sheet leaves the pad; Set TPSL reopens it. |
-| `fno-53` | Order pad · TPSL sheet (Manage) | — | — | Manage TPSL (or the green strip’s Qty ›) on NIFTY 25600 Put, 2 lots: the sheet prefilled with what’s set — TP ₹138.50, SL ₹124.00, trailing on. Add a second order to split the 2 lots between two TP/SL pairs. |
-| `fno-105` | Order pad · TP/SL tab (from a position card) | — | — | Set / Manage / Edit TP/SL on any position card (fno-48, the Avg position card, the Buy journey card) opens the order pad on its TP/SL tab for that position, as the live app (recording, 2 Dec) — not a bottom sheet. Market · Limit · TP/SL pills; the TP/SL form (Order 1 · Avg. Buy, Cancel; Quantity; Take Profit at Mkt ▾ with its % stepper, Est. Profit, Clear; Stop Loss the same; + Add new TP/SL; Trailing stop loss); dock “TP/SL Qty: 150/150 · Est. P/L: +x/−y” and Modify (Apply when none is set yet). |
+| `fno-52` | Order pad · TPSL sheet (Set) | — | `kyc-01`, `deposit-01` | Set TPSL on an open position (GOLDM FEB FUT) lands on the F&O order pad — the position’s contract, Sell to exit it — on its TP/SL tab (live app; earlier a sheet). F&O TP/SL is set per quantity, in whole lots: Order (Avg. Buy) with Quantity ⇕ (lot hint, stepper of one lot), Take Profit at Mkt ⇄ Lmt and Stop Loss (price typed or a % from the average buy, Est. Profit / Est. Loss), + Add new TP/SL for another order on part of the position (Remove from Order 2), “Combined qty exceeds total qty” when the orders cover more than is held, TP above / SL below the LTP, Trailing stop loss. Laid out like the stocks TP/SL sheet (header, one price card per leg with its Switch, prices typed from the keypad). Footer: Apply (needs a valid qty and a TP or SL on every order). Closing the sheet leaves the pad; Set TPSL reopens it. |
+| `fno-53` | Order pad · TPSL sheet (Manage) | — | `kyc-01`, `deposit-01` | Manage TPSL (or the green strip’s Qty ›) on NIFTY 25600 Put, 2 lots: the sheet prefilled with what’s set — TP ₹138.50, SL ₹124.00, trailing on. Add a second order to split the 2 lots between two TP/SL pairs. |
+| `fno-105` | Order pad · TP/SL tab (from a position card) | — | `kyc-01`, `deposit-01` | Set / Manage / Edit TP/SL on any position card (fno-48, the Avg position card, the Buy journey card) opens the order pad on its TP/SL tab for that position, as the live app (recording, 2 Dec) — not a bottom sheet. Market · Limit · TP/SL pills; the TP/SL form (Order 1 · Avg. Buy, Cancel; Quantity; Take Profit at Mkt ▾ with its % stepper, Est. Profit, Clear; Stop Loss the same; + Add new TP/SL; Trailing stop loss); dock “TP/SL Qty: 150/150 · Est. P/L: +x/−y” and Modify (Apply when none is set yet). |
 | `fno-51` | Orders · Open | — | — | Orders waiting to go through, with their limit price; none → the L3 empty state. |
 | `fno-97` | Avg position · closed | [7098:14359](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7098-14359) | — |  |
 | `fno-98` | Avg position · open · TP/SL set | [7098:14955](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7098-14955) | — |  |
@@ -46,10 +46,10 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/fno · mach
 | `fno-101` | Avg position · all orders exited | — | — | After the last order (or Exit All): the averaged position is the page’s Exited card like the others — the Exited tag, Qty.225, Buy price ₹127.20 (all three orders’ average), Sell price ₹131.85 and Returns, the P&L booked. Not in Figma. |
 | `fno-102` | Buy journey · Positions after a buy | — | — | The live app (screen recording, 2 Dec): Buy on the order pad (fno-25) lands on Positions with the green L3 floating Aerobar “Your order for GOLD 19400 Call has been executed successfully” and the new position on top (running positions always come first). Its name is a link (›) to Position details (fno-103). After Buy More (fno-104) the same card is the averaged card (Order 1, Order 2 …). Opened directly: one sample buy of GOLD 19400 Call at ₹417. Prototype: the position lives in memory (positions/journey.ts) until the page reloads. |
 | `fno-103` | Buy journey · Position details | — | `fno-104`, `fno-102` | A position card’s name opens Position details (the live app): back · “Position details” · Help; the contract (logo, “GOLD 19400 Call ›”, MCX · Delivery · expiry tags, qty over LTP); Buy (Quantity, Avg. price, Total); Orders (an averaged position: each buy); TPSL when set; Returns (Realised, Unrealised, Total). Dock: Buy More (secondary) → the order pad for the same contract (fno-104) · Exit Position (primary) → the whole position at market, back to Positions (Exited card). Help and the name open the explanatory sheet. |
-| `fno-104` | Buy journey · Buy More (order pad) | — | `fno-102` | Buy More on Position details: the F&O order pad for the same contract at today’s price (the sample market has slipped 3% since the first buy, so buying more averages down). Buy → Positions (fno-102): the card is now the averaged card — Order 1 and Order 2 on its timeline, Qty and Avg. price worked out from both. |
+| `fno-104` | Buy journey · Buy More (order pad) | — | `kyc-01`, `deposit-01`, `fno-102` | Buy More on Position details: the F&O order pad for the same contract at today’s price (the sample market has slipped 3% since the first buy, so buying more averages down). Buy → Positions (fno-102): the card is now the averaged card — Order 1 and Order 2 on its timeline, Qty and Avg. price worked out from both. |
 | `fno-119` | Residue · B1 | [7161:3950](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7161-3950) | — | Version B (Figma 7161:4955, 3 Dec): NIFTY 25600 Put bought as Order 1 (150 at ₹133.10), Order 2 (75 at ₹121.30) and Order 3 (75 at ₹127.20); 75 sold from the whole position — 225 held, and the 75 left of Order 1 is a “Remaining Orders” row (75 Qty @₹133.10, its P&L and %) at the end of the timeline: a dashed line to a grey dot. B1 · the strip inside the Remaining Orders row: under its head, 8 in, a 32 button-like strip — border warning-light, radius 8, white fading to warning-light — “This you can exit only with Exit all positions ⓘ” (Label/10, warning). The footer counts it (3 orders). The A / old B / C versions are archived. |
 | `fno-110` | Position details · any position | — | `fno-111` | Any position card’s name (›) opens Position details for that position, as in the live app (screen recording, 2 Dec): back · “Position details” · Help; the contract; Buy (Quantity, Avg. price, Total); Orders (an averaged position: each buy); TPSL when set; Returns. Dock: Buy More → the order pad for the same contract (fno-111) · Exit Position → the whole position at market, back to Positions. Opened directly: the residue sample, NIFTY 25600 Put, 150. |
-| `fno-111` | Position details · Buy More (order pad) | — | — | Buy More on Position details (fno-110): the F&O order pad as a Buy for the same contract at today’s price, in steps of its lot. Buy → back to Positions with the green “Your order for NIFTY 25600 Put has been executed successfully” banner, and the card is now the averaged card (Order 1 = what was held, Order 2 = this buy; Qty added up, Avg. price weighted). The first time a position is averaged, its card is introduced once with L3 coach marks (fno-112). Prototype: the buys live in memory (positions/buyMore.ts) until the page reloads. |
+| `fno-111` | Position details · Buy More (order pad) | — | `kyc-01`, `deposit-01` | Buy More on Position details (fno-110): the F&O order pad as a Buy for the same contract at today’s price, in steps of its lot. Buy → back to Positions with the green “Your order for NIFTY 25600 Put has been executed successfully” banner, and the card is now the averaged card (Order 1 = what was held, Order 2 = this buy; Qty added up, Avg. price weighted). The first time a position is averaged, its card is introduced once with L3 coach marks (fno-112). Prototype: the buys live in memory (positions/buyMore.ts) until the page reloads. |
 | `fno-112` | Avg position · first-time coach marks | — | — | The first time a position is averaged (Buy More on Position details, or a second buy in the buy journey), Positions shows the green “order executed” banner and walks through the averaged card with coach marks as in Figma 7133:30071 (the screen dims, the target is lit in a lime ring, a dark tooltip with ✕): 1/3 the “orders in this position” strip (“Your buys are now one position”), 2/3 TP/SL (“One TP/SL for the whole position”), 3/3 Exit All (“Exit everything, or one order”) — Next, Next, Got it. Got it or ✕ ends it for good, until the prototype restarts (reload). Opened directly: NIFTY 25600 Put bought again (75 more at ₹131.85). Not in Figma. |
 | `fno-116` | Avg position · Exit options sheet | [7130:18935](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7130-18935) | — | Exit option on an order (not the order pad): the Exit options sheet over Positions — header “Exit options”, the order (“Order 1 : NIFTY 25600 Put” · its P&L; “150 Qty @₹133.10” · “LTP: ₹131.85”); a Limit Price card (the price, −/+ % over the LTP, 1.5% to start, 0.5% steps); “Exit when price reached +x%” (from what the order was bought at); Set Sell Limit → the sheet closes and the green toast at the top: “Sell limit has been set successfully”. |
 | `fno-67` | Order details | — | — | The page every order card opens, whatever its status (here the open NIFTY 25500 Put limit order, until a card sets another). Actionbar (back · Order details) → contract ("NIFTY 25500 Put", "Intraday | 02 Dec 26", Buy / Sell tag, logo) → status line (dot + Open, filled/qty in units, 0/75) → facts (Order type, Product, Lots "1 lot · 75 qty", Limit price, Avg. price "–", LTP moving, Validity, Placed at, Exchange, Order ID and Exchange order ID with copy) → Order status timeline → dock Cancel order + Modify. Back returns to Orders on the list the card was in. |
@@ -80,25 +80,25 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/fno · mach
 | `fno-14` | Gold Summary · margin per lot | [6754:65444](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-65444) | `fno-08`, `fno-17` | Sorted by margin per lot: each option shows the margin for one lot, no change. |
 | `fno-15` | Strategies · Equity | [6754:64178](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-64178) | — | The Strategies product tab with Equity selected in the pill group: shortcuts, Zing Trades, Smart Invest, Pre-build Strategies (Nifty 50 ⇕, Bullish / Bearish / Neutral / Volatile), Quick Trade. Card footer buttons stay Small (32) as in Figma. |
 | `fno-16` | Strategies · Commodities | [6754:64607](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-64607) | — | The same tab with Commodities selected: commodity Smart Invest baskets, GOLD as the underlying. |
-| `fno-17` | Option chain | [11630:16785](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11630-16785) | `fno-21` | From Option chain on the F&O chart (any product tab), the Expiry calendar’s option-chain button or the Option Chain bottom-nav tab; Back → the page it was opened from (F&O home when opened directly). Opens scrolled to the spot pill. BankNifty ▾ and Expiry ▾ open sheets; Σ shows delta instead of the day change; the basket and Zing tile open the explanatory sheet. Column heads: Call / Put metric (LTP, OI, OI Chg, IV) and the strike range (All, ±5, ±10). Tap a price to Buy, tap it again to Sell, a third time to clear. |
-| `fno-118` | Option chain · Sell a held put (NIFTY 25600) | — | `fno-21` | Selling a contract you hold (3 Dec): Nifty 50, the 25,600 put selected to Sell. Sell sells those lots from your NIFTY 25600 Put position — as bought this session (Buy More on Position details makes it Order 1 · 2 lots + Order 2 · 1 lot …) — oldest order first, and lands on Positions (fno-48) with the green “order executed” banner and the card open: a sale that ends inside an order leaves a residue, whose line slides in (“75 Qty can only be exited with all positions ⓘ”) and gets the “Remaining positions” coach mark the first time. On a plain (unaveraged) position the lots just come off its Qty. The same works from the Option Chain tab (fno-17) on Nifty 50. Opened directly, the position is first bought twice more (Order 1 · 2 lots, Order 2 · 1, Order 3 · 1), so Sell 1 lot leaves 75 of Order 1 beside two whole orders. With one order left beside a residue the card is a single card (no residue line), as before. If the averaged card’s first-time intro is still due it shows first, then the residue’s. |
-| `fno-18` | Option chain · Buy selected | [11630:16184](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11630-16184) | `fno-21` | A put price tapped once: B badge, green wash, the order dock with the contract, Balance / Req, quantity in lots and Buy (brand). Buy places a sample order (toast) and clears the selection. |
-| `fno-19` | Option chain · Sell selected | [11695:26269](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11695-26269) | `fno-21` | The same put tapped again: S badge, red wash, Sell (secondary) in the dock; Req becomes the margin per lot. |
-| `fno-96` | Option chain · from a hot pick | — | `fno-21` | Tapping a hot pick on the Commodities tab (fno-08) lands here: the option chain of that commodity (e.g. Crude Oil, strikes 50 apart), on the pick’s expiry, with its contract already selected to Buy — B badge, green wash, the order dock (as fno-18). Back returns to F&O home. Opened directly it shows the first pick (Crude Oil 5,950 Call). |
-| `fno-20` | Option chain · illiquid contract | — | `fno-21` | Illiquid contracts (deep in-the-money calls, far out-of-the-money puts) carry a block icon beside the price, like Groww. Unlike Groww, a tap never selects them: a tooltip opens just above — “ILLIQUID contract” / “Can’t be traded” ⓘ; tapping away closes it, ⓘ opens a sheet with why it’s blocked, its traded lots and buy–sell gap, and a tip. Opens on the 25,700 put with the tooltip up. |
+| `fno-17` | Option chain | [11630:16785](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11630-16785) | `kyc-01`, `deposit-01`, `fno-21` | From Option chain on the F&O chart (any product tab), the Expiry calendar’s option-chain button or the Option Chain bottom-nav tab; Back → the page it was opened from (F&O home when opened directly). Opens scrolled to the spot pill. BankNifty ▾ and Expiry ▾ open sheets; Σ shows delta instead of the day change; the basket and Zing tile open the explanatory sheet. Column heads: Call / Put metric (LTP, OI, OI Chg, IV) and the strike range (All, ±5, ±10). Tap a price to Buy, tap it again to Sell, a third time to clear. |
+| `fno-118` | Option chain · Sell a held put (NIFTY 25600) | — | `kyc-01`, `deposit-01`, `fno-21` | Selling a contract you hold (3 Dec): Nifty 50, the 25,600 put selected to Sell. Sell sells those lots from your NIFTY 25600 Put position — as bought this session (Buy More on Position details makes it Order 1 · 2 lots + Order 2 · 1 lot …) — oldest order first, and lands on Positions (fno-48) with the green “order executed” banner and the card open: a sale that ends inside an order leaves a residue, whose line slides in (“75 Qty can only be exited with all positions ⓘ”) and gets the “Remaining positions” coach mark the first time. On a plain (unaveraged) position the lots just come off its Qty. The same works from the Option Chain tab (fno-17) on Nifty 50. Opened directly, the position is first bought twice more (Order 1 · 2 lots, Order 2 · 1, Order 3 · 1), so Sell 1 lot leaves 75 of Order 1 beside two whole orders. With one order left beside a residue the card is a single card (no residue line), as before. If the averaged card’s first-time intro is still due it shows first, then the residue’s. |
+| `fno-18` | Option chain · Buy selected | [11630:16184](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11630-16184) | `kyc-01`, `deposit-01`, `fno-21` | A put price tapped once: B badge, green wash, the order dock with the contract, Balance / Req, quantity in lots and Buy (brand). Buy places a sample order (toast) and clears the selection. |
+| `fno-19` | Option chain · Sell selected | [11695:26269](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11695-26269) | `kyc-01`, `deposit-01`, `fno-21` | The same put tapped again: S badge, red wash, Sell (secondary) in the dock; Req becomes the margin per lot. |
+| `fno-96` | Option chain · from a hot pick | — | `kyc-01`, `deposit-01`, `fno-21` | Tapping a hot pick on the Commodities tab (fno-08) lands here: the option chain of that commodity (e.g. Crude Oil, strikes 50 apart), on the pick’s expiry, with its contract already selected to Buy — B badge, green wash, the order dock (as fno-18). Back returns to F&O home. Opened directly it shows the first pick (Crude Oil 5,950 Call). |
+| `fno-20` | Option chain · illiquid contract | — | `kyc-01`, `deposit-01`, `fno-21` | Illiquid contracts (deep in-the-money calls, far out-of-the-money puts) carry a block icon beside the price, like Groww. Unlike Groww, a tap never selects them: a tooltip opens just above — “ILLIQUID contract” / “Can’t be traded” ⓘ; tapping away closes it, ⓘ opens a sheet with why it’s blocked, its traded lots and buy–sell gap, and a tip. Opens on the 25,700 put with the tooltip up. |
 | `fno-21` | Asset page · Gold MINI | [6754:61613](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-61613) | `fno-17` | A commodity contract page. Entry (one of several): the contract name in the option chain order dock (“25,400 Put ›”). Back returns where it came from; Option chain → fno-17; Buy / Sell open the sample sheet. Equity contracts get their own (similar) page later. |
 | `fno-22` | Asset page · illiquid | [6754:61613](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-61613) | `fno-17` | Product rule (commodities only): an illiquid contract’s page shows the ILLIQUID tag next to its name and Buy / Sell greyed out, with “Trading is not allowed as this contract is illiquid” above them — whatever screen it was opened from. |
 | `fno-23` | Gold Summary · Buy / Sell sheet | — | `fno-08`, `fno-17` | Tapping any futures or option card opens the Buy / Sell sheet (live app, 2026-10-29): name › (asset page fno-21) · price, expiry · change, Buy (brand) / Sell (secondary). |
 | `fno-24` | Gold Summary · illiquid sheet | — | `fno-08`, `fno-17` | Product rule (commodities): an illiquid contract carries the ILLIQUID tag on its card (edge case — illiquid contracts shouldn’t be listed, but the state is built) and in the sheet; Buy / Sell are greyed out with “Trading is not allowed as this contract is illiquid”. Only the name › (asset page fno-22) or tapping outside works. |
-| `fno-25` | Order pad · Buy · Market | [8671:18433](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433) | `fno-102` | Commodity option chain order pad (other order pads differ a little). From Buy on the commodity asset page or the Gold Summary Buy / Sell sheet. Delivery / Intraday tabs, Market / Limit / SL pills, Quantity (⇕ lots) in steps of one lot, Set TPSL, Avail. · Req, Buy. Shows the contract tapped on the Buy / Sell sheet (GOLD 19400 Call when opened directly). Buy places it (prototype: in memory) and lands on Positions with the new position on top and the green “order executed” banner (fno-102). |
-| `fno-26` | Order pad · Buy · Limit | [8671:18433](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433) | — | Limit adds the validity (Day ⇕ → Day / IOC) and a limit price row with a % stepper from the market price. |
-| `fno-27` | Order pad · Buy · SL | [8671:18433](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433) | — | SL adds a trigger price row above the limit row. |
-| `fno-28` | Order pad · Buy · Intraday | [8671:18433](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433) | — | Intraday: “This position will auto close by 11:30 PM” above the dock. |
-| `fno-29` | Order pad · Sell · Market | [8671:18433](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433) | — | Sell adds Margin · Leverage to the line under the quantity; the action is Sell. |
-| `fno-30` | Order pad · Sell · SL | [8671:18433](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433) | — |  |
-| `fno-31` | Order pad · Sell · Intraday | [8671:18433](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433) | — |  |
-| `fno-32` | Order pad · Buy · ILLIQUID (edge case) | [8671:18433 + product rule](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433 + product rule) | — | Should never be reached — every entry point blocks illiquid contracts — but if one slips through: ILLIQUID tag in the header (tap → “What does illiquidity mean?”), the blocked note in the dock (tap → same sheet) and Buy disabled. Inputs stay usable. |
-| `fno-33` | Order pad · Sell · ILLIQUID (edge case) | [8671:18433 + product rule](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433 + product rule) | — | The same edge case on the Sell side: Sell disabled. |
+| `fno-25` | Order pad · Buy · Market | [8671:18433](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433) | `kyc-01`, `deposit-01`, `fno-102` | Commodity option chain order pad (other order pads differ a little). From Buy on the commodity asset page or the Gold Summary Buy / Sell sheet. Delivery / Intraday tabs, Market / Limit / SL pills, Quantity (⇕ lots) in steps of one lot, Set TPSL, Avail. · Req, Buy. Shows the contract tapped on the Buy / Sell sheet (GOLD 19400 Call when opened directly). Buy places it (prototype: in memory) and lands on Positions with the new position on top and the green “order executed” banner (fno-102). |
+| `fno-26` | Order pad · Buy · Limit | [8671:18433](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433) | `kyc-01`, `deposit-01` | Limit adds the validity (Day ⇕ → Day / IOC) and a limit price row with a % stepper from the market price. |
+| `fno-27` | Order pad · Buy · SL | [8671:18433](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433) | `kyc-01`, `deposit-01` | SL adds a trigger price row above the limit row. |
+| `fno-28` | Order pad · Buy · Intraday | [8671:18433](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433) | `kyc-01`, `deposit-01` | Intraday: “This position will auto close by 11:30 PM” above the dock. |
+| `fno-29` | Order pad · Sell · Market | [8671:18433](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433) | `kyc-01`, `deposit-01` | Sell adds Margin · Leverage to the line under the quantity; the action is Sell. |
+| `fno-30` | Order pad · Sell · SL | [8671:18433](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433) | `kyc-01`, `deposit-01` |  |
+| `fno-31` | Order pad · Sell · Intraday | [8671:18433](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433) | `kyc-01`, `deposit-01` |  |
+| `fno-32` | Order pad · Buy · ILLIQUID (edge case) | [8671:18433 + product rule](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433 + product rule) | `kyc-01`, `deposit-01` | Should never be reached — every entry point blocks illiquid contracts — but if one slips through: ILLIQUID tag in the header (tap → “What does illiquidity mean?”), the blocked note in the dock (tap → same sheet) and Buy disabled. Inputs stay usable. |
+| `fno-33` | Order pad · Sell · ILLIQUID (edge case) | [8671:18433 + product rule](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433 + product rule) | `kyc-01`, `deposit-01` | The same edge case on the Sell side: Sell disabled. |
 
 ## Spec (README.md)
 
@@ -586,7 +586,7 @@ OrderPad.tsx`, the TP/SL form `useTpslEditor` in `TpslSheet.tsx` (the sheet stil
   adds the Margin · Leverage band above and "Net Positions: +150" under the quantity.
 - **Buy: Advanced Options** — a bordered card, "Advanced Options ✓" in green, "Qty 10/10 ✎", a dashed rule, Take
   Profit / Stop Loss with an **Auto** tag at +3.33% / −10% of the price.
-- **Funds (options):** the wallet is ₹1,25,480.50 (`optionFunds`); Req. = premium × quantity. More than the wallet → the
+- **Funds (options):** the wallet is the app's one ₹ balance (`useInrBalance`); Req. = premium × quantity. More than the wallet → the
   quantity card red, "Available Amount is not enough", the action **Add Money**.
 - **Above the dock:** "Open TP/SL order is present for 150 Qty · Manage" (→ the TP/SL tab) on a position with TP/SL,
   then "Order will be executed at best price in market" / "at ₹134.50 or higher (lower) price" / "triggered at …".
@@ -984,6 +984,8 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-09 · Top bar DASH (icon only, shared DashEntry): the same 38 circle, plain tertiary surface and border/light edge as search and wallet (was a lime gradient with a green edge); the orb is unchanged.
+- 2026-12-09 — **F&O follows the user journey** (`useInrJourney` / `useInrBalance`): until the user has trades (anything short of “trading”) the home hero and V1 overview show ₹0.00 P&L, Positions shows Total returns ₹0 with a flat week and empty states (Explore F&O, or Complete KYC while KYC is pending) for Your Positions and Orders, the Scalper's day P&L / Zing chip, the Applied-strategies total and the Signals sheet's P&L are ₹0, and watchlists are empty until funded. “Avail.” / “Balance” on the order pad, option-chain dock and Scalper is the app's one ₹ wallet; a buy it can't cover becomes Add Money, and Complete KYC replaces Buy while KYC is pending. Demo screens that are about a position (fno-35, 37, Avg / residue / sell-lots / exit-option) keep their sample.
 - 2026-12-09 — Commodities home: the Gold / Silver / Crude Oil / Natural Gas shortcuts match the Equity shortcuts' size and spacing: 40 circles, 24 art (were 52 / 32); the local 52 token is gone.
 - 2026-12-09 — Home: new fno-126 Commodities home · after market hours: the F&O tab opens on Commodities, and an L3 Tooltip (with ✕) under the Equity tab says “Tap here to view Equity F&O”; it closes on ✕ or any tab tap.
 - 2026-12-09 — Upcoming Events: the Options / Scalper labels sit under their round buttons, 4 below (no longer a pill over the circle's edge).
@@ -9421,9 +9423,9 @@ export function Shortcuts({ onWatchlist, onDestination, stocksLook = false }: { 
 export function Watchlists({ lists, onAdd, onOpen }: { lists: Watchlist[]; onAdd: () => void; onOpen: (name: string) => void }) {
   return <section className={styles.watchlists} aria-label={t('shortcut.watchlist')}>
     <Stack direction="horizontal" align="center" justify="between" className={styles.inset}><SectionHeader title={t('watchlists.title', { count: lists.length })} /><Button variant="ghost" size="sm" iconLeft={<Icon icon={msAdd} size={12} />} onClick={onAdd}>{t('watchlists.add')}</Button></Stack>
-    <Rail label={t('shortcut.watchlist')} visible={1.4}>{lists.map((list) => <Card key={list.id} onClick={() => onOpen(list.name)}>
+    {lists.length === 0 ? <p className={styles.emptyLine}>{t('journey.watchlistsEmpty')}</p> : <Rail label={t('shortcut.watchlist')} visible={1.4}>{lists.map((list) => <Card key={list.id} onClick={() => onOpen(list.name)}>
       <Stack direction="horizontal" gap="12" align="center"><Avatar initials={list.name[0]} size={40} /><Stack gap="04" className={styles.grow}><p className={styles.heading}>{list.name}</p><p className={styles.description}>{t('watchlists.count', { count: list.count })}</p></Stack><Icon icon={msChevronRight} size={20} /></Stack>
-    </Card>)}</Rail>
+    </Card>)}</Rail>}
   </section>
 }
 ```
@@ -9693,6 +9695,9 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
 .trendButton { position: relative; display: inline-flex; align-items: center; gap: var(--l3-spacing-04); cursor: pointer; border-radius: var(--l3-radius-08); }
 .trendButton::before { content: ''; position: absolute; inset: calc(-1 * var(--l3-spacing-12)); }
 .trendButton:focus-visible { outline: var(--l3-spacing-02) solid var(--l3-border-dark); outline-offset: var(--l3-spacing-04); }
+
+/* Watchlists with none yet (journey): one quiet line under the header. */
+.emptyLine { padding-inline: var(--l3-spacing-16); font: var(--l3-text-description-12); color: var(--l3-content-secondary); }
 ```
 
 ### `src/flows/fno/components/HomeTopV2.module.css`
@@ -10059,6 +10064,7 @@ import { DashEntry } from '../../../shared/ui/dash/DashEntry'
 import { MarketIndices } from './Overview'
 import { CommodityTabFace, labelAt, useCommodityCycle } from './CommodityTabIcon'
 import { useFlowOption } from '../../../shared/prototype'
+import { useInrJourney } from '../../../shared/userStatus'
 import { SearchWalletActions } from '../../../shared/ui/TopBarAction'
 import { heroIndices, heroPnl } from '../data'
 import { t } from '../copy'
@@ -10242,7 +10248,9 @@ export function HeroIndexCards({ product, peek = false, introOnce = false, onTic
 }
 
 export function PnlHero({ product, peek = false, onPositions, onTicker, kyc }: HeroProps) {
-  const pnl = heroPnl[product].total
+  // Only a user with trades has a P&L (9 Dec, the user: the app follows the journey); everyone else sees ₹0.00.
+  const trading = useInrJourney() === 'trading'
+  const pnl = trading ? heroPnl[product].total : { value: t('journey.zeroPnl'), pct: 0 }
   const name = t(`v2.hero.${product}`)
   // 2 Dec (user): no Total / Today switcher — just "Equity P&L" / "Commodity P&L" (the total P&L).
   const period = t('v2.hero.label', { name })
@@ -10372,6 +10380,7 @@ import { Stack } from '@l3/components/Stack'
 import { Tag } from '@l3/components/Tag'
 import { msArrowForward } from '@l3/icons/material'
 import zing from '../assets/zing.svg'
+import { useInrJourney } from '../../../shared/userStatus'
 import { indices } from '../data'
 import { t } from '../copy'
 import styles from './HomeParts.module.css'
@@ -10379,11 +10388,12 @@ import styles from './HomeParts.module.css'
 /** `onPositions`: the P&L arrow opens F&O Positions (fno-48). */
 export function Overview({ onDestination, onPositions }: { onDestination: (name: string) => void; onPositions: () => void }) {
   const [day, setDay] = useState(false)
+  const trading = useInrJourney() === 'trading'
   return <Stack gap="24" className={styles.overview}>
     <Stack direction="horizontal" align="center" justify="between" className={styles.inset}>
       <Stack gap="08">
         <Select size="sm" onClick={() => setDay(!day)}>{t(day ? 'pnl.day' : 'pnl.total')}</Select>
-        <Stack direction="horizontal" gap="08" align="center"><p className={styles.amount}>{day ? '₹520.75' : '₹1,500.25'}</p><PriceChange value={day ? 4.2 : 12.4} unit="percent" size="md" decimals={1} /></Stack>
+        <Stack direction="horizontal" gap="08" align="center"><p className={styles.amount}>{!trading ? t('journey.zeroPnl') : day ? '₹520.75' : '₹1,500.25'}</p><PriceChange value={!trading ? 0 : day ? 4.2 : 12.4} unit="percent" size="md" decimals={1} /></Stack>
       </Stack>
       <Button variant="tertiary" size="sm" aria-label={t('pnl.open')} iconLeft={<Icon icon={msArrowForward} size={20} />} onClick={onPositions} />
     </Stack>
@@ -12550,7 +12560,14 @@ function addMinutes(start: string, add: number) {
   "kyc.blocked.failed.subtitle": "We couldn't verify your account. Contact support and we'll help you fix it.",
   "kyc.blocked.address.title": "Account verification on hold",
   "kyc.blocked.address.subtitle": "We couldn't fetch your location, or it is outside India. Try again from India.",
-  "kyc.blocked.address.cta": "Retry now"
+  "kyc.blocked.address.cta": "Retry now",
+  "journey.zeroPnl": "₹0.00",
+  "journey.completeKyc": "Complete KYC",
+  "journey.watchlistsEmpty": "Create a watchlist to follow the contracts you like.",
+  "journey.positionsEmpty.kycText": "Complete your KYC to start trading F&O.",
+  "journey.ordersEmpty.historyTitle": "No orders yet",
+  "journey.ordersEmpty.historyText": "Orders you place show up here.",
+  "journey.noSignalPnl": "No strategies applied yet"
 }
 ```
 
@@ -13006,7 +13023,7 @@ const contractOf = (p: FnoPosition) => {
 /** Back past Buy More's pad and Position details to the Positions page it started on. */
 const backTwice = (go: Go, fallback: string) => { if (window.history.length > 2) window.history.go(-2); else go(fallback) }
 
-const positionsPage = (go: Go, tab: PositionsTab = 'positions', options: { ordersView?: OrdersView; scrolled?: boolean; avg?: boolean; avgTpsl?: boolean; avgExpanded?: boolean; avgExited?: boolean; journey?: boolean; residue?: ResidueVersion; exitOption?: boolean } = {}) => <Positions tab={tab} ordersView={options.ordersView} scrolled={options.scrolled} avg={options.avg} avgTpsl={options.avgTpsl} avgExpanded={options.avgExpanded} avgExited={options.avgExited} journey={options.journey} residue={options.residue} exitOption={options.exitOption} onOpenPosition={(p) => { if (p.id === 'journey') go('fno-103'); else { detailOf = p; go('fno-110') } }} onHome={() => go('stocks-01')} onFno={() => go('fno-01')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onSearch={() => go('search-25')} onWallet={() => go('deposit-01')} onWatchlist={() => { markMove('market-11', 'forward'); go('market-11') }} onTpsl={(p) => { tpslTarget = padPosition(p); go('fno-105') }} onOrder={(o) => { openOrder(o); go('fno-67') }} />
+const positionsPage = (go: Go, tab: PositionsTab = 'positions', options: { ordersView?: OrdersView; scrolled?: boolean; avg?: boolean; avgTpsl?: boolean; avgExpanded?: boolean; avgExited?: boolean; journey?: boolean; residue?: ResidueVersion; exitOption?: boolean } = {}) => <Positions tab={tab} ordersView={options.ordersView} scrolled={options.scrolled} avg={options.avg} avgTpsl={options.avgTpsl} avgExpanded={options.avgExpanded} avgExited={options.avgExited} journey={options.journey} residue={options.residue} exitOption={options.exitOption} onOpenPosition={(p) => { if (p.id === 'journey') go('fno-103'); else { detailOf = p; go('fno-110') } }} onHome={() => go('stocks-01')} onFno={() => go('fno-01')} onKyc={() => go('kyc-01')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onSearch={() => go('search-25')} onWallet={() => go('deposit-01')} onWatchlist={() => { markMove('market-11', 'forward'); go('market-11') }} onTpsl={(p) => { tpslTarget = padPosition(p); go('fno-105') }} onOrder={(o) => { openOrder(o); go('fno-67') }} />
 
 export const fno: Flow = {
   id: 'fno', title: 'F&O',
@@ -13051,30 +13068,30 @@ export const fno: Flow = {
     { id: 'fno-02', section: 'home', group: 'home', name: 'Equity home · watchlists & Smart Options', figma: '11569:41100', tab: true, note: 'The same long screen, scrolled to watchlists.', render: (go) => home(go, 'watchlists') },
     { id: 'fno-03', section: 'home', group: 'home', name: 'Equity home · Futures Heatmap', figma: '11569:41100', tab: true, render: (go) => home(go, 'heatmap') },
     { id: 'fno-04', section: 'home', group: 'home', name: 'Equity home · Smart Futures', figma: '11569:41100', tab: true, render: (go) => home(go, 'futures') },
-    { id: 'fno-05', section: 'scalper', name: 'Scalper', figma: '', note: 'From ScalpPro on F&O home, the Expiring cards, the Expiry calendar or the Scalper bottom-nav tab — always a new page in from the right; back returns to the page it was opened from. The chart-tools sheet groups personal DASH AI indicators separately from Lemon indicators.', render: (go) => <Scalper onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} /> },
-    { id: 'fno-06', section: 'scalper', group: 'scalper', name: 'Scalper · DASH indicator', figma: '', note: 'From DASH AI’s View indicator. Opens the chart-tools sheet directly on Indicators, the saved DASH AI indicator under Your indicators with a focus guide. Tap rows to add / remove indicators (several at once); search filters the list.', render: (go) => <Scalper onBack={() => backOr(go, 'fno-01')} createdIndicator="Supertrend (10, 3) with EMA 20" onCreateIndicator={() => go('dash-20')} /> },
-    { id: 'fno-07', section: 'scalper', group: 'scalper', name: 'Scalper · indicator applied', figma: '', note: 'With the saved DASH AI indicator on the chart: “1 ▾” at the chart’s top-left and illustrative EMA 9 / 21 lines on the NIFTY 50 candles.', render: (go) => <Scalper onBack={() => backOr(go, 'fno-01')} createdIndicator="Supertrend (10, 3) with EMA 20" openIndicators={false} initialIndicator="Supertrend (10, 3) with EMA 20" onCreateIndicator={() => go('dash-20')} /> },
-    { id: 'fno-123', section: 'scalper', group: 'scalper', name: 'Add more strategies (sheet)', figma: '', badge: 'new', note: 'From “Add more strategies +” at the end of the tab bar. Rebuilt from the real app (prod IndicatorSelectionBottomSheet, strategies, side panel hidden): Zing Trades (ⓘ → About strategies; search icon); Markets | Strategies (2) | Favourites. Markets: Equity | Commodities switch with its filter pills in one row (Equity: All · Popular · Nifty · Sensex; Commodities: Popular · Crude Oil · Gold · Natural Gas · Silver), contracts as cards (commodities with Per Lot). Strategies: Nifty · Sensex · Bank Nifty · FnO Stocks; strategy cards with Signal notification, Last week, Avg. trades, Win rate, ☆ · Learn in 30 secs · Apply; the Note: disclaimer. Apply adds the strategy as a tab and closes the sheet; Remove takes it off. The Intraday Stocks pill (only when the backend serves it) isn’t here.', render: (go) => <Scalper onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="strategies" /> },
-    { id: 'fno-124', section: 'scalper', group: 'scalper', name: 'Add more strategies · Favourites', figma: '', badge: 'new', note: 'The sheet on Favourites: the starred strategies for the picked index (star or un-star one on Strategies). An index with none shows “No favourites added”.', render: (go) => <Scalper onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="strategies" initialStrategyList="favourites" /> },
-    { id: 'fno-125', section: 'scalper', group: 'scalper', name: 'Scalper · strategy applied', figma: '', badge: 'new', note: 'After Apply: the strategy is a tab after All, and up. Open the sheet again and its card reads Remove.', render: (go) => <Scalper onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialStrategies={['SuperTrend Rider']} /> },
-    { id: 'fno-35', section: 'scalper', group: 'scalper', name: 'Break Even · position + breakeven line', figma: '11756:78739', badge: 'new', note: 'Version C (Boxed chip): an open position on the option chart — TP pill (drag ⠿ to move, ✕ removes), entry row (Exit · +65 · live P&L), SL pill (+ Add Trail), and the solid warning-light breakeven line with a boxed “Breakeven ⓘ” tag on it, 8 left of the price axis (Figma’s “B/E 105.55”: spelled out, no price — designer’s call; the label still reads the price) (tap → How breakeven works). Breakeven = entry + round-trip charges per unit (data.ts breakevenPrice). Buy at Mkt on fno-05 opens a position the same way; the first buy also opens How breakeven works. Exit buttons are 24 tall to sit on the pills (Figma), not Large.', render: (go) => <Scalper onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialPosition={scalperPosition} /> },
-    { id: 'fno-36', section: 'scalper', group: 'scalper', name: 'Break Even · How breakeven works (sheet)', figma: '11783:5569', badge: 'new', note: 'Two versions (setting “Breakeven sheet”, floating card beside the phone): Version 2 (default) — heading “What is breakeven line?” (no description; “price” → “line”, 19 Nov), the charges table, no info lines; Version 1 — “How breakeven works” with the two info lines, no table. Opens on the first buy and from the B/E chip’s ⓘ (and Settings → Breakeven line ⓘ). The example card loops (a tap replays it): every play opens with the “Introducing Breakeven Line” intro (2.5 s), then a 9.3 s chart copied from the designer’s recording: on a white chart the buy at ₹100; the chart zooms in 2× and the orange charges zone fills one band per charge from the F&O options rate card, in ₹ on the ₹100 buy (top down: STT ₹0.15, transaction ₹0.07, stamp duty, SEBI, then brokerage ₹0.02 last at the bottom with a smaller tag; they come in top down — no GST band: it’s charged on the charges; heights by cost), then zooms back out to one thin zone, the tags sliding down under it and stacking into one “Order charges ≈₹0.26” tag (GST included); the dashed B/E line at ₹100.30 draws along its top with the chart’s “Breakeven” tag (text only, no price), an LTP bubble rides the price line up through B/E (a ringed marker pulses) to “Sold at ₹102”, the green Net Profit zone fills; it holds, then plays again from the intro. “I understand” is locked until the chart has played once (intro + chart, 11.8 s), a loader line filling along its top edge, then turns primary (Figma’s button variants). Reduced motion: the finished chart, button ready. Under the example, the same trade as a calculation table (a card on the secondary surface, no heading, compact L3 key-value rows, one line each, no lines inside): Bought at ₹100.00 · Order charges (incl. GST) ≈₹0.26 — tap the row to open the breakdown (closed by default: STT, transaction, brokerage, stamp duty, SEBI, GST 18%) — and Breakeven price ₹100.30 in bold (L3 total row). Labels are L3’s 12 styles (the recording’s are ~11). The zoomed-in charges aren’t in Figma or the recording (designer’s brief). A V2 (starts zoomed in on a blue ₹0 → ₹100 fill, zooms out true to scale, sold 12% up at ₹112) is archived in fno/archive/BreakevenExplainerV2.tsx.', render: (go) => <Scalper onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialPosition={scalperPosition} initialSheet="breakeven" /> },
-    { id: 'fno-37', section: 'scalper', group: 'scalper', name: 'Break Even · chart settings (breakeven line)', figma: '11754:69563', badge: 'new', note: 'The chart-tools sheet on Settings: Auto TP/SL (animated mark, Applied), Chart type (Candles / Heikin Ashi / Line), Stop Loss Preference (radio), View on chart (Breakeven line ⓘ New, Buy/Sell executions, Sync Charts). Changes are a draft: Apply keeps them (unticking Breakeven line hides the B/E line and chip), Cancel or closing drops them. Figma’s rail (Bolt, Indicators, Drawings, Settings) is the live app’s six groups here.', render: (go) => <Scalper onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialPosition={scalperPosition} initialSheet="settings" openIndicators={false} /> },
-    { id: 'fno-39', section: 'scalper', group: 'signals', name: 'Zing signals · All signals', figma: '6900:23855', badge: 'new', note: 'From the Active chip at the tool row’s right end (Zing). Figma: file 9r61YQp7QQZAQovDyz8hLF (Enrich signal filter), old Lemonn design system, rebuilt in L3. Top row: filter button | All Signals (4) · Win rate ≥ 50% · Commodity · Nifty · Sensex (L3 pill tabs, Small; counts are worked out from the signals). Active signals (n) with Total P&L, then a card per signal: avatar, strategy, market + win rate tags (or a P&L tag), View; under a line Buy Call 23950 • RR • the rule. A chip with no signals shows the L3 empty state. Filter → fno-40.', render: (go) => <Scalper onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="signals" initialSignals={{}} /> },
-    { id: 'fno-40', section: 'scalper', group: 'signals', name: 'Zing signals · Filter · Indices', figma: '6900:26203', badge: 'new', note: 'The filter takes the signals sheet over in place, in the Scalper’s Settings sheet look: L3 Side nav Indices · Win rate · Call/Put · Strategies, the white panel with its Heading/16 title row and Clear All, card rows with a checkbox (Indices, Strategies) or radio (Win rate, Call/Put; the chosen one tinted blue), the picks as pills over Cancel / Apply (primary). Cancel or a scrim tap brings the signals back; Apply saves them as Your filter (→ fno-45).', render: (go) => <Scalper onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="signals" initialSignals={{ filter: 'indices' }} /> },
-    { id: 'fno-41', section: 'scalper', group: 'signals', name: 'Zing signals · Filter · Indices picked', figma: '6900:29666', badge: 'new', note: 'NIFTY 50 and SENSEX ticked (All Indices unticks itself; untick both and it’s back). The side tab shows how many it picked (Figma: a red 1 — L3 Side nav’s corner flag, in blue). The picks sit as chips over Cancel / Apply; ✕ takes one off.', render: (go) => <Scalper onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="signals" initialSignals={{ filter: 'indices', draft: { ...noSignalFilter, markets: ['nifty', 'sensex'] } }} /> },
-    { id: 'fno-42', section: 'scalper', group: 'signals', name: 'Zing signals · Filter · Win rate', figma: '6900:27042', badge: 'new', note: 'Win rate: All · ≥ 50% · ≥ 30% (pick one).', render: (go) => <Scalper onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="signals" initialSignals={{ filter: 'winRate', draft: { ...noSignalFilter, markets: ['nifty', 'sensex'] } }} /> },
-    { id: 'fno-43', section: 'scalper', group: 'signals', name: 'Zing signals · Filter · Call/Put', figma: '6900:27889', badge: 'new', note: 'Call/Put: All · Call · Put (pick one).', render: (go) => <Scalper onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="signals" initialSignals={{ filter: 'direction', draft: { ...noSignalFilter, markets: ['nifty', 'sensex'] } }} /> },
-    { id: 'fno-44', section: 'scalper', group: 'signals', name: 'Zing signals · Filter · Strategies', figma: '6900:28736', badge: 'new', note: 'Strategies: one row per Zing strategy with its picture (L3 Avatar 24), pick several. A long name is cut at 140 in its chip (Figma dev note).', render: (go) => <Scalper onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="signals" initialSignals={{ filter: 'strategies', draft: { ...noSignalFilter, markets: ['nifty', 'sensex'], strategies: ['booming-bulls'] } }} /> },
-    { id: 'fno-45', section: 'scalper', group: 'signals', name: 'Zing signals · Your filter saved (tip)', figma: '6900:30528', badge: 'new', note: 'Right after Apply: Your filter (n) comes in first, selected, with ✕ to remove it; the filter button gets a red dot; a blue tooltip “Filter applied & saved for quick access” with ✕ points at it once (Figma’s colour on the L3 tooltip). Figma keeps All Signals selected; here the saved filter is, so the list shows what it picked.', render: (go) => <Scalper onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="signals" initialSignals={{ saved: sampleSignalFilter, savedTip: true }} /> },
-    { id: 'fno-46', section: 'scalper', group: 'signals', name: 'Zing signals · Your filter saved', figma: '6900:24637', badge: 'new', note: 'The same without the tip: next time the sheet opens, Your filter is one tap away.', render: (go) => <Scalper onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="signals" initialSignals={{ saved: sampleSignalFilter }} /> },
-    { id: 'fno-47', section: 'scalper', group: 'signals', name: 'Zing signals · All Signals (plain)', figma: '6900:25420', badge: 'new', note: 'Figma’s plain look: an “All Signals” header and every signal. Figma’s ← back is left out: L3 gives the first sheet over a screen no back button.', render: (go) => <Scalper onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="signals" initialSignals={{ plain: true }} /> },
+    { id: 'fno-05', section: 'scalper', name: 'Scalper', figma: '', note: 'From ScalpPro on F&O home, the Expiring cards, the Expiry calendar or the Scalper bottom-nav tab — always a new page in from the right; back returns to the page it was opened from. The chart-tools sheet groups personal DASH AI indicators separately from Lemon indicators.', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} /> },
+    { id: 'fno-06', section: 'scalper', group: 'scalper', name: 'Scalper · DASH indicator', figma: '', note: 'From DASH AI’s View indicator. Opens the chart-tools sheet directly on Indicators, the saved DASH AI indicator under Your indicators with a focus guide. Tap rows to add / remove indicators (several at once); search filters the list.', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} createdIndicator="Supertrend (10, 3) with EMA 20" onCreateIndicator={() => go('dash-20')} /> },
+    { id: 'fno-07', section: 'scalper', group: 'scalper', name: 'Scalper · indicator applied', figma: '', note: 'With the saved DASH AI indicator on the chart: “1 ▾” at the chart’s top-left and illustrative EMA 9 / 21 lines on the NIFTY 50 candles.', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} createdIndicator="Supertrend (10, 3) with EMA 20" openIndicators={false} initialIndicator="Supertrend (10, 3) with EMA 20" onCreateIndicator={() => go('dash-20')} /> },
+    { id: 'fno-123', section: 'scalper', group: 'scalper', name: 'Add more strategies (sheet)', figma: '', badge: 'new', note: 'From “Add more strategies +” at the end of the tab bar. Rebuilt from the real app (prod IndicatorSelectionBottomSheet, strategies, side panel hidden): Zing Trades (ⓘ → About strategies; search icon); Markets | Strategies (2) | Favourites. Markets: Equity | Commodities switch with its filter pills in one row (Equity: All · Popular · Nifty · Sensex; Commodities: Popular · Crude Oil · Gold · Natural Gas · Silver), contracts as cards (commodities with Per Lot). Strategies: Nifty · Sensex · Bank Nifty · FnO Stocks; strategy cards with Signal notification, Last week, Avg. trades, Win rate, ☆ · Learn in 30 secs · Apply; the Note: disclaimer. Apply adds the strategy as a tab and closes the sheet; Remove takes it off. The Intraday Stocks pill (only when the backend serves it) isn’t here.', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="strategies" /> },
+    { id: 'fno-124', section: 'scalper', group: 'scalper', name: 'Add more strategies · Favourites', figma: '', badge: 'new', note: 'The sheet on Favourites: the starred strategies for the picked index (star or un-star one on Strategies). An index with none shows “No favourites added”.', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="strategies" initialStrategyList="favourites" /> },
+    { id: 'fno-125', section: 'scalper', group: 'scalper', name: 'Scalper · strategy applied', figma: '', badge: 'new', note: 'After Apply: the strategy is a tab after All, and up. Open the sheet again and its card reads Remove.', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialStrategies={['SuperTrend Rider']} /> },
+    { id: 'fno-35', section: 'scalper', group: 'scalper', name: 'Break Even · position + breakeven line', figma: '11756:78739', badge: 'new', note: 'Version C (Boxed chip): an open position on the option chart — TP pill (drag ⠿ to move, ✕ removes), entry row (Exit · +65 · live P&L), SL pill (+ Add Trail), and the solid warning-light breakeven line with a boxed “Breakeven ⓘ” tag on it, 8 left of the price axis (Figma’s “B/E 105.55”: spelled out, no price — designer’s call; the label still reads the price) (tap → How breakeven works). Breakeven = entry + round-trip charges per unit (data.ts breakevenPrice). Buy at Mkt on fno-05 opens a position the same way; the first buy also opens How breakeven works. Exit buttons are 24 tall to sit on the pills (Figma), not Large.', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialPosition={scalperPosition} /> },
+    { id: 'fno-36', section: 'scalper', group: 'scalper', name: 'Break Even · How breakeven works (sheet)', figma: '11783:5569', badge: 'new', note: 'Two versions (setting “Breakeven sheet”, floating card beside the phone): Version 2 (default) — heading “What is breakeven line?” (no description; “price” → “line”, 19 Nov), the charges table, no info lines; Version 1 — “How breakeven works” with the two info lines, no table. Opens on the first buy and from the B/E chip’s ⓘ (and Settings → Breakeven line ⓘ). The example card loops (a tap replays it): every play opens with the “Introducing Breakeven Line” intro (2.5 s), then a 9.3 s chart copied from the designer’s recording: on a white chart the buy at ₹100; the chart zooms in 2× and the orange charges zone fills one band per charge from the F&O options rate card, in ₹ on the ₹100 buy (top down: STT ₹0.15, transaction ₹0.07, stamp duty, SEBI, then brokerage ₹0.02 last at the bottom with a smaller tag; they come in top down — no GST band: it’s charged on the charges; heights by cost), then zooms back out to one thin zone, the tags sliding down under it and stacking into one “Order charges ≈₹0.26” tag (GST included); the dashed B/E line at ₹100.30 draws along its top with the chart’s “Breakeven” tag (text only, no price), an LTP bubble rides the price line up through B/E (a ringed marker pulses) to “Sold at ₹102”, the green Net Profit zone fills; it holds, then plays again from the intro. “I understand” is locked until the chart has played once (intro + chart, 11.8 s), a loader line filling along its top edge, then turns primary (Figma’s button variants). Reduced motion: the finished chart, button ready. Under the example, the same trade as a calculation table (a card on the secondary surface, no heading, compact L3 key-value rows, one line each, no lines inside): Bought at ₹100.00 · Order charges (incl. GST) ≈₹0.26 — tap the row to open the breakdown (closed by default: STT, transaction, brokerage, stamp duty, SEBI, GST 18%) — and Breakeven price ₹100.30 in bold (L3 total row). Labels are L3’s 12 styles (the recording’s are ~11). The zoomed-in charges aren’t in Figma or the recording (designer’s brief). A V2 (starts zoomed in on a blue ₹0 → ₹100 fill, zooms out true to scale, sold 12% up at ₹112) is archived in fno/archive/BreakevenExplainerV2.tsx.', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialPosition={scalperPosition} initialSheet="breakeven" /> },
+    { id: 'fno-37', section: 'scalper', group: 'scalper', name: 'Break Even · chart settings (breakeven line)', figma: '11754:69563', badge: 'new', note: 'The chart-tools sheet on Settings: Auto TP/SL (animated mark, Applied), Chart type (Candles / Heikin Ashi / Line), Stop Loss Preference (radio), View on chart (Breakeven line ⓘ New, Buy/Sell executions, Sync Charts). Changes are a draft: Apply keeps them (unticking Breakeven line hides the B/E line and chip), Cancel or closing drops them. Figma’s rail (Bolt, Indicators, Drawings, Settings) is the live app’s six groups here.', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialPosition={scalperPosition} initialSheet="settings" openIndicators={false} /> },
+    { id: 'fno-39', section: 'scalper', group: 'signals', name: 'Zing signals · All signals', figma: '6900:23855', badge: 'new', note: 'From the Active chip at the tool row’s right end (Zing). Figma: file 9r61YQp7QQZAQovDyz8hLF (Enrich signal filter), old Lemonn design system, rebuilt in L3. Top row: filter button | All Signals (4) · Win rate ≥ 50% · Commodity · Nifty · Sensex (L3 pill tabs, Small; counts are worked out from the signals). Active signals (n) with Total P&L, then a card per signal: avatar, strategy, market + win rate tags (or a P&L tag), View; under a line Buy Call 23950 • RR • the rule. A chip with no signals shows the L3 empty state. Filter → fno-40.', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="signals" initialSignals={{}} /> },
+    { id: 'fno-40', section: 'scalper', group: 'signals', name: 'Zing signals · Filter · Indices', figma: '6900:26203', badge: 'new', note: 'The filter takes the signals sheet over in place, in the Scalper’s Settings sheet look: L3 Side nav Indices · Win rate · Call/Put · Strategies, the white panel with its Heading/16 title row and Clear All, card rows with a checkbox (Indices, Strategies) or radio (Win rate, Call/Put; the chosen one tinted blue), the picks as pills over Cancel / Apply (primary). Cancel or a scrim tap brings the signals back; Apply saves them as Your filter (→ fno-45).', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="signals" initialSignals={{ filter: 'indices' }} /> },
+    { id: 'fno-41', section: 'scalper', group: 'signals', name: 'Zing signals · Filter · Indices picked', figma: '6900:29666', badge: 'new', note: 'NIFTY 50 and SENSEX ticked (All Indices unticks itself; untick both and it’s back). The side tab shows how many it picked (Figma: a red 1 — L3 Side nav’s corner flag, in blue). The picks sit as chips over Cancel / Apply; ✕ takes one off.', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="signals" initialSignals={{ filter: 'indices', draft: { ...noSignalFilter, markets: ['nifty', 'sensex'] } }} /> },
+    { id: 'fno-42', section: 'scalper', group: 'signals', name: 'Zing signals · Filter · Win rate', figma: '6900:27042', badge: 'new', note: 'Win rate: All · ≥ 50% · ≥ 30% (pick one).', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="signals" initialSignals={{ filter: 'winRate', draft: { ...noSignalFilter, markets: ['nifty', 'sensex'] } }} /> },
+    { id: 'fno-43', section: 'scalper', group: 'signals', name: 'Zing signals · Filter · Call/Put', figma: '6900:27889', badge: 'new', note: 'Call/Put: All · Call · Put (pick one).', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="signals" initialSignals={{ filter: 'direction', draft: { ...noSignalFilter, markets: ['nifty', 'sensex'] } }} /> },
+    { id: 'fno-44', section: 'scalper', group: 'signals', name: 'Zing signals · Filter · Strategies', figma: '6900:28736', badge: 'new', note: 'Strategies: one row per Zing strategy with its picture (L3 Avatar 24), pick several. A long name is cut at 140 in its chip (Figma dev note).', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="signals" initialSignals={{ filter: 'strategies', draft: { ...noSignalFilter, markets: ['nifty', 'sensex'], strategies: ['booming-bulls'] } }} /> },
+    { id: 'fno-45', section: 'scalper', group: 'signals', name: 'Zing signals · Your filter saved (tip)', figma: '6900:30528', badge: 'new', note: 'Right after Apply: Your filter (n) comes in first, selected, with ✕ to remove it; the filter button gets a red dot; a blue tooltip “Filter applied & saved for quick access” with ✕ points at it once (Figma’s colour on the L3 tooltip). Figma keeps All Signals selected; here the saved filter is, so the list shows what it picked.', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="signals" initialSignals={{ saved: sampleSignalFilter, savedTip: true }} /> },
+    { id: 'fno-46', section: 'scalper', group: 'signals', name: 'Zing signals · Your filter saved', figma: '6900:24637', badge: 'new', note: 'The same without the tip: next time the sheet opens, Your filter is one tap away.', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="signals" initialSignals={{ saved: sampleSignalFilter }} /> },
+    { id: 'fno-47', section: 'scalper', group: 'signals', name: 'Zing signals · All Signals (plain)', figma: '6900:25420', badge: 'new', note: 'Figma’s plain look: an “All Signals” header and every signal. Figma’s ← back is left out: L3 gives the first sheet over a screen no back button.', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="signals" initialSignals={{ plain: true }} /> },
     { id: 'fno-48', section: 'positions', group: 'positions', name: 'Positions', figma: '', badge: 'new', tab: true, note: 'The F&O navbar’s Positions tab (also the P&L arrow on F&O home), from the live app (screenshots, 27 Nov 2026; no Figma frame yet), on the stocks Portfolio → Positions patterns. Top bar: Positions with search, watchlist (→ market-11) and wallet; Positions | Orders tabs; its hairline shows only once the page scrolls. Grey top: the Total Returns card — “Total Returns ⇕” (₹ ↔ %) over the amount, square D / W / M / Y beside it, Unrealised | Realised, this week’s days with an eye that greys them out (amounts always show), P&L Analysis. White body with rounded top corners: Market Indices (as F&O home), then Your Positions — Refresh, settings, All / Equity / Commodity pills, a card per position: 40 logo, name, “Put | date | Qty.75”, exchange over product, Avg. price | LTP | Returns between dashed lines; open ones get Set TPSL / Manage TPSL + Exit Now, and with TP / TSL set a green strip “✓ TP (₹…) • TSL (₹…)  Qty 75/75 ›”. Unbuilt destinations open the explanatory sheet.', render: (go) => positionsPage(go) },
     { id: 'fno-49', section: 'positions', group: 'positions', name: 'Positions · scrolled (Total Returns collapsed)', figma: '', badge: 'new', tab: true, note: 'Once the Total Returns card has gone under the top bar, its one-line form (“Total Returns −₹…”, on a wash of the result’s colour, fading in) stays under the tabs in the Actionbar’s bottom slot; scrolling back up brings the card back.', render: (go) => positionsPage(go, 'positions', { scrolled: true }) },
     { id: 'fno-50', section: 'positions', group: 'positions', name: 'Orders · History', figma: '', badge: 'new', tab: true, note: 'The Orders tab. Sticky under the tabs: Open · History (equal-width pills, the selected one primary) and All Orders with a round filter button. Orders by day as stocks Portfolio → Orders: a closed day is a card cell, an open one a plain row with its cards (the first open). A card: product • time, status tag (Executed blue, Cancelled / Rejected red, Open yellow) and side tag (Buy green, Sell red); logo, contract, filled/qty; Avg. price, a limit, or At Market, and TP • TSL when set.', render: (go) => positionsPage(go, 'orders') },
-    { id: 'fno-52', section: 'positions', group: 'tpsl', name: 'Order pad · TPSL sheet (Set)', figma: '', badge: 'new', note: 'Set TPSL on an open position (GOLDM FEB FUT) lands on the F&O order pad — the position’s contract, Sell to exit it — on its TP/SL tab (live app; earlier a sheet). F&O TP/SL is set per quantity, in whole lots: Order (Avg. Buy) with Quantity ⇕ (lot hint, stepper of one lot), Take Profit at Mkt ⇄ Lmt and Stop Loss (price typed or a % from the average buy, Est. Profit / Est. Loss), + Add new TP/SL for another order on part of the position (Remove from Order 2), “Combined qty exceeds total qty” when the orders cover more than is held, TP above / SL below the LTP, Trailing stop loss. Laid out like the stocks TP/SL sheet (header, one price card per leg with its Switch, prices typed from the keypad). Footer: Apply (needs a valid qty and a TP or SL on every order). Closing the sheet leaves the pad; Set TPSL reopens it.', render: (go) => <OrderPad side="sell" position={tpslGoldm} tpslOpen onBack={() => backOr(go, 'fno-48')} /> },
-    { id: 'fno-53', section: 'positions', group: 'tpsl', name: 'Order pad · TPSL sheet (Manage)', figma: '', badge: 'new', note: 'Manage TPSL (or the green strip’s Qty ›) on NIFTY 25600 Put, 2 lots: the sheet prefilled with what’s set — TP ₹138.50, SL ₹124.00, trailing on. Add a second order to split the 2 lots between two TP/SL pairs.', render: (go) => <OrderPad side="sell" product="intraday" position={tpslPositionSet} tpslOpen onBack={() => backOr(go, 'fno-48')} /> },
-    { id: 'fno-105', section: 'positions', group: 'tpsl', name: 'Order pad · TP/SL tab (from a position card)', figma: '', badge: 'new', note: 'Set / Manage / Edit TP/SL on any position card (fno-48, the Avg position card, the Buy journey card) opens the order pad on its TP/SL tab for that position, as the live app (recording, 2 Dec) — not a bottom sheet. Market · Limit · TP/SL pills; the TP/SL form (Order 1 · Avg. Buy, Cancel; Quantity; Take Profit at Mkt ▾ with its % stepper, Est. Profit, Clear; Stop Loss the same; + Add new TP/SL; Trailing stop loss); dock “TP/SL Qty: 150/150 · Est. P/L: +x/−y” and Modify (Apply when none is set yet).', render: (go) => <OrderPad side="sell" product="intraday" position={tpslTarget} tpslOpen onBack={() => backOr(go, 'fno-48')} /> },
+    { id: 'fno-52', section: 'positions', group: 'tpsl', name: 'Order pad · TPSL sheet (Set)', figma: '', badge: 'new', note: 'Set TPSL on an open position (GOLDM FEB FUT) lands on the F&O order pad — the position’s contract, Sell to exit it — on its TP/SL tab (live app; earlier a sheet). F&O TP/SL is set per quantity, in whole lots: Order (Avg. Buy) with Quantity ⇕ (lot hint, stepper of one lot), Take Profit at Mkt ⇄ Lmt and Stop Loss (price typed or a % from the average buy, Est. Profit / Est. Loss), + Add new TP/SL for another order on part of the position (Remove from Order 2), “Combined qty exceeds total qty” when the orders cover more than is held, TP above / SL below the LTP, Trailing stop loss. Laid out like the stocks TP/SL sheet (header, one price card per leg with its Switch, prices typed from the keypad). Footer: Apply (needs a valid qty and a TP or SL on every order). Closing the sheet leaves the pad; Set TPSL reopens it.', render: (go) => <OrderPad onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} side="sell" position={tpslGoldm} tpslOpen onBack={() => backOr(go, 'fno-48')} /> },
+    { id: 'fno-53', section: 'positions', group: 'tpsl', name: 'Order pad · TPSL sheet (Manage)', figma: '', badge: 'new', note: 'Manage TPSL (or the green strip’s Qty ›) on NIFTY 25600 Put, 2 lots: the sheet prefilled with what’s set — TP ₹138.50, SL ₹124.00, trailing on. Add a second order to split the 2 lots between two TP/SL pairs.', render: (go) => <OrderPad onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} side="sell" product="intraday" position={tpslPositionSet} tpslOpen onBack={() => backOr(go, 'fno-48')} /> },
+    { id: 'fno-105', section: 'positions', group: 'tpsl', name: 'Order pad · TP/SL tab (from a position card)', figma: '', badge: 'new', note: 'Set / Manage / Edit TP/SL on any position card (fno-48, the Avg position card, the Buy journey card) opens the order pad on its TP/SL tab for that position, as the live app (recording, 2 Dec) — not a bottom sheet. Market · Limit · TP/SL pills; the TP/SL form (Order 1 · Avg. Buy, Cancel; Quantity; Take Profit at Mkt ▾ with its % stepper, Est. Profit, Clear; Stop Loss the same; + Add new TP/SL; Trailing stop loss); dock “TP/SL Qty: 150/150 · Est. P/L: +x/−y” and Modify (Apply when none is set yet).', render: (go) => <OrderPad onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} side="sell" product="intraday" position={tpslTarget} tpslOpen onBack={() => backOr(go, 'fno-48')} /> },
     { id: 'fno-51', section: 'positions', group: 'positions', name: 'Orders · Open', figma: '', badge: 'new', tab: true, note: 'Orders waiting to go through, with their limit price; none → the L3 empty state.', render: (go) => positionsPage(go, 'orders', { ordersView: 'open' }) },
     { id: 'fno-97', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · closed', figma: '7098:14359', note: "The parent card in a grey frame: name, line, NSE / Intraday, a hairline, Avg. price · LTP · Returns; then TP/SL ✎ · Exit All ⇥ right under the figures; under the card, “3 orders in this position ⌄” (green layers icon). The user’s call (2 Dec): the buttons are there while closed. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put bought three times — 75 each at ₹133.10, ₹127.20 and ₹121.30 — averaged to ₹127.20 on 225 (NIFTY’s lot is 75; Figma’s orders are 50). The green TP/SL strip is gone: the card’s button reads Set TP/SL ✎, or “TP/SL : 150/225 ✎” once a TP/SL is set (both open the TPSL sheet, fno-53). In each order: Exit option → the Exit options sheet (Set Sell Limit, fno-116); Exit → that order exits in place, as the earlier prototype (lm-portfolio-positions-lot-tag): its content slides out under a green band “Order 1 exited · +₹348.75” (1.2 s), then the row folds shut and qty and average are worked out again. The last order — or Exit All — turns the whole card into “Position exited · NIFTY 25600 · +₹1,046.25 booked”, then into the page’s Exited card (fno-101).", render: (go) => positionsPage(go, 'positions', { avg: true }) },
     { id: 'fno-98', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · open · TP/SL set', figma: '7098:14955', note: "Open: the orders on a green timeline, each a grey card — Order 1 · time · its P&L · “75 Qty @₹133.10” — with Exit option and Exit; then a hairline, and the buttons move down under them. The orders slide open (0.25 s). The chevron turns up (Figma draws ⌄ in both frames). Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put bought three times — 75 each at ₹133.10, ₹127.20 and ₹121.30 — averaged to ₹127.20 on 225 (NIFTY’s lot is 75; Figma’s orders are 50). The green TP/SL strip is gone: the card’s button reads Set TP/SL ✎, or “TP/SL : 150/225 ✎” once a TP/SL is set (both open the TPSL sheet, fno-53). In each order: Exit option → the Exit options sheet (Set Sell Limit, fno-116); Exit → that order exits in place, as the earlier prototype (lm-portfolio-positions-lot-tag): its content slides out under a green band “Order 1 exited · +₹348.75” (1.2 s), then the row folds shut and qty and average are worked out again. The last order — or Exit All — turns the whole card into “Position exited · NIFTY 25600 · +₹1,046.25 booked”, then into the page’s Exited card (fno-101).", render: (go) => positionsPage(go, 'positions', { avg: true, avgExpanded: true }) },
@@ -13082,10 +13099,10 @@ export const fno: Flow = {
     { id: 'fno-101', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · all orders exited', figma: '', note: 'After the last order (or Exit All): the averaged position is the page’s Exited card like the others — the Exited tag, Qty.225, Buy price ₹127.20 (all three orders’ average), Sell price ₹131.85 and Returns, the P&L booked. Not in Figma.', render: (go) => positionsPage(go, 'positions', { avg: true, avgExited: true }) },
     { id: 'fno-102', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Buy journey · Positions after a buy', figma: '', note: 'The live app (screen recording, 2 Dec): Buy on the order pad (fno-25) lands on Positions with the green L3 floating Aerobar “Your order for GOLD 19400 Call has been executed successfully” and the new position on top (running positions always come first). Its name is a link (›) to Position details (fno-103). After Buy More (fno-104) the same card is the averaged card (Order 1, Order 2 …). Opened directly: one sample buy of GOLD 19400 Call at ₹417. Prototype: the position lives in memory (positions/journey.ts) until the page reloads.', render: (go) => { ensureJourney(); return positionsPage(go, 'positions', { journey: true }) } },
     { id: 'fno-103', section: 'avg', group: 'avg', badge: 'new', name: 'Buy journey · Position details', figma: '', note: 'A position card’s name opens Position details (the live app): back · “Position details” · Help; the contract (logo, “GOLD 19400 Call ›”, MCX · Delivery · expiry tags, qty over LTP); Buy (Quantity, Avg. price, Total); Orders (an averaged position: each buy); TPSL when set; Returns (Realised, Unrealised, Total). Dock: Buy More (secondary) → the order pad for the same contract (fno-104) · Exit Position (primary) → the whole position at market, back to Positions (Exited card). Help and the name open the explanatory sheet.', render: (go) => { ensureJourney(); return <PositionDetails position={journeyPosition()!} onBack={() => backOr(go, 'fno-102')} onBuyMore={() => go('fno-104')} onExit={() => { exitJourney(); go('fno-102') }} /> } },
-    { id: 'fno-104', section: 'avg', group: 'avg', badge: 'new', name: 'Buy journey · Buy More (order pad)', figma: '', note: 'Buy More on Position details: the F&O order pad for the same contract at today’s price (the sample market has slipped 3% since the first buy, so buying more averages down). Buy → Positions (fno-102): the card is now the averaged card — Order 1 and Order 2 on its timeline, Qty and Avg. price worked out from both.', render: (go) => { ensureJourney(); return <OrderPad side="buy" contract={padContract()} onPlaced={(qty) => { placeBuy(qty); go('fno-102') }} onBack={() => backOr(go, 'fno-103')} /> } },
+    { id: 'fno-104', section: 'avg', group: 'avg', badge: 'new', name: 'Buy journey · Buy More (order pad)', figma: '', note: 'Buy More on Position details: the F&O order pad for the same contract at today’s price (the sample market has slipped 3% since the first buy, so buying more averages down). Buy → Positions (fno-102): the card is now the averaged card — Order 1 and Order 2 on its timeline, Qty and Avg. price worked out from both.', render: (go) => { ensureJourney(); return <OrderPad onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} side="buy" contract={padContract()} onPlaced={(qty) => { placeBuy(qty); go('fno-102') }} onBack={() => backOr(go, 'fno-103')} /> } },
     { id: 'fno-119', stateOf: 'fno-48', section: 'avg', group: 'residue', badge: 'new', tab: true, name: 'Residue · B1', figma: '7161:3950', note: 'Version B (Figma 7161:4955, 3 Dec): NIFTY 25600 Put bought as Order 1 (150 at ₹133.10), Order 2 (75 at ₹121.30) and Order 3 (75 at ₹127.20); 75 sold from the whole position — 225 held, and the 75 left of Order 1 is a “Remaining Orders” row (75 Qty @₹133.10, its P&L and %) at the end of the timeline: a dashed line to a grey dot. B1 · the strip inside the Remaining Orders row: under its head, 8 in, a 32 button-like strip — border warning-light, radius 8, white fading to warning-light — “This you can exit only with Exit all positions ⓘ” (Label/10, warning). The footer counts it (3 orders). The A / old B / C versions are archived.', render: (go) => positionsPage(go, 'positions', { residue: 'b1' }) },
     { id: 'fno-110', section: 'avg', group: 'avg', badge: 'new', name: 'Position details · any position', figma: '', note: 'Any position card’s name (›) opens Position details for that position, as in the live app (screen recording, 2 Dec): back · “Position details” · Help; the contract; Buy (Quantity, Avg. price, Total); Orders (an averaged position: each buy); TPSL when set; Returns. Dock: Buy More → the order pad for the same contract (fno-111) · Exit Position → the whole position at market, back to Positions. Opened directly: the residue sample, NIFTY 25600 Put, 150.', render: (go) => <PositionDetails position={detailOf} onBack={() => backOr(go, 'fno-119')} onBuyMore={() => go('fno-111')} onExit={() => backOr(go, 'fno-119')} /> },
-    { id: 'fno-111', section: 'avg', group: 'avg', badge: 'new', name: 'Position details · Buy More (order pad)', figma: '', note: 'Buy More on Position details (fno-110): the F&O order pad as a Buy for the same contract at today’s price, in steps of its lot. Buy → back to Positions with the green “Your order for NIFTY 25600 Put has been executed successfully” banner, and the card is now the averaged card (Order 1 = what was held, Order 2 = this buy; Qty added up, Avg. price weighted). The first time a position is averaged, its card is introduced once with L3 coach marks (fno-112). Prototype: the buys live in memory (positions/buyMore.ts) until the page reloads.', render: (go) => <OrderPad side="buy" product={detailOf.product === 'Intraday' ? 'intraday' : 'delivery'} contract={contractOf(detailOf)} onPlaced={(qty) => { buyMore(detailOf, qty); backTwice(go, 'fno-48') }} onBack={() => backOr(go, 'fno-110')} /> },
+    { id: 'fno-111', section: 'avg', group: 'avg', badge: 'new', name: 'Position details · Buy More (order pad)', figma: '', note: 'Buy More on Position details (fno-110): the F&O order pad as a Buy for the same contract at today’s price, in steps of its lot. Buy → back to Positions with the green “Your order for NIFTY 25600 Put has been executed successfully” banner, and the card is now the averaged card (Order 1 = what was held, Order 2 = this buy; Qty added up, Avg. price weighted). The first time a position is averaged, its card is introduced once with L3 coach marks (fno-112). Prototype: the buys live in memory (positions/buyMore.ts) until the page reloads.', render: (go) => <OrderPad onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} side="buy" product={detailOf.product === 'Intraday' ? 'intraday' : 'delivery'} contract={contractOf(detailOf)} onPlaced={(qty) => { buyMore(detailOf, qty); backTwice(go, 'fno-48') }} onBack={() => backOr(go, 'fno-110')} /> },
     { id: 'fno-112', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', name: 'Avg position · first-time coach marks', figma: '', note: 'The first time a position is averaged (Buy More on Position details, or a second buy in the buy journey), Positions shows the green “order executed” banner and walks through the averaged card with coach marks as in Figma 7133:30071 (the screen dims, the target is lit in a lime ring, a dark tooltip with ✕): 1/3 the “orders in this position” strip (“Your buys are now one position”), 2/3 TP/SL (“One TP/SL for the whole position”), 3/3 Exit All (“Exit everything, or one order”) — Next, Next, Got it. Got it or ✕ ends it for good, until the prototype restarts (reload). Opened directly: NIFTY 25600 Put bought again (75 more at ₹131.85). Not in Figma.', render: (go) => { const p = positionList[0]; if (!boughtMore(p.id)) buyMore(p, 75); introduceAvg(p.id); return positionsPage(go) } },
     { id: 'fno-116', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', name: 'Avg position · Exit options sheet', figma: '7130:18935', note: 'Exit option on an order (not the order pad): the Exit options sheet over Positions — header “Exit options”, the order (“Order 1 : NIFTY 25600 Put” · its P&L; “150 Qty @₹133.10” · “LTP: ₹131.85”); a Limit Price card (the price, −/+ % over the LTP, 1.5% to start, 0.5% steps); “Exit when price reached +x%” (from what the order was bought at); Set Sell Limit → the sheet closes and the green toast at the top: “Sell limit has been set successfully”.', render: (go) => positionsPage(go, 'positions', { avg: true, avgExpanded: true, exitOption: true }) },
     { id: 'fno-67', section: 'positions', name: 'Order details', figma: '', badge: 'new', badgeNote: 'F&O order details', note: 'The page every order card opens, whatever its status (here the open NIFTY 25500 Put limit order, until a card sets another). Actionbar (back · Order details) → contract ("NIFTY 25500 Put", "Intraday | 02 Dec 26", Buy / Sell tag, logo) → status line (dot + Open, filled/qty in units, 0/75) → facts (Order type, Product, Lots "1 lot · 75 qty", Limit price, Avg. price "–", LTP moving, Validity, Placed at, Exchange, Order ID and Exchange order ID with copy) → Order status timeline → dock Cancel order + Modify. Back returns to Orders on the list the card was in.', render: (go) => <OrderDetails go={go} /> },
@@ -13117,25 +13134,25 @@ export const fno: Flow = {
     { id: 'fno-14', section: 'asset', group: 'lot', name: 'Gold Summary · margin per lot', figma: '6754:65444', note: 'Sorted by margin per lot: each option shows the margin for one lot, no change.', render: (go) => <LotSummary sort="margin" onBack={() => go('fno-08')} onChain={() => go('fno-17')} onAsset={(illiquid) => go(illiquid ? 'fno-22' : 'fno-21')} onOrder={orderFromSheet(go)} /> },
     { id: 'fno-15', section: 'home', group: 'home', name: 'Strategies · Equity', figma: '6754:64178', tab: true, note: 'The Strategies product tab with Equity selected in the pill group: shortcuts, Zing Trades, Smart Invest, Pre-build Strategies (Nifty 50 ⇕, Bullish / Bearish / Neutral / Volatile), Quick Trade. Card footer buttons stay Small (32) as in Figma.', render: (go) => home(go, undefined, { product: 'strategies', segment: 'equity' }) },
     { id: 'fno-16', section: 'home', group: 'home', name: 'Strategies · Commodities', figma: '6754:64607', tab: true, note: 'The same tab with Commodities selected: commodity Smart Invest baskets, GOLD as the underlying.', render: (go) => home(go, undefined, { product: 'strategies', segment: 'commodities' }) },
-    { id: 'fno-17', section: 'chain', group: 'chain', name: 'Option chain', figma: '11630:16785', note: 'From Option chain on the F&O chart (any product tab), the Expiry calendar’s option-chain button or the Option Chain bottom-nav tab; Back → the page it was opened from (F&O home when opened directly). Opens scrolled to the spot pill. BankNifty ▾ and Expiry ▾ open sheets; Σ shows delta instead of the day change; the basket and Zing tile open the explanatory sheet. Column heads: Call / Put metric (LTP, OI, OI Chg, IV) and the strike range (All, ±5, ±10). Tap a price to Buy, tap it again to Sell, a third time to clear.', render: (go) => <OptionChain onOrder={sellHeld(go)} onBack={() => backOr(go, 'fno-01')} onAsset={() => go('fno-21')} /> },
-    { id: 'fno-118', section: 'chain', group: 'chain', badge: 'new', name: 'Option chain · Sell a held put (NIFTY 25600)', figma: '', note: 'Selling a contract you hold (3 Dec): Nifty 50, the 25,600 put selected to Sell. Sell sells those lots from your NIFTY 25600 Put position — as bought this session (Buy More on Position details makes it Order 1 · 2 lots + Order 2 · 1 lot …) — oldest order first, and lands on Positions (fno-48) with the green “order executed” banner and the card open: a sale that ends inside an order leaves a residue, whose line slides in (“75 Qty can only be exited with all positions ⓘ”) and gets the “Remaining positions” coach mark the first time. On a plain (unaveraged) position the lots just come off its Qty. The same works from the Option Chain tab (fno-17) on Nifty 50. Opened directly, the position is first bought twice more (Order 1 · 2 lots, Order 2 · 1, Order 3 · 1), so Sell 1 lot leaves 75 of Order 1 beside two whole orders. With one order left beside a residue the card is a single card (no residue line), as before. If the averaged card’s first-time intro is still due it shows first, then the residue’s.', render: (go) => { seedForChainSell(positionList[0]); return <OptionChain initialUnderlying="nifty" initialSelection={{ strike: 25600, side: 'put', action: 'sell', ltp: 131.85 }} onOrder={sellHeld(go)} onBack={() => backOr(go, 'fno-48')} onAsset={() => go('fno-21')} /> } },
-    { id: 'fno-18', section: 'chain', group: 'chain', name: 'Option chain · Buy selected', figma: '11630:16184', note: 'A put price tapped once: B badge, green wash, the order dock with the contract, Balance / Req, quantity in lots and Buy (brand). Buy places a sample order (toast) and clears the selection.', render: (go) => <OptionChain initialSelection={{ strike: 25400, side: 'put', action: 'buy', ltp: 160.54 }} onBack={() => backOr(go, 'fno-01')} onAsset={() => go('fno-21')} /> },
-    { id: 'fno-19', section: 'chain', group: 'chain', name: 'Option chain · Sell selected', figma: '11695:26269', note: 'The same put tapped again: S badge, red wash, Sell (secondary) in the dock; Req becomes the margin per lot.', render: (go) => <OptionChain initialSelection={{ strike: 25400, side: 'put', action: 'sell', ltp: 160.54 }} onBack={() => backOr(go, 'fno-01')} onAsset={() => go('fno-21')} /> },
-    { id: 'fno-96', section: 'chain', group: 'chain', name: 'Option chain · from a hot pick', badge: 'new', figma: '', note: 'Tapping a hot pick on the Commodities tab (fno-08) lands here: the option chain of that commodity (e.g. Crude Oil, strikes 50 apart), on the pick’s expiry, with its contract already selected to Buy — B badge, green wash, the order dock (as fno-18). Back returns to F&O home. Opened directly it shows the first pick (Crude Oil 5,950 Call).', render: (go) => { const pick = chainPick(); return <OptionChain key={pick.underlying.id} pick={pick} onBack={() => backOr(go, 'fno-08')} onAsset={() => go('fno-21')} /> } },
-    { id: 'fno-20', section: 'chain', group: 'chain', name: 'Option chain · illiquid contract', figma: '', note: 'Illiquid contracts (deep in-the-money calls, far out-of-the-money puts) carry a block icon beside the price, like Groww. Unlike Groww, a tap never selects them: a tooltip opens just above — “ILLIQUID contract” / “Can’t be traded” ⓘ; tapping away closes it, ⓘ opens a sheet with why it’s blocked, its traded lots and buy–sell gap, and a tip. Opens on the 25,700 put with the tooltip up.', render: (go) => <OptionChain initialIlliquid={{ strike: 25700, side: 'put' }} onBack={() => backOr(go, 'fno-01')} onAsset={() => go('fno-21')} /> },
+    { id: 'fno-17', section: 'chain', group: 'chain', name: 'Option chain', figma: '11630:16785', note: 'From Option chain on the F&O chart (any product tab), the Expiry calendar’s option-chain button or the Option Chain bottom-nav tab; Back → the page it was opened from (F&O home when opened directly). Opens scrolled to the spot pill. BankNifty ▾ and Expiry ▾ open sheets; Σ shows delta instead of the day change; the basket and Zing tile open the explanatory sheet. Column heads: Call / Put metric (LTP, OI, OI Chg, IV) and the strike range (All, ±5, ±10). Tap a price to Buy, tap it again to Sell, a third time to clear.', render: (go) => <OptionChain onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onOrder={sellHeld(go)} onBack={() => backOr(go, 'fno-01')} onAsset={() => go('fno-21')} /> },
+    { id: 'fno-118', section: 'chain', group: 'chain', badge: 'new', name: 'Option chain · Sell a held put (NIFTY 25600)', figma: '', note: 'Selling a contract you hold (3 Dec): Nifty 50, the 25,600 put selected to Sell. Sell sells those lots from your NIFTY 25600 Put position — as bought this session (Buy More on Position details makes it Order 1 · 2 lots + Order 2 · 1 lot …) — oldest order first, and lands on Positions (fno-48) with the green “order executed” banner and the card open: a sale that ends inside an order leaves a residue, whose line slides in (“75 Qty can only be exited with all positions ⓘ”) and gets the “Remaining positions” coach mark the first time. On a plain (unaveraged) position the lots just come off its Qty. The same works from the Option Chain tab (fno-17) on Nifty 50. Opened directly, the position is first bought twice more (Order 1 · 2 lots, Order 2 · 1, Order 3 · 1), so Sell 1 lot leaves 75 of Order 1 beside two whole orders. With one order left beside a residue the card is a single card (no residue line), as before. If the averaged card’s first-time intro is still due it shows first, then the residue’s.', render: (go) => { seedForChainSell(positionList[0]); return <OptionChain onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} initialUnderlying="nifty" initialSelection={{ strike: 25600, side: 'put', action: 'sell', ltp: 131.85 }} onOrder={sellHeld(go)} onBack={() => backOr(go, 'fno-48')} onAsset={() => go('fno-21')} /> } },
+    { id: 'fno-18', section: 'chain', group: 'chain', name: 'Option chain · Buy selected', figma: '11630:16184', note: 'A put price tapped once: B badge, green wash, the order dock with the contract, Balance / Req, quantity in lots and Buy (brand). Buy places a sample order (toast) and clears the selection.', render: (go) => <OptionChain onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} initialSelection={{ strike: 25400, side: 'put', action: 'buy', ltp: 160.54 }} onBack={() => backOr(go, 'fno-01')} onAsset={() => go('fno-21')} /> },
+    { id: 'fno-19', section: 'chain', group: 'chain', name: 'Option chain · Sell selected', figma: '11695:26269', note: 'The same put tapped again: S badge, red wash, Sell (secondary) in the dock; Req becomes the margin per lot.', render: (go) => <OptionChain onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} initialSelection={{ strike: 25400, side: 'put', action: 'sell', ltp: 160.54 }} onBack={() => backOr(go, 'fno-01')} onAsset={() => go('fno-21')} /> },
+    { id: 'fno-96', section: 'chain', group: 'chain', name: 'Option chain · from a hot pick', badge: 'new', figma: '', note: 'Tapping a hot pick on the Commodities tab (fno-08) lands here: the option chain of that commodity (e.g. Crude Oil, strikes 50 apart), on the pick’s expiry, with its contract already selected to Buy — B badge, green wash, the order dock (as fno-18). Back returns to F&O home. Opened directly it shows the first pick (Crude Oil 5,950 Call).', render: (go) => { const pick = chainPick(); return <OptionChain onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} key={pick.underlying.id} pick={pick} onBack={() => backOr(go, 'fno-08')} onAsset={() => go('fno-21')} /> } },
+    { id: 'fno-20', section: 'chain', group: 'chain', name: 'Option chain · illiquid contract', figma: '', note: 'Illiquid contracts (deep in-the-money calls, far out-of-the-money puts) carry a block icon beside the price, like Groww. Unlike Groww, a tap never selects them: a tooltip opens just above — “ILLIQUID contract” / “Can’t be traded” ⓘ; tapping away closes it, ⓘ opens a sheet with why it’s blocked, its traded lots and buy–sell gap, and a tip. Opens on the 25,700 put with the tooltip up.', render: (go) => <OptionChain onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} initialIlliquid={{ strike: 25700, side: 'put' }} onBack={() => backOr(go, 'fno-01')} onAsset={() => go('fno-21')} /> },
     { id: 'fno-21', section: 'asset', group: 'asset', name: 'Asset page · Gold MINI', figma: '6754:61613', note: 'A commodity contract page. Entry (one of several): the contract name in the option chain order dock (“25,400 Put ›”). Back returns where it came from; Option chain → fno-17; Buy / Sell open the sample sheet. Equity contracts get their own (similar) page later.', render: (go) => <AssetPage asset={goldMiniAsset} onBack={() => backOr(go, 'fno-18')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onOrder={orderFromSheet(go)} /> },
     { id: 'fno-22', section: 'asset', group: 'asset', name: 'Asset page · illiquid', figma: '6754:61613', note: 'Product rule (commodities only): an illiquid contract’s page shows the ILLIQUID tag next to its name and Buy / Sell greyed out, with “Trading is not allowed as this contract is illiquid” above them — whatever screen it was opened from.', render: (go) => <AssetPage asset={illiquidAsset} onBack={() => backOr(go, 'fno-17')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onOrder={orderFromSheet(go)} /> },
     { id: 'fno-23', section: 'asset', group: 'lot', name: 'Gold Summary · Buy / Sell sheet', figma: '', note: 'Tapping any futures or option card opens the Buy / Sell sheet (live app, 2026-10-29): name › (asset page fno-21) · price, expiry · change, Buy (brand) / Sell (secondary).', render: (go) => <LotSummary initialSheet="lo-0" onBack={() => go('fno-08')} onChain={() => go('fno-17')} onAsset={(illiquid) => go(illiquid ? 'fno-22' : 'fno-21')} onOrder={orderFromSheet(go)} /> },
     { id: 'fno-24', section: 'asset', group: 'lot', name: 'Gold Summary · illiquid sheet', figma: '', note: 'Product rule (commodities): an illiquid contract carries the ILLIQUID tag on its card (edge case — illiquid contracts shouldn’t be listed, but the state is built) and in the sheet; Buy / Sell are greyed out with “Trading is not allowed as this contract is illiquid”. Only the name › (asset page fno-22) or tapping outside works.', render: (go) => <LotSummary initialSheet="lo-5" onBack={() => go('fno-08')} onChain={() => go('fno-17')} onAsset={(illiquid) => go(illiquid ? 'fno-22' : 'fno-21')} onOrder={orderFromSheet(go)} /> },
-    { id: 'fno-25', section: 'order', group: 'order', name: 'Order pad · Buy · Market', figma: '8671:18433', note: 'Commodity option chain order pad (other order pads differ a little). From Buy on the commodity asset page or the Gold Summary Buy / Sell sheet. Delivery / Intraday tabs, Market / Limit / SL pills, Quantity (⇕ lots) in steps of one lot, Set TPSL, Avail. · Req, Buy. Shows the contract tapped on the Buy / Sell sheet (GOLD 19400 Call when opened directly). Buy places it (prototype: in memory) and lands on Positions with the new position on top and the green “order executed” banner (fno-102).', render: (go) => <OrderPad side="buy" contract={padContract()} onPlaced={(qty) => { placeBuy(qty); go('fno-102') }} onBack={() => backOr(go, 'fno-23')} /> },
-    { id: 'fno-26', section: 'order', group: 'order', name: 'Order pad · Buy · Limit', figma: '8671:18433', note: 'Limit adds the validity (Day ⇕ → Day / IOC) and a limit price row with a % stepper from the market price.', render: (go) => <OrderPad side="buy" type="limit" onBack={() => backOr(go, 'fno-21')} /> },
-    { id: 'fno-27', section: 'order', group: 'order', name: 'Order pad · Buy · SL', figma: '8671:18433', note: 'SL adds a trigger price row above the limit row.', render: (go) => <OrderPad side="buy" type="sl" onBack={() => backOr(go, 'fno-21')} /> },
-    { id: 'fno-28', section: 'order', group: 'order', name: 'Order pad · Buy · Intraday', figma: '8671:18433', note: 'Intraday: “This position will auto close by 11:30 PM” above the dock.', render: (go) => <OrderPad side="buy" product="intraday" onBack={() => backOr(go, 'fno-21')} /> },
-    { id: 'fno-29', section: 'order', group: 'order', name: 'Order pad · Sell · Market', figma: '8671:18433', note: 'Sell adds Margin · Leverage to the line under the quantity; the action is Sell.', render: (go) => <OrderPad side="sell" onBack={() => backOr(go, 'fno-21')} /> },
-    { id: 'fno-30', section: 'order', group: 'order', name: 'Order pad · Sell · SL', figma: '8671:18433', render: (go) => <OrderPad side="sell" type="sl" onBack={() => backOr(go, 'fno-21')} /> },
-    { id: 'fno-31', section: 'order', group: 'order', name: 'Order pad · Sell · Intraday', figma: '8671:18433', render: (go) => <OrderPad side="sell" product="intraday" onBack={() => backOr(go, 'fno-21')} /> },
-    { id: 'fno-32', section: 'order', group: 'order', name: 'Order pad · Buy · ILLIQUID (edge case)', figma: '8671:18433 + product rule', note: 'Should never be reached — every entry point blocks illiquid contracts — but if one slips through: ILLIQUID tag in the header (tap → “What does illiquidity mean?”), the blocked note in the dock (tap → same sheet) and Buy disabled. Inputs stay usable.', render: (go) => <OrderPad side="buy" illiquid onBack={() => backOr(go, 'fno-21')} /> },
-    { id: 'fno-33', section: 'order', group: 'order', name: 'Order pad · Sell · ILLIQUID (edge case)', figma: '8671:18433 + product rule', note: 'The same edge case on the Sell side: Sell disabled.', render: (go) => <OrderPad side="sell" illiquid onBack={() => backOr(go, 'fno-21')} /> },
+    { id: 'fno-25', section: 'order', group: 'order', name: 'Order pad · Buy · Market', figma: '8671:18433', note: 'Commodity option chain order pad (other order pads differ a little). From Buy on the commodity asset page or the Gold Summary Buy / Sell sheet. Delivery / Intraday tabs, Market / Limit / SL pills, Quantity (⇕ lots) in steps of one lot, Set TPSL, Avail. · Req, Buy. Shows the contract tapped on the Buy / Sell sheet (GOLD 19400 Call when opened directly). Buy places it (prototype: in memory) and lands on Positions with the new position on top and the green “order executed” banner (fno-102).', render: (go) => <OrderPad onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} side="buy" contract={padContract()} onPlaced={(qty) => { placeBuy(qty); go('fno-102') }} onBack={() => backOr(go, 'fno-23')} /> },
+    { id: 'fno-26', section: 'order', group: 'order', name: 'Order pad · Buy · Limit', figma: '8671:18433', note: 'Limit adds the validity (Day ⇕ → Day / IOC) and a limit price row with a % stepper from the market price.', render: (go) => <OrderPad onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} side="buy" type="limit" onBack={() => backOr(go, 'fno-21')} /> },
+    { id: 'fno-27', section: 'order', group: 'order', name: 'Order pad · Buy · SL', figma: '8671:18433', note: 'SL adds a trigger price row above the limit row.', render: (go) => <OrderPad onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} side="buy" type="sl" onBack={() => backOr(go, 'fno-21')} /> },
+    { id: 'fno-28', section: 'order', group: 'order', name: 'Order pad · Buy · Intraday', figma: '8671:18433', note: 'Intraday: “This position will auto close by 11:30 PM” above the dock.', render: (go) => <OrderPad onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} side="buy" product="intraday" onBack={() => backOr(go, 'fno-21')} /> },
+    { id: 'fno-29', section: 'order', group: 'order', name: 'Order pad · Sell · Market', figma: '8671:18433', note: 'Sell adds Margin · Leverage to the line under the quantity; the action is Sell.', render: (go) => <OrderPad onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} side="sell" onBack={() => backOr(go, 'fno-21')} /> },
+    { id: 'fno-30', section: 'order', group: 'order', name: 'Order pad · Sell · SL', figma: '8671:18433', render: (go) => <OrderPad onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} side="sell" type="sl" onBack={() => backOr(go, 'fno-21')} /> },
+    { id: 'fno-31', section: 'order', group: 'order', name: 'Order pad · Sell · Intraday', figma: '8671:18433', render: (go) => <OrderPad onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} side="sell" product="intraday" onBack={() => backOr(go, 'fno-21')} /> },
+    { id: 'fno-32', section: 'order', group: 'order', name: 'Order pad · Buy · ILLIQUID (edge case)', figma: '8671:18433 + product rule', note: 'Should never be reached — every entry point blocks illiquid contracts — but if one slips through: ILLIQUID tag in the header (tap → “What does illiquidity mean?”), the blocked note in the dock (tap → same sheet) and Buy disabled. Inputs stay usable.', render: (go) => <OrderPad onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} side="buy" illiquid onBack={() => backOr(go, 'fno-21')} /> },
+    { id: 'fno-33', section: 'order', group: 'order', name: 'Order pad · Sell · ILLIQUID (edge case)', figma: '8671:18433 + product rule', note: 'The same edge case on the Sell side: Sell disabled.', render: (go) => <OrderPad onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} side="sell" illiquid onBack={() => backOr(go, 'fno-21')} /> },
   ],
 }
 ```
@@ -13177,23 +13194,28 @@ import { Stepper } from '@l3/components/Stepper'
 import { msChevronRight } from '@l3/icons/material'
 import { inr } from '../../../../shared/data/format'
 import { t } from '../../copy'
-import { balance, sellMarginPerLot, type Action, type Side } from '../data'
+import { useInrBalance, useInrJourney } from '../../../../shared/userStatus'
+import { sellMarginPerLot, type Action, type Side } from '../data'
 import styles from './OrderDock.module.css'
 
 /** The contract picked in the chain and whether it's a buy or a sell. */
 export type Selection = { strike: number; side: Side; action: Action; ltp: number }
 
-type Props = { selection: Selection; lotSize: number; onContract: () => void; onOptions: () => void; onPlace: (action: Action, lots: number) => void }
+type Props = { selection: Selection; lotSize: number; onContract: () => void; onOptions: () => void; onPlace: (action: Action, lots: number) => void; onKyc?: () => void; onAddMoney?: () => void }
 
 /**
  * Order dock (Figma 11630:16715): B / S badge + contract (opens its details) · Set Limit • TP/SL; Balance and the funds
  * this order needs (buy = premium × quantity, sell = margin per lot); quantity in lots (L3 Stepper) and Buy (brand) or
  * Sell (secondary). The header carries a wash of the action's colour from the left.
  */
-export function OrderDock({ selection, lotSize, onContract, onOptions, onPlace }: Props) {
+export function OrderDock({ selection, lotSize, onContract, onOptions, onPlace, onKyc, onAddMoney }: Props) {
+  // Balance follows the journey (9 Dec): the app's one ₹ wallet; KYC not done → Complete KYC; short on funds → Add money.
+  const balance = useInrBalance()
+  const kycPending = useInrJourney() === 'kyc'
   const [quantity, setQuantity] = useState(lotSize)
   const lots = quantity / lotSize
   const required = selection.action === 'buy' ? selection.ltp * quantity : sellMarginPerLot * lots
+  const short = !kycPending && selection.action === 'buy' && required > balance
   const contract = t('chain.contract', { strike: selection.strike.toLocaleString('en-IN'), side: t(`chain.${selection.side}`) })
   return <div className={styles.dock} data-surface="default">
     <div className={styles.header} data-action={selection.action}>
@@ -13208,7 +13230,11 @@ export function OrderDock({ selection, lotSize, onContract, onOptions, onPlace }
       </div>
       <div className={styles.actions}>
         <div className={styles.stepperBox}><Stepper label={t('chain.quantity')} value={quantity} onChange={setQuantity} min={lotSize} step={lotSize} size="lg" fullWidth sublabel={lots === 1 ? t('chain.lot') : t('chain.lots', { count: lots })} /></div>
-        <Button variant={selection.action === 'buy' ? 'brand' : 'secondary'} size="lg" fullWidth onClick={() => onPlace(selection.action, lots)}>{t(selection.action === 'buy' ? 'chain.buy' : 'chain.sell')}</Button>
+        {kycPending
+          ? <Button variant="brand" size="lg" fullWidth onClick={onKyc}>{t('journey.completeKyc')}</Button>
+          : short
+            ? <Button variant="brand" size="lg" fullWidth onClick={onAddMoney}>{t('order.addMoney')}</Button>
+            : <Button variant={selection.action === 'buy' ? 'brand' : 'secondary'} size="lg" fullWidth onClick={() => onPlace(selection.action, lots)}>{t(selection.action === 'buy' ? 'chain.buy' : 'chain.sell')}</Button>}
       </div>
     </div>
   </div>
@@ -13292,8 +13318,6 @@ export function chainFor(underlying: Underlying): StrikeRow[] {
 
 const round = (n: number) => Math.round(n * 100) / 100
 
-/** Funds shown in the order panel (sample account). */
-export const balance = 10000
 /** Margin to sell one lot (sample) — selling an option blocks margin, buying pays the premium. */
 export const sellMarginPerLot = 1250
 ```
@@ -13439,6 +13463,9 @@ type Props = {
   onBack: () => void
   /** The contract name in the order dock opens its asset page. */
   onAsset: () => void
+  /** The dock's Complete KYC (KYC not done) and Add money (a buy the wallet can't cover). */
+  onKyc?: () => void
+  onAddMoney?: () => void
 }
 
 /** How long the illiquid tooltip stays up. */
@@ -13452,7 +13479,7 @@ const lakh = (n: number) => `${(n / 100000).toFixed(1)}L`
  * chain opens scrolled to it. A price tap selects that contract to Buy, a second tap on it switches to Sell, a third
  * clears it; the order dock rises while a contract is selected.
  */
-export function OptionChain({ initialSelection, initialIlliquid, initialUnderlying, pick, onOrder, onBack, onAsset }: Props) {
+export function OptionChain({ initialSelection, initialIlliquid, initialUnderlying, pick, onOrder, onBack, onAsset, onKyc, onAddMoney }: Props) {
   // A hot pick adds its underlying (and expiry) to the pickers and opens on it.
   const underlyings = pick ? [pick.underlying, ...indexUnderlyings] : indexUnderlyings
   const expiries = pick && !indexExpiries.includes(pick.expiry) ? [pick.expiry, ...indexExpiries] : indexExpiries
@@ -13565,7 +13592,7 @@ export function OptionChain({ initialSelection, initialIlliquid, initialUnderlyi
   </div>
 
   return <Screen className={flat.flatCards} top={top} sheet={sheet}
-    bottom={selection ? <OrderDock key={`${selection.strike}-${selection.side}`} selection={selection} lotSize={underlying.lotSize} onContract={onAsset} onOptions={() => setModal({ kind: 'detail', title: `${t('chain.orderOptions')} · ${t('chain.tpsl')}` })} onPlace={(action: Action, lots: number) => { if (onOrder?.({ underlying: underlying.id, strike: selection.strike, side: selection.side, action, lots })) return; setPlaced(t('chain.placed', { action: t(action === 'buy' ? 'chain.buy' : 'chain.sell'), contract: t('chain.contract', { strike: selection.strike.toLocaleString('en-IN'), side: t(`chain.${selection.side}`) }) })); setSelection(null) }} /> : undefined}
+    bottom={selection ? <OrderDock key={`${selection.strike}-${selection.side}`} onKyc={onKyc} onAddMoney={onAddMoney} selection={selection} lotSize={underlying.lotSize} onContract={onAsset} onOptions={() => setModal({ kind: 'detail', title: `${t('chain.orderOptions')} · ${t('chain.tpsl')}` })} onPlace={(action: Action, lots: number) => { if (onOrder?.({ underlying: underlying.id, strike: selection.strike, side: selection.side, action, lots })) return; setPlaced(t('chain.placed', { action: t(action === 'buy' ? 'chain.buy' : 'chain.sell'), contract: t('chain.contract', { strike: selection.strike.toLocaleString('en-IN'), side: t(`chain.${selection.side}`) }) })); setSelection(null) }} /> : undefined}
     toast={placed ? <Aerobar floating type="success" heading={placed} onDismiss={() => setPlaced(null)} /> : undefined}>
     <div className={styles.chain} data-chain role="list" aria-label={t('chain.title')}>
       {rows.map((row, i) => {
@@ -13818,10 +13845,10 @@ export const orderContract = {
 }
 /** Selling (writing) shows the margin and leverage the exchange asks for. */
 export const sellMargin = { margin: '7.00%', leverage: '14.3X' }
-export const funds = { available: 1105002, required: 1075060 }
-/** Options (the live app, recording 2 Dec): the wallet the pad shows, and what a buy needs — the premium × quantity.
- *  Buying more than the wallet holds turns the quantity red ("Available Amount is not enough") and the action Add Money. */
-export const optionFunds = { available: 125480.5 }
+/** What the commodity-future pad's sample order needs (margin). The wallet itself is the app's one ₹ balance (useInrBalance). */
+export const funds = { required: 38240.5 }
+/** Options (the live app, recording 2 Dec): a buy needs the premium × quantity. Buying more than the wallet (useInrBalance)
+ *  holds turns the quantity red ("Available Amount is not enough") and the action Add Money. */
 /** Intraday positions are squared off automatically at this time (MCX evening session). */
 export const intradayCloseTime = '11:30 PM'
 export const validities = ['Day', 'IOC']
@@ -13972,13 +13999,14 @@ import { Tag } from '@l3/components/Tag'
 import { lmSwitchArrowVertical } from '@l3/icons/lemonnade'
 import { msBlock, msCheckCircleFill, msEdit, msInfo } from '@l3/icons/material'
 import { inr } from '../../../../shared/data/format'
+import { useInrBalance, useInrJourney } from '../../../../shared/userStatus'
 import { Keyboard, KeypadSlide, typeKey } from '../../../../shared/ui/Keyboard'
 import { Screen } from '../../../../shared/ui/Screen'
 import { ChoiceSheet, DetailSheet } from '../../sheets/HomeSheets'
 import { IlliquidSheet } from '../../sheets/IlliquidSheet'
 import { t } from '../../copy'
 import { PriceField, PriceFieldBox } from '../components/PriceField'
-import { funds, intradayCloseTime, optionFunds, orderContract, sellMargin, validities, type OrderProduct, type OrderSide, type OrderType, type TpslPosition } from '../data'
+import { funds, intradayCloseTime, orderContract, sellMargin, validities, type OrderProduct, type OrderSide, type OrderType, type TpslPosition } from '../data'
 import { useTpslEditor } from './TpslSheet'
 import styles from './OrderPad.module.css'
 
@@ -14003,6 +14031,9 @@ type Props = {
   contract?: { name: string; contract: string; exchange: string; ltp: number; change: number; lotSize: number }
   /** Placing the order: the quantity. Leave out for the sample toast. */
   onPlaced?: (qty: number) => void
+  /** Complete KYC (the action while the user's KYC isn't done) → the KYC flow; Add Money (short on funds) → the wallet. */
+  onKyc?: () => void
+  onAddMoney?: () => void
   onBack: () => void
 }
 
@@ -14020,7 +14051,9 @@ type Field = 'qty' | 'trigger' | 'limit'
  * card (SL: Trigger price + Limit price rows; Limit: Limit price), each a typed ₹ price with a % Stepper from the market
  * price; Set TPSL. Dock: the intraday auto-close note above it, then Avail. · Req, Buy (brand) or Sell (sell), the keypad.
  */
-export function OrderPad({ side, product: initialProduct = 'delivery', type: initialType = 'market', illiquid = false, position, tpslOpen = false, tpExit, contract, onPlaced, onBack }: Props) {
+export function OrderPad({ side, product: initialProduct = 'delivery', type: initialType = 'market', illiquid = false, position, tpslOpen = false, tpExit, contract, onPlaced, onKyc, onAddMoney, onBack }: Props) {
+  const wallet = useInrBalance()
+  const kycPending = useInrJourney() === 'kyc'
   const c = contract ?? position ?? orderContract
   const buy = side === 'buy'
   // Option premiums move in ₹0.05; the commodity future's price in whole rupees.
@@ -14158,9 +14191,9 @@ export function OrderPad({ side, product: initialProduct = 'delivery', type: ini
   const scope = useRef<HTMLDivElement>(null)
   const editor = useTpslEditor(position ?? { name: c.name, contract: c.contract, fullName: `${c.name} ${c.contract}`, exchange: c.exchange, ltp: c.ltp, change: c.change, lotSize: c.lotSize, qty: quantity, avg: c.ltp }, scope)
   const options = Boolean(position || contract)
-  const wallet = options ? optionFunds.available : funds.available
   const required = options ? Math.round(c.ltp * quantity * 100) / 100 : funds.required
-  const short = buy && required > wallet
+  // Funds follow the journey (9 Dec): the wallet is the app's one ₹ balance; KYC not done → Complete KYC instead of Buy / Add Money.
+  const short = buy && !kycPending && required > wallet
   const avgBuy = position?.avg ?? c.ltp
   const pnl = !buy && position ? (c.ltp - avgBuy) * quantity : null
   const autoTp = toTick(c.ltp * 1.0333)
@@ -14218,10 +14251,12 @@ export function OrderPad({ side, product: initialProduct = 'delivery', type: ini
         </Stack>
       )}
       {illiquid && <button type="button" className={styles.illiquidNote} onClick={() => setModal({ kind: 'illiquid' })}>{t('asset.illiquidNote')}<Icon icon={msInfo} size={16} /></button>}
-      {tpslTab
+      {kycPending && !tpslTab
+        ? <Button variant="brand" size="lg" fullWidth onClick={() => (onKyc ? onKyc() : setModal({ kind: 'detail', title: t('journey.completeKyc') }))}>{t('journey.completeKyc')}</Button>
+        : tpslTab
         ? <Button variant="brand" size="lg" fullWidth disabled={!editor.valid} onClick={() => { setTpslTab(false); setTpslSet(true) }}>{t(position?.tp !== undefined ? 'order.modify' : 'order.apply')}</Button>
         : short
-          ? <Button variant="brand" size="lg" fullWidth onClick={() => setModal({ kind: 'detail', title: t('order.addMoney') })}>{t('order.addMoney')}</Button>
+          ? <Button variant="brand" size="lg" fullWidth onClick={() => (onAddMoney ? onAddMoney() : setModal({ kind: 'detail', title: t('order.addMoney') }))}>{t('order.addMoney')}</Button>
           : <Button variant="brand" size="lg" fullWidth disabled={illiquid} onClick={() => (onPlaced ? onPlaced(quantity) : setPlaced(true))}>{t(buy ? 'order.buy' : 'order.sell')}</Button>}
     </Stack>
     {tpslTab
@@ -17341,10 +17376,12 @@ type Props = {
   daysHidden: boolean
   onDaysHidden: () => void
   onAnalysis: () => void
+  /** No trades yet (journey): ₹0 everywhere, a flat week. */
+  zero?: boolean
 }
 
-export function TotalReturnsCard({ period, onPeriod, unit, onUnit, daysHidden, onDaysHidden, onAnalysis }: Props) {
-  const { unrealised, realised } = periodTotals[period]
+export function TotalReturnsCard({ period, onPeriod, unit, onUnit, daysHidden, onDaysHidden, onAnalysis, zero = false }: Props) {
+  const { unrealised, realised } = zero ? { unrealised: 0, realised: 0 } : periodTotals[period]
   const total = unrealised + realised
   return (
     <Card surface="primary" className={styles.totalCard}>
@@ -17371,7 +17408,8 @@ export function TotalReturnsCard({ period, onPeriod, unit, onUnit, daysHidden, o
         <Stack direction="horizontal" align="center" justify="between" gap="08" className={styles.footer}>
           <Stack direction="horizontal" align="center" gap="08">
             <Stack as="ul" direction="horizontal" gap="04" className={styles.days} aria-label={t('positions.week')}>
-              {weekDays.map((d) => {
+              {weekDays.map((d0) => {
+                const d = zero ? { ...d0, pnl: undefined } : d0
                 const key = daysHidden || d.pnl === undefined ? 'positions.week.none' : d.pnl < 0 ? 'positions.week.loss' : 'positions.week.profit'
                 return <li key={d.label} className={styles.day} data-tone={daysHidden || d.pnl === undefined ? undefined : tone(d.pnl)} aria-label={t(key, { day: d.label })}>{d.day}</li>
               })}
@@ -17386,8 +17424,8 @@ export function TotalReturnsCard({ period, onPeriod, unit, onUnit, daysHidden, o
 }
 
 /** One line under the tabs: "Total Returns  -₹3,559.71" on a wash of the result's colour. */
-export function CollapsedTotal({ period, unit }: { period: Period; unit: Unit }) {
-  const { unrealised, realised } = periodTotals[period]
+export function CollapsedTotal({ period, unit, zero = false }: { period: Period; unit: Unit; zero?: boolean }) {
+  const { unrealised, realised } = zero ? { unrealised: 0, realised: 0 } : periodTotals[period]
   const total = unrealised + realised
   return (
     <Stack direction="horizontal" align="center" justify="between" gap="08" className={styles.collapsed} data-tone={tone(total)}>
@@ -18533,6 +18571,7 @@ import { msFilterAlt, msBookmark, msRefresh, msSearch, msSettings } from '@l3/ic
 import { OrderDateGroups } from '../../../../shared/ui/OrderDateGroups'
 import { Screen } from '../../../../shared/ui/Screen'
 import { TopBarAction, walletIcon } from '../../../../shared/ui/TopBarAction'
+import { useInrJourney } from '../../../../shared/userStatus'
 import { FnoNav } from '../../components/FnoNav'
 import { HeroIndexCards } from '../../components/HomeTopV2'
 import { DetailSheet } from '../../sheets/HomeSheets'
@@ -18562,6 +18601,8 @@ type Props = {
   scrolled?: boolean
   onHome: () => void
   onFno: () => void
+  /** Complete KYC (the empty states' action while the user's KYC isn't done) → the KYC flow. */
+  onKyc?: () => void
   onChain: () => void
   onScalper: () => void
   onSearch: () => void
@@ -18608,7 +18649,12 @@ const COACH_COPY = {
   residue: ['coach.residue.heading', 'coach.residue.body'],
 } as const
 
-export function Positions({ tab: initialTab = 'positions', ordersView: initialView = 'history', scrolled, onHome, onFno, onChain, onScalper, onSearch, onWallet, onWatchlist, onTpsl, avg = false, avgTpsl = true, avgExpanded = false, avgExited = false, journey = false, residue, exitOption = false, sellLots = false, onOpenPosition, onOrder }: Props) {
+export function Positions({ tab: initialTab = 'positions', ordersView: initialView = 'history', scrolled, onHome, onFno, onKyc = () => {}, onChain, onScalper, onSearch, onWallet, onWatchlist, onTpsl, avg = false, avgTpsl = true, avgExpanded = false, avgExited = false, journey = false, residue, exitOption = false, sellLots = false, onOpenPosition, onOrder }: Props) {
+  // The page follows the journey (9 Dec, the user: "treat it like a real app"): until the user has trades there are no
+  // positions or orders — Total returns ₹0, empty states. The demo screens that are about a position (Avg, residue, sell
+  // lots, exit options) keep their sample.
+  const journeyStep = useInrJourney()
+  const noTrades = journeyStep !== 'trading' && !avg && !residue && !sellLots && !exitOption
   const root = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
   const [tab, setTab] = useState<PositionsTab>(initialTab)
@@ -18627,7 +18673,8 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
   const withJourney = (ps: FnoPosition[]) => { const j = journey ? journeyPosition() : null; return j ? [j, ...ps] : ps }
   // The page's own positions carry this session's buys (Buy More) and option-chain sells.
   const held = (p: FnoPosition) => withSells(withBuys(p))
-  const [list, setList] = useState<FnoPosition[]>(() => withJourney(withResidue(avg ? avgList(avgTpsl, avgExited) : positions.map(held))))
+  const base = () => (noTrades ? [] : positions.map(held))
+  const [list, setList] = useState<FnoPosition[]>(() => withJourney(withResidue(avg ? avgList(avgTpsl, avgExited) : base())))
   // Prototype controls (the page itself, not a sample screen): the residue design drawn (the floating pill), and
   // Refresh restarts the flow.
   const [design, setDesign] = useState<ResidueVersion | null>(() => residue ?? residueDesign())
@@ -18654,7 +18701,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
   const restart = () => {
     setLoaded(null); setDesign(null)
     restartPositions()
-    setList(positions.map(held)); setOpen(null); setCoach(null); setBanner(null)
+    setList(base()); setOpen(null); setCoach(null); setBanner(null)
     root.current?.parentElement?.scrollTo({ top: 0, behavior: 'smooth' })
   }
   // Just back from selling on the option chain: that position's card opens, its residue slides in, then its coach mark.
@@ -18705,12 +18752,12 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
   const coachNext = () => (coach?.kind === 'avg' && coach.step < 2 ? setCoach({ ...coach, step: coach.step + 1 }) : endCoach())
   // The Avg position screens are one page: picking another resets the card to that screen's start state.
   useEffect(() => {
-    const next = withJourney(withResidue(avg ? avgList(avgTpsl, avgExited) : positions.map(held)))
+    const next = withJourney(withResidue(avg ? avgList(avgTpsl, avgExited) : base()))
     setList(next)
     const id = next.find((p) => p.orders)?.id ?? null
     setOpen(avgExpanded || residue || sellLots ? id : arrived && next.find((p) => p.id === arrived)?.orders ? arrived : null)
     setSelling(null); setSellSheet(null)
-  }, [avg, avgTpsl, avgExpanded, avgExited, journey, residue, sellLots]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [avg, avgTpsl, avgExpanded, avgExited, journey, residue, sellLots, noTrades]) // eslint-disable-line react-hooks/exhaustive-deps
   // Exit in place: the card has already shown the green "exited" band; the data follows (the last order → Exited card).
   const exitOne = (p: FnoPosition, orderId: string) => setList((ps) => ps.map((x) => (x.id === p.id ? exitOrder(x, orderId) : x)))
   const exitWhole = (p: FnoPosition) => setList((ps) => ps.map((x) => (x.id === p.id ? exitAll(x) : x)))
@@ -18759,8 +18806,11 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
   // Running positions always come first, above every exited one; each group keeps its own order.
   const shown = list.filter((p) => segment === 'all' || p.segment === segment).sort((a, b) => Number(isExited(a)) - Number(isExited(b)))
   const canExitAll = shown.some((p) => !isExited(p))
+  const zeroReturns = noTrades && list.length === 0
+  // The empty states' action: Complete KYC while KYC isn't done, otherwise Explore F&O.
+  const emptyAction = <Button variant="primary" size="sm" onClick={journeyStep === 'kyc' ? onKyc : onFno}>{t(journeyStep === 'kyc' ? 'journey.completeKyc' : 'positions.empty.button')}</Button>
   const refresh = () => { if (plainPage) restart(); setRefreshed(true) }
-  const shownOrders = orders.filter((o) => (view === 'open' ? isOpenOrder(o) : !isOpenOrder(o)))
+  const shownOrders = (noTrades ? [] : orders).filter((o) => (view === 'open' ? isOpenOrder(o) : !isOpenOrder(o)))
 
   // Laid out as the stocks Portfolio → Orders header: the pills 12 above and 8 below, then the list's name with the round
   // filter button (12 above and below), 16 at the sides.
@@ -18796,7 +18846,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
             <Stack gap="00">
               <Tabs appearance="underline" aria-label={t('positions.sections')} value={tab} onChange={(v) => pickTab(v as PositionsTab)}
                 items={(['positions', 'orders'] as const).map((v) => ({ value: v, label: t(`positions.tab.${v}`) }))} />
-              {tab === 'positions' && collapsed && <CollapsedTotal period={period} unit={unit} />}
+              {tab === 'positions' && collapsed && <CollapsedTotal period={period} unit={unit} zero={zeroReturns} />}
               {tab === 'orders' && ordersControls}
             </Stack>
           }
@@ -18838,7 +18888,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
           <Stack gap="00" className={styles.top}>
             <Section paddingInline="16" paddingBlock="16">
               <div ref={card}>
-                <TotalReturnsCard period={period} onPeriod={setPeriod} unit={unit} onUnit={() => setUnit(unit === 'inr' ? 'percent' : 'inr')} daysHidden={daysHidden} onDaysHidden={() => setDaysHidden(!daysHidden)} onAnalysis={() => setDetail(t('positions.analysis'))} />
+                <TotalReturnsCard zero={zeroReturns} period={period} onPeriod={setPeriod} unit={unit} onUnit={() => setUnit(unit === 'inr' ? 'percent' : 'inr')} daysHidden={daysHidden} onDaysHidden={() => setDaysHidden(!daysHidden)} onAnalysis={() => setDetail(t('positions.analysis'))} />
               </div>
             </Section>
             {/* The white body rises over the grey top with rounded corners (live app): Market Indices, then Your Positions. */}
@@ -18889,7 +18939,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
                     ))}
                   </Stack>
                 ) : (
-                  <EmptyState title={t('positions.empty.title')} description={t('positions.empty.text')} action={<Button variant="primary" size="sm" onClick={onFno}>{t('positions.empty.button')}</Button>} />
+                  <EmptyState title={t('positions.empty.title')} description={t(journeyStep === 'kyc' ? 'journey.positionsEmpty.kycText' : 'positions.empty.text')} action={emptyAction} />
                 )}
               </Section>
             </Section>
@@ -18899,7 +18949,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
             {shownOrders.length ? (
               <OrderDateGroups key={view} orders={shownOrders} dayOf={(o) => o.day} label={t('orders.list')} renderCard={(o) => <OrderCard order={o} onOpen={() => (onOrder ? onOrder(o) : setDetail(o.name))} />} />
             ) : (
-              <EmptyState title={t('orders.empty.title')} description={t('orders.empty.text')} />
+              <EmptyState title={t(noTrades && view === 'history' ? 'journey.ordersEmpty.historyTitle' : 'orders.empty.title')} description={t(journeyStep === 'kyc' ? 'journey.positionsEmpty.kycText' : noTrades && view === 'history' ? 'journey.ordersEmpty.historyText' : 'orders.empty.text')} action={noTrades ? emptyAction : undefined} />
             )}
           </Section>
         )}
@@ -18931,7 +18981,7 @@ import { Overview } from '../components/Overview'
 import { PnlHero, ProductTabsV2, ScrollTicker, TopBarV2 } from '../components/HomeTopV2'
 import { KycCard, kycCardFor } from '../components/KycCard'
 import { KycBlockedSheet, type BlockedStep } from '../sheets/KycBlockedSheet'
-import { useFnoKyc, useUserStatus } from '../../../shared/userStatus'
+import { useFnoKyc, useInrJourney, useUserStatus } from '../../../shared/userStatus'
 import { BannerCarousel, ReferralBanner } from '../components/BannerCarousel'
 import referralBanner from '../assets/banners/referral.webp'
 import { TradingChart } from '../components/TradingChart'
@@ -18943,7 +18993,7 @@ import { TrendInfoSheet } from '../commodities/sheets/TrendInfoSheet'
 import { CommodityTabIcon } from '../components/CommodityTabIcon'
 import { StrategiesFeed } from '../strategies/components/StrategiesFeed'
 import type { Segment } from '../strategies/data'
-import { watchlists, type Contract } from '../data'
+import { watchlists, type Contract, type Watchlist } from '../data'
 import { t } from '../copy'
 import equity from '../assets/equity.svg'
 import commodities from '../assets/commodities.svg'
@@ -18990,7 +19040,10 @@ export function Home({ equityHint, product = 'equity', segment = 'equity', picke
   const root = useRef<HTMLDivElement>(null)
   const [modal, setModal] = useState<Modal | null>(picker ? { kind: 'picker', segment: picker } : null)
   const [instrument, setInstrument] = useState('Gold')
-  const [lists, setLists] = useState(watchlists)
+  // Watchlists follow the journey (9 Dec): a user who hasn't funded the account has none yet; the sample lists are for funded / trading.
+  const journey = useInrJourney()
+  const [custom, setCustom] = useState<Watchlist[]>([])
+  const lists = journey === 'funded' || journey === 'trading' ? [...watchlists, ...custom] : custom
   const [created, setCreated] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   // The product tabs are stuck under the top bar: their row takes the scrolled top bar's colour.
@@ -19092,7 +19145,7 @@ export function Home({ equityHint, product = 'equity', segment = 'equity', picke
     const target = root.current?.querySelector(`[data-fno="${scrollTo}"]`)
     if (body && target && scrollTo !== 'top') body.scrollTop += target.getBoundingClientRect().top - under(body)
   }, [scrollTo])
-  const sheet = modal?.kind === 'detail' ? <DetailSheet title={modal.title} contract={modal.contract} onClose={close} /> : modal?.kind === 'choice' ? <ChoiceSheet {...modal} onClose={close} /> : modal?.kind === 'picker' ? <ContractPickerSheet segment={modal.segment} value={instrument} onPick={setInstrument} onClose={close} /> : modal?.kind === 'kycBlocked' ? <KycBlockedSheet step={modal.step} onClose={close} onExplore={onExploreStocks} onRetry={onKyc} /> : modal?.kind === 'trend' ? <TrendInfoSheet contract={modal.contract} onClose={close} /> : modal?.kind === 'create' ? <CreateWatchlistSheet onClose={close} onCreate={(name) => { setLists((ls) => [...ls, { id: `custom-${ls.length}`, name, count: 0 }]); close(); setCreated(true) }} /> : undefined
+  const sheet = modal?.kind === 'detail' ? <DetailSheet title={modal.title} contract={modal.contract} onClose={close} /> : modal?.kind === 'choice' ? <ChoiceSheet {...modal} onClose={close} /> : modal?.kind === 'picker' ? <ContractPickerSheet segment={modal.segment} value={instrument} onPick={setInstrument} onClose={close} /> : modal?.kind === 'kycBlocked' ? <KycBlockedSheet step={modal.step} onClose={close} onExplore={onExploreStocks} onRetry={onKyc} /> : modal?.kind === 'trend' ? <TrendInfoSheet contract={modal.contract} onClose={close} /> : modal?.kind === 'create' ? <CreateWatchlistSheet onClose={close} onCreate={(name) => { setCustom((c) => [...c, { id: `custom-${lists.length}`, name, count: 0 }]); close(); setCreated(true) }} /> : undefined
   // F&O home is V2 (the Stocks home's top: top bar, underline product tabs, P&L hero with the ticker). V1 (the old Header
   // and its own top) is archived (1 Dec, user): no setting any more; its branches stay below, switched off.
   const v2: boolean = true
@@ -19546,6 +19599,7 @@ export function Home({ equityHint, product = 'equity', segment = 'equity', picke
 ### `src/flows/fno/screens/Scalper.tsx`
 
 ```tsx
+import { useInrBalance, useInrJourney } from '../../../shared/userStatus'
 import { useMemo, useState } from 'react'
 import { Button } from '@l3/components/Button'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
@@ -19563,7 +19617,7 @@ import { PositionOverlay } from '../components/PositionOverlay'
 import { TradingPane, type PaneLine, type TradingPaneProps } from '../components/TradingPane'
 import { useLiveInstrument } from '../components/useLiveInstrument'
 import { t } from '../copy'
-import { breakevenPrice, defaultChartSettings, OPTION_TICK, SCALPER_TP_SL_GAP, scalperOption, scalperPnl, scalperSpot, scalperZingSignals, type ChartSettings, type ScalperInstrument, type ScalperPosition } from '../data'
+import { breakevenPrice, defaultChartSettings, OPTION_TICK, SCALPER_TP_SL_GAP, scalperOption, scalperPnl as dayPnl, scalperSpot, scalperZingSignals, type ChartSettings, type ScalperInstrument, type ScalperPosition } from '../data'
 import { AddStrategiesSheet, type StrategyList } from '../sheets/AddStrategiesSheet'
 import { BreakevenSheet } from '../sheets/BreakevenSheet'
 import { ChartToolsSheet, type ToolsSection } from '../sheets/ChartToolsSheet'
@@ -19585,6 +19639,9 @@ type ScalperProps = {
   onApplyIndicator?: (name: string) => void
   /** An open position on the option chart (TP / SL pills, the breakeven line). Default: none — Buy opens one. */
   initialPosition?: ScalperPosition
+  /** Buy while KYC isn't done → the KYC flow; Buy the wallet can't cover → the wallet. */
+  onKyc?: () => void
+  onAddMoney?: () => void
   /** Open with How breakeven works up, the chart-tools sheet on Settings, or Zing signals (the Active chip). */
   initialSheet?: 'breakeven' | 'settings' | 'signals' | 'strategies'
   /** Add more strategies: the list it opens on (Strategies / Favourites). */
@@ -19596,6 +19653,8 @@ type ScalperProps = {
 }
 
 const LOT = 65
+/** What selling one unit blocks (sample: ₹1,57,436.49 for the 65-unit lot). */
+const SELL_REQ_PER_UNIT = 157436.49 / LOT
 
 /**
  * Scalper (ScalpPro on F&O home) — the live app's trading workspace, rebuilt in L3:
@@ -19605,7 +19664,12 @@ const LOT = 65
  * - the order dock: Market / Limit-Trigger, Buy at Mkt · quantity in lots · Sell at Mkt, the margin each needs.
  * The spot pane's "add" button opens the chart-tools sheet (indicators). Prices are sample data.
  */
-export function Scalper({ onBack, createdIndicator, openIndicators, initialIndicator, onCreateIndicator, onApplyIndicator, initialPosition, initialSheet, initialSignals, initialStrategyList, initialStrategies = [] }: ScalperProps) {
+export function Scalper({ onBack, createdIndicator, openIndicators, initialIndicator, onCreateIndicator, onApplyIndicator, initialPosition, initialSheet, initialSignals, initialStrategyList, initialStrategies = [], onKyc, onAddMoney }: ScalperProps) {
+  // Money and P&L follow the journey (9 Dec, the user): the wallet is the app's one ₹ balance; the day's P&L (strategy tab and Zing
+  // chip) is ₹0 until the user has trades; a Buy the wallet can't cover goes to Complete KYC / Add money instead of opening a position.
+  const journey = useInrJourney()
+  const balance = useInrBalance()
+  const scalperPnl = journey === 'trading' ? dayPnl : 0
   /** Add more strategies (the tab bar's last tab): the sheet, the strategies applied from it, and the tab that's up. */
   const [strategiesOpen, setStrategiesOpen] = useState(initialSheet === 'strategies')
   const [strategies, setStrategies] = useState<string[]>(initialStrategies)
@@ -19636,6 +19700,8 @@ export function Scalper({ onBack, createdIndicator, openIndicators, initialIndic
   /** Buy at Mkt: opens a position at the last price with a TP and SL 10 either side (or adds to the open one, averaging
    * the entry). The first buy ever opens How breakeven works. */
   const buy = () => {
+    if (journey === 'kyc' && onKyc) { onKyc(); return }
+    if (last * quantity > balance && onAddMoney) { onAddMoney(); return }
     if (position) {
       setPosition({ ...position, entry: round2((position.entry * position.quantity + last * quantity) / (position.quantity + quantity)), quantity: position.quantity + quantity })
     } else {
@@ -19672,7 +19738,7 @@ export function Scalper({ onBack, createdIndicator, openIndicators, initialIndic
             <Button variant="ghost" size="sm" iconLeft={<Icon icon={msArrowBack} />} aria-label={t('scalper.back')} onClick={onBack} className={styles.back} />
             <Tabs aria-label={t('scalper.strategies')} appearance="ribbon" size="md" value={strategyTab} onChange={setStrategyTab} items={[
               // All: the day's P&L across the strategies, in a Tag after the label (live app).
-              { value: 'all', label: t('scalper.all'), badge: <Tag size="sm" variant="tertiary" color={scalperPnl < 0 ? 'loss' : 'profit'}>{money(scalperPnl)}</Tag> },
+              { value: 'all', label: t('scalper.all'), badge: <Tag size="sm" variant="tertiary" color={scalperPnl === 0 ? 'neutral' : scalperPnl < 0 ? 'loss' : 'profit'}>{money(scalperPnl)}</Tag> },
               // A strategy: its mascot avatar, the name and a close mark (live app).
               ...strategies.map((name) => ({ value: name, label: name, iconLeft: <img src={mascot} alt="" className={styles.tabAvatar} />, iconRight: <Icon icon={msClose} size={16} /> })),
             ]} className={styles.strategies} />
@@ -19694,7 +19760,7 @@ export function Scalper({ onBack, createdIndicator, openIndicators, initialIndic
                 <span className={styles.count}>{scalperZingSignals}</span>
               </span>
               <span className={styles.pnlPill} aria-hidden="true">
-                {t('scalper.pnl')} <span className={scalperPnl < 0 ? styles.down : styles.up}>{money(scalperPnl)}</span>
+                {t('scalper.pnl')} <span className={scalperPnl === 0 ? undefined : scalperPnl < 0 ? styles.down : styles.up}>{money(scalperPnl)}</span>
               </span>
             </button>
           </nav>
@@ -19714,15 +19780,15 @@ export function Scalper({ onBack, createdIndicator, openIndicators, initialIndic
           <div className={styles.order}>
             <div className={styles.side}>
               <Button variant="buy" size="sm" fullWidth className={styles.buy} onClick={buy}>{t('scalper.buy')}</Button>
-              <span className={styles.req}>{t('scalper.required', { amount: '₹7,059.75' })}</span>
+              <span className={styles.req}>{t('scalper.required', { amount: `₹${inr(last * quantity)}` })}</span>
             </div>
             <div className={styles.qty}>
               <Stepper label={t('scalper.quantity')} value={quantity} onChange={setQuantity} min={LOT} step={LOT} size="lg" sublabel={t('scalper.lots', { count: quantity / LOT })} />
-              <span className={styles.funds}>{t('scalper.funds', { amount: '₹-39.96' })}</span>
+              <span className={styles.funds}>{t('scalper.funds', { amount: `₹${inr(balance)}` })}</span>
             </div>
             <div className={styles.side}>
               <Button variant="sell" size="sm" fullWidth className={styles.sell} onClick={sell}>{t('scalper.sell')}</Button>
-              <span className={styles.req}>{t('scalper.required', { amount: '₹1,57,436.49' })}</span>
+              <span className={styles.req}>{t('scalper.required', { amount: `₹${inr(SELL_REQ_PER_UNIT * quantity)}` })}</span>
             </div>
           </div>
         </div>
@@ -19873,7 +19939,7 @@ function ChartPanel({ instrument, lines, applied = 0, refresh, onTools, overlay,
 
 const inr = (v: number) => v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 /** Signed rupees, "−₹842.50" / "+₹842.50". */
-const money = (v: number) => `${v < 0 ? '−' : '+'}₹${inr(Math.abs(v))}`
+const money = (v: number) => (v === 0 ? `₹${inr(0)}` : `${v < 0 ? '−' : '+'}₹${inr(Math.abs(v))}`)
 
 /** Exponential moving average of the closes — the applied indicator's illustrative lines. */
 function ema(candles: ChartCandle[], period: number) {
@@ -20057,6 +20123,7 @@ function markBreakevenIntroSeen() {
 ### `src/flows/fno/sheets/AddStrategiesSheet.tsx`
 
 ```tsx
+import { useInrJourney } from '../../../shared/userStatus'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BottomSheetHeader } from '@l3/components/BottomSheet'
 import { NavIcon } from '@l3/components/BottomNavbar/NavIcon'
@@ -20079,7 +20146,7 @@ import { lmSwitchArrowVertical } from '@l3/icons/lemonnade'
 import { inr } from '../../../shared/data/format'
 import { Sheet, StackedSheet } from '../../../shared/ui/Sheet'
 import { t } from '../copy'
-import { marketCommodities, sheetStrategies, strategiesTotalPnl, strategyIndices, type StrategyIndex } from '../strategies/data'
+import { marketCommodities, sheetStrategies, strategiesTotalPnl as sampleStrategiesPnl, strategyIndices, type StrategyIndex } from '../strategies/data'
 import signalIcon from '../assets/strategies/active-signal-icon.png'
 import { StrategySheetCard } from './StrategySheetCard'
 import { equityContracts } from '../commodities/data'
@@ -20256,6 +20323,8 @@ export function AddStrategiesSheet({ applied, onApply, onRemove, onClose, initia
   const [filterEl, setFilterEl] = useState<HTMLDivElement | null>(null)
   const filterEdges = useScrollEdges(filterEl, `${segment}`)
 
+  // The user's P&L from applied strategies exists only once they have trades (9 Dec, the user: follow the journey).
+  const strategiesTotalPnl = useInrJourney() === 'trading' ? sampleStrategiesPnl : 0
   const newCount = sheetStrategies.filter((s) => s.isNew).length
   const shown = sheetStrategies.filter((s) => s.index === index && (list === 'strategies' || favourites.has(s.id)))
 
@@ -20273,8 +20342,8 @@ export function AddStrategiesSheet({ applied, onApply, onRemove, onClose, initia
           infoLabel={t('addStrategies.about')}
           trailing={
             <Stack direction="horizontal" gap="08" align="center">
-              <Tag variant="tertiary" color={strategiesTotalPnl < 0 ? 'error' : 'success'} size="md">
-                {t('addStrategies.pnl', { amount: `${strategiesTotalPnl < 0 ? '-' : '+'}${inr(Math.abs(strategiesTotalPnl))}` })}
+              <Tag variant="tertiary" color={strategiesTotalPnl === 0 ? 'neutral' : strategiesTotalPnl < 0 ? 'error' : 'success'} size="md">
+                {t('addStrategies.pnl', { amount: `${strategiesTotalPnl === 0 ? '' : strategiesTotalPnl < 0 ? '-' : '+'}${inr(Math.abs(strategiesTotalPnl))}` })}
               </Tag>
               {/* Prototype: search has no screen of its own yet; the real app opens a search field over the list.
                   Shown on every tab, Markets too. */}
@@ -21940,6 +22009,7 @@ function Rotating({ items }: { items: { picture: ReactNode; glow?: boolean; line
 ### `src/flows/fno/sheets/SignalsSheet.tsx`
 
 ```tsx
+import { useInrJourney } from '../../../shared/userStatus'
 import { useState, type MouseEvent, type ReactNode } from 'react'
 import { Avatar } from '@l3/components/Avatar'
 import { Badge } from '@l3/components/Badge'
@@ -22030,6 +22100,8 @@ const quick: Record<Exclude<SignalsChip, 'yours'>, (s: ZingSignal) => boolean> =
  *   Strategies). Apply saves the choices as Your filter and selects it; Cancel drops them.
  */
 export function SignalsSheet({ initial = {}, onClose }: { initial?: SignalsSheetState; onClose: () => void }) {
+  // The user's own P&L on the signals follows the journey (9 Dec): ₹0 until they have trades. The signals themselves are the market's.
+  const trading = useInrJourney() === 'trading'
   const [saved, setSaved] = useState<SignalFilter | null>(initial.saved ?? null)
   const [chip, setChip] = useState<SignalsChip>(initial.chip ?? (initial.saved ? 'yours' : 'all'))
   const [filter, setFilter] = useState<FilterSection | null>(initial.filter ?? null)
@@ -22104,8 +22176,8 @@ export function SignalsSheet({ initial = {}, onClose }: { initial?: SignalsSheet
     </div>
   )
   const totalTag = (
-    <Tag size="md" variant="tertiary" color="profit">
-      <span className={styles.totalLabel}>{t('signals.totalPnl')}</span> {t('signals.plus', { amount: formatInr(signalsTotalPnl, 0) })}
+    <Tag size="md" variant="tertiary" color={trading ? 'profit' : 'neutral'}>
+      <span className={styles.totalLabel}>{t('signals.totalPnl')}</span> {trading ? t('signals.plus', { amount: formatInr(signalsTotalPnl, 0) }) : formatInr(0, 0)}
     </Tag>
   )
   const activeTitle = t('signals.active', { count: shown.length })
@@ -22160,6 +22232,7 @@ function MarketTags({ signal }: { signal: ZingSignal }) {
 
 /** One signal: who sent it, where and how good it is, View; the trade under a line. */
 function SignalCard({ signal, order = 0, strip = true }: { signal: ZingSignal; order?: number; strip?: boolean }) {
+  const trading = useInrJourney() === 'trading'
   return (
     <SignalStrip signal={signal} show={strip} logo={signal.commodity ? commodityLogos[signal.commodity] : ''} order={order}>
     <Card className={styles.signalCard}>
@@ -22176,7 +22249,7 @@ function SignalCard({ signal, order = 0, strip = true }: { signal: ZingSignal; o
                     <Tag size="sm" variant="tertiary" color="neutral" className={styles.greyTag}>{t('signals.winRate')} <b className={styles.up}>{t('signals.percent', { value: signal.winRate })}</b></Tag>
                   </>
                 ) : (
-                  <Tag size="sm" variant="tertiary" color="profit"><span className={styles.pnlLabel}>{t('signals.pnl')}</span> {t('signals.plus', { amount: formatInr(signal.pnl ?? 0, 2) })}</Tag>
+                  <Tag size="sm" variant="tertiary" color={trading ? 'profit' : 'neutral'}><span className={styles.pnlLabel}>{t('signals.pnl')}</span> {trading ? t('signals.plus', { amount: formatInr(signal.pnl ?? 0, 2) }) : formatInr(0, 2)}</Tag>
                 )}
               </Stack>
             </Stack>
@@ -23985,6 +24058,48 @@ export function makeCopy<Copy extends Record<string, string>>(flow: string, copy
     return vars ? template.replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m)) : template
   }
 }
+```
+
+### `src/shared/data/brokerageOffer.ts`
+
+```ts
+/**
+ * First-deposit offer (4 Dec, PM brief "deposit nudge"): once the Lemonn KYC is done, adding money to the wallet earns
+ * free brokerage worth the deposit, 100% (add ₹5,000 → ₹5,000 of brokerage you won't pay, 250 orders at ₹20; 8 Dec, the
+ * user: was 120%).
+ * It is not cash: it can't be withdrawn or invested, it only cancels brokerage fees. Shared by the Stocks home (the
+ * offer card) and Add money (the deposit), which keeps the picked amount and repeats the offer.
+ *
+ * Sample numbers — prod would read the tiers, ratio and the user's per-order brokerage from the offer API.
+ */
+
+/** The amounts the card offers (₹). */
+export const offerTiers = [2000, 5000, 10000, 25000] as const
+/** The one picked to start with. */
+export const offerDefault = 5000
+/** The smallest suggested amount. Not a minimum for the reward any more (7 Dec): Add money's offer panel and the
+ *  V2 / V3 banners still say "from ₹2,000". */
+export const offerMinimum = offerTiers[0]
+/** Free brokerage per ₹1 added. */
+export const OFFER_RATIO = 1 // 100% (8 Dec, the user; was 1.2)
+/** Brokerage per order (₹), to turn the free brokerage into a count of orders. */
+export const BROKERAGE_PER_ORDER = 20
+
+/** Free brokerage (₹) for adding `amount`: every deposit earns it, no minimum (7 Dec, the user). */
+export const freeBrokerageFor = (amount: number) => Math.round(Math.max(0, amount) * OFFER_RATIO)
+/** About how many orders it covers. */
+export const freeOrdersFor = (amount: number) => Math.floor(freeBrokerageFor(amount) / BROKERAGE_PER_ORDER)
+/** Orders the welcome reward discounts (9 Dec, PM copy on the reward ticket: "1000 discounted orders"). */
+export const DISCOUNTED_ORDERS = 1000
+/** Free orders for every ₹1,000 added (50): the home banners say it this way, so no one is asked for a fixed amount. */
+export const ordersPerThousand = Math.floor((1000 * OFFER_RATIO) / BROKERAGE_PER_ORDER)
+
+// The amount picked on the card, handed to Add money (one screen to the next in the prototype).
+let picked: number | undefined
+/** No amount (the V2 / V3 banners' Add money): Add money starts empty. */
+export const pickOfferAmount = (amount?: number) => { picked = amount }
+/** The amount picked on the offer card (Add money starts at it), if the user came from the card. */
+export const offerAmount = () => picked
 ```
 
 ### `src/shared/data/companies.ts`
@@ -48393,6 +48508,20 @@ export const otherBank: LinkedBank = { id: 'sbi', bank: 'State Bank of India', a
 export const INSTANT_BALANCE = 149
 ```
 
+### `src/shared/data/wallet.ts`
+
+```ts
+/**
+ * The ₹ wallet's sample balance for a user with money (9 Dec, the user: one balance for the whole app). Every screen that
+ * shows the balance — the INR wallet, Add money's "available", the Indian order pad's "Balance", F&O's "Avail." and
+ * option-chain "Balance", Profile — reads it through useInrBalance() (shared/userStatus), which gives ₹0 before the first
+ * deposit and the deposit itself right after it.
+ */
+export const INR_BALANCE = 52040
+/** Of it, what can be withdrawn today (the rest is from today's sells, which settle T+1). */
+export const INR_WITHDRAWABLE = 48210.75
+```
+
 ### `src/shared/marketStatus.ts`
 
 ```ts
@@ -51084,9 +51213,16 @@ export function UsBanner({ copy, onOpen, inset = true }: { copy: UsBannerCopy; o
   white-space: nowrap;
 }
 
-/* Icon only (9 Dec, the user): the orb in a circle, 4 all round. */
+/* Icon only (9 Dec, the user: "match the size of the other icons, a plain background, the same border as the other
+   buttons"): the top bar's round action (TopBarAction: 38 circle, border/light, tertiary surface), the orb centred in it
+   and unchanged. */
 .entry[data-icon-only] {
-  padding: var(--l3-spacing-04);
+  justify-content: center;
+  width: var(--app-stocks-topbar-control);
+  height: var(--app-stocks-topbar-control);
+  padding: 0;
+  border-color: var(--l3-border-light);
+  background: var(--l3-surface-primary);
 }
 ```
 
@@ -51705,6 +51841,8 @@ export function useSwipeBetween({ canGo, onSwitch, page, area, slides, fades, fo
 import type { FlowOption } from '../flows/types'
 import { setFlowOption, useFlowOption } from './prototype'
 import { linkedBanks, otherBank, type LinkedBank } from './data/user'
+import { INR_BALANCE, INR_WITHDRAWABLE } from './data/wallet'
+import { offerDefault as FIRST_DEPOSIT } from './data/brokerageOffer'
 
 /** The settings' owner in the preview (as a flow id: where the picks are remembered). */
 export const USER_STATUS = 'app'
@@ -51729,6 +51867,10 @@ const BANK_SCREENS = ['deposit-01', 'deposit-06', 'deposit-07', 'deposit-08', 'd
 const FNO_HOME_SCREENS = ['fno-01', 'fno-08', 'fno-15', 'fno-16']
 
 const STATUS_SCREENS = ['stocks-01', 'stocks-09', 'stocks-10', 'stocks-13', 'stocks-14', 'stocks-15', 'stocks-16', 'stocks-17', 'stocks-19', 'stocks-20', 'stocks-21', 'us-stocks-13', 'us-stocks-53', 'us-stocks-54']
+
+/** Screens whose money, trades or buttons follow the Indian journey (useInrJourney): homes, wallet, add money, order pads,
+ *  F&O positions, Profile. The money and trades settings float beside the phone there. */
+const INR_SCREENS = ['stocks-01', 'stocks-12', 'fno-01', 'fno-08', 'fno-15', 'fno-16', 'fno-48', 'deposit-01', 'deposit-09', 'us-stocks-33', 'us-stocks-34', 'us-stocks-47', 'us-stocks-53', 'profile-01', 'market-11', 'dash-01']
 
 /** The app-level user status settings. */
 export const userStatusOptions: FlowOption[] = [
@@ -51788,12 +51930,29 @@ export const userStatusOptions: FlowOption[] = [
     // Indian stocks in Portfolio (26 Nov, user: developers need every empty state). Empty = no Indian holdings, no open
     // orders, no SIPs and no order history: Holdings shows its empty state and ₹0 on the IN P&L card, and each Orders
     // list (Open, SIP, History) its own. Positions are always empty in the prototype.
+    // 9 Dec, the user ("treat it like a real app"): one of the four steps every Indian screen follows (see useInrJourney):
+    // F&O positions and orders, Stocks holdings, a stock page's "Your holdings", watchlists, DASH. Only counts once there
+    // is money (a user with ₹0 has no trades).
     id: 'inPortfolio',
     group: 'User status',
-    label: 'Indian stocks',
-    values: [{ value: 'some', label: 'Holdings & orders' }, { value: 'none', label: 'Empty' }],
+    label: 'Indian trades',
+    values: [{ value: 'some', label: 'Holdings, positions & orders' }, { value: 'none', label: 'None yet' }],
     default: 'some',
-    floatOn: ['us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92', 'us-stocks-100'],
+    floatOn: [...INR_SCREENS, 'us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92', 'us-stocks-100'],
+  },
+  {
+    // Money in the ₹ wallet (9 Dec, the user): ₹0 (never added) → the first deposit credited (the brokerage waiver lands;
+    // the home celebrates it once) → money in the wallet. Every balance in the app (wallet, Add money, the order pads'
+    // "Balance", F&O "Avail.", Profile) reads useInrBalance(), so they always agree. KYC pending reads as ₹0; a user who
+    // has just finished KYC has not added money yet, so "Has money" reads as ₹0 there too.
+    id: 'inrMoney',
+    group: 'User status',
+    label: 'Money (₹ wallet)',
+    picker: 'dropdown',
+    floatPicker: 'dropdown',
+    values: [{ value: 'none', label: '₹0 · never added' }, { value: 'credited', label: 'First deposit · waiver credited' }, { value: 'funded', label: 'Has money' }],
+    default: 'funded',
+    floatOn: INR_SCREENS,
   },
   {
     // Where the Lemonn KYC is, under "Not active · KYC pending" (4 Dec, the user: every KYC case on the home). Prod's
@@ -51864,18 +52023,49 @@ const journeyOf = (account: string): UsJourney => (account === 'soon' ? 'activat
 export const useUsComingSoon = () => useStatus('account') === 'soon'
 
 /**
- * A new user with no money yet (8 Dec, the user: "the app end to end feels like a new user"): KYC just completed
- * ("User account state: Not active · KYC pending" + "KYC status: Completed"), no first deposit. The INR wallet is ₹0
- * and its Deposit opens the first-deposit claim sheet; Indian stocks are empty. After the first deposit the user is on
- * the normal journey (pick another state).
+ * The Indian side of the account as one step (9 Dec, the user: "treat it like a real app, the logic should work for all
+ * the things"). Every screen with the user's money or trades reads this (or the hooks below) instead of its own sample:
+ * - 'kyc'      KYC not done: ₹0 everywhere, no trades; trading and adding money lead to finishing KYC.
+ * - 'noMoney'  KYC done, never added money: ₹0, no trades; Buy / Deposit become Add money, the first-deposit offer shows.
+ * - 'credited' The first deposit has landed and the brokerage waiver is credited: the deposit in the wallet, no trades yet;
+ *              the home celebrates the waiver once.
+ * - 'funded'   Money in the wallet, no trades yet: empty positions / holdings / orders, ₹0 P&L.
+ * - 'trading'  Money and trades: the full sample data.
  */
-export const useNewUser = () => useStatus('account') === 'kyc' && useStatus('kycStep') === 'completed'
+export type InrJourney = 'kyc' | 'noMoney' | 'credited' | 'funded' | 'trading'
 
-/** True when the user has no Indian holdings or orders ("User status → Indian stocks: Empty", or a new user). */
-export const useInPortfolioEmpty = () => {
-  const newUser = useNewUser()
-  return useStatus('inPortfolio') === 'none' || newUser
+export function inrJourneyOf(account: string, kycStep: string, money: string, trades: string): InrJourney {
+  if (account === 'kyc' && kycStep !== 'completed') return 'kyc'
+  // Just out of KYC ("Completed · success card"): no money yet unless the first deposit was credited.
+  if (account === 'kyc') return money === 'credited' ? 'credited' : 'noMoney'
+  if (money === 'none') return 'noMoney'
+  if (money === 'credited') return 'credited'
+  return trades === 'some' ? 'trading' : 'funded'
 }
+
+export function useInrJourney(): InrJourney {
+  return inrJourneyOf(useStatus('account'), useStatus('kycStep'), useStatus('inrMoney'), useStatus('inPortfolio'))
+}
+
+/** KYC not done yet: trading, adding money and withdrawing lead to finishing KYC. */
+export const useKycPending = () => useInrJourney() === 'kyc'
+
+/** No money in the ₹ wallet yet (KYC pending or done): ₹0 balances, Add money in place of Buy, the first-deposit offer. */
+export const useNewUser = () => { const j = useInrJourney(); return j === 'kyc' || j === 'noMoney' }
+
+/** No Indian holdings, positions or orders yet (anything short of 'trading'). */
+export const useInPortfolioEmpty = () => useInrJourney() !== 'trading'
+
+/** The ₹ wallet's balance for this step: ₹0, the first deposit, or the sample balance. One number for the whole app. */
+export function inrBalanceFor(journey: InrJourney): number {
+  return journey === 'kyc' || journey === 'noMoney' ? 0 : journey === 'credited' ? FIRST_DEPOSIT : INR_BALANCE
+}
+export const useInrBalance = () => inrBalanceFor(useInrJourney())
+/** What can be withdrawn today: all of a fresh deposit; with the sample balance, what has settled (INR_WITHDRAWABLE). */
+export const useInrWithdrawable = () => { const j = useInrJourney(); return j === 'funded' || j === 'trading' ? INR_WITHDRAWABLE : inrBalanceFor(j) }
+
+/** Marks the first deposit as landed (Money added, from the claim): the home then celebrates the credited waiver. */
+export const creditFirstDeposit = () => setFlowOption(USER_STATUS, 'inrMoney', option('inrMoney').default, 'credited')
 
 export type FnoKyc = 'active' | 'notStarted' | 'processing' | 'proofReceived' | 'failed' | 'reset'
 /** Where the user is with F&O / Commodities activation ("User status → F&O & Commodities"). */

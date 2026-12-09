@@ -362,6 +362,7 @@
     "src/shared/data/usShortNames.ts",
     "src/shared/data/usStocks.ts",
     "src/shared/data/user.ts",
+    "src/shared/data/wallet.ts",
     "src/shared/marketStatus.ts",
     "src/shared/money.module.css",
     "src/shared/money.tsx",

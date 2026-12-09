@@ -461,6 +461,9 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
   16 / 24 icon or an Avatar only — event rows are plain buttons laid out with Stack.
 
 ### Changelog
+- 2026-12-09 · WaiverCredited moved to src/shared/ui (with useCountUp; stocks/components/useCountUp re-exports it) so the deposit flow can show it: a first deposit's success is the celebration, not the "Money added" receipt (the user); played once per credit, wherever (markWaiverCelebrated), so Home doesn't replay it after the deposit.
+- 2026-12-09 · Claim sheet ticket ("+₹5,000 free brokerage") in dark theme: deep gold with light gold text (was the light theme's pale gold). New local tokens --app-gold-ticket / --app-gold-ticket-ink. WaiverCredited coin rebuilt as a minted coin: reeded edge for thickness, brushed rim, recessed face with a bevel, embossed mark; pops and settles with a small tilt (no spin).
+- 2026-12-09 — Follows the ₹ journey (useInrJourney): IN holdings read ₹0 with no return before the first trade (Overview HoldingsSummary, Hub, V16 hero); "Your holdings" on a stock page only when trading and the setting is on; Watchlists rail shows a Create watchlist empty state until the user has money; the first-deposit offer (and its takeover) now shows for any KYC-done, ₹0 user, not only KYC status Completed.
 - 2026-12-04 — First-deposit offer (the user: once KYC is done, the top card asks for money and sells the free brokerage): with User status → KYC status Completed, the IN home's card is now `DepositOfferCard` in place of "You're all set". It leads with "₹6,000 free brokerage" (counts up), "≈ 300 orders at ₹0 brokerage", then You add ₹5,000 (stays yours) + You get ₹6,000 (brokerage on us), four amounts (₹2K / 5K / 10K / 25K, 1.2× each, ₹20 an order: `shared/data/brokerageOffer.ts`), Add ₹X (brand) → Add money (deposit-01) at that amount, whose perk line repeats the offer for the amount typed. Free brokerage is never called cash. FLAG: hand-made card (no L3 promo card). Open with the PM: expiry, one deposit or several, segments covered, custom plans, withdrawal soon after.
 - 2026-12-04 — Offer card motion (the user: "add animation"), once when the card is first uncovered (held while a sheet covers Home): lines rise in one after another, the figure counts up from ₹0, "₹20" is struck out and "₹0" pops in, then a light sweeps across. Picking another amount re-counts the figure and pops You add / You get. L3 motion tokens; none of it with reduced motion.
 - 2026-12-04 — First-deposit offer V2, the banner (the user: V1's "You get ₹6,000" reads like money in the wallet; try a quick, catchy banner and leave the details to Add money). Prototype settings → Home → First deposit offer: V2 · Banner (default) / V1 · Card. An inverted banner: "Add ₹5,000, trade 300 orders free" (the count runs up on a lime marker), one line "Your ₹5,000 stays yours to invest. We pay the brokerage.", and three order slips (Order 1 · ₹20 …) struck out under a ₹0 stamp. No ₹ figure for the free brokerage, no amount picker; Add ₹5,000 (brand) → Add money at ₹5,000, whose perk line has the ₹6,000. FLAG: hand-made banner (no L3 promo banner).
@@ -502,6 +505,8 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-09 · Stock page: the NSE / BSE switch beside the advanced-chart button is a Tertiary Small button with the ⇕ icon (was a subtle Select), matching the chart button.
 - 2026-12-09 · **Final: First deposit offer is V5 · Reward story.** V1 · Card, V2 · Dark banner, V3 · Story, V4 · Claim reward and V6 · Coupon reel moved to `archive/` (DepositOfferCard, DepositOfferBanner, DepositOfferStory, DepositClaimCard, DepositCouponReel); the setting is gone. `useCountUp` moved out of DepositOfferCard into `components/useCountUp.ts`.
 - 2026-12-09 · Reward ticket, PM copy: "Welcome reward / ₹5,000 / brokerage waiver / 1,000 discounted orders". The two items under the tear ("250 Orders at ₹0", "Add ₹5,000 to claim it") are one line: "1,000 discounted orders" (`DISCOUNTED_ORDERS`, shared brokerageOffer). "brokerage waiver" replaces "free brokerage" on the V5 home card too. The line under the title matches: "Add ₹5,000 and get a ₹5,000 brokerage waiver: discounted brokerage on your next 1,000 orders".
+- 2026-12-09 · V5 home card: the ticket's "on every order" sits 2 higher, and the ticket is 6 taller at the bottom (bottom padding 12) so its top and bottom look even.
+- 2026-12-09 · **Waiver credited.** When the first deposit lands (Money added with no money before, or User status → Money: First deposit · waiver credited), the Stocks home opens WaiverCredited once (not the ticket again, the user): a gold coin pops in spinning, confetti bursts, a green check lands on it; "First deposit done" · "Brokerage waiver credited" · ₹0 → ₹5,000 counting up; a Waiver balance card whose L3 progress bar fills ("₹5,000 left · next 1,000 orders · applied automatically") · Start trading → Home. FLAG: hand-made coin and confetti.
 - 2026-12-07 · Claim sheet: the picked amount card shows only a dark edge; its band stays grey (was filled black).
 - 2026-12-07 · Claim sheet: 4 more under the amount (68 to the ticket); Home dims more behind it (scrim 75% black, L3's is 60%; L3 gap).
 - 2026-12-07 · Claim sheet spacing matched to the Figma: 40 above the amount, 64 from the amount to the ticket, 40 from the orders line to the cards, the cards full width (360) with 12 between them, 24 below.
@@ -29119,7 +29124,8 @@ export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold' }: {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: var(--l3-spacing-06) var(--l3-spacing-16);
+  /* 6 more below (9 Dec, the user): the 25%'s line height leaves room above its digits, so equal padding looked top-heavy. */
+  padding: var(--l3-spacing-06) var(--l3-spacing-16) var(--l3-spacing-12);
   border-radius: var(--l3-radius-12);
   background: var(--fx);
   color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */ /* success green throughout the story (7 Dec, the user), like the KYC badge */
@@ -29139,6 +29145,11 @@ export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold' }: {
 .ticketLabel {
   font: var(--l3-text-label-10);
   white-space: nowrap;
+}
+
+/* "on every order" 2 closer to the line above (9 Dec, the user). */
+.ticketLabel + .ticketLabel {
+  margin-top: calc(-1 * var(--l3-spacing-02));
 }
 
 /* ── Card style (Home → Reward card style). Green is the base above. ── */
@@ -29429,6 +29440,8 @@ import { Badge } from '@l3/components/Badge'
 import { Card } from '@l3/components/Card'
 import { Grid } from '@l3/components/Grid'
 import { Icon } from '@l3/components/Icon'
+import { EmptyState } from '@l3/components/EmptyState'
+import { Button } from '@l3/components/Button'
 import { Inset } from '@l3/components/Inset'
 import { ListCell } from '@l3/components/ListCell'
 import { PriceChange } from '@l3/components/PriceChange'
@@ -29437,7 +29450,7 @@ import { Stack } from '@l3/components/Stack'
 import { Tabs } from '@l3/components/Tabs'
 import { msChevronRight, msCurrencyRupee, msTrendingDown, msTrendingUp } from '@l3/icons/material'
 import { inr } from '../../../shared/data/format'
-import { watchlists, type Watchlist } from '../../../shared/data/portfolio'
+import { useHasWatchlists, watchlists, type Watchlist } from '../../../shared/data/portfolio'
 import { Rail } from '../../../shared/ui/Rail'
 import { useMarketSnapshot } from '../../../shared/data/companies'
 import { shortcuts, topMovers, type MoverList, type Shortcut } from '../data'
@@ -29555,7 +29568,21 @@ export function TopMovers({ initial = 'gainers', onStock, onViewAll }: { initial
 }
 
 /** The user's watchlists, each opening its list. "View all" will open the all-watchlists page (not built yet). `lists`: the US tab passes its own. */
-export function Watchlists({ lists = watchlists, onOpen, onViewAll }: { lists?: Watchlist[]; onOpen?: (id: string) => void; onViewAll?: () => void }) {
+export function Watchlists({ lists: given, onOpen, onViewAll }: { lists?: Watchlist[]; onOpen?: (id: string) => void; onViewAll?: () => void }) {
+  // 9 Dec: the Indian sample lists belong to a user with money; before that, no lists and a nudge to create one (the
+  // Watchlist page has Create). The US tab passes its own lists.
+  const has = useHasWatchlists()
+  const lists = given ?? (has ? watchlists : [])
+  if (!lists.length) {
+    return (
+      <Stack as="section" gap="16" aria-label={t('watchlists.title')}>
+        <Inset paddingInline="16" paddingBlock="00"><SectionHeader title={t('watchlists.title')} /></Inset>
+        <Inset paddingInline="16" paddingBlock="00">
+          <EmptyState title={t('watchlists.empty.title')} description={t('watchlists.empty.description')} action={<Button variant="secondary" size="sm" onClick={() => onViewAll?.()}>{t('watchlists.empty.action')}</Button>} />
+        </Inset>
+      </Stack>
+    )
+  }
   return (
     <Stack as="section" gap="16" aria-label={t('watchlists.title')}>
       <Inset paddingInline="16" paddingBlock="00"><SectionHeader title={t('watchlists.title')} action={{ type: 'view-all', onClick: () => onViewAll?.() }} /></Inset>
@@ -29823,7 +29850,7 @@ type HoldingsHeroProps = {
   /** The holdings value, already formatted ($ for US, ₹ for IND). */
   value: string
   /** The total return, %. */
-  returnPct: number
+  returnPct?: number
   /** The whole value block (overline, amount, return) → that market's holdings on Portfolio. */
   onHoldings?: () => void
   /** Under the value: the tab's actions (the second container, inside the hero's 16 padding). */
@@ -29831,8 +29858,9 @@ type HoldingsHeroProps = {
 }
 
 export function HoldingsHero({ market, value, returnPct, onHoldings, children }: HoldingsHeroProps) {
-  const up = returnPct >= 0
-  const pct = `${Math.abs(returnPct).toFixed(2)}%`
+  const hasReturn = returnPct !== undefined
+  const up = (returnPct ?? 0) >= 0
+  const pct = `${Math.abs(returnPct ?? 0).toFixed(2)}%`
   const name = t(market === 'us' ? 'f1.hero.label' : 'f1.hero.labelIn')
   // The whole value block is one tap target (8 Nov, the user's call): a div with role="button", since Stack can't
   // render a <button> and a button can't hold the overline's and tag's blocks.
@@ -29840,7 +29868,7 @@ export function HoldingsHero({ market, value, returnPct, onHoldings, children }:
     ? {
         role: 'button',
         tabIndex: 0,
-        'aria-label': t('f1.hero.open', { value, pct: `${up ? '+' : '−'}${pct}` }),
+        'aria-label': hasReturn ? t('f1.hero.open', { value, pct: `${up ? '+' : '−'}${pct}` }) : t('f1.hero.openEmpty', { value }),
         onClick: onHoldings,
         onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
           if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onHoldings() }
@@ -29861,7 +29889,7 @@ export function HoldingsHero({ market, value, returnPct, onHoldings, children }:
             {value}
             <Icon icon={msArrowOutward} size={16} />
           </span>
-          <Tag variant="secondary" color={up ? 'profit' : 'loss'} size="md" className={styles.pill} iconLeft={<Icon icon={up ? msArrowDropUp : msArrowDropDown} size={16} />}>{pct}</Tag>
+          {hasReturn && <Tag variant="secondary" color={up ? 'profit' : 'loss'} size="md" className={styles.pill} iconLeft={<Icon icon={up ? msArrowDropUp : msArrowDropDown} size={16} />}>{pct}</Tag>}
         </Stack>
       </Stack>
       {children && <div className={styles.actions}>{children}</div>}
@@ -31343,6 +31371,7 @@ import type { ReactNode } from 'react'
 import { holdings } from '../../../shared/data/portfolio'
 import { inr } from '../../../shared/data/format'
 import { useUsd } from '../../../shared/money'
+import { useInPortfolioEmpty } from '../../../shared/userStatus'
 import { Flag } from '../../../shared/ui/Flag'
 import { ProductCards } from './Overview'
 import { inKycCard, usHoldings, type UsState } from './us/data'
@@ -31364,6 +31393,7 @@ type Props = {
 
 export function HubSummary({ usState, onInHoldings, onUsHoldings, onActivateUs, onTransfer, onProduct }: Props) {
   const usd = useUsd()
+  const inEmpty = useInPortfolioEmpty()
   if (usState === 'kyc') {
     return (
       <Inset paddingInline="16" paddingBlock="00">
@@ -31385,8 +31415,8 @@ export function HubSummary({ usState, onInHoldings, onUsHoldings, onActivateUs, 
     <Stack gap="16">
       <Inset paddingInline="16" paddingBlock="00">
         <Grid columns={2} gap="12" role="group" aria-label={t('hub.breakdown')}>
-          <MarketSection flag="in" label={t('hub.in')} value={inr(holdings.current)} onClick={onInHoldings}>
-            <PriceChange value={holdings.returnPct} size="sm" />
+          <MarketSection flag="in" label={t('hub.in')} value={inr(inEmpty ? 0 : holdings.current)} onClick={onInHoldings}>
+            {!inEmpty && <PriceChange value={holdings.returnPct} size="sm" />}
           </MarketSection>
           <MarketSection flag="us" label={t('hub.us')} value={us.value === 'usd' ? usd(usState === 'holding' ? usHoldings.value : 0) : t(us.value)} muted={us.value !== 'usd'} onClick={onUs}>
             {usState === 'holding'
@@ -32808,6 +32838,7 @@ import { msChevronRight } from '@l3/icons/material'
 import { liveQuote, useLiveTick } from '../../../shared/data/live'
 import { indices, type MarketIndex } from '../../../shared/data/market'
 import { holdings } from '../../../shared/data/portfolio'
+import { useInPortfolioEmpty } from '../../../shared/userStatus'
 import { inr } from '../../../shared/data/format'
 import { Rail } from '../../../shared/ui/Rail'
 import { products, type Product } from '../data'
@@ -32997,21 +33028,24 @@ export function HoldingsSummary({ onOpen, us = false, overall = false, label: la
   const usd = useUsd()
   const rate = useUsdInrRate()
   const usValue = usEmpty ? 0 : usHoldings.value
+  // 9 Dec: Indian holdings follow the user's journey: nothing bought yet → ₹0 and no return (as the US side's usEmpty).
+  const inEmpty = useInPortfolioEmpty()
+  const inValue = inEmpty ? 0 : holdings.current
   let value: string
   let returnPct: number | undefined
   if (overall) {
     // Overall return on what was invested: each side's invested amount is its value ÷ (1 + its return).
     const usInr = usValue * rate
-    const invested = holdings.current / (1 + holdings.returnPct / 100) + (usEmpty ? 0 : usInr / (1 + usHoldings.returnPct / 100))
-    const current = holdings.current + usInr
+    const invested = (inEmpty ? 0 : holdings.current / (1 + holdings.returnPct / 100)) + (usEmpty ? 0 : usInr / (1 + usHoldings.returnPct / 100))
+    const current = inValue + usInr
     value = inr(current)
-    returnPct = Math.round(((current - invested) / invested) * 10000) / 100
+    returnPct = invested > 0 ? Math.round(((current - invested) / invested) * 10000) / 100 : undefined
   } else if (us) {
     value = usd(usValue)
     returnPct = usEmpty ? undefined : usHoldings.returnPct
   } else {
-    value = inr(holdings.current)
-    returnPct = holdings.returnPct
+    value = inr(inValue)
+    returnPct = inEmpty ? undefined : holdings.returnPct
   }
   return (
     <Card variant="flat" padding="none" onClick={onOpen}>
@@ -38981,32 +39015,8 @@ export function useLiveHeatmap(symbols: string[] = heatSymbols): HeatValue[] {
 ### `src/flows/stocks/components/useCountUp.ts`
 
 ```ts
-import { useEffect, useRef, useState } from 'react'
-
-/** Counts from where it is to `to` (ease-out, 700 ms), the first time after `delay` ms; jumps there with reduced motion. */
-export function useCountUp(to: number, delay = 0) {
-  const first = useRef(true)
-  const [shown, setShown] = useState(0)
-  const from = useRef(0)
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { from.current = to; setShown(to); return }
-    // The delay is for the first real count (not the ₹0 held while the card is covered).
-    const start = performance.now() + (first.current && to > 0 ? delay : 0)
-    if (to > 0) first.current = false
-    const begin = from.current
-    let frame = 0
-    const tick = (now: number) => {
-      const p = Math.max(0, Math.min(1, (now - start) / 700))
-      const value = Math.round(begin + (to - begin) * (1 - (1 - p) ** 3))
-      from.current = value
-      setShown(value)
-      if (p < 1) frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [to])
-  return shown
-}
+/** Moved to src/shared/ui/useCountUp (9 Dec: the deposit flow's credited celebration counts up too). */
+export { useCountUp } from '../../../shared/ui/useCountUp'
 ```
 
 ### `src/flows/stocks/copy.json`
@@ -39034,6 +39044,9 @@ export function useCountUp(to: number, delay = 0) {
   "watchlists.railLabel": "Your watchlists",
   "watchlists.one": "{count} stock",
   "watchlists.many": "{count} stocks",
+  "watchlists.empty.title": "No watchlists yet",
+  "watchlists.empty.description": "Save the stocks you want to keep an eye on.",
+  "watchlists.empty.action": "Create watchlist",
   "smartInvest.title": "Smart Invest",
   "smartInvest.tag": "NSE/BSE Approved",
   "smartInvest.railLabel": "Strategies",
@@ -39192,6 +39205,7 @@ export function useCountUp(to: number, delay = 0) {
   "f1.in.commodities": "Commodities",
   "f1.hero.holdings": "Holdings",
   "f1.hero.open": "Holdings, {value}, {pct} in total. Open holdings",
+  "f1.hero.openEmpty": "Holdings, {value}. Open holdings",
   "f1.hero.buy": "Buy {sym}",
   "f1.hero.addUsd": "Add USD",
   "f1.hero.addMoney": "Add INR",
@@ -39600,6 +39614,7 @@ export function useCountUp(to: number, delay = 0) {
   "takeover.sub": "Add {add} and get a {free} brokerage waiver: discounted brokerage on your next {count} orders",
   "takeover.close": "Close",
   "reveal.eyebrow": "Reward unlocked",
+    "credited.cta": "Start trading",
   "reveal.orders": "Orders at ₹0",
   "reveal.discounted": "{count} discounted orders",
   "reveal.add": "Add {amount}",
@@ -40103,7 +40118,7 @@ import { IdeaPage } from './screens/IdeaPage'
 import { ideaBaskets, ideaScreenId } from './data'
 import { BrandsPage } from './screens/BrandsPage'
 import { AnalystPicksPage } from './screens/AnalystPicksPage'
-import { setUsJourney, useUsJourney } from '../../shared/userStatus'
+import { setUsJourney, useInrJourney, useUsJourney } from '../../shared/userStatus'
 import { ActivationApprovedSheet } from './components/us/sheets/ActivationApprovedSheet'
 import { ActivationSubmittedSheet } from './components/us/sheets/ActivationSubmittedSheet'
 import { UsFtuxSheet } from './components/us/sheets/UsFtuxSheet'
@@ -40175,8 +40190,11 @@ const stateTaps = (go: Go, usState: UsState): Partial<ComponentProps<typeof Home
  */
 function HomeInState({ go, takeover }: { go: Go; /** stocks-12: the reward takeover open, whatever the session saw. */ takeover?: boolean }) {
   const usState: UsState = useUsJourney()
+  // 9 Dec: a user with KYC done and ₹0 gets the first-deposit offer whatever their US state (the Add money handler it needs).
+  const noMoney = useInrJourney() === 'noMoney'
+  const offerTap = noMoney ? { onDepositOffer: (amount?: number) => { pickOfferAmount(amount); go(amount ? 'deposit-31' : 'deposit-28') } } : {}
   // Lands on the Indian stocks tab (1 Dec, user); the US tab is one tap away and shows the picked status.
-  return <Home showTakeover={takeover} market="in" usState={usState} {...chrome(go)} {...usNav(go)} {...stateTaps(go, usState)} onUsStock={() => go('us-stocks-13')} onWallet={(m) => go(m === 'in' ? INR_WALLET : walletFor[usState])} introOnOpen />
+  return <Home showTakeover={takeover} market="in" usState={usState} {...chrome(go)} {...usNav(go)} {...stateTaps(go, usState)} {...offerTap} onUsStock={() => go('us-stocks-13')} onWallet={(m) => go(m === 'in' ? INR_WALLET : walletFor[usState])} introOnOpen />
 }
 
 /**
@@ -41293,13 +41311,14 @@ import { useDepositsOnTheWay } from '../../../shared/data/usDeposit'
 import { DepositProgressSheet } from '../../../shared/ui/DepositProgressSheet'
 import { DepositRewardStory } from '../components/DepositRewardStory'
 import { DepositRewardStamp } from '../components/DepositRewardStamp'
+import { WaiverCredited, markWaiverCelebrated, waiverCelebrated } from '../../../shared/ui/WaiverCredited'
 import type { RewardCardStyle } from '../components/rewardCardStyle'
 import { offerDefault } from '../../../shared/data/brokerageOffer'
 import { DepositClaimSheet } from '../../../shared/ui/DepositClaimSheet'
 import { TransferStatusCard } from '../components/us/TransferProgress'
 import { activatedStates, usIndices, type ThemeId, type UsState } from '../components/us/data'
 import { InKycCard } from '../components/InKycCard'
-import { useUserStatus, useUsComingSoon } from '../../../shared/userStatus'
+import { useUserStatus, useUsComingSoon, useInrJourney, useInPortfolioEmpty } from '../../../shared/userStatus'
 import { UsActivationCard } from '../components/us/UsActivationCard'
 import { UsHome } from '../components/us/UsHome'
 import { UsHero } from '../components/us/UsHero'
@@ -41870,10 +41889,23 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   // user), with a chevron because it opens KYC. L3 Ghost Small button (an inline link, not a dock action).
   // The KYC card, by where the Lemonn KYC is (User status → KYC status): every prod state (InKycCard).
   const { kycStep } = useUserStatus()
+  // 9 Dec: the ₹ journey decides the top. 'kyc' → the KYC card; 'noMoney' (KYC done, ₹0 — after KYC, or any user who never
+  // added money) → the first-deposit offer in the same place; 'credited' / 'funded' / 'trading' → neither card.
+  const inrJourney = useInrJourney()
+  const inEmptyHome = useInPortfolioEmpty()
+  const offerUser = inrJourney === 'noMoney'
+  const kycTop = inrJourney === 'kyc' || offerUser
   // KYC done: the first-deposit offer takes the card's place (4 Dec, the user: "once KYC is done, the top card asks to add
   // money and sells the free brokerage"). Without a handler (a screen that doesn't take money) "You're all set" stays.
   // Its motion waits until nothing covers Home (the US intro sheet opens over it on the first visit).
-  const takeoverOpen = takeover && kycStep === 'completed' && !!onDepositOffer && market === 'in'
+  const takeoverOpen = takeover && offerUser && !!onDepositOffer && market === 'in'
+  // The first deposit has landed (9 Dec, the user: "once the money is added and the waiver credited, show it, gamified,
+  // like the card"): a celebration of its own (WaiverCredited: coin, confetti, the waiver balance), once per credit. Picking another
+  // step and coming back to "First deposit · waiver credited" plays it again.
+  const [creditedSeen, setCreditedSeen] = useState(waiverCelebrated)
+  useEffect(() => { if (inrJourney !== 'credited') { markWaiverCelebrated(false); setCreditedSeen(false) } }, [inrJourney])
+  const endCredited = () => { markWaiverCelebrated(); setCreditedSeen(true) }
+  const creditedOpen = inrJourney === 'credited' && !creditedSeen && market === 'in'
   // Tapping the reward card in the takeover plays its animation again (7 Dec, the user): the card is marked
   // data-replay in each version; a new key remounts the takeover from the start.
   const [cardReplay, setCardReplay] = useState(0)
@@ -41883,12 +41915,12 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
     document.addEventListener('click', onTap)
     return () => document.removeEventListener('click', onTap)
   }, [takeoverOpen])
-  const offerPlay = !(sheet || risk || explaining || claiming || takeoverOpen || (intro && f1) || guiding)
-  const inKyc = kycStep === 'completed' && onDepositOffer
+  const offerPlay = !(sheet || risk || explaining || claiming || takeoverOpen || creditedOpen || (intro && f1) || guiding)
+  const inKyc = offerUser && onDepositOffer
     // First deposit offer: V5 · Reward story is final (9 Dec, the user); V1–V4 and V6 are in archive/.
     ? <DepositRewardStory cardStyle={cardStyle} onClaim={() => setClaiming(true)} play={offerPlay} animated={false} /* paused 7 Dec: the takeover already plays the reveal */ />
     : <InKycCard step={kycStep} onStart={onActivateUs ?? (() => {})} onExplore={onExploreStocks} />
-  const kycPricesNote = kycStep === 'completed' ? null : (
+  const kycPricesNote = offerUser ? null : (
     <Stack align="center" className={styles.kycPricesNote}>
       {/* Plain text, no tap, no arrow (4 Dec, the user: "this is not clickable, remove the arrow"). */}
       <p className={styles.kycPricesText}>{t('home.kycPrices')}</p>
@@ -42039,7 +42071,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
           {m === 'us' && f1Hero ? (heroCards ? <UsHero onHoldings={onUsHoldings}>{oneCard ? false : cardsRail(m)}</UsHero> : <UsHero onHoldings={onUsHoldings} onBuy={onUsStock} onAddUsd={() => onWallet?.('us')} />)
             : m === 'in' && f1 ? (
               // IND hero (no Figma): the US hero's look with the green glow. The products are in the shortcut strip under it.
-              <HoldingsHero market="in" value={inr(holdings.current)} returnPct={holdings.returnPct} onHoldings={onInHoldings}>
+              <HoldingsHero market="in" value={inr(inEmptyHome ? 0 : holdings.current)} returnPct={inEmptyHome ? undefined : holdings.returnPct} onHoldings={onInHoldings}>
                 {/* As the US hero's pair. Buy RELIANCE does nothing yet: the prototype has no Indian stock page. V17: the
                     product cards instead. */}
                 {heroCards ? (oneCard ? null : cardsRail(m)) : <HeroButtons
@@ -42089,7 +42121,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
 
   return (
     <Screen
-      sheet={sheet ?? (risk ? <RiskDisclosureSheet onAgree={agreeRisk} onClose={() => { setRisk(false); switchTo('in') }} /> : explaining ? <DepositProgressSheet deposits={depositsOnTheWay} onClose={() => setExplaining(false)} onRetry={onUsAddMoney} /> : claiming && onDepositOffer ? <DepositClaimSheet key={claimAt} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} /> : takeoverOpen ? <DepositRewardStamp key={`stamp-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : intro && f1 ? introSheet : guiding && <MarketSwitchGuide key={version.id} onView={() => switchInPage('us')} onClose={() => setGuideDoneFor(version.id)} />)}
+      sheet={sheet ?? (risk ? <RiskDisclosureSheet onAgree={agreeRisk} onClose={() => { setRisk(false); switchTo('in') }} /> : explaining ? <DepositProgressSheet deposits={depositsOnTheWay} onClose={() => setExplaining(false)} onRetry={onUsAddMoney} /> : claiming && onDepositOffer ? <DepositClaimSheet key={claimAt} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} /> : creditedOpen ? <WaiverCredited onStart={endCredited} onClose={endCredited} />: takeoverOpen ? <DepositRewardStamp key={`stamp-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : intro && f1 ? introSheet : guiding && <MarketSwitchGuide key={version.id} onView={() => switchInPage('us')} onClose={() => setGuideDoneFor(version.id)} />)}
       toast={showToast && <Aerobar type="success" floating icon={<Icon icon={msCheckCircle} />} heading={t('us.ready.title')} paragraph={t('us.ready.subtitle')} duration={3000} action={{ label: t('us.ready.ok'), onClick: () => setToastGone(true) }} onDismiss={() => setToastGone(true)} />}
       bottom={<MainNav value="stocks" onChange={onTab} />}
     >
@@ -42160,19 +42192,19 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
           </div>
         ) : feedTabs ? (
           <Stack key="summary-feed-tabs" gap="24" className={styles.summary}>
-            {usState === 'kyc'
+            {kycTop
               ? <Inset paddingInline="16" paddingBlock="00">{inKyc}</Inset>
               : <HoldingsSwitcher view={holdingsView} onView={setHoldingsView} usEmpty={usState !== 'holding'} />}
-            {usState !== 'kyc' && <ProductCards key={version.tiles} items={tiles[version.tiles]} onProduct={onProduct} />}
+            {!kycTop && <ProductCards key={version.tiles} items={tiles[version.tiles]} onProduct={onProduct} />}
           </Stack>
         ) : usComingSoon && tab === 'us' ? null : (
           <Stack key="summary" gap="24" className={styles.summary} data-hero={heroTop || undefined}>
-            {usState === 'kyc'
+            {kycTop
               ? (f1 ? <HeroShell market={tab} subtle>{tickerInHero ? <Stack gap="24">{inCard(inKyc)}{inCard(<Stack gap="16">{heroTicker(tab)}{kycPricesNote}</Stack>)}</Stack> : inCard(inKyc)}</HeroShell> : inCard(inKyc))
               : hasSwitch ? topCards : inSummaryTop()}
             {/* The US tab has no tiles here (every version): its quick access is the shortcuts in the white body. No empty
                 box either, or the summary's gap would leave 24 of extra grey under the card. */}
-            {usState !== 'kyc' && tab === 'in' && !f1 && (
+            {!kycTop && tab === 'in' && !f1 && (
               <div data-market-part>
                 <ProductCards key={version.tiles} items={tiles[version.tiles]} onProduct={onProduct} />
               </div>
@@ -42180,7 +42212,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
           </Stack>
         )}
         {/* V19: the index marquee between the hero (the header) and the feed (the body), scrolling with the page. */}
-        {tickerBetween && <div ref={betweenStrip} className={styles.tickerBetween} data-hero={heroTop || undefined}>{indexStrip}{usState === 'kyc' && kycPricesNote}</div>}
+        {tickerBetween && <div ref={betweenStrip} className={styles.tickerBetween} data-hero={heroTop || undefined}>{indexStrip}{kycTop && kycPricesNote}</div>}
         {version.place === 'mid' && !hub && <MarketSwitchFor version={version} value={tab} onChange={(next) => switchTo(next)} />}
         {/* The white sheet stays; only what's on it changes (with the tiles above, in one movement). */}
         <div className={hub ? `${styles.feed} ${styles.hubFeed}` : feedClass} data-hero={heroTop || undefined} data-feed>
@@ -42569,6 +42601,7 @@ import { useMarketSnapshot } from '../../../shared/data/companies'
 import { inr } from '../../../shared/data/format'
 import { useOpenStock } from '../../../shared/data/openStock'
 import { useFlowOption } from '../../../shared/prototype'
+import { useInPortfolioEmpty } from '../../../shared/userStatus'
 import { Screen } from '../../../shared/ui/Screen'
 import { StockEvents } from '../components/StockEvents'
 import { StockFno } from '../components/StockFno'
@@ -42628,8 +42661,9 @@ export function StockPage({ tab: initialTab = 'overview', scrollTo = 'top', rang
   )
 
   const price = page.price[exchange]
-  // "Holds this stock" (Stock page setting): the Overview starts with Your Holdings.
-  const holds = useFlowOption('stocks', 'stockHolding', 'on') === 'on'
+  // "Holds this stock" (Stock page setting): the Overview starts with Your Holdings — only for a user who trades (9 Dec: the
+  // Indian journey; anyone with no trades yet holds nothing).
+  const holds = useFlowOption('stocks', 'stockHolding', 'on') === 'on' && !useInPortfolioEmpty()
   const tpslSet = useFlowOption('stocks', 'stockTpsl', 'off') === 'on'
   const hasSip = useFlowOption('stocks', 'stockSip', 'off') === 'on' // the SIP card: start one, or boost yours
   const fno = stockFno(page.symbol, page.price.NSE)
@@ -59352,6 +59386,11 @@ export function useOpenStock(): string {
 
 ```ts
 // The sample user's portfolio, shared by the Stocks home and Portfolio. FICTIONAL — never a real customer's holdings.
+import { useInrJourney } from '../userStatus'
+
+/** Does this user have sample watchlists? Only a user with money (9 Dec: the ₹ journey — 'funded' or 'trading'); KYC
+ *  pending, no money yet and the just-credited first deposit have none. Lists created in the session show on top. */
+export const useHasWatchlists = () => { const j = useInrJourney(); return j === 'funded' || j === 'trading' }
 
 export type HoldingsSummary = {
   /** Current value of everything held, ₹. */
@@ -68476,6 +68515,20 @@ export const otherBank: LinkedBank = { id: 'sbi', bank: 'State Bank of India', a
 export const INSTANT_BALANCE = 149
 ```
 
+### `src/shared/data/wallet.ts`
+
+```ts
+/**
+ * The ₹ wallet's sample balance for a user with money (9 Dec, the user: one balance for the whole app). Every screen that
+ * shows the balance — the INR wallet, Add money's "available", the Indian order pad's "Balance", F&O's "Avail." and
+ * option-chain "Balance", Profile — reads it through useInrBalance() (shared/userStatus), which gives ₹0 before the first
+ * deposit and the deposit itself right after it.
+ */
+export const INR_BALANCE = 52040
+/** Of it, what can be withdrawn today (the rest is from today's sells, which settle T+1). */
+export const INR_WITHDRAWABLE = 48210.75
+```
+
 ### `src/shared/money.module.css`
 
 ```css
@@ -69293,9 +69346,10 @@ export function CenteredTabs(props: ComponentProps<typeof Tabs>) {
   padding: var(--l3-spacing-08) var(--l3-spacing-20);
   border-radius: var(--l3-radius-08);
   /* Toned down (7 Dec, the user): plain flat gold with dark gold text — no metal, brushed lines, bevel, frame or
-     engraving. Same in both themes. FLAG · L3 gap: honey base hues (no gold surface / content token in L3). */
-  background: var(--l3-base-hue-honey-100); /* gold 100 (7 Dec, the user; was 200) */
-  color: var(--l3-base-hue-honey-800);
+     engraving. Dark theme: deep gold with light gold text (9 Dec, the user). FLAG · L3 gap: honey base hues (no gold
+     surface / content token in L3), as --app-gold-ticket / -ink in local-tokens.css. */
+  background: var(--app-gold-ticket); /* gold 100 (7 Dec, the user; was 200) */
+  color: var(--app-gold-ticket-ink);
   font: var(--l3-text-heading-16); /* 16 (7 Dec, the user; was 18) */
   font-variant-numeric: tabular-nums;
   -webkit-mask:
@@ -71718,6 +71772,448 @@ export function SearchWalletActions({ searchLabel, walletLabel, onSearch, onWall
 }
 ```
 
+### `src/shared/ui/WaiverCredited.copy.json`
+
+```json
+{
+  "close": "Close",
+  "eyebrow": "First deposit done",
+  "title": "Brokerage waiver credited",
+  "cta": "Start trading",
+  "balance": "Waiver balance",
+  "left": "{amount} left",
+  "meterNote": "Next {count} orders · applied automatically"
+}
+```
+
+### `src/shared/ui/WaiverCredited.module.css`
+
+```css
+/* Brokerage waiver credited: a gold coin pops in, confetti bursts, a check lands, the amount counts up, the waiver
+   balance meter fills. Gold tokens: src/local-tokens.css (--app-gold-*). */
+.layer {
+  position: absolute;
+  z-index: var(--app-layer-sheet);
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(90% 55% at 50% 30%, color-mix(in srgb, var(--app-gold-fx) 18%, transparent), transparent 70%),
+    var(--l3-surface-primary);
+  animation: fadeIn 200ms var(--l3-motion-easing-standard) both;
+}
+
+.close {
+  position: absolute;
+  z-index: 2;
+  top: var(--l3-spacing-16);
+  right: var(--l3-spacing-16);
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-32);
+  height: var(--l3-size-32);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light);
+  color: var(--l3-content-primary);
+  cursor: pointer;
+  animation: fadeIn 300ms var(--l3-motion-easing-standard) 1600ms both;
+}
+
+.content {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--l3-spacing-32);
+  padding: var(--l3-spacing-48) var(--l3-spacing-24) 0;
+  text-align: center;
+}
+
+/* ── The coin, its glow and the confetti, all centred on one point. ── */
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--l3-spacing-96) + var(--l3-spacing-48));
+  height: calc(var(--l3-spacing-96) + var(--l3-spacing-48));
+}
+
+.glow {
+  position: absolute;
+  inset: calc(-1 * var(--l3-spacing-32));
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(circle, color-mix(in srgb, var(--app-gold-fx) 45%, transparent), transparent 65%);
+  animation: glowIn 700ms var(--l3-motion-easing-decelerate) 250ms both, breathe 2600ms var(--l3-motion-easing-standard) 1200ms infinite alternate;
+}
+
+/*
+ * The coin, built like a minted coin seen slightly from above:
+ *  - .coinEdge: the coin's thickness, a darker disc just below the face with fine reeding;
+ *  - .coinFace: the rim, brushed metal (a conic sweep of golds) with a light top edge;
+ *  - .coinInner: the face, recessed into the rim (dark bevel on top, light on the bottom), the mark embossed on it.
+ * One soft shadow on the ground under all of it.
+ */
+.coin {
+  --coin: calc(var(--l3-spacing-96) + var(--l3-spacing-24));
+  --thick: var(--l3-spacing-08);
+  position: relative;
+  width: var(--coin);
+  height: calc(var(--coin) + var(--thick));
+  filter: drop-shadow(0 var(--l3-spacing-12) var(--l3-spacing-16) color-mix(in srgb, var(--app-gold-ink) 28%, transparent));
+  transform-origin: 50% 100%;
+  animation: coinPop 800ms linear 150ms both;
+}
+
+.coinEdge {
+  position: absolute;
+  inset: var(--thick) 0 0;
+  border-radius: var(--l3-radius-full);
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--app-gold-ink) 22%, transparent) 0 1px, transparent 1px var(--l3-spacing-04)),
+    linear-gradient(180deg, var(--l3-base-hue-honey-500), var(--l3-base-hue-honey-700) 70%, var(--l3-base-hue-honey-800));
+}
+
+.coinFace {
+  position: absolute;
+  inset: 0 0 var(--thick);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--l3-radius-full);
+  background:
+    conic-gradient(from 200deg, var(--l3-base-hue-honey-200), var(--l3-base-hue-honey-400), var(--l3-base-hue-honey-100), var(--l3-base-hue-honey-300), var(--l3-base-hue-honey-500), var(--l3-base-hue-honey-200), var(--l3-base-hue-honey-400), var(--l3-base-hue-honey-200));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 80%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--app-gold-ink) 30%, transparent);
+}
+
+/* A light sweep across the coin, now and then. */
+.coinFace::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 38%, color-mix(in srgb, var(--l3-static-white) 60%, transparent) 50%, transparent 62%) -150% 0 / 250% 100% no-repeat;
+  animation: shine 3600ms var(--l3-motion-easing-standard) 1400ms infinite;
+}
+
+.coinInner {
+  display: grid;
+  place-items: center;
+  width: calc(var(--coin) - var(--l3-spacing-24));
+  height: calc(var(--coin) - var(--l3-spacing-24));
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(circle at 35% 30%, var(--l3-base-hue-honey-100), var(--l3-base-hue-honey-300) 55%, var(--l3-base-hue-honey-400));
+  box-shadow:
+    inset 0 var(--l3-spacing-02) var(--l3-spacing-04) color-mix(in srgb, var(--app-gold-ink) 40%, transparent),
+    inset 0 calc(-1 * var(--l3-spacing-02)) var(--l3-spacing-02) color-mix(in srgb, var(--l3-static-white) 70%, transparent),
+    0 1px 0 color-mix(in srgb, var(--l3-static-white) 60%, transparent);
+  color: var(--l3-base-hue-honey-700);
+}
+
+/* The mark, embossed: a light edge below, a dark one above. L3 Icon tops out at 24, so it's drawn at 24 and scaled
+   (L3 gap: no icon size above 24). */
+.coinInner > * {
+  transform: scale(2);
+  filter:
+    drop-shadow(0 0.5px 0 color-mix(in srgb, var(--l3-static-white) 85%, transparent))
+    drop-shadow(0 -0.5px 0 color-mix(in srgb, var(--app-gold-ink) 45%, transparent));
+}
+
+/* Credited: a green check pops onto the coin's top right. */
+.check {
+  position: absolute;
+  top: var(--l3-spacing-04);
+  right: var(--l3-spacing-04);
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-32);
+  height: var(--l3-size-32);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-accent-success-default);
+  box-shadow: 0 0 0 var(--l3-spacing-04) var(--l3-surface-primary);
+  color: var(--l3-static-white);
+  animation: checkPop 420ms var(--l3-motion-easing-decelerate) 800ms both;
+}
+
+.confetti {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--l3-spacing-08);
+  height: var(--l3-spacing-12);
+  margin: calc(-1 * var(--l3-spacing-06)) 0 0 calc(-1 * var(--l3-spacing-04));
+  border-radius: var(--l3-radius-02);
+  background: var(--app-gold-fx);
+  opacity: 0;
+  animation: burst 1300ms var(--l3-motion-easing-decelerate) calc(400ms + var(--i) * 15ms) both;
+}
+
+.confetti[data-colour='green'] { background: var(--l3-surface-accent-success-default); }
+.confetti[data-colour='light'] { width: var(--l3-spacing-06); height: var(--l3-spacing-06); border-radius: var(--l3-radius-full); background: var(--app-gold-edge); }
+
+/* ── Text ── */
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--l3-spacing-04);
+}
+
+.eyebrow,
+.title,
+.amount {
+  margin: 0;
+  animation: textIn 500ms var(--l3-motion-easing-decelerate) calc(700ms + var(--i, 0) * 120ms) both;
+}
+
+.eyebrow {
+  color: var(--app-gold-text);
+  font: var(--l3-text-heading-14);
+}
+
+.title {
+  --i: 1;
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-24);
+}
+
+.amount {
+  --i: 2;
+  margin-top: var(--l3-spacing-08);
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-36);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── The waiver balance ── */
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-08);
+  width: 100%;
+  max-width: calc(var(--l3-spacing-96) * 3);
+  padding: var(--l3-spacing-16);
+  border-radius: var(--l3-radius-16);
+  background: var(--l3-surface-secondary);
+  text-align: left;
+  animation: textIn 500ms var(--l3-motion-easing-decelerate) 1150ms both;
+}
+
+.meterRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--l3-spacing-08);
+}
+
+.meterLabel {
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-14);
+}
+
+.meterValue {
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-14);
+}
+
+.meterNote {
+  margin: 0;
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-12);
+}
+
+.dock {
+  position: relative;
+  padding: var(--l3-spacing-16);
+  animation: textIn 500ms var(--l3-motion-easing-decelerate) 1500ms both;
+}
+
+/* Closing: everything fades. */
+.layer[data-closing] .bg,
+.layer[data-closing] .close,
+.layer[data-closing] .content,
+.layer[data-closing] .dock {
+  animation: fadeOut 260ms var(--l3-motion-easing-standard) both;
+}
+
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes fadeOut { to { opacity: 0; } }
+
+@keyframes textIn {
+  from { opacity: 0; transform: translateY(var(--l3-spacing-12)); }
+}
+
+@keyframes glowIn {
+  from { opacity: 0; transform: scale(0.4); }
+}
+
+@keyframes breathe {
+  to { opacity: 0.7; transform: scale(1.08); }
+}
+
+@keyframes coinPop {
+  0% { opacity: 0; transform: translateY(var(--l3-spacing-24)) scale(0.3); animation-timing-function: var(--l3-motion-easing-decelerate); }
+  20% { opacity: 1; }
+  50% { transform: translateY(calc(-1 * var(--l3-spacing-08))) scale(1.08) rotate(-6deg); animation-timing-function: var(--l3-motion-easing-standard); }
+  72% { transform: translateY(0) scale(0.97, 1.02) rotate(3deg); }
+  88% { transform: rotate(-1deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes checkPop {
+  0% { opacity: 0; transform: scale(0); }
+  60% { opacity: 1; transform: scale(1.25); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes burst {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(0.4); }
+  10% { opacity: 1; }
+  70% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--x) * var(--l3-spacing-08)), calc(var(--y) * var(--l3-spacing-08) + var(--l3-spacing-48))) rotate(var(--turn)) scale(1);
+  }
+}
+
+@keyframes shine {
+  0%, 60% { background-position: -150% 0; }
+  100% { background-position: 150% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer *, .layer *::after { animation: none !important; }
+  .confetti { display: none; }
+}
+```
+
+### `src/shared/ui/WaiverCredited.tsx`
+
+```tsx
+/**
+ * Brokerage waiver credited (9 Dec, the user: once the first deposit lands, celebrate the credited waiver, gamified —
+ * "we don't need to show the card again, try some other design"). A full-screen takeover over the Stocks home, once per
+ * credit. Shown by the deposit flow in place of "Money added" on a first deposit's success (9 Dec, the user), and by the
+ * Stocks home when the user status is set to "First deposit · waiver credited" without going through a deposit.
+ * markWaiverCelebrated() / waiverCelebrated(): played once per credit, wherever it played.
+ *
+ * Plays once as it opens:
+ *  1. a gold coin (the waiver, with the discount mark: a reeded edge, a brushed rim, a recessed face) pops up and
+ *     settles with a small tilt; confetti bursts out of it;
+ *  2. a green check pops onto the coin's corner: credited;
+ *  3. "₹5,000 added", "Brokerage waiver credited" and the amount, counting ₹0 → ₹5,000;
+ *  4. the waiver balance: a meter that fills to full, "₹5,000 left · 1,000 discounted orders", "applies on its own";
+ *  5. Start trading.
+ * Start trading / ✕ / Esc → Home (both play the closing fade). Reduced motion: everything in place, no confetti.
+ * FLAG: hand-made coin and confetti (no L3 celebration).
+ */
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { ProgressBar } from '@l3/components/ProgressBar'
+import { msCheck, msClose, msPercentDiscountFill } from '@l3/icons/material'
+import { formatInr } from '../money'
+import { DISCOUNTED_ORDERS, freeBrokerageFor, offerDefault } from '../data/brokerageOffer'
+import { useCountUp } from './useCountUp'
+import { makeCopy } from '../copy'
+import copy from './WaiverCredited.copy.json'
+import styles from './WaiverCredited.module.css'
+
+const t = makeCopy('waiverCredited', copy)
+
+const inr = (n: number) => formatInr(n, { decimals: 0 })
+const CLOSE_MS = 260
+/** When the amount starts counting and the meter fills (ms after opening). Keep in step with the CSS delays. */
+const COUNT_MS = 900
+const METER_MS = 1400
+const TITLE_ID = 'waiver-credited-title'
+
+/** Confetti: where each piece flies (in steps of 8 from the coin's centre), its turn and its colour. */
+const CONFETTI = [
+  [-14, -12, 200, 'gold'], [-9, -16, -160, 'green'], [-3, -18, 120, 'light'], [4, -17, -220, 'gold'],
+  [10, -15, 180, 'green'], [15, -10, -140, 'light'], [17, -3, 240, 'gold'], [14, 5, -200, 'green'],
+  [-17, -4, 160, 'green'], [-15, 4, -240, 'gold'], [-11, 9, 140, 'light'], [11, 10, -120, 'light'],
+  [-6, -20, 260, 'green'], [7, -21, -260, 'gold'], [-19, -9, 100, 'light'], [19, -8, -100, 'green'],
+] as const
+
+let celebrated = false
+/** The celebration has played for the current credit (the deposit flow, or the Stocks home). */
+export const waiverCelebrated = () => celebrated
+export function markWaiverCelebrated(value = true) { celebrated = value }
+
+export function WaiverCredited({ onStart, onClose }: {
+  /** Start trading → Home. */
+  onStart: () => void
+  /** ✕ / Esc → Home. */
+  onClose: () => void
+}) {
+  const [closing, setClosing] = useState(false)
+  const leave = (then: () => void) => {
+    if (closing) return
+    setClosing(true)
+    window.setTimeout(then, CLOSE_MS)
+  }
+  const free = freeBrokerageFor(offerDefault)
+  const shown = useCountUp(free, COUNT_MS)
+  // The meter fills once it's on screen (L3 ProgressBar animates its width).
+  const [filled, setFilled] = useState(false)
+  useEffect(() => { const id = window.setTimeout(() => setFilled(true), METER_MS); return () => window.clearTimeout(id) }, [])
+  const close = useRef<HTMLButtonElement>(null)
+  useEffect(() => { close.current?.focus({ preventScroll: true }) }, [])
+  const orders = DISCOUNTED_ORDERS.toLocaleString('en-IN')
+
+  return (
+    <div className={styles.layer} data-closing={closing || undefined} data-nav-surface="primary" onKeyDown={(e) => e.key === 'Escape' && leave(onClose)}>
+      <div className={styles.bg} aria-hidden="true" />
+      <button ref={close} type="button" className={styles.close} onClick={() => leave(onClose)} aria-label={t('close')}>
+        <Icon icon={msClose} size={18} />
+      </button>
+      <section className={styles.content} role="dialog" aria-modal="true" aria-labelledby={TITLE_ID}>
+        <div className={styles.stage} aria-hidden="true">
+          <span className={styles.glow} />
+          {CONFETTI.map(([x, y, turn, colour], i) => (
+            <span key={i} className={styles.confetti} data-colour={colour} style={{ '--x': x, '--y': y, '--turn': `${turn}deg`, '--i': i } as CSSProperties} />
+          ))}
+          <span className={styles.coin}>
+            <span className={styles.coinEdge} />
+            <span className={styles.coinFace}>
+              <span className={styles.coinInner}><Icon icon={msPercentDiscountFill} size={24} /></span>
+            </span>
+            <span className={styles.check}><Icon icon={msCheck} size={16} /></span>
+          </span>
+        </div>
+        <div className={styles.text}>
+          <p className={styles.eyebrow}>{t('eyebrow')}</p>
+          <h2 id={TITLE_ID} className={styles.title}>{t('title')}</h2>
+          <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
+        </div>
+        <div className={styles.meter}>
+          <div className={styles.meterRow}>
+            <span className={styles.meterLabel}>{t('balance')}</span>
+            <span className={styles.meterValue}>{t('left', { amount: inr(free) })}</span>
+          </div>
+          <ProgressBar value={filled ? 100 : 0} size="md" status="success" label={t('balance')} valueText={t('left', { amount: inr(free) })} />
+          <p className={styles.meterNote}>{t('meterNote', { count: orders })}</p>
+        </div>
+      </section>
+      <div className={styles.dock}>
+        <Button variant="primary" size="lg" fullWidth onClick={() => leave(onStart)}>{t('cta')}</Button>
+      </div>
+    </div>
+  )
+}
+```
+
 ### `src/shared/ui/assets/floating-nav/fno-selected.svg`
 
 ```tsx
@@ -72001,6 +72497,37 @@ export function useAutoSlide(count: number, { every = 3000, slideMs = 500, still
 }
 ```
 
+### `src/shared/ui/useCountUp.ts`
+
+```ts
+import { useEffect, useRef, useState } from 'react'
+
+/** Counts from where it is to `to` (ease-out, 700 ms), the first time after `delay` ms; jumps there with reduced motion. */
+export function useCountUp(to: number, delay = 0) {
+  const first = useRef(true)
+  const [shown, setShown] = useState(0)
+  const from = useRef(0)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { from.current = to; setShown(to); return }
+    // The delay is for the first real count (not the ₹0 held while the card is covered).
+    const start = performance.now() + (first.current && to > 0 ? delay : 0)
+    if (to > 0) first.current = false
+    const begin = from.current
+    let frame = 0
+    const tick = (now: number) => {
+      const p = Math.max(0, Math.min(1, (now - start) / 700))
+      const value = Math.round(begin + (to - begin) * (1 - (1 - p) ** 3))
+      from.current = value
+      setShown(value)
+      if (p < 1) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [to])
+  return shown
+}
+```
+
 ### `src/shared/ui/useSwipeBetween.ts`
 
 ```ts
@@ -72248,6 +72775,8 @@ export function useSwipeBetween({ canGo, onSwitch, page, area, slides, fades, fo
 import type { FlowOption } from '../flows/types'
 import { setFlowOption, useFlowOption } from './prototype'
 import { linkedBanks, otherBank, type LinkedBank } from './data/user'
+import { INR_BALANCE, INR_WITHDRAWABLE } from './data/wallet'
+import { offerDefault as FIRST_DEPOSIT } from './data/brokerageOffer'
 
 /** The settings' owner in the preview (as a flow id: where the picks are remembered). */
 export const USER_STATUS = 'app'
@@ -72272,6 +72801,10 @@ const BANK_SCREENS = ['deposit-01', 'deposit-06', 'deposit-07', 'deposit-08', 'd
 const FNO_HOME_SCREENS = ['fno-01', 'fno-08', 'fno-15', 'fno-16']
 
 const STATUS_SCREENS = ['stocks-01', 'stocks-09', 'stocks-10', 'stocks-13', 'stocks-14', 'stocks-15', 'stocks-16', 'stocks-17', 'stocks-19', 'stocks-20', 'stocks-21', 'us-stocks-13', 'us-stocks-53', 'us-stocks-54']
+
+/** Screens whose money, trades or buttons follow the Indian journey (useInrJourney): homes, wallet, add money, order pads,
+ *  F&O positions, Profile. The money and trades settings float beside the phone there. */
+const INR_SCREENS = ['stocks-01', 'stocks-12', 'fno-01', 'fno-08', 'fno-15', 'fno-16', 'fno-48', 'deposit-01', 'deposit-09', 'us-stocks-33', 'us-stocks-34', 'us-stocks-47', 'us-stocks-53', 'profile-01', 'market-11', 'dash-01']
 
 /** The app-level user status settings. */
 export const userStatusOptions: FlowOption[] = [
@@ -72331,12 +72864,29 @@ export const userStatusOptions: FlowOption[] = [
     // Indian stocks in Portfolio (26 Nov, user: developers need every empty state). Empty = no Indian holdings, no open
     // orders, no SIPs and no order history: Holdings shows its empty state and ₹0 on the IN P&L card, and each Orders
     // list (Open, SIP, History) its own. Positions are always empty in the prototype.
+    // 9 Dec, the user ("treat it like a real app"): one of the four steps every Indian screen follows (see useInrJourney):
+    // F&O positions and orders, Stocks holdings, a stock page's "Your holdings", watchlists, DASH. Only counts once there
+    // is money (a user with ₹0 has no trades).
     id: 'inPortfolio',
     group: 'User status',
-    label: 'Indian stocks',
-    values: [{ value: 'some', label: 'Holdings & orders' }, { value: 'none', label: 'Empty' }],
+    label: 'Indian trades',
+    values: [{ value: 'some', label: 'Holdings, positions & orders' }, { value: 'none', label: 'None yet' }],
     default: 'some',
-    floatOn: ['us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92', 'us-stocks-100'],
+    floatOn: [...INR_SCREENS, 'us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92', 'us-stocks-100'],
+  },
+  {
+    // Money in the ₹ wallet (9 Dec, the user): ₹0 (never added) → the first deposit credited (the brokerage waiver lands;
+    // the home celebrates it once) → money in the wallet. Every balance in the app (wallet, Add money, the order pads'
+    // "Balance", F&O "Avail.", Profile) reads useInrBalance(), so they always agree. KYC pending reads as ₹0; a user who
+    // has just finished KYC has not added money yet, so "Has money" reads as ₹0 there too.
+    id: 'inrMoney',
+    group: 'User status',
+    label: 'Money (₹ wallet)',
+    picker: 'dropdown',
+    floatPicker: 'dropdown',
+    values: [{ value: 'none', label: '₹0 · never added' }, { value: 'credited', label: 'First deposit · waiver credited' }, { value: 'funded', label: 'Has money' }],
+    default: 'funded',
+    floatOn: INR_SCREENS,
   },
   {
     // Where the Lemonn KYC is, under "Not active · KYC pending" (4 Dec, the user: every KYC case on the home). Prod's
@@ -72407,18 +72957,49 @@ const journeyOf = (account: string): UsJourney => (account === 'soon' ? 'activat
 export const useUsComingSoon = () => useStatus('account') === 'soon'
 
 /**
- * A new user with no money yet (8 Dec, the user: "the app end to end feels like a new user"): KYC just completed
- * ("User account state: Not active · KYC pending" + "KYC status: Completed"), no first deposit. The INR wallet is ₹0
- * and its Deposit opens the first-deposit claim sheet; Indian stocks are empty. After the first deposit the user is on
- * the normal journey (pick another state).
+ * The Indian side of the account as one step (9 Dec, the user: "treat it like a real app, the logic should work for all
+ * the things"). Every screen with the user's money or trades reads this (or the hooks below) instead of its own sample:
+ * - 'kyc'      KYC not done: ₹0 everywhere, no trades; trading and adding money lead to finishing KYC.
+ * - 'noMoney'  KYC done, never added money: ₹0, no trades; Buy / Deposit become Add money, the first-deposit offer shows.
+ * - 'credited' The first deposit has landed and the brokerage waiver is credited: the deposit in the wallet, no trades yet;
+ *              the home celebrates the waiver once.
+ * - 'funded'   Money in the wallet, no trades yet: empty positions / holdings / orders, ₹0 P&L.
+ * - 'trading'  Money and trades: the full sample data.
  */
-export const useNewUser = () => useStatus('account') === 'kyc' && useStatus('kycStep') === 'completed'
+export type InrJourney = 'kyc' | 'noMoney' | 'credited' | 'funded' | 'trading'
 
-/** True when the user has no Indian holdings or orders ("User status → Indian stocks: Empty", or a new user). */
-export const useInPortfolioEmpty = () => {
-  const newUser = useNewUser()
-  return useStatus('inPortfolio') === 'none' || newUser
+export function inrJourneyOf(account: string, kycStep: string, money: string, trades: string): InrJourney {
+  if (account === 'kyc' && kycStep !== 'completed') return 'kyc'
+  // Just out of KYC ("Completed · success card"): no money yet unless the first deposit was credited.
+  if (account === 'kyc') return money === 'credited' ? 'credited' : 'noMoney'
+  if (money === 'none') return 'noMoney'
+  if (money === 'credited') return 'credited'
+  return trades === 'some' ? 'trading' : 'funded'
 }
+
+export function useInrJourney(): InrJourney {
+  return inrJourneyOf(useStatus('account'), useStatus('kycStep'), useStatus('inrMoney'), useStatus('inPortfolio'))
+}
+
+/** KYC not done yet: trading, adding money and withdrawing lead to finishing KYC. */
+export const useKycPending = () => useInrJourney() === 'kyc'
+
+/** No money in the ₹ wallet yet (KYC pending or done): ₹0 balances, Add money in place of Buy, the first-deposit offer. */
+export const useNewUser = () => { const j = useInrJourney(); return j === 'kyc' || j === 'noMoney' }
+
+/** No Indian holdings, positions or orders yet (anything short of 'trading'). */
+export const useInPortfolioEmpty = () => useInrJourney() !== 'trading'
+
+/** The ₹ wallet's balance for this step: ₹0, the first deposit, or the sample balance. One number for the whole app. */
+export function inrBalanceFor(journey: InrJourney): number {
+  return journey === 'kyc' || journey === 'noMoney' ? 0 : journey === 'credited' ? FIRST_DEPOSIT : INR_BALANCE
+}
+export const useInrBalance = () => inrBalanceFor(useInrJourney())
+/** What can be withdrawn today: all of a fresh deposit; with the sample balance, what has settled (INR_WITHDRAWABLE). */
+export const useInrWithdrawable = () => { const j = useInrJourney(); return j === 'funded' || j === 'trading' ? INR_WITHDRAWABLE : inrBalanceFor(j) }
+
+/** Marks the first deposit as landed (Money added, from the claim): the home then celebrates the credited waiver. */
+export const creditFirstDeposit = () => setFlowOption(USER_STATUS, 'inrMoney', option('inrMoney').default, 'credited')
 
 export type FnoKyc = 'active' | 'notStarted' | 'processing' | 'proofReceived' | 'failed' | 'reset'
 /** Where the user is with F&O / Commodities activation ("User status → F&O & Commodities"). */

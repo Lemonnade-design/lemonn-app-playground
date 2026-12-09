@@ -565,6 +565,7 @@
     "src/shared/data/usDeposit.ts",
     "src/shared/data/usStocks.ts",
     "src/shared/data/user.ts",
+    "src/shared/data/wallet.ts",
     "src/shared/money.module.css",
     "src/shared/money.tsx",
     "src/shared/padMarket.ts",
@@ -603,6 +604,9 @@
     "src/shared/ui/StockListCard.tsx",
     "src/shared/ui/TopBarAction.module.css",
     "src/shared/ui/TopBarAction.tsx",
+    "src/shared/ui/WaiverCredited.copy.json",
+    "src/shared/ui/WaiverCredited.module.css",
+    "src/shared/ui/WaiverCredited.tsx",
     "src/shared/ui/assets/floating-nav/fno-selected.svg",
     "src/shared/ui/assets/floating-nav/fno.svg",
     "src/shared/ui/assets/floating-nav/market-selected.svg",
@@ -614,6 +618,7 @@
     "src/shared/ui/copy.json",
     "src/shared/ui/scrollReveal.ts",
     "src/shared/ui/useAutoSlide.ts",
+    "src/shared/ui/useCountUp.ts",
     "src/shared/ui/useSwipeBetween.ts",
     "src/shared/userStatus.ts"
   ]

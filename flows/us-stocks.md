@@ -308,6 +308,8 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 - 9 Dec: Indian order pad — the US pad's Amount ⇄ Shares switch (₹ in amount mode; it opens on shares); share chips +10 / +50 / +100 / +200; validity is off the pad and in the "Advance options" sheet (two cards: Validity, the whole card one tap, with a line on what it means and the value ⇕ cycling Day → Instant → Year as the order allows; Disclosed quantity, a switch that opens the shares shown in the same card; Apply sets both). A changed validity gets its own card (Edit opens the sheet, Delete goes back to the default), and the Advance options pill stays under the cards.
 - 9 Dec: Indian order pad — the Buy / Sell button always says the quantity ("Buy 21 qty"), in the amount mode too (the whole shares the amount buys); the short-of-balance "Buy N qty" is in shares there as well.
 - 9 Dec: Indian order pad — a changed validity no longer gets its own card on the pad: a dot (L3 Badge, discover) on the top-right of the Advance options icon says it is set; the disclosed quantity keeps its card.
+- 9 Dec: **One ₹ balance, by the user's step** (User status → Money / Indian trades; shared useInrJourney / useInrBalance). INR wallet, Balance Details and INR Withdraw: ₹0 before the first deposit, ₹5,000 (all withdrawable) once it lands, ₹52,040.00 (₹48,210.75 withdrawable, re-based breakdown) with money — was ₹1,100.00. KYC pending: the wallet's Deposit opens KYC. Indian buy pad: Balance is the user's ₹ balance (T03 / T04 keep theirs); Add money goes to the ₹ add money (the first-deposit offer before any money); KYC pending: the button is Complete KYC → kyc-01.
+- 9 Dec: Order pad Share icon (edge case, Settings → Trade) moved from the top bar to the right of Market / Limit / SL: an L3 ghost icon button, its icon 16 (L3 gap: Button md draws icons at 20, so --btn-icon-size is set locally), 4 in from the row's right edge, out of the flow (the order types stay centred). The top bar keeps only the TP/SL switch.
 - 1 Dec: Indian orders — "Load more" is a Small secondary button (the user's call; differs from the app's Large-button rule). 12 more space above "Active SIPs (n)".
 - 1 Dec: DASH note strip has no right margin — it runs to the card's right edge; Place at market stays 16 in, in line with the figures above.
 - 1 Dec: Indian order card DASH note — the green tint now fades into surface default instead of the grey footer fill, so it blends with the card.
@@ -37537,11 +37539,11 @@ import { Phone } from '../../components/Phone'
 import { useUsNav } from '../../nav'
 import { BankRow, bankLine, type BankPickerCopy } from '../../../../shared/ui/BankPicker'
 import { usePreview } from '../../../../shared/prototype'
-import { startAddBank, useLinkedBanks } from '../../../../shared/userStatus'
+import { startAddBank, useInrBalance, useInrWithdrawable, useLinkedBanks } from '../../../../shared/userStatus'
 import { isUsSupported } from '../../../../shared/data/usBanks'
 import { AmountDock, AmountEntry, amountValue, typeAmount } from '../../../../shared/ui/AmountEntry'
 import { formatInr, formatUsd, useUsdInrRate } from '../../../../shared/money'
-import { MIN_WITHDRAW_USD, WALLET_BALANCE_INR, WALLET_BALANCE_USD, WITHDRAWABLE_INR, WITHDRAWABLE_USD, WITHDRAW_QUICK_PERCENT, withdrawRate } from './amounts'
+import { MIN_WITHDRAW_USD, WALLET_BALANCE_USD, WITHDRAWABLE_USD, WITHDRAW_QUICK_PERCENT, withdrawRate } from './amounts'
 import { BankPickSheet } from './BankPickSheet'
 import { t } from './copy'
 import { setHandoff, takeHandoff } from './handoff'
@@ -37565,12 +37567,15 @@ const inrText = (inr: number) => formatInr(inr, { decimals: inr % 1 ? 2 : 0 })
  * what is left after the trades.
  * `wallet="inr"`: the INR wallet's Withdraw (us-stocks-112; 26 Nov, user: the INR wallet's Withdraw went nowhere). The
  * same screen in ₹: ₹ amount and chips, no "You get ≈ ₹" (it is ₹ already) and no breakdown, any linked bank, the INR
- * wallet's numbers (₹1,100.00, ₹10.00 withdrawable), back to the INR tab, Withdraw → the INR request placed (us-stocks-113).
+ * wallet's numbers (useInrBalance / useInrWithdrawable: ₹52,040.00, ₹48,210.75 withdrawable with money), back to the INR tab, Withdraw → the INR request placed (us-stocks-113).
  */
 export function WithdrawScreen({ id, initial, backdrop, wallet = 'usd', withdrawable: withdrawableProp, balance: balanceProp }: { id: string; initial: number; backdrop?: boolean; wallet?: 'usd' | 'inr'; withdrawable?: number; balance?: number }) {
   const inr = wallet === 'inr'
-  const withdrawable = withdrawableProp ?? (inr ? WITHDRAWABLE_INR : WITHDRAWABLE_USD)
-  const balance = balanceProp ?? (inr ? WALLET_BALANCE_INR : WALLET_BALANCE_USD)
+  // INR: the user's step (9 Dec) — the sample balance with money, a fresh deposit all withdrawable, ₹0 before it.
+  const inrBalance = useInrBalance()
+  const inrWithdrawable = useInrWithdrawable()
+  const withdrawable = withdrawableProp ?? (inr ? inrWithdrawable : WITHDRAWABLE_USD)
+  const balance = balanceProp ?? (inr ? inrBalance : WALLET_BALANCE_USD)
   const money = inr ? formatInr : formatUsd
   const amountText = inr ? inrText : usdText
   const { go, back } = useUsNav()
@@ -37719,6 +37724,7 @@ export function WithdrawableSheet({ open, onClose, balance = WALLET_BALANCE_USD,
 ### `src/flows/us-stocks/screens/money/amounts.ts`
 
 ```ts
+import { INR_BALANCE, INR_WITHDRAWABLE } from '../../../../shared/data/wallet'
 // Rates, limits and the charges maths of add money / withdraw. All indicative sample numbers.
 
 /** What the add-money rate adds to the live ₹ per $ rate (the partner's markup): 94.87 live → ₹96.30 (indicative). */
@@ -37807,9 +37813,11 @@ export const WITHDRAW_QUICK_PERCENT = [25, 50, 75, 100]
 export const FAILED_WITHDRAWAL_USD = 100
 export const AFTER_TRADES_USD = 40.4
 
-/** INR wallet (as its wallet page and Balance Details): ₹1,100.00, of which ₹10.00 withdrawable; the rest is settling. */
-export const WALLET_BALANCE_INR = 1100
-export const WITHDRAWABLE_INR = 10
+/** INR wallet (as its wallet page and Balance Details), with money: the app's one ₹ balance (shared/data/wallet, 9 Dec),
+ *  ₹52,040.00, of which ₹48,210.75 withdrawable; the rest (today's sells) is settling. Screens read useInrBalance() /
+ *  useInrWithdrawable() for the user's step; these are the funded numbers. */
+export const WALLET_BALANCE_INR = INR_BALANCE
+export const WITHDRAWABLE_INR = INR_WITHDRAWABLE
 ```
 
 ### `src/flows/us-stocks/screens/money/components/MaskImage.tsx`
@@ -42860,6 +42868,7 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 .tpslSettings.tpslSettings { position: absolute; inset-inline-end: 0; inset-block: 0; margin-block: auto; } /* no transform: the press scale uses it */
 /* TP/SL card V3's settings button: at the row's right edge, out of the flow (Market / Limit / SL stays centred);
    round like the tab track, border only, no fill (23 Nov, the user's call; L3 gap: no outline-only icon button). */
+.shareAction.shareAction { --btn-icon-size: var(--l3-icon-size-16); position: absolute; inset-inline-end: var(--l3-spacing-04); inset-block: 0; margin-block: auto; } /* Share: right of the order types, out of the flow (9 Dec, the user) */
 .tpslSettings.tpslSettings { --btn-surface: transparent; --btn-radius: var(--l3-radius-full); }
 .ctaInr { font: var(--l3-text-heading-14); white-space: pre; } /* 2 smaller than the label (Heading/16), same weight */
 /* "qty" after the share count: small case at the label's own size (1 Dec, user: "same font size … but make it small case"; it was Heading 12, smaller, from 30 Nov). */
@@ -43035,7 +43044,7 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 // / MTF tabs under it (no MTF on BSE), a validity at the right of Market / Limit / SL (Market: Day / Instant; Limit: Day → Instant → Year, cycled; SL: Day / Year; Intraday: Day / Instant on all three), SL's second
 // price Limit ⇄ Market ("At market"), Intraday's "Margin (5x)" in place of Req.
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type SyntheticEvent } from 'react'
-import { Actionbar, ActionbarAction } from '@l3/components/Actionbar'
+import { Actionbar } from '@l3/components/Actionbar'
 import { Avatar } from '@l3/components/Avatar'
 import { Button } from '@l3/components/Button'
 import { Grid } from '@l3/components/Grid'
@@ -43055,6 +43064,8 @@ import { currentStock, logoFor } from '../../data'
 import { asset } from '../../asset'
 import { useUsNav } from '../../nav'
 import { formatInr, useUsdInrRate } from '../../../../shared/money'
+import { useInrBalance, useKycPending, useNewUser } from '../../../../shared/userStatus'
+import { INR_BALANCE } from '../../../../shared/data/wallet'
 import { getCompany, useMarketSnapshot } from '../../../../shared/data/companies'
 import { usShortName } from '../../../../shared/data/usShortNames'
 import { inShortName } from '../../../../shared/data/inShortNames'
@@ -43167,6 +43178,13 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   const sellTpslPad = india && config.side === 'sell'
   const sellTpslTab = sellTpslPad && config.type === 'sl'
   const [tpslAvg] = useState(() => Math.round(config.stock.price * 0.95 * 20) / 20) // prototype: the average buy price, 5% under the LTP
+  // The Indian buy pad's balance is the user's ₹ balance (9 Dec, the user: one balance for the whole app, ₹0 before the
+  // first deposit). Pads that show a set balance on purpose (T03 empty wallet, T04 short of money) keep theirs.
+  const userInr = useInrBalance()
+  const kycPending = useKycPending()
+  const newUser = useNewUser()
+  const followsUser = india && config.side === 'buy' && config.avail === formatInr(INR_BALANCE)
+  const avail = followsUser ? formatInr(userInr) : config.avail
   const sellTpsl = useSellTpsl({ ltp: config.stock.price, avg: tpslAvg, held: sellTpslPad ? Number(config.avail) || 0 : 0 })
   // Intraday (27 Nov, user): Day ⇄ Instant on every order type (the order ends with the day either way, no Year).
   const intraday = indian.product === 'intraday'
@@ -43286,7 +43304,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   const required = (order: number) => (india ? requiredFor(order, indian.product) : order * CHARGE_FACTOR)
   // Buying for more than the balance (the order + charges, = Req.): the button becomes "Add money" — no amount on it
   // (19 Nov, the user's call) — and goes to Add money (M01). Whole again under the balance: back to Buy.
-  const balance = config.side === 'buy' ? Number(config.avail.replace(/[^\d.]/g, '')) : NaN
+  const balance = config.side === 'buy' ? Number(avail.replace(/[^\d.]/g, '')) : NaN
   const short = config.side === 'buy' && required(orderValue) > balance
   // Quick chips for the mode on screen. A buy pad keeps a row of 4 in both modes so the layout doesn't jump when the
   // amount ⇄ shares switch flips (20 Nov, the user's call): shares get +1 / +5 / +10 / +20; an amount the pad has no
@@ -43300,7 +43318,9 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
           ? (india ? INDIA_SHARE_CHIPS : SHARE_CHIPS)
           : [...(india ? [1000, 5000, 10000] : [10, 50, 100]).map(addAmountChip), { label: 'Max', apply: () => balance / required(1) }]
   const ctaInr = !india && orderValue > 0 && !short ? formatInr(orderValue * rate, { decimals: 0 }) : undefined
-  const ctaLabel = short ? 'Add money' : config.cta.label
+  // KYC pending (9 Dec): nothing can be bought or sold yet; the button finishes KYC instead.
+  const kycGate = india && kycPending
+  const ctaLabel = kycGate ? 'Complete KYC' : short ? 'Add money' : config.cta.label
   // Indian pad: the button says how many shares it places, "Buy 22 QTY" (27 Nov, user: the number typed had no label).
   // 9 Dec, the user: the quantity shows in the amount mode too (the whole shares the amount buys).
   const orderShares = mode === 'shares' ? Number(amountText) : Math.floor(tpslOrder.qty)
@@ -43308,11 +43328,12 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   // Nothing entered (amount or shares at 0): Buy / Sell is disabled until there is (20 Nov, the user's call). Only the
   // button that places the order: Add money (an empty wallet) stays live.
   const placesOrder = config.cta.label === 'Buy' || config.cta.label === 'Sell'
-  const ctaDisabled = short
+  const ctaDisabled = short || kycGate
     ? false
     : (placesOrder && !(value > 0)) || (typeof config.cta.disabled === 'function' ? config.cta.disabled(derived) : config.cta.disabled)
   const goTo = (key: keyof NonNullable<OrderPadConfig['to']>) => (config.to?.[key] ? () => go(config.to![key]!) : undefined)
-  const onCta = short ? () => go(ADD_MONEY) : goTo('cta')
+  // Indian pad: Add money is the ₹ one (the first-deposit offer before any money; 9 Dec), not the US wallet's.
+  const onCta = kycGate ? () => go('kyc-01') : short ? () => go(india ? (newUser ? 'deposit-28' : 'deposit-09') : ADD_MONEY) : goTo('cta')
   // Buying more than the balance covers, with some balance (27 Nov, user; the live Indian pad): the dock splits into
   // "Buy <what the balance buys>" (secondary, places that smaller order) and Add money (brand). Shares on the Indian pad
   // and in the shares mode ("Buy 356 qty"); the amount in the amount mode ("Buy $412.30"). Nothing affordable → Add money alone.
@@ -43463,21 +43484,6 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
         tpslCard === 'v7' ? (
           // V7 (23 Nov, user): V4's top bar with a labelled L3 Switch in place of the settings button.
           <>
-            {/* Share, as the live app's pad (26 Nov, user): an L3 ghost action, then a hairline, then the TP/SL switch.
-                EDGE CASE: in the live app it shows only on some (internal staff) accounts, not for a normal user; the
-                condition and what it shares are unknown (maybe internal testing). Developers: confirm with product and
-                show it only when that condition holds. The prototype hides it by default: Settings → Trade → "Share icon (edge case)". */}
-            {shareIcon && (
-              <>
-                <ActionbarAction
-                  variant="ghost"
-                  icon={msShare}
-                  label={`Share ${stockName}`}
-                  onClick={() => { navigator.share?.({ title: stockName, url: window.location.href }).catch(() => {}) }}
-                />
-                <span className={styles.barDivider} aria-hidden="true" />
-              </>
-            )}
             {/* The whole pill (text, switch and the room round them) is the tap target (24 Nov, user). Not on the
                 Indian sell pad: its TP/SL is a tab (27 Nov, user). */}
             {!sellTpslPad && (
@@ -43548,7 +43554,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
       <Reveal show={Boolean(note)}><p className={styles.note}>{note}</p></Reveal>
       <Stack gap="12" className={styles.dockBody}>
         <Stack direction="horizontal" justify="between" align="center" className={styles.funds}>
-          <span><span className={styles.muted}>{config.availLabel === 'Avail.' ? 'Balance:' : config.availLabel}</span> <strong><PadAmount text={config.avail} /></strong></span>
+          <span><span className={styles.muted}>{config.availLabel === 'Avail.' ? 'Balance:' : config.availLabel}</span> <strong><PadAmount text={avail} /></strong></span>
           <Stack direction="horizontal" gap="04" align="center">{reqLabel}{derived.req && <strong>{derived.req}</strong>}</Stack>
         </Stack>
         {/* One row for both states (27 Nov, user: animate it): not enough balance for the shares → the Buy button shrinks to
@@ -43880,6 +43886,14 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
                 </Select>
               )}
             </>
+          )}
+          {/* Share (9 Dec, the user: moved from the top bar to the right of Market / Limit / SL): an L3 ghost icon button at
+              the row's right edge, out of the flow, so the order types stay centred. EDGE CASE (26 Nov): in the live app it
+              shows only on some (internal staff) accounts; the condition and what it shares are unknown. Developers:
+              confirm with product. The prototype hides it by default: Settings → Trade → "Share icon (edge case)". */}
+          {shareIcon && (
+            <Button size="md" variant="ghost" raised="none" className={styles.shareAction} iconLeft={<Icon icon={msShare} size={16} />} aria-label={`Share ${stockName}`}
+              onClick={() => { navigator.share?.({ title: stockName, url: window.location.href }).catch(() => {}) }} />
           )}
         </Stack>
         {sellTpslTab ? (
@@ -48676,7 +48690,8 @@ import { Phone } from '../../components/Phone'
 import { useUsNav } from '../../nav'
 import { Usd, parseUsd } from '../../../../shared/money'
 import { t } from '../money/copy'
-import { BALANCE_BREAKDOWN, FIGMA, type BalanceGroup } from './data'
+import { BALANCE_BREAKDOWN, FIGMA, inrBreakdownFor, type BalanceGroup } from './data'
+import { useInrBalance, useInrWithdrawable } from '../../../../shared/userStatus'
 import { chevronDownIcon } from './lib/icons'
 import styles from './BalanceDetails.module.css'
 
@@ -48687,7 +48702,10 @@ type Wallet = 'inr' | 'usd'
 export function BalanceDetails({ wallet: startWallet = 'usd', expanded = false }: { wallet?: Wallet; expanded?: boolean }) {
   const { back, open: openPage } = useUsNav()
   const [wallet, setWallet] = useState<Wallet>(startWallet)
-  const data = BALANCE_BREAKDOWN[wallet]
+  // INR follows the user's step (9 Dec): ₹0 / the first deposit / the sample breakdown.
+  const inrBalance = useInrBalance()
+  const inrWithdrawable = useInrWithdrawable()
+  const data = wallet === 'inr' ? inrBreakdownFor(inrBalance, inrWithdrawable) : BALANCE_BREAKDOWN[wallet]
   const [open, setOpen] = useState<Record<GroupId, boolean>>({ credits: expanded, debits: expanded, settlement: expanded })
 
   // A US amount goes through <Usd> (the app's $ / ₹ setting); rupees stay as written.
@@ -49422,7 +49440,8 @@ import { Tabs } from '@l3/components/Tabs'
 import { Tag } from '@l3/components/Tag'
 import { Phone } from '../../components/Phone'
 import { useUsNav } from '../../nav'
-import { startAddBank, useLinkedBanks, useNewUser } from '../../../../shared/userStatus'
+import { startAddBank, useInrBalance, useInrWithdrawable, useKycPending, useLinkedBanks, useNewUser } from '../../../../shared/userStatus'
+import { INR_BALANCE, INR_WITHDRAWABLE } from '../../../../shared/data/wallet'
 import { DepositClaimSheet } from '../../../../shared/ui/DepositClaimSheet'
 import { pickOfferAmount } from '../../../../shared/data/brokerageOffer'
 import { msAccountBalance, msBolt } from '@l3/icons/material'
@@ -49508,8 +49527,9 @@ export type WalletScreenProps = {
 /** The INR view's data: what every wallet screen shows on its INR tab. */
 export const INR_VIEW = {
   inr: true,
-  total: '₹1,100.00',
-  withdrawable: '₹10.00',
+  // The app's one ₹ balance with money (shared/data/wallet, 9 Dec); the screen swaps in the user's step (useInrBalance).
+  total: formatInr(INR_BALANCE),
+  withdrawable: formatInr(INR_WITHDRAWABLE),
   // Withdraw → the INR Withdraw (26 Nov, user: it went nowhere).
   dock: { primary: 'Deposit', primaryTo: 'deposit-09', withdrawTo: moneyIds.inr } as WalletDock,
   children: undefined,
@@ -49522,6 +49542,12 @@ export function WalletScreen(props: WalletScreenProps) {
   // A new user (KYC just done, no money yet — 8 Dec, the user): the INR wallet is ₹0, and Deposit opens the same
   // first-deposit claim sheet as the Stocks home (how much free brokerage the money brings), then straight to pay.
   const newUser = useNewUser()
+  // 9 Dec, the user: the balance follows the user's step (₹0 → the first deposit → the sample balance); KYC pending:
+  // Deposit leads to finishing KYC (no money can come in before it).
+  const kycPending = useKycPending()
+  const inrBalance = useInrBalance()
+  const inrWithdrawable = useInrWithdrawable()
+  const sampleBalance = inrBalance === INR_BALANCE
   const [claiming, setClaiming] = useState(false)
   const { label, total, withdrawable, children, dock, backTo, sheet, noteFlow, inr, nudge, pending } =
     active === 'usd'
@@ -49529,9 +49555,9 @@ export function WalletScreen(props: WalletScreenProps) {
       : {
           ...props,
           ...INR_VIEW,
-          ...(newUser ? { total: '₹0.00' } : {}),
-          dock: { ...INR_VIEW.dock, ...props.inrDock, ...(newUser ? { onPrimary: () => setClaiming(true) } : {}) },
-          withdrawable: newUser ? '₹0.00' : props.inrView?.withdrawable ?? INR_VIEW.withdrawable,
+          total: formatInr(inrBalance),
+          dock: { ...INR_VIEW.dock, ...props.inrDock, ...(kycPending ? { onPrimary: () => { if (!backdrop) open('kyc-01') } } : newUser ? { onPrimary: () => setClaiming(true) } : {}) },
+          withdrawable: sampleBalance ? props.inrView?.withdrawable ?? formatInr(inrWithdrawable) : formatInr(inrWithdrawable),
           nudge: false,
           sheet: newUser && claiming
             ? <DepositClaimSheet onClose={() => setClaiming(false)} onAdd={(amount) => { pickOfferAmount(amount); setClaiming(false); goTo(amount ? 'deposit-31' : 'deposit-28')() }} />
@@ -50233,6 +50259,8 @@ export function WalletInrErrorScreen({ backdrop }: ScreenProps) {
 
 ```ts
 // Sample data and Figma node ids used by the wallet screens.
+import { formatInr } from '../../../../shared/money'
+import { INR_BALANCE as WALLET_FUNDED_INR } from '../../../../shared/data/wallet'
 
 /** Figma node ids the wallet screens jump to. */
 export const FIGMA = {
@@ -50327,37 +50355,37 @@ export type BalanceBreakdown = {
 }
 
 /**
- * Balance Details, per wallet. Rows as in the live app; amounts add up to the wallet page's (INR_VIEW: ₹1,100.00,
- * ₹10.00 withdrawable; the funded US wallet: $520.40, $317.03 withdrawable): opening + credits − debits = available,
+ * Balance Details, per wallet. Rows as in the live app; amounts add up to the wallet page's (INR: the app's one ₹ balance,
+ * ₹52,040.00, ₹48,210.75 withdrawable — 9 Dec; the funded US wallet: $520.40, $317.03 withdrawable): opening + credits − debits = available,
  * withdrawable + settlement pending = available.
  */
 export const BALANCE_BREAKDOWN: Record<'inr' | 'usd', BalanceBreakdown> = {
   inr: {
-    available: '₹1,100.00',
-    opening: '₹850.00',
+    available: '₹52,040.00',
+    opening: '₹30,000.00',
     credits: {
-      total: '₹1,450.00',
+      total: '₹28,829.25',
       rows: [
-        ['Deposits', '₹1,000.00'],
-        ['Stocks Sell', '₹450.00'],
+        ['Deposits', '₹25,000.00'],
+        ['Stocks Sell', '₹3,829.25'],
         ['Stocks Pledge', '₹0.00'],
         ['Equity Options Cfs', '₹0.00'],
         ['Commodity Options Cfs', '₹0.00'],
       ],
     },
     debits: {
-      total: '₹1,200.00',
+      total: '₹6,789.25',
       rows: [
-        ['Withdrawals', '₹500.00'],
-        ['Stocks', '₹650.00'],
+        ['Withdrawals', '₹2,000.00'],
+        ['Stocks', '₹4,739.25'],
         ['Futures & Options', '₹0.00'],
         ['MTF', '₹0.00'],
         ['Stocks & MTF PnL', '₹50.00'],
         ['MTM PnL', '₹0.00'],
       ],
     },
-    withdrawable: '₹10.00',
-    settlement: { total: '₹1,090.00', rows: [['Deposit', '₹640.00'], ['Net Credit', '₹450.00']] },
+    withdrawable: '₹48,210.75',
+    settlement: { total: '₹3,829.25', rows: [['Deposit', '₹0.00'], ['Net Credit', '₹3,829.25']] },
   },
   usd: {
     available: '$520.40',
@@ -50374,6 +50402,22 @@ export const WITHDRAWAL_REQUESTS = [
   { id: 'a', amount: 142.45 },
   { id: 'b', amount: 50 },
 ]
+
+/** The INR Balance Details for the user's step (9 Dec): the sample above with money; before any trade, all of it is the
+ *  deposit (₹0 before the first one), all withdrawable. */
+export function inrBreakdownFor(balance: number, withdrawable: number): BalanceBreakdown {
+  if (balance === WALLET_FUNDED_INR) return BALANCE_BREAKDOWN.inr
+  const inr = (n: number) => formatInr(n)
+  const zero = inr(0)
+  return {
+    available: inr(balance),
+    opening: zero,
+    credits: { total: inr(balance), rows: [['Deposits', inr(balance)], ['Stocks Sell', zero], ['Stocks Pledge', zero], ['Equity Options Cfs', zero], ['Commodity Options Cfs', zero]] },
+    debits: { total: zero, rows: [['Withdrawals', zero], ['Stocks', zero], ['Futures & Options', zero], ['MTF', zero], ['Stocks & MTF PnL', zero], ['MTM PnL', zero]] },
+    withdrawable: inr(withdrawable),
+    settlement: { total: zero, rows: [['Deposit', zero], ['Net Credit', zero]] },
+  }
+}
 ```
 
 ### `src/flows/us-stocks/screens/wallet/helpTopics.ts`
@@ -76527,6 +76571,20 @@ export const otherBank: LinkedBank = { id: 'sbi', bank: 'State Bank of India', a
 export const INSTANT_BALANCE = 149
 ```
 
+### `src/shared/data/wallet.ts`
+
+```ts
+/**
+ * The ₹ wallet's sample balance for a user with money (9 Dec, the user: one balance for the whole app). Every screen that
+ * shows the balance — the INR wallet, Add money's "available", the Indian order pad's "Balance", F&O's "Avail." and
+ * option-chain "Balance", Profile — reads it through useInrBalance() (shared/userStatus), which gives ₹0 before the first
+ * deposit and the deposit itself right after it.
+ */
+export const INR_BALANCE = 52040
+/** Of it, what can be withdrawn today (the rest is from today's sells, which settle T+1). */
+export const INR_WITHDRAWABLE = 48210.75
+```
+
 ### `src/shared/marketStatus.ts`
 
 ```ts
@@ -77535,9 +77593,10 @@ export function CenteredTabs(props: ComponentProps<typeof Tabs>) {
   padding: var(--l3-spacing-08) var(--l3-spacing-20);
   border-radius: var(--l3-radius-08);
   /* Toned down (7 Dec, the user): plain flat gold with dark gold text — no metal, brushed lines, bevel, frame or
-     engraving. Same in both themes. FLAG · L3 gap: honey base hues (no gold surface / content token in L3). */
-  background: var(--l3-base-hue-honey-100); /* gold 100 (7 Dec, the user; was 200) */
-  color: var(--l3-base-hue-honey-800);
+     engraving. Dark theme: deep gold with light gold text (9 Dec, the user). FLAG · L3 gap: honey base hues (no gold
+     surface / content token in L3), as --app-gold-ticket / -ink in local-tokens.css. */
+  background: var(--app-gold-ticket); /* gold 100 (7 Dec, the user; was 200) */
+  color: var(--app-gold-ticket-ink);
   font: var(--l3-text-heading-16); /* 16 (7 Dec, the user; was 18) */
   font-variant-numeric: tabular-nums;
   -webkit-mask:
@@ -80889,6 +80948,8 @@ function horizontalRail(el: HTMLElement, body: HTMLElement): HTMLElement | null 
 import type { FlowOption } from '../flows/types'
 import { setFlowOption, useFlowOption } from './prototype'
 import { linkedBanks, otherBank, type LinkedBank } from './data/user'
+import { INR_BALANCE, INR_WITHDRAWABLE } from './data/wallet'
+import { offerDefault as FIRST_DEPOSIT } from './data/brokerageOffer'
 
 /** The settings' owner in the preview (as a flow id: where the picks are remembered). */
 export const USER_STATUS = 'app'
@@ -80913,6 +80974,10 @@ const BANK_SCREENS = ['deposit-01', 'deposit-06', 'deposit-07', 'deposit-08', 'd
 const FNO_HOME_SCREENS = ['fno-01', 'fno-08', 'fno-15', 'fno-16']
 
 const STATUS_SCREENS = ['stocks-01', 'stocks-09', 'stocks-10', 'stocks-13', 'stocks-14', 'stocks-15', 'stocks-16', 'stocks-17', 'stocks-19', 'stocks-20', 'stocks-21', 'us-stocks-13', 'us-stocks-53', 'us-stocks-54']
+
+/** Screens whose money, trades or buttons follow the Indian journey (useInrJourney): homes, wallet, add money, order pads,
+ *  F&O positions, Profile. The money and trades settings float beside the phone there. */
+const INR_SCREENS = ['stocks-01', 'stocks-12', 'fno-01', 'fno-08', 'fno-15', 'fno-16', 'fno-48', 'deposit-01', 'deposit-09', 'us-stocks-33', 'us-stocks-34', 'us-stocks-47', 'us-stocks-53', 'profile-01', 'market-11', 'dash-01']
 
 /** The app-level user status settings. */
 export const userStatusOptions: FlowOption[] = [
@@ -80972,12 +81037,29 @@ export const userStatusOptions: FlowOption[] = [
     // Indian stocks in Portfolio (26 Nov, user: developers need every empty state). Empty = no Indian holdings, no open
     // orders, no SIPs and no order history: Holdings shows its empty state and ₹0 on the IN P&L card, and each Orders
     // list (Open, SIP, History) its own. Positions are always empty in the prototype.
+    // 9 Dec, the user ("treat it like a real app"): one of the four steps every Indian screen follows (see useInrJourney):
+    // F&O positions and orders, Stocks holdings, a stock page's "Your holdings", watchlists, DASH. Only counts once there
+    // is money (a user with ₹0 has no trades).
     id: 'inPortfolio',
     group: 'User status',
-    label: 'Indian stocks',
-    values: [{ value: 'some', label: 'Holdings & orders' }, { value: 'none', label: 'Empty' }],
+    label: 'Indian trades',
+    values: [{ value: 'some', label: 'Holdings, positions & orders' }, { value: 'none', label: 'None yet' }],
     default: 'some',
-    floatOn: ['us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92', 'us-stocks-100'],
+    floatOn: [...INR_SCREENS, 'us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92', 'us-stocks-100'],
+  },
+  {
+    // Money in the ₹ wallet (9 Dec, the user): ₹0 (never added) → the first deposit credited (the brokerage waiver lands;
+    // the home celebrates it once) → money in the wallet. Every balance in the app (wallet, Add money, the order pads'
+    // "Balance", F&O "Avail.", Profile) reads useInrBalance(), so they always agree. KYC pending reads as ₹0; a user who
+    // has just finished KYC has not added money yet, so "Has money" reads as ₹0 there too.
+    id: 'inrMoney',
+    group: 'User status',
+    label: 'Money (₹ wallet)',
+    picker: 'dropdown',
+    floatPicker: 'dropdown',
+    values: [{ value: 'none', label: '₹0 · never added' }, { value: 'credited', label: 'First deposit · waiver credited' }, { value: 'funded', label: 'Has money' }],
+    default: 'funded',
+    floatOn: INR_SCREENS,
   },
   {
     // Where the Lemonn KYC is, under "Not active · KYC pending" (4 Dec, the user: every KYC case on the home). Prod's
@@ -81048,18 +81130,49 @@ const journeyOf = (account: string): UsJourney => (account === 'soon' ? 'activat
 export const useUsComingSoon = () => useStatus('account') === 'soon'
 
 /**
- * A new user with no money yet (8 Dec, the user: "the app end to end feels like a new user"): KYC just completed
- * ("User account state: Not active · KYC pending" + "KYC status: Completed"), no first deposit. The INR wallet is ₹0
- * and its Deposit opens the first-deposit claim sheet; Indian stocks are empty. After the first deposit the user is on
- * the normal journey (pick another state).
+ * The Indian side of the account as one step (9 Dec, the user: "treat it like a real app, the logic should work for all
+ * the things"). Every screen with the user's money or trades reads this (or the hooks below) instead of its own sample:
+ * - 'kyc'      KYC not done: ₹0 everywhere, no trades; trading and adding money lead to finishing KYC.
+ * - 'noMoney'  KYC done, never added money: ₹0, no trades; Buy / Deposit become Add money, the first-deposit offer shows.
+ * - 'credited' The first deposit has landed and the brokerage waiver is credited: the deposit in the wallet, no trades yet;
+ *              the home celebrates the waiver once.
+ * - 'funded'   Money in the wallet, no trades yet: empty positions / holdings / orders, ₹0 P&L.
+ * - 'trading'  Money and trades: the full sample data.
  */
-export const useNewUser = () => useStatus('account') === 'kyc' && useStatus('kycStep') === 'completed'
+export type InrJourney = 'kyc' | 'noMoney' | 'credited' | 'funded' | 'trading'
 
-/** True when the user has no Indian holdings or orders ("User status → Indian stocks: Empty", or a new user). */
-export const useInPortfolioEmpty = () => {
-  const newUser = useNewUser()
-  return useStatus('inPortfolio') === 'none' || newUser
+export function inrJourneyOf(account: string, kycStep: string, money: string, trades: string): InrJourney {
+  if (account === 'kyc' && kycStep !== 'completed') return 'kyc'
+  // Just out of KYC ("Completed · success card"): no money yet unless the first deposit was credited.
+  if (account === 'kyc') return money === 'credited' ? 'credited' : 'noMoney'
+  if (money === 'none') return 'noMoney'
+  if (money === 'credited') return 'credited'
+  return trades === 'some' ? 'trading' : 'funded'
 }
+
+export function useInrJourney(): InrJourney {
+  return inrJourneyOf(useStatus('account'), useStatus('kycStep'), useStatus('inrMoney'), useStatus('inPortfolio'))
+}
+
+/** KYC not done yet: trading, adding money and withdrawing lead to finishing KYC. */
+export const useKycPending = () => useInrJourney() === 'kyc'
+
+/** No money in the ₹ wallet yet (KYC pending or done): ₹0 balances, Add money in place of Buy, the first-deposit offer. */
+export const useNewUser = () => { const j = useInrJourney(); return j === 'kyc' || j === 'noMoney' }
+
+/** No Indian holdings, positions or orders yet (anything short of 'trading'). */
+export const useInPortfolioEmpty = () => useInrJourney() !== 'trading'
+
+/** The ₹ wallet's balance for this step: ₹0, the first deposit, or the sample balance. One number for the whole app. */
+export function inrBalanceFor(journey: InrJourney): number {
+  return journey === 'kyc' || journey === 'noMoney' ? 0 : journey === 'credited' ? FIRST_DEPOSIT : INR_BALANCE
+}
+export const useInrBalance = () => inrBalanceFor(useInrJourney())
+/** What can be withdrawn today: all of a fresh deposit; with the sample balance, what has settled (INR_WITHDRAWABLE). */
+export const useInrWithdrawable = () => { const j = useInrJourney(); return j === 'funded' || j === 'trading' ? INR_WITHDRAWABLE : inrBalanceFor(j) }
+
+/** Marks the first deposit as landed (Money added, from the claim): the home then celebrates the credited waiver. */
+export const creditFirstDeposit = () => setFlowOption(USER_STATUS, 'inrMoney', option('inrMoney').default, 'credited')
 
 export type FnoKyc = 'active' | 'notStarted' | 'processing' | 'proofReceived' | 'failed' | 'reset'
 /** Where the user is with F&O / Commodities activation ("User status → F&O & Commodities"). */
