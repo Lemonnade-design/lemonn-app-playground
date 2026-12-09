@@ -241,6 +241,36 @@ Same information order in all: what you have now (free orders) → what it's wor
 
 ### Changelog
 
+- 2026-12-09 — My designs, waiver: the comparison takes Figma 531's copy — "Brokerage you pay on next 100 orders", other
+  brokers ₹2,000 (₹20 per order) vs Lemonn ₹375 (₹3.75 per order), "You will save ₹17.5 per order" (the design's
+  figure, `creditSaveShown`; FLAG: ₹20 − ₹3.75 is ₹16.25) — and the ⓘ sheet is Figma 528 "Brokerage Savings": Lemonn
+  Brokerage ₹5, Brokerage waiver discount −₹1.25, "25% off as per your brokerage credit", Net brokerage ₹3.75, Okay.
+  The ticket's tag is a full pill. The envelope is drawn as paper (SVG): shaded side and bottom flaps, crease shadows,
+  a lit edge, an inner shadow inside, and a two-sided top flap that folds in real 3D (its shaded inside showing while
+  open) and lands with a small settle, its shadow then falling on the pocket. The seal: a light success circle swells
+  out from behind, the success disc presses on, the tick draws in.
+- 2026-12-09 — My designs, claim: one smooth move (iOS-style easing) — the card straightens and shrinks while it glides
+  to the middle, the open envelope fades in under it at the same time, the card slides down into it, the flap folds
+  shut, the seal presses on. The envelope leans back in 3D and sways slightly once sealed; the heading sits 24 above it.
+- 2026-12-09 — My designs: the claim envelope is plain and minimal — flat paper, a hairline edge, one faint shadow,
+  the folds shown by shade only, a flat success seal; the card sits fully inside it.
+- 2026-12-09 — My designs, Claim now: the card first moves down to the middle of the screen while everything else goes
+  (heading, ✦ rule, the comparison, the offer line) and D1's dark top gives way to the green wash; then it slides into
+  the envelope, the flap closes and the seal (L3 success, white tick) presses on. The page ends simple: "Your brokerage
+  plan is active right now", the envelope in the middle, and Complete your KYC as the only action.
+- 2026-12-09 — My designs: the Waiver reward is the second iteration (Figma 530): brokerage per order + brokerage
+  credits — ₹5 against ₹20, "Save extra 25% off with Brokerage credits", "Brokerage credits included ₹10,000"; under it
+  "Brokerage you pay on all orders", other brokers ₹20 vs Lemonn ₹3.75 a order, "You will save ₹16.25 per order" and an
+  ⓘ that opens "How your brokerage saving works" (a sheet: ₹20 · ₹5 · −₹1.25 from credits · you pay ₹3.75 · you save
+  ₹16.25). Figma says ₹17.5; ₹20 − ₹3.75 is ₹16.25, so the screen uses data.ts (`creditPlan`). Claim now: the card
+  straightens, shrinks and slides into a classic folded envelope, the flap folds shut, a lime seal presses on; the
+  heading becomes "Your brokerage plan is active right now" and the button "Complete your KYC" (→ kyc-01). On load ₹20
+  shows first at the price's size, is struck, shrinks to the right to its place, then the price lands. The hero is
+  Figma's 360 frame scaled to the screen, every piece at its Figma position (the top glows had sat too low). The tag
+  never wraps.
+- 2026-12-09 — My designs: the free card takes Figma 515's new copy in both designs — "Brokerage per order", a %
+  "Offer for you" tag, ₹15 against ₹20 struck (`offerPerOrder`), "Save ₹5 on every order", and only "Valid till
+  31 Mar 2027" in the foot.
 - 2026-12-09 — The Brokerage page and order sheet follow the ₹ journey: waiver ₹0 and "not earned" before the first deposit, ₹5,000 for 1,000 discounted orders right after it, the sample waiver once funded; free orders used and recent uses only once trading.
 - 2026-12-09 — My designs: the saving strip's money icon is Figma's animated GIF (54 frames, 72 px); the confetti is
   thrown and falls smoothly (sideways drift, up then down under gravity, spin, paper flutter, fades only at the end) and
@@ -928,6 +958,16 @@ K,�\
 K��l��9́&t"�z�D'JъZ��ͨC ;
 ```
 
+### `src/flows/rewards/assets/mine/offer-badge.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame">
+<path id="Vector" d="M7.99994 14.6669C7.73327 14.6669 7.47772 14.6158 7.23327 14.5136C6.98883 14.4114 6.77327 14.2692 6.58661 14.0869C6.26216 13.7625 5.98439 13.5514 5.75327 13.4536C5.52216 13.3558 5.17105 13.3047 4.69994 13.3003C4.14439 13.3003 3.67105 13.1047 3.27994 12.7136C2.88883 12.3225 2.6955 11.8514 2.69994 11.3003C2.69994 10.8336 2.65105 10.4847 2.55327 10.2536C2.4555 10.0225 2.24439 9.74472 1.91994 9.42028C1.72883 9.22917 1.58439 9.01139 1.48661 8.76694C1.38883 8.5225 1.33772 8.26694 1.33327 8.00028C1.32883 7.73361 1.37994 7.47806 1.48661 7.23361C1.59327 6.98917 1.73772 6.77361 1.91994 6.58694C2.23994 6.2625 2.45105 5.98472 2.55327 5.75361C2.6555 5.5225 2.70439 5.17139 2.69994 4.70028C2.69994 4.14472 2.8955 3.67139 3.28661 3.28028C3.67772 2.88917 4.14883 2.69583 4.69994 2.70028C5.16661 2.70028 5.5155 2.65139 5.74661 2.55361C5.97772 2.45583 6.25772 2.24472 6.58661 1.92028C6.77772 1.72917 6.9955 1.58472 7.23994 1.48694C7.48439 1.38917 7.73772 1.33806 7.99994 1.33361C8.26216 1.32917 8.51772 1.37806 8.76661 1.48028C9.0155 1.5825 9.23105 1.72694 9.41327 1.91361C9.73772 2.23361 10.0155 2.44472 10.2466 2.54694C10.4777 2.64917 10.8266 2.69806 11.2933 2.69361C11.8488 2.69361 12.3222 2.88917 12.7133 3.28028C13.1044 3.67139 13.2999 4.14472 13.2999 4.70028C13.2999 5.16694 13.3488 5.51583 13.4466 5.74694C13.5444 5.97806 13.7555 6.25583 14.0799 6.58028C14.2711 6.76694 14.4155 6.9825 14.5133 7.22694C14.6111 7.47139 14.6622 7.72917 14.6666 8.00028C14.6711 8.27139 14.6222 8.52694 14.5199 8.76694C14.4177 9.00694 14.2733 9.22472 14.0866 9.42028C13.7666 9.74028 13.5555 10.0181 13.4533 10.2536C13.3511 10.4892 13.3022 10.8381 13.3066 11.3003C13.3066 11.8558 13.1111 12.3292 12.7199 12.7203C12.3288 13.1114 11.8555 13.3069 11.2999 13.3069C10.8333 13.3069 10.4844 13.3581 10.2533 13.4603C10.0222 13.5625 9.74439 13.7736 9.41994 14.0936C9.23327 14.2847 9.01772 14.4292 8.77327 14.5269C8.52883 14.6247 8.27105 14.6714 7.99994 14.6669ZM9.66661 10.6669C9.94661 10.6669 10.1822 10.5692 10.3733 10.3736C10.5644 10.1781 10.6622 9.9425 10.6666 9.66694C10.6711 9.39139 10.5733 9.15583 10.3733 8.96028C10.1733 8.76472 9.93772 8.66694 9.66661 8.66694C9.3955 8.66694 9.15994 8.76472 8.95994 8.96028C8.75994 9.15583 8.66216 9.39139 8.66661 9.66694C8.67105 9.9425 8.76883 10.1781 8.95994 10.3736C9.15105 10.5692 9.38661 10.6669 9.66661 10.6669ZM5.83327 10.1669C5.96661 10.3003 6.12216 10.3669 6.29994 10.3669C6.47772 10.3669 6.63327 10.3003 6.76661 10.1669L10.1666 6.78028C10.2999 6.64694 10.3666 6.48917 10.3666 6.30694C10.3666 6.12472 10.2999 5.96694 10.1666 5.83361C10.0333 5.70028 9.8755 5.63361 9.69327 5.63361C9.51105 5.63361 9.35327 5.70028 9.21994 5.83361L5.83327 9.23361C5.69994 9.36694 5.63327 9.5225 5.63327 9.70028C5.63327 9.87806 5.69994 10.0336 5.83327 10.1669ZM7.03994 7.04028C7.2355 6.84917 7.33327 6.61361 7.33327 6.33361C7.33327 6.05361 7.2355 5.81806 7.03994 5.62694C6.84439 5.43583 6.60883 5.33806 6.33327 5.33361C6.05772 5.32917 5.82216 5.42694 5.62661 5.62694C5.43105 5.82694 5.33327 6.0625 5.33327 6.33361C5.33327 6.60472 5.43105 6.84028 5.62661 7.04028C5.82216 7.24028 6.05772 7.33806 6.33327 7.33361C6.60883 7.32917 6.84439 7.23139 7.03994 7.04028Z" fill="white" style="fill:white;fill-opacity:1;"/>
+</g>
+</svg>
+```
+
 ### `src/flows/rewards/assets/mine/rays.svg`
 
 ```tsx
@@ -1299,22 +1339,29 @@ export function RestartPill({ onRestart }: { onRestart: () => void }) {
   "mine.titlePre": "Your next",
   "mine.titleOrders": "{orders} orders",
   "mine.titlePost": "are on us",
-  "mine.freeLabel": "Free Brokerage",
-  "mine.waiverLabel": "Brokerage waiver",
-  "mine.ordersTag": "{orders} orders",
   "mine.validTag": "Valid till {date}",
-  "mine.freeLine": "Save {per} on every order",
-  "mine.freeLinePre": "Brokerage on your next",
-  "mine.freeLinePost": "orders",
-  "mine.waiverLine": "Save {share}% brokerage on all orders",
-  "mine.save": "Save",
-  "mine.get": "Get",
-  "mine.offEvery": "off every",
   "mine.brokerage": "brokerage",
   "mine.payPre": "Brokerage you pay on next",
   "mine.perOrder": "/ order",
   "mine.youSave": "You will save",
-  "mine.offer": "Limited time offer just for you"
+  "mine.offer": "Limited time offer just for you",
+  "mine.perOrderLabel": "Brokerage per order",
+  "mine.offerTag": "Offer for you",
+  "mine.saveEvery": "Save {amount} on every order",
+  "mine.creditLine": "Save extra {share}% off with Brokerage credits",
+  "mine.creditsIncluded": "Brokerage credits included",
+  "mine.perOrderSave": "per order",
+  "mine.howTitle": "Brokerage Savings",
+  "mine.howOk": "Okay",
+  "mine.howOpen": "How brokerage saving works",
+  "mine.activeTitle": "Your brokerage plan is active right now",
+  "mine.kyc": "Complete your KYC",
+  "mine.perOrderSub": "{amount} per order",
+  "mine.howLemonn": "Lemonn Brokerage",
+  "mine.howDiscount": "Brokerage waiver discount",
+  "mine.howCreditPre": "{share}%",
+  "mine.howCreditPost": "off as per your brokerage credit",
+  "mine.howNet": "Net brokerage"
 }
 ```
 
@@ -1355,6 +1402,24 @@ export const freeOrders = {
 }
 export const freeLeft = freeOrders.total - freeOrders.used
 export const freeSaved = freeOrders.used * BROKERAGE.lemonn
+
+/** The welcome card in the user's own design (Figma 515, 9 Dec): brokerage per order on the offer, against the usual ₹20. */
+export const offerPerOrder = 15
+
+/** The waiver, second iteration (Figma 530, 9 Dec): a lower brokerage per order, with brokerage credits included that
+ *  pay a further share of it. ₹5 instead of ₹20; credits pay 25% (₹1.25) → you pay ₹3.75 and save ₹16.25 an order. */
+export const creditPlan = {
+  perOrder: 5,
+  creditShare: 0.25,
+  credits: 10_000,
+  validTill: '31 Mar 2027',
+  validTillShort: '31st Mar’27',
+}
+export const creditPerOrder = creditPlan.perOrder * creditPlan.creditShare
+export const creditYouPay = creditPlan.perOrder - creditPerOrder
+/** The saving per order as the design shows it (Figma 530: "You will save ₹17.5 per order"). FLAG: ₹20 − ₹3.75 is
+ *  ₹16.25 — the design's figure is kept on the welcome as asked (9 Dec); the ⓘ sheet still works it out from the plan. */
+export const creditSaveShown = 17.5
 
 /** Reward 2: the brokerage waiver. */
 export const waiver = {
@@ -1487,9 +1552,10 @@ function WelcomePage({ go }: { go: Go }) {
   const replay = useFlowOption('rewards', REPLAY.id, REPLAY.default)
   const intro = useFlowOption('rewards', INTRO.id, INTRO.default) as Intro
   const layout = useFlowOption('rewards', LAYOUT.id, LAYOUT.default) as Layout
-  // My designs (9 Dec): the user's own Figma designs, for the same reward; Claim now and Skip → the Brokerage page.
+  // My designs (9 Dec): the user's own Figma designs, for the same reward; Skip → the Brokerage page; after the claim,
+  // Complete your KYC → KYC.
   const mine = useFlowOption('rewards', MINE.id, MINE.default) as MyDesign
-  if (mine !== 'off') return <MyDesigns key={`${mine}-${reward}-${replay}`} design={mine} reward={reward} onClose={() => go('rewards-02')} onClaim={() => go('rewards-02')} />
+  if (mine !== 'off') return <MyDesigns key={`${mine}-${reward}-${replay}`} design={mine} reward={reward} onClose={() => go('rewards-02')} onStart={() => go('kyc-01')} />
   return <Welcome key={replay} reward={reward} look={look} savings={savings} claim={claim} env={env} intro={intro} layout={layout} onClose={() => go('rewards-02')} onStart={() => go('kyc-01')} />
 }
 
@@ -1545,7 +1611,7 @@ export const rewards: Flow = {
       group: 'Welcome reward',
       values: [
         { value: 'free', label: '₹0 on 100 orders (problem 1)' },
-        { value: 'waiver', label: '₹10,000 brokerage waiver (problem 2)' },
+        { value: 'waiver', label: '₹10,000 waiver (problem 2) · My designs: ₹5 + credits' },
       ],
       default: REWARD.default,
       floatOn: ['rewards-01'],
@@ -3158,6 +3224,7 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
   /* On the screen, not the page: the hero (in the header slot) and the dock use them too. */
   --ease-out: var(--l3-motion-easing-decelerate);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* a small overshoot for things that land. L3 gap: no spring easing. */
+  --apple: cubic-bezier(0.32, 0.72, 0, 1); /* long, soft deceleration (iOS sheets). L3 gap: no such easing. */
   isolation: isolate;
 }
 
@@ -3184,63 +3251,58 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
   box-shadow: none;
 }
 
-/* ---- D1 · the dark hero (behind the header and the page) ---- */
+/* ---- The heroes (behind the header and the page) ----
+   Figma's 360-wide frame scaled to this width, like the ticket: the hero keeps Figma's 360 × 351 proportion and every
+   piece sits at its Figma position and size in Figma pixels × --hu (100cqi / 360). (Positioned in % of a fixed-height
+   box before, the top glows sat lower than Figma at 392 wide and lit the top too much — design ask, 9 Dec.) */
 .darkHero,
 .lightHero {
   position: absolute;
   inset: 0 0 auto;
   z-index: -1;
-  height: var(--app-mine-hero-height);
+  container-type: inline-size;
+  aspect-ratio: 360 / 351;
   pointer-events: none;
-}
-
-.darkHero {
-  overflow: hidden;
-  animation: heroDrop 700ms var(--l3-motion-easing-decelerate) both;
 }
 
 .darkHero > img,
 .lightHero > img {
+  --hu: calc(100cqi / 360);
   position: absolute;
   display: block;
   max-width: none;
+  left: calc(var(--x) * var(--hu));
+  top: calc(var(--y) * var(--hu));
+  width: calc(var(--w) * var(--hu));
+  height: calc(var(--h) * var(--hu));
 }
 
-.darkPanel {
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.darkHero {
+  overflow: hidden; /* Figma: the panel frame clips its glows */
+  animation: heroDrop 700ms var(--l3-motion-easing-decelerate) both;
 }
 
-/* The lime haze over the curved foot (Figma Ellipse 6857, blurred). */
+.darkPanel { --x: 0; --y: 0; --w: 360; --h: 351; }
+
+/* The lime haze over the curved foot (Figma Ellipse 6857, blurred; its export has 154.2 of blur round it). */
 .curveGlow {
-  left: -38.3%;
-  top: 61.8%;
-  width: 177%;
-  height: 110%;
+  --x: -138.2; --y: 216.8; --w: 637.4; --h: 386.4;
   animation: fadeIn 900ms 300ms var(--l3-motion-easing-standard) both, breathe 5s 1.2s ease-in-out infinite alternate;
 }
 
 /* The two soft lights over the top (Figma Ellipse 6858 white · 6859 grey). */
+.darkGlowA { --x: -235.2; --y: -676.2; --w: 804.4; --h: 804.4; }
+.darkGlowB { --x: -229.2; --y: -646.2; --w: 804.4; --h: 804.4; }
+
 .darkGlowA,
 .darkGlowB {
-  aspect-ratio: 1;
-  width: 223%;
-  height: auto;
   animation: fadeIn 1000ms 150ms var(--l3-motion-easing-standard) both;
 }
 
-.darkGlowA { left: -65.3%; top: -192.6%; }
-.darkGlowB { left: -63.6%; top: -184%; }
-
 /* The rays (Figma Group 1437256951): fan in from the top, then breathe. */
 .rays {
-  left: 50%;
-  top: -18.8%;
-  width: 142.8%;
-  height: 112.6%;
+  --x: -79.2; --y: -66.2; --w: 514; --h: 395.3;
   transform-origin: 50% 10%;
-  translate: -50% 0;
   animation: raysIn 1100ms 200ms var(--ease-out) both, raysSway 7s 1.3s ease-in-out infinite alternate;
 }
 
@@ -3249,15 +3311,13 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
   overflow: visible;
 }
 
+.lightGlowA { --x: -163.5; --y: -363.5; --w: 498; --h: 498; }
+.lightGlowB { --x: -135.2; --y: -666.2; --w: 804.4; --h: 804.4; animation-delay: 120ms; }
+
 .lightGlowA,
 .lightGlowB {
-  aspect-ratio: 1;
-  height: auto;
   animation: bloom 1100ms var(--ease-out) both;
 }
-
-.lightGlowA { left: -45.4%; top: -103.6%; width: 138.3%; }
-.lightGlowB { left: -37.5%; top: -189.7%; width: 223.4%; opacity: 0.7; animation-delay: 120ms; } /* softer than Figma's at 392 wide */
 
 /* ---- D1 eyebrow: ✦ CLAIM YOUR REWARD ✦ ---- */
 .eyebrow {
@@ -3451,10 +3511,6 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
   opacity: 0.8;
 }
 
-.ticketWrap[data-reward='waiver'] .tLabel {
-  top: calc(18 * var(--u));
-}
-
 /* Figma "L3: Tags" at 91.25 %: 18.25 high, 10.95 type, 5.475 side padding. */
 .tTag.tTag {
   right: calc(20 * var(--u));
@@ -3465,10 +3521,21 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
   padding: 0 calc(5.475 * var(--u));
   font-size: calc(10.95 * var(--u));
   line-height: calc(14.6 * var(--u));
+  width: max-content;
+  max-width: none;
+  border-radius: var(--l3-radius-full); /* Figma: a full pill */
+  white-space: nowrap;
+  overflow: visible;
   background: var(--l3-base-hue-brand-lemonn-900);
   color: var(--l3-base-neutral-white-base);
   text-shadow: none;
   animation: pop 500ms 1000ms var(--spring) both;
+}
+
+/* The waiver tag (Figma 530): 9.125 type. */
+.ticketWrap[data-reward='waiver'] .tTag.tTag {
+  font-size: calc(9.125 * var(--u));
+  line-height: calc(10.95 * var(--u));
 }
 
 .tBig {
@@ -3477,25 +3544,22 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
   font: var(--l3-text-heading-36);
   font-size: calc(48 * var(--u));
   line-height: calc(65.7 * var(--u));
-  font-variant-numeric: tabular-nums;
   text-shadow:
     0 calc(1 * var(--u)) 0 color-mix(in srgb, var(--l3-base-neutral-white-base) 55%, transparent),
     0 calc(-1 * var(--u)) 0 color-mix(in srgb, var(--l3-base-hue-brand-lemonn-900) 25%, transparent);
-  animation: land 700ms 650ms var(--spring) both;
-}
-
-.ticketWrap[data-reward='waiver'] .tBig {
-  font-size: calc(44 * var(--u));
+  animation: land 650ms 1950ms var(--spring) both;
 }
 
 .tWas {
-  left: calc(90 * var(--u));
+  left: calc(var(--wx) * var(--u)); /* after ₹15 (515: 108) / ₹5 (530: 87) */
   top: calc(69 * var(--u));
   font: var(--l3-text-heading-20);
   font-size: calc(20 * var(--u));
   line-height: calc(26 * var(--u));
   opacity: 0.8;
-  animation: fadeIn 400ms 1100ms var(--l3-motion-easing-standard) both;
+  transform-origin: left top;
+  /* ₹20 first, at the price's place and size (48, 2.4 ×); struck through; then smaller, to the right, to its place. */
+  animation: wasIntro 1500ms 650ms both;
 }
 
 /* The strike through ₹20 (Figma Line 1735, −17°), drawn left to right. */
@@ -3508,7 +3572,7 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
   max-width: none;
   rotate: -14deg;
   clip-path: inset(0 100% 0 0);
-  animation: draw 350ms 1350ms var(--l3-motion-easing-standard) forwards;
+  animation: draw 350ms 1000ms var(--l3-motion-easing-standard) forwards;
 }
 
 .tLine {
@@ -3522,61 +3586,64 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
   animation: riseIn 500ms 950ms var(--ease-out) both;
 }
 
-/* D2: "Brokerage on your next 100 orders", the 100 at heading 16 (22 high). */
-.tLine[data-design='light'] {
-  line-height: calc(22 * var(--u));
-}
-
 .ticketWrap[data-reward='waiver'] .tLine {
-  top: calc(106 * var(--u));
-  color: inherit;
-}
-
-.tLineNum {
-  font: var(--l3-text-heading-16);
-  font-size: calc(16 * var(--u));
-  line-height: calc(22 * var(--u));
+  color: inherit; /* 530: in the dark lime */
 }
 
 .tRule {
   left: calc(24 * var(--u));
   right: calc(20 * var(--u));
-  top: calc(142 * var(--u));
+  top: calc(140 * var(--u));
   height: 1px;
   background: color-mix(in srgb, var(--l3-base-neutral-charcoal-900) 10%, transparent);
   transform-origin: left;
   animation: grow 600ms 1050ms var(--ease-out) both;
 }
 
-.ticketWrap[data-reward='waiver'] .tRule {
-  top: calc(139 * var(--u));
-}
-
 /* The foot: 10.95 type (Figma, at 91.25 %), the amounts bold. */
 .tFoot {
   left: calc(24 * var(--u));
-  top: calc(152.2 * var(--u));
-  font: var(--l3-text-label-12);
-  font-size: calc(10.95 * var(--u));
-  line-height: calc(14.6 * var(--u));
-  opacity: 0.8;
-  animation: riseIn 500ms 1150ms var(--ease-out) both;
-}
-
-.tFoot strong {
-  font: var(--l3-text-heading-12);
-  font-size: inherit;
-  line-height: inherit;
-}
-
-.tValid {
-  right: calc(20 * var(--u));
   top: calc(151.5 * var(--u));
   font: var(--l3-text-label-12);
   font-size: calc(12 * var(--u));
   line-height: calc(16 * var(--u));
-  opacity: 0.8;
   animation: riseIn 500ms 1150ms var(--ease-out) both;
+}
+
+.ticketWrap[data-reward='waiver'] .tFoot {
+  opacity: 0.8;
+}
+
+.tFootAmount {
+  right: calc(19 * var(--u));
+  top: calc(152 * var(--u));
+  font: var(--l3-text-heading-12);
+  font-size: calc(12 * var(--u));
+  line-height: calc(16 * var(--u));
+  animation: riseIn 500ms 1150ms var(--ease-out) both;
+}
+
+/* The free card's tag (Figma 515): a % badge then "Offer for you", 9.125 type, 2 / 6 side padding. */
+.tOffer.tOffer {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(1.825 * var(--u));
+  padding: 0 calc(6 * var(--u)) 0 calc(2 * var(--u));
+  font-size: calc(9.125 * var(--u));
+  line-height: calc(10.95 * var(--u));
+}
+
+.tTag.tTag * {
+  white-space: nowrap;
+}
+
+.tOffer.tOffer * {
+  line-height: inherit; /* the Tag's own label line-height sat the text low beside the badge */
+}
+
+.tBadge {
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
 }
 
 /* ---- Confetti in the card's colours, bursting from behind it as it lands ---- */
@@ -3753,6 +3820,11 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
   font-weight: var(--l3-text-heading-20-weight);
 }
 
+.colSub {
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-secondary);
+}
+
 .per {
   font: var(--l3-text-label-12);
 }
@@ -3835,19 +3907,279 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
   animation: flicker 1.6s 1.6s ease-in-out infinite;
 }
 
-/* ---- Claim now: the ticket lifts and flies off, the rest fades ---- */
-.page[data-leaving] .ticketWrap {
-  animation: ticketOut 520ms var(--l3-motion-easing-accelerate) forwards;
+/* ---- The stage: the ticket, and on Claim now the classic envelope it goes into ---- */
+.stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-self: stretch;
+  margin-top: var(--l3-spacing-32);
 }
 
-.page[data-leaving] > :not(.ticketWrap) {
+.stage .ticketWrap {
+  z-index: 2;
+  margin-top: 0;
+}
+
+/* Inside the envelope the card casts no shadow of its own. */
+.page[data-claimed] .tShadow {
   transition: opacity 400ms var(--l3-motion-easing-standard);
   opacity: 0;
 }
 
-.darkHero[data-leaving] {
-  transition: opacity 450ms 100ms var(--l3-motion-easing-standard);
+/* Claim now: the card straightens, shrinks and slides down into the pocket (150–850 ms). */
+.page[data-claimed] .ticketWrap {
+  /* One continuous move (Apple-like): straighten + shrink while gliding to the middle, hover over the open envelope,
+     then slide down into it. */
+  animation: tuckIn 1400ms both;
+}
+
+/* The card's own tilt and sway ease out to flat (no snap). */
+.page[data-claimed] .tilt3d {
+  animation: none;
+  rotate: none;
+  transform: perspective(calc(900 * var(--u))) rotateX(0deg) rotateY(0deg);
+  transition: rotate 700ms var(--apple), transform 700ms var(--apple);
+  pointer-events: none;
+}
+
+/* The envelope: ivory paper (the classic V flap), the size of the card shrunk into it. It leans back in 3D. */
+.env {
+  position: absolute;
+  left: 9%;
+  top: 14%;
+  width: 82%;
+  height: 92%;
+  /* 3D: the envelope leans back a little, like it's lying on a table in front of you. */
+  transform: perspective(1000px) rotateX(10deg);
+  transform-origin: 50% 50%;
+  animation: envIn 700ms 200ms var(--apple) both;
+}
+
+/* The paper's light: highlight, shade, the top of the bottom flap, and the inside of the flap. */
+.pHi { stop-color: var(--l3-base-neutral-white-base); }
+.pLo { stop-color: var(--l3-base-neutral-charcoal-100); }
+.pTop { stop-color: var(--l3-base-neutral-charcoal-50); }
+.pIn { stop-color: var(--l3-base-neutral-charcoal-200); }
+
+/* The inside, behind the card: darker, with depth at the top (an inner shadow under the opening). */
+.envBack {
+  z-index: 1;
+  border-radius: var(--l3-radius-08);
+  background: linear-gradient(to bottom, var(--l3-base-neutral-charcoal-200), var(--l3-base-neutral-charcoal-100) 60%);
+  box-shadow:
+    inset 0 var(--l3-spacing-16) var(--l3-spacing-16) calc(var(--l3-spacing-08) * -1) color-mix(in srgb, var(--l3-base-neutral-black-base) 22%, transparent),
+    0 0 0 1px var(--l3-border-intense),
+    0 var(--l3-spacing-12) var(--l3-spacing-24) calc(var(--l3-spacing-12) * -1) color-mix(in srgb, var(--l3-base-neutral-black-base) 18%, transparent);
+}
+
+.envFront {
+  z-index: 3;
+  overflow: visible;
+}
+
+.crease {
+  fill: none;
+  stroke: color-mix(in srgb, var(--l3-base-neutral-black-base) 18%, transparent);
+  stroke-width: 3;
+}
+
+/* A thin highlight along a folded edge: light catching the paper's edge. */
+.edgeHi {
+  fill: none;
+  stroke: var(--l3-base-neutral-white-base);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.9;
+}
+
+.flapShadow {
+  fill: color-mix(in srgb, var(--l3-base-neutral-black-base) 16%, transparent);
   opacity: 0;
+  animation: fadeIn 400ms 1850ms var(--l3-motion-easing-standard) forwards;
+}
+
+/* The top flap: open (folded up, behind the card) until the card is in, then it folds down over the pocket. The
+   wrapper leans with the envelope and changes layer half way; the hinge folds in real 3D, showing the flap's inside
+   while it's open and its paper outside once it's past upright. */
+.envFlap {
+  height: 54%;
+  /* Same lean as the rest of the envelope, about the envelope's centre (this box is its top 54 %). */
+  transform-origin: 50% 92.6%;
+  animation: envIn 700ms 200ms var(--apple) both, flapLayer 900ms 1400ms step-end both;
+}
+
+.envHinge {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 50% 0;
+  /* Starts a touch past upright (falling back), then folds closed and lands softly. */
+  animation: flapClose 900ms 1400ms both;
+}
+
+.flapOut,
+.flapIn {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+}
+
+.flapIn {
+  transform: rotateX(180deg);
+}
+
+/* The seal: a light green circle swells out from behind, the green disc presses on, the tick draws left to right. */
+.seal,
+.sealHalo {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: calc(14% + 92% * 0.54);
+  border-radius: var(--l3-radius-full);
+  translate: -50% -50%;
+}
+
+.sealHalo {
+  width: var(--l3-size-64);
+  height: var(--l3-size-64);
+  background: var(--l3-surface-accent-success-light);
+  animation:
+    haloOut 700ms 2050ms var(--apple) both,
+    haloPulse 2.4s 2800ms ease-in-out infinite;
+}
+
+.seal {
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-40);
+  height: var(--l3-size-40);
+  background:
+    radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--l3-base-neutral-white-base) 28%, transparent), transparent 55%),
+    var(--l3-surface-accent-success-default); /* L3 success (design ask, 9 Dec) */
+  color: var(--l3-base-neutral-white-base);
+  box-shadow: inset 0 -2px 3px color-mix(in srgb, var(--l3-base-neutral-black-base) 18%, transparent);
+  animation: sealIn 550ms 2100ms var(--spring) both;
+}
+
+.tick {
+  display: grid;
+  clip-path: inset(0 100% 0 0);
+  animation: draw 380ms 2450ms var(--l3-motion-easing-decelerate) forwards;
+}
+
+/* After the claim: "Your brokerage plan is active right now" — over the top of the page (the old heading fades out
+   under it), on the green wash, once the envelope is sealed. */
+.activeTitle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(86% + var(--l3-spacing-24)); /* 24 above the envelope's top edge */
+  margin: 0;
+  font: var(--l3-text-heading-24);
+  color: var(--l3-content-primary);
+  text-align: center;
+  animation: riseIn 600ms 2150ms var(--ease-out) both;
+}
+
+/* Claim now, step 1 (0–600 ms): everything but the card goes — the eyebrow / heading, the ✦ rule, the comparison —
+   and the card moves down to the middle of the screen (--claim-dy, measured). The dark top gives way to the green wash. */
+.page[data-claimed] > :is(.eyebrow, .head, .starRule, .compare) {
+  animation: fadeOut 350ms var(--l3-motion-easing-standard) both;
+  pointer-events: none;
+}
+
+.page[data-claimed] .stage {
+  animation:
+    toMiddle 800ms var(--apple) both,
+    settle 500ms 2100ms var(--spring) forwards,
+    envSway 6s 2600ms ease-in-out infinite alternate;
+}
+
+.darkHero[data-claimed] {
+  animation: fadeOut 600ms var(--l3-motion-easing-standard) both;
+}
+
+/* Complete your KYC comes in once the envelope is sealed. */
+.kycBtn {
+  animation: riseIn 400ms 2200ms var(--ease-out) both;
+}
+
+/* ---- The waiver's saving strip: the ⓘ on the right opens how the saving works ---- */
+.stripText {
+  flex: 1;
+  text-align: left;
+}
+
+.info.info {
+  margin: calc(var(--l3-spacing-08) * -1) calc(var(--l3-spacing-08) * -1) calc(var(--l3-spacing-08) * -1) 0;
+  color: var(--l3-content-secondary);
+}
+
+/* ---- The ⓘ sheet (Figma 528 "Brokerage Savings") ---- */
+.how {
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-12);
+}
+
+.howRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-primary);
+}
+
+.howValue {
+  font: var(--l3-text-label-14);
+}
+
+.howOff {
+  font: var(--l3-text-heading-14);
+  color: var(--l3-content-accent-success-default);
+}
+
+.howRule {
+  border-top: 1px dashed var(--l3-border-intense);
+}
+
+/* "25% off as per your brokerage credit": light success strip, notched up at the discount above it. */
+.howNote {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-04);
+  margin: calc(var(--l3-spacing-08) * -1) 0 0;
+  padding: var(--l3-spacing-12) var(--l3-spacing-12) var(--l3-spacing-08);
+  border-radius: var(--l3-radius-08);
+  background: var(--l3-surface-accent-success-light);
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-primary);
+}
+
+.howNote::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--l3-spacing-04) * -1);
+  left: var(--l3-spacing-48);
+  width: var(--l3-size-08);
+  height: var(--l3-size-08);
+  background: inherit;
+  border-radius: var(--l3-radius-02);
+  rotate: 45deg;
+}
+
+.howMoney {
+  width: var(--l3-size-16);
+  height: var(--l3-size-16);
+}
+
+.howNet {
+  font: var(--l3-text-heading-16);
 }
 
 /* ---- Keyframes ---- */
@@ -3875,6 +4207,39 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
 @keyframes confSpin { from { rotate: 0deg; } to { rotate: calc(var(--spin) * 2); } }
 @keyframes confFlutter { from { scale: 1 1; } to { scale: 0.25 1; } }
 @keyframes confFront { to { z-index: 1; } }
+@keyframes wasIntro {
+  0% { opacity: 0; transform: translate(calc((24 - var(--wx)) * var(--u)), calc(-27 * var(--u))) scale(2.4); }
+  12% { opacity: 1; transform: translate(calc((24 - var(--wx)) * var(--u)), calc(-27 * var(--u))) scale(2.4); animation-timing-function: var(--l3-motion-easing-standard); }
+  52% { opacity: 1; transform: translate(calc((24 - var(--wx)) * var(--u)), calc(-27 * var(--u))) scale(2.4); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+  100% { opacity: 0.8; transform: translate(0, 0) scale(1); }
+}
+@keyframes tuckIn {
+  0% { rotate: var(--tilt); translate: 0 0; scale: 1; animation-timing-function: var(--apple); }
+  57% { rotate: 0deg; translate: 0 -38%; scale: 0.8; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+  100% { rotate: 0deg; translate: 0 12%; scale: 0.8; }
+}
+@keyframes envSway {
+  from { transform: perspective(900px) rotateY(-4deg) rotateX(2deg); }
+  to { transform: perspective(900px) rotateY(4deg) rotateX(-1deg); }
+}
+@keyframes envIn { from { opacity: 0; translate: 0 var(--l3-spacing-16); scale: 0.94; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes flapClose {
+  0% { transform: perspective(700px) rotateX(180deg); animation-timing-function: cubic-bezier(0.55, 0, 0.6, 1); }
+  45% { transform: perspective(700px) rotateX(95deg); animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1); }
+  85% { transform: perspective(700px) rotateX(-4deg); animation-timing-function: ease-out; }
+  100% { transform: perspective(700px) rotateX(0deg); }
+}
+@keyframes haloOut { from { opacity: 0; scale: 0.4; } to { opacity: 1; scale: 1; } }
+@keyframes haloPulse { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: 1.12; opacity: 0.75; } }
+@keyframes flapLayer { 0% { z-index: 1; } 42% { z-index: 4; } 100% { z-index: 4; } }
+@keyframes sealIn { 0% { opacity: 0; scale: 0.3; } 100% { opacity: 1; scale: 1; } }
+@keyframes settle {
+  0% { translate: 0 var(--claim-dy, 0px); }
+  40% { translate: 0 calc(var(--claim-dy, 0px) + var(--l3-spacing-04)); }
+  100% { translate: 0 var(--claim-dy, 0px); }
+}
+@keyframes toMiddle { from { translate: 0 0; } to { translate: 0 var(--claim-dy, 0px); } }
+@keyframes fadeOut { to { opacity: 0; } }
 @keyframes sway {
   0%, 100% { rotate: 1 0 0 0deg; }
   25% { rotate: 1 -1 0 6deg; }
@@ -3891,12 +4256,6 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
 @keyframes stripIn { from { opacity: 0; translate: 0 calc(var(--l3-spacing-08) * -1); } to { opacity: 1; translate: 0 0; } }
 @keyframes moneyIn { 0% { opacity: 0; scale: 0.2; rotate: -40deg; } 100% { opacity: 1; scale: 1; rotate: 0deg; } }
 @keyframes flicker { 0%, 100% { scale: 1 1; } 30% { scale: 0.94 1.08; } 60% { scale: 1.04 0.96; } }
-@keyframes ticketOut {
-  0% { translate: 0 0; rotate: var(--tilt); scale: 1; opacity: 1; }
-  30% { translate: 0 var(--l3-spacing-08); scale: 0.97; }
-  100% { translate: 0 calc(var(--l3-size-128) * -3); rotate: -12deg; scale: 0.9; opacity: 0; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .page *,
   .page,
@@ -3924,26 +4283,36 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
 ```tsx
 // rewards-01 · Welcome reward — the user's own designs (Figma "🟨 Lm→ General · Playground", section "My designs",
 // node 4340:17289), setting "My designs" (also beside the phone). Two designs, each for both rewards (setting "Reward"):
-//   D1 Dark hero  — a dark panel with soft light rays and a curved foot, "✦ CLAIM YOUR REWARD ✦" (free, frame 515) /
-//                   "✦ BROKERAGE PLAN FOR YOU ✦" (waiver, frame 511), the lime ticket tilted over it; under it
-//                   "Brokerage you pay on next 100 orders" and Lemonn vs other brokers.
+//   D1 Dark hero  — a dark panel with soft light rays and a curved foot, "✦ CLAIM YOUR REWARD ✦" (free) /
+//                   "✦ BROKERAGE PLAN FOR YOU ✦" (waiver), the lime ticket tilted over it.
 //   D2 Light hero — a lime glow at the top, "Brokerage reward for you / Your next 100 orders are on us", the same ticket,
-//                   a ✦ rule, then the same comparison (free, frame 514 · waiver, frame 516).
-// Dock: "🔥 Limited time offer just for you" + Claim now → the Brokerage page (rewards-02). Skip (D2) → the same.
-// On load everything arrives in order: the hero (dark panel drops / glow blooms), the ticket swings in and settles at
-// its tilt, its figure counts, a sheen crosses it, the strike draws through ₹20, then the title (its squiggle draws),
-// the comparison card rises, its figures count, the saving slides in. Claim now: the ticket lifts and flies off before
-// the page changes. Reduced motion: everything is simply there.
+//                   a ✦ rule.
+// The rewards on the ticket:
+//   free   (Figma 515) — "Brokerage per order", % "Offer for you", ₹15 against ₹20 struck, "Save ₹5 on every order";
+//                         under it "Brokerage you pay on next 100 orders", Lemonn ₹0 vs other brokers ₹20 a order.
+//   waiver (Figma 530) — the second iteration: brokerage per order + brokerage credits. ₹5 against ₹20 struck, "Save
+//                         extra 25% off with Brokerage credits", "Brokerage credits included ₹10,000"; under it
+//                         "Brokerage you pay on all orders": other brokers ₹20 vs Lemonn ₹3.75 a order, "You will save
+//                         ₹16.25 per order" and an ⓘ that opens how the saving works (a sheet).
+// Dock: "🔥 Limited time offer just for you" + Claim now. Claim now: the card straightens, shrinks and slides into a
+// classic folded envelope, the flap folds shut, a lime seal with a tick presses on; the heading becomes "Your brokerage
+// plan is active right now" and the button "Complete your KYC" (→ KYC, kyc-01). Skip (D2) → the Brokerage page.
+// On load: the hero, the ticket rises from the middle of the screen fading in, confetti in its colours bursts from
+// behind it; ₹20 shows first at full size, is struck through, shrinks and moves right to its place, then the new
+// price lands. Reduced motion: everything is simply there.
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
-import { useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Actionbar } from '@l3/components/Actionbar'
+import { BottomSheetHeader } from '@l3/components/BottomSheet'
 import { Button } from '@l3/components/Button'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
+import { Icon } from '@l3/components/Icon'
 import { Tag } from '@l3/components/Tag'
-import { inr } from '../../../shared/data/format'
+import { msCheck, msInfo } from '@l3/icons/material'
 import { Screen } from '../../../shared/ui/Screen'
+import { Sheet } from '../../../shared/ui/Sheet'
 import { t } from '../copy'
-import { BROKERAGE, freeOrders, savingsPlan, waiver } from '../data'
+import { BROKERAGE, creditPerOrder, creditPlan, creditSaveShown, creditYouPay, freeOrders, offerPerOrder, savingsPlan } from '../data'
 import { useCount } from './useCount'
 import styles from './MyDesigns.module.css'
 import ticketArt from '../assets/mine/ticket.svg'
@@ -3960,30 +4329,33 @@ import darkGlowB from '../assets/mine/dark-glow-b.svg'
 import curveGlow from '../assets/mine/dark-curve-glow.svg'
 import lightGlowA from '../assets/mine/light-glow-a.svg'
 import lightGlowB from '../assets/mine/light-glow-b.svg'
+import offerBadge from '../assets/mine/offer-badge.svg'
 import money from '../assets/mine/money.gif' // Figma's animated 3D money (54 frames, 2.7 s loop), at 72 px
 import fire from '../assets/mine/fire.svg'
 
 /** off = the welcome built here; dark = D1 Dark hero; light = D2 Light hero. */
 export type MyDesign = 'off' | 'dark' | 'light'
 type Reward = 'free' | 'waiver'
-type Props = { design: Exclude<MyDesign, 'off'>; reward: Reward; onClose: () => void; onClaim: () => void }
+type Design = Exclude<MyDesign, 'off'>
+type Props = { design: Design; reward: Reward; onClose: () => void; onStart: () => void }
 
-const rupees = (n: number) => inr(n, 0)
+/** ₹ with paise only when there are any, no trailing zero (as the design writes them): ₹20, ₹3.75, ₹17.5. */
+const money2 = (n: number) => '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 })
 const v = (vars: Record<string, string | number>) => vars as CSSProperties
-/** When the ticket has landed (ms): the figures count after it. */
-const LANDED = 900
+/** When the ticket has settled and the new price has landed (ms): the comparison counts after it. */
+const LANDED = 1900
+/** When the claim's envelope is sealed (ms after Claim now): the heading and Complete your KYC come in then. */
+const SEALED = 2200
 
 /** Thickness of the 3D ticket: copies of its outline stacked behind the face. */
 const EDGES = [1, 2, 3, 4, 5, 6, 7, 8]
 
-/** The lime ticket (Figma "Group 1437256955/60/66"): the notched pass art and the reward on it, placed exactly where
- *  Figma has them (the 292 × 182 box, scaled with the screen), tilted. Made physical (design ask, 9 Dec: "a 3D card
- *  with a shimmer, like the titanium card, in the Figma colours"): a lime body with thickness (stacked edges behind the
- *  face), its content lifted off it, a deep soft shadow, a slow shimmer gliding across, and it tilts toward the
- *  finger / cursor, swaying in 3D when left alone. */
-function Ticket({ design, reward }: { design: Props['design']; reward: Reward }) {
+/** The lime ticket: the notched pass art and the reward on it, placed exactly where Figma has them (the 292 × 182 box,
+ *  scaled with the screen), tilted. A 3D card in the Figma colours: a lime body with thickness, its content lifted off
+ *  it, a soft shadow, a slow shimmer gliding across; it tilts toward the finger / cursor and sways when left alone. */
+function Ticket({ reward }: { reward: Reward }) {
   const free = reward === 'free'
-  const big = useCount(free ? 0 : waiver.total, { from: free ? BROKERAGE.others : 0, delay: LANDED - 300, ms: 900, run: 1 })
+  const price = free ? offerPerOrder : creditPlan.perOrder
   // Quoted: the shape's data URL has parentheses in it (an unquoted url() breaks on them and the mask is lost).
   const mask = { maskImage: `url("${ticketShape}")`, WebkitMaskImage: `url("${ticketShape}")` }
   // Tilt: up to 8° each way toward the pointer; the shine follows it.
@@ -4002,7 +4374,7 @@ function Ticket({ design, reward }: { design: Props['design']; reward: Reward })
   return (
     <div className={styles.ticketWrap} data-reward={reward}>
       <div className={styles.tilt3d} onPointerMove={tilt} onPointerLeave={untilt} onPointerCancel={untilt}>
-        {/* The deep soft shadow, cast by the card's shape (blurred on its own layer, so the card itself stays sharp). */}
+        {/* The soft shadow, cast by the card's shape (blurred on its own layer, so the card itself stays sharp). */}
         <span className={styles.tShadow} aria-hidden="true"><span className={styles.tShadowShape} style={mask} /></span>
         {EDGES.map((i) => <img key={i} className={styles.tEdge} src={ticketEdge} alt="" aria-hidden="true" style={v({ '--i': i })} />)}
         <img className={styles.ticketArt} src={ticketArt} alt="" aria-hidden="true" />
@@ -4013,29 +4385,28 @@ function Ticket({ design, reward }: { design: Props['design']; reward: Reward })
           <span className={styles.sheen} />
         </span>
         <div className={styles.ticket}>
-          <span className={styles.tLabel}>{free ? t('mine.freeLabel') : t('mine.waiverLabel')}</span>
-          <Tag size="sm" className={styles.tTag}>{free ? t('mine.ordersTag', { orders: freeOrders.total }) : t('mine.validTag', { date: waiver.validTillShort })}</Tag>
-          <strong className={styles.tBig}>{rupees(big)}</strong>
-          {free && (
-            <span className={styles.tWas}>
-              {rupees(BROKERAGE.others)}
-              <img className={styles.tStrike} src={strike} alt="" aria-hidden="true" />
-            </span>
-          )}
-          <span className={styles.tLine} data-design={design}>
+          <span className={styles.tLabel}>{t('mine.perOrderLabel')}</span>
+          {free
+            ? <Tag size="sm" className={`${styles.tTag} ${styles.tOffer}`}><img className={styles.tBadge} src={offerBadge} alt="" aria-hidden="true" />{t('mine.offerTag')}</Tag>
+            : <Tag size="sm" className={styles.tTag}>{t('mine.validTag', { date: creditPlan.validTillShort })}</Tag>}
+          {/* ₹20 first, full size where the new price goes; struck through; it shrinks to its place; the price lands. */}
+          <span className={styles.tWas} style={v({ '--wx': free ? 108 : 87 })}>
+            {money2(BROKERAGE.others)}
+            <img className={styles.tStrike} src={strike} alt="" aria-hidden="true" />
+          </span>
+          <strong className={styles.tBig}>{money2(price)}</strong>
+          <span className={styles.tLine}>
             {free
-              ? design === 'dark'
-                ? t('mine.freeLine', { per: rupees(BROKERAGE.others) })
-                : <>{t('mine.freeLinePre')} <strong className={styles.tLineNum}>{freeOrders.total}</strong> {t('mine.freeLinePost')}</>
-              : t('mine.waiverLine', { share: waiver.share * 100 })}
+              ? t('mine.saveEvery', { amount: money2(BROKERAGE.others - offerPerOrder) })
+              : t('mine.creditLine', { share: creditPlan.creditShare * 100 })}
           </span>
           <span className={styles.tRule} aria-hidden="true" />
-          <span className={styles.tFoot}>
-            {free
-              ? <>{t('mine.save')} <strong>{rupees(savingsPlan.free.saved)}</strong></>
-              : <>{t('mine.get')} <strong>{rupees(BROKERAGE.lemonn * waiver.share)}</strong> {t('mine.offEvery')} <strong>{rupees(BROKERAGE.lemonn)}</strong> {t('mine.brokerage')}</>}
-          </span>
-          {free && <span className={styles.tValid}>{t('mine.validTag', { date: freeOrders.validTill })}</span>}
+          {free
+            ? <span className={styles.tFoot}>{t('mine.validTag', { date: freeOrders.validTill })}</span>
+            : <>
+                <span className={styles.tFoot}>{t('mine.creditsIncluded')}</span>
+                <strong className={styles.tFootAmount}>{money2(creditPlan.credits)}</strong>
+              </>}
         </div>
       </div>
       <Confetti />
@@ -4071,22 +4442,109 @@ function Confetti() {
   )
 }
 
-/** "Brokerage you pay on next 100 orders" (the squiggle under "100 orders") and Lemonn vs other brokers. */
-function Compare({ design, reward }: { design: Props['design']; reward: Reward }) {
+/** The classic folded envelope the card goes into on Claim now: its inside (behind the card), the front pocket (side
+ *  flaps meeting in a V, the bottom flap over them, the creases shaded) and the top flap (in front, two-sided: paper
+ *  outside, the shaded inside showing while it's open), and the seal. Drawn in SVG so the paper has real light: each
+ *  flap its own gradient, soft crease shadows, the closed flap's shadow on the pocket. */
+function Envelope() {
+  const id = useId().replace(/:/g, '')
+  const g = (name: string) => `url(#${id}${name})`
+  return (
+    <>
+      <span className={`${styles.env} ${styles.envBack}`} aria-hidden="true" />
+      <svg className={`${styles.env} ${styles.envFront}`} viewBox="0 0 200 140" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id={`${id}L`} x1="0" y1="0" x2="1" y2="0"><stop className={styles.pHi} offset="0" /><stop className={styles.pLo} offset="1" /></linearGradient>
+          <linearGradient id={`${id}R`} x1="1" y1="0" x2="0" y2="0"><stop className={styles.pHi} offset="0" /><stop className={styles.pLo} offset="1" /></linearGradient>
+          <linearGradient id={`${id}B`} x1="0" y1="0" x2="0" y2="1"><stop className={styles.pTop} offset="0" /><stop className={styles.pHi} offset="1" /></linearGradient>
+          <filter id={`${id}S`} x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="2.2" /></filter>
+        </defs>
+        <path d="M0,0 L100,73 L0,140 Z" fill={g('L')} />
+        <path d="M200,0 L100,73 L200,140 Z" fill={g('R')} />
+        {/* The crease shadow along the bottom flap's edges, then the bottom flap over it. */}
+        <path className={styles.crease} d="M0,138 L100,60 L200,138" filter={g('S')} />
+        <path d="M0,140 L100,62 L200,140 Z" fill={g('B')} />
+        <path className={styles.edgeHi} d="M1,139 L100,62.5 L199,139" />
+        {/* The closed top flap's soft shadow on the pocket (fades in as it lands). */}
+        <path className={styles.flapShadow} d="M0,2 L100,80 L200,2 Z" filter={g('S')} />
+      </svg>
+      <span className={`${styles.env} ${styles.envFlap}`} aria-hidden="true">
+        <span className={styles.envHinge}>
+          <svg className={styles.flapOut} viewBox="0 0 200 76" preserveAspectRatio="none">
+            <defs><linearGradient id={`${id}F`} x1="0" y1="0" x2="0" y2="1"><stop className={styles.pHi} offset="0" /><stop className={styles.pTop} offset="1" /></linearGradient></defs>
+            <path d="M0,0 L200,0 L100,76 Z" fill={g('F')} />
+            <path className={styles.edgeHi} d="M1,0.5 L100,75 L199,0.5" />
+          </svg>
+          <svg className={styles.flapIn} viewBox="0 0 200 76" preserveAspectRatio="none">
+            <defs><linearGradient id={`${id}I`} x1="0" y1="1" x2="0" y2="0"><stop className={styles.pIn} offset="0" /><stop className={styles.pLo} offset="1" /></linearGradient></defs>
+            {/* Mirrored: this face is flipped twice (its own 180° and the open hinge's), so it's drawn point-up. */}
+            <path d="M0,76 L200,76 L100,0 Z" fill={g('I')} />
+          </svg>
+        </span>
+      </span>
+      {/* The seal: a light green circle swells out from behind, the green disc presses on, the tick draws in. */}
+      <span className={styles.sealHalo} aria-hidden="true" />
+      <span className={styles.seal} aria-hidden="true"><span className={styles.tick}><Icon icon={msCheck} size={20} /></span></span>
+    </>
+  )
+}
+
+/** How the waiver's per-order saving works (the ⓘ on the saving strip) — Figma 528 "Brokerage Savings": Lemonn
+ *  brokerage ₹5, the waiver discount −₹1.25 (with the "25% off as per your brokerage credit" note), net ₹3.75; Okay. */
+function HowSheet({ onClose }: { onClose: () => void }) {
+  const id = useId()
+  return (
+    <Sheet labelledBy={id} onClose={onClose}
+      header={<BottomSheetHeader size="sm" headingId={id} heading={t('mine.howTitle')} />}
+      footer={<ButtonGroup aria-label={t('mine.howTitle')}><Button size="lg" variant="secondary" fullWidth onClick={onClose}>{t('mine.howOk')}</Button></ButtonGroup>}>
+      <div className={styles.how}>
+        <div className={styles.howRow}>
+          <span>{t('mine.howLemonn')}</span>
+          <span className={styles.howValue}>{money2(creditPlan.perOrder)}</span>
+        </div>
+        <span className={styles.howRule} aria-hidden="true" />
+        <div className={styles.howRow}>
+          <span>{t('mine.howDiscount')}</span>
+          <strong className={styles.howOff}>-{money2(creditPerOrder)}</strong>
+        </div>
+        <p className={styles.howNote}>
+          <img className={styles.howMoney} src={money} alt="" aria-hidden="true" />
+          <span><strong className={styles.win}>{t('mine.howCreditPre', { share: creditPlan.creditShare * 100 })}</strong> {t('mine.howCreditPost')}</span>
+        </p>
+        <span className={styles.howRule} aria-hidden="true" />
+        <div className={`${styles.howRow} ${styles.howNet}`}>
+          <span>{t('mine.howNet')}</span>
+          <span>{money2(creditYouPay)}</span>
+        </div>
+      </div>
+    </Sheet>
+  )
+}
+
+/** "Brokerage you pay on next 100 orders" (squiggle under "100 orders") and Lemonn vs other brokers.
+ *  Free (515): per order, Lemonn ₹0 vs ₹20, "You will save ₹2,000 brokerage".
+ *  Waiver (531): the 100 orders' total with the per-order price under it — other brokers ₹2,000 (₹20 per order) vs
+ *  Lemonn ₹375 (₹3.75 per order); D1 puts Lemonn on the right; "You will save ₹17.5 per order" and an ⓘ. */
+function Compare({ design, reward, onHow }: { design: Design; reward: Reward; onHow: () => void }) {
   const free = reward === 'free'
-  const plan = savingsPlan[reward]
-  // Free: per order (₹0 vs ₹20). Waiver: the 100 orders' total (₹1,000 vs ₹2,000). D1's waiver puts Lemonn on the right.
+  const plan = savingsPlan.free
+  const orders = plan.orders
   const lemonnFirst = !(design === 'dark' && !free)
-  const others = useCount(free ? plan.perOthers : plan.others, { delay: LANDED + 500, ms: 700, run: 1 })
-  const lemonn = useCount(free ? plan.perLemonn : plan.lemonn, { from: free ? plan.perOthers : plan.others, delay: LANDED + 700, ms: 900, run: 1 })
-  const saved = useCount(plan.saved, { delay: LANDED + 1100, ms: 800, run: 1 })
+  const othersTo = free ? BROKERAGE.others : BROKERAGE.others * orders
+  const lemonnTo = free ? plan.perLemonn : creditYouPay * orders
+  const others = useCount(othersTo, { delay: LANDED + 300, ms: 700, run: 1 })
+  const lemonn = useCount(lemonnTo, { from: othersTo, delay: LANDED + 500, ms: 900, run: 1 })
+  const savedTo = free ? plan.saved : creditSaveShown
+  // Counts in paise so ₹17.5 lands on its paise.
+  const saved = useCount(savedTo * 100, { delay: LANDED + 900, ms: 800, run: 1 }) / 100
   const col = (side: 'lemonn' | 'others') => (
     <div className={styles.col} data-side={side}>
       <span className={styles.colName}>{side === 'lemonn' ? t('compare.lemonn') : t('compare.others')}</span>
       <span className={styles.colFig}>
-        <strong>{rupees(side === 'lemonn' ? lemonn : others)}</strong>
+        <strong>{money2(side === 'lemonn' ? lemonn : others)}</strong>
         {free && <span className={styles.per}> {t('mine.perOrder')}</span>}
       </span>
+      {!free && <span className={styles.colSub}>{t('mine.perOrderSub', { amount: money2(side === 'lemonn' ? creditYouPay : BROKERAGE.others) })}</span>}
     </div>
   )
   return (
@@ -4094,7 +4552,7 @@ function Compare({ design, reward }: { design: Props['design']; reward: Reward }
       <p className={styles.payTitle}>
         {t('mine.payPre')}{' '}
         <strong className={styles.payOrders}>
-          {t('mine.titleOrders', { orders: plan.orders })}
+          {t('mine.titleOrders', { orders })}
           <img className={styles.squiggle} src={squiggle} alt="" aria-hidden="true" />
         </strong>
       </p>
@@ -4104,24 +4562,41 @@ function Compare({ design, reward }: { design: Props['design']; reward: Reward }
           <span className={styles.colRule} aria-hidden="true" />
           {lemonnFirst ? col('others') : col('lemonn')}
         </div>
-        <p className={styles.strip} data-notch={lemonnFirst ? 'start' : 'end'}>
+        <div className={styles.strip} data-notch={lemonnFirst ? 'start' : 'end'}>
           <img className={styles.money} src={money} alt="" aria-hidden="true" />
-          <span>{t('mine.youSave')} <strong className={styles.win}>{rupees(saved)}</strong> {t('mine.brokerage')}</span>
-        </p>
+          <span className={styles.stripText}>
+            {t('mine.youSave')} <strong className={styles.win}>{money2(saved)}</strong> {free ? t('mine.brokerage') : t('mine.perOrderSave')}
+          </span>
+          {!free && <Button variant="ghost" size="sm" className={styles.info} onClick={onHow} aria-label={t('mine.howOpen')} iconLeft={<Icon icon={msInfo} size={16} />} />}
+        </div>
       </div>
     </section>
   )
 }
 
-export function MyDesigns({ design, reward, onClose, onClaim }: Props) {
-  const [leaving, setLeaving] = useState(false)
-  const claim = () => {
-    if (leaving) return
-    setLeaving(true)
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    window.setTimeout(onClaim, reduce ? 0 : 520)
-  }
+export function MyDesigns({ design, reward, onClose, onStart }: Props) {
+  const [claimed, setClaimed] = useState(false)
+  const [sealed, setSealed] = useState(false)
+  const [how, setHow] = useState(false)
   const dark = design === 'dark'
+  const pageRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  // Claim now: first the card moves down to the middle of the screen (the distance is measured), then into the envelope.
+  const claim = () => {
+    const page = pageRef.current, stage = stageRef.current
+    const view = page?.parentElement?.getBoundingClientRect()
+    if (page && stage && view) {
+      const r = stage.getBoundingClientRect()
+      page.style.setProperty('--claim-dy', `${Math.round(view.top + view.height / 2 - (r.top + r.height / 2))}px`)
+    }
+    setClaimed(true)
+  }
+  useEffect(() => {
+    if (!claimed) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const id = window.setTimeout(() => setSealed(true), reduce ? 0 : SEALED)
+    return () => window.clearTimeout(id)
+  }, [claimed])
   return (
     <Screen
       className={styles.screen}
@@ -4129,15 +4604,16 @@ export function MyDesigns({ design, reward, onClose, onClaim }: Props) {
       top={
         <>
           {/* The hero sits behind the header and the page (it starts under the status bar, edge to edge). */}
-          {dark ? (
-            <div className={styles.darkHero} data-leaving={leaving || undefined} aria-hidden="true">
+          {dark && (
+            <div className={styles.darkHero} data-claimed={claimed || undefined} aria-hidden="true">
               <img className={styles.darkPanel} src={darkPanel} alt="" />
               <img className={styles.curveGlow} src={curveGlow} alt="" />
               <img className={styles.darkGlowA} src={darkGlowA} alt="" />
               <img className={styles.darkGlowB} src={darkGlowB} alt="" />
               <img className={styles.rays} src={rays} alt="" />
             </div>
-          ) : (
+          )}
+          {(!dark || claimed) && (
             <div className={styles.lightHero} aria-hidden="true">
               <img className={styles.lightGlowA} src={lightGlowA} alt="" />
               <img className={styles.lightGlowB} src={lightGlowB} alt="" />
@@ -4148,13 +4624,17 @@ export function MyDesigns({ design, reward, onClose, onClaim }: Props) {
       }
       bottom={
         <ButtonGroup aria-label={t('welcome.cta')} className={styles.dock}>
-          <p className={styles.offer}><img className={styles.fire} src={fire} alt="" aria-hidden="true" />{t('mine.offer')}</p>
-          <Button size="lg" fullWidth onClick={claim}>{t('welcome.cta')}</Button>
+          {/* Once claimed: no offer line, and Complete your KYC is the only action (it comes in when the envelope is sealed). */}
+          {!claimed && <p className={styles.offer}><img className={styles.fire} src={fire} alt="" aria-hidden="true" />{t('mine.offer')}</p>}
+          {claimed
+            ? <Button key="kyc" size="lg" fullWidth className={styles.kycBtn} onClick={onStart} disabled={!sealed}>{t('mine.kyc')}</Button>
+            : <Button size="lg" fullWidth onClick={claim}>{t('welcome.cta')}</Button>}
         </ButtonGroup>
       }
+      sheet={how ? <HowSheet onClose={() => setHow(false)} /> : undefined}
     >
-      <div className={styles.page} data-design={design} data-reward={reward} data-leaving={leaving || undefined}
-        data-status-content={dark ? 'inverted' : undefined}>
+      <div ref={pageRef} className={styles.page} data-design={design} data-reward={reward} data-claimed={claimed || undefined}
+        data-status-content={dark && !claimed ? 'inverted' : undefined}>
         <span data-edge-to-edge="" hidden />
         {dark ? (
           <p className={styles.eyebrow}>
@@ -4171,9 +4651,14 @@ export function MyDesigns({ design, reward, onClose, onClaim }: Props) {
             </h1>
           </header>
         )}
-        <Ticket design={design} reward={reward} />
+        <div ref={stageRef} className={styles.stage}>
+          {/* After the claim: the heading, just above the envelope, once it's sealed. */}
+          {claimed && <h1 className={styles.activeTitle}>{t('mine.activeTitle')}</h1>}
+          <Ticket reward={reward} />
+          {claimed && <Envelope />}
+        </div>
         {!dark && <img className={styles.starRule} src={starRule} alt="" aria-hidden="true" />}
-        <Compare design={design} reward={reward} />
+        <Compare design={design} reward={reward} onHow={() => setHow(true)} />
       </div>
     </Screen>
   )
