@@ -51800,6 +51800,8 @@ export const BROKERAGE_PER_ORDER = 20
 export const freeBrokerageFor = (amount: number) => Math.round(Math.max(0, amount) * OFFER_RATIO)
 /** About how many orders it covers. */
 export const freeOrdersFor = (amount: number) => Math.floor(freeBrokerageFor(amount) / BROKERAGE_PER_ORDER)
+/** Orders the welcome reward discounts (9 Dec, PM copy on the reward ticket: "1000 discounted orders"). */
+export const DISCOUNTED_ORDERS = 1000
 /** Free orders for every ₹1,000 added (50): the home banners say it this way, so no one is asked for a fixed amount. */
 export const ordersPerThousand = Math.floor((1000 * OFFER_RATIO) / BROKERAGE_PER_ORDER)
 

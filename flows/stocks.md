@@ -501,6 +501,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-08 · Reward sheet V8 · Stamp and Claim sheet V3 · Keypad panel are final for now (the user): the Reward sheet look and Claim sheet look settings are gone (beside the phone and on the phone's Home pill, which keeps only ↻). V1–V6 reward sheets and the V2 slider claim sheet moved to stocks/archive (nothing imports them); V1 · Keypad stays in the shared claim sheet as look="keypad".
 - 2026-12-09 · Stock page: the NSE / BSE switch beside the advanced-chart button is a Tertiary Small button with the ⇕ icon (was a subtle Select), matching the chart button.
 - 2026-12-09 · **Final: First deposit offer is V5 · Reward story.** V1 · Card, V2 · Dark banner, V3 · Story, V4 · Claim reward and V6 · Coupon reel moved to `archive/` (DepositOfferCard, DepositOfferBanner, DepositOfferStory, DepositClaimCard, DepositCouponReel); the setting is gone. `useCountUp` moved out of DepositOfferCard into `components/useCountUp.ts`.
+- 2026-12-09 · Reward ticket, PM copy: "Welcome reward / ₹5,000 / brokerage waiver / 1,000 discounted orders". The two items under the tear ("250 Orders at ₹0", "Add ₹5,000 to claim it") are one line: "1,000 discounted orders" (`DISCOUNTED_ORDERS`, shared brokerageOffer). "brokerage waiver" replaces "free brokerage" on the V5 home card too. The line under the title matches: "Add ₹5,000 and get a ₹5,000 brokerage waiver: discounted brokerage on your next 1,000 orders".
 - 2026-12-07 · Claim sheet: the picked amount card shows only a dark edge; its band stays grey (was filled black).
 - 2026-12-07 · Claim sheet: 4 more under the amount (68 to the ticket); Home dims more behind it (scrim 75% black, L3's is 60%; L3 gap).
 - 2026-12-07 · Claim sheet spacing matched to the Figma: 40 above the amount, 64 from the amount to the ticket, 40 from the orders line to the cards, the cards full width (360) with 12 between them, 24 below.
@@ -28796,7 +28797,7 @@ import { Button } from '@l3/components/Button'
 import { Icon } from '@l3/components/Icon'
 import { msClose, msPercentDiscountFill } from '@l3/icons/material'
 import { formatInr } from '../../../shared/money'
-import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
+import { DISCOUNTED_ORDERS, freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
 import { useCountUp } from './useCountUp'
 import { t } from '../copy'
 import type { RewardCardStyle } from './rewardCardStyle'
@@ -28851,15 +28852,10 @@ export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold' }: {
                 <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
                 <p className={styles.noun}>{t('claim.noun')}</p>
                 <span className={styles.tear} aria-hidden="true" />
+                {/* One line under the tear (9 Dec, PM copy): "1,000 discounted orders". Was "250 / Orders at ₹0" +
+                    "Add ₹5,000 / to claim it". */}
                 <div className={styles.cardBottom}>
-                  <div>
-                    <p className={styles.value}>{freeOrdersFor(offerDefault).toLocaleString('en-IN')}</p>
-                    <p className={styles.key}>{t('reveal.orders')}</p>
-                  </div>
-                  <div data-end>
-                    <p className={styles.value}>{t('reveal.add', { amount: inr(offerDefault) })}</p>
-                    <p className={styles.key}>{t('reveal.addTail')}</p>{/* "250 / Orders at ₹0", "Add ₹5,000 / to claim it" (7 Dec, the user) */}
-                  </div>
+                  <p className={styles.value}>{t('reveal.discounted', { count: DISCOUNTED_ORDERS.toLocaleString('en-IN') })}</p>{/* one line (9 Dec, the user) */}
                 </div>
               </div>
             </div>
@@ -28869,7 +28865,7 @@ export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold' }: {
         <div className={styles.text}>
           <p className={styles.eyebrow}>{t('reveal.eyebrow')}</p>
           <h2 id={TITLE_ID} className={styles.title}>{t('takeover.title')}</h2>
-          <p className={styles.sub}>{t('takeover.sub', { add: inr(offerDefault), free: inr(free), count: freeOrdersFor(offerDefault).toLocaleString('en-IN') })}</p>
+          <p className={styles.sub}>{t('takeover.sub', { add: inr(offerDefault), free: inr(free), count: DISCOUNTED_ORDERS.toLocaleString('en-IN') })}</p>
         </div>
       </section>
       <div className={styles.dock}>
@@ -39589,7 +39585,7 @@ export function useCountUp(to: number, delay = 0) {
   "offer.ordersLead": "≈ {count} orders at",
   "offer.ordersTail": "brokerage",
   "claim.eyebrow": "Welcome reward",
-  "claim.noun": "free brokerage",
+  "claim.noun": "brokerage waiver",
   "claim.heroLabel": "{amount} free brokerage: ₹0 brokerage on {count} orders",
   "claim.ticketFee": "brokerage fee",
   "claim.ticket": "on {count} orders",
@@ -39601,10 +39597,11 @@ export function useCountUp(to: number, delay = 0) {
   "story5.unlockedSub": "Your welcome reward",
   "story5.eyebrow": "Add {amount} to claim",
   "takeover.title": "Free brokerage unlocked",
-  "takeover.sub": "Add {add} and get {free} free brokerage: ₹0 brokerage on your next {count} orders",
+  "takeover.sub": "Add {add} and get a {free} brokerage waiver: discounted brokerage on your next {count} orders",
   "takeover.close": "Close",
   "reveal.eyebrow": "Reward unlocked",
   "reveal.orders": "Orders at ₹0",
+  "reveal.discounted": "{count} discounted orders",
   "reveal.add": "Add {amount}",
   "reveal.addTail": "to claim it",
   "story6.label": "Your KYC is complete. ₹0 brokerage: add {add} and get {amount} free brokerage. Any amount counts, your money stays yours.",
@@ -43800,6 +43797,8 @@ export const BROKERAGE_PER_ORDER = 20
 export const freeBrokerageFor = (amount: number) => Math.round(Math.max(0, amount) * OFFER_RATIO)
 /** About how many orders it covers. */
 export const freeOrdersFor = (amount: number) => Math.floor(freeBrokerageFor(amount) / BROKERAGE_PER_ORDER)
+/** Orders the welcome reward discounts (9 Dec, PM copy on the reward ticket: "1000 discounted orders"). */
+export const DISCOUNTED_ORDERS = 1000
 /** Free orders for every ₹1,000 added (50): the home banners say it this way, so no one is asked for a fixed amount. */
 export const ordersPerThousand = Math.floor((1000 * OFFER_RATIO) / BROKERAGE_PER_ORDER)
 
