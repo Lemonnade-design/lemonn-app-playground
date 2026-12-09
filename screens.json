@@ -2614,7 +2614,7 @@
   "rewards-01": {
    "flow": "rewards",
    "name": "Welcome reward (first login)",
-   "defined": "src/flows/rewards/index.tsx:177",
+   "defined": "src/flows/rewards/index.tsx:200",
    "component": "WelcomePage",
    "file": "src/flows/rewards/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards-01",
@@ -2623,7 +2623,7 @@
   "rewards-02": {
    "flow": "rewards",
    "name": "Brokerage · rewards page",
-   "defined": "src/flows/rewards/index.tsx:178",
+   "defined": "src/flows/rewards/index.tsx:201",
    "component": "BrokeragePage",
    "file": "src/flows/rewards/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards-02",
@@ -2632,7 +2632,7 @@
   "rewards-03": {
    "flow": "rewards",
    "name": "Brokerage · order charges (waiver applied)",
-   "defined": "src/flows/rewards/index.tsx:179",
+   "defined": "src/flows/rewards/index.tsx:202",
    "component": "BrokeragePage",
    "file": "src/flows/rewards/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards-03",
