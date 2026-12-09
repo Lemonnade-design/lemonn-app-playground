@@ -197,7 +197,8 @@ verification"). Link: `?exact&present=rewards.reward#/rewards-04`.
 
 **Final (9 Dec):** rewards-01 is V3 with the Apple Card folder. The only settings are **Reward** (Brokerage savings ·
 Brokerage credits) and **Replay welcome** — on a phone a floating Savings / Credits switch and a Replay button. Brokerage savings: ₹15 an order against
-₹20 — Lemonn ₹15 / order vs other brokers ₹20 / order, "You will save ₹500 brokerage" on the next 100, and an ⓘ that
+₹20 — the same card as Credits: other brokers ₹2,000 (₹20 per order) vs Lemonn ₹1,500 (₹15 per order) on the next 100,
+"You will save ₹500 brokerage", and an ⓘ that
 opens the savings sheet without the waiver row (Other Brokers ₹20 · Lemonn Brokerage ₹15 (Savings ₹5) · Net brokerage
 ₹15 (Savings ₹5 per order)). Archived
 (code kept, no longer reachable from the settings): the welcome built here (layouts, looks, intros, claims, envelope
@@ -303,6 +304,8 @@ Same information order in all: what you have now (free orders) → what it's wor
 
 ### Changelog
 
+- 2026-12-09 — Brokerage savings uses the Credits comparison card: 100-order totals (₹2,000 vs ₹1,500) with the price per
+  order under each, other brokers first.
 - 2026-12-09 — KYC walkthrough screenshots switch instantly on a tap (no swipe).
 - 2026-12-09 — kyc-21 → rewards-01 cross-fades. Reward starts on Brokerage credits. rewards-06: the brokerage designs
   only, for a share link (stays on the success screen), with Replay and the reward switch floating.
@@ -5426,8 +5429,8 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
   gap: var(--l3-spacing-08);
 }
 
-.card[data-reward='waiver'] .col {
-  gap: var(--l3-spacing-10, 10px);
+.card .col {
+  gap: var(--l3-spacing-10, 10px); /* both rewards: total, then the price per order under it */
 }
 
 .colName {
@@ -6807,10 +6810,12 @@ function Compare({ design, reward, onHow }: { design: Look; reward: Reward; onHo
   const free = reward === 'free'
   const plan = savingsPlan.free
   const orders = plan.orders
-  const lemonnFirst = !(design === 'dark' && !free)
-  const othersTo = free ? BROKERAGE.others : BROKERAGE.others * orders
-  // Free (the ticket's offer): ₹15 an order against ₹20 — ₹5 saved an order, ₹500 on the next 100 (design ask, 9 Dec).
-  const lemonnTo = free ? offerPerOrder : creditYouPay * orders
+  // Both rewards show the same card (design ask, 9 Dec): the next 100 orders' totals with the price per order under
+  // each, other brokers first in D1. Savings: ₹2,000 vs ₹1,500 (₹15 an order) — ₹500 saved; credits: ₹2,000 vs ₹375.
+  const lemonnFirst = design !== 'dark'
+  const perLemonn = free ? offerPerOrder : creditYouPay
+  const othersTo = BROKERAGE.others * orders
+  const lemonnTo = perLemonn * orders
   const others = useCount(othersTo, { delay: LANDED + 300, ms: 700, run: 1 })
   const lemonn = useCount(lemonnTo, { from: othersTo, delay: LANDED + 500, ms: 900, run: 1 })
   const savedTo = free ? (BROKERAGE.others - offerPerOrder) * orders : creditSaveShown
@@ -6821,9 +6826,8 @@ function Compare({ design, reward, onHow }: { design: Look; reward: Reward; onHo
       <span className={styles.colName}>{side === 'lemonn' ? t('compare.lemonn') : t('compare.others')}</span>
       <span className={styles.colFig}>
         <strong>{money2(side === 'lemonn' ? lemonn : others)}</strong>
-        {free && <span className={styles.per}> {t('mine.perOrder')}</span>}
       </span>
-      {!free && <span className={styles.colSub}>{t('mine.perOrderSub', { amount: money2(side === 'lemonn' ? creditYouPay : BROKERAGE.others) })}</span>}
+      <span className={styles.colSub}>{t('mine.perOrderSub', { amount: money2(side === 'lemonn' ? perLemonn : BROKERAGE.others) })}</span>
     </div>
   )
   return (
