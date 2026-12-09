@@ -461,6 +461,8 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
   16 / 24 icon or an Avatar only — event rows are plain buttons laid out with Stack.
 
 ### Changelog
+- 2026-12-09 · Trade Ideas "Live Analysis" tag: L3 Tag, Medium, white (neutral tertiary, surface/primary) with black text, so it reads on the blue band (was a blue primary tag). Its red dot (8, as the F&O commodity tab's) pulses like that green live dot: a copy grows to 2.2× and fades every second.
+- 2026-12-09 · "Own your stock" card (prod StartInvestingHomeCard): KYC done, money in, no holdings yet (User status → Money: credited / has money, Indian trades: none) → an L3 card in the holdings' place on the IND tab — "Own your stock", "Explore companies across sectors", Start investing (Medium button, → Market; prod opens its Start Investing page, not in the prototype). ₹0 users keep the first-deposit offer there. StartInvestingCard.tsx.
 - 2026-12-09 · WaiverCredited moved to src/shared/ui (with useCountUp; stocks/components/useCountUp re-exports it) so the deposit flow can show it: a first deposit's success is the celebration, not the "Money added" receipt (the user); played once per credit, wherever (markWaiverCelebrated), so Home doesn't replay it after the deposit.
 - 2026-12-09 · Claim sheet ticket ("+₹5,000 free brokerage") in dark theme: deep gold with light gold text (was the light theme's pale gold). New local tokens --app-gold-ticket / --app-gold-ticket-ink. WaiverCredited coin rebuilt as a minted coin: reeded edge for thickness, brushed rim, recessed face with a bevel, embossed mark; pops and settles with a small tilt (no spin).
 - 2026-12-09 — Follows the ₹ journey (useInrJourney): IN holdings read ₹0 with no return before the first trade (Overview HoldingsSummary, Hub, V16 hero); "Your holdings" on a stock page only when trading and the setting is on; Watchlists rail shows a Create watchlist empty state until the user has money; the first-deposit offer (and its takeover) now shows for any KYC-done, ₹0 user, not only KYC status Completed.
@@ -30759,6 +30761,7 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
 
 /* ---- Trade Ideas (Invest.tsx TradeIdeas): centred card, same type as the cards above (14 name, 12 meta) ---- */
 .liveDot {
+  position: relative;
   width: var(--l3-size-08);
   height: var(--l3-size-08);
   border-radius: var(--l3-radius-full);
@@ -30792,15 +30795,29 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
   border-radius: var(--l3-radius-20);
 }
 
-/* Live dot blinks like a live indicator. */
-.liveDot {
-  animation: liveBlink 1.4s ease-out infinite;
+/* Live dot (9 Dec, the user: "the same pulse as the F&O commodity tab's green dot, in red"): a copy of the red dot
+   grows out of it and fades, as CommodityTabIcon's .dot. The tag is white (L3 neutral tertiary) with black text. */
+.liveTag[data-variant][data-size] {
+  --tag-surface: var(--l3-surface-primary); /* white, so it reads on the Trade Ideas band (as .smartTag) */
+  --tag-content: var(--l3-content-primary);
 }
 
-@keyframes liveBlink {
-  /* The red dot stays; a white glow ring (the tag's content colour) grows out of it and fades, like a live pulse. */
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 80%, transparent); }
-  100% { box-shadow: 0 0 0 var(--l3-spacing-06) color-mix(in srgb, currentColor 0%, transparent); }
+/* The Tag stretches its icon child to the icon size (16 at md); keep the dot 8, as the F&O commodity tab's dot. */
+.liveTag [class*='icon'] { align-items: center; justify-content: center; }
+.liveTag [class*='icon'] > .liveDot { width: var(--l3-size-08); height: var(--l3-size-08); }
+
+.liveDot::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  content: '';
+  animation: liveRing 1000ms var(--l3-motion-easing-decelerate) infinite;
+}
+
+@keyframes liveRing {
+  from { opacity: 0.6; transform: scale(1); }
+  to { opacity: 0; transform: scale(2.2); }
 }
 
 /* ---- Smart Invest tag (Figma 4727:633): a white pill pinned to the screen's right edge (rounded on the left only),
@@ -30860,7 +30877,7 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .liveDot, .tickerIn, .tickerOut { animation: none; }
+  .liveDot, .liveDot::after, .tickerIn, .tickerOut { animation: none; }
   .tickerOut { display: none; }
 }
 
@@ -32029,7 +32046,7 @@ export function TradeIdeas({ onStock, onBuy }: { onStock?: (symbol: string) => v
       <Inset paddingInline="16" paddingBlock="00">
         <Stack direction="horizontal" align="center" justify="between" gap="08">
           <SectionHeader title={t('tradeIdeas.title')} />
-          <Tag color="discover" variant="primary" iconLeft={<span className={styles.liveDot} aria-hidden="true" />}>{t('tradeIdeas.live')}</Tag>
+          <Tag color="neutral" variant="tertiary" size="md" className={styles.liveTag} iconLeft={<span className={styles.liveDot} aria-hidden="true" />}>{t('tradeIdeas.live')}</Tag>
         </Stack>
       </Inset>
       <Rail label={t('tradeIdeas.railLabel')} visible={1.4} snap="center" railRef={railRef} onScroll={onLoopScroll}>
@@ -33291,6 +33308,52 @@ const svgs = import.meta.glob('../assets/shortcuts/*.svg', { eager: true, query:
 
 export function ShortcutArt({ art }: { art: Art }) {
   return <span className={styles.shortcutArt} aria-hidden="true" dangerouslySetInnerHTML={{ __html: svgs[`../assets/shortcuts/${art}.svg`] }} />
+}
+```
+
+### `src/flows/stocks/components/StartInvestingCard.module.css`
+
+```css
+/* "Own your stock" card: heading 18 over a secondary 14 line (prod: bold400 / medium200 quaternary; L3 has no
+   quaternary text, so secondary). */
+.title {
+  margin: 0;
+  font: var(--l3-text-heading-18);
+  color: var(--l3-content-primary);
+}
+
+.text {
+  margin: 0;
+  font: var(--l3-text-description-14);
+  color: var(--l3-content-secondary);
+}
+```
+
+### `src/flows/stocks/components/StartInvestingCard.tsx`
+
+```tsx
+// "Own your stock" (prod: StartInvestingHomeCard, features/start_investing). On the Stocks home of a user whose KYC is
+// done and who holds nothing yet, in the holdings' place (prod: it owns the empty-holdings slot, ahead of the
+// import-portfolio widget). Start investing → the market (prod: the Start Investing page, a picked list of stocks to
+// buy; the prototype has no such page).
+import { Card } from '@l3/components/Card'
+import { Stack } from '@l3/components/Stack'
+import { Button } from '@l3/components/Button'
+import { t } from '../copy'
+import styles from './StartInvestingCard.module.css'
+
+export function StartInvestingCard({ onStart }: { onStart?: () => void }) {
+  return (
+    <Card surface="primary">
+      <Stack gap="16">
+        <Stack gap="04">
+          <h2 className={styles.title}>{t('startInvesting.title')}</h2>
+          <p className={styles.text}>{t('startInvesting.text')}</p>
+        </Stack>
+        <Button size="md" variant="primary" fullWidth onClick={onStart}>{t('startInvesting.cta')}</Button>
+      </Stack>
+    </Card>
+  )
 }
 ```
 
@@ -39564,6 +39627,9 @@ export { useCountUp } from '../../../shared/ui/useCountUp'
   "in.kyc.completed.title": "You’re all set",
   "in.kyc.completed.subtitle": "Your KYC is done. Start investing in stocks.",
   "in.kyc.completed.cta": "Explore stocks",
+  "startInvesting.title": "Own your stock",
+  "startInvesting.text": "Explore companies across sectors",
+  "startInvesting.cta": "Start investing",
   "in.kyc.unlocked": "Your benefits are unlocked",
   "offer.eyebrow": "Add money, pay no brokerage",
   "offer.kycDone": "KYC done",
@@ -41352,6 +41418,7 @@ import fractionalArtDark from '../assets/us/instruments/fractional-dark.svg'
 import { UsFtuxSheet } from '../components/us/sheets/UsFtuxSheet'
 import { RiskDisclosureSheet } from '../components/us/sheets/RiskDisclosureSheet'
 import { HeroButtons, HeroShell, HoldingsHero } from '../components/HoldingsHero'
+import { StartInvestingCard } from '../components/StartInvestingCard'
 import { getCompany } from '../../../shared/data/companies'
 import { InAllShortcuts } from '../components/InAllShortcuts'
 import { InShortcutsF1 } from '../components/InShortcutsF1'
@@ -41895,6 +41962,11 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   const inEmptyHome = useInPortfolioEmpty()
   const offerUser = inrJourney === 'noMoney'
   const kycTop = inrJourney === 'kyc' || offerUser
+  // KYC done, money in, nothing bought yet (9 Dec, the user: prod's "Own your stock" card): StartInvestingCard in the
+  // holdings' place on the IND tab (prod: StartInvestingHomeCard owns the empty-holdings slot). ₹0 users keep the
+  // first-deposit offer there instead.
+  const startInvesting = inrJourney === 'credited' || inrJourney === 'funded'
+  const startCard = <StartInvestingCard onStart={() => onTab?.('market')} />
   // KYC done: the first-deposit offer takes the card's place (4 Dec, the user: "once KYC is done, the top card asks to add
   // money and sells the free brokerage"). Without a handler (a screen that doesn't take money) "You're all set" stays.
   // Its motion waits until nothing covers Home (the US intro sheet opens over it on the first visit).
@@ -41928,6 +42000,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   )
   // A version without the IND / US switch: only the IND summary.
   const inSummaryTop = () => {
+    if (startInvesting) return inCard(startCard)
     return headerCard ? inCard(<UsActivationCard holdings={<HoldingsSummary onOpen={onInHoldings} />} />) : <HoldingsSummary onOpen={onInHoldings} />
   }
   // Lemonn KYC pending: one card, "Start your KYC", on both tabs (nothing, US Stocks included, works before it). Once US
@@ -42069,6 +42142,11 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
       {markets.map((m) => (
         <div key={m} className={styles.cardSlide} data-side={m === tab ? undefined : m === 'us' ? 'after' : 'before'} aria-hidden={m !== tab || undefined} inert={m !== tab || undefined}>
           {m === 'us' && f1Hero ? (heroCards ? <UsHero onHoldings={onUsHoldings}>{oneCard ? false : cardsRail(m)}</UsHero> : <UsHero onHoldings={onUsHoldings} onBuy={onUsStock} onAddUsd={() => onWallet?.('us')} />)
+            : m === 'in' && f1 && startInvesting ? (
+              <HeroShell market="in" subtle>
+                <Stack gap="24">{inCard(startCard)}{tickerInHero ? inCard(heroTicker(m)) : oneCard ? null : cardsRail(m)}</Stack>
+              </HeroShell>
+            )
             : m === 'in' && f1 ? (
               // IND hero (no Figma): the US hero's look with the green glow. The products are in the shortcut strip under it.
               <HoldingsHero market="in" value={inr(inEmptyHome ? 0 : holdings.current)} returnPct={inEmptyHome ? undefined : holdings.returnPct} onHoldings={onInHoldings}>

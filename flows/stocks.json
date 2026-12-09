@@ -486,6 +486,8 @@
     "src/flows/stocks/components/ProductRowF1.module.css",
     "src/flows/stocks/components/ProductRowF1.tsx",
     "src/flows/stocks/components/ShortcutArt.tsx",
+    "src/flows/stocks/components/StartInvestingCard.module.css",
+    "src/flows/stocks/components/StartInvestingCard.tsx",
     "src/flows/stocks/components/StockEvents.tsx",
     "src/flows/stocks/components/StockFno.tsx",
     "src/flows/stocks/components/StockOverview.tsx",
