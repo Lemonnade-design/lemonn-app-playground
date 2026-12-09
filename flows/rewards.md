@@ -181,8 +181,8 @@ motion: no animation, everything in place.
 For showing the brokerage plan inside KYC (Figma 4375:27294, "Customised brokerage triggered just after PAN
 verification"). Link: `?exact&present=rewards.reward#/rewards-04`.
 - **rewards-04 · KYC so far** — the live app's KYC as nine screenshots from the user's recording (launch, mobile number,
-  OTP, biometrics, PIN, email, "Let's start your KYC", PAN found, PAN entered), clicked through: a tap anywhere opens
-  the next, pushing in from the right over the last. The name, phone number and PAN on them are replaced with the sample user's (Rohan
+  OTP, biometrics, PIN, email, "Let's start your KYC", PAN found, PAN entered), clicked through: a tap anywhere shows
+  the next instantly (no swipe; all nine are loaded up front). The name, phone number and PAN on them are replaced with the sample user's (Rohan
   Mehta, 9876543210, ABCPM1234K — shared/data/user.ts); the phone's own status and navigation bars are cropped.
   `screens/KycDemo.tsx`, `assets/kyc-demo/`.
 - **kyc-21 · Getting your details** (kyc flow) — the playground's own fetching screen with the Lemonn lemon searching
@@ -303,6 +303,7 @@ Same information order in all: what you have now (free orders) → what it's wor
 
 ### Changelog
 
+- 2026-12-09 — KYC walkthrough screenshots switch instantly on a tap (no swipe).
 - 2026-12-09 — kyc-21 → rewards-01 cross-fades. Reward starts on Brokerage credits. rewards-06: the brokerage designs
   only, for a share link (stays on the success screen), with Replay and the reward switch floating.
 - 2026-12-09 — KYC walkthrough clicked through (a tap moves on each page); Getting your details shows the Lemonn lemon.
@@ -3260,7 +3261,7 @@ export const rewards: Flow = {
     },
   ],
   screens: [
-    { id: 'rewards-04', name: 'KYC so far (walkthrough)', figma: '4375:27294', badge: 'new', note: 'Start of the KYC walkthrough (Figma "Customised brokerage triggered just after PAN verification"): the live app\'s KYC so far as nine screenshots, clicked through (a tap anywhere opens the next, pushing in from the right) — launch, mobile number, OTP, biometrics, PIN, email, Let\'s start your KYC, PAN found, PAN entered. After the last, a tap opens the playground\'s own Getting your details (kyc-21); a tap there opens the brokerage plan (rewards-01). Name, phone and PAN on the screenshots are the sample user\'s.', render: (go) => <KycShots onDone={() => go('kyc-21')} /> },
+    { id: 'rewards-04', name: 'KYC so far (walkthrough)', figma: '4375:27294', badge: 'new', note: 'Start of the KYC walkthrough (Figma "Customised brokerage triggered just after PAN verification"): the live app\'s KYC so far as nine screenshots, clicked through (a tap anywhere shows the next, instantly) — launch, mobile number, OTP, biometrics, PIN, email, Let\'s start your KYC, PAN found, PAN entered. After the last, a tap opens the playground\'s own Getting your details (kyc-21); a tap there opens the brokerage plan (rewards-01). Name, phone and PAN on the screenshots are the sample user\'s.', render: (go) => <KycShots onDone={() => go('kyc-21')} /> },
     { id: 'rewards-01', name: 'Welcome reward (first login)', figma: '', badge: 'new', note: 'Final version (9 Dec): the user\'s design V3 with the Apple Card folder, for the reward given (setting Reward: ₹0 brokerage · Brokerage credits; on a phone a floating switch, plus Replay). The closed folder rises in with "Unwrapping best brokerage offer for you…" under it, waits ~2 s, opens; the ticket (showing ₹20) comes out to its place, the page comes in, ₹20 is struck and the new price lands. Claim now → the success screen (Figma 4375:27030): the ticket shrinks to the middle with a tick, "Brokerage Plan is active", "Redirecting you to KYC" with a 4 s loader → KYC (kyc-01). See README, My designs.', enter: 'fade', render: (go) => <WelcomePage go={go} /> },
     { id: 'rewards-05', name: 'KYC · Personal details (walkthrough)', figma: '4375:27884', badge: 'new', note: 'Where "Redirecting you to KYC" lands: the next KYC screen, Confirm details (Personal details), as a screenshot that scrolls. The walkthrough ends here.', render: () => <KycPersonal /> },
     { id: 'rewards-06', stateOf: 'rewards-01', name: 'Brokerage plan · designs only (share link)', figma: '', badge: 'new', note: 'The brokerage plan on its own, for sharing the designs: the Apple Card folder unwrapping → the plan → Claim now → the success screen, where it stays (the loader fills, nothing opens). Replay and the Savings / Credits switch float beside it (and on a phone).', render: (go) => <WelcomePage go={go} alone /> },
@@ -4136,10 +4137,6 @@ export function Brokerage({ version, onBack, onRestart, orderOpen = false }: Pro
 ```css
 /* The KYC walkthrough's screenshots (screens/KycDemo.tsx). */
 
-.screen {
-  --apple: cubic-bezier(0.32, 0.72, 0, 1); /* long, soft deceleration (iOS pages). L3 gap: no such easing. */
-}
-
 /* rewards-04: the screenshots fill the space between the status bar and the navigation bar. */
 .shots {
   position: absolute;
@@ -4158,28 +4155,16 @@ export function Brokerage({ version, onBack, onRestart, orderOpen = false }: Pro
   object-position: top;
 }
 
-/* A new page pushes in from the right; the one under it moves a little left and dims (as pages open in the app). */
-.shot[data-in] {
-  animation: pushIn 420ms var(--apple) both;
-  box-shadow: var(--l3-shadow-elevation-medium);
+/* Only the current one shows; the switch is instant (no swipe). */
+.shot:not([data-shown]) {
+  visibility: hidden;
 }
-
-.shot[data-out] {
-  animation: pushUnder 420ms var(--apple) both;
-}
-
-@keyframes pushIn { from { translate: 100% 0; } to { translate: 0 0; } }
-@keyframes pushUnder { from { translate: 0 0; filter: brightness(1); } to { translate: -25% 0; filter: brightness(0.92); } }
 
 /* rewards-05: Personal details, the full screenshot, scrolling. */
 .page {
   display: block;
   width: 100%;
   height: auto;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shot { animation: none !important; }
 }
 ```
 
@@ -4210,18 +4195,17 @@ import personal from '../assets/kyc-demo/personal.jpg'
 /** Launch, mobile number, OTP, biometrics, PIN, email, "Let's start your KYC", PAN found, PAN entered. */
 const SHOTS = [shot1, shot2, shot3, shot4, shot5, shot6, shot7, shot8, shot9]
 
-/** rewards-04 · The KYC so far, as screenshots, clicked through: a tap anywhere opens the next one (it slides in from
- *  the right like a page opening); after the last (PAN entered, Submit) a tap goes on to "Getting your details". */
+/** rewards-04 · The KYC so far, as screenshots, clicked through: a tap anywhere shows the next one (it switches
+ *  instantly, no swipe); after the last (PAN entered, Submit) a tap goes on to "Getting your details". */
 export function KycShots({ onDone }: { onDone: () => void }) {
   const [i, setI] = useState(0)
   const next = () => (i < SHOTS.length - 1 ? setI(i + 1) : onDone())
   return (
-    <Screen className={styles.screen}>
+    <Screen>
       <div className={styles.shots} aria-label={t('demo.shotsLabel')} role="button" tabIndex={0} onClick={next}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next() } }}>
-        {/* The one before stays under the new one while it slides in. */}
-        {i > 0 && <img key={i - 1} className={styles.shot} data-out="" src={SHOTS[i - 1]} alt="" />}
-        <img key={i} className={styles.shot} data-in={i > 0 ? '' : undefined} src={SHOTS[i]} alt="" />
+        {/* All nine are loaded up front (stacked); a tap shows the next one instantly — no swipe (design ask, 9 Dec). */}
+        {SHOTS.map((src, k) => <img key={src} className={styles.shot} data-shown={k === i ? '' : undefined} src={src} alt="" decoding="sync" />)}
       </div>
     </Screen>
   )
@@ -4231,7 +4215,7 @@ export function KycShots({ onDone }: { onDone: () => void }) {
  *  scrolls. The walkthrough ends here. */
 export function KycPersonal() {
   return (
-    <Screen className={styles.screen}>
+    <Screen>
       <img className={styles.page} src={personal} alt={t('demo.personalLabel')} />
     </Screen>
   )
