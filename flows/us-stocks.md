@@ -305,6 +305,8 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 9 Dec: Indian order pad — the US pad's Amount ⇄ Shares switch (₹ in amount mode; it opens on shares); share chips +10 / +50 / +100 / +200; validity is off the pad and in the "Advance options" sheet (two cards: Validity, the whole card one tap, with a line on what it means and the value ⇕ cycling Day → Instant → Year as the order allows; Disclosed quantity, a switch that opens the shares shown in the same card; Apply sets both). A changed validity gets its own card (Edit opens the sheet, Delete goes back to the default), and the Advance options pill stays under the cards.
+- 9 Dec: Indian order pad — the Buy / Sell button always says the quantity ("Buy 21 qty"), in the amount mode too (the whole shares the amount buys); the short-of-balance "Buy N qty" is in shares there as well.
 - 1 Dec: Indian orders — "Load more" is a Small secondary button (the user's call; differs from the app's Large-button rule). 12 more space above "Active SIPs (n)".
 - 1 Dec: DASH note strip has no right margin — it runs to the card's right edge; Place at market stays 16 in, in line with the figures above.
 - 1 Dec: Indian order card DASH note — the green tint now fades into surface default instead of the grey footer fill, so it blends with the card.
@@ -41349,6 +41351,14 @@ export const IN_DETAILS_STATES: { value: string; label: string }[] = [
 .help { margin: 0; padding-left: var(--l3-spacing-04); font: var(--l3-text-description-12); color: var(--l3-content-secondary); }
 .error { margin: 0; padding: var(--l3-spacing-04) 0 0 var(--l3-spacing-04); font: var(--l3-text-label-12); color: var(--l3-content-accent-error-default); }
 .help + .error, .help.error { padding-top: 0; }
+
+/* Advance options sheet (9 Dec): each part's title, and the Disclosed quantity row with its switch at the right. */
+.sectionTitle { font: var(--l3-text-label-14); color: var(--l3-content-primary); }
+.switchRow { display: block; cursor: pointer; }
+.divided { border-top: 1px solid var(--l3-border-light); } /* 1px hairline between the switch and the shares shown */
+/* The tappable Validity card: the text left-aligned (a Card button centres by default); the value + swap icon like an L3 Select (sm). */
+.choiceCard.choiceCard { text-align: left; width: 100%; box-shadow: var(--card-border); } /* no soft elevation (9 Dec, the user): the hairline only, like the card under it */
+.swapValue { display: inline-flex; align-items: center; gap: var(--l3-spacing-04); font: var(--l3-text-label-14); color: var(--l3-content-primary); white-space: nowrap; }
 ```
 
 ### `src/flows/us-stocks/screens/trade/DisclosedQty.tsx`
@@ -41361,6 +41371,8 @@ export const IN_DETAILS_STATES: { value: string; label: string }[] = [
 // Before: the "Advance options" text pill (the TP/SL V2 pill's look). Tap → the sheet: one PriceField row ("Shares shown
 // to the market", a Stepper typed from the sheet's keypad) and Apply. Applied: the pill gives way to one card row,
 // "Disclosed quantity · 3 of 25 QTY" with an edit icon (opens the sheet) and a delete icon (back to the pill). Both swap with Reveal.
+// 9 Dec (the user): the sheet is "Advance options": the order's Validity (moved off the pad: Day / Instant / Year, as the
+// order type allows) as L3 pill tabs, then Disclosed quantity behind an L3 Switch. Apply sets both.
 // FLAG: copy hard-coded like the rest of the pad (no copy.ts in this flow yet).
 import { useEffect, useState } from 'react'
 import { BottomSheet, BottomSheetHeader } from '@l3/components/BottomSheet'
@@ -41368,8 +41380,11 @@ import { Button } from '@l3/components/Button'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
 import { Icon } from '@l3/components/Icon'
 import { Stack } from '@l3/components/Stack'
+import { Switch } from '@l3/components/Switch'
+import { Card } from '@l3/components/Card'
 import { Tab } from '@l3/components/Tabs'
 import { msDelete, msEdit, msTune } from '@l3/icons/material'
+import { lmSwitchArrowVertical } from '@l3/icons/lemonnade'
 import { Reveal } from '../../../../shared/ui/Reveal'
 import { Keyboard } from '../../../../shared/ui/Keyboard'
 import { useSheetLayer } from '../../components/Phone'
@@ -41380,8 +41395,19 @@ const qtyText = (n: number) => n.toLocaleString('en-IN')
 /** NSE / BSE: the disclosed part is at least 10% of the order. */
 const minFor = (orderQty: number) => Math.max(1, Math.ceil(orderQty * 0.1))
 
-/** The pill, or the applied card, plus the sheet. `orderQty`: the shares on the pad now. */
-export function DisclosedQtyControl({ orderQty }: { orderQty: number }) {
+/** The order's validity, as the pad has it: the label, the picked value, the choices and the setter. */
+export type ValidityChoice = { label: string; value: string; defaultValue: string; options: { value: string; label: string }[]; onChange: (value: string) => void }
+
+/** What each validity means, under the pills. */
+const VALIDITY_HELP: Record<string, string> = {
+  day: 'Cancelled at the end of the day if it doesn’t fill.',
+  instant: 'Fills right away, or is cancelled.',
+  year: 'Stays open for up to a year until it fills.',
+}
+
+/** The pill, or the applied card, plus the sheet. `orderQty`: the shares on the pad now. `validity`: the order's
+ *  validity, set in the sheet (none on the sell pad's TP/SL tab). */
+export function DisclosedQtyControl({ orderQty, validity }: { orderQty: number; validity?: ValidityChoice }) {
   const [disclosed, setDisclosed] = useState<number | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   // The order shrank under the disclosed part (or under its 10%): the card says so, and Sell would be refused.
@@ -41389,57 +41415,86 @@ export function DisclosedQtyControl({ orderQty }: { orderQty: number }) {
     : disclosed > orderQty ? `More than your order of ${qtyText(orderQty)}`
       : disclosed < minFor(orderQty) ? `At least ${qtyText(minFor(orderQty))} (10% of your order)`
         : null
+  // Validity has a card too (9 Dec, the user) once it is set to something other than the order type's default.
+  const validityCard = validity && validity.value !== validity.defaultValue ? validity : null
   return (
     <>
-      <Reveal show={disclosed === null} space="16" align="center" className={styles.tight}>
+      <Reveal show={Boolean(validityCard)} space="16">
+        <AppliedCard label="Validity" value={validityCard?.label ?? ''} name="validity" onEdit={() => setSheetOpen(true)} onRemove={() => validity?.onChange(validity.defaultValue)} />
+      </Reveal>
+      <Reveal show={disclosed !== null} space="16">
+        <Stack gap="04">
+          <AppliedCard label="Disclosed quantity" value={qtyText(disclosed ?? 0)} of={`of ${qtyText(orderQty)} QTY`} error={Boolean(error)} name="disclosed quantity" onEdit={() => setSheetOpen(true)} onRemove={() => setDisclosed(null)} />
+          <Reveal show={Boolean(error)}><p className={styles.error}>{error}</p></Reveal>
+        </Stack>
+      </Reveal>
+      {/* The pill stays under the cards (9 Dec, the user): with a disclosed quantity set, validity is still one tap away. */}
+      <Reveal show space="16" align="center" className={styles.tight}>
         <Tab appearance="pill" size="md" emphasis="tertiary" action raised="none" className={styles.pill} iconLeft={<Icon icon={msTune} size={16} />} onClick={() => setSheetOpen(true)}>
           Advance options
         </Tab>
       </Reveal>
-      <Reveal show={disclosed !== null} space="16">
-        <Stack gap="04">
-          <PriceFieldBox error={Boolean(error)}>
-            <Stack direction="horizontal" justify="between" align="center" gap="08" className={styles.row}>
-              <Stack gap="04" className={styles.text}>
-                <span className={styles.label}>Disclosed quantity</span>
-                <span className={styles.value}>
-                  {qtyText(disclosed ?? 0)} <span className={styles.of}>of {qtyText(orderQty)} QTY</span>
-                </span>
-              </Stack>
-              <Stack direction="horizontal" gap="08" align="center" data-button-row>
-                {/* Icons only, neutral primary (27 Nov, user). A button row (data-button-row), so L3 draws each ghost as a full 40 × 40 Medium button and their 48 tap areas no longer overlap. */}
-                <Button variant="ghost" size="md" iconLeft={<Icon icon={msEdit} size={20} />} aria-label="Edit disclosed quantity" onClick={() => setSheetOpen(true)} />
-                <Button variant="ghost" size="md" iconLeft={<Icon icon={msDelete} size={20} />} aria-label="Remove disclosed quantity" onClick={() => setDisclosed(null)} />
-              </Stack>
-            </Stack>
-          </PriceFieldBox>
-          <Reveal show={Boolean(error)}><p className={styles.error}>{error}</p></Reveal>
-        </Stack>
-      </Reveal>
       {/* Always mounted: L3 BottomSheet animates open from closed. */}
-      <DisclosedQtySheet
+      <AdvanceOptionsSheet
           open={sheetOpen}
           orderQty={orderQty}
-          start={disclosed ?? minFor(orderQty)}
+          validity={validity}
+          disclosed={disclosed}
           onClose={() => setSheetOpen(false)}
-          onApply={(n) => { setDisclosed(n); setSheetOpen(false) }}
+          onApply={(n, v) => { setDisclosed(n); if (v && validity) validity.onChange(v); setSheetOpen(false) }}
         />
     </>
   )
 }
 
-/** The sheet: what it is in one line, the shares shown (typed or stepped), Apply. */
-function DisclosedQtySheet({ open, orderQty, start, onClose, onApply }: { open: boolean; orderQty: number; start: number; onClose: () => void; onApply: (n: number) => void }) {
+/** An applied option as one card row: label over the value, Edit · Remove at the right (icons only, neutral primary,
+ *  27 Nov, user). A button row (data-button-row), so L3 draws each ghost as a full 40 × 40 Medium button. */
+function AppliedCard({ label, value, of, error = false, name, onEdit, onRemove }: { label: string; value: string; of?: string; error?: boolean; name: string; onEdit: () => void; onRemove: () => void }) {
+  return (
+    <PriceFieldBox error={error}>
+      <Stack direction="horizontal" justify="between" align="center" gap="08" className={styles.row}>
+        <Stack gap="04" className={styles.text}>
+          <span className={styles.label}>{label}</span>
+          <span className={styles.value}>{value}{of && <> <span className={styles.of}>{of}</span></>}</span>
+        </Stack>
+        <Stack direction="horizontal" gap="08" align="center" data-button-row>
+          <Button variant="ghost" size="md" iconLeft={<Icon icon={msEdit} size={20} />} aria-label={`Edit ${name}`} onClick={onEdit} />
+          <Button variant="ghost" size="md" iconLeft={<Icon icon={msDelete} size={20} />} aria-label={`Remove ${name}`} onClick={onRemove} />
+        </Stack>
+      </Stack>
+    </PriceFieldBox>
+  )
+}
+
+/** The sheet: Validity (pill tabs, with what the picked one means), then Disclosed quantity behind a switch (the shares
+ *  shown, typed or stepped), Apply. */
+function AdvanceOptionsSheet({ open, orderQty, validity, disclosed, onClose, onApply }: {
+  open: boolean
+  orderQty: number
+  validity?: ValidityChoice
+  disclosed: number | null
+  onClose: () => void
+  onApply: (disclosed: number | null, validity?: string) => void
+}) {
   const layer = useSheetLayer()
-  const [text, setText] = useState(String(start))
+  const [pickedValidity, setPickedValidity] = useState(validity?.value)
+  const [discloseOn, setDiscloseOn] = useState(disclosed !== null)
+  const [text, setText] = useState(String(disclosed ?? minFor(orderQty)))
   const [fresh, setFresh] = useState(true) // the first key replaces the prefilled value, as on the pad
-  // Each opening starts from the applied value (or 10% of the order).
-  useEffect(() => { if (open) { setText(String(start)); setFresh(true) } }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Each opening starts from what the order has now.
+  useEffect(() => {
+    if (!open) return
+    setPickedValidity(validity?.value)
+    setDiscloseOn(disclosed !== null)
+    setText(String(disclosed ?? minFor(orderQty)))
+    setFresh(true)
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
   const value = Number(text) || 0
   const min = minFor(orderQty)
-  const error = value > orderQty ? `Can't be more than your order (${qtyText(orderQty)})`
-    : value > 0 && value < min ? `At least ${qtyText(min)}, 10% of your order`
-      : null
+  const error = !discloseOn ? null
+    : value > orderQty ? `Can't be more than your order (${qtyText(orderQty)})`
+      : value > 0 && value < min ? `At least ${qtyText(min)}, 10% of your order`
+        : null
   const type = (key: string) => {
     const base = fresh ? '' : text
     setFresh(false)
@@ -41451,34 +41506,70 @@ function DisclosedQtySheet({ open, orderQty, start, onClose, onApply }: { open: 
       open={open}
       onClose={onClose}
       container={layer}
-      aria-labelledby="disclosed-title"
-      header={<BottomSheetHeader size="sm" heading="Disclosed quantity" headingId="disclosed-title" description="Show only part of your order in the market at a time. The rest is shown as each part fills." />}
+      aria-labelledby="advance-title"
+      header={<BottomSheetHeader size="sm" heading="Advance options" headingId="advance-title" />}
       footer={
-        <ButtonGroup aria-label="Disclosed quantity">
-          <Button size="lg" fullWidth disabled={value <= 0 || Boolean(error)} onClick={() => onApply(value)}>Apply</Button>
+        <ButtonGroup aria-label="Advance options">
+          <Button size="lg" fullWidth disabled={discloseOn && (value <= 0 || Boolean(error))} onClick={() => onApply(discloseOn ? value : null, pickedValidity)}>Apply</Button>
         </ButtonGroup>
       }
-      utility={<Keyboard onKey={type} />}
+      // The keypad slides in with the switch (9 Dec, the user: it popped in at once); Reveal grows it from 0 height.
+      utility={<Reveal show={discloseOn}><Keyboard onKey={type} /></Reveal>}
     >
-      <Stack gap="08">
-        <PriceFieldBox error={Boolean(error)}>
-          <PriceField
-            label={`Shares shown, of ${qtyText(orderQty)}`}
-            primaryLabel
-            stepper={{
-              label: 'Shares shown to the market',
-              value,
-              onChange: (v) => { setText(String(v)); setFresh(true) },
-              step: 1,
-              min: 1,
-              max: Math.max(1, orderQty),
-              format: qtyText,
-            }}
-          />
-        </PriceFieldBox>
-        {/* The hint gives way to the error, both through Reveal (27 Nov, user: "error should appear animated"). */}
-        <Reveal show={!error} space="08"><p className={styles.help}>At least {qtyText(min)} (10% of your order)</p></Reveal>
-        <Reveal show={Boolean(error)} space="08"><p className={`${styles.help} ${styles.error}`}>{error}</p></Reveal>
+      <Stack gap="16">
+        {/* Each part in a card (9 Dec, the user). Validity: what the picked one means under the title, and one tap on the
+            swap pill moves to the next (Day → Instant → Year, as the order allows), like the pad's old validity pill. */}
+        {validity && (() => {
+          const current = pickedValidity ?? validity.value
+          const at = validity.options.findIndex((o) => o.value === current)
+          const next = validity.options[(at + 1) % validity.options.length]
+          const label = validity.options[at]?.label ?? validity.label
+          return (
+            // The whole card is the tap target (9 Dec, the user): an L3 Card button (hover layer, press scale); the value
+            // and the swap icon show at the right, as the old pill did.
+            <Card padding="none" className={styles.choiceCard} onClick={() => setPickedValidity(next.value)} aria-label={`Validity ${label}. Switch to ${next.label}`}>
+              <Stack direction="horizontal" align="center" justify="between" gap="12" className={styles.row}>
+                <Stack gap="04" className={styles.text}>
+                  <span className={styles.sectionTitle}>Validity</span>
+                  <span className={styles.label}>{VALIDITY_HELP[current]}</span>
+                </Stack>
+                <span className={styles.swapValue} aria-hidden="true">{label}<Icon icon={lmSwitchArrowVertical} size={12} /></span>
+              </Stack>
+            </Card>
+          )
+        })()}
+        <Stack gap="08">
+          <PriceFieldBox error={Boolean(error)}>
+            <label className={styles.switchRow}><Stack direction="horizontal" align="center" justify="between" gap="12" className={styles.row}>
+              <Stack gap="04" className={styles.text}>
+                <span className={styles.sectionTitle}>Disclosed quantity</span>
+                <span className={styles.label}>Show only part of your order in the market at a time.</span>
+              </Stack>
+              <Switch checked={discloseOn} onChange={(e) => setDiscloseOn(e.currentTarget.checked)} aria-label="Disclosed quantity" />
+            </Stack></label>
+            {/* On: the shares shown, under a hairline in the same card. */}
+            <Reveal show={discloseOn}>
+              <div className={styles.divided}>
+                <PriceField
+                  label={`Shares shown, of ${qtyText(orderQty)}`}
+                  primaryLabel
+                  stepper={{
+                    label: 'Shares shown to the market',
+                    value,
+                    onChange: (v) => { setText(String(v)); setFresh(true) },
+                    step: 1,
+                    min: 1,
+                    max: Math.max(1, orderQty),
+                    format: qtyText,
+                  }}
+                />
+              </div>
+            </Reveal>
+          </PriceFieldBox>
+          {/* The hint gives way to the error, both through Reveal (27 Nov, user: "error should appear animated"). */}
+          <Reveal show={discloseOn && !error} space="08"><p className={styles.help}>At least {qtyText(min)} (10% of your order)</p></Reveal>
+          <Reveal show={Boolean(error)} space="08"><p className={`${styles.help} ${styles.error}`}>{error}</p></Reveal>
+        </Stack>
       </Stack>
     </BottomSheet>
   )
@@ -42988,6 +43079,8 @@ const QTY_PREFIX = false
 
 /** Buy, shares mode: +1 / +5 / +10 / +20 shares (the amount's +$10 … row, in shares). */
 const SHARE_CHIPS: PadChip[] = [1, 5, 10, 20].map((n) => ({ label: `+${n}`, apply: (value: number) => value + n }))
+/** Indian pad, shares mode: +10 / +50 / +100 / +200 (9 Dec, the user). */
+const INDIA_SHARE_CHIPS: PadChip[] = [10, 50, 100, 200].map((n) => ({ label: `+${n}`, apply: (value: number) => value + n }))
 /** Buy, amount mode on a pad that starts in shares: +$10, +$50, +$100. */
 const addAmountChip = (n: number): PadChip => ({ label: (fmt) => `+${fmt(n, { decimals: 0 })}`, apply: (value) => value + n })
 // Chip labels in thousands as K: +₹1,000 → +₹1K, +₹10,000 → +₹10K (24 Nov, user). Other labels stay as they are.
@@ -43076,7 +43169,11 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   const sellTpsl = useSellTpsl({ ltp: config.stock.price, avg: tpslAvg, held: sellTpslPad ? Number(config.avail) || 0 : 0 })
   // Intraday (27 Nov, user): Day ⇄ Instant on every order type (the order ends with the day either way, no Year).
   const intraday = indian.product === 'intraday'
-  const validity = india && !sellTpslTab
+  // Validity lives in the Advance options sheet now (9 Dec, the user), not on the pad: `validityOn` = the order has one.
+  const validityOn = india && !sellTpslTab
+  const validity: boolean = false
+  // Amount ⇄ Shares on the Indian pad too (9 Dec, the user: the US pad's switch, ₹ in amount mode; was shares only, 24 Nov).
+  const modeSwitch = Boolean(config.toggle) || india
   const validityPlace = useValidityPlace()
   const validityLabel =
     intraday ? (indian.intradayValidity === 'instant' ? 'Instant' : 'Day')
@@ -43093,6 +43190,19 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
       : config.type === 'market' ? { marketValidity: indian.marketValidity === 'day' ? 'instant' : 'day' }
         : config.type === 'limit' ? { limitValidity: NEXT_LIMIT_VALIDITY[indian.limitValidity] }
           : { validity: indian.validity === 'day' ? 'year' : 'day' })
+  // The validities this order can have, for the Advance options sheet (same rules as the old ⇕ cycle).
+  const validityOptions: { value: string; label: string }[] =
+    intraday || config.type === 'market' ? [{ value: 'day', label: 'Day' }, { value: 'instant', label: 'Instant' }]
+      : config.type === 'limit' ? (['day', 'instant', 'year'] as const).map((v) => ({ value: v, label: LIMIT_VALIDITY_LABELS[v] }))
+        : [{ value: 'day', label: 'Day' }, { value: 'year', label: 'Year' }]
+  const validityValue = intraday ? indian.intradayValidity : config.type === 'market' ? indian.marketValidity : config.type === 'limit' ? indian.limitValidity : indian.validity
+  // The validity an order type starts on (indianPad.ts): Market and Intraday Day, Limit and SL Year. A card shows once it differs.
+  const validityDefault = intraday || config.type === 'market' ? 'day' : 'year'
+  const setValidity = (v: string) =>
+    setIndianPad(intraday ? { intradayValidity: v as typeof indian.intradayValidity }
+      : config.type === 'market' ? { marketValidity: v as typeof indian.marketValidity }
+        : config.type === 'limit' ? { limitValidity: v as typeof indian.limitValidity }
+          : { validity: v as typeof indian.validity })
   const priceCards = usePriceCards()
   // TP/SL card V3 (flow option "TP/SL card", 23 Nov, the user's call): Market / Limit / SL centred, with a settings
   // button at the row's right edge that opens the TP/SL sheet (TpslControl, through tpslOpen).
@@ -43124,7 +43234,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
     if (!slGuideSeen) { slGuideSeen = true; setSlGuide(true) }
   }
   // The unit the field is showing; `value` is always kept in the config's own unit (config.mode).
-  // Indian stocks: quantity only — the pad shows shares, no Amount / Shares switch (24 Nov, user).
+  // Indian stocks open on shares; the Amount / Shares switch turns it to ₹ (9 Dec, the user; was shares only).
   const [mode, setMode] = useState<PadMode>(india ? 'shares' : config.mode)
   const [value, setValue] = useState(config.value)
   const [amountText, setAmountText] = useState(config.value ? String(Number(config.value.toFixed(4))) : '')
@@ -43186,12 +43296,14 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
       : config.side !== 'buy'
         ? undefined
         : mode === 'shares'
-          ? SHARE_CHIPS
+          ? (india ? INDIA_SHARE_CHIPS : SHARE_CHIPS)
           : [...(india ? [1000, 5000, 10000] : [10, 50, 100]).map(addAmountChip), { label: 'Max', apply: () => balance / required(1) }]
   const ctaInr = !india && orderValue > 0 && !short ? formatInr(orderValue * rate, { decimals: 0 }) : undefined
   const ctaLabel = short ? 'Add money' : config.cta.label
   // Indian pad: the button says how many shares it places, "Buy 22 QTY" (27 Nov, user: the number typed had no label).
-  const ctaQty = india && !short && mode === 'shares' && Number(amountText) > 0 ? Number(amountText).toLocaleString('en-IN') : undefined
+  // 9 Dec, the user: the quantity shows in the amount mode too (the whole shares the amount buys).
+  const orderShares = mode === 'shares' ? Number(amountText) : Math.floor(tpslOrder.qty)
+  const ctaQty = india && !short && orderShares > 0 ? orderShares.toLocaleString('en-IN') : undefined
   // Nothing entered (amount or shares at 0): Buy / Sell is disabled until there is (20 Nov, the user's call). Only the
   // button that places the order: Add money (an empty wallet) stays live.
   const placesOrder = config.cta.label === 'Buy' || config.cta.label === 'Sell'
@@ -43207,9 +43319,10 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   const affordableAmount = Math.floor((balance / required(1)) * 100) / 100
   const partial = short && balance > 0 && (mode === 'shares' ? affordableShares > 0 : affordableAmount > 0)
   // 30 Nov, the user: "QTY" smaller than the count (styles.qty); 1 Dec, the user: in small case, "qty".
-  const partialLabel = mode === 'shares' ? <>Buy {affordableShares.toLocaleString('en-IN')}<span className={styles.qty}> qty</span></> : `Buy ${money(affordableAmount)}`
+  const partialInShares = mode === 'shares' || india
+  const partialLabel = partialInShares ? <>Buy {affordableShares.toLocaleString('en-IN')}<span className={styles.qty}> qty</span></> : `Buy ${money(affordableAmount)}`
   const onPartial = () => {
-    setValue(config.mode === 'amount' ? (mode === 'shares' ? affordableShares * unitPrice : affordableAmount) : mode === 'shares' ? affordableShares : affordableAmount / unitPrice)
+    setValue(config.mode === 'amount' ? (partialInShares ? affordableShares * unitPrice : affordableAmount) : partialInShares ? affordableShares : affordableAmount / unitPrice)
     // The pad's own order target; a pad whose button is always Add money (T04 Short of money) places it via Order processing.
     go(config.cta.label === 'Buy' && config.to?.cta ? config.to.cta : tradeIds.T12)
   }
@@ -43662,14 +43775,14 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
       {/* V3: Amount / Shares and the validity sit together above the amount, each hugging its label (20 Nov, the user's
           call); when a label changes size the row re-centres with a slide (switchRowRef). */}
       {/* Appears / leaves with the order (the sell pad's TP/SL tab has no validity): it makes room for itself (Reveal, 27 Nov, user). */}
-      <Reveal show={validityPlace === 'v3' && ((config.toggle && !india) || validity)} space="08" align="center">
+      <Reveal show={validityPlace === 'v3' && (modeSwitch || validity)} space="08" align="center">
         <Stack direction="horizontal" align="center" gap="12" className={styles.switchRow} ref={switchRowRef}>
-          {config.toggle && !india && ( /* Indian stocks: shares only, no switch (24 Nov, user) */
+          {modeSwitch && (
             <Select size="sm" subtle icon="swap" onClick={switchMode} aria-label={switchLabel}>
               {unitLabel}
             </Select>
           )}
-          {config.toggle && !india && validity && <span className={styles.trackDivider} aria-hidden />}
+          {modeSwitch && validity && <span className={styles.trackDivider} aria-hidden />}
           {validity && (
             <Select size="sm" subtle icon="swap" onClick={onValidity} aria-label={`Validity ${validityLabel}. Switch to ${validityNext}`}>
               {validityLabel}
@@ -43681,7 +43794,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
       <Reveal show={netPositions !== null} space="08" align="center">
         <p className={styles.netPositions}>Net Positions: {netPositions !== null && netPositions > 0 ? '+' : ''}{netPositions}</p>
       </Reveal>
-      {config.toggle && !india && validityPlace !== 'v3' && (
+      {modeSwitch && validityPlace !== 'v3' && (
         <Select size="sm" subtle icon="swap" onClick={switchMode} aria-label={switchLabel}>
           {unitLabel}
         </Select>
@@ -43780,7 +43893,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
             <PriceFieldBox className={[styles.amountBox, styles.amountCard, amountGlow && styles.amountGlow].filter(Boolean).join(' ')}>
               <Stack gap="12" align="stretch">
                 <Stack direction="horizontal" align="center" justify="between" gap="12">
-                  {config.toggle && !india ? (
+                  {modeSwitch ? (
                     <Select size="sm" subtle icon="swap" onClick={switchMode} aria-label={`${mode === 'amount' ? 'Amount' : 'Quantity'}. Switch to ${mode === 'amount' ? 'quantity' : 'amount'}`}>
                       {mode === 'amount' ? 'Amount' : 'Quantity'}
                     </Select>
@@ -43813,12 +43926,12 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
                     <span className={styles.qtyLabel}>Quantity</span>
                     {/* Amount / Shares and the validity side by side, a divider between (23 Nov, user). */}
                     <Stack direction="horizontal" align="center" gap="12">
-                      {config.toggle && !india && (
+                      {modeSwitch && (
                         <Select size="sm" subtle icon="swap" onClick={switchMode} aria-label={switchLabel}>
                           {unitLabel}
                         </Select>
                       )}
-                      {config.toggle && !india && validity && validityPlace === 'v3' && <span className={styles.trackDivider} aria-hidden />}
+                      {modeSwitch && validity && validityPlace === 'v3' && <span className={styles.trackDivider} aria-hidden />}
                       {validity && validityPlace === 'v3' && ( /* V1 / V2 keep it by the order types */
                         <Select size="sm" subtle icon="swap" onClick={onValidity} aria-label={`Validity ${validityLabel}. Switch to ${validityNext}`}>
                           {validityLabel}
@@ -43879,7 +43992,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
           />
           {/* Indian pad, Buy and Sell (Sell 27 Nov; Buy too 1 Dec, the user): "Advance options" at the far bottom, under the
               prices and TP/SL → Disclosed quantity (DisclosedQty.tsx): the sheet, then an applied card in the pill's place. */}
-          {india && <DisclosedQtyControl orderQty={config.mode === 'shares' ? Number(amountText) || 0 : Math.floor(tpslOrder.qty)} />}
+          {india && <DisclosedQtyControl orderQty={Math.floor(tpslOrder.qty)} validity={validityOn ? { label: validityLabel, value: validityValue, defaultValue: validityDefault, options: validityOptions, onChange: setValidity } : undefined} />}
         </Stack>
           </Stack>
         )}
@@ -76818,6 +76931,12 @@ export function setFlowOption(flow: string, option: string, fallback: string, va
 }
 
 const memory = new Map<string, string>()
+
+/** Calls `onChange` whenever any option is set (the preview keeps the address bar's `o=` in step with it). */
+export function subscribeOptions(onChange: () => void) {
+  optionListeners.add(onChange)
+  return () => { optionListeners.delete(onChange) }
+}
 
 /**
  * Showcase links (20 Nov): `?showcase` shows one screen as it is shared (e.g. the risk-meter page for leadership) — no

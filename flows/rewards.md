@@ -4496,6 +4496,12 @@ export function setFlowOption(flow: string, option: string, fallback: string, va
 
 const memory = new Map<string, string>()
 
+/** Calls `onChange` whenever any option is set (the preview keeps the address bar's `o=` in step with it). */
+export function subscribeOptions(onChange: () => void) {
+  optionListeners.add(onChange)
+  return () => { optionListeners.delete(onChange) }
+}
+
 /**
  * Showcase links (20 Nov): `?showcase` shows one screen as it is shared (e.g. the risk-meter page for leadership) — no
  * prototype controls over it. `?o=nudges.meter:soft,nudges.meterFill:split` sets options for this page only (never

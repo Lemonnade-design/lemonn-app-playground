@@ -499,6 +499,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-08 — Claim sheet V3: the low-amount line shakes on every amount entered at ₹2,000 or less, not only when it first appears.
 - 2026-12-08 — The claim sheet moved to src/shared/ui/DepositClaimSheet (its own copy file) so the INR wallet can open it too: a new user (KYC completed, no money) sees ₹0 in the wallet, Profile and Indian portfolio, and the wallet's Deposit opens the claim sheet → Payment options (deposit-31).
 - 2026-12-08 · Reward sheet V8 · Stamp and Claim sheet V3 · Keypad panel are final for now (the user): the Reward sheet look and Claim sheet look settings are gone (beside the phone and on the phone's Home pill, which keeps only ↻). V1–V6 reward sheets and the V2 slider claim sheet moved to stocks/archive (nothing imports them); V1 · Keypad stays in the shared claim sheet as look="keypad".
+- 2026-12-09 · Stock page: the NSE / BSE switch beside the advanced-chart button is a Tertiary Small button with the ⇕ icon (was a subtle Select), matching the chart button.
 - 2026-12-07 · Claim sheet: the picked amount card shows only a dark edge; its band stays grey (was filled black).
 - 2026-12-07 · Claim sheet: 4 more under the amount (68 to the ticket); Home dims more behind it (scrim 75% black, L3's is 60%; L3 gap).
 - 2026-12-07 · Claim sheet spacing matched to the Figma: 40 above the amount, 64 from the amount to the ticket, 40 from the orders line to the cards, the cards full width (360) with 12 between them, 24 below.
@@ -42568,7 +42569,7 @@ import { Chart } from '@l3/components/Chart'
 import { Icon } from '@l3/components/Icon'
 import { Inset } from '@l3/components/Inset'
 import { PriceChange } from '@l3/components/PriceChange'
-import { Select } from '@l3/components/Select'
+import { lmSwitchArrowVertical } from '@l3/icons/lemonnade'
 import { Stack } from '@l3/components/Stack'
 import { Tabs } from '@l3/components/Tabs'
 import { Tag } from '@l3/components/Tag'
@@ -42750,7 +42751,8 @@ export function StockPage({ tab: initialTab = 'overview', scrollTo = 'top', rang
               <Stack direction="horizontal" gap="04" align="center">
                 {/* The advanced (TradingView) chart isn't in the prototype: the button doesn't go anywhere. */}
                 <Button variant="tertiary" size="sm" aria-label={t('stock.tradingView')} iconLeft={<Icon icon={tvTerminalIcon} size={20} />} onClick={() => {}} />
-                <Select size="sm" subtle aria-label={t('stock.exchange', { exchange })} onClick={() => setExchange(exchange === 'NSE' ? 'BSE' : 'NSE')}>{exchange}</Select>
+                {/* NSE / BSE: a Tertiary Small button like the chart button beside it (9 Dec, the user; was a subtle Select). */}
+                <Button variant="tertiary" size="sm" aria-label={t('stock.exchange', { exchange })} iconRight={<Icon icon={lmSwitchArrowVertical} size={16} />} onClick={() => setExchange(exchange === 'NSE' ? 'BSE' : 'NSE')}>{exchange}</Button>
               </Stack>
             </Stack>
           </Stack>
@@ -68832,6 +68834,12 @@ export function setFlowOption(flow: string, option: string, fallback: string, va
 }
 
 const memory = new Map<string, string>()
+
+/** Calls `onChange` whenever any option is set (the preview keeps the address bar's `o=` in step with it). */
+export function subscribeOptions(onChange: () => void) {
+  optionListeners.add(onChange)
+  return () => { optionListeners.delete(onChange) }
+}
 
 /**
  * Showcase links (20 Nov): `?showcase` shows one screen as it is shared (e.g. the risk-meter page for leadership) — no

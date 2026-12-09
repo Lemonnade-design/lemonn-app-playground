@@ -1092,6 +1092,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - 2026-11-27 — L3 moved to c56598f: ribbon tabs (F&O product tabs, Scalper strategy tab) have Chrome-style SVG reverse corners, crisp, no seam at the border. Option chain keeps no corners (its override now hides the SVG flares, `svg[data-side]`).
 - 2026-12-02 — Option chain: its "Option chain" ribbon tab now shows L3's reverse-rounded bottom corners too (the override that hid the SVG flares is gone).
 - 2026-12-02 — Equity home: the US Markets banner is now one of two banners in an auto-advancing carousel (every 4 s, swipeable, dots; a touch pauses it) with the Referral banner (`assets/banners/referral.webp`, opens Referral). Also: the top bar hides on scroll down and slides back on scroll up, as on the Stocks home. L3 gap: no carousel / carousel indicator.
+- 2026-12-09 — Home: DASH in the top bar is the orb alone (round, no word; the button keeps its "DASH" name for screen readers).
 - 2026-11-27 — V5 View all: a tab with nothing in it (Futures in the sample) shows the L3 empty state (illustration, “No futures expiring soon”, a line on what shows up there, Show all → the All tab) instead of a plain line.
 - 2026-11-26 — V5 View all: the note's bulb sits 1 higher so it lines up with its text.
 - 2026-11-26 — **Final: Expiring This Week is V5 · Timeline only.** V1–V4, V6 and the settings Expiring This Week, Timeline and Event phase archived (`archive/AllEventsVersions.tsx`, `archive/ExpiringDayPicker.tsx`, `archive/ExpiryTimeline.tsx`). Dev link `#/fno-08`.
@@ -9556,7 +9557,7 @@ export function Header({ initials, scrolled = false, onProfile, onSearch, onWall
     <button type="button" className={styles.search} onClick={onSearch}>
       <Icon icon={msSearch} size={20} /><span className={styles.placeholder}>{t('top.search')}</span>
     </button>
-    <DashEntry label={t('top.dash')} ariaLabel={t('top.dash')} onClick={onDash} />
+    <DashEntry iconOnly label={t('top.dash')} ariaLabel={t('top.dash')} onClick={onDash} />
     <TopBarAction icon={walletIcon} label={t('top.wallet')} onClick={onWallet} />
   </header>
 }
@@ -10076,7 +10077,7 @@ export function TopBarV2({ initials, onProfile, onSearch, onWallet, onDash }: To
     <header className={styles.bar}>
       <button type="button" className={styles.profile} aria-label={t('top.profile')} onClick={onProfile}>{initials}</button>
       <span className={styles.gap} aria-hidden="true" />
-      <DashEntry label={t('top.dash')} ariaLabel={t('top.dash')} onClick={onDash} />
+      <DashEntry iconOnly label={t('top.dash')} ariaLabel={t('top.dash')} onClick={onDash} />
       <SearchWalletActions searchLabel={t('top.search')} walletLabel={t('top.wallet')} onSearch={onSearch} onWallet={onWallet} />
     </header>
   )
@@ -48758,6 +48759,12 @@ export function setFlowOption(flow: string, option: string, fallback: string, va
 
 const memory = new Map<string, string>()
 
+/** Calls `onChange` whenever any option is set (the preview keeps the address bar's `o=` in step with it). */
+export function subscribeOptions(onChange: () => void) {
+  optionListeners.add(onChange)
+  return () => { optionListeners.delete(onChange) }
+}
+
 /**
  * Showcase links (20 Nov): `?showcase` shows one screen as it is shared (e.g. the risk-meter page for leadership) — no
  * prototype controls over it. `?o=nudges.meter:soft,nudges.meterFill:split` sets options for this page only (never
@@ -51056,6 +51063,11 @@ export function UsBanner({ copy, onOpen, inset = true }: { copy: UsBannerCopy; o
   text-align: center;
   white-space: nowrap;
 }
+
+/* Icon only (9 Dec, the user): the orb in a circle, 4 all round. */
+.entry[data-icon-only] {
+  padding: var(--l3-spacing-04);
+}
 ```
 
 ### `src/shared/ui/dash/DashEntry.tsx`
@@ -51070,17 +51082,19 @@ type DashEntryProps = {
   /** What a screen reader says ("Open DASH AI"). */
   ariaLabel: string
   onClick?: () => void
+  /** The orb alone in a round button, no word (9 Dec, the user: F&O home's top bar). `ariaLabel` still names it. */
+  iconOnly?: boolean
 }
 
 /**
  * The way into DASH AI — a pill in the Stocks home top bar (Figma "Dash entry point", DASH AI main flow 11492:7740):
  * the orb and "DASH" on a white-into-lime fill with a thin green edge. It hugs its content (≈ 32 tall).
  */
-export function DashEntry({ label, ariaLabel, onClick }: DashEntryProps) {
+export function DashEntry({ label, ariaLabel, onClick, iconOnly = false }: DashEntryProps) {
   return (
-    <button type="button" className={styles.entry} onClick={onClick} aria-label={ariaLabel}>
+    <button type="button" className={styles.entry} data-icon-only={iconOnly || undefined} onClick={onClick} aria-label={ariaLabel}>
       <DashOrb size="sm" halo={false} />
-      <span className={styles.label} aria-hidden="true">{label}</span>
+      {!iconOnly && <span className={styles.label} aria-hidden="true">{label}</span>}
     </button>
   )
 }
