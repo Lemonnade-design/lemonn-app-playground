@@ -241,6 +241,14 @@ Same information order in all: what you have now (free orders) → what it's wor
 
 ### Changelog
 
+- 2026-12-09 — My designs: the ⓘ sheet follows Figma 528's update — "Other Brokers ₹20" first, "(Savings ₹15)" under
+  Lemonn Brokerage ₹5, "(Savings ₹16.25 per order)" under Net brokerage ₹3.75. The ticket's tag matches Figma 4340:19740
+  (through L3 Tag's size variables, set under .ticket so they always beat the Tag's own size rule: 18.25 high, 9.125 type, the % badge as its leading icon, 2 / 6 padding). The
+  saving strip has no lime stroke.
+- 2026-12-09 — My designs, claim on a phone: the card's move to the middle is measured once the claimed layout is in
+  (the dock has lost its offer line) and played as a plain transition — it had used a measured variable inside
+  keyframes, which iOS Safari doesn't resolve reliably (the envelope stopped high, then jumped). No sway or bounce once
+  sealed: the heading and the envelope stay still.
 - 2026-12-09 — My designs on a phone: two floating switches on rewards-01 — Dark / Light (My designs) and ₹0 / Credits
   (Reward). A presentation link can now present several settings (`?present=rewards.mine,rewards.reward`): the CEO link
   `?exact&only=rewards&present=rewards.mine,rewards.reward&o=rewards.mine:dark,rewards.reward:waiver#/rewards-01` opens
@@ -1370,7 +1378,10 @@ export function RestartPill({ onRestart }: { onRestart: () => void }) {
   "mine.howDiscount": "Brokerage waiver discount",
   "mine.howCreditPre": "{share}%",
   "mine.howCreditPost": "off as per your brokerage credit",
-  "mine.howNet": "Net brokerage"
+  "mine.howNet": "Net brokerage",
+  "mine.howOthers": "Other Brokers",
+  "mine.howSave": "(Savings {amount})",
+  "mine.howNetSave": "(Savings {amount} per order)"
 }
 ```
 
@@ -3529,31 +3540,47 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
   opacity: 0.8;
 }
 
-/* Figma "L3: Tags" at 91.25 %: 18.25 high, 10.95 type, 5.475 side padding. */
-.tTag.tTag {
+/* Figma "L3: Tags" on the ticket (91.25 % of L3's): a full pill 18.25 high, 9.125 type on 10.95, the dark lime. Set
+   through the L3 Tag's own size variables. Waiver: 1.825 + 3.65 each side; the free card's "Offer for you": a 16 % badge,
+   1.825 gap, 2 left / 6 right. */
+.ticket .tTag.tTag {
+  /* .ticket in front: L3 Tag's own size rule (.tag[data-size]) ties with two classes, and then load order decides. */
+  --tag-height: calc(18.25 * var(--u));
+  --tag-padding-inline: calc(1.825 * var(--u));
+  --tag-label-padding: calc(3.65 * var(--u));
+  --tag-icon-size: calc(16 * var(--u));
   right: calc(20 * var(--u));
   top: calc(18 * var(--u));
-  box-sizing: border-box;
-  height: calc(18.25 * var(--u));
-  min-height: 0;
-  padding: 0 calc(5.475 * var(--u));
-  font-size: calc(10.95 * var(--u));
-  line-height: calc(14.6 * var(--u));
   width: max-content;
   max-width: none;
   border-radius: var(--l3-radius-full); /* Figma: a full pill */
   white-space: nowrap;
-  overflow: visible;
   background: var(--l3-base-hue-brand-lemonn-900);
   color: var(--l3-base-neutral-white-base);
   text-shadow: none;
   animation: pop 500ms 1000ms var(--spring) both;
 }
 
-/* The waiver tag (Figma 530): 9.125 type. */
-.ticketWrap[data-reward='waiver'] .tTag.tTag {
+.ticket .tTag.tTag span {
+  display: flex;
+  align-items: center;
   font-size: calc(9.125 * var(--u));
   line-height: calc(10.95 * var(--u));
+  white-space: nowrap;
+}
+
+/* The tag's parts sit centred in its 18.25 height (Figma: badge at 1.125, label box at 3.625). */
+.ticket .tTag.tTag {
+  display: inline-flex;
+  align-items: center;
+  height: calc(18.25 * var(--u));
+  min-height: 0;
+}
+
+.ticket .tOffer.tOffer {
+  --tag-label-padding: 0;
+  gap: calc(1.825 * var(--u));
+  padding: 0 calc(6 * var(--u)) 0 calc(2 * var(--u));
 }
 
 .tBig {
@@ -3641,25 +3668,9 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
   animation: riseIn 500ms 1150ms var(--ease-out) both;
 }
 
-/* The free card's tag (Figma 515): a % badge then "Offer for you", 9.125 type, 2 / 6 side padding. */
-.tOffer.tOffer {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(1.825 * var(--u));
-  padding: 0 calc(6 * var(--u)) 0 calc(2 * var(--u));
-  font-size: calc(9.125 * var(--u));
-  line-height: calc(10.95 * var(--u));
-}
-
-.tTag.tTag * {
-  white-space: nowrap;
-}
-
-.tOffer.tOffer * {
-  line-height: inherit; /* the Tag's own label line-height sat the text low beside the badge */
-}
-
+/* Figma: the % badge, 16 at the tag's 91.25 %. */
 .tBadge {
+  display: block;
   width: calc(16 * var(--u));
   height: calc(16 * var(--u));
 }
@@ -3871,10 +3882,6 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
 .card[data-design='light'] .strip {
   background: color-mix(in srgb, var(--l3-surface-secondary) 50%, var(--l3-surface-primary));
   color: var(--l3-content-secondary);
-}
-
-.card[data-design='dark'][data-reward='waiver'] .strip {
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--l3-base-hue-brand-lemonn-200) 60%, transparent);
 }
 
 .strip::before {
@@ -4104,17 +4111,16 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
 }
 
 /* Claim now, step 1 (0–600 ms): everything but the card goes — the eyebrow / heading, the ✦ rule, the comparison —
-   and the card moves down to the middle of the screen (--claim-dy, measured). The dark top gives way to the green wash. */
+   and the card moves down to the middle of the screen (measured, an inline translate). The dark top gives way to the green wash. */
 .page[data-claimed] > :is(.eyebrow, .head, .starRule, .compare) {
   animation: fadeOut 350ms var(--l3-motion-easing-standard) both;
   pointer-events: none;
 }
 
 .page[data-claimed] .stage {
-  animation:
-    toMiddle 800ms var(--apple) both,
-    settle 500ms 2100ms var(--spring) forwards,
-    envSway 6s 2600ms ease-in-out infinite alternate;
+  /* The move to the middle (its distance set by the screen as an inline translate). No sway or bounce once sealed:
+     the heading and the envelope stay still (design ask, 9 Dec). */
+  transition: translate 800ms var(--apple);
 }
 
 .darkHero[data-claimed] {
@@ -4150,6 +4156,26 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
   justify-content: space-between;
   font: var(--l3-text-label-12);
   color: var(--l3-content-primary);
+}
+
+/* A row's label with its saving under it, in success green (Figma 528). */
+.howLabel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-04);
+}
+
+.howNet .howLabel {
+  gap: 0;
+}
+
+.howSave {
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-accent-success-default);
+}
+
+.howRow:has(.howLabel) {
+  align-items: flex-start;
 }
 
 .howValue {
@@ -4236,10 +4262,6 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
   57% { rotate: 0deg; translate: 0 -38%; scale: 0.8; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
   100% { rotate: 0deg; translate: 0 12%; scale: 0.8; }
 }
-@keyframes envSway {
-  from { transform: perspective(900px) rotateY(-4deg) rotateX(2deg); }
-  to { transform: perspective(900px) rotateY(4deg) rotateX(-1deg); }
-}
 @keyframes envIn { from { opacity: 0; translate: 0 var(--l3-spacing-16); scale: 0.94; } to { opacity: 1; translate: 0 0; scale: 1; } }
 @keyframes flapClose {
   0% { transform: perspective(700px) rotateX(180deg); animation-timing-function: cubic-bezier(0.55, 0, 0.6, 1); }
@@ -4251,12 +4273,6 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
 @keyframes haloPulse { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: 1.12; opacity: 0.75; } }
 @keyframes flapLayer { 0% { z-index: 1; } 42% { z-index: 4; } 100% { z-index: 4; } }
 @keyframes sealIn { 0% { opacity: 0; scale: 0.3; } 100% { opacity: 1; scale: 1; } }
-@keyframes settle {
-  0% { translate: 0 var(--claim-dy, 0px); }
-  40% { translate: 0 calc(var(--claim-dy, 0px) + var(--l3-spacing-04)); }
-  100% { translate: 0 var(--claim-dy, 0px); }
-}
-@keyframes toMiddle { from { translate: 0 0; } to { translate: 0 var(--claim-dy, 0px); } }
 @keyframes fadeOut { to { opacity: 0; } }
 @keyframes sway {
   0%, 100% { rotate: 1 0 0 0deg; }
@@ -4319,7 +4335,7 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
 // behind it; ₹20 shows first at full size, is struck through, shrinks and moves right to its place, then the new
 // price lands. Reduced motion: everything is simply there.
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Actionbar } from '@l3/components/Actionbar'
 import { BottomSheetHeader } from '@l3/components/BottomSheet'
 import { Button } from '@l3/components/Button'
@@ -4405,7 +4421,7 @@ function Ticket({ reward }: { reward: Reward }) {
         <div className={styles.ticket}>
           <span className={styles.tLabel}>{t('mine.perOrderLabel')}</span>
           {free
-            ? <Tag size="sm" className={`${styles.tTag} ${styles.tOffer}`}><img className={styles.tBadge} src={offerBadge} alt="" aria-hidden="true" />{t('mine.offerTag')}</Tag>
+            ? <Tag size="sm" className={`${styles.tTag} ${styles.tOffer}`} iconLeft={<img className={styles.tBadge} src={offerBadge} alt="" />}>{t('mine.offerTag')}</Tag>
             : <Tag size="sm" className={styles.tTag}>{t('mine.validTag', { date: creditPlan.validTillShort })}</Tag>}
           {/* ₹20 first, full size where the new price goes; struck through; it shrinks to its place; the price lands. */}
           <span className={styles.tWas} style={v({ '--wx': free ? 108 : 87 })}>
@@ -4507,8 +4523,9 @@ function Envelope() {
   )
 }
 
-/** How the waiver's per-order saving works (the ⓘ on the saving strip) — Figma 528 "Brokerage Savings": Lemonn
- *  brokerage ₹5, the waiver discount −₹1.25 (with the "25% off as per your brokerage credit" note), net ₹3.75; Okay. */
+/** How the waiver's per-order saving works (the ⓘ on the saving strip) — Figma 528 "Brokerage Savings": other brokers
+ *  ₹20; Lemonn brokerage ₹5 (savings ₹15); the waiver discount −₹1.25 (with the "25% off as per your brokerage credit"
+ *  note); net brokerage ₹3.75 (savings ₹16.25 per order); Okay. */
 function HowSheet({ onClose }: { onClose: () => void }) {
   const id = useId()
   return (
@@ -4517,7 +4534,15 @@ function HowSheet({ onClose }: { onClose: () => void }) {
       footer={<ButtonGroup aria-label={t('mine.howTitle')}><Button size="lg" variant="secondary" fullWidth onClick={onClose}>{t('mine.howOk')}</Button></ButtonGroup>}>
       <div className={styles.how}>
         <div className={styles.howRow}>
-          <span>{t('mine.howLemonn')}</span>
+          <span>{t('mine.howOthers')}</span>
+          <span className={styles.howValue}>{money2(BROKERAGE.others)}</span>
+        </div>
+        <span className={styles.howRule} aria-hidden="true" />
+        <div className={styles.howRow}>
+          <span className={styles.howLabel}>
+            {t('mine.howLemonn')}
+            <span className={styles.howSave}>{t('mine.howSave', { amount: money2(BROKERAGE.others - creditPlan.perOrder) })}</span>
+          </span>
           <span className={styles.howValue}>{money2(creditPlan.perOrder)}</span>
         </div>
         <span className={styles.howRule} aria-hidden="true" />
@@ -4531,7 +4556,10 @@ function HowSheet({ onClose }: { onClose: () => void }) {
         </p>
         <span className={styles.howRule} aria-hidden="true" />
         <div className={`${styles.howRow} ${styles.howNet}`}>
-          <span>{t('mine.howNet')}</span>
+          <span className={styles.howLabel}>
+            {t('mine.howNet')}
+            <span className={styles.howSave}>{t('mine.howNetSave', { amount: money2(BROKERAGE.others - creditYouPay) })}</span>
+          </span>
           <span>{money2(creditYouPay)}</span>
         </div>
       </div>
@@ -4599,16 +4627,17 @@ export function MyDesigns({ design, reward, onClose, onStart }: Props) {
   const dark = design === 'dark'
   const pageRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
-  // Claim now: first the card moves down to the middle of the screen (the distance is measured), then into the envelope.
-  const claim = () => {
+  // Claim now: first the card moves down to the middle of the screen, then into the envelope. Measured once the claimed
+  // layout is in (the dock has lost its offer line, so the visible area is final), before it's drawn; the move is a
+  // plain transition on the stage (not a keyframe reading a variable, which iOS Safari doesn't resolve reliably).
+  useLayoutEffect(() => {
     const page = pageRef.current, stage = stageRef.current
     const view = page?.parentElement?.getBoundingClientRect()
-    if (page && stage && view) {
-      const r = stage.getBoundingClientRect()
-      page.style.setProperty('--claim-dy', `${Math.round(view.top + view.height / 2 - (r.top + r.height / 2))}px`)
-    }
-    setClaimed(true)
-  }
+    if (!claimed || !page || !stage || !view) return
+    const r = stage.getBoundingClientRect()
+    stage.style.translate = `0 ${Math.round(view.top + view.height / 2 - (r.top + r.height / 2))}px`
+  }, [claimed])
+  const claim = () => setClaimed(true)
   useEffect(() => {
     if (!claimed) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
