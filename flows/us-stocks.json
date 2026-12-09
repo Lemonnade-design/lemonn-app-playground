@@ -302,6 +302,7 @@
     "src/flows/us-stocks/screens/trade/orderPads.tsx",
     "src/flows/us-stocks/screens/trade/orderResults.ts",
     "src/flows/us-stocks/screens/trade/padMoney.tsx",
+    "src/flows/us-stocks/screens/trade/smartChips.ts",
     "src/flows/us-stocks/screens/trade/types.ts",
     "src/flows/us-stocks/screens/trade/version.ts",
     "src/flows/us-stocks/screens/types.ts",

@@ -463,6 +463,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 ### Changelog
 - 2026-12-09 · Trade Ideas "Live Analysis" tag: L3 Tag, Medium, white (neutral tertiary, surface/primary) with black text, so it reads on the blue band (was a blue primary tag). Its red dot (8, as the F&O commodity tab's) pulses like that green live dot: a copy grows to 2.2× and fades every second.
 - 2026-12-09 · "Own your stock" card (prod StartInvestingHomeCard): KYC done, money in, no holdings yet (User status → Money: credited / has money, Indian trades: none) → an L3 card in the holdings' place on the IND tab — "Own your stock", "Explore companies across sectors", Start investing (Medium button, → Market; prod opens its Start Investing page, not in the prototype). ₹0 users keep the first-deposit offer there. StartInvestingCard.tsx.
+- 2026-12-09 · IND header: the full green wash (transparent → indicator-up light, toward the foot) in every state, as F&O home's hero. The KYC card, the first-deposit offer and Own your stock had it at 30% (data-subtle), which looked dull. The US tab keeps the soft glow before activation.
 - 2026-12-09 · WaiverCredited moved to src/shared/ui (with useCountUp; stocks/components/useCountUp re-exports it) so the deposit flow can show it: a first deposit's success is the celebration, not the "Money added" receipt (the user); played once per credit, wherever (markWaiverCelebrated), so Home doesn't replay it after the deposit.
 - 2026-12-09 · Claim sheet ticket ("+₹5,000 free brokerage") in dark theme: deep gold with light gold text (was the light theme's pale gold). New local tokens --app-gold-ticket / --app-gold-ticket-ink. WaiverCredited coin rebuilt as a minted coin: reeded edge for thickness, brushed rim, recessed face with a bevel, embossed mark; pops and settles with a small tilt (no spin).
 - 2026-12-09 — Follows the ₹ journey (useInrJourney): IN holdings read ₹0 with no return before the first trade (Overview HoldingsSummary, Hub, V16 hero); "Your holdings" on a stock page only when trading and the setting is on; Watchlists rail shows a Create watchlist empty state until the user has money; the first-deposit offer (and its takeover) now shows for any KYC-done, ₹0 user, not only KYC status Completed.
@@ -29628,7 +29629,7 @@ export function Watchlists({ lists: given, onOpen, onViewAll }: { lists?: Watchl
   padding-top: var(--l3-spacing-24); /* 24 under the IN / US tabs (23 Nov, the user's call), 16 elsewhere */
   border-radius: 0 0 var(--l3-radius-16) var(--l3-radius-16);
   background: var(--l3-surface-primary);
-  --glow: var(--l3-surface-accent-us-stock-light);
+  --glow: var(--app-us-glow); /* local token: L3's us-stock light is too pale next to the IND green */
 }
 
 .hero[data-market='in'] {
@@ -29757,10 +29758,8 @@ export function Watchlists({ lists: given, onOpen, onViewAll }: { lists?: Watchl
   --glow: var(--l3-surface-accent-error-light);
 }
 
-/* Before activation the glow is very soft (8 Nov): a hint of the card's colour, not a wash. */
-.hero[data-subtle] .glow {
-  opacity: 0.3;
-}
+/* The full wash in every state, on both tabs (9 Dec, the user: IND looked dull next to F&O home, then US blue looked
+   light next to IND green). It was 30% before US activation and behind the KYC / offer cards (data-subtle). */
 
 /* Just activated (the green card, add money next): a slight green (8 Nov). */
 .hero[data-tone='green'] {
