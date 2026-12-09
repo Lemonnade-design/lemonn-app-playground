@@ -27802,10 +27802,13 @@ export const SHOWCASE = linkParams.has('showcase')
  * setting's one-tap quick switch (each tap steps to the next value); beside the phone mockup its values as pills (one
  * tap picks one). For sharing a choice between versions with someone who shouldn't see the rest of the prototype.
  */
-export const PRESENT = (() => {
-  const [flow, option] = (linkParams.get('present') ?? '').split('.')
+const PRESENTED = (linkParams.get('present') ?? '').split(',').map((pair) => {
+  const [flow, option] = pair.trim().split('.')
   return flow && option ? { flow, option } : null
-})()
+}).filter((p): p is { flow: string; option: string } => p !== null)
+/** Several settings can be presented together: `?present=rewards.mine,rewards.reward` (each gets its switch). This is
+ *  the first one (null when the link presents none). */
+export const PRESENT = PRESENTED[0] ?? null
 /**
  * A one-flow link: `?only=<flow>` (e.g. `?only=fno`) shows just that flow — the list holds only its screens, and a tap
  * that would leave it (a navbar tab of another flow, a link elsewhere) lands on the flow's first screen instead. For
@@ -27815,7 +27818,7 @@ export const ONLY = linkParams.get('only') || null
 /** Whether a setting belongs on a presentation link: only the presented one (a setting it depends on — e.g. the
  * version under `?present=fno.timelineOption` — is set with `o=` and stays as set). */
 export function presentIncludes(flow: string, option: { id: string }) {
-  return Boolean(PRESENT && flow === PRESENT.flow && option.id === PRESENT.option)
+  return PRESENTED.some((p) => flow === p.flow && option.id === p.option)
 }
 // A showcase frame sits in a page of phones: the app focusing its sheet must never scroll that page to it.
 if (SHOWCASE) {

@@ -241,6 +241,15 @@ Same information order in all: what you have now (free orders) → what it's wor
 
 ### Changelog
 
+- 2026-12-09 — My designs on a phone: two floating switches on rewards-01 — Dark / Light (My designs) and ₹0 / Credits
+  (Reward). A presentation link can now present several settings (`?present=rewards.mine,rewards.reward`): the CEO link
+  `?exact&only=rewards&present=rewards.mine,rewards.reward&o=rewards.mine:dark,rewards.reward:waiver#/rewards-01` opens
+  on this screen with only those two switches (phone) or those two filters beside the phone (desktop), nothing else.
+  Setting labels: My designs "D1 · Dark" / "D2 · Light"; Reward "₹0 brokerage" / "Brokerage credits".
+- 2026-12-09 — My designs on a real phone: the hero is pinned to the header (Figma's 32 status bar + 48 header above the
+  content), not to the top of the screen, so on a phone — where the status bar is outside the page — the content no
+  longer slides up over the hero's curve. The dark hero names the phone's status-bar colour (`data-status-fill` +
+  `--status-fill`, read by the preview's app mode), so the bar turns dark over it instead of white.
 - 2026-12-09 — My designs, waiver: the comparison takes Figma 531's copy — "Brokerage you pay on next 100 orders", other
   brokers ₹2,000 (₹20 per order) vs Lemonn ₹375 (₹3.75 per order), "You will save ₹17.5 per order" (the design's
   figure, `creditSaveShown`; FLAG: ₹20 − ₹3.75 is ₹16.25) — and the ⓘ sheet is Figma 528 "Brokerage Savings": Lemonn
@@ -1579,13 +1588,15 @@ export const rewards: Flow = {
       group: 'Welcome reward',
       values: [
         { value: 'off', label: 'Off · the welcome built here' },
-        { value: 'dark', label: 'D1 · Dark hero (Figma 515 · 511)' },
-        { value: 'light', label: 'D2 · Light hero (Figma 514 · 516)' },
+        { value: 'dark', label: 'D1 · Dark' },
+        { value: 'light', label: 'D2 · Light' },
       ],
       picker: 'dropdown',
       default: MINE.default,
       floatOn: ['rewards-01'],
       floatPicker: 'dropdown',
+      // On a phone: a floating switch between the two designs (the CEO link presents it with Reward, 9 Dec).
+      quickSwitch: { on: ['rewards-01'], values: [{ value: 'dark', label: 'D1 · Dark hero', short: 'Dark' }, { value: 'light', label: 'D2 · Light hero', short: 'Light' }], spot: { side: 'left', y: 0.8 } }, // the empty space above the dock
     },
     {
       id: LAYOUT.id,
@@ -1610,13 +1621,13 @@ export const rewards: Flow = {
       label: 'Reward',
       group: 'Welcome reward',
       values: [
-        { value: 'free', label: '₹0 on 100 orders (problem 1)' },
-        { value: 'waiver', label: '₹10,000 waiver (problem 2) · My designs: ₹5 + credits' },
+        { value: 'free', label: '₹0 brokerage' }, // the first welcome: ₹0 on 100 orders
+        { value: 'waiver', label: 'Brokerage credits' }, // the first welcome: the ₹10,000 waiver; My designs: ₹5 + credits
       ],
       default: REWARD.default,
       floatOn: ['rewards-01'],
       floatPicker: 'dropdown', // the floating filters as dropdowns (8 Dec, the user: they didn't all fit)
-      quickSwitch: { on: ['rewards-01'], values: [{ value: 'free', label: 'Free orders', short: 'Free' }, { value: 'waiver', label: 'Waiver', short: 'Waiver' }] },
+      quickSwitch: { on: ['rewards-01'], values: [{ value: 'free', label: '₹0 brokerage', short: '₹0' }, { value: 'waiver', label: 'Brokerage credits', short: 'Credits' }], spot: { side: 'right', y: 0.8 } },
     },
     {
       id: LOOK.id,
@@ -3262,7 +3273,14 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
   z-index: -1;
   container-type: inline-size;
   aspect-ratio: 360 / 351;
+  /* Pinned to the header, not to the top of the screen: Figma's frame has a 32 status bar + the 48 header above the
+     content (80 of 360 wide = 22.22 % of the width). On a real phone the status bar is outside the page (no
+     --os-inset-top), so the hero moves up with the content instead of the content sliding up over its curve. (A
+     margin's % is of the width.) */
+  margin-top: calc(var(--os-inset-top, 0px) + var(--l3-size-48) - 22.222%);
   pointer-events: none;
+  /* The colour the phone's own status bar takes over this screen (preview app mode reads it). */
+  --status-fill: var(--l3-base-neutral-charcoal-900);
 }
 
 .darkHero > img,
@@ -4605,7 +4623,7 @@ export function MyDesigns({ design, reward, onClose, onStart }: Props) {
         <>
           {/* The hero sits behind the header and the page (it starts under the status bar, edge to edge). */}
           {dark && (
-            <div className={styles.darkHero} data-claimed={claimed || undefined} aria-hidden="true">
+            <div className={styles.darkHero} data-claimed={claimed || undefined} data-status-fill={claimed ? undefined : ''} aria-hidden="true">
               <img className={styles.darkPanel} src={darkPanel} alt="" />
               <img className={styles.curveGlow} src={curveGlow} alt="" />
               <img className={styles.darkGlowA} src={darkGlowA} alt="" />
@@ -7011,10 +7029,13 @@ export const SHOWCASE = linkParams.has('showcase')
  * setting's one-tap quick switch (each tap steps to the next value); beside the phone mockup its values as pills (one
  * tap picks one). For sharing a choice between versions with someone who shouldn't see the rest of the prototype.
  */
-export const PRESENT = (() => {
-  const [flow, option] = (linkParams.get('present') ?? '').split('.')
+const PRESENTED = (linkParams.get('present') ?? '').split(',').map((pair) => {
+  const [flow, option] = pair.trim().split('.')
   return flow && option ? { flow, option } : null
-})()
+}).filter((p): p is { flow: string; option: string } => p !== null)
+/** Several settings can be presented together: `?present=rewards.mine,rewards.reward` (each gets its switch). This is
+ *  the first one (null when the link presents none). */
+export const PRESENT = PRESENTED[0] ?? null
 /**
  * A one-flow link: `?only=<flow>` (e.g. `?only=fno`) shows just that flow — the list holds only its screens, and a tap
  * that would leave it (a navbar tab of another flow, a link elsewhere) lands on the flow's first screen instead. For
@@ -7024,7 +7045,7 @@ export const ONLY = linkParams.get('only') || null
 /** Whether a setting belongs on a presentation link: only the presented one (a setting it depends on — e.g. the
  * version under `?present=fno.timelineOption` — is set with `o=` and stays as set). */
 export function presentIncludes(flow: string, option: { id: string }) {
-  return Boolean(PRESENT && flow === PRESENT.flow && option.id === PRESENT.option)
+  return PRESENTED.some((p) => flow === p.flow && option.id === p.option)
 }
 // A showcase frame sits in a page of phones: the app focusing its sheet must never scroll that page to it.
 if (SHOWCASE) {
