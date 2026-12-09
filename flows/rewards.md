@@ -73,6 +73,21 @@ blooms, the coin spins in two and a half turns and lands with a small bounce, th
 crossing its face every few seconds; the sparkles twinkle in turn; the card's lime glow breathes. The chip makes way
 for the coin. L3 gap: no coin / 3D object.
 
+**Page layout (savings)** (setting, also beside the phone; design ask 8 Dec: "show savings in a better way"):
+the same information told five more ways under the greeting "Hey Rohan, welcome to Lemonn" (`screens/Layouts.tsx`,
+numbers from `savingsPlan` in data.ts — free orders ₹0 vs ₹20, ₹2,000 saved; waiver ₹10 vs ₹20, ₹1,000 saved on
+100 orders). P0 is the first welcome (card + table + body line).
+- **P1 · Versus tiles**: Other brokers (grey, its ₹2,000 counting up, then struck) vs Lemonn (lime-washed, raised,
+  popping in), a black VS coin between; a green "You save ₹2,000 on your next 100 orders" line.
+- **P2 · Savings bars**: two bars over 100 orders — Other brokers fills its track; Lemonn fills only what it costs
+  (none, or half) and the rest of its track is the saving, hatched lime, "Save ₹2,000".
+- **P3 · Receipt + stamp**: the 100 orders as a bill with a torn edge — Brokerage 100 × ₹20 ₹2,000, the reward
+  −₹2,000, You pay ₹0 (counting down) — and a round SAVED ₹2,000 stamp pressed on.
+- **P4 · 100-order grid**: 20 × 5 dots, one per order, filling lime in a diagonal wave (the waiver: half of each dot),
+  "₹2,000 saved" counting with it.
+- **P5 · Savings hero**: "You save ₹2,000" as the page's hero above the card, then the two per-order prices under it.
+The Savings (S1–S4) setting applies to P0 only. On Claim now the savings section fades with the text.
+
 **Intro** (setting, also beside the phone): **Card rises in** (the default, above) or **Envelope unfolds (E7)** — the
 page opens on the sealed E7 envelope (silver on off-white, grey inside, the green seal with the white tick): it pops in
 small (0.2–0.8 s); the seal lifts off (1.05–1.4 s); the top flap opens up on the grey inside (1.15–1.7 s); the front
@@ -109,6 +124,11 @@ rises (2.2 s). Then the sealed envelope sways slowly in 3D. The card keeps its l
   fly in from where Burst throws them, one after another (0.55–1.2 s), landing with a slight overshoot; the top flap
   snaps down (0.95–1.45 s); the green seal pops (1.45 s) and its white tick draws. Classic V colours (off-white merging
   into silver), grey inside — no gold.
+- **E8 · Wrap · ivory gold**: E7 in ivory and gold.
+- **E7 / E8 depth** (from the user's PalmPay Wealth reference): the pieces are drawn in SVG, not clip-paths — rounded
+  folds, a bell-shaped front pocket, each piece deepening toward its fold, a glowing rim along the pocket's curve and the
+  flap's edges, the pocket's soft shadow on the side flaps and the flap's on the pocket, a soft inner shadow at the top
+  of the inside. With Intro "Envelope unfolds", E8 picked plays the intro in ivory gold too.
 
 **Opening sweep (~1.4 s, from the user's 1080x1350 reference):** as the page opens, one soft, heavily blurred band of
 lime (a touch of green at its heart) rises from the bottom of the whole screen to off the top in one even, linear move
@@ -189,6 +209,10 @@ Same information order in all: what you have now (free orders) → what it's wor
 
 ### Changelog
 
+- 2026-12-08 — The floating filters beside the phone are dropdowns (`floatPicker: 'dropdown'`), so they all fit.
+- 2026-12-08 — E7 Wrap gets soft depth (SVG pieces: bell pocket, glowing rims, soft shadows); new E8 · Wrap · ivory gold.
+- 2026-12-08 — New setting Page layout (savings): P1 Versus tiles, P2 Savings bars, P3 Receipt + stamp, P4 100-order
+  grid, P5 Savings hero (P0 = the first welcome). Greeting "Hey {name}, welcome to Lemonn" on P1–P5.
 - 2026-12-08 — New card look Reward coin · 3D ₹: the dark card with a 3D lime ₹ coin on the right, glow and sparkles,
   the coin spinning in, then swaying and glinting.
 - 2026-12-08 — New setting Intro: Envelope unfolds (E7) — the sealed silver envelope comes in first, opens and the
@@ -448,7 +472,21 @@ export function RestartPill({ onRestart }: { onRestart: () => void }) {
   "save.onNext": "on your next {orders} orders",
   "save.totalWorth": "Total worth",
   "proto.restart": "Restart",
-  "welcome.coinSymbol": "₹"
+  "welcome.coinSymbol": "₹",
+  "layout.greet": "Hey {name}, welcome to Lemonn",
+  "layout.perOrder": "{amount} per order",
+  "layout.vs": "VS",
+  "layout.barsSave": "Save {amount}",
+  "layout.receiptTitle": "Your next {orders} orders",
+  "layout.receiptBrokerage": "Brokerage · {orders} × {per}",
+  "layout.receiptFree": "Lemonn welcome reward",
+  "layout.receiptWaiver": "Brokerage waiver · 50%",
+  "layout.receiptPay": "You pay",
+  "layout.stamp": "Saved",
+  "layout.gridFree": "Each dot is one order — all {orders} at ₹0 brokerage",
+  "layout.gridWaiver": "Each dot is one order — half of every order's brokerage is on us",
+  "layout.gridSaved": "{amount} saved",
+  "layout.heroSub": "on your next {orders} orders — other brokers charge {per} on each"
 }
 ```
 
@@ -513,6 +551,20 @@ export const recent: RewardUse[] = [
   { id: 'u2', name: 'NIFTY 25600 Put · Sell 75', time: 'Today, 10:05 AM', brokerage: 20, covered: 20, by: 'free' },
   { id: 'u3', name: 'HDFCBANK · Buy 12', time: 'Yesterday, 2:18 PM', brokerage: 20, covered: 20, by: 'free' },
 ]
+
+/** The savings on the welcome page, per reward: brokerage on the same 100 orders at Lemonn and at other brokers,
+ *  per order and in total, and what the user keeps. (Free orders: ₹0 vs ₹20 → ₹2,000 saved. Waiver: ₹10 vs ₹20 —
+ *  half of each order's ₹20 comes from the waiver → ₹1,000 saved on 100 orders.) */
+export type SavingsPlan = { orders: number; perLemonn: number; perOthers: number; lemonn: number; others: number; saved: number }
+const plan = (perLemonn: number): SavingsPlan => ({
+  orders: compare.orders,
+  perLemonn,
+  perOthers: BROKERAGE.others,
+  lemonn: perLemonn * compare.orders,
+  others: BROKERAGE.others * compare.orders,
+  saved: (BROKERAGE.others - perLemonn) * compare.orders,
+})
+export const savingsPlan = { free: plan(0), waiver: plan(BROKERAGE.lemonn - waiverPerOrder) }
 ```
 
 ### `src/flows/rewards/index.tsx`
@@ -527,6 +579,7 @@ import { msRedeem } from '@l3/icons/material'
 import { useFlowOption } from '../../shared/prototype'
 import type { Flow, Go } from '../types'
 import { Brokerage, type Version } from './screens/Brokerage'
+import type { Layout } from './screens/Layouts'
 import { Welcome, type Claim, type EnvStyle, type Intro, type Look, type Reward, type Savings } from './screens/Welcome'
 
 const VERSION = { id: 'version', default: 'v1' }
@@ -537,6 +590,7 @@ const CLAIM = { id: 'claim', default: 'folder' }
 const ENV = { id: 'envelope', default: 'ivory' }
 const REPLAY = { id: 'replay', default: '0' }
 const INTRO = { id: 'intro', default: 'rise' }
+const LAYOUT = { id: 'layout', default: 'card' }
 
 /** The welcome for the reward picked in the panel (or beside the phone). */
 function WelcomePage({ go }: { go: Go }) {
@@ -548,7 +602,8 @@ function WelcomePage({ go }: { go: Go }) {
   // Replay (settings / beside the phone): each tap stores a new value; the new key plays the welcome again from the start.
   const replay = useFlowOption('rewards', REPLAY.id, REPLAY.default)
   const intro = useFlowOption('rewards', INTRO.id, INTRO.default) as Intro
-  return <Welcome key={replay} reward={reward} look={look} savings={savings} claim={claim} env={env} intro={intro} onClose={() => go('rewards-02')} onStart={() => go('kyc-01')} />
+  const layout = useFlowOption('rewards', LAYOUT.id, LAYOUT.default) as Layout
+  return <Welcome key={replay} reward={reward} look={look} savings={savings} claim={claim} env={env} intro={intro} layout={layout} onClose={() => go('rewards-02')} onStart={() => go('kyc-01')} />
 }
 
 /** The Brokerage page in the version picked in the panel (or beside the phone). */
@@ -566,6 +621,23 @@ export const rewards: Flow = {
   options: [
     { id: REPLAY.id, label: 'Replay welcome', group: 'Welcome reward', picker: 'replay', values: [], default: REPLAY.default, floatOn: ['rewards-01'] },
     {
+      id: LAYOUT.id,
+      label: 'Page layout (savings)',
+      group: 'Welcome reward',
+      values: [
+        { value: 'card', label: 'P0 · Card + table (first welcome)' },
+        { value: 'versus', label: 'P1 · Versus tiles' },
+        { value: 'bars', label: 'P2 · Savings bars' },
+        { value: 'receipt', label: 'P3 · Receipt + stamp' },
+        { value: 'grid', label: 'P4 · 100-order grid' },
+        { value: 'hero', label: 'P5 · Savings hero' },
+      ],
+      picker: 'dropdown',
+      default: LAYOUT.default,
+      floatOn: ['rewards-01'],
+      floatPicker: 'dropdown', // the floating filters as dropdowns (8 Dec, the user: they didn't all fit)
+    },
+    {
       id: REWARD.id,
       label: 'Reward',
       group: 'Welcome reward',
@@ -575,6 +647,7 @@ export const rewards: Flow = {
       ],
       default: REWARD.default,
       floatOn: ['rewards-01'],
+      floatPicker: 'dropdown', // the floating filters as dropdowns (8 Dec, the user: they didn't all fit)
       quickSwitch: { on: ['rewards-01'], values: [{ value: 'free', label: 'Free orders', short: 'Free' }, { value: 'waiver', label: 'Waiver', short: 'Waiver' }] },
     },
     {
@@ -588,6 +661,7 @@ export const rewards: Flow = {
       ],
       default: LOOK.default,
       floatOn: ['rewards-01'],
+      floatPicker: 'dropdown', // the floating filters as dropdowns (8 Dec, the user: they didn't all fit)
     },
     {
       id: INTRO.id,
@@ -599,6 +673,7 @@ export const rewards: Flow = {
       ],
       default: INTRO.default,
       floatOn: ['rewards-01'],
+      floatPicker: 'dropdown', // the floating filters as dropdowns (8 Dec, the user: they didn't all fit)
     },
     {
       id: CLAIM.id,
@@ -610,6 +685,7 @@ export const rewards: Flow = {
       ],
       default: CLAIM.default,
       floatOn: ['rewards-01'],
+      floatPicker: 'dropdown', // the floating filters as dropdowns (8 Dec, the user: they didn't all fit)
     },
     {
       id: ENV.id,
@@ -624,16 +700,18 @@ export const rewards: Flow = {
         { value: 'burst', label: 'E5 · Burst envelope · green' },
         { value: 'burstGold', label: 'E6 · Burst envelope · gold' },
         { value: 'wrap', label: 'E7 · Wrap (burst in reverse) · silver' },
+        { value: 'wrapGold', label: 'E8 · Wrap · ivory gold' },
       ],
       picker: 'dropdown',
       default: ENV.default,
       floatOn: ['rewards-01'],
+      floatPicker: 'dropdown', // the floating filters as dropdowns (8 Dec, the user: they didn't all fit)
     },
     {
       id: SAVINGS.id,
       label: 'Savings (free orders)',
       group: 'Welcome reward',
-      showIf: { reward: ['free'] },
+      showIf: { reward: ['free'], layout: ['card'] },
       values: [
         { value: 'off', label: 'Not shown' },
         { value: 'equation', label: 'S1 · Equation in the card' },
@@ -644,6 +722,7 @@ export const rewards: Flow = {
       picker: 'dropdown',
       default: SAVINGS.default,
       floatOn: ['rewards-01'],
+      floatPicker: 'dropdown', // the floating filters as dropdowns (8 Dec, the user: they didn't all fit)
     },
     {
       id: VERSION.id,
@@ -662,6 +741,7 @@ export const rewards: Flow = {
       picker: 'dropdown',
       default: VERSION.default,
       floatOn: ['rewards-02', 'rewards-03'],
+      floatPicker: 'dropdown', // the floating filters as dropdowns (8 Dec, the user: they didn't all fit)
       quickSwitch: { on: ['rewards-02', 'rewards-03'] },
     },
   ],
@@ -1524,6 +1604,632 @@ export function Brokerage({ version, onBack, onRestart, orderOpen = false }: Pro
       </div>
     </Screen>
   )
+}
+```
+
+### `src/flows/rewards/screens/Layouts.module.css`
+
+```css
+/* Welcome reward · page layouts (Layouts.tsx). Each section arrives after the card (the page's --d, set on Welcome's
+   .page, is when the card is in), parts rising one after another. L3 tokens only; 1px hairlines. L3 gaps: no
+   comparison / bar / receipt / dot-grid components — built from L3 surfaces, borders and type. */
+
+.section {
+  --at: calc(var(--d) + 1250ms); /* when this section starts arriving */
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-12);
+  width: 100%;
+  margin-top: var(--l3-spacing-16);
+  text-align: left;
+}
+
+.title {
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-secondary);
+  animation: rise 500ms var(--ease-out) var(--at) both;
+}
+
+.win {
+  color: var(--l3-content-accent-success-default);
+}
+
+/* ── P1 · Versus ── */
+.vsRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--l3-spacing-12);
+}
+
+.vsTile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-04);
+  padding: var(--l3-spacing-16);
+  border-radius: var(--l3-radius-16);
+  text-align: center;
+}
+
+.vsTile[data-side='others'] {
+  border: 1px solid var(--l3-border-light);
+  background: var(--l3-surface-secondary);
+  animation: rise 500ms var(--ease-out) calc(var(--at) + 100ms) both;
+}
+
+/* Lemonn: lime-washed, raised, popping in a beat after. */
+.vsTile[data-side='lemonn'] {
+  border: 1px solid color-mix(in srgb, var(--l3-content-accent-success-default) 35%, transparent);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--app-rewards-lime) 26%, var(--l3-surface-primary)), var(--l3-surface-primary) 80%);
+  box-shadow: var(--l3-shadow-elevation-medium);
+  animation: pop 550ms var(--spring) calc(var(--at) + 1000ms) both;
+}
+
+.vsName {
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-secondary);
+}
+
+.vsFig {
+  font: var(--l3-text-heading-24);
+  color: var(--l3-content-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.vsTile[data-side='others'] .vsFig {
+  color: var(--l3-content-tertiary);
+}
+
+.vsTile[data-side='lemonn'] .vsFig {
+  color: var(--l3-content-accent-success-default);
+}
+
+.vsPer {
+  font: var(--l3-text-description-12);
+  color: var(--l3-content-tertiary);
+}
+
+/* A line strikes the other brokers' total once it has counted up. */
+.struck {
+  position: relative;
+}
+
+.struck::after {
+  content: '';
+  position: absolute;
+  inset: 50% -4% auto;
+  height: 2px;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-content-tertiary);
+  transform: rotate(-6deg) scaleX(0);
+  transform-origin: 0 50%;
+  animation: strike 350ms var(--ease-out) calc(var(--at) + 1050ms) forwards;
+}
+
+.vsBadge {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-32);
+  height: var(--l3-size-32);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-inverted);
+  color: var(--l3-content-inverted);
+  font: var(--l3-text-label-10);
+  translate: -50% -50%;
+  box-shadow: 0 0 0 var(--l3-spacing-04) var(--l3-surface-primary);
+  animation: pop 450ms var(--spring) calc(var(--at) + 600ms) both;
+}
+
+.saveLine {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  margin: 0;
+  padding: var(--l3-spacing-12) var(--l3-spacing-16);
+  border-radius: var(--l3-radius-12);
+  background: var(--l3-surface-accent-success-light);
+  font: var(--l3-text-description-14);
+  color: var(--l3-content-primary);
+  animation: rise 500ms var(--ease-out) calc(var(--at) + 1300ms) both;
+}
+
+.saveLine strong {
+  color: var(--l3-content-accent-success-default);
+  font-variant-numeric: tabular-nums;
+}
+
+.saveIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--l3-size-24);
+  height: var(--l3-size-24);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-accent-success-default);
+  color: var(--l3-static-white);
+  font: var(--l3-text-label-12);
+}
+
+/* ── P2 · Bars ── */
+.barRow {
+  display: grid;
+  grid-template-columns: var(--l3-size-96) 1fr auto;
+  align-items: center;
+  gap: var(--l3-spacing-12);
+  animation: rise 500ms var(--ease-out) calc(var(--at) + 100ms) both;
+}
+
+.barRow + .barRow {
+  animation-delay: calc(var(--at) + 250ms);
+}
+
+.barName {
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-secondary);
+}
+
+.barFig {
+  min-width: 6ch;
+  font: var(--l3-text-heading-16);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  position: relative;
+  height: var(--l3-size-28);
+  overflow: hidden;
+  border-radius: var(--l3-radius-08);
+  background: var(--l3-surface-secondary);
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--w) * 100%);
+  border-radius: var(--l3-radius-08);
+  transform-origin: 0 50%;
+  animation: grow 900ms var(--l3-motion-easing-decelerate) calc(var(--at) + 200ms) both;
+}
+
+.fill[data-side='others'] {
+  background: var(--l3-content-tertiary);
+}
+
+.fill[data-side='lemonn'] {
+  background: var(--l3-content-accent-success-default);
+}
+
+/* The gap on Lemonn's track: what the user doesn't pay — hatched lime, labelled, arriving once the bars are in. */
+.gap {
+  position: absolute;
+  inset: 0 0 0 calc(var(--from) * 100%);
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--l3-content-accent-success-default);
+  border-radius: var(--l3-radius-08);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--app-rewards-lime) 35%, transparent) 0 var(--l3-spacing-04), color-mix(in srgb, var(--app-rewards-lime) 12%, transparent) var(--l3-spacing-04) var(--l3-spacing-08));
+  font: var(--l3-text-label-10);
+  color: var(--l3-content-accent-success-default);
+  white-space: nowrap;
+  animation: gapIn 600ms var(--spring) calc(var(--at) + 1150ms) both;
+}
+
+.barNote {
+  font: var(--l3-text-description-12);
+  color: var(--l3-content-tertiary);
+  animation: rise 500ms var(--ease-out) calc(var(--at) + 1400ms) both;
+}
+
+/* ── P3 · Receipt ── */
+.receipt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-12);
+  padding: var(--l3-spacing-16) var(--l3-spacing-16) var(--l3-spacing-24);
+  background: var(--l3-surface-secondary);
+  border-radius: var(--l3-radius-12) var(--l3-radius-12) 0 0;
+  /* the torn bottom edge: a row of small teeth */
+  mask: conic-gradient(from -45deg at bottom, transparent, black 1deg 89deg, transparent 90deg) 50% / var(--l3-spacing-12) 100%;
+  animation: printIn 700ms var(--ease-out) calc(var(--at) + 50ms) both;
+}
+
+.receiptTitle {
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-secondary);
+}
+
+.rLine {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--l3-spacing-12);
+  font: var(--l3-text-description-14);
+  color: var(--l3-content-secondary);
+  font-variant-numeric: tabular-nums;
+  animation: rise 450ms var(--ease-out) calc(var(--at) + 250ms + var(--i) * 220ms) both;
+}
+
+.rTotal {
+  padding-top: var(--l3-spacing-12);
+  border-top: 1px dashed var(--l3-border-intense);
+  font: var(--l3-text-label-14);
+  color: var(--l3-content-primary);
+}
+
+.rTotal strong {
+  font: var(--l3-text-heading-20);
+}
+
+/* The stamp: a round green SAVED ₹2,000, pressed on at an angle (lands big, then settles). */
+.stamp {
+  position: absolute;
+  bottom: var(--l3-spacing-12); /* in the empty middle of the "You pay" row, clear of the amounts */
+  left: 64%;
+  translate: -50% 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: var(--l3-size-64);
+  height: var(--l3-size-64);
+  border: 2px solid var(--l3-content-accent-success-default);
+  border-radius: var(--l3-radius-full);
+  box-shadow: inset 0 0 0 var(--l3-spacing-04) var(--l3-surface-secondary), inset 0 0 0 calc(var(--l3-spacing-04) + 1px) var(--l3-content-accent-success-default);
+  color: var(--l3-content-accent-success-default);
+  font: var(--l3-text-label-10);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  rotate: -14deg;
+  opacity: 0.9;
+  animation: stamp 450ms var(--l3-motion-easing-accelerate) calc(var(--at) + 1350ms) both;
+}
+
+.stamp strong {
+  font: var(--l3-text-label-12);
+  letter-spacing: 0;
+}
+
+/* ── P4 · 100 orders ── */
+.gridHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--l3-spacing-12);
+}
+
+.gridSaved {
+  font: var(--l3-text-heading-16);
+  color: var(--l3-content-accent-success-default);
+  font-variant-numeric: tabular-nums;
+  animation: rise 500ms var(--ease-out) var(--at) both;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: var(--l3-spacing-04);
+  padding: var(--l3-spacing-12);
+  border: 1px solid var(--l3-border-light);
+  border-radius: var(--l3-radius-16);
+}
+
+/* Each dot fills lime in a diagonal wave (--i = row + column). The waiver: only the left half of each dot. */
+.dot {
+  aspect-ratio: 1;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-secondary);
+  background-image: linear-gradient(90deg, var(--app-rewards-lime) 0 100%);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  animation: dotFill 300ms var(--ease-out) calc(var(--at) + 100ms + var(--i) * 50ms) forwards;
+  --to: 100%;
+}
+
+.grid[data-half] .dot {
+  --to: 50%;
+}
+
+.gridCaption {
+  font: var(--l3-text-description-12);
+  color: var(--l3-content-tertiary);
+  animation: rise 500ms var(--ease-out) calc(var(--at) + 1500ms) both;
+}
+
+/* ── P5 · Savings hero (above the card) ── */
+.section[data-layout='hero'] {
+  align-items: center;
+  gap: var(--l3-spacing-04);
+  margin: 0 0 var(--l3-spacing-04);
+  text-align: center;
+  --at: calc(var(--d) + 200ms);
+}
+
+.heroLabel {
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-secondary);
+  animation: rise 500ms var(--ease-out) var(--at) both;
+}
+
+.heroFig {
+  font: var(--l3-text-heading-36);
+  font-size: calc(1.4 * var(--l3-text-heading-36-size));
+  line-height: 1;
+  color: var(--l3-content-accent-success-default);
+  font-variant-numeric: tabular-nums;
+  animation: pop 600ms var(--spring) var(--at) both;
+}
+
+.heroSub {
+  max-width: 30ch;
+  font: var(--l3-text-description-12);
+  color: var(--l3-content-tertiary);
+  animation: rise 500ms var(--ease-out) calc(var(--at) + 200ms) both;
+}
+
+.heroBelow {
+  --at: calc(var(--d) + 900ms);
+}
+
+.perRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--l3-spacing-08);
+}
+
+.perChip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-02);
+  padding: var(--l3-spacing-12);
+  border: 1px solid var(--l3-border-light);
+  border-radius: var(--l3-radius-12);
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-secondary);
+  animation: rise 500ms var(--ease-out) calc(var(--at) + 150ms) both;
+}
+
+.perChip strong {
+  font: var(--l3-text-heading-16);
+  color: var(--l3-content-tertiary);
+}
+
+.perChip[data-side='lemonn'] {
+  border-color: color-mix(in srgb, var(--l3-content-accent-success-default) 35%, transparent);
+  background: var(--l3-surface-accent-success-light);
+}
+
+.perChip[data-side='lemonn'] strong {
+  color: var(--l3-content-accent-success-default);
+}
+
+@keyframes rise {
+  from { opacity: 0; translate: 0 var(--l3-spacing-12); }
+}
+
+@keyframes pop {
+  from { opacity: 0; scale: 0.85; }
+}
+
+@keyframes strike {
+  to { transform: rotate(-6deg) scaleX(1); }
+}
+
+@keyframes grow {
+  from { transform: scaleX(0); }
+}
+
+@keyframes gapIn {
+  from { opacity: 0; scale: 0.9; }
+}
+
+@keyframes printIn {
+  from { opacity: 0; clip-path: inset(0 0 100% 0); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+
+@keyframes stamp {
+  0% { opacity: 0; scale: 2.2; }
+  70% { opacity: 0.9; scale: 0.94; }
+  100% { opacity: 0.9; scale: 1; }
+}
+
+@keyframes dotFill {
+  to { background-size: var(--to) 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section * { animation: none !important; }
+  .dot { background-size: var(--to) 100%; }
+  .struck::after { transform: rotate(-6deg) scaleX(1); }
+}
+
+/* Claim now: the savings section leaves with the rest of the page's text. */
+[data-claimed] .section {
+  animation: sectionOut 300ms var(--ease-out) both;
+}
+
+@keyframes sectionOut {
+  to { opacity: 0; translate: 0 var(--l3-spacing-08); }
+}
+```
+
+### `src/flows/rewards/screens/Layouts.tsx`
+
+```tsx
+// Welcome reward · page layouts (design ask, 8 Dec: "show savings in a better way — more structures of the page, and
+// beyond the card"). The same information as the first welcome — the greeting, the reward, Lemonn vs other brokers on
+// the next 100 orders, and what the user saves — told five ways, each its own section under the card (setting "Page
+// layout", also beside the phone):
+//   P1 Versus      — two tiles, Other brokers (grey, struck) vs Lemonn (lime, raised), a VS coin, a savings ribbon.
+//   P2 Bars        — two bars over 100 orders; Lemonn's track shows the gap as the saving.
+//   P3 Receipt     — the 100 orders as a bill: brokerage, the reward taking it off, "You pay", a SAVED stamp.
+//   P4 100 orders  — a 20 × 5 grid, one dot per order, filling lime (waiver: half of each dot), the saving counting.
+//   P5 Savings hero — "You save ₹2,000" as the page's hero, above the card.
+// Every number comes from savingsPlan (data.ts), so both rewards work: free orders (₹0 vs ₹20, ₹2,000 saved) and the
+// waiver (₹10 vs ₹20, ₹1,000 saved on 100 orders).
+import type { CSSProperties } from 'react'
+import { inr } from '../../../shared/data/format'
+import { t } from '../copy'
+import type { SavingsPlan } from '../data'
+import { useCount } from './useCount'
+import styles from './Layouts.module.css'
+
+export type Layout = 'card' | 'versus' | 'bars' | 'receipt' | 'grid' | 'hero'
+type Props = { plan: SavingsPlan; free: boolean; delay: number; run: number }
+
+const rupees = (n: number) => inr(n, 0)
+const v = (vars: Record<string, string | number>) => vars as CSSProperties
+
+/** "Brokerage on your next 100 orders" over every layout's comparison. */
+function Title({ plan }: { plan: SavingsPlan }) {
+  return <span className={styles.title}>{t('welcome.compareTitle', { orders: plan.orders })}</span>
+}
+
+/** "You save ₹2,000 on your next 100 orders", the figure counting up. */
+function SaveLine({ plan, delay, run }: Omit<Props, 'free'>) {
+  const saved = useCount(plan.saved, { delay, ms: 900, run })
+  return (
+    <p className={styles.saveLine}>
+      <span className={styles.saveIcon} aria-hidden="true">₹</span>
+      <span>{t('save.youSave')} <strong>{rupees(saved)}</strong> {t('save.onNext', { orders: plan.orders })}</span>
+    </p>
+  )
+}
+
+/** P1 · Versus: Other brokers (grey; its total counts up, then a line strikes it) vs Lemonn (lime, raised, popping in). */
+function Versus({ plan, delay, run }: Props) {
+  const others = useCount(plan.others, { delay: delay + 200, ms: 800, run })
+  return (
+    <section className={styles.section} data-layout="versus">
+      <Title plan={plan} />
+      <div className={styles.vsRow}>
+        <div className={styles.vsTile} data-side="others">
+          <span className={styles.vsName}>{t('compare.others')}</span>
+          <strong className={styles.vsFig}><span className={styles.struck}>{rupees(others)}</span></strong>
+          <span className={styles.vsPer}>{t('layout.perOrder', { amount: rupees(plan.perOthers) })}</span>
+        </div>
+        <span className={styles.vsBadge} aria-hidden="true">{t('layout.vs')}</span>
+        <div className={styles.vsTile} data-side="lemonn">
+          <span className={styles.vsName}>{t('compare.lemonn')}</span>
+          <strong className={styles.vsFig}>{rupees(plan.lemonn)}</strong>
+          <span className={styles.vsPer}>{t('layout.perOrder', { amount: rupees(plan.perLemonn) })}</span>
+        </div>
+      </div>
+      <SaveLine plan={plan} delay={delay + 1200} run={run} />
+    </section>
+  )
+}
+
+/** P2 · Bars: Other brokers fills its whole track; Lemonn fills only what it costs (₹0, or half), and the rest of its
+ *  track — the gap — is the saving, hatched lime, labelled. */
+function Bars({ plan, delay, run }: Props) {
+  const share = plan.lemonn / plan.others
+  const others = useCount(plan.others, { delay: delay + 150, ms: 900, run })
+  return (
+    <section className={styles.section} data-layout="bars">
+      <Title plan={plan} />
+      <div className={styles.barRow}>
+        <span className={styles.barName}>{t('compare.others')}</span>
+        <span className={styles.track}><span className={styles.fill} data-side="others" style={v({ '--w': 1 })} /></span>
+        <strong className={styles.barFig}>{rupees(others)}</strong>
+      </div>
+      <div className={styles.barRow}>
+        <span className={styles.barName}>{t('compare.lemonn')}</span>
+        <span className={styles.track}>
+          <span className={styles.fill} data-side="lemonn" style={v({ '--w': share })} />
+          <span className={styles.gap} style={v({ '--from': share })}>{t('layout.barsSave', { amount: rupees(plan.saved) })}</span>
+        </span>
+        <strong className={`${styles.barFig} ${styles.win}`}>{rupees(plan.lemonn)}</strong>
+      </div>
+      <span className={styles.barNote}>{t('layout.perOrder', { amount: rupees(plan.perLemonn) })} · {t('compare.others')} {t('layout.perOrder', { amount: rupees(plan.perOthers) })}</span>
+    </section>
+  )
+}
+
+/** P3 · Receipt: the next 100 orders as a bill — brokerage, the reward taking it off, what's left to pay — torn at the
+ *  bottom, a round SAVED stamp pressed onto it. */
+function Receipt({ plan, free, delay, run }: Props) {
+  const pay = useCount(plan.lemonn, { from: plan.others, delay: delay + 700, ms: 800, run })
+  return (
+    <section className={styles.section} data-layout="receipt">
+      <div className={styles.receipt}>
+        <span className={styles.receiptTitle}>{t('layout.receiptTitle', { orders: plan.orders })}</span>
+        <div className={styles.rLine} style={v({ '--i': 0 })}>
+          <span>{t('layout.receiptBrokerage', { orders: plan.orders, per: rupees(plan.perOthers) })}</span>
+          <span>{rupees(plan.others)}</span>
+        </div>
+        <div className={styles.rLine} style={v({ '--i': 1 })}>
+          <span>{free ? t('layout.receiptFree') : t('layout.receiptWaiver')}</span>
+          <span className={styles.win}>−{rupees(plan.saved)}</span>
+        </div>
+        <div className={`${styles.rLine} ${styles.rTotal}`} style={v({ '--i': 2 })}>
+          <span>{t('layout.receiptPay')}</span>
+          <strong>{rupees(pay)}</strong>
+        </div>
+        <span className={styles.stamp} aria-hidden="true">
+          <span>{t('layout.stamp')}</span>
+          <strong>{rupees(plan.saved)}</strong>
+        </span>
+      </div>
+    </section>
+  )
+}
+
+/** P4 · 100 orders: one dot per order (20 × 5), filling lime in a wave (the waiver: half of each dot); the saving counts with it. */
+function Grid({ plan, free, delay, run }: Props) {
+  const saved = useCount(plan.saved, { delay: delay + 100, ms: 1300, run })
+  return (
+    <section className={styles.section} data-layout="grid">
+      <div className={styles.gridHead}>
+        <Title plan={plan} />
+        <strong className={styles.gridSaved}>{t('layout.gridSaved', { amount: rupees(saved) })}</strong>
+      </div>
+      <div className={styles.grid} data-half={free ? undefined : ''} aria-hidden="true">
+        {Array.from({ length: plan.orders }, (_, i) => (
+          <span key={i} className={styles.dot} style={v({ '--i': (i % 20) + Math.floor(i / 20) })} />
+        ))}
+      </div>
+      <span className={styles.gridCaption}>{free ? t('layout.gridFree', { orders: plan.orders }) : t('layout.gridWaiver')}</span>
+    </section>
+  )
+}
+
+/** P5 · Savings hero: what the user keeps, huge, counting up — then what it's made of. (Above the card.) */
+function Hero({ plan, delay, run }: Props) {
+  const saved = useCount(plan.saved, { delay: delay - 800, ms: 1200, run })
+  return (
+    <section className={styles.section} data-layout="hero">
+      <span className={styles.heroLabel}>{t('save.youSave')}</span>
+      <strong className={styles.heroFig}>{rupees(saved)}</strong>
+      <span className={styles.heroSub}>{t('layout.heroSub', { orders: plan.orders, per: rupees(plan.perOthers) })}</span>
+    </section>
+  )
+}
+
+/** P5, under the card: the two per-order prices side by side, Lemonn's in green. */
+export function HeroBelow({ plan }: { plan: SavingsPlan }) {
+  return (
+    <section className={`${styles.section} ${styles.heroBelow}`}>
+      <Title plan={plan} />
+      <div className={styles.perRow}>
+        <span className={styles.perChip} data-side="lemonn"><span>{t('compare.lemonn')}</span><strong>{t('layout.perOrder', { amount: rupees(plan.perLemonn) })}</strong></span>
+        <span className={styles.perChip}><span>{t('compare.others')}</span><strong>{t('layout.perOrder', { amount: rupees(plan.perOthers) })}</strong></span>
+      </div>
+    </section>
+  )
+}
+
+/** The savings section for the picked layout ('card' = the first welcome's own table, drawn by Welcome). */
+export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<Layout, 'card'> }) {
+  switch (layout) {
+    case 'versus': return <Versus {...props} />
+    case 'bars': return <Bars {...props} />
+    case 'receipt': return <Receipt {...props} />
+    case 'grid': return <Grid {...props} />
+    case 'hero': return <Hero {...props} />
+  }
 }
 ```
 
@@ -2568,7 +3274,7 @@ export function Brokerage({ version, onBack, onRestart, orderOpen = false }: Pro
    card going into it: a back (the dark inside), a pocket of three folded flaps (left, right, bottom, each shaded toward
    its fold), a pointed top flap with its shadow on the flaps under it, all in the card's paper — success green (E5) or
    brushed gold metal (E6); the filled green seal with the white tick on the flap's point. */
-.page[data-claim='envelope']:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap']) {
+.page[data-claim='envelope']:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap'], [data-env='wrapGold']) {
   --bx: var(--l3-surface-accent-success-default);
   --bx-deep: var(--l3-content-accent-success-default);
   --paper-b: linear-gradient(140deg, var(--bx), color-mix(in srgb, var(--bx) 65%, var(--bx-deep)));
@@ -2611,35 +3317,35 @@ export function Brokerage({ version, onBack, onRestart, orderOpen = false }: Pro
   --env-shadow: color-mix(in srgb, var(--l3-base-neutral-charcoal-900) 14%, transparent);
 }
 
-.page[data-env='wrap'][data-claimed] .stage {
+.page:is([data-env='wrap'], [data-env='wrapGold'])[data-claimed] .stage {
   animation:
     envShrink 600ms var(--l3-motion-easing-standard) 0ms both,
     envSway 7s ease-in-out 2300ms infinite;
 }
 
-.page[data-env='wrap'][data-claimed] .pass {
+.page:is([data-env='wrap'], [data-env='wrapGold'])[data-claimed] .pass {
   animation: wrapCard 600ms var(--l3-motion-easing-standard) both;
 }
 
-.page[data-env='wrap'] .env {
+.page:is([data-env='wrap'], [data-env='wrapGold']) .env {
   animation: none;
 }
 
-.page[data-env='wrap'] :is(.envBack, .envL, .envR, .envB, .envFlap) {
+.page:is([data-env='wrap'], [data-env='wrapGold']) :is(.envBack, .envL, .envR, .envB, .envFlap) {
   animation: wrapIn 520ms cubic-bezier(0.22, 1.25, 0.36, 1) both; /* flies in, overshooting a touch as it lands */
 }
 
-.page[data-env='wrap'] .envBack { --from: scale(1.4); animation-duration: 450ms; animation-delay: 350ms; }
-.page[data-env='wrap'] .envL { --from: translateX(calc(-1 * var(--l3-spacing-96))) rotate(-35deg); animation-delay: 550ms; }
-.page[data-env='wrap'] .envR { --from: translateX(var(--l3-spacing-96)) rotate(35deg); animation-delay: 620ms; }
-.page[data-env='wrap'] .envB { --from: translateY(var(--l3-spacing-80)) rotate(18deg); animation-delay: 690ms; }
-.page[data-env='wrap'] .envFlap { --from: translateY(calc(-1 * var(--l3-spacing-96))) rotate(-20deg); animation-duration: 500ms; animation-delay: 950ms; }
+.page:is([data-env='wrap'], [data-env='wrapGold']) .envBack { --from: scale(1.4); animation-duration: 450ms; animation-delay: 350ms; }
+.page:is([data-env='wrap'], [data-env='wrapGold']) .envL { --from: translateX(calc(-1 * var(--l3-spacing-96))) rotate(-35deg); animation-delay: 550ms; }
+.page:is([data-env='wrap'], [data-env='wrapGold']) .envR { --from: translateX(var(--l3-spacing-96)) rotate(35deg); animation-delay: 620ms; }
+.page:is([data-env='wrap'], [data-env='wrapGold']) .envB { --from: translateY(var(--l3-spacing-80)) rotate(18deg); animation-delay: 690ms; }
+.page:is([data-env='wrap'], [data-env='wrapGold']) .envFlap { --from: translateY(calc(-1 * var(--l3-spacing-96))) rotate(-20deg); animation-duration: 500ms; animation-delay: 950ms; }
 
-.page[data-env='wrap'] .seal { animation-delay: 1450ms; }
-.page[data-env='wrap'] .seal path { animation-delay: 1700ms; }
-.page[data-env='wrap'][data-claimed] .eyebrow { animation-delay: 1650ms; }
-.page[data-env='wrap'][data-claimed] .title { animation-delay: 1720ms; }
-.page[data-env='wrap'] .claimConfetti { --d: 1450ms; }
+.page:is([data-env='wrap'], [data-env='wrapGold']) .seal { animation-delay: 1450ms; }
+.page:is([data-env='wrap'], [data-env='wrapGold']) .seal path { animation-delay: 1700ms; }
+.page:is([data-env='wrap'], [data-env='wrapGold'])[data-claimed] .eyebrow { animation-delay: 1650ms; }
+.page:is([data-env='wrap'], [data-env='wrapGold'])[data-claimed] .title { animation-delay: 1720ms; }
+.page:is([data-env='wrap'], [data-env='wrapGold']) .claimConfetti { --d: 1450ms; }
 
 /* The reverse of the burst: each piece comes in from where it would fly off to, fading in. */
 @keyframes wrapIn {
@@ -2654,6 +3360,98 @@ export function Brokerage({ version, onBack, onRestart, orderOpen = false }: Pro
   100% { transform: none; }
 }
 
+/* ── E7 / E8 · soft depth (design ask, 8 Dec, from a "PalmPay Wealth" reference) ── the wrap envelope drawn in SVG
+   (EnvFront): rounded folds, a bell-shaped front pocket, each piece deepening toward its fold, a glowing rim along the
+   pocket's curve and the flap's edges, the pocket's soft shadow on the side flaps, the flap's on the pocket. E7 grey,
+   E8 ivory gold. Paper, not UI: the same in light and dark mode. */
+.page:is([data-env='wrap'], [data-env='wrapGold']) {
+  --soft-hi: var(--l3-base-neutral-white-base);
+  --soft-mid: color-mix(in srgb, var(--l3-base-neutral-charcoal-100) 60%, var(--l3-base-neutral-white-base));
+  --soft-deep: color-mix(in srgb, var(--l3-base-neutral-charcoal-300) 65%, var(--l3-base-neutral-white-base));
+  --soft-glow: var(--l3-base-neutral-white-base);
+  --soft-rim: var(--l3-base-neutral-white-base);
+  --soft-shadow: var(--l3-base-neutral-charcoal-900);
+  --env-back: linear-gradient(180deg, color-mix(in srgb, var(--l3-base-neutral-charcoal-300) 60%, var(--l3-base-neutral-white-base)), color-mix(in srgb, var(--l3-base-neutral-charcoal-100) 70%, var(--l3-base-neutral-white-base)));
+  --env-shadow: color-mix(in srgb, var(--l3-base-neutral-charcoal-900) 16%, transparent);
+  --seal-top: 60%;
+}
+
+.page[data-env='wrapGold'] {
+  --soft-hi: color-mix(in srgb, var(--l3-extra-gold-50) 40%, var(--l3-base-neutral-white-base));
+  --soft-mid: color-mix(in srgb, var(--l3-extra-gold-100) 55%, var(--l3-base-neutral-white-base));
+  --soft-deep: color-mix(in srgb, var(--l3-extra-gold-300) 70%, var(--l3-base-neutral-white-base));
+  --soft-glow: color-mix(in srgb, var(--l3-extra-gold-50) 50%, var(--l3-base-neutral-white-base));
+  --soft-shadow: var(--l3-extra-gold-800);
+  --env-back: linear-gradient(180deg, color-mix(in srgb, var(--l3-extra-gold-300) 70%, var(--l3-base-neutral-white-base)), color-mix(in srgb, var(--l3-extra-gold-100) 60%, var(--l3-base-neutral-white-base)));
+  --env-shadow: color-mix(in srgb, var(--l3-extra-gold-800) 18%, transparent);
+}
+
+.page:is([data-env='wrap'], [data-env='wrapGold']) .envBack {
+  border-radius: var(--l3-radius-16);
+  box-shadow:
+    inset 0 var(--l3-spacing-08) var(--l3-spacing-16) calc(-1 * var(--l3-spacing-08)) color-mix(in srgb, var(--soft-shadow) 30%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--soft-rim) 60%, transparent),
+    0 var(--l3-spacing-02) var(--l3-spacing-06) color-mix(in srgb, var(--env-shadow) 60%, transparent),
+    0 var(--l3-spacing-24) var(--l3-spacing-48) calc(-1 * var(--l3-spacing-12)) var(--env-shadow);
+}
+
+/* The SVG pieces replace the clip-path shapes. */
+.page .envFront.soft :is(.envL, .envR, .envB, .flapShade, .flapOut, .flapIn) {
+  overflow: visible;
+  background: none;
+  clip-path: none;
+  border-radius: 0;
+}
+
+.softDefs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.softSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.stopHi { stop-color: var(--soft-hi); }
+.stopMid { stop-color: var(--soft-mid); }
+.stopDeep { stop-color: var(--soft-deep); }
+.stopGlow { stop-color: var(--soft-glow); stop-opacity: 0.9; }
+.stopNone { stop-color: var(--soft-glow); stop-opacity: 0; }
+
+.softEdge {
+  stroke: color-mix(in srgb, var(--soft-rim) 70%, transparent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.softShadow {
+  fill: color-mix(in srgb, var(--soft-shadow) 22%, transparent);
+}
+
+.softRim {
+  fill: none;
+  stroke: var(--soft-rim);
+  stroke-width: 6;
+  stroke-opacity: 0.9;
+  vector-effect: non-scaling-stroke;
+}
+
+.softRimLine {
+  fill: none;
+  stroke: var(--soft-rim);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.softInside {
+  fill: color-mix(in srgb, var(--soft-deep) 80%, var(--soft-shadow));
+}
+
 .envL,
 .envR,
 .envB,
@@ -2661,34 +3459,34 @@ export function Brokerage({ version, onBack, onRestart, orderOpen = false }: Pro
   display: none;
 }
 
-.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap']) .envPocket {
+.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap'], [data-env='wrapGold']) .envPocket {
   display: none;
 }
 
-.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap']) :is(.envL, .envR, .envB) {
+.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap'], [data-env='wrapGold']) :is(.envL, .envR, .envB) {
   position: absolute;
   inset: 0;
   display: block;
   border-radius: var(--l3-radius-08);
 }
 
-.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap']) .envL {
+.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap'], [data-env='wrapGold']) .envL {
   background: linear-gradient(90deg, transparent 40%, color-mix(in srgb, var(--l3-static-black) 14%, transparent)), var(--paper-b);
   clip-path: polygon(0 0, 52% 56%, 0 100%);
 }
 
-.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap']) .envR {
+.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap'], [data-env='wrapGold']) .envR {
   background: linear-gradient(270deg, transparent 40%, color-mix(in srgb, var(--l3-static-black) 14%, transparent)), var(--paper-b);
   clip-path: polygon(100% 0, 48% 56%, 100% 100%);
 }
 
-.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap']) .envB {
+.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap'], [data-env='wrapGold']) .envB {
   background: linear-gradient(0deg, transparent 50%, color-mix(in srgb, var(--l3-static-black) 10%, transparent)), var(--paper-b);
   clip-path: polygon(0 100%, 50% 46%, 100% 100%);
 }
 
 /* The top flap's shadow on the flaps under it (the fold reads); it turns with the flap, on its outside only. */
-.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap']) .flapShade {
+.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap'], [data-env='wrapGold']) .flapShade {
   position: absolute;
   inset: 0;
   display: block;
@@ -2697,7 +3495,7 @@ export function Brokerage({ version, onBack, onRestart, orderOpen = false }: Pro
   backface-visibility: hidden;
 }
 
-.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap']) :is(.flapOut, .flapIn) {
+.page:is([data-env='burst'], [data-env='burstGold'], [data-env='wrap'], [data-env='wrapGold']) :is(.flapOut, .flapIn) {
   border-radius: var(--l3-radius-08);
 }
 
@@ -3032,7 +3830,7 @@ export function Brokerage({ version, onBack, onRestart, orderOpen = false }: Pro
 // Wallet), a few sparks burst once from behind it, the figure counts / drops into place, a light sweep crosses the pass,
 // and the lines under it arrive one after another. Tap the pass to play it again. Reduced motion: everything is simply
 // there. Claim now (the one action) → the Brokerage page (rewards-02). ✕ closes it.
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Actionbar } from '@l3/components/Actionbar'
 import { Button } from '@l3/components/Button'
@@ -3040,7 +3838,10 @@ import { ButtonGroup } from '@l3/components/ButtonGroup'
 import { inr } from '../../../shared/data/format'
 import { Screen } from '../../../shared/ui/Screen'
 import { t } from '../copy'
-import { BROKERAGE, compare, freeOrders, waiver, waiverPerOrder } from '../data'
+import { BROKERAGE, compare, freeOrders, savingsPlan, waiver, waiverPerOrder } from '../data'
+import { user } from '../../../shared/data/user'
+import { HeroBelow, SavingsSection, type Layout } from './Layouts'
+import { useCount } from './useCount'
 import styles from './Welcome.module.css'
 
 export type Reward = 'free' | 'waiver'
@@ -3055,7 +3856,7 @@ export type Claim = 'folder' | 'envelope'
     wraps the card), in silver. */
 /** How the page opens: the card rises in (rise), or the sealed E7 envelope comes in first and unfolds the card (unfold). */
 export type Intro = 'rise' | 'unfold'
-export type EnvStyle = 'ivory' | 'foil' | 'classic' | 'noir' | 'burst' | 'burstGold' | 'wrap'
+export type EnvStyle = 'ivory' | 'foil' | 'classic' | 'noir' | 'burst' | 'burstGold' | 'wrap' | 'wrapGold'
 /** How the saving is shown (free orders): not at all, as an equation in the card's foot, as a badge on the card, as
  *  the card's hero figure, or as a strip under the card. */
 export type Savings = 'off' | 'equation' | 'badge' | 'hero' | 'strip'
@@ -3063,29 +3864,9 @@ const SAVED = BROKERAGE.others * freeOrders.total
 /** The lime sweep that opens the page, before the card (Welcome.module.css --s). */
 const SWEEP_MS = 1400
 
-type Props = { reward: Reward; look?: Look; savings?: Savings; claim?: Claim; env?: EnvStyle; intro?: Intro; onClose: () => void; onStart: () => void }
+type Props = { reward: Reward; look?: Look; savings?: Savings; claim?: Claim; env?: EnvStyle; intro?: Intro; layout?: Layout; onClose: () => void; onStart: () => void }
 
 const rupees = (n: number) => inr(n, 0)
-const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-
-/** A number that counts from `from` to `to` over `ms`, starting after `delay` (ease-out); `run` restarts it. */
-function useCount(to: number, { from = 0, ms = 1100, delay = 0, run = 0 } = {}) {
-  const [v, setV] = useState(reduced() ? to : from)
-  useEffect(() => {
-    if (reduced()) { setV(to); return }
-    setV(from)
-    let raf = 0
-    const start = performance.now() + delay
-    const tick = (now: number) => {
-      const k = Math.min(1, Math.max(0, (now - start) / ms))
-      setV(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))))
-      if (k < 1) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [to, from, ms, delay, run])
-  return v
-}
 
 /** Twelve sparks that burst once from behind the pass (each its own angle, distance, delay and tone). */
 const SPARKS = Array.from({ length: 12 }, (_, i) => {
@@ -3271,17 +4052,60 @@ function Coin() {
 
 /** The envelope's front: the pocket (one piece, or E5–E7's three folded flaps — left, right, bottom), the top flap
     (its shadow, outside and inside) and the seal with its tick. Its back is a separate layer behind the card. */
-function EnvFront() {
+function EnvFront({ soft }: { soft: boolean }) {
+  // Soft (E7 / E8): the pieces are drawn in SVG — rounded folds, a bell-shaped front pocket, gradients that deepen
+  // toward each fold, glowing rims and soft shadows (the depth of the user's reference) — instead of clip-path shapes.
+  const id = useId().replace(/:/g, '')
+  const g = (name: string) => `url(#${name}${id})`
+  const svg = (children: ReactNode) => (
+    <svg className={styles.softSvg} viewBox="0 0 200 112" preserveAspectRatio="none" aria-hidden="true">{children}</svg>
+  )
   return (
-    <span className={`${styles.env} ${styles.envFront}`} aria-hidden="true">
+    <span className={`${styles.env} ${styles.envFront} ${soft ? styles.soft : ''}`} aria-hidden="true">
+      {soft && (
+        <svg className={styles.softDefs} aria-hidden="true">
+          <defs>
+            <linearGradient id={`gL${id}`} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" className={styles.stopHi} /><stop offset="0.55" className={styles.stopMid} /><stop offset="1" className={styles.stopDeep} />
+            </linearGradient>
+            <linearGradient id={`gR${id}`} x1="1" y1="0" x2="0" y2="0">
+              <stop offset="0" className={styles.stopHi} /><stop offset="0.55" className={styles.stopMid} /><stop offset="1" className={styles.stopDeep} />
+            </linearGradient>
+            <linearGradient id={`gB${id}`} x1="0" y1="0.4" x2="0" y2="1">
+              <stop offset="0" className={styles.stopHi} /><stop offset="0.45" className={styles.stopMid} /><stop offset="1" className={styles.stopDeep} />
+            </linearGradient>
+            <radialGradient id={`gGlow${id}`} cx="0.5" cy="0.45" r="0.35">
+              <stop offset="0" className={styles.stopGlow} /><stop offset="1" className={styles.stopNone} />
+            </radialGradient>
+            <linearGradient id={`gF${id}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" className={styles.stopMid} /><stop offset="0.7" className={styles.stopHi} /><stop offset="1" className={styles.stopDeep} />
+            </linearGradient>
+            <filter id={`fRim${id}`} x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="0.8" /></filter>
+            <filter id={`fShade${id}`} x="-10%" y="-20%" width="120%" height="160%"><feGaussianBlur stdDeviation="3" /></filter>
+          </defs>
+        </svg>
+      )}
       <span className={styles.envPocket} />
-      <span className={styles.envL} />
-      <span className={styles.envR} />
-      <span className={styles.envB} />
+      <span className={styles.envL}>{soft && svg(<path d="M0,7 Q0,0 6,3 L90,55 Q100,61 90,67 L6,109 Q0,112 0,105 Z" fill={g('gL')} className={styles.softEdge} />)}</span>
+      <span className={styles.envR}>{soft && svg(<path d="M200,7 Q200,0 194,3 L110,55 Q100,61 110,67 L194,109 Q200,112 200,105 Z" fill={g('gR')} className={styles.softEdge} />)}</span>
+      <span className={styles.envB}>
+        {soft && svg(<>
+          {/* the pocket's shadow on the side flaps, above its curve */}
+          <path d="M0,98 C34,90 58,46 100,44 C142,46 166,90 200,98 L200,112 L0,112 Z" className={styles.softShadow} filter={g('fShade')} />
+          <path d="M0,112 L0,101 C34,95 58,52 100,50 C142,52 166,95 200,101 L200,112 Z" fill={g('gB')} />
+          <path d="M0,112 L0,101 C34,95 58,52 100,50 C142,52 166,95 200,101 L200,112 Z" fill={g('gGlow')} />
+          {/* the glowing rim along its top */}
+          <path d="M0,101 C34,95 58,52 100,50 C142,52 166,95 200,101" className={styles.softRim} filter={g('fRim')} />
+          <path d="M0,101 C34,95 58,52 100,50 C142,52 166,95 200,101" className={styles.softRimLine} />
+        </>)}
+      </span>
       <span className={styles.envFlap}>
-        <span className={styles.flapShade} />
-        <span className={styles.flapOut} />
-        <span className={styles.flapIn} />
+        <span className={styles.flapShade}>{soft && svg(<path d="M0,0 H200 L113,68 Q100,77 87,68 Z" className={styles.softShadow} filter={g('fShade')} />)}</span>
+        <span className={styles.flapOut}>{soft && svg(<>
+          <path d="M0,0 H200 L112,62 Q100,70 88,62 Z" fill={g('gF')} />
+          <path d="M0,0 L88,62 Q100,70 112,62 L200,0" className={styles.softRimLine} />
+        </>)}</span>
+        <span className={styles.flapIn}>{soft && svg(<path d="M0,112 H200 L112,50 Q100,42 88,50 Z" className={styles.softInside} />)}</span>
       </span>
       <span className={styles.seal}>
         <svg viewBox="0 0 24 24" width="24" height="24"><path d="M6 12.5l4 4 8-9" /></svg>
@@ -3290,16 +4114,21 @@ function EnvFront() {
   )
 }
 
-export function Welcome({ reward, look = 'flat', savings = 'off', claim = 'folder', env = 'ivory', intro = 'rise', onClose, onStart }: Props) {
+export function Welcome({ reward, look = 'flat', savings = 'off', claim = 'folder', env = 'ivory', intro = 'rise', layout = 'card', onClose, onStart }: Props) {
   const envelope = claim === 'envelope'
   const unfold = intro === 'unfold'
   const offset = SWEEP_MS
   // Tapping the pass replays the reveal (a new key restarts every animation).
   const [run, setRun] = useState(0)
   const free = reward === 'free'
+  // Page layout (P1–P5, Layouts.tsx): the savings told another way; 'card' is the first welcome's own table.
+  const plan = free ? savingsPlan.free : savingsPlan.waiver
+  const firstName = user.name.split(' ')[0]
   // Claim now plays the intro in reverse: the card goes back into the folder, the cover closes over it, a tick draws on
   // it and the page says the reward is active; the button becomes Complete KYC (→ KYC, kyc-01).
   const [claimed, setClaimed] = useState(false)
+  // Before the claim, the unfold intro wears the wrap envelope (E8 if that's the one picked, else E7).
+  const pageEnv: EnvStyle = !claimed && unfold ? (env === 'wrapGold' ? 'wrapGold' : 'wrap') : env
   const replay = () => { setClaimed(false); setRun((n) => n + 1) }
   // Tilt: up to 8° each way from where the pointer sits on the card; the sheen moves to the same spot.
   const tilt = (e: ReactPointerEvent<HTMLSpanElement>) => {
@@ -3332,17 +4161,18 @@ export function Welcome({ reward, look = 'flat', savings = 'off', claim = 'folde
       <div key={`${reward}-${run}`} className={styles.page} data-reward={reward} data-look={look} data-intro={intro}
         // Unfold intro: until the claim, the page wears the E7 envelope (its colours and pieces); the claim then uses
         // whichever claim animation and envelope are picked.
-        data-claim={!claimed && unfold ? 'envelope' : claim} data-env={!claimed && unfold ? 'wrap' : env} data-claimed={claimed || undefined}>
+        data-claim={!claimed && unfold ? 'envelope' : claim} data-env={pageEnv} data-claimed={claimed || undefined}>
         <span data-edge-to-edge="" hidden />
         <Sweep />
         <Confetti />
         {claimed && <span className={styles.claimConfetti}><Confetti /></span>}
-        <span key={`e${claimed}`} className={styles.eyebrow}>{claimed ? t('welcome.claimedEyebrow') : t('welcome.eyebrow')}</span>
+        <span key={`e${claimed}`} className={styles.eyebrow}>{claimed ? t('welcome.claimedEyebrow') : layout === 'card' ? t('welcome.eyebrow') : t('layout.greet', { name: firstName })}</span>
         <h1 key={`t${claimed}`} className={styles.title}>
           {claimed
             ? (free ? t('welcome.claimedFree', { orders: freeOrders.total }) : t('welcome.claimedWaiver', { amount: inr(waiver.total, 0) }))
             : (free ? t('welcome.title', { orders: freeOrders.total }) : t('welcome.waiverTitle'))}
         </h1>
+        {layout === 'hero' && <SavingsSection layout="hero" plan={plan} free={free} delay={offset + 1600} run={run} />}
         <div className={styles.stage}>
           <span className={styles.glow} aria-hidden="true" />
           {/* Claimed: the folder comes back, open — its base behind the card (the cover and the tick are drawn over it). */}
@@ -3368,7 +4198,7 @@ export function Welcome({ reward, look = 'flat', savings = 'off', claim = 'folde
             {free ? <FreePass run={run} offset={offset} savings={savings} /> : <WaiverPass run={run} offset={offset} />}
           </button>
           </span>
-          {(claimed ? envelope : unfold) && <EnvFront />}
+          {(claimed ? envelope : unfold) && <EnvFront soft={pageEnv === 'wrap' || pageEnv === 'wrapGold'} />}
           {claimed && !envelope && (
             <span className={`${styles.cfolder} ${styles.cTop}`} aria-hidden="true">
               <span className={`${styles.folderCover} ${styles.cCover}`}>
@@ -3381,11 +4211,42 @@ export function Welcome({ reward, look = 'flat', savings = 'off', claim = 'folde
             </span>
           )}
         </div>
-        {free ? <FreeBelow savings={savings} /> : <WaiverBelow />}
-        <p className={styles.body}>{free ? t('welcome.body', { orders: freeOrders.total }) : t('welcome.waiverBody')}</p>
+        {layout === 'card'
+          ? <>
+              {free ? <FreeBelow savings={savings} /> : <WaiverBelow />}
+              <p className={styles.body}>{free ? t('welcome.body', { orders: freeOrders.total }) : t('welcome.waiverBody')}</p>
+            </>
+          : layout === 'hero' ? <HeroBelow plan={plan} /> : <SavingsSection layout={layout} plan={plan} free={free} delay={offset + 1650} run={run} />}
       </div>
     </Screen>
   )
+}
+```
+
+### `src/flows/rewards/screens/useCount.ts`
+
+```ts
+import { useEffect, useState } from 'react'
+
+const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+/** A number that counts from `from` to `to` over `ms`, starting after `delay` (ease-out); `run` restarts it. */
+export function useCount(to: number, { from = 0, ms = 1100, delay = 0, run = 0 } = {}) {
+  const [v, setV] = useState(reduced() ? to : from)
+  useEffect(() => {
+    if (reduced()) { setV(to); return }
+    setV(from)
+    let raf = 0
+    const start = performance.now() + delay
+    const tick = (now: number) => {
+      const k = Math.min(1, Math.max(0, (now - start) / ms))
+      setV(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))))
+      if (k < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [to, from, ms, delay, run])
+  return v
 }
 ```
 
@@ -3493,6 +4354,61 @@ export const phone = (digits: string) => (digits.length > 5 ? `${digits.slice(0,
 /** Keep the last `visible` characters: mask('ABCPM1234K', 1, 5) → "ABCPM****K". */
 export const mask = (s: string, keepStart: number, keepEnd: number) =>
   s.slice(0, keepStart) + '•'.repeat(Math.max(0, s.length - keepStart - keepEnd)) + s.slice(s.length - keepEnd)
+```
+
+### `src/shared/data/user.ts`
+
+```ts
+// The sample user every flow uses. FICTIONAL — the live screenshots contain a real customer's details; never copy them.
+export type User = {
+  name: string
+  fatherName: string
+  mobile: string
+  email: string
+  pan: string
+  dob: string
+  occupation: string
+  maritalStatus: string
+}
+
+export const user: User = {
+  name: 'Rohan Mehta',
+  fatherName: 'Suresh Mehta',
+  mobile: '9876543210',
+  email: 'rohan.mehta@gmail.com',
+  pan: 'ABCPM1234K',
+  dob: '14 Aug 1996',
+  occupation: 'Private sector',
+  maritalStatus: 'Single',
+}
+
+export type BankAccount = { bank: string; accountNumber: string; ifsc: string; type: 'Savings' | 'Current'; branch: string }
+
+export const bankAccount: BankAccount = {
+  bank: 'HDFC Bank',
+  accountNumber: '50100234567821',
+  ifsc: 'HDFC0001234',
+  type: 'Savings',
+  branch: 'Andheri West, Mumbai',
+}
+
+/** A linked bank account as the money screens show it: the bank's logo symbol (companies.ts) and the last 4 digits. */
+export type LinkedBank = BankAccount & { id: string; logoSymbol: string; last4: string; primary?: boolean }
+
+/** The user's linked bank accounts, primary first. "User status → Bank accounts" picks how many the prototype shows. */
+export const linkedBanks: LinkedBank[] = [
+  { ...bankAccount, id: 'hdfc', logoSymbol: 'HDFCBANK', last4: '7821', primary: true },
+  { id: 'icici', bank: 'ICICI Bank', accountNumber: '002101554410', ifsc: 'ICIC0000021', type: 'Savings', branch: 'Powai, Mumbai', logoSymbol: 'ICICIBANK', last4: '4410' },
+]
+
+/**
+ * A linked account at a bank that can't send money abroad for US Stocks (not an LRS partner) — "User status → Bank
+ * accounts: Three" and "SBI only" add it, to show the US Stocks bank step with an account it can't use.
+ */
+export const otherBank: LinkedBank = { id: 'sbi', bank: 'State Bank of India', accountNumber: '38201945520', ifsc: 'SBIN0000300', type: 'Savings', branch: 'Fort, Mumbai', logoSymbol: 'SBIN', last4: '5520' }
+
+/** The instant-balance offer (₹, for intraday, MTF and F&O): Profile's row and the Indian wallet's card show it. */
+export const INSTANT_BALANCE = 149
 ```
 
 ### `src/shared/prototype.ts`

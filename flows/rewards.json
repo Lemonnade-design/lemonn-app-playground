@@ -47,14 +47,18 @@
     "src/flows/rewards/index.tsx",
     "src/flows/rewards/screens/Brokerage.module.css",
     "src/flows/rewards/screens/Brokerage.tsx",
+    "src/flows/rewards/screens/Layouts.module.css",
+    "src/flows/rewards/screens/Layouts.tsx",
     "src/flows/rewards/screens/Welcome.module.css",
     "src/flows/rewards/screens/Welcome.tsx",
+    "src/flows/rewards/screens/useCount.ts",
     "src/flows/rewards/sheets/OrderSheet.module.css",
     "src/flows/rewards/sheets/OrderSheet.tsx"
   ],
   "shared": [
     "src/shared/copy.ts",
     "src/shared/data/format.ts",
+    "src/shared/data/user.ts",
     "src/shared/prototype.ts",
     "src/shared/ui/Screen.module.css",
     "src/shared/ui/Screen.tsx",
