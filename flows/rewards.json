@@ -13,10 +13,36 @@
   },
   "screens": [
     {
+      "id": "rewards-04",
+      "name": "KYC so far (walkthrough)",
+      "figma": "4375:27294",
+      "note": "Start of the KYC walkthrough (Figma \"Customised brokerage triggered just after PAN verification\"): the live app\\",
+      "goesTo": [
+        "kyc-21"
+      ],
+      "figmaUrl": ""
+    },
+    {
       "id": "rewards-01",
       "name": "Welcome reward (first login)",
       "figma": "",
       "note": "Final version (9 Dec): the user\\",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "rewards-05",
+      "name": "KYC · Personal details (walkthrough)",
+      "figma": "4375:27884",
+      "note": "Where \"Redirecting you to KYC\" lands: the next KYC screen, Confirm details (Personal details), as a screenshot that scrolls. The walkthrough ends here.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "rewards-06",
+      "name": "Brokerage plan · designs only (share link)",
+      "figma": "",
+      "note": "The brokerage plan on its own, for sharing the designs: the Apple Card folder unwrapping → the plan → Claim now → the success screen, where it stays (the loader fills, nothing opens). Replay and the Savings / Credits switch float beside it (and on a phone).",
       "goesTo": [],
       "figmaUrl": ""
     },
@@ -39,6 +65,16 @@
   ],
   "files": [
     "src/flows/rewards/README.md",
+    "src/flows/rewards/assets/kyc-demo/kyc-1.jpg",
+    "src/flows/rewards/assets/kyc-demo/kyc-2.jpg",
+    "src/flows/rewards/assets/kyc-demo/kyc-3.jpg",
+    "src/flows/rewards/assets/kyc-demo/kyc-4.jpg",
+    "src/flows/rewards/assets/kyc-demo/kyc-5.jpg",
+    "src/flows/rewards/assets/kyc-demo/kyc-6.jpg",
+    "src/flows/rewards/assets/kyc-demo/kyc-7.jpg",
+    "src/flows/rewards/assets/kyc-demo/kyc-8.jpg",
+    "src/flows/rewards/assets/kyc-demo/kyc-9.jpg",
+    "src/flows/rewards/assets/kyc-demo/personal.jpg",
     "src/flows/rewards/assets/mine/dark-bg.svg",
     "src/flows/rewards/assets/mine/dark-curve-glow.svg",
     "src/flows/rewards/assets/mine/dark-glow-a.svg",
@@ -64,6 +100,8 @@
     "src/flows/rewards/index.tsx",
     "src/flows/rewards/screens/Brokerage.module.css",
     "src/flows/rewards/screens/Brokerage.tsx",
+    "src/flows/rewards/screens/KycDemo.module.css",
+    "src/flows/rewards/screens/KycDemo.tsx",
     "src/flows/rewards/screens/Layouts.module.css",
     "src/flows/rewards/screens/Layouts.tsx",
     "src/flows/rewards/screens/MyDesigns.module.css",

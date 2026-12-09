@@ -54,6 +54,16 @@
       "figmaUrl": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7923"
     },
     {
+      "id": "kyc-21",
+      "name": "Getting your details → brokerage plan",
+      "figma": "4375:27294",
+      "note": "The KYC walkthrough (rewards-04): the Lemonn lemon searching (Figma 4375:27835) over PAN, personal and bank details coming back one after another (0.9 s each); a tap anywhere opens the brokerage plan (rewards-01) — the plan is offered just after PAN verification.",
+      "goesTo": [
+        "rewards-01"
+      ],
+      "figmaUrl": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4375-27294"
+    },
+    {
       "id": "kyc-05",
       "name": "Getting your details · slow network",
       "figma": "5436:7924",
@@ -228,6 +238,7 @@
   ],
   "files": [
     "src/flows/kyc/README.md",
+    "src/flows/kyc/assets/lemon-searching.png",
     "src/flows/kyc/components/StageBar.tsx",
     "src/flows/kyc/copy.json",
     "src/flows/kyc/copy.ts",

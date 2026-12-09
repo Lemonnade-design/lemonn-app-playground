@@ -27,7 +27,7 @@
    "title": "Account setup",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc",
-   "screens": 20
+   "screens": 21
   },
   {
    "id": "login",
@@ -55,7 +55,7 @@
    "title": "Brokerage rewards",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/rewards.md",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards",
-   "screens": 3
+   "screens": 6
   },
   {
    "id": "search",
@@ -1987,10 +1987,24 @@
     "kyc-06"
    ]
   },
+  "kyc-21": {
+   "flow": "kyc",
+   "name": "Getting your details → brokerage plan",
+   "defined": "src/flows/kyc/index.tsx:48",
+   "component": "Fetching",
+   "file": "src/flows/kyc/screens/Fetching.tsx",
+   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=4375-27294",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-21",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc.md",
+   "goesTo": [
+    "rewards-01"
+   ],
+   "stateOf": "kyc-04"
+  },
   "kyc-05": {
    "flow": "kyc",
    "name": "Getting your details · slow network",
-   "defined": "src/flows/kyc/index.tsx:48",
+   "defined": "src/flows/kyc/index.tsx:49",
    "component": "Fetching",
    "file": "src/flows/kyc/screens/Fetching.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7924",
@@ -2004,7 +2018,7 @@
   "kyc-06": {
    "flow": "kyc",
    "name": "Confirm details",
-   "defined": "src/flows/kyc/index.tsx:50",
+   "defined": "src/flows/kyc/index.tsx:51",
    "component": "Details",
    "file": "src/flows/kyc/screens/Details.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7925",
@@ -2020,7 +2034,7 @@
   "kyc-07": {
    "flow": "kyc",
    "name": "F&O risk disclosure",
-   "defined": "src/flows/kyc/index.tsx:51",
+   "defined": "src/flows/kyc/index.tsx:52",
    "component": "Details",
    "file": "src/flows/kyc/screens/Details.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7932",
@@ -2033,7 +2047,7 @@
   "kyc-08": {
    "flow": "kyc",
    "name": "Add a nominee",
-   "defined": "src/flows/kyc/index.tsx:52",
+   "defined": "src/flows/kyc/index.tsx:53",
    "component": "NomineeForm",
    "file": "src/flows/kyc/screens/Nominee.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7926",
@@ -2047,7 +2061,7 @@
   "kyc-09": {
    "flow": "kyc",
    "name": "Nominee · date of birth",
-   "defined": "src/flows/kyc/index.tsx:53",
+   "defined": "src/flows/kyc/index.tsx:54",
    "component": "NomineeForm",
    "file": "src/flows/kyc/screens/Nominee.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7927",
@@ -2061,7 +2075,7 @@
   "kyc-10": {
    "flow": "kyc",
    "name": "Nominees",
-   "defined": "src/flows/kyc/index.tsx:54",
+   "defined": "src/flows/kyc/index.tsx:55",
    "component": "NomineeList",
    "file": "src/flows/kyc/screens/Nominee.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7928",
@@ -2075,7 +2089,7 @@
   "kyc-11": {
    "flow": "kyc",
    "name": "Confirm details · nominee added",
-   "defined": "src/flows/kyc/index.tsx:55",
+   "defined": "src/flows/kyc/index.tsx:56",
    "component": "Details",
    "file": "src/flows/kyc/screens/Details.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7933",
@@ -2091,7 +2105,7 @@
   "kyc-12": {
    "flow": "kyc",
    "name": "Nominee details",
-   "defined": "src/flows/kyc/index.tsx:56",
+   "defined": "src/flows/kyc/index.tsx:57",
    "component": "Details",
    "file": "src/flows/kyc/screens/Details.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7931",
@@ -2105,7 +2119,7 @@
   "kyc-13": {
    "flow": "kyc",
    "name": "Bank account found",
-   "defined": "src/flows/kyc/index.tsx:58",
+   "defined": "src/flows/kyc/index.tsx:59",
    "component": "Bank",
    "file": "src/flows/kyc/screens/Bank.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7934",
@@ -2119,7 +2133,7 @@
   "kyc-14": {
    "flow": "kyc",
    "name": "Bank account · typed",
-   "defined": "src/flows/kyc/index.tsx:59",
+   "defined": "src/flows/kyc/index.tsx:60",
    "component": "Bank",
    "file": "src/flows/kyc/screens/Bank.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7934",
@@ -2133,7 +2147,7 @@
   "kyc-15": {
    "flow": "kyc",
    "name": "Verifying bank (₹1)",
-   "defined": "src/flows/kyc/index.tsx:60",
+   "defined": "src/flows/kyc/index.tsx:61",
    "component": "Bank",
    "file": "src/flows/kyc/screens/Bank.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7935",
@@ -2146,7 +2160,7 @@
   "kyc-16": {
    "flow": "kyc",
    "name": "Bank verified",
-   "defined": "src/flows/kyc/index.tsx:61",
+   "defined": "src/flows/kyc/index.tsx:62",
    "component": "Bank",
    "file": "src/flows/kyc/screens/Bank.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7936",
@@ -2160,7 +2174,7 @@
   "kyc-17": {
    "flow": "kyc",
    "name": "Share bank statement",
-   "defined": "src/flows/kyc/index.tsx:63",
+   "defined": "src/flows/kyc/index.tsx:64",
    "component": "FnoConsent",
    "file": "src/flows/kyc/screens/Fno.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7937",
@@ -2175,7 +2189,7 @@
   "kyc-18": {
    "flow": "kyc",
    "name": "CAMSfinserv (external)",
-   "defined": "src/flows/kyc/index.tsx:64",
+   "defined": "src/flows/kyc/index.tsx:65",
    "component": "FnoHandoff",
    "file": "src/flows/kyc/screens/Fno.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7938",
@@ -2189,7 +2203,7 @@
   "kyc-19": {
    "flow": "kyc",
    "name": "Statement received",
-   "defined": "src/flows/kyc/index.tsx:65",
+   "defined": "src/flows/kyc/index.tsx:66",
    "component": "FnoReceived",
    "file": "src/flows/kyc/screens/Fno.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7941",
@@ -2202,7 +2216,7 @@
   "kyc-20": {
    "flow": "kyc",
    "name": "You’re all set",
-   "defined": "src/flows/kyc/index.tsx:67",
+   "defined": "src/flows/kyc/index.tsx:68",
    "component": "Done",
    "file": "src/flows/kyc/screens/Done.tsx",
    "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7951",
@@ -2687,19 +2701,50 @@
     "profile-01"
    ]
   },
+  "rewards-04": {
+   "flow": "rewards",
+   "name": "KYC so far (walkthrough)",
+   "defined": "src/flows/rewards/index.tsx:79",
+   "component": "KycShots",
+   "file": "src/flows/rewards/screens/KycDemo.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards-04",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/rewards.md",
+   "goesTo": [
+    "kyc-21"
+   ]
+  },
   "rewards-01": {
    "flow": "rewards",
    "name": "Welcome reward (first login)",
-   "defined": "src/flows/rewards/index.tsx:78",
+   "defined": "src/flows/rewards/index.tsx:80",
    "component": "WelcomePage",
    "file": "src/flows/rewards/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards-01",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/rewards.md"
   },
+  "rewards-05": {
+   "flow": "rewards",
+   "name": "KYC · Personal details (walkthrough)",
+   "defined": "src/flows/rewards/index.tsx:81",
+   "component": "KycPersonal",
+   "file": "src/flows/rewards/screens/KycDemo.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards-05",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/rewards.md"
+  },
+  "rewards-06": {
+   "flow": "rewards",
+   "name": "Brokerage plan · designs only (share link)",
+   "defined": "src/flows/rewards/index.tsx:82",
+   "component": "WelcomePage",
+   "file": "src/flows/rewards/index.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards-06",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/rewards.md",
+   "stateOf": "rewards-01"
+  },
   "rewards-02": {
    "flow": "rewards",
    "name": "Brokerage · rewards page",
-   "defined": "src/flows/rewards/index.tsx:79",
+   "defined": "src/flows/rewards/index.tsx:83",
    "component": "BrokeragePage",
    "file": "src/flows/rewards/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards-02",
@@ -2708,7 +2753,7 @@
   "rewards-03": {
    "flow": "rewards",
    "name": "Brokerage · order charges (waiver applied)",
-   "defined": "src/flows/rewards/index.tsx:80",
+   "defined": "src/flows/rewards/index.tsx:84",
    "component": "BrokeragePage",
    "file": "src/flows/rewards/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards-03",
