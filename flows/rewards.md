@@ -173,25 +173,24 @@ are, for the reward picked in "Reward". `screens/MyDesigns.tsx`, art in `assets/
 | Design | Free orders | Waiver |
 |---|---|---|
 | D1 · Dark hero — dark panel, light rays, curved foot, "✦ CLAIM YOUR REWARD ✦" / "✦ BROKERAGE PLAN FOR YOU ✦"; no Skip | 515 | 511 |
-| D2 · Light hero — lime glow, "Brokerage reward for you · Your next 100 orders are on us", ✦ rule; Skip | 514 | 516 |
+| ~~D2 · Light hero~~ — archived 9 Dec (code kept; a link asking for it opens D1) | 514 | 516 |
 
-- Both: the lime notched ticket tilted (−3° / −3.5°) — label, tag (100 orders / Valid till 31st Mar’27), ₹0 with ₹20
+- The lime notched ticket, sitting flat (0°) — label, tag (100 orders / Valid till 31st Mar’27), ₹0 with ₹20
   struck (free) or ₹10,000 (waiver), one line, a rule, the foot. Under it "Brokerage you pay on next **100 orders**" (lime
   squiggle) and Lemonn vs other brokers: per order for free (₹0 vs ₹20), the 100 orders' total for the waiver
   (₹1,000 vs ₹2,000; D1 puts Lemonn on the right), and "You will save ₹X brokerage" in a strip notched at Lemonn.
 - The ticket is Figma's 292 × 182 box scaled with the screen (292 of the 320 content width); every element on it sits
   at its Figma position (measured with the tilt undone), in Figma pixels × `--u` (100cqi / 292). It's a 3D card in the
   Figma colours, like the titanium card: 8 deeper-lime edge layers behind the face (12 deep), the content lifted off
-  it, a deep soft shadow, a slow white shimmer gliding across (masked to the notched shape), and it tilts toward the
-  finger / cursor (up to 8°), swaying in 3D when left alone.
+  it, a deep soft shadow, a slow white shimmer gliding across (masked to the notched shape), its shine following the
+  finger / cursor. No tilt or sway.
 - Dock: "🔥 Limited time offer just for you" + Claim now. Claim now → the ticket lifts and flies off → rewards-02. Skip
   (D2) → rewards-02.
 - Load animation (ms): hero 0–700 (D1 panel drops in, rays fan out; D2 glows bloom) · eyebrow / heading 150–800 · ticket
   rises from the middle of the screen, fading in, 300–1150, and confetti in the card's colours bursts from behind it
   950–2700 · figure lands and counts (₹20 → ₹0, 0 → ₹10,000) · tag pops 1000 · sheen
   across the ticket 1150 · strike draws through ₹20 1350 · title + squiggle 1150–2000 · card rises 1300, its figures
-  count · saving strip and money icon 1700–2500 · offer line 1600. Idle: rays sway, stars twinkle, the ticket floats,
-  the flame flickers. Reduced motion: no animation.
+  count · saving strip and money icon 1700–2500 · offer line 1600. Idle: rays sway, stars twinkle, the flame flickers. Reduced motion: no animation.
 - Differences from Figma (numbers and grammar from data.ts): free line "Save ₹20 on every order" (Figma "Save ₹5 on every
   orders"); free saving "₹2,000" (Figma "₹1000"); waiver foot "Get ₹10 off every ₹20 brokerage" (Figma "Get ₹10 of all
   ₹20 brokerage orders"). D2 waiver keeps Figma's title "Your next 100 orders are on us".
@@ -241,6 +240,11 @@ Same information order in all: what you have now (free orders) → what it's wor
 
 ### Changelog
 
+- 2026-12-09 — My designs: the ticket sits flat at 0° — no tilt, no sway, no tilt toward the pointer (the shine still
+  follows it). D2 · Light archived: gone from the settings and the phone switch; old links open D1. Replay welcome
+  is also a floating button on a phone (rewards-01), and the CEO link presents it. D1's dark panel slides down whole on
+  load, its curved foot there from the first frame (it was wiped in, showing a straight edge first). The sticky dock
+  casts L3 elevation medium (0 0 12, 10 % black) up over the page, per Figma 4329:15930.
 - 2026-12-09 — My designs: the ⓘ sheet follows Figma 528's update — "Other Brokers ₹20" first, "(Savings ₹15)" under
   Lemonn Brokerage ₹5, "(Savings ₹16.25 per order)" under Net brokerage ₹3.75. The ticket's tag matches Figma 4340:19740
   (through L3 Tag's size variables, set under .ticket so they always beat the Tag's own size rule: 18.25 high, 9.125 type, the % badge as its leading icon, 2 / 6 padding). The
@@ -1574,7 +1578,8 @@ function WelcomePage({ go }: { go: Go }) {
   const layout = useFlowOption('rewards', LAYOUT.id, LAYOUT.default) as Layout
   // My designs (9 Dec): the user's own Figma designs, for the same reward; Skip → the Brokerage page; after the claim,
   // Complete your KYC → KYC.
-  const mine = useFlowOption('rewards', MINE.id, MINE.default) as MyDesign
+  const chosen = useFlowOption('rewards', MINE.id, MINE.default) as MyDesign
+  const mine: MyDesign = chosen === 'light' ? 'dark' : chosen // D2 · Light archived (9 Dec)
   if (mine !== 'off') return <MyDesigns key={`${mine}-${reward}-${replay}`} design={mine} reward={reward} onClose={() => go('rewards-02')} onStart={() => go('kyc-01')} />
   return <Welcome key={replay} reward={reward} look={look} savings={savings} claim={claim} env={env} intro={intro} layout={layout} onClose={() => go('rewards-02')} onStart={() => go('kyc-01')} />
 }
@@ -1592,7 +1597,9 @@ export const rewards: Flow = {
   description: 'First-login reward (₹0 brokerage on 100 orders), Lemonn vs other brokers, and the brokerage waiver — eight versions of the Brokerage page.',
   figmaFile: '',
   options: [
-    { id: REPLAY.id, label: 'Replay welcome', group: 'Welcome reward', picker: 'replay', values: [], default: REPLAY.default, floatOn: ['rewards-01'] },
+    { id: REPLAY.id, label: 'Replay welcome', group: 'Welcome reward', picker: 'replay', values: [], default: REPLAY.default, floatOn: ['rewards-01'],
+      // On a phone: a floating Replay button on the welcome (the CEO link presents it, 9 Dec).
+      quickSwitch: { on: ['rewards-01'], spot: { side: 'left', y: 0.8 } } },
     {
       id: MINE.id,
       label: 'My designs',
@@ -1600,14 +1607,12 @@ export const rewards: Flow = {
       values: [
         { value: 'off', label: 'Off · the welcome built here' },
         { value: 'dark', label: 'D1 · Dark' },
-        { value: 'light', label: 'D2 · Light' },
       ],
       picker: 'dropdown',
       default: MINE.default,
       floatOn: ['rewards-01'],
       floatPicker: 'dropdown',
-      // On a phone: a floating switch between the two designs (the CEO link presents it with Reward, 9 Dec).
-      quickSwitch: { on: ['rewards-01'], values: [{ value: 'dark', label: 'D1 · Dark hero', short: 'Dark' }, { value: 'light', label: 'D2 · Light hero', short: 'Light' }], spot: { side: 'left', y: 0.8 } }, // the empty space above the dock
+      // D2 · Light was archived on 9 Dec (its code stays in MyDesigns); old links that ask for it open D1.
     },
     {
       id: LAYOUT.id,
@@ -3251,7 +3256,7 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
 }
 
 .page {
-  --tilt: -3deg;
+  --tilt: 0deg; /* flat, no tilt (design ask, 9 Dec) */
   position: relative;
   display: flex;
   flex-direction: column;
@@ -3261,7 +3266,6 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
 }
 
 .page[data-design='light'] {
-  --tilt: -3.5deg;
   padding-top: var(--l3-spacing-08);
 }
 
@@ -3414,7 +3418,7 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
   animation-delay: 450ms;
 }
 
-/* The 3D body: tilts toward the pointer, sways slowly in 3D when left alone. */
+/* The 3D body: sits flat (no tilt, no sway — design ask, 9 Dec); the shine still follows the pointer. */
 .tilt3d {
   --u: calc(100cqi / 292);
   position: absolute;
@@ -3422,7 +3426,6 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
   transform-style: preserve-3d;
   transform: perspective(calc(900 * var(--u))) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform var(--l3-motion-duration-medium) var(--ease-out);
-  animation: sway 7s 1.6s ease-in-out infinite;
 }
 
 /* The shadow under the card: its shape, blurred, set back and down. The blur sits on a wrapper round the masked shape
@@ -4227,7 +4230,9 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
 }
 
 /* ---- Keyframes ---- */
-@keyframes heroDrop { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+/* The whole panel slides down, its curved foot visible from the first frame (a wipe showed a straight edge first —
+   design ask, 9 Dec). */
+@keyframes heroDrop { from { translate: 0 -100%; } to { translate: 0 0; } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes breathe { from { opacity: 0.75; } to { opacity: 1; } }
 @keyframes bloom { from { opacity: 0; scale: 0.6; } to { scale: 1; } }
@@ -4274,12 +4279,6 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
 @keyframes flapLayer { 0% { z-index: 1; } 42% { z-index: 4; } 100% { z-index: 4; } }
 @keyframes sealIn { 0% { opacity: 0; scale: 0.3; } 100% { opacity: 1; scale: 1; } }
 @keyframes fadeOut { to { opacity: 0; } }
-@keyframes sway {
-  0%, 100% { rotate: 1 0 0 0deg; }
-  25% { rotate: 1 -1 0 6deg; }
-  50% { rotate: 0 1 0 5deg; }
-  75% { rotate: 1 1 0 -5deg; }
-}
 @keyframes holo { from { background-position: 100% 0; } to { background-position: -50% 0; } }
 @keyframes sheen { 0% { opacity: 1; background-position: 120% 0; } 99% { opacity: 1; } 100% { opacity: 0; background-position: -20% 0; } }
 @keyframes pop { from { opacity: 0; scale: 0.3; } to { opacity: 1; scale: 1; } }
@@ -4309,6 +4308,10 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
 /* Edge to edge: the dock keeps clear of the navigation bar drawn over it. */
 .dock.dock {
   padding-bottom: calc(var(--l3-spacing-16) + var(--os-inset-bottom, 0px));
+  /* Figma 4329:15930: the sticky dock casts L3/elevation/medium up over the page (design ask, 9 Dec). */
+  position: relative;
+  z-index: 1;
+  box-shadow: var(--l3-shadow-elevation-medium);
 }
 ```
 
@@ -4385,25 +4388,23 @@ const SEALED = 2200
 const EDGES = [1, 2, 3, 4, 5, 6, 7, 8]
 
 /** The lime ticket: the notched pass art and the reward on it, placed exactly where Figma has them (the 292 × 182 box,
- *  scaled with the screen), tilted. A 3D card in the Figma colours: a lime body with thickness, its content lifted off
- *  it, a soft shadow, a slow shimmer gliding across; it tilts toward the finger / cursor and sways when left alone. */
+ *  scaled with the screen), sitting flat. A 3D card in the Figma colours: a lime body with thickness, its content lifted off
+ *  it, a soft shadow, a slow shimmer gliding across; the shine follows the finger / cursor. */
 function Ticket({ reward }: { reward: Reward }) {
   const free = reward === 'free'
   const price = free ? offerPerOrder : creditPlan.perOrder
   // Quoted: the shape's data URL has parentheses in it (an unquoted url() breaks on them and the mask is lost).
   const mask = { maskImage: `url("${ticketShape}")`, WebkitMaskImage: `url("${ticketShape}")` }
-  // Tilt: up to 8° each way toward the pointer; the shine follows it.
+  // The card stays flat; only the shine follows the pointer.
   const tilt = (e: ReactPointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
     const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height
     const el = e.currentTarget.style
-    el.setProperty('--ry', `${(x - 0.5) * 16}deg`)
-    el.setProperty('--rx', `${(0.5 - y) * 16}deg`)
     el.setProperty('--mx', `${x * 100}%`)
     el.setProperty('--my', `${y * 100}%`)
   }
   const untilt = (e: ReactPointerEvent<HTMLDivElement>) => {
-    for (const k of ['--rx', '--ry', '--mx', '--my']) e.currentTarget.style.removeProperty(k)
+    for (const k of ['--mx', '--my']) e.currentTarget.style.removeProperty(k)
   }
   return (
     <div className={styles.ticketWrap} data-reward={reward}>
