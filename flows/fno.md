@@ -11,7 +11,7 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/fno · mach
 | Id | Screen | Figma | Taps go to | Note |
 |---|---|---|---|---|
 | `fno-34` | Splash | — | `fno-01` | The launch splash: the Lemonn logo centred for 2 s, then it fades into Equity home (a tap skips ahead). Hidden at launch for now (src/shared/ui/Splash: SPLASH_SCREENS is empty), so the app opens straight on the home; this page still plays it. |
-| `fno-01` | Equity home | [11569:41100](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11569-41100) | — | From the main F&O tab. Home returns to Stocks; DASH, Search, Profile and Wallet open their existing flows. Selectors, chart metrics, filters, sorting and watchlist creation work locally. Destinations outside this frame open an explanatory sheet. |
+| `fno-01` | Equity home | [11569:41100](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11569-41100) | — | From the main F&O tab. Home returns to Stocks; DASH, Search, Profile and Wallet open their existing flows. Selectors, chart metrics, filters, sorting and watchlist creation work locally. Destinations outside this frame open an explanatory sheet. With Market → Indian market (NSE) set to Closed (after market), it opens as the after-hours Commodities home with the Equity tooltip (fno-126). |
 | `fno-02` | Equity home · watchlists & Smart Options | [11569:41100](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11569-41100) | — | The same long screen, scrolled to watchlists. |
 | `fno-03` | Equity home · Futures Heatmap | [11569:41100](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11569-41100) | — |  |
 | `fno-04` | Equity home · Smart Futures | [11569:41100](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11569-41100) | — |  |
@@ -1093,6 +1093,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - 2026-12-02 — Option chain: its "Option chain" ribbon tab now shows L3's reverse-rounded bottom corners too (the override that hid the SVG flares is gone).
 - 2026-12-02 — Equity home: the US Markets banner is now one of two banners in an auto-advancing carousel (every 4 s, swipeable, dots; a touch pauses it) with the Referral banner (`assets/banners/referral.webp`, opens Referral). Also: the top bar hides on scroll down and slides back on scroll up, as on the Stocks home. L3 gap: no carousel / carousel indicator.
 - 2026-12-09 — Home: DASH in the top bar is the orb alone (round, no word; the button keeps its "DASH" name for screen readers).
+- 2026-12-09 — After market hours toggle (the user): the Market setting “Indian market (NSE)” beside the phone (now also on fno-08 / fno-126) — Closed (after market) makes the F&O home (fno-01) open on Commodities with the “Tap here to view Equity F&O” tooltip, as fno-126; tapping Equity then shows the Equity home until the setting changes.
 - 2026-11-27 — V5 View all: a tab with nothing in it (Futures in the sample) shows the L3 empty state (illustration, “No futures expiring soon”, a line on what shows up there, Show all → the All tab) instead of a plain line.
 - 2026-11-26 — V5 View all: the note's bulb sits 1 higher so it lines up with its text.
 - 2026-11-26 — **Final: Expiring This Week is V5 · Timeline only.** V1–V4, V6 and the settings Expiring This Week, Timeline and Event phase archived (`archive/AllEventsVersions.tsx`, `archive/ExpiringDayPicker.tsx`, `archive/ExpiryTimeline.tsx`). Dev link `#/fno-08`.
@@ -12914,6 +12915,8 @@ import { boughtMore, buyMore, introduceAvg, seedForChainSell, sellFromChain, wit
 import { SignalsHome, type SignalsPlacement } from './signals/SignalsHome'
 import { SplashScreen } from '../../shared/ui/Splash'
 import { markMove } from '../../shared/prototype'
+import { useNseMarket } from '../../shared/marketStatus'
+import { Fragment, useEffect, useState } from 'react'
 
 /**
  * Each product tab is its own screen, all in group 'home': one page in different states, so a tab switch keeps the
@@ -12930,6 +12933,23 @@ const openScalper = (go: Go) => { markMove('fno-05', 'forward'); go('fno-05') }
 const backOr = (go: Go, fallback: string) => { if (window.history.length > 1) window.history.back(); else go(fallback) }
 
 const tabScreen = (product: Product, segment?: Segment) => product === 'equity' ? 'fno-01' : product === 'commodities' ? 'fno-08' : segment === 'commodities' ? 'fno-16' : 'fno-15'
+
+// After market hours (Market → Indian market (NSE): Closed, 9 Dec, the user: a toggle to see it): the F&O tab opens on
+// Commodities (MCX trades till 11:30 PM) with the tooltip pointing at the Equity tab, as fno-126. Tapping Equity (or the
+// tooltip's tab) then shows the Equity home until the market setting changes.
+let equityAfterHours = false
+function FnoHome({ go }: { go: Go }) {
+  const closed = useNseMarket() === 'closed'
+  const [, rerender] = useState(0)
+  useEffect(() => { if (!closed) equityAfterHours = false }, [closed])
+  // Keyed so flipping the setting remounts the home: the tooltip opens on mount.
+  if (!closed || equityAfterHours) return <Fragment key="equity">{home(go)}</Fragment>
+  const goAfterHours: Go = (id) => {
+    if (id === 'fno-01') { equityAfterHours = true; rerender((n) => n + 1) }
+    go(id)
+  }
+  return <Fragment key="afterHours">{home(goAfterHours, undefined, { product: 'commodities', equityHint: true })}</Fragment>
+}
 type HomeOptions = {
   equityHint?: boolean; scrollTo?: HomePart; product?: Product; segment?: Segment; picker?: 'equity' | 'commodities' }
 const home = (go: Go, scrollTo?: HomePart, options: HomeOptions = {}) => <Home scrollTo={scrollTo} equityHint={options.equityHint} product={options.product} segment={options.segment} picker={options.picker} onProduct={(product, segment) => go(tabScreen(product, segment))} onCommodity={() => go('fno-12')} onAsset={() => go('fno-21')} onExpiries={() => go('fno-38')} onHome={() => go('stocks-01')} onSearch={() => go('search-25')} onProfile={() => go('profile-01')} onWallet={() => go('deposit-01')} onDash={() => go('dash-02')} onUsStocks={() => go('stocks-09')} onOptions={() => go('search-26')} onFutures={() => go('search-27')} onChain={() => go('fno-17')} onHotPick={() => go('fno-96')} onScalper={() => openScalper(go)} onPositions={() => go('fno-48')} onKyc={() => go('kyc-01')} onActivate={() => go('kyc-17')} onExploreStocks={() => go('market-01')} />
@@ -13027,7 +13047,7 @@ export const fno: Flow = {
   ],
   screens: [
     { id: 'fno-34', section: 'home', name: 'Splash', figma: '', badge: 'new', tab: true, note: 'The launch splash: the Lemonn logo centred for 2 s, then it fades into Equity home (a tap skips ahead). Hidden at launch for now (src/shared/ui/Splash: SPLASH_SCREENS is empty), so the app opens straight on the home; this page still plays it.', render: (go) => <SplashScreen onDone={() => go('fno-01')} home={home(go)} /> },
-    { id: 'fno-01', section: 'home', group: 'home', name: 'Equity home', badge: 'changed', badgeNote: 'New US Markets · Live banner under the shortcuts; opens US Stocks', figma: '11569:41100', tab: true, note: 'From the main F&O tab. Home returns to Stocks; DASH, Search, Profile and Wallet open their existing flows. Selectors, chart metrics, filters, sorting and watchlist creation work locally. Destinations outside this frame open an explanatory sheet.', render: (go) => home(go) },
+    { id: 'fno-01', section: 'home', group: 'home', name: 'Equity home', badge: 'changed', badgeNote: 'New US Markets · Live banner under the shortcuts; opens US Stocks', figma: '11569:41100', tab: true, note: 'From the main F&O tab. Home returns to Stocks; DASH, Search, Profile and Wallet open their existing flows. Selectors, chart metrics, filters, sorting and watchlist creation work locally. Destinations outside this frame open an explanatory sheet. With Market → Indian market (NSE) set to Closed (after market), it opens as the after-hours Commodities home with the Equity tooltip (fno-126).', render: (go) => <FnoHome go={go} /> },
     { id: 'fno-02', section: 'home', group: 'home', name: 'Equity home · watchlists & Smart Options', figma: '11569:41100', tab: true, note: 'The same long screen, scrolled to watchlists.', render: (go) => home(go, 'watchlists') },
     { id: 'fno-03', section: 'home', group: 'home', name: 'Equity home · Futures Heatmap', figma: '11569:41100', tab: true, render: (go) => home(go, 'heatmap') },
     { id: 'fno-04', section: 'home', group: 'home', name: 'Equity home · Smart Futures', figma: '11569:41100', tab: true, render: (go) => home(go, 'futures') },
@@ -48391,7 +48411,7 @@ export type NseMarket = 'open' | 'preOpen' | 'closed' | 'holiday'
 export type UsMarket = 'live' | 'closed' | 'holiday' | 'soon'
 
 /** Where the setting floats beside the phone: the F&O home (banner), the stock pages and the order pads. */
-const MARKET_SCREENS = ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'us-stocks-13', 'us-stocks-33', 'us-stocks-34', 'us-stocks-37', 'us-stocks-38', 'us-stocks-40', 'us-stocks-41', 'us-stocks-47', 'us-stocks-106', 'us-stocks-107']
+const MARKET_SCREENS = ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'fno-08', 'fno-126', 'us-stocks-13', 'us-stocks-33', 'us-stocks-34', 'us-stocks-37', 'us-stocks-38', 'us-stocks-40', 'us-stocks-41', 'us-stocks-47', 'us-stocks-106', 'us-stocks-107']
 
 export const marketStatusOptions: FlowOption[] = [
   {

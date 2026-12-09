@@ -76543,7 +76543,7 @@ export type NseMarket = 'open' | 'preOpen' | 'closed' | 'holiday'
 export type UsMarket = 'live' | 'closed' | 'holiday' | 'soon'
 
 /** Where the setting floats beside the phone: the F&O home (banner), the stock pages and the order pads. */
-const MARKET_SCREENS = ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'us-stocks-13', 'us-stocks-33', 'us-stocks-34', 'us-stocks-37', 'us-stocks-38', 'us-stocks-40', 'us-stocks-41', 'us-stocks-47', 'us-stocks-106', 'us-stocks-107']
+const MARKET_SCREENS = ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'fno-08', 'fno-126', 'us-stocks-13', 'us-stocks-33', 'us-stocks-34', 'us-stocks-37', 'us-stocks-38', 'us-stocks-40', 'us-stocks-41', 'us-stocks-47', 'us-stocks-106', 'us-stocks-107']
 
 export const marketStatusOptions: FlowOption[] = [
   {

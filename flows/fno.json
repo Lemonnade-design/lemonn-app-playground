@@ -26,7 +26,7 @@
       "id": "fno-01",
       "name": "Equity home",
       "figma": "11569:41100",
-      "note": "From the main F&O tab. Home returns to Stocks; DASH, Search, Profile and Wallet open their existing flows. Selectors, chart metrics, filters, sorting and watchlist creation work locally. Destinations outside this frame open an explanatory sheet.",
+      "note": "From the main F&O tab. Home returns to Stocks; DASH, Search, Profile and Wallet open their existing flows. Selectors, chart metrics, filters, sorting and watchlist creation work locally. Destinations outside this frame open an explanatory sheet. With Market → Indian market (NSE) set to Closed (after market), it opens as the after-hours Commodities home with the Equity tooltip (fno-126).",
       "goesTo": [],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11569-41100"
     },
