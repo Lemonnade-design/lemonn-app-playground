@@ -538,6 +538,14 @@
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-63637"
     },
     {
+      "id": "fno-126",
+      "name": "Commodities home · after market hours",
+      "figma": "",
+      "note": "After equity market hours the F&O tab opens on Commodities (MCX trades till 11:30 PM). An L3 Tooltip (dark, with ✕) points up at the Equity tab: “Tap here to view Equity F&O”. It stays until its ✕ or any tab is tapped; Equity opens the Equity home (fno-01).",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
       "id": "fno-09",
       "name": "Commodities home · heatmap & Smart Futures",
       "figma": "6754:63637",

@@ -70,6 +70,7 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/fno · mach
 | `fno-94` | Signal · Bearish, running out | — | — | A bearish signal (buy a put) with under 5 minutes left: the validity note turns warning. |
 | `fno-95` | Signal · Expired | — | — | Once the time is up: “This signal has expired” and Buy gives way to See live signals (secondary), which closes the sheet. |
 | `fno-08` | Commodities home | [6754:63637](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-63637) | — | The Commodities product tab. Gold / Silver / Crude Oil / Natural Gas shortcuts open the Lot summary (Gold Summary). The chart’s instrument selector (“Gold”) opens the contract picker. Popular commodities: Options ⇕ Futures switch; Futures Heatmap: Bullion / Energy / Metals. |
+| `fno-126` | Commodities home · after market hours | — | — | After equity market hours the F&O tab opens on Commodities (MCX trades till 11:30 PM). An L3 Tooltip (dark, with ✕) points up at the Equity tab: “Tap here to view Equity F&O”. It stays until its ✕ or any tab is tapped; Equity opens the Equity home (fno-01). |
 | `fno-09` | Commodities home · heatmap & Smart Futures | [6754:63637](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-63637) | — | The same long screen, scrolled to the Futures Heatmap. |
 | `fno-10` | Contract picker · Commodities | [6754:65111](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-65111) | — | From the chart’s “Gold ⇕”. Equity / Commodities tabs in the sheet header’s bottom slot, commodity chips (All, Gold, Silver …) under them; contracts grouped by commodity as radio rows (Gold Mini tagged “Lowest Margin”). Picking one updates the chart and closes the sheet. |
 | `fno-11` | Contract picker · Equity | [6754:65054](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6754-65054) | — | The same sheet on its Equity tab: the 8 index contracts. |
@@ -983,6 +984,9 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-09 — Commodities home: the Gold / Silver / Crude Oil / Natural Gas shortcuts match the Equity shortcuts' size and spacing: 40 circles, 24 art (were 52 / 32); the local 52 token is gone.
+- 2026-12-09 — Home: new fno-126 Commodities home · after market hours: the F&O tab opens on Commodities, and an L3 Tooltip (with ✕) under the Equity tab says “Tap here to view Equity F&O”; it closes on ✕ or any tab tap.
+- 2026-12-09 — Upcoming Events: the Options / Scalper labels sit under their round buttons, 4 below (no longer a pill over the circle's edge).
 - 2026-12-08 — Home: the Commodity tab's icon and label now slide together (one row, `CommodityTabFace`), a plain slide up (ease in-out, 250 ms, no snap), centred in the tab, each step 0.8 s; the V2 tag slides in the same way.
 - 2026-12-08 — Home: the Commodity tab's label follows its icon: Commodity → Gold → Silver → Crude oil → Live till 11:30.
 - 2026-12-08 — Home: the Commodity tab's icons only slide in and out (ease in-out), no fade.
@@ -6423,14 +6427,14 @@ export function RowActions({ name, chain, compact, labelled, onOptionChain, onSc
 
 ```css
 /* Commodities tab, contract picker and Lot summary — flow-only pieces on L3 tokens. */
-/* Commodity shortcut (Figma 6754:63662): a 52 white circle, light outline, 32 art (no glow). 3 Dec: the circle is drawn here
+/* Commodity shortcut: a 40 white circle, light outline, 24 art — the Equity shortcuts' size and spacing (9 Dec, the user; Figma 6754:63662 had 52 / 32). 3 Dec: the circle is drawn here
    (no longer an L3 Tertiary button) — the tap target is the whole cell, a flat L3 Card (.shortcutCell). */
-.shortcut { display: inline-flex; align-items: center; justify-content: center; width: var(--app-size-commodity-shortcut); height: var(--app-size-commodity-shortcut); border-radius: var(--l3-radius-full); background: var(--l3-surface-primary); box-shadow: inset 0 0 0 1px var(--l3-border-light); } /* 1px hairline */
+.shortcut { display: inline-flex; align-items: center; justify-content: center; width: var(--l3-size-40); height: var(--l3-size-40); border-radius: var(--l3-radius-full); background: var(--l3-surface-primary); box-shadow: inset 0 0 0 1px var(--l3-border-light); } /* 1px hairline */
 /* The whole cell taps (L3 Card flat: grey hover layer, press scale); rounded so the hover layer isn't a hard box, and no ring
    from F&O Home's .flatCards. */
 .shortcutCell.shortcutCell.shortcutCell.shortcutCell.shortcutCell { border-radius: var(--l3-radius-12); box-shadow: none; }
 .shortcutBody { padding-block: var(--l3-spacing-04); }
-.shortcutArt { display: block; width: var(--l3-size-32); height: var(--l3-size-32); object-fit: contain; }
+.shortcutArt { display: block; width: var(--l3-size-24); height: var(--l3-size-24); object-fit: contain; }
 .change { font: var(--l3-text-label-10); }
 .meta { font: var(--l3-text-label-12); color: var(--l3-content-tertiary); white-space: nowrap; }
 .pillDivider { flex: none; align-self: stretch; width: 1px; background: var(--l3-border-light); }
@@ -6610,10 +6614,10 @@ export function RowActions({ name, chain, compact, labelled, onOptionChain, onSc
 .rowActions.rowActions button { --btn-radius: var(--l3-radius-full); }
 
 /* The timeline card's labelled buttons (Figma 12379:65870): 28 round (16 icon, 6 in), the name on a white pill 8 over
-   the bottom edge. L3 gap: Button has no 28 size or caption; the caption is Label 10 (Figma 9, not in L3). */
+   the bottom edge (9 Dec: now under the circle, 4 below). L3 gap: Button has no 28 size or caption; the caption is Label 10 (Figma 9, not in L3). */
 .labelledActions.labelledActions button[data-size='sm'] { --btn-height: var(--l3-size-28); --btn-padding-block: var(--l3-spacing-06); --btn-padding-inline: var(--l3-spacing-06); }
-.labelledAction { position: relative; display: inline-flex; translate: 0 calc(-1 * var(--l3-spacing-04)); } /* 4 up: the pill under the circle made it read low (user, 2 Dec) */
-.actionLabel { position: absolute; bottom: calc(-1 * var(--l3-spacing-08)); left: 50%; translate: -50% 0; padding-inline: var(--l3-spacing-02); border-radius: var(--l3-radius-full); background: var(--l3-surface-primary); font: var(--l3-text-label-10); color: var(--l3-content-secondary); white-space: nowrap; pointer-events: none; }
+.labelledAction { display: inline-flex; flex-direction: column; align-items: center; gap: var(--l3-spacing-04); } /* the label under the circle, 4 below it (user, 9 Dec; was a pill over the circle's bottom edge) */
+.actionLabel { font: var(--l3-text-label-10); color: var(--l3-content-secondary); white-space: nowrap; pointer-events: none; }
 ```
 
 ### `src/flows/fno/commodities/components/CommoditiesFeed.tsx`
@@ -10007,6 +10011,24 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
   box-shadow: none;
   background: none;
 }
+
+/* After-hours Equity hint (9 Dec, the user): the tooltip's anchor covers the Equity tab (the first of three equal tabs)
+   without taking its taps; only the bubble itself is tappable. */
+.equityHint.equityHint {
+  position: absolute;
+  inset-block: var(--l3-spacing-08) 0; /* the tab row, under the 8 above the tabs */
+  inset-inline-start: 0;
+  width: calc(100% / 3);
+  pointer-events: none;
+}
+.equityHint [role='tooltip'] {
+  pointer-events: auto;
+}
+.equityHintBox {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 ```
 
 ### `src/flows/fno/components/HomeTopV2.tsx`
@@ -10029,6 +10051,7 @@ import { PriceChange } from '@l3/components/PriceChange'
 import { Stack } from '@l3/components/Stack'
 import { Tabs } from '@l3/components/Tabs'
 import { Tag } from '@l3/components/Tag'
+import { Tooltip } from '@l3/components/Tooltip'
 import { msArrowOutward } from '@l3/icons/material'
 import { DashEntry } from '../../../shared/ui/dash/DashEntry'
 import { MarketIndices } from './Overview'
@@ -10066,8 +10089,17 @@ const ZING_DELAY_MS = 500
 const productIcon: Record<Product, string> = { equity, commodities, strategies }
 const commodityLabel = (step: ReturnType<typeof labelAt>) =>
   step === 'base' ? t('commodities') : step === 'live' ? t('v2.commodityLive') : t(`v2.commodityTab.${step}`)
-export function ProductTabsV2({ value, onChange, children }: { value: Product; onChange: (product: Product) => void; children?: ReactNode }) {
+export function ProductTabsV2({ value, onChange, equityHint = false, children }: {
+  value: Product
+  onChange: (product: Product) => void
+  /** After market hours the F&O tab opens on Commodities (9 Dec, the user): a tooltip under the Equity tab says Equity
+   *  is one tap away. It stays until its ✕ or a tab is tapped. */
+  equityHint?: boolean
+  children?: ReactNode
+}) {
   const tick = useCommodityCycle()
+  const [hintOpen, setHintOpen] = useState(equityHint)
+  const hint = hintOpen && value === 'commodities'
   // How the Commodity tab shows "Live till 11:30" at the end of its cycle (8 Dec, the user): V1 the tab's own icon and
   // label become the dot and the text; V2 the whole tab content becomes one green tag (dot + text).
   const liveTag = useFlowOption('fno', 'commodityLive', 'label') === 'tag'
@@ -10079,7 +10111,7 @@ export function ProductTabsV2({ value, onChange, children }: { value: Product; o
         width="fill"
         aria-label={t('v2.tabs')}
         value={value}
-        onChange={(next) => onChange(next as Product)}
+        onChange={(next) => { setHintOpen(false); onChange(next as Product) }}
         items={(['equity', 'commodities', 'strategies'] as const).map((product) => ({
           value: product,
           ...(product === 'commodities'
@@ -10096,6 +10128,13 @@ export function ProductTabsV2({ value, onChange, children }: { value: Product; o
               }),
         }))}
       />
+      {/* L3 Tooltip (persistent, with ✕) on an empty box over the Equity tab, the first third: its arrow points at the
+          tab, and taps go through the box to the tab. */}
+      {hint && (
+        <Tooltip className={styles.equityHint} placement="bottom" open content={t('v2.equityHint')} onClose={() => setHintOpen(false)}>
+          <span className={styles.equityHintBox} aria-hidden="true" />
+        </Tooltip>
+      )}
       {children}
     </div>
   )
@@ -11444,6 +11483,7 @@ function addMinutes(start: string, add: number) {
   "v2.commodityTab.gold": "Gold",
   "v2.commodityTab.silver": "Silver",
   "v2.commodityTab.crudeOil": "Crude oil",
+  "v2.equityHint": "Tap here to view Equity F&O",
   "strategies": "Strategies",
   "us.eyebrow": "US MARKETS •",
   "us.live": "LIVE",
@@ -12889,8 +12929,9 @@ const openScalper = (go: Go) => { markMove('fno-05', 'forward'); go('fno-05') }
 const backOr = (go: Go, fallback: string) => { if (window.history.length > 1) window.history.back(); else go(fallback) }
 
 const tabScreen = (product: Product, segment?: Segment) => product === 'equity' ? 'fno-01' : product === 'commodities' ? 'fno-08' : segment === 'commodities' ? 'fno-16' : 'fno-15'
-type HomeOptions = { scrollTo?: HomePart; product?: Product; segment?: Segment; picker?: 'equity' | 'commodities' }
-const home = (go: Go, scrollTo?: HomePart, options: HomeOptions = {}) => <Home scrollTo={scrollTo} product={options.product} segment={options.segment} picker={options.picker} onProduct={(product, segment) => go(tabScreen(product, segment))} onCommodity={() => go('fno-12')} onAsset={() => go('fno-21')} onExpiries={() => go('fno-38')} onHome={() => go('stocks-01')} onSearch={() => go('search-25')} onProfile={() => go('profile-01')} onWallet={() => go('deposit-01')} onDash={() => go('dash-02')} onUsStocks={() => go('stocks-09')} onOptions={() => go('search-26')} onFutures={() => go('search-27')} onChain={() => go('fno-17')} onHotPick={() => go('fno-96')} onScalper={() => openScalper(go)} onPositions={() => go('fno-48')} onKyc={() => go('kyc-01')} onActivate={() => go('kyc-17')} onExploreStocks={() => go('market-01')} />
+type HomeOptions = {
+  equityHint?: boolean; scrollTo?: HomePart; product?: Product; segment?: Segment; picker?: 'equity' | 'commodities' }
+const home = (go: Go, scrollTo?: HomePart, options: HomeOptions = {}) => <Home scrollTo={scrollTo} equityHint={options.equityHint} product={options.product} segment={options.segment} picker={options.picker} onProduct={(product, segment) => go(tabScreen(product, segment))} onCommodity={() => go('fno-12')} onAsset={() => go('fno-21')} onExpiries={() => go('fno-38')} onHome={() => go('stocks-01')} onSearch={() => go('search-25')} onProfile={() => go('profile-01')} onWallet={() => go('deposit-01')} onDash={() => go('dash-02')} onUsStocks={() => go('stocks-09')} onOptions={() => go('search-26')} onFutures={() => go('search-27')} onChain={() => go('fno-17')} onHotPick={() => go('fno-96')} onScalper={() => openScalper(go)} onPositions={() => go('fno-48')} onKyc={() => go('kyc-01')} onActivate={() => go('kyc-17')} onExploreStocks={() => go('market-01')} />
 
 /** Market signals exploration (1 Dec): the Equity home with signals as a home rail (V1 / V2) or a Zing-style toast (V3). */
 const signalsHome = (go: Go, placement: SignalsPlacement, open?: string, expired?: boolean) => <SignalsHome placement={placement} open={open} expired={expired} onBuy={() => go('fno-25')} onProduct={(product, segment) => go(tabScreen(product, segment))} onCommodity={() => go('fno-12')} onAsset={() => go('fno-21')} onExpiries={() => go('fno-38')} onHome={() => go('stocks-01')} onSearch={() => go('search-25')} onProfile={() => go('profile-01')} onWallet={() => go('deposit-01')} onDash={() => go('dash-02')} onUsStocks={() => go('stocks-09')} onOptions={() => go('search-26')} onFutures={() => go('search-27')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onPositions={() => go('fno-48')} />
@@ -13045,6 +13086,7 @@ export const fno: Flow = {
     { id: 'fno-94', section: 'signals', group: 'signals', name: 'Signal · Bearish, running out', badge: 'new', figma: '', note: 'A bearish signal (buy a put) with under 5 minutes left: the validity note turns warning.', render: (go) => signalsHome(go, 'record', 'sensex-oversold') },
     { id: 'fno-95', section: 'signals', group: 'signals', name: 'Signal · Expired', badge: 'new', figma: '', note: 'Once the time is up: “This signal has expired” and Buy gives way to See live signals (secondary), which closes the sheet.', render: (go) => signalsHome(go, 'record', 'banknifty-macd', true) },
     { id: 'fno-08', section: 'home', group: 'home', name: 'Commodities home', figma: '6754:63637', tab: true, note: 'The Commodities product tab. Gold / Silver / Crude Oil / Natural Gas shortcuts open the Lot summary (Gold Summary). The chart’s instrument selector (“Gold”) opens the contract picker. Popular commodities: Options ⇕ Futures switch; Futures Heatmap: Bullion / Energy / Metals.', render: (go) => home(go, undefined, { product: 'commodities' }) },
+    { id: 'fno-126', stateOf: 'fno-08', section: 'home', group: 'home', badge: 'new', tab: true, name: 'Commodities home · after market hours', figma: '', note: 'After equity market hours the F&O tab opens on Commodities (MCX trades till 11:30 PM). An L3 Tooltip (dark, with ✕) points up at the Equity tab: “Tap here to view Equity F&O”. It stays until its ✕ or any tab is tapped; Equity opens the Equity home (fno-01).', render: (go) => home(go, undefined, { product: 'commodities', equityHint: true }) },
     { id: 'fno-09', section: 'home', group: 'home', name: 'Commodities home · heatmap & Smart Futures', figma: '6754:63637', tab: true, note: 'The same long screen, scrolled to the Futures Heatmap.', render: (go) => home(go, 'heatmap', { product: 'commodities' }) },
     { id: 'fno-10', section: 'home', group: 'home', name: 'Contract picker · Commodities', figma: '6754:65111', tab: true, note: 'From the chart’s “Gold ⇕”. Equity / Commodities tabs in the sheet header’s bottom slot, commodity chips (All, Gold, Silver …) under them; contracts grouped by commodity as radio rows (Gold Mini tagged “Lowest Margin”). Picking one updates the chart and closes the sheet.', render: (go) => home(go, undefined, { product: 'commodities', picker: 'commodities' }) },
     { id: 'fno-11', section: 'home', group: 'home', name: 'Contract picker · Equity', figma: '6754:65054', tab: true, note: 'The same sheet on its Equity tab: the 8 index contracts.', render: (go) => home(go, undefined, { product: 'commodities', picker: 'equity' }) },
@@ -18899,6 +18941,8 @@ export type HomePart = 'top' | 'watchlists' | 'options' | 'heatmap' | 'futures'
 /** The product tab: Equity (fno-01…04), Commodities (fno-08…11), Strategies (fno-15, 16). */
 export type Product = 'equity' | 'commodities' | 'strategies'
 type Props = {
+  /** After market hours: a tooltip on the Equity tab (the F&O tab opened on Commodities). */
+  equityHint?: boolean
   product?: Product
   /** Strategies tab: Equity or Commodities strategies. */
   segment?: Segment
@@ -18919,7 +18963,7 @@ type Modal = { kind: 'detail'; title: string; contract?: Contract } | { kind: 'c
 
 
 /** fno-01 … 04 · one scrollable Equity home, with board frames for the lower sections. */
-export function Home({ product = 'equity', segment = 'equity', picker, onProduct, onCommodity, onAsset, onExpiries, scrollTo = 'top', onHome, onSearch, onProfile, onWallet, onDash, onUsStocks, onOptions, onFutures, onChain, onScalper, onPositions, onHotPick, onKyc = () => {}, onActivate = () => {}, onExploreStocks = () => {}, feedStart, sheetOverride, toastOverride }: Props) {
+export function Home({ equityHint, product = 'equity', segment = 'equity', picker, onProduct, onCommodity, onAsset, onExpiries, scrollTo = 'top', onHome, onSearch, onProfile, onWallet, onDash, onUsStocks, onOptions, onFutures, onChain, onScalper, onPositions, onHotPick, onKyc = () => {}, onActivate = () => {}, onExploreStocks = () => {}, feedStart, sheetOverride, toastOverride }: Props) {
   const userStatus = useUserStatus()
   const fnoKyc = useFnoKyc()
   const root = useRef<HTMLDivElement>(null)
@@ -19076,7 +19120,7 @@ export function Home({ product = 'equity', segment = 'equity', picker, onProduct
         <div className={hide.bar} data-hidden={barHidden || undefined} inert={barHidden || undefined}><TopBarV2 initials={initials} onSearch={onSearch} onProfile={onProfile} onWallet={onWallet} onDash={onDash} /></div>
       </div>
       <div className={hide.spacer} aria-hidden="true" />
-      <div ref={tabsBox} className={hide.tabs} data-hidden={barHidden || undefined}><ProductTabsV2 value={product} onChange={(p) => onProduct(p)}>{product !== 'strategies' && <ScrollTicker product={product} shown={tickerOn} onTicker={open} />}</ProductTabsV2></div>
+      <div ref={tabsBox} className={hide.tabs} data-hidden={barHidden || undefined}><ProductTabsV2 value={product} equityHint={equityHint} onChange={(p) => onProduct(p)}>{product !== 'strategies' && <ScrollTicker product={product} shown={tickerOn} onTicker={open} />}</ProductTabsV2></div>
     </>}
     <Stack ref={root}>
       {!v2 && <>
