@@ -507,7 +507,8 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-08 · Reward sheet V8 · Stamp and Claim sheet V3 · Keypad panel are final for now (the user): the Reward sheet look and Claim sheet look settings are gone (beside the phone and on the phone's Home pill, which keeps only ↻). V1–V6 reward sheets and the V2 slider claim sheet moved to stocks/archive (nothing imports them); V1 · Keypad stays in the shared claim sheet as look="keypad".
 - 2026-12-09 · Stock page: the NSE / BSE switch beside the advanced-chart button is a Tertiary Small button with the ⇕ icon (was a subtle Select), matching the chart button.
 - 2026-12-09 · **Final: First deposit offer is V5 · Reward story.** V1 · Card, V2 · Dark banner, V3 · Story, V4 · Claim reward and V6 · Coupon reel moved to `archive/` (DepositOfferCard, DepositOfferBanner, DepositOfferStory, DepositClaimCard, DepositCouponReel); the setting is gone. `useCountUp` moved out of DepositOfferCard into `components/useCountUp.ts`.
-- 2026-12-10 · Shortcuts V2 (default): the eight shortcuts in one row that scrolls sideways (cells hug their names, the fifth peeks in). V1, the rows of four, stays as the prototype option "Shortcuts".
+- 2026-12-10 · Shortcuts V3 (now the default): one row of four — Mutual funds · F&O · Commodities · More (three dots, L3 more_horiz). Tapping More opens every shortcut in two rows of four (IPO takes More's place). V2 (one scrolling row) and V1 (rows of four) stay as the "Shortcuts" option.
+- 2026-12-10 · Shortcuts V2: the eight shortcuts in one row that scrolls sideways (cells hug their names, the fifth peeks in). V1, the rows of four, stays as the prototype option "Shortcuts".
 - 2026-12-10 · Reward ticket: the line under the tear reads "Deposit ₹5,000 to claim" (was "1,000 discounted orders"; `reveal.deposit`). The line under the title ends at "…₹5,000 brokerage waiver" (": discounted brokerage on your next 1,000 orders" removed).
 - 2026-12-09 · Reward ticket, PM copy: "Welcome reward / ₹5,000 / brokerage waiver / 1,000 discounted orders". The two items under the tear ("250 Orders at ₹0", "Add ₹5,000 to claim it") are one line: "1,000 discounted orders" (`DISCOUNTED_ORDERS`, shared brokerageOffer). "brokerage waiver" replaces "free brokerage" on the V5 home card too. The line under the title matches: "Add ₹5,000 and get a ₹5,000 brokerage waiver: discounted brokerage on your next 1,000 orders".
 - 2026-12-09 · V5 home card: the ticket's "on every order" sits 2 higher, and the ticket is 6 taller at the bottom (bottom padding 12) so its top and bottom look even.
@@ -31805,9 +31806,11 @@ export function InShortcutsF1({ onMutualFunds, onFno, onCommodities }: InShortcu
 //      that scrolls sideways. Each opens its feature; none is "selected".
 // Built from L3: the circle is an L3 Avatar (Type Icon, 48), the tap target a flat L3 Card, the chips L3 action pills
 // (Tab `action` — a pill that is a plain button, not part of a selection).
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Avatar } from '@l3/components/Avatar'
 import { Card } from '@l3/components/Card'
+import { Icon } from '@l3/components/Icon'
+import { msMoreHoriz } from '@l3/icons/material'
 import { Inset } from '@l3/components/Inset'
 import { Stack } from '@l3/components/Stack'
 import { Tab } from '@l3/components/Tabs'
@@ -31826,10 +31829,15 @@ export type InstrumentLook = 'solid' | 'ring' | 'soft' | 'mini'
  * Rows of four; a last row that isn't full is centred (3 Dec, for the archived "Shortcuts shown" — the grid now stays at 8, with
  * fallbacks filling removed shortcuts). L3 gap: Grid can't centre a short last row, so this is a wrapping Stack (justify center) whose cells are a
  * quarter of the row less the gaps (.instrumentCell) — the same widths and gaps the 4-column Grid gave. */
-export function InstrumentRow({ items, tone, label, onOpen, look = 'solid', scroll = false }: { items: Instrument[]; tone: 'in' | 'us'; label: string; onOpen?: (id: string) => void; look?: InstrumentLook; /** V2 (10 Dec, the user): one row that scrolls sideways instead of rows of four. */ scroll?: boolean }) {
-  const cells = items.map((item) => (
+export function InstrumentRow({ items, tone, label, onOpen, look = 'solid', scroll = false, more = false }: { items: Instrument[]; tone: 'in' | 'us'; label: string; onOpen?: (id: string) => void; look?: InstrumentLook; /** V2 (10 Dec, the user): one row that scrolls sideways instead of rows of four. */ scroll?: boolean; /** V3 (10 Dec, the user): one row of four — three shortcuts and More (three dots); More opens the rest as the second row. */ more?: boolean }) {
+  const [open, setOpen] = useState(false)
+  // V3: closed, the first three and a More cell; open, every shortcut in rows of four (More's place goes to the fourth).
+  const collapsed = more && !open && items.length > 4
+  const shown = collapsed ? items.slice(0, 3) : items
+  const moreCell: Instrument = { id: 'more', label: t('f3.instruments.more'), icon: <Icon icon={msMoreHoriz} size={24} /> }
+  const cells = [...shown, ...(collapsed ? [moreCell] : [])].map((item) => (
           <div key={item.id} role="listitem" className={styles.instrumentCell} data-tone={tone} data-look={look}>
-            <Card variant="flat" padding="none" className={styles.instrument} onClick={() => onOpen?.(item.id)}>
+            <Card variant="flat" padding="none" className={styles.instrument} onClick={() => (item.id === 'more' ? setOpen(true) : onOpen?.(item.id))} aria-expanded={item.id === 'more' ? false : undefined}>
               <span className={styles.instrumentBody}>
                 <span className={styles.instrumentCircle}>
                   <Avatar size={look === 'mini' ? 40 : 48} className={styles.instrumentDisc} icon={<span className={styles.instrumentIcon}>{item.icon}</span>} />
@@ -39566,6 +39574,7 @@ export { useCountUp } from '../../../shared/ui/useCountUp'
   "us.risk.agree": "Agree and Continue",
   "us.risk.actions": "Risk disclosure",
   "f3.instruments.label": "Instruments",
+  "f3.instruments.more": "More",
   "f3.features.label": "More features",
   "f3.in.ipo": "IPO",
   "f3.in.fno": "F&O",
@@ -40348,8 +40357,9 @@ export const stocks: Flow = {
     // shown; the off state stays in UsHomeF1.tsx behind US_SHORTCUTS_ON.
     // Shortcuts are backend controlled (3 Dec): when some are removed, fallback shortcuts fill their places so the grid stays
     // at 8 — Zing, then ScalpPro. Archived the same day (the user's call): "Shortcuts shown" (8 → 3, short last row centred).
-    // Shortcuts V2 (10 Dec, the user): one row that scrolls sideways, all eight kept; V1 the rows of four. Floats on Home to compare.
-    { id: 'shortcutsRow', group: 'Home', label: 'Shortcuts', values: [{ value: 'v1', label: 'V1 · 2 rows' }, { value: 'v2', label: 'V2 · 1 row, scrolls' }], default: 'v2', floatOn: HOME_SCREEN_IDS },
+    // Shortcuts V3 (default, 10 Dec, the user): three and More, which opens the rest as the second row. V2: one row that scrolls
+    // sideways, all eight kept; V1 the rows of four. Floats on Home to compare.
+    { id: 'shortcutsRow', group: 'Home', label: 'Shortcuts', values: [{ value: 'v1', label: 'V1 · 2 rows' }, { value: 'v2', label: 'V2 · 1 row, scrolls' }, { value: 'v3', label: 'V3 · 3 + More' }], default: 'v3', floatOn: HOME_SCREEN_IDS },
     { id: 'shortcutFallback', group: 'Home', label: 'Shortcuts removed', values: [{ value: '0', label: 'None' }, { value: '1', label: '1 · Zing fills' }, { value: '2', label: '2 · Zing + ScalpPro fill' }], default: '0' }, // not beside the phone any more (7 Dec, the user: hide); still in the settings panel
     // First-deposit offer on the IN home once KYC is done (4 Dec, the user: try versions and pick one): V5 the reward story (default since 7 Dec), V3 the light story banner,
     // V2 the dark banner, V1 the card with the amount picker. Floats on the Home screens to compare.
@@ -42090,8 +42100,9 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   // the end). Archived the same day (the user's call): "Shortcuts shown" (8 → 3, a short last row centred) — InstrumentRow
   // still centres a short row, SHORTCUT_COUNT below brings it back.
   const removedShortcuts = Number(useFlowOption('stocks', 'shortcutFallback', '0')) || 0
-  // Shortcuts V1: rows of four. V2 (10 Dec, the user): all of them in one row that scrolls sideways.
-  const shortcutsRow = useFlowOption('stocks', 'shortcutsRow', 'v2')
+  // Shortcuts V1: rows of four. V2 (10 Dec, the user): all of them in one row that scrolls sideways. V3 (10 Dec, the user):
+  // three and More (three dots); More opens the rest as the second row.
+  const shortcutsRow = useFlowOption('stocks', 'shortcutsRow', 'v3')
   const shortcutsLook: string = DEFAULT_SHORTCUTS // circles; the Shortcuts setting archived 24 Nov (the user's call)
   // Instrument art has a dark version (23 Nov): the light one's near-white fill glares on a dark disc.
   const dark = useTheme().mode === 'dark'
@@ -42153,7 +42164,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   }
   const shortcutsBlock = (m: Market) => (
     <Stack gap="16">
-      <InstrumentRow look={instrumentLook} scroll={shortcutsRow === 'v2'} items={withFallbacks(instruments[m], m === 'in' ? removedShortcuts : 0, fallbackShortcuts).slice(0, SHORTCUT_COUNT)} tone={m} label={t('f3.instruments.label')} onOpen={onRowProduct} />
+      <InstrumentRow look={instrumentLook} scroll={shortcutsRow === 'v2'} more={shortcutsRow === 'v3'} items={withFallbacks(instruments[m], m === 'in' ? removedShortcuts : 0, fallbackShortcuts).slice(0, SHORTCUT_COUNT)} tone={m} label={t('f3.instruments.label')} onOpen={onRowProduct} />
       {/* The feature chips (Analyst picks · Watchlist · Referral …) are parked: the user will say where they go (19 Nov). */}
       {FEATURE_CHIPS_ON_HOME && <FeatureChips items={ringed ? featureChips[m] : featureChips[m].map(({ icon: _icon, ...chip }) => chip)} tone={m} raised={ringed} label={t('f3.features.label')} onOpen={onFeature} />}
     </Stack>

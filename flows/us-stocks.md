@@ -347,6 +347,9 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 10 Dec: Indian order pad — **no Boost on SME stocks**: the Boost returns card is hidden and the pills / errors never count leverage for an SME stock.
+- 10 Dec: Indian order pad — **SME has the Quantity / Amount switch**: "Quantity (1 lot = 1,200)" ⇄ "Amount" (the switch replaces the fixed lot line). Amount buys whole lots (the rest stays in the wallet); under 1 lot: "Minimum 1 lot · ₹29,400". Amount pills for SME are exact lot values (25% · 50% · 75% of Max in lots, or 2 lots · 5 lots … past the wallet, in ₹); switching to quantity drops to the lots the amount buys.
+- 10 Dec: Indian order pad — option **Quantity pills (Indian pad)** (Trade): On (default) / Off. Off: no pills, and 24 (16 + 8) between the number and the cards under it.
 - 9 Dec: Indian order pad — quantity pills **V2 · % of wallet** (smartChips.ts `percentChips`; the option and V1 · smart numbers archived — the code stays, unused). Every pill is a share of the most the user can buy (wallet × Boost ÷ price × lot + charges, capped per order). 4+ affordable: 25% · 50% · 75% · Max ("Max · 4x" with Boost); shares rounded down, amount = wallet × %, Max = whole shares. 1–3: 1 · Max, then bigger counts past the wallet that lead to Add money (Max always last: Max 2 → 1 · 5 · 10 · Max 2; the user: push to add money). Amount mode never shows counts: % pills, or the same orders in ₹ (₹20K · ₹1L · ₹2L · Max). None (₹0 or low wallet): 1 · 5 · 10 · 25 from the price, so a tap fills an order and the button turns to Add money (the user). Sell: 25% · 50% · 75% · All; 1–3 held: 1 · 2 · All 3.
 - 9 Dec: Indian order pad — **SME lots**: test stock "Sample SME (test)" (TEST DATA, not a real listing: ₹24.50, lot 1,200, max 7,200 per order; indianPad.ts `TEST_SME`). Shares only (no Amount switch), starts at 1 lot, pills in lots (1 · 2 · 5 · 10 lots when short), "Quantity (1 lot = 1,200)" above the number, fixed (where the Shares / Amount switch sits; the user), errors "Enter in lots of 1,200" and the per-order cap, Boost sizes the wallet 4×.
 - 9 Dec: Indian order pad — option **Test stock (Indian pad)** (Trade): Vodafone Idea ~₹12 · Reliance (default) · Maruti ~₹11,000 · Solar Industries ~₹19,000, to try the smart pills at each price (indianPad.ts `setIndianPadStock`). Smart pills: none stays selected after a tap. Not covered: SME lots (no SME stock in the catalogue; the pad has no lot rule yet).
@@ -23233,6 +23236,9 @@ export const usStocks: Flow = {
     // Test stock for the Indian pad (9 Dec, the user: "how can I check the pills for different stocks"): a cheap, the
     // default, a pricey and a very pricey stock from the catalogue, so the smart pills (smartChips.ts) can be tried at
     // each price. Prices are the market snapshot's.
+    // Quantity pills on the Indian pad (10 Dec, the user): On (the % of wallet pills) or Off (none, and 8 more space between
+    // the number and the cards under it).
+    { id: 'padPills', group: 'Trade', label: 'Quantity pills (Indian pad)', values: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], default: 'on', floatOn: ORDER_PAD_SCREEN_IDS },
     {
       id: 'padStock',
       group: 'Trade',
@@ -42885,6 +42891,8 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 
 .body { padding: var(--l3-spacing-32) var(--l3-spacing-16) var(--l3-spacing-16); overflow-x: clip; }
 .fields { align-self: stretch; }
+/* No quantity pills (10 Dec, the user): 8 more between the number and the cards under it (16 + 8 = 24). */
+.fieldsNoPills { padding-top: var(--l3-spacing-08); }
 
 /* The big amount: "$" and the typed digits, centred; the input is focused (Typing) with the keypad up. */
 .amountRow { display: inline-flex; align-items: center; justify-content: center; gap: var(--l3-spacing-04); max-width: 100%; }
@@ -43225,6 +43233,9 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   const money = usePadMoney()
   const symbol = usePadSymbol()
   const india = config.currency === 'inr'
+  // Quantity pills on the Indian pad (10 Dec, the user): On, or Off — no pills, and 8 more between the number and the cards under it.
+  const padPills = useFlowOption('us-stocks', 'padPills', 'on')
+  const noPills = india && padPills === 'off'
   const indian = useIndianPad()
   // The prototype's Market setting: pre-open / closed / holiday change the note (marketNotes.ts).
   const padMarket = usePadMarket()
@@ -43265,7 +43276,8 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   // Amount ⇄ Shares on the Indian pad too (9 Dec, the user: the US pad's switch, ₹ in amount mode; was shares only, 24 Nov).
   // SME (traded in lots): shares only, no Amount switch (9 Dec, the user).
   const lot = india ? padLot() : 1
-  const modeSwitch = (Boolean(config.toggle) || india) && lot === 1
+  // SME has the switch too (10 Dec, the user): Quantity (1 lot = N) ⇄ Amount.
+  const modeSwitch = Boolean(config.toggle) || india
   const validityPlace = useValidityPlace()
   const validityLabel =
     intraday ? (indian.intradayValidity === 'instant' ? 'Instant' : 'Day')
@@ -43346,7 +43358,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   // Boost (the leverage card, Delivery · Market · NSE): on, the pad shows how far the quantity is boosted — a "4x" tag
   // right of the quantity and in the Buy button (1 Dec, user, from production's "1 (x2.5)").
   const [boostOn, setBoostOn] = useState(false)
-  const boostShown = india && indian.product === 'delivery' && indian.exchange === 'NSE' && config.type === 'market'
+  const boostShown = india && indian.product === 'delivery' && indian.exchange === 'NSE' && config.type === 'market' && lot === 1 // no Boost on SME stocks (10 Dec, the user)
   const boosted = boostShown && boostOn && mode !== 'amount'
   const boostTag = <span className={styles.boostTag}>{`x${LEVERAGE}`}</span>
   // Flow option "Order pad": us · SL only, no leverage (the default); india · leverage card + TP/SL + trailing..
@@ -43362,7 +43374,8 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   // The price one share costs: market price, or the last price field (limit / SL limit).
   const unitPrice = config.type === 'market' ? config.stock.price : slAtMarket ? prices[0] : (prices[prices.length - 1] ?? config.stock.price)
   // Indian stocks trade in whole shares: an amount shown as shares rounds down.
-  const toShares = (amount: number) => (india ? Math.floor(amount / unitPrice) : Number((amount / unitPrice).toFixed(4)))
+  // Whole shares for Indian stocks; SME whole lots (10 Dec: an amount switched to quantity drops to the lots it buys).
+  const toShares = (amount: number) => (india ? Math.floor(amount / unitPrice / lot) * lot : Number((amount / unitPrice).toFixed(4)))
   const shown = (m: PadMode) => (m === config.mode ? value : m === 'shares' ? toShares(value) : Number((value * unitPrice).toFixed(2)))
   const current = shown(mode)
   // SME: a fixed label above the number, where the Shares / Amount switch sits — the lot size, not a live count of lots
@@ -43382,7 +43395,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   // (19 Nov, the user's call) — and goes to Add money (M01). Whole again under the balance: back to Buy.
   const balance = config.side === 'buy' ? Number(avail.replace(/[^\d.]/g, '')) : NaN
   // Boost on (MTF): the wallet buys LEVERAGE× as much, so the order only needs 1/LEVERAGE of it.
-  const leverage = boosted ? LEVERAGE : 1
+  const leverage = boosted && boostShown ? LEVERAGE : 1 // SME: no Boost, so never leveraged even if it was on for another stock
   setIndianPadLeverage(leverage)
   const short = config.side === 'buy' && required(orderValue) / leverage > balance
   // Indian pad: smart pills from the wallet, the price and what's held (smartChips.ts; 9 Dec, the user). A tap sets the
@@ -43809,7 +43822,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   const coversPosition = netPositions !== null && netPositions > 0 && config.side === 'sell'
   const noSharesError = coversPosition && !!derived.error && /no shares/i.test(derived.error)
   const fieldError = noSharesError ? false : typeof config.fieldError === 'function' ? config.fieldError(derived) : config.fieldError
-  const unitLabel = mode === 'amount' ? 'Amount' : 'Shares'
+  const unitLabel = mode === 'amount' ? 'Amount' : lot > 1 ? `Quantity (1 lot = ${lot.toLocaleString('en-IN')})` : 'Shares'
   const switchLabel = `${unitLabel}. Switch to ${mode === 'amount' ? 'shares' : 'amount'}`
 
   // FLAG: the order type switch is L3 Tabs (pill-group, toggle) but its choice also goes to another screen of the same page group.
@@ -43871,7 +43884,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
       {/* Appears / leaves with the order (the sell pad's TP/SL tab has no validity): it makes room for itself (Reveal, 27 Nov, user). */}
       <Reveal show={validityPlace === 'v3' && (modeSwitch || validity || Boolean(lotLine))} space="08" align="center">
         <Stack direction="horizontal" align="center" gap="12" className={styles.switchRow} ref={switchRowRef}>
-          {lotLine && <span className={styles.lotLabel}>{lotLine}</span>}
+          {lotLine && !modeSwitch && <span className={styles.lotLabel}>{lotLine}</span>}{/* SME: the switch carries it (10 Dec) */}
           {modeSwitch && (
             <Select size="sm" subtle icon="swap" onClick={switchMode} aria-label={switchLabel}>
               {unitLabel}
@@ -43927,7 +43940,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
         }}
       />
   )
-  const chipTabs = chipRow && chipNote ? <Stack gap="08" align="center">{chipRow}{chipNote}</Stack> : chipRow ?? chipNote
+  const chipTabs = noPills ? null : chipRow && chipNote ? <Stack gap="08" align="center">{chipRow}{chipNote}</Stack> : chipRow ?? chipNote
 
   return (
     <Phone label={forCurrentStock(config.label)} header={header} footer={footer} gesture="none" topLine
@@ -44065,7 +44078,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
           ) : amountSection}
           {/* The part that changes with the order type (chips, prices, SL): it dissolves — drops + fades out, rises + fades
               in (19 Nov, the user's call: only this part moves; the tabs, the amount and the dock stay put). */}
-          <Stack gap="16" align="center" className={styles.fields} ref={fields}>
+          <Stack gap="16" align="center" className={noPills ? `${styles.fields} ${styles.fieldsNoPills}` : styles.fields} ref={fields}>
           {!amountBox && !amountCard && chipTabs}
           {/* No helper line under the amount: the order's ₹ value is in the Buy / Sell button. Only an error shows here. */}
           {/* Errors and cards that come and go with a value or a toggle make room for themselves (Reveal, 27 Nov, user). */}
@@ -46874,14 +46887,15 @@ function indianPad(id: string, us: OrderPadConfig): OrderPadConfig {
       const trigger = first
       const limit = us.type === 'sl' && slAtMarket ? undefined : (second ?? first)
       const unit = us.type === 'market' ? indianStock.price : us.type === 'sl' && slAtMarket ? trigger : prices[prices.length - 1]
-      const order = us.mode === 'amount' ? value : value * unit
-      const usDerived = us.derive(value / scale, prices, mode, PLAIN)
-      const shares = us.mode === 'shares' ? value : unit ? value / unit : 0
-
       // SME: whole lots only, and never over the per-order cap (prod validates both).
       const lot = padLot()
       const cap = padMaxQty()
-      const lotError = lot > 1 && shares > 0 && Math.round(shares) % lot !== 0 ? `Enter in lots of ${lot.toLocaleString('en-IN')}` : cap !== undefined && shares > cap ? `Max ${cap.toLocaleString('en-IN')} shares per order` : undefined
+      // SME in amount mode (10 Dec, the Quantity / Amount switch): the amount buys whole lots, the rest stays in the wallet.
+      const smeAmount = lot > 1 && us.mode === 'amount'
+      const usDerived = us.derive(value / scale, prices, mode, PLAIN)
+      const shares = smeAmount ? (unit ? Math.floor(value / unit / lot) * lot : 0) : us.mode === 'shares' ? value : unit ? value / unit : 0
+      const order = smeAmount ? shares * unit : us.mode === 'amount' ? value : value * unit
+      const lotError = smeAmount && value > 0 && shares < lot ? `Minimum 1 lot · ${inr(lot * unit)}` : lot > 1 && shares > 0 && Math.round(shares) % lot !== 0 ? `Enter in lots of ${lot.toLocaleString('en-IN')}` : cap !== undefined && shares > cap ? `Max ${cap.toLocaleString('en-IN')} shares per order` : undefined
 
       if (us.side === 'sell') {
         if (lot > 1) {
@@ -47507,6 +47521,9 @@ export function percentChips({ side, mode, price, required, balance, leverage = 
   const unitLabel = (n: number) => (sme ? lotsLabel(n) : count(n))
   // A pill for n units (lots): the shares, or their value in amount mode.
   const pill = (n: number, label: string): SmartChip => ({ value: shares ? n * lot : n * lot * price, label })
+  // Amount mode, a count past the wallet: a round ₹ figure (niceUp); SME (10 Dec, the switch): the exact value of whole lots,
+  // as an amount that isn't whole lots buys fewer.
+  const amountOf = (n: number): SmartChip => (sme ? { value: n * lot * price, label: money(n * lot * price) } : { value: niceUp(n * price), label: money(niceUp(n * price)) })
 
   if (side === 'sell') {
     const units = Math.floor(held / lot)
@@ -47521,7 +47538,7 @@ export function percentChips({ side, mode, price, required, balance, leverage = 
   // Not even one: pills from the price alone; tapping one shows Add money.
   if (most < 1) {
     const counts = (sme ? [1, 2, 5, 10] : [1, 5, 10, 25]).filter((n) => n <= capLots)
-    return { chips: counts.map((n) => (shares ? pill(n, unitLabel(n)) : { value: niceUp(n * price), label: money(niceUp(n * price)) })) }
+    return { chips: counts.map((n) => (shares ? pill(n, unitLabel(n)) : amountOf(n))) }
   }
   const capNote = most === capLots ? `Max ${(capLots * lot).toLocaleString('en-IN')} shares per order` : undefined
   // 1–3 affordable: 1 and Max, then bigger counts past the wallet to fill 4 pills — those lead to Add money (9 Dec, the
@@ -47532,11 +47549,13 @@ export function percentChips({ side, mode, price, required, balance, leverage = 
     // Max always last (9 Dec, the user).
     const counts = [...[...(most > 1 ? [1] : []), ...more].slice(0, 3), most]
     // Amount mode: the same orders in ₹ — never share counts (9 Dec, the user: "numbers don't make sense" there).
-    if (!shares) return { chips: counts.map((n) => (n === most ? { value: n * price, label: `Max${boost}` } : { value: niceUp(n * price), label: money(niceUp(n * price)) })), note: capNote }
+    if (!shares) return { chips: counts.map((n) => (n === most ? pill(n, `Max${boost}`) : amountOf(n))), note: capNote }
     return { chips: counts.map((n) => pill(n, n === most ? `Max ${unitLabel(n)}${boost}` : unitLabel(n))), note: capNote }
   }
   const maxPill = pill(most, `Max${boost}`)
   if (shares) return { chips: [...PERCENTS.map((p) => pill(Math.max(1, Math.floor(most * p)), `${p * 100}%`)), maxPill], note: capNote }
+  // SME: a share of Max in whole lots (a share of the wallet could fall between lots).
+  if (sme) return { chips: [...PERCENTS.map((p) => pill(Math.max(1, Math.floor(most * p)), `${p * 100}%`)), maxPill], note: capNote }
   return { chips: [...PERCENTS.map((p) => ({ value: Math.floor(power * p), label: `${p * 100}%` })), maxPill], note: capNote }
 }
 ```
