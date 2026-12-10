@@ -461,6 +461,8 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
   16 / 24 icon or an Avatar only — event rows are plain buttons laid out with Stack.
 
 ### Changelog
+- 2026-12-10 · Shortcuts V3 opens and closes with motion: the row grows / shrinks, cells that stay slide to their places, new ones scale in from 0 to 100% one by one (short, decelerate, never clipped), the caret turns over (L3 motion medium + standard; off under reduced motion).
+- 2026-12-10 · Shortcuts V3: More has a caret down; open, the last cell is Less (caret up) and folds the row back. Watchlist is dropped in V3 so the open grid is 7 + Less (two rows of four).
 - 2026-12-09 · Trade Ideas "Live Analysis" tag: L3 Tag, Medium, white (neutral tertiary, surface/primary) with black text, so it reads on the blue band (was a blue primary tag). Its red dot (8, as the F&O commodity tab's) pulses like that green live dot: a copy grows to 2.2× and fades every second.
 - 2026-12-09 · "Own your stock" card (prod StartInvestingHomeCard): KYC done, money in, no holdings yet (User status → Money: credited / has money, Indian trades: none) → an L3 card in the holdings' place on the IND tab — "Own your stock", "Explore companies across sectors", Start investing (Medium button, → Market; prod opens its Start Investing page, not in the prototype). ₹0 users keep the first-deposit offer there. StartInvestingCard.tsx.
 - 2026-12-09 · IND header: the full green wash (transparent → indicator-up light, toward the foot) in every state, as F&O home's hero. The KYC card, the first-deposit offer and Own your stock had it at 30% (data-subtle), which looked dull. The US tab keeps the soft glow before activation.
@@ -30917,6 +30919,11 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
 .highlightBox:active {
   background-image: linear-gradient(var(--l3-state-layer-dark-pressed), var(--l3-state-layer-dark-pressed));
 }
+
+/* Shortcuts V3: the More / Less caret turns over when the row opens (10 Dec, the user). */
+.instrumentCaret { display: inline-flex; transition: transform var(--l3-motion-duration-medium) var(--l3-motion-easing-standard); }
+.instrumentCaret[data-open] { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .instrumentCaret { transition: none; } }
 ```
 
 ### `src/flows/stocks/components/HomeSwitcher.module.css`
@@ -31806,11 +31813,11 @@ export function InShortcutsF1({ onMutualFunds, onFno, onCommodities }: InShortcu
 //      that scrolls sideways. Each opens its feature; none is "selected".
 // Built from L3: the circle is an L3 Avatar (Type Icon, 48), the tap target a flat L3 Card, the chips L3 action pills
 // (Tab `action` — a pill that is a plain button, not part of a selection).
-import { useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Avatar } from '@l3/components/Avatar'
 import { Card } from '@l3/components/Card'
 import { Icon } from '@l3/components/Icon'
-import { msMoreHoriz } from '@l3/icons/material'
+import { msKeyboardArrowDown } from '@l3/icons/material'
 import { Inset } from '@l3/components/Inset'
 import { Stack } from '@l3/components/Stack'
 import { Tab } from '@l3/components/Tabs'
@@ -31831,13 +31838,63 @@ export type InstrumentLook = 'solid' | 'ring' | 'soft' | 'mini'
  * quarter of the row less the gaps (.instrumentCell) — the same widths and gaps the 4-column Grid gave. */
 export function InstrumentRow({ items, tone, label, onOpen, look = 'solid', scroll = false, more = false }: { items: Instrument[]; tone: 'in' | 'us'; label: string; onOpen?: (id: string) => void; look?: InstrumentLook; /** V2 (10 Dec, the user): one row that scrolls sideways instead of rows of four. */ scroll?: boolean; /** V3 (10 Dec, the user): one row of four — three shortcuts and More (three dots); More opens the rest as the second row. */ more?: boolean }) {
   const [open, setOpen] = useState(false)
-  // V3: closed, the first three and a More cell; open, every shortcut in rows of four (More's place goes to the fourth).
-  const collapsed = more && !open && items.length > 4
-  const shown = collapsed ? items.slice(0, 3) : items
-  const moreCell: Instrument = { id: 'more', label: t('f3.instruments.more'), icon: <Icon icon={msMoreHoriz} size={24} /> }
-  const cells = [...shown, ...(collapsed ? [moreCell] : [])].map((item) => (
-          <div key={item.id} role="listitem" className={styles.instrumentCell} data-tone={tone} data-look={look}>
-            <Card variant="flat" padding="none" className={styles.instrument} onClick={() => (item.id === 'more' ? setOpen(true) : onOpen?.(item.id))} aria-expanded={item.id === 'more' ? false : undefined}>
+  // V3: closed, the first three and More (caret down); open, every shortcut but Watchlist and Less (caret up) in rows of
+  // four. Watchlist is dropped in V3 to make room for the toggle (10 Dec, the user).
+  const pool = more ? items.filter((item) => item.id !== 'watchlist') : items
+  const collapsed = more && !open && pool.length > 3
+  const shown = more ? (collapsed ? pool.slice(0, 3) : pool) : items
+  // One toggle cell (same key open or closed), so it slides from the 4th place to the 8th; its caret turns over.
+  const toggleCell: Instrument = { id: 'toggle', label: t(open ? 'f3.instruments.less' : 'f3.instruments.more'), icon: <span className={styles.instrumentCaret} data-open={open || undefined}><Icon icon={msKeyboardArrowDown} size={24} /></span> }
+
+  // Expand / collapse animation (10 Dec, the user): the row grows or shrinks to its new height, the cells that stay slide to
+  // their new places (FLIP), and the ones that appear scale in from 0 one after another. L3 motion tokens; none under
+  // reduced motion.
+  const listRef = useRef<HTMLDivElement>(null)
+  const before = useRef<{ height: number; spots: Map<string, { left: number; top: number }> } | null>(null)
+  // Layout positions, unscaled: the preview shrinks the phone with a transform, so on-screen sizes (getBoundingClientRect)
+  // are smaller than the CSS pixels the animation runs in — measuring those made the row land short and snap.
+  const spotsOf = (list: HTMLElement) => new Map([...list.querySelectorAll<HTMLElement>('[data-cell]')].map((el) => [el.dataset.cell!, { left: el.offsetLeft, top: el.offsetTop }]))
+  const stopRunning = (list: HTMLElement) => [list, ...list.querySelectorAll<HTMLElement>('[data-cell]')].forEach((el) => el.getAnimations().forEach((run) => run.cancel()))
+  const toggle = () => {
+    const list = listRef.current
+    if (list) {
+      // Mid-animation tap: read where things are now, then start from there.
+      const height = list.getBoundingClientRect().height / (list.getBoundingClientRect().width / list.offsetWidth || 1)
+      stopRunning(list)
+      before.current = { height, spots: spotsOf(list) }
+    }
+    setOpen((was) => !was)
+  }
+  useLayoutEffect(() => {
+    const list = listRef.current
+    const snap = before.current
+    before.current = null
+    if (!list || !snap || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const css = getComputedStyle(list)
+    const duration = parseFloat(css.getPropertyValue('--l3-motion-duration-medium')) || 250
+    const pop = parseFloat(css.getPropertyValue('--l3-motion-duration-short')) || 150
+    const easing = css.getPropertyValue('--l3-motion-easing-standard').trim() || 'ease'
+    const decelerate = css.getPropertyValue('--l3-motion-easing-decelerate').trim() || 'ease-out'
+    // No clipping while it grows: the shortcuts scale in whole, never cut off (10 Dec, the user).
+    list.animate([{ height: `${snap.height}px`, boxSizing: 'border-box' }, { height: `${list.offsetHeight}px`, boxSizing: 'border-box' }], { duration, easing })
+    let fresh = 0
+    const now = spotsOf(list)
+    list.querySelectorAll<HTMLElement>('[data-cell]').forEach((el) => {
+      const was = snap.spots.get(el.dataset.cell!)
+      const at = now.get(el.dataset.cell!)!
+      if (was) {
+        const dx = was.left - at.left
+        const dy = was.top - at.top
+        if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration, easing })
+      } else {
+        // Scales in from 0 to 100%, quickly, one after another (10 Dec, the user).
+        el.animate([{ opacity: 0, transform: 'scale(0)' }, { opacity: 1, transform: 'none' }], { duration: pop, easing: decelerate, delay: 30 * fresh++, fill: 'backwards' })
+      }
+    })
+  }, [open])
+  const cells = [...shown, ...(more ? [toggleCell] : [])].map((item) => (
+          <div key={item.id} data-cell={item.id} role="listitem" className={styles.instrumentCell} data-tone={tone} data-look={look}>
+            <Card variant="flat" padding="none" className={styles.instrument} onClick={() => (item.id === 'toggle' ? toggle() : onOpen?.(item.id))} aria-expanded={item.id === 'toggle' ? open : undefined}>
               <span className={styles.instrumentBody}>
                 <span className={styles.instrumentCircle}>
                   <Avatar size={look === 'mini' ? 40 : 48} className={styles.instrumentDisc} icon={<span className={styles.instrumentIcon}>{item.icon}</span>} />
@@ -31853,7 +31910,7 @@ export function InstrumentRow({ items, tone, label, onOpen, look = 'solid', scro
   if (scroll) return <div className={styles.instrumentScroll} role="list" aria-label={label}>{cells}</div>
   return (
     <Inset paddingInline="16" paddingBlock="00">
-      <Stack direction="horizontal" wrap justify="center" gap="08" role="list" aria-label={label}>
+      <Stack direction="horizontal" wrap justify="center" gap="08" role="list" aria-label={label} ref={listRef}>
         {cells}
       </Stack>
     </Inset>
@@ -39575,6 +39632,7 @@ export { useCountUp } from '../../../shared/ui/useCountUp'
   "us.risk.actions": "Risk disclosure",
   "f3.instruments.label": "Instruments",
   "f3.instruments.more": "More",
+  "f3.instruments.less": "Less",
   "f3.features.label": "More features",
   "f3.in.ipo": "IPO",
   "f3.in.fno": "F&O",

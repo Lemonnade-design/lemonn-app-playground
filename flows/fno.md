@@ -984,7 +984,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
-- 2026-12-10 · Commodities shortcuts: the edge is drawn like the Equity shortcuts' (a 1px ring behind a separate white disc), so both edges are the same width.
+- 2026-12-10 · Commodities shortcuts: shadow at 4% (content/primary); the edge is drawn like the Equity shortcuts' (a 1px ring behind a separate white disc), so both edges are the same width.
 - 2026-12-10 · Commodities shortcuts: the shadow is grey (content/primary at 5%), not gold.
 - 2026-12-10 · Commodities shortcuts: the edge is L3 border/intense in three stops: 70% opacity at the top and halfway, 0% at the bottom (was border/light → surface).
 - 2026-12-10 · Commodities shortcuts: the day's change under each name is label-12 (was 10).
@@ -6515,7 +6515,7 @@ export function RowActions({ name, chain, compact, labelled, onOptionChain, onSc
 /* The circle (10 Dec, the user): the Stocks home's shortcut shape (Home.module.css [data-look='mini']) in neutral colours —
    a 1px edge outside the disc, border/intense at 70% opacity from the top to halfway, fading to 0% at the foot; the disc white; a soft
    grey shadow under it. */
-.shortcut { position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--l3-size-40); height: var(--l3-size-40); padding: 1px; /* 1px edge, outside the 40 disc */ box-sizing: content-box; border-radius: var(--l3-radius-full); background: linear-gradient(to bottom, color-mix(in srgb, var(--l3-border-intense) 70%, transparent) 0%, color-mix(in srgb, var(--l3-border-intense) 70%, transparent) 50%, color-mix(in srgb, var(--l3-border-intense) 0%, transparent) 100%); /* edge: L3 border/intense, three stops — 70% opacity at the top and halfway, 0% at the foot (10 Dec, the user) */ box-shadow: 0 4px 4px color-mix(in srgb, var(--l3-content-primary) 5%, transparent); /* grey at 5%, not gold (10 Dec, the user) */ }
+.shortcut { position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--l3-size-40); height: var(--l3-size-40); padding: 1px; /* 1px edge, outside the 40 disc */ box-sizing: content-box; border-radius: var(--l3-radius-full); background: linear-gradient(to bottom, color-mix(in srgb, var(--l3-border-intense) 70%, transparent) 0%, color-mix(in srgb, var(--l3-border-intense) 70%, transparent) 50%, color-mix(in srgb, var(--l3-border-intense) 0%, transparent) 100%); /* edge: L3 border/intense, three stops — 70% opacity at the top and halfway, 0% at the foot (10 Dec, the user) */ box-shadow: 0 4px 4px color-mix(in srgb, var(--l3-content-primary) 4%, transparent); /* grey at 4%, not gold (10 Dec, the user) */ }
 /* The white disc, 1px inside the ring — drawn the way the Equity shortcuts draw theirs (a ring behind a separate disc, 10 Dec,
    the user: "same border width as equity"; as a border-box gradient the 1px edge rendered thinner). */
 .shortcut::before { content: ''; position: absolute; inset: 1px; border-radius: var(--l3-radius-full); background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--l3-border-light) 20%, transparent)), var(--l3-surface-primary); }
