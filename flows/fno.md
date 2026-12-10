@@ -984,6 +984,13 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-10 · Commodities shortcuts: the edge's top colour is L3 border/light, fading to the surface (tried the header's honey-50, honey-100, border/intense).
+- 2026-12-10 · Commodities shortcuts: Silver and Natural Gas show the prod app's MCX icons (silver bars + coin, blue gas flame; assets/silver-mcx.png, natural-gas-mcx.png).
+- 2026-12-10 · Commodities shortcuts: Gold shows the Gold Petal artwork (`shortcutImage` in data.ts); elsewhere Gold keeps its bar art.
+- 2026-12-10 · Commodities shortcuts: the circle's edge and shadow are gold (L3 zing), not green; the fill stays white.
+- 2026-12-10 · Commodities shortcuts: the artwork is 28 in the 40 circle (was 24).
+- 2026-12-10 · Commodities shortcuts in A to Z order: Crude Oil · Gold · Natural Gas · Silver (was Gold · Silver · Crude Oil · Natural Gas).
+- 2026-12-10 · Commodities shortcuts: the circles take the Stocks home shortcuts' edge and shadow (a green 1px edge fading down, white-to-faint-grey disc, soft green shadow); was a grey hairline.
 - 2026-12-09 · Top bar DASH (icon only, shared DashEntry): the same 38 circle, plain tertiary surface and border/light edge as search and wallet (was a lime gradient with a green edge); the orb is unchanged.
 - 2026-12-09 — **F&O follows the user journey** (`useInrJourney` / `useInrBalance`): until the user has trades (anything short of “trading”) the home hero and V1 overview show ₹0.00 P&L, Positions shows Total returns ₹0 with a flat week and empty states (Explore F&O, or Complete KYC while KYC is pending) for Your Positions and Orders, the Scalper's day P&L / Zing chip, the Applied-strategies total and the Signals sheet's P&L are ₹0, and watchlists are empty until funded. “Avail.” / “Balance” on the order pad, option-chain dock and Scalper is the app's one ₹ wallet; a buy it can't cover becomes Add Money, and Complete KYC replaces Buy while KYC is pending. Demo screens that are about a position (fno-35, 37, Avg / residue / sell-lots / exit-option) keep their sample.
 - 2026-12-09 — Commodities home: the Gold / Silver / Crude Oil / Natural Gas shortcuts match the Equity shortcuts' size and spacing: 40 circles, 24 art (were 52 / 32); the local 52 token is gone.
@@ -5649,6 +5656,45 @@ w��P�Gct#�KZ�ζ]zh
 Y�u��*�c��{���׷�)y����eZ&Q7깵؜���i�s+eyEa�A'��Ԝ�m��<�*۹�u�k�T�=����	>��z4�x��_$c�.�ĺX��O��Ix�0:Ħ�a�����|&����}O�y�M��.��|2�E?._c!��54&GN�~�1҇�;�8?[��F+�~�ț�a��A^5��"��4L�6���Vوe?�?�M�žs��ի���)lhn�$����8�|(�9�\����!��G���_�����������#!l"��L6�	]�G�gfL�s�N���G;�R_��_܋c�v�@�G^B'm�Uӌ�٩&F�*)���`5XM��a��1�n���D�S7)�%x�׬b�:K���-�"�xqv'7=�6\�x�[�����T*j�!?�m�/�?9����X5�D}����a��x�	��X;ighҡv� �q�J�O�c.y�ئ����n��Z�г��S�oӦ3w|/�K�Ҹ4.�K�Ҹ4�6� '�n,äq�    IEND�B`�
 ```
 
+### `src/flows/fno/commodities/assets/natural-gas-mcx.png`
+
+```tsx
+�PNG
+
+   IHDR   `   `   �F�
+   sRGB ���   gAMA  ���a   PLTEGpL [�+TY�Z� �o� X�}� G�NcLt=d����&
+Ent�
+=`
+|� e�	;sV�3H% _� l� Q�F��
+ .].V Cy� i��� 'T I�^��� F�Aq U�
+
++T6[��	Jt���� <| :vAu >u*O <o��c� 9m�� S� )R 2i 4i E�
+ ������= x� 8i Fx��y� ��w�P� [� &O�� �� 8p��\�2Z^���.Q��
+^��� _� ��z�f���.��=��9;:?AA,8 |�" k� n�
+ x� �� �� t� p� i�
+ ���� < v� �� ��.�� �� �� �� �� y� �� �� �� �� O� �� �� �� q� ��&��4��'F���122 |�^�� ����)** �� ������4`����������C�� ��6�������� >s�����@����� ��#����������0��MNM�� ��u��+��f��b�����:;:�� u�}����!#%Bb X���c����- B|$��T��o��P�����0��A����0K��l�u��V��Qo����aca5����6U���.��M��ABA f���_�����9�������s����qrq���|~.����Ͷ��2@��խ   �tRNS ���#��
+2e��ER��+���:���Γ�+�?��R�u�s��{�;����ڪ���`��W�e�Ӷ����҄�����s��h��x���J�s��t�����B�������������������������������������������������������������������������������������:&K  qIDATh��YL[W�5f�b�#�-�#�!@,� !Ӥ����N;����{���������	,!l�6��̦��j$�iI�&Qg��3}�sI�C�˨���������9�nn��7�����ŀ�w�]��8���K	��S�B]	��5u��wu��\�1D��o<!�t�5��1��@NŸ�?���ѫ��]U�g��ի�
+O�������J��]��O�8&�$)<풅sZ?g�  �?�
+@�l����Б
+X������tt�0	�ǃ�~;���us#��A��L�<��'�;G&z�������=�*u�]���=�Xq�c>��o�Mo:�*k�w?R��r���� ��#������宵�
+�\._����G1k:�XB�R9�X�w�1�P����]��x�������~}B�s�e���� �<�-��Qo���?T�f��|כ^�P�� \� "������Į�>� #�7��1p��-���
+K̗��3��_��&SW����J�g�U�q��+���p
+�ɱ3)# �[�1q��^i?l	�r������G&�N��� �?�Rv�Tr�4H��J���/�Aw���p�V��4�Pw�SV5bG���&�B��UZ�.���'5��J�t!�Fflby~dlmrPM*�U������'�c�O�T b�3Q�c�j���>&��	���(�"�"_�7��-�2�  S>Q�.�~�x���-TAjÔ�4� 
+	�b�� �5h.�9+|󺊴Z���Ȉcb����)`0\����P���HՁ/��V#E̒񑮉�'�RG�`�y<R�$ �u���|�ڤRD��
+4h�C�BB�́a�
+�!1���遷�e�Ԇ�W�����R�&�<� ��dvŭ��V$�ࠀK�m6����\��\>�� �$P�(S�
+>z��iQqY��"Sc�kS�ހ(	T�R���9h�j4`H�K>��>@��|�7�9�h������U
+�	��#��J�C��}��V)v����#���kv�g�g`�ޓ���]��Y����(�TC<�U-��p�e�o�AH�6v�#888���G��x�t�� ������Va���ձζ���P\�R�j%��2�{�oxT)����3�1aaa~A�A����A����	^����azy��x�L���2�@�jGQ�-�'��TAا��}�ʹ�0�}����� ?�����L���X, ��m�L/���X�����M��O\�J�����O����A�y
+
+�}�h�XV7(@��lkU��\�ɱ����u=�ڎ����yQQ��ũ�Q�t�w������e'��dg�|����c ��0[+�u�
+��C"i^�]�����QQ����ť��Źi~���O����촜��¨ۯ��{f�)@s�\C��(�J��=0�6����;/^,-�����y�8*�C���.�������K#'�5�7�n� &mU ,�j�=������r9����w\\IYYVI��܀} y�9�(����,+���������١�v 0%�U�����7F1I��c֕�̳g3��2KJ"S��}\���y��i����C�ӛ��T���0Dj�Z������nKG���-IIW>��흔�Y����n@N��))��egKR�h�ڧ��ln�C��6)IR1�mJ�L�ƫuKG�ϬZZxMT❔�����:� bSb�X��׫���{߽�o�J��������Z��gf�oLu�=���;WG;R�~%��>� ,�(�{���ড়j��/���6�, KujH'T�|s��0XIO�9,����!���}<�a��>aD�K������T+`�l�����3���2p�R�T@R��Z��\T�,A->^�w��72 b����>���J!�����h4
+���rws��܌�8%�Dz���ف����@�a��[B�8�!!���]�BR�Zm���l���9ƥ��/з��d�L>�6���W��2�VXu��AW�MJ���A��5����4�H$�9������F��E��́ť&ʿ�I�_�*��&+`����ϱ�	>�/N�&�����o=�L"�X�~Zj�pc��ֲ�R��n�[k����'T���3x=���Ձ�4խ������w?}������|�][  ��;'b�<���3~�I|�/���p��6p�:�T��
+�+MM+F�Z�p]h����/�]�����&�m3�㼶�ձ7j�.�l�v+��r�ɇÒs[a��R�:���7�ZR�5!�dc!� $LS#
+9�7����i�Ͳ��&9lMJ�>2��m9��B��{>��k�+�����)��gw�~?"Bm!L����i��j��(@S��5r�5!����ja#��)W��'?-V�z!kb����Q�"�Z�����ŏ�&�h,�̥�?�-�|�ԫ�s�W�x�yf,�yZ�~J�Y*/��>�AP��4�m��pwc������wϏ_����������96�2��=j�O����ܭ����7q����;��~�-M����Y��u��!����L衼�B!�ؘ{��M��ڂ��٫Ԏ����Y����\>���k��ƙ�9]ݯ��
+�����:4�o>|���/���|60���ÜK�qݥQt�-����P�1�S1�SH0)!I������沸�6�	Џrw]n��7Mn#^��kZ<RJbd���ڛ���"ҏ���5C
+�S�������~2�����߄?��G��l���ސUERDm�������{�Y�]�W�ę�R��lg2��/&�v�:�HO�U�*+��;?w�3T�P����67�:���D(a� �tT*��-?�VՒ�UC�ч�_Z�|�HW��(�r��D����'�"�����^��Ȳ��E�E]Rp��'9A���}�@П���$�vO^�<9.���H�$J%��[V�0Δ�n����`4!!��9�-WUEG�e,���,��d<j�ߟu�#�xJ�Bz��l�������T$�۵�%cğ��%$H�`��,���D,:���+��!0K�#Pt��$����8������G�1_1p{�g��g(���34��8.�5�����������Q33    IEND�B`�
+```
+
 ### `src/flows/fno/commodities/assets/natural-gas.png`
 
 ```tsx
@@ -5721,6 +5767,35 @@ D�(Q �@D��"
 D�(Q �@D��"
 D�(Q �@D��"
 D�(Q�7O���0�8�3W�    IEND�B`�
+```
+
+### `src/flows/fno/commodities/assets/silver-mcx.png`
+
+```tsx
+�PNG
+
+   IHDR   `   `   �F�
+   sRGB ���   gAMA  ���a   PLTEGpL���:6/dddeYT���e`XpfXond�u]XN���\WN`\S���f``c]R������OKB�xYTI��������������Ċ��YTK�����̮��������������qnj������f`V���WQF�����������Թ��YSI��zQLB<7/����{s�ž�ž��޴����ҋ�b\Rÿ����*&LG>��}���tnf%"GC:�}u���c_U���������Ŀ����ztl���0,%xsj���GB8xtm<81�v���XQG������-("��Ƀ�~��u;80���A<4��瑎����������zwt��~��������������������Ґ��XTM���|zv������OKF������,("���������vspLF<��䎊�(%��멥����IC9�����ݥ�����MH@���c_X���������.+%EA9��З�����D?6���SLAPI?���zsi���84,�����ߙ��TNF>91��}�����׎���{��Ȳ�����\WP������}{spm���~s���VQJ���~|ygc\mib��ʚ�����������3.'pmj^YS��x��y���������$!tne���qka������������lg]51*���B>:���}vl`\U���iea��|���HD?������nkh����}x�{q���»�������������xo�����]UJ���f^R��� ��vwpf���
+���������jbU�Ƽ���aYN�������������f]�   _tRNS ��$P%�/�	t1q.��et�]?���<TFKY���6�o̩荢����������}����Ӫ��K�b�ƹ��j�����ݑU����������0wh  �IDATh��WyL��nHڦ͚�i��ɚ5���h�N�������i��UݡM�����ۀ/���؀��e�cl�s�p�`��$��D�IIJ��d���>�iҜ������?��{��}��O<���z\�\O��ƾ�8�vn-�����M?��ܳn����_9�{�?d��f�k=15��ů��ڲa]��t�	�Vى2����#��u��u�߽S�%`�Ud���d����F�}�|r}���O��ɧnR$�A�^�w�l�޵Tmx����5<#{DQ���CNMy�Z��7��r3����)*��G�\.�RS������˪.B+��1����~=��W{E"Z��`�$���.�_�wFj����*%�x֟^Z+���g��d+*�|i���*B���T�t�Z��n�Yχ����O���j�]\���� h�vu�!7�OU!
+���#	���zЉ�J��B��s�.@�2`} ���ɉ�b���=c�� *{d����J U(���H�#i��V�m�^o�q�7�~�ή͛	�HP�"�戚��T �i��c%]���])��g|��
+��l��OR�n'.	kh?�~�lw��A&�	�CZf�C���׷�ٽ��_M�vP��ZCSW�� |�m��t��kk�j�B)�+�nJj�:�������Ek��a��p
+h� XO<_Q�0�[6:�TyT���9�+
+8Ӽ�#��M�����r��.ES��INs�l�u%��k��څ�3��.]������qW4)	�B���_{(�w���v"�T1�$���EM�g�=Oq��Ğ<z���ū�~s��?�ӓ
+� n�Յ�,N�>�2�Jfd��~c�A���U.��iqq�7E�/����իOA�Ip��P0�����`��@@���@�u�#�Aaro�M���YL͸Q}�o�?�����ʷ=\�˅ȸ��VJ�|����ͮ�Րxü�&��Ƿټ���J�̬��)�GA��g��9�w)0��$(\�x���P�	Zˏ6>H���*r!�w��4��b[o9������'/ @����(�f	��'bz����5I�~��끿`���jE(f���a��:��]I.�^:}�fܡ����n+dDa�w�e�&������!`_�B��nr%C��`��$��3�D����v���7�o�ĝ负+�������Y�T*]�v_��������Z��k1;���@����k�C��MG����B�f:6
+ҼL׹,�N*l����$��V��ޏ8@(�(P�'�(N��.Y��ڶf�����c�7�Ƨ�Fۛ@�Hߩ�m�J�>u��Id ��K��X�6���E��I��$5ӧ��z����ve?Ds�&]SV�n =�{0�Ъ*����p�*�W��Az<�N~d�r��VHX;�\.2���{�z�Gr�m�H�ҵ�c?V������즑�$B,�+J �5����-**�j�}j���:9�baC��x	�n��B��eGF���� ��4�H2&�I`�i|�g��uޜթ�":�ͷnuB��\�`0&
+��P��l� tٜ��A>�|�G�-��h*�<�j�\��5�\�%�	0��jW�3�eA>�t���ol�U��t �DCDD$��m�Tݨ�p�'&��?���9p3u��Z��ma��T&�V"Xn�9�Y��i)h��hm-3�-��b`�=�2V����X�$�9������[a�����G���X�H��±�w�&xķ��8��N@�J�ĸ\�ރ!ӡ2K�2Np'���E ��)^����R+�D�2�q
+��N�F����k��f�9:��r�w�����lQ��Ē����'m����]3gq�'n������|�����૪|-x�`��ϲ�2g8�/v1A��`��aE�gh8"��>�4��N�}�k?�J( �ԕ��%�<YK>��W�AQ�.z�)�l���(�@z >��ጛ�M_�}���Z4�uW�.g@���K��Ĥ��*<��!��8=�l�pc��}��r��f�6W@2 ��3��ڂ��^O����u \��$�W��R��Y��L=��9��-'(���
+<��� ��Γo�@���N�Zf3-��o�N��� <h��Ըo� ��̭��e)}�	9M6���x�0������㴏���A	D�K���K�}s��<��P0�
+%+ٓa/)u�t�J��#�h�^O�(G.]�Y	�K �?��'&'�q*�N~#\ɀ�t~^^P@�Iؿ�����6��2��a�m��0@ u�
+�o��;�?���{{o�{+����]nm���+�����"�+��s��f��l��[�&��d�ƚ����|aTM��?M����=��<���^���;jlf����ʱo��b԰��O�YF�=!
+١y0/��a��,�;���EN�K��	�"&�'_���/\ݘm4v�e4ۛL��﾿w�|��O�r�QX�N���L=%5�)0:C�5!��R��ZE$ /�={���Ɛ13.��ٌMѦ#Y��է��)��A������#x8��,��j�����L�G.��0�u}9;
+�����>��l�F�9�(���*�ץ���������|<�V:�a���;phw)���g��+(��2���83:�`�AZ��b2����B�G.G�8�]nu�,T��? F������8x��a�nR�pr��ڑ���齂����Y�e0��p�%��Y����~?p���l>}��1VC}D[�2:�\+:,����-l�9��"��J�E�(	Ã�b�����G���(�bB^�LC� ��ͫ�F󐇖fU�a=�mű#
+�!C��VR���B��(�9"��AX�'�>�#@,555q
+���L>A>4���Zɢ��`0،G%(�p���NgD��Q&�JYb�*�q�g]�KV^٩�I=Q΢[2@~�X�^��p�!�S�ή�]�(X��}Man���!J'xI�
+!* +2�pp���'f R^!�t�����ʣ�V�!/u&o`(`*�R��#Ti�[�ޓ��J��օ!�d�'���a�v .��Zve���u����O�F��Y�C���j����>�e��j׭X�dE8�
+HDp.��*d#�aĢbÌ /~ild`��Kg��)� �����1�Z�`��m`�b]�܅O}�r�9�W"AP�zd^B��X���p+�+g��������� Pz�@Ԕ�����=����6�M$=5#WC���HD"HC��rȦfh��v�Wl��*��s����^��S��/����a���N�'Ϟ�����7+��"\:�|��!��V�QP,�v�Ԅ�t��r�hղ��w��:{�=��h������.\8{6y�&2o��PC+%���9Bf��x>i���p9�a3�w_knp��{��
+����:/֏\B��{.�v��KNN�p���C�6HQ���|/��vY�|E�� .�L�\s�-1e���<�wj`�Q~�;h������������
+�k�HF#�.ʕ/ex������v7髖m�}`�b�Pko�LN>�ȟ�|�m	�.��݇��:F09L����!uJK�z�r���Xag'��H��μ3�ɖ��_���%�L��xV��j&�Js�̨����j��MnY�fkl��;��j��래9�����ϥY�A���Դ���ЗJE��	S�?/�}i�Tuv�/��f�=��6*��p���j�X,V����&��ñW��Ǟ|�x�=cK���'s�<�pXq�D�K�	Kp�	]�9�&���Z�A۲��k�����Q��Ӝ���$��	�<a��2'.~n[���)/o~-A�V؛�ME�77m[p�SAt(���y�R׽�i˖M��ۖ�b����" |���������������������~ho�Ւx}    IEND�B`�
 ```
 
 ### `src/flows/fno/commodities/assets/silver.png`
@@ -6433,12 +6508,17 @@ export function RowActions({ name, chain, compact, labelled, onOptionChain, onSc
 /* Commodities tab, contract picker and Lot summary — flow-only pieces on L3 tokens. */
 /* Commodity shortcut: a 40 white circle, light outline, 24 art — the Equity shortcuts' size and spacing (9 Dec, the user; Figma 6754:63662 had 52 / 32). 3 Dec: the circle is drawn here
    (no longer an L3 Tertiary button) — the tap target is the whole cell, a flat L3 Card (.shortcutCell). */
-.shortcut { display: inline-flex; align-items: center; justify-content: center; width: var(--l3-size-40); height: var(--l3-size-40); border-radius: var(--l3-radius-full); background: var(--l3-surface-primary); box-shadow: inset 0 0 0 1px var(--l3-border-light); } /* 1px hairline */
+/* The circle matches the Stocks home's shortcuts (10 Dec, the user; Home.module.css [data-look='mini']): a 1px edge outside the
+   disc, gold (L3 zing, the commodities header's colour; was the market's green) at 30% at the top fading to the surface at
+   the foot; the disc white; a soft gold shadow under it. */
+.shortcut { --ring: var(--l3-content-accent-zing-default); /* gold, not green (10 Dec, the user): the commodities header's colour */ box-sizing: content-box; display: inline-flex; align-items: center; justify-content: center; width: var(--l3-size-40); height: var(--l3-size-40); border: 1px solid transparent; /* 1px edge */ border-radius: var(--l3-radius-full); background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--l3-border-light) 20%, transparent)) padding-box, linear-gradient(var(--l3-surface-primary), var(--l3-surface-primary)) padding-box, linear-gradient(to bottom, var(--l3-border-light), var(--l3-surface-primary)) border-box; /* edge top L3 border/light (10 Dec, the user; tried zing-light, honey-100, border/intense) */ box-shadow: 0 4px 4px color-mix(in srgb, var(--ring) 4%, transparent); }
+/* The edge is the border (a gradient in the border box, the white fill clipped to the padding box): a ::before under the disc
+   showed through the whole circle (10 Dec), because the circle here is one element, not a ring around a separate disc. */
 /* The whole cell taps (L3 Card flat: grey hover layer, press scale); rounded so the hover layer isn't a hard box, and no ring
    from F&O Home's .flatCards. */
 .shortcutCell.shortcutCell.shortcutCell.shortcutCell.shortcutCell { border-radius: var(--l3-radius-12); box-shadow: none; }
 .shortcutBody { padding-block: var(--l3-spacing-04); }
-.shortcutArt { display: block; width: var(--l3-size-24); height: var(--l3-size-24); object-fit: contain; }
+.shortcutArt { display: block; width: var(--l3-size-28); height: var(--l3-size-28); object-fit: contain; } /* 28 (10 Dec, the user: was 24) */
 .change { font: var(--l3-text-label-10); }
 .meta { font: var(--l3-text-label-12); color: var(--l3-content-tertiary); white-space: nowrap; }
 .pillDivider { flex: none; align-self: stretch; width: 1px; background: var(--l3-border-light); }
@@ -6724,11 +6804,13 @@ import styles from './Commodities.module.css'
  *  3 Dec (the user's call): the whole cell is the tap target — a flat L3 Card, so it greys on hover and scales on press like the
  *  Stocks Home's and F&O Home's shortcuts (it was a round Tertiary button on the circle alone). */
 export function CommodityShortcuts({ onOpen }: { onOpen: (commodity: Commodity) => void }) {
+  // A to Z (10 Dec, the user): Crude Oil · Gold · Natural Gas · Silver. Only here; the data keeps its own order.
+  const shortcuts = [...commodities].sort((a, b) => a.name.localeCompare(b.name))
   // No extra 8 on top: the shortcuts sit 24 under the hero, as on Equity and the Stocks home (4 Dec header audit).
-  return <div><Inset paddingInline="16" paddingBlock="00"><Grid columns={4} gap="08" role="list" aria-label={t('commodities.shortcuts')}>{commodities.map((commodity) => <div key={commodity.id} role="listitem">
+  return <div><Inset paddingInline="16" paddingBlock="00"><Grid columns={4} gap="08" role="list" aria-label={t('commodities.shortcuts')}>{shortcuts.map((commodity) => <div key={commodity.id} role="listitem">
     <Card variant="flat" padding="none" className={styles.shortcutCell} aria-label={commodity.name} onClick={() => onOpen(commodity)}>
       <Stack gap="08" align="center" className={styles.shortcutBody}>
-        <span className={styles.shortcut} aria-hidden="true"><img className={styles.shortcutArt} src={commodity.image} alt="" /></span>
+        <span className={styles.shortcut} aria-hidden="true"><img className={styles.shortcutArt} src={commodity.shortcutImage ?? commodity.image} alt="" /></span>
         <Stack gap="04" align="center">
           <span className={parts.secondaryLabel}>{commodity.name}</span>
           <span className={[styles.change, commodity.change < 0 ? parts.down : parts.up].join(' ')}>{commodity.change > 0 ? '+' : ''}{commodity.change.toFixed(2)}%</span>
@@ -6836,17 +6918,20 @@ import goldDefault from './assets/gold-default.png'
 import goldGuinea from './assets/gold-guinea.png'
 import goldPetal from './assets/gold-petal.png'
 import goldTen from './assets/gold-ten.png'
+// The prod app's MCX tab icons (assets/images/tab_mcx_silver.png, tab_mcx_natural_gas.png), for the shortcuts (10 Dec, the user).
+import silverMcx from './assets/silver-mcx.png'
+import naturalGasMcx from './assets/natural-gas-mcx.png'
 import usFlag from './assets/us-flag-event.png'
 
 /** Snapshot examples from Figma 6754:63073 (F&O Home → Commodities); these are not live quotes. */
 
 /** The four commodity shortcuts under the product tabs. `change` is the day's percent change. */
-export type Commodity = { id: string; name: string; change: number; image: string }
+export type Commodity = { id: string; name: string; change: number; image: string; /** The shortcut's own artwork, if it isn't `image` (10 Dec, the user: Gold the Gold Petal art, Silver and Natural Gas the prod app's MCX icons). */ shortcutImage?: string }
 export const commodities: Commodity[] = [
-  { id: 'gold', name: 'Gold', change: -5.17, image: gold },
-  { id: 'silver', name: 'Silver', change: 1.58, image: silver },
+  { id: 'gold', name: 'Gold', change: -5.17, image: gold, shortcutImage: goldPetal },
+  { id: 'silver', name: 'Silver', change: 1.58, image: silver, shortcutImage: silverMcx },
   { id: 'crude', name: 'Crude Oil', change: 4.12, image: crudeOil },
-  { id: 'gas', name: 'Natural Gas', change: 2.43, image: naturalGas },
+  { id: 'gas', name: 'Natural Gas', change: 2.43, image: naturalGas, shortcutImage: naturalGasMcx },
 ]
 
 /** Popular commodities. Options shows the Figma frame's rows as drawn (one future among the calls); `margin` is the margin per lot. */
