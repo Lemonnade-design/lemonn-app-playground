@@ -176,6 +176,26 @@ motion: no animation, everything in place.
   nothing opens). Replay and the Savings / Credits switch float beside the phone (and as two buttons on a phone).
 - The reward starts on **Brokerage credits** (design ask, 9 Dec).
 
+### Credits explained (setting, Brokerage credits only)
+
+Feedback (10 Dec): Credits sells two discounts at once — ₹20 → ₹5, then "extra 25% off with credits" — across five
+figures (₹20, ₹5, 25%, ₹10,000, ₹17.5), and the price you actually pay (₹3.75) is never stated. Four versions explain
+it more simply; the flow, the coupon and the comparison stay as they are, only the words and the figure each leads with
+change. **Current** stays the default. On a phone: a floating Now / A / B / C / D switch (shown with Credits only).
+Link: `?exact&present=rewards.replay,rewards.reward,rewards.creditsCopy#/rewards-06`.
+
+| Version | Coupon | Comparison (Lemonn) | Strip |
+|---|---|---|---|
+| Current | Brokerage per order ₹5 (₹20 struck) · "Save extra 25% off with Brokerage credits" · Brokerage credits included ₹10,000 | ₹375 · ₹3.75 per order | You will save ₹17.5 per order |
+| A · Final price first | **You pay per order ₹3.75** (₹20 struck) · "₹5 brokerage, 25% paid by your credits" · Brokerage credits included ₹10,000 | ₹375 · ₹3.75 per order | You save ₹16.25 on every order |
+| B · The sum | ₹5 (₹20 struck) · "**₹5** − **₹1.25** from credits = **₹3.75**" · Your brokerage credits ₹10,000 | ₹375 · ₹3.75 after credits | You save ₹16.25 on every order |
+| C · Who pays what | ₹5 (₹20 struck) · "Your credits pay **₹1.25** of every order" · Your brokerage credits ₹10,000 | ₹375 · You ₹3.75 + credits ₹1.25 | Credits pay 25% · you save ₹16.25 |
+| D · Plain words | ₹5 (₹20 struck) · "Plus a bonus that pays 25% of it for you" · Brokerage bonus ₹10,000 | ₹375 · ₹3.75 with bonus | With the bonus you pay just ₹3.75 |
+| E · Extra 25% off (Figma 4394:28028, built exactly) | A wider 320 × 171 ticket: ₹10 (₹20 struck) · "Until 31st Mar’27" · dashed rule · a 32 square, "Extra 25% Off" over "On your next 3000 orders" · ₹10 struck → ₹7.5. Title "Example: Brokerage pay on 100 orders" | ₹375 · ₹3.75 per order (as Current) | You will save ₹17.5 per order (as Current) |
+|   · Gift icon (E only, 10 Dec) | In Figma's empty square: a 3D gift — Lime (default), Dark, White, Open with a % coin — or L3's flat Redeem icon. It pops in with the foot, then wiggles every few seconds. Filter "Gift icon" / the Lime·Dark·White·Open·Flat switch | | |
+
+A–D use the exact saving, ₹16.25 an order (₹20 − ₹3.75), which also matches the ⓘ sheet; Current keeps Figma's ₹17.5.
+
 ### KYC walkthrough (rewards-04 → kyc-21 → rewards-01 → rewards-05)
 
 For showing the brokerage plan inside KYC (Figma 4375:27294, "Customised brokerage triggered just after PAN
@@ -304,6 +324,17 @@ Same information order in all: what you have now (free orders) → what it's wor
 
 ### Changelog
 
+- 10 Dec — **Final designs** (Figma 535 savings, 575 credits, 576 credits ⓘ sheet) are the default welcome ("Coupon: Final";
+  the earlier coupon, its Credits explained versions and gift icons are under "Coupon: Earlier versions").
+  Savings: ₹10 per order (₹20 struck), "Save ₹10 brokerage on every order"; comparison ₹20 / order vs ₹10 / order,
+  "You will save brokerage of ₹10,000" on the next 1,000 orders. Credits: ₹7.5 (₹20 struck), "Lemonn Brokerage ₹10" and
+  "Extra 25% off on your 3000 orders −₹2.5"; ₹20 / order vs ₹7.5 / order, "₹12,500". Each has its own ticket shape
+  (320 × 156 / 320 × 184). The folder intro, ticket flight, ₹20 → price reveal, counts and the success screen are
+  unchanged. Differences from Figma: Lemonn's "10 / order" (535) shown as ₹10; the ⓘ sheet's savings worked out
+  (₹10, not ₹15; ₹12.5 per order, not ₹12.75).
+
+- 2026-12-10 — New setting Credits explained (Brokerage credits only): A Final price first, B The sum, C Who pays what,
+  D Plain words; Current unchanged and the default.
 - 2026-12-09 — Brokerage savings uses the Credits comparison card: 100-order totals (₹2,000 vs ₹1,500) with the price per
   order under each, other brokers first.
 - 2026-12-09 — KYC walkthrough screenshots switch instantly on a tap (no swipe).
@@ -461,6 +492,178 @@ Same information order in all: what you have now (free orders) → what it's wor
 
 
 ## Source — this flow
+
+### `src/flows/rewards/assets/final/dash.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="280" height="1" viewBox="0 0 280 1" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="Line 1734" opacity="0.2" d="M0 0.5H2M280 0.5H278M6 0.5H10M14 0.5H18M22 0.5H26M30 0.5H34M38 0.5H42M46 0.5H50M54 0.5H58M62 0.5H66M70 0.5H74M78 0.5H82M86 0.5H90M94 0.5H98M102 0.5H106M110 0.5H114M118 0.5H122M126 0.5H130M134 0.5H138M142 0.5H146M150 0.5H154M158 0.5H162M166 0.5H170M174 0.5H178M182 0.5H186M190 0.5H194M198 0.5H202M206 0.5H210M214 0.5H218M222 0.5H226M230 0.5H234M238 0.5H242M246 0.5H250M254 0.5H258M262 0.5H266M270 0.5H274" stroke="#161616" style="stroke:#161616;stroke:color(display-p3 0.0863 0.0863 0.0863);stroke-opacity:1;"/>
+</svg>
+```
+
+### `src/flows/rewards/assets/final/edge-credits.svg`
+
+```tsx
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="184" viewBox="0 0 320 184" preserveAspectRatio="none"><defs><linearGradient id="e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86BE34"/><stop offset="1" stop-color="#557C22"/></linearGradient></defs><path transform="translate(-21.9 -21.9)" d="M323.65 21.9C333.729 21.9 341.9 30.0708 341.9 40.15V109.541C335.404 112.352 330.9 118.481 330.9 125.589C330.9 132.698 335.404 138.826 341.9 141.637V187.65C341.9 197.729 333.729 205.9 323.65 205.9H40.15C30.0708 205.9 21.9 197.729 21.9 187.65V141.509C28.2398 138.643 32.6108 132.592 32.6109 125.589C32.6109 118.587 28.2401 112.534 21.9 109.668V40.15C21.9 30.0708 30.0708 21.9 40.15 21.9H323.65Z" fill="url(#e)" stroke="#8CC21E" stroke-width="1"/></svg>
+```
+
+### `src/flows/rewards/assets/final/edge-savings.svg`
+
+```tsx
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="156" viewBox="0 0 320 156" preserveAspectRatio="none"><defs><linearGradient id="e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86BE34"/><stop offset="1" stop-color="#557C22"/></linearGradient></defs><path transform="translate(-21.9 -21.9)" d="M323.65 21.9C333.729 21.9 341.9 30.0708 341.9 40.15V109.541C335.404 112.352 330.9 118.481 330.9 125.589C330.9 132.698 335.404 138.826 341.9 141.637V159.65C341.9 169.729 333.729 177.9 323.65 177.9H40.15C30.0708 177.9 21.9 169.729 21.9 159.65V141.509C28.2398 138.643 32.6108 132.592 32.6109 125.589C32.6109 118.587 28.2401 112.534 21.9 109.668V40.15C21.9 30.0708 30.0708 21.9 40.15 21.9H323.65Z" fill="url(#e)" stroke="#8CC21E" stroke-width="1"/></svg>
+```
+
+### `src/flows/rewards/assets/final/icon-percent.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame">
+<path id="Vector" d="M7.99994 14.6669C7.73327 14.6669 7.47772 14.6158 7.23327 14.5136C6.98883 14.4114 6.77327 14.2692 6.58661 14.0869C6.26216 13.7625 5.98439 13.5514 5.75327 13.4536C5.52216 13.3558 5.17105 13.3047 4.69994 13.3003C4.14439 13.3003 3.67105 13.1047 3.27994 12.7136C2.88883 12.3225 2.6955 11.8514 2.69994 11.3003C2.69994 10.8336 2.65105 10.4847 2.55327 10.2536C2.4555 10.0225 2.24439 9.74472 1.91994 9.42028C1.72883 9.22917 1.58439 9.01139 1.48661 8.76694C1.38883 8.5225 1.33772 8.26694 1.33327 8.00028C1.32883 7.73361 1.37994 7.47806 1.48661 7.23361C1.59327 6.98917 1.73772 6.77361 1.91994 6.58694C2.23994 6.2625 2.45105 5.98472 2.55327 5.75361C2.6555 5.5225 2.70439 5.17139 2.69994 4.70028C2.69994 4.14472 2.8955 3.67139 3.28661 3.28028C3.67772 2.88917 4.14883 2.69583 4.69994 2.70028C5.16661 2.70028 5.5155 2.65139 5.74661 2.55361C5.97772 2.45583 6.25772 2.24472 6.58661 1.92028C6.77772 1.72917 6.9955 1.58472 7.23994 1.48694C7.48439 1.38917 7.73772 1.33806 7.99994 1.33361C8.26216 1.32917 8.51772 1.37806 8.76661 1.48028C9.0155 1.5825 9.23105 1.72694 9.41327 1.91361C9.73772 2.23361 10.0155 2.44472 10.2466 2.54694C10.4777 2.64917 10.8266 2.69806 11.2933 2.69361C11.8488 2.69361 12.3222 2.88917 12.7133 3.28028C13.1044 3.67139 13.2999 4.14472 13.2999 4.70028C13.2999 5.16694 13.3488 5.51583 13.4466 5.74694C13.5444 5.97806 13.7555 6.25583 14.0799 6.58028C14.2711 6.76694 14.4155 6.9825 14.5133 7.22694C14.6111 7.47139 14.6622 7.72917 14.6666 8.00028C14.6711 8.27139 14.6222 8.52694 14.5199 8.76694C14.4177 9.00694 14.2733 9.22472 14.0866 9.42028C13.7666 9.74028 13.5555 10.0181 13.4533 10.2536C13.3511 10.4892 13.3022 10.8381 13.3066 11.3003C13.3066 11.8558 13.1111 12.3292 12.7199 12.7203C12.3288 13.1114 11.8555 13.3069 11.2999 13.3069C10.8333 13.3069 10.4844 13.3581 10.2533 13.4603C10.0222 13.5625 9.74439 13.7736 9.41994 14.0936C9.23327 14.2847 9.01772 14.4292 8.77327 14.5269C8.52883 14.6247 8.27105 14.6714 7.99994 14.6669ZM9.66661 10.6669C9.94661 10.6669 10.1822 10.5692 10.3733 10.3736C10.5644 10.1781 10.6622 9.9425 10.6666 9.66694C10.6711 9.39139 10.5733 9.15583 10.3733 8.96028C10.1733 8.76472 9.93772 8.66694 9.66661 8.66694C9.3955 8.66694 9.15994 8.76472 8.95994 8.96028C8.75994 9.15583 8.66216 9.39139 8.66661 9.66694C8.67105 9.9425 8.76883 10.1781 8.95994 10.3736C9.15105 10.5692 9.38661 10.6669 9.66661 10.6669ZM5.83327 10.1669C5.96661 10.3003 6.12216 10.3669 6.29994 10.3669C6.47772 10.3669 6.63327 10.3003 6.76661 10.1669L10.1666 6.78028C10.2999 6.64694 10.3666 6.48917 10.3666 6.30694C10.3666 6.12472 10.2999 5.96694 10.1666 5.83361C10.0333 5.70028 9.8755 5.63361 9.69327 5.63361C9.51105 5.63361 9.35327 5.70028 9.21994 5.83361L5.83327 9.23361C5.69994 9.36694 5.63327 9.5225 5.63327 9.70028C5.63327 9.87806 5.69994 10.0336 5.83327 10.1669ZM7.03994 7.04028C7.2355 6.84917 7.33327 6.61361 7.33327 6.33361C7.33327 6.05361 7.2355 5.81806 7.03994 5.62694C6.84439 5.43583 6.60883 5.33806 6.33327 5.33361C6.05772 5.32917 5.82216 5.42694 5.62661 5.62694C5.43105 5.82694 5.33327 6.0625 5.33327 6.33361C5.33327 6.60472 5.43105 6.84028 5.62661 7.04028C5.82216 7.24028 6.05772 7.33806 6.33327 7.33361C6.60883 7.32917 6.84439 7.23139 7.03994 7.04028Z" fill="url(#paint0_linear_0_172)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_172" x1="7.99995" y1="1.33333" x2="7.99995" y2="14.6672" gradientUnits="userSpaceOnUse">
+<stop stop-color="#161616" style="stop-color:#161616;stop-color:color(display-p3 0.0863 0.0863 0.0863);stop-opacity:1;"/>
+<stop offset="1" stop-color="#525252" style="stop-color:#525252;stop-color:color(display-p3 0.3216 0.3216 0.3216);stop-opacity:1;"/>
+</linearGradient>
+</defs>
+</svg>
+```
+
+### `src/flows/rewards/assets/final/icon-rupee.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame">
+<path id="Vector" d="M9.52 11.5C9.64444 11.3889 9.71111 11.2489 9.72 11.08C9.72889 10.9111 9.67333 10.7667 9.55333 10.6467L7.7 8.69333L7.72 8.64667H7.88667C8.48667 8.64667 8.98444 8.46222 9.38 8.09333C9.77556 7.72889 10.0178 7.30222 10.1067 6.81333H10.3933C10.5044 6.81333 10.5956 6.77333 10.6667 6.69333C10.7378 6.61778 10.7733 6.52444 10.7733 6.41333C10.7733 6.30222 10.7356 6.21111 10.66 6.14C10.5844 6.06889 10.4933 6.03333 10.3867 6.03333H10.0867C10.0556 5.86444 9.99778 5.70667 9.91333 5.56C9.82889 5.41333 9.72444 5.26667 9.6 5.12H10.3867C10.4978 5.12 10.5889 5.08 10.66 5C10.7311 4.92 10.7667 4.82444 10.7667 4.71333C10.7667 4.60222 10.7311 4.51111 10.66 4.44C10.5889 4.36889 10.4978 4.33333 10.3867 4.33333H5.72C5.58667 4.33333 5.47333 4.38 5.38 4.47333C5.28222 4.57111 5.23333 4.68444 5.23333 4.81333C5.23333 4.94222 5.28 5.05333 5.37333 5.14667C5.46667 5.23556 5.58 5.28 5.71333 5.28H7.82667C8.11556 5.28 8.35111 5.35111 8.53333 5.49333C8.71556 5.63556 8.84 5.81333 8.90667 6.02667H5.62C5.50889 6.02667 5.41778 6.06667 5.34667 6.14667C5.27556 6.22667 5.23778 6.32222 5.23333 6.43333C5.22889 6.54444 5.26444 6.63556 5.34 6.70667C5.41556 6.77778 5.50667 6.81333 5.61333 6.81333H8.93333C8.86667 7.03556 8.74 7.22667 8.55333 7.38667C8.36667 7.54667 8.11111 7.62667 7.78667 7.62667H6.65333C6.50667 7.62667 6.38222 7.66 6.28 7.72667C6.17333 7.79333 6.09333 7.88667 6.04 8.00667C5.98667 8.12667 5.96889 8.25556 5.98667 8.39333C6.00889 8.52222 6.07111 8.64222 6.17333 8.75333L8.66667 11.4867C8.77778 11.6067 8.91778 11.6667 9.08667 11.6667C9.25556 11.6667 9.4 11.6111 9.52 11.5ZM8 14.6667C7.08 14.6667 6.21333 14.4911 5.4 14.14C4.59111 13.7889 3.88667 13.3133 3.28667 12.7133C2.68667 12.1178 2.21111 11.4133 1.86 10.6C1.50889 9.78667 1.33333 8.92 1.33333 8C1.33333 7.07556 1.50889 6.20889 1.86 5.4C2.21111 4.58667 2.68667 3.88222 3.28667 3.28667C3.88667 2.68222 4.59111 2.20667 5.4 1.86C6.21333 1.50889 7.08 1.33333 8 1.33333C8.92 1.33333 9.78667 1.50889 10.6 1.86C11.4133 2.21111 12.1178 2.68667 12.7133 3.28667C13.3133 3.88667 13.7889 4.59111 14.14 5.4C14.4911 6.20889 14.6667 7.07556 14.6667 8C14.6667 8.92444 14.4911 9.79111 14.14 10.6C13.7889 11.4089 13.3133 12.1133 12.7133 12.7133C12.1133 13.3133 11.4089 13.7889 10.6 14.14C9.79111 14.4911 8.92444 14.6667 8 14.6667Z" fill="url(#paint0_linear_0_29)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_29" x1="8" y1="1.33333" x2="8" y2="14.6667" gradientUnits="userSpaceOnUse">
+<stop stop-color="#161616" style="stop-color:#161616;stop-color:color(display-p3 0.0863 0.0863 0.0863);stop-opacity:1;"/>
+<stop offset="1" stop-color="#525252" style="stop-color:#525252;stop-color:color(display-p3 0.3216 0.3216 0.3216);stop-opacity:1;"/>
+</linearGradient>
+</defs>
+</svg>
+```
+
+### `src/flows/rewards/assets/final/shape-credits.svg`
+
+```tsx
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="184" viewBox="0 0 320 184" preserveAspectRatio="none"><path transform="translate(-21.9 -21.9)" d="M323.65 21.9C333.729 21.9 341.9 30.0708 341.9 40.15V109.541C335.404 112.352 330.9 118.481 330.9 125.589C330.9 132.698 335.404 138.826 341.9 141.637V187.65C341.9 197.729 333.729 205.9 323.65 205.9H40.15C30.0708 205.9 21.9 197.729 21.9 187.65V141.509C28.2398 138.643 32.6108 132.592 32.6109 125.589C32.6109 118.587 28.2401 112.534 21.9 109.668V40.15C21.9 30.0708 30.0708 21.9 40.15 21.9H323.65Z" fill="#000"/></svg>
+```
+
+### `src/flows/rewards/assets/final/shape-savings.svg`
+
+```tsx
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="156" viewBox="0 0 320 156" preserveAspectRatio="none"><path transform="translate(-21.9 -21.9)" d="M323.65 21.9C333.729 21.9 341.9 30.0708 341.9 40.15V109.541C335.404 112.352 330.9 118.481 330.9 125.589C330.9 132.698 335.404 138.826 341.9 141.637V159.65C341.9 169.729 333.729 177.9 323.65 177.9H40.15C30.0708 177.9 21.9 169.729 21.9 159.65V141.509C28.2398 138.643 32.6108 132.592 32.6109 125.589C32.6109 118.587 28.2401 112.534 21.9 109.668V40.15C21.9 30.0708 30.0708 21.9 40.15 21.9H323.65Z" fill="#000"/></svg>
+```
+
+### `src/flows/rewards/assets/final/strike.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="43.8663" height="3.85701" viewBox="0 0 43.8663 3.85701" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="Line 1735" opacity="0.7" d="M0.0424183 2.85791L43.8239 0.9991" stroke-width="2" stroke="#455415" style="stroke:#455415;stroke:color(display-p3 0.2706 0.3294 0.0824);stroke-opacity:1;"/>
+</svg>
+```
+
+### `src/flows/rewards/assets/final/tag-25.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="34.3388" height="14" viewBox="0 0 34.3388 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="Rectangle 36396" d="M0 2C0 0.89543 0.895431 0 2 0H32.3359C33.8627 0 34.8264 1.64166 34.0823 2.97478L28.5005 12.9748C28.1472 13.6078 27.4791 14 26.7542 14H2C0.895429 14 0 13.1046 0 12V2Z" fill="url(#paint0_linear_0_476)"/>
+<defs>
+<linearGradient id="paint0_linear_0_476" x1="20.0664" y1="7.10352" x2="-10.4336" y2="7.10352" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0F9958" style="stop-color:#0F9958;stop-color:color(display-p3 0.0588 0.6000 0.3451);stop-opacity:1;"/>
+<stop offset="1" stop-color="#DEF4EA" style="stop-color:#DEF4EA;stop-color:color(display-p3 0.8706 0.9569 0.9176);stop-opacity:1;"/>
+</linearGradient>
+</defs>
+</svg>
+```
+
+### `src/flows/rewards/assets/final/ticket-credits.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="363.8" height="227.8" viewBox="0 0 363.8 227.8" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Subtract" filter="url(#filter0_d_0_201)">
+<use xlink:href="#stroke0_0_201" fill="#D9D9D9" style="fill:#D9D9D9;fill:color(display-p3 0.8510 0.8510 0.8510);fill-opacity:1;"/>
+<use xlink:href="#stroke0_0_201" fill="url(#paint0_linear_0_201)"/>
+<mask id="stroke1_0_201" fill="white">
+<use xlink:href="#stroke0_0_201"/>
+</mask>
+<path d="M323.65 21.9C333.729 21.9 341.9 30.0708 341.9 40.15V109.541C335.404 112.352 330.9 118.481 330.9 125.589C330.9 132.698 335.404 138.826 341.9 141.637V187.65C341.9 197.729 333.729 205.9 323.65 205.9H40.15C30.0708 205.9 21.9 197.729 21.9 187.65V141.509C28.2398 138.643 32.6108 132.592 32.6109 125.589C32.6109 118.587 28.2401 112.534 21.9 109.668V40.15C21.9 30.0708 30.0708 21.9 40.15 21.9H323.65Z" stroke-width="2" stroke="#BDE931" style="stroke:#BDE931;stroke:color(display-p3 0.7412 0.9137 0.1922);stroke-opacity:1;" mask="url(#stroke1_0_201)"/>
+</g>
+<defs>
+<filter id="filter0_d_0_201" x="0" y="0" width="363.8" height="227.8" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="10.95"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.12 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_201"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_201" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_0_201" x1="181.9" y1="21.8999" x2="190.539" y2="209.359" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" style="stop-color:white;stop-opacity:1;"/>
+<stop offset="1" stop-color="#A9DD7C" style="stop-color:#A9DD7C;stop-color:color(display-p3 0.6627 0.8667 0.4863);stop-opacity:1;"/>
+</linearGradient>
+<path id="stroke0_0_201" d="M323.65 21.9C333.729 21.9 341.9 30.0708 341.9 40.15V109.541C335.404 112.352 330.9 118.481 330.9 125.589C330.9 132.698 335.404 138.826 341.9 141.637V187.65C341.9 197.729 333.729 205.9 323.65 205.9H40.15C30.0708 205.9 21.9 197.729 21.9 187.65V141.509C28.2398 138.643 32.6108 132.592 32.6109 125.589C32.6109 118.587 28.2401 112.534 21.9 109.668V40.15C21.9 30.0708 30.0708 21.9 40.15 21.9H323.65Z"/>
+</defs>
+</svg>
+```
+
+### `src/flows/rewards/assets/final/ticket-savings.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="363.8" height="199.8" viewBox="0 0 363.8 199.8" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Subtract" filter="url(#filter0_d_0_35)">
+<use xlink:href="#stroke0_0_35" fill="#D9D9D9" style="fill:#D9D9D9;fill:color(display-p3 0.8510 0.8510 0.8510);fill-opacity:1;"/>
+<use xlink:href="#stroke0_0_35" fill="url(#paint0_linear_0_35)"/>
+<mask id="stroke1_0_35" fill="white">
+<use xlink:href="#stroke0_0_35"/>
+</mask>
+<path d="M323.65 21.9C333.729 21.9 341.9 30.0708 341.9 40.15V109.541C335.404 112.352 330.9 118.481 330.9 125.589C330.9 132.698 335.404 138.826 341.9 141.637V159.65C341.9 169.729 333.729 177.9 323.65 177.9H40.15C30.0708 177.9 21.9 169.729 21.9 159.65V141.509C28.2398 138.643 32.6108 132.592 32.6109 125.589C32.6109 118.587 28.2401 112.534 21.9 109.668V40.15C21.9 30.0708 30.0708 21.9 40.15 21.9H323.65Z" stroke-width="2" stroke="#BDE931" style="stroke:#BDE931;stroke:color(display-p3 0.7412 0.9137 0.1922);stroke-opacity:1;" mask="url(#stroke1_0_35)"/>
+</g>
+<defs>
+<filter id="filter0_d_0_35" x="0" y="0" width="363.8" height="199.8" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="10.95"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.12 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_35"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_35" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_0_35" x1="181.9" y1="21.8999" x2="190.539" y2="209.359" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" style="stop-color:white;stop-opacity:1;"/>
+<stop offset="1" stop-color="#A9DD7C" style="stop-color:#A9DD7C;stop-color:color(display-p3 0.6627 0.8667 0.4863);stop-opacity:1;"/>
+</linearGradient>
+<path id="stroke0_0_35" d="M323.65 21.9C333.729 21.9 341.9 30.0708 341.9 40.15V109.541C335.404 112.352 330.9 118.481 330.9 125.589C330.9 132.698 335.404 138.826 341.9 141.637V159.65C341.9 169.729 333.729 177.9 323.65 177.9H40.15C30.0708 177.9 21.9 169.729 21.9 159.65V141.509C28.2398 138.643 32.6108 132.592 32.6109 125.589C32.6109 118.587 28.2401 112.534 21.9 109.668V40.15C21.9 30.0708 30.0708 21.9 40.15 21.9H323.65Z"/>
+</defs>
+</svg>
+```
+
+### `src/flows/rewards/assets/gift/gift-dark.svg`
+
+```tsx
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><ellipse cx="32" cy="58" rx="19" ry="3.6" fill="#000" opacity=".16"/><polygon points="10,30 32,41 32,59 10,48" fill="#262626" /><polygon points="32,41 54,30 54,48 32,59" fill="#161616" /><polygon points="19,34.5 23,36.5 23,54.5 19,52.5" fill="#BDE931" /><polygon points="41,36.5 45,34.5 45,52.5 41,54.5" fill="#94C21A" /><g><polygon points="7,26 32,38.5 32,44 7,31.5" fill="#262626" /><polygon points="32,38.5 57,26 57,31.5 32,44" fill="#161616" /><polygon points="18,31.5 22,33.5 22,39 18,37" fill="#BDE931" /><polygon points="42,33.5 46,31.5 46,37 42,39" fill="#94C21A" /><polygon points="7,26 32,13.5 57,26 32,38.5" fill="#4A4A4A" /><polygon points="18,31.5 43,19 47,21 22,33.5" fill="#D4ED83" /><polygon points="42,33.5 17,21 21,19 46,31.5" fill="#D4ED83" /><polygon points="11,26.5 32,16 36,18 15,28.5" fill="#fff" opacity=".35"/><ellipse cx="24.5" cy="21" rx="8" ry="4.6" transform="rotate(-28 24.5 21)" fill="#E4F7A1"/><ellipse cx="39.5" cy="21" rx="8" ry="4.6" transform="rotate(28 39.5 21)" fill="#E4F7A1"/><ellipse cx="25.5" cy="21.5" rx="4" ry="2" transform="rotate(-28 25.5 21.5)" fill="#A6D51F"/><ellipse cx="38.5" cy="21.5" rx="4" ry="2" transform="rotate(28 38.5 21.5)" fill="#A6D51F"/><ellipse cx="32" cy="25" rx="3.6" ry="2.8" fill="#A6D51F"/></g></svg>
+```
+
+### `src/flows/rewards/assets/gift/gift-lime.svg`
+
+```tsx
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><ellipse cx="32" cy="58" rx="19" ry="3.6" fill="#000" opacity=".16"/><polygon points="10,30 32,41 32,59 10,48" fill="#B6DE45" /><polygon points="32,41 54,30 54,48 32,59" fill="#8CBF1E" /><polygon points="19,34.5 23,36.5 23,54.5 19,52.5" fill="#353F14" /><polygon points="41,36.5 45,34.5 45,52.5 41,54.5" fill="#262E0D" /><g><polygon points="7,26 32,38.5 32,44 7,31.5" fill="#B6DE45" /><polygon points="32,38.5 57,26 57,31.5 32,44" fill="#8CBF1E" /><polygon points="18,31.5 22,33.5 22,39 18,37" fill="#353F14" /><polygon points="42,33.5 46,31.5 46,37 42,39" fill="#262E0D" /><polygon points="7,26 32,13.5 57,26 32,38.5" fill="#E4F7A1" /><polygon points="18,31.5 43,19 47,21 22,33.5" fill="#3F4C17" /><polygon points="42,33.5 17,21 21,19 46,31.5" fill="#3F4C17" /><polygon points="11,26.5 32,16 36,18 15,28.5" fill="#fff" opacity=".35"/><ellipse cx="24.5" cy="21" rx="8" ry="4.6" transform="rotate(-28 24.5 21)" fill="#4A5A1A"/><ellipse cx="39.5" cy="21" rx="8" ry="4.6" transform="rotate(28 39.5 21)" fill="#4A5A1A"/><ellipse cx="25.5" cy="21.5" rx="4" ry="2" transform="rotate(-28 25.5 21.5)" fill="#262E0D"/><ellipse cx="38.5" cy="21.5" rx="4" ry="2" transform="rotate(28 38.5 21.5)" fill="#262E0D"/><ellipse cx="32" cy="25" rx="3.6" ry="2.8" fill="#262E0D"/></g></svg>
+```
+
+### `src/flows/rewards/assets/gift/gift-open.svg`
+
+```tsx
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-8 -8 72 72"><ellipse cx="32" cy="58" rx="19" ry="3.6" fill="#000" opacity=".16"/><polygon points="10,30 32,41 32,59 10,48" fill="#B6DE45" /><polygon points="32,41 54,30 54,48 32,59" fill="#8CBF1E" /><polygon points="19,34.5 23,36.5 23,54.5 19,52.5" fill="#353F14" /><polygon points="41,36.5 45,34.5 45,52.5 41,54.5" fill="#262E0D" /><polygon points="10,30 32,19 54,30 32,41" fill="#262E0D" /><g transform="translate(-9 -13) rotate(-22 32 26)"><polygon points="7,26 32,38.5 32,44 7,31.5" fill="#B6DE45" /><polygon points="32,38.5 57,26 57,31.5 32,44" fill="#8CBF1E" /><polygon points="18,31.5 22,33.5 22,39 18,37" fill="#353F14" /><polygon points="42,33.5 46,31.5 46,37 42,39" fill="#262E0D" /><polygon points="7,26 32,13.5 57,26 32,38.5" fill="#E4F7A1" /><polygon points="18,31.5 43,19 47,21 22,33.5" fill="#3F4C17" /><polygon points="42,33.5 17,21 21,19 46,31.5" fill="#3F4C17" /><polygon points="11,26.5 32,16 36,18 15,28.5" fill="#fff" opacity=".35"/><ellipse cx="24.5" cy="21" rx="8" ry="4.6" transform="rotate(-28 24.5 21)" fill="#4A5A1A"/><ellipse cx="39.5" cy="21" rx="8" ry="4.6" transform="rotate(28 39.5 21)" fill="#4A5A1A"/><ellipse cx="25.5" cy="21.5" rx="4" ry="2" transform="rotate(-28 25.5 21.5)" fill="#262E0D"/><ellipse cx="38.5" cy="21.5" rx="4" ry="2" transform="rotate(28 38.5 21.5)" fill="#262E0D"/><ellipse cx="32" cy="25" rx="3.6" ry="2.8" fill="#262E0D"/></g><g transform="translate(0 -1)"><circle cx="32" cy="22" r="10" fill="#F5C542"/><circle cx="32" cy="22" r="10" fill="none" stroke="#C9921A" stroke-width="1.6"/><circle cx="32" cy="22" r="7.4" fill="#FFD866"/><text x="32" y="26.2" font-family="Manrope,Arial,sans-serif" font-weight="800" font-size="11" text-anchor="middle" fill="#8A5B07">%</text></g></svg>
+```
+
+### `src/flows/rewards/assets/gift/gift-white.svg`
+
+```tsx
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><ellipse cx="32" cy="58" rx="19" ry="3.6" fill="#000" opacity=".16"/><polygon points="10,30 32,41 32,59 10,48" fill="#EEF2E6" /><polygon points="32,41 54,30 54,48 32,59" fill="#D5DCC8" /><polygon points="19,34.5 23,36.5 23,54.5 19,52.5" fill="#A6D51F" /><polygon points="41,36.5 45,34.5 45,52.5 41,54.5" fill="#86B314" /><g><polygon points="7,26 32,38.5 32,44 7,31.5" fill="#EEF2E6" /><polygon points="32,38.5 57,26 57,31.5 32,44" fill="#D5DCC8" /><polygon points="18,31.5 22,33.5 22,39 18,37" fill="#A6D51F" /><polygon points="42,33.5 46,31.5 46,37 42,39" fill="#86B314" /><polygon points="7,26 32,13.5 57,26 32,38.5" fill="#FFFFFF" /><polygon points="18,31.5 43,19 47,21 22,33.5" fill="#C3EE4A" /><polygon points="42,33.5 17,21 21,19 46,31.5" fill="#C3EE4A" /><polygon points="11,26.5 32,16 36,18 15,28.5" fill="#fff" opacity=".35"/><ellipse cx="24.5" cy="21" rx="8" ry="4.6" transform="rotate(-28 24.5 21)" fill="#D4ED83"/><ellipse cx="39.5" cy="21" rx="8" ry="4.6" transform="rotate(28 39.5 21)" fill="#D4ED83"/><ellipse cx="25.5" cy="21.5" rx="4" ry="2" transform="rotate(-28 25.5 21.5)" fill="#86B314"/><ellipse cx="38.5" cy="21.5" rx="4" ry="2" transform="rotate(28 38.5 21.5)" fill="#86B314"/><ellipse cx="32" cy="25" rx="3.6" ry="2.8" fill="#86B314"/></g></svg>
+```
 
 ### `src/flows/rewards/assets/kyc-demo/kyc-1.jpg`
 
@@ -2734,6 +2937,14 @@ K��l��9́&t"�z�D'JъZ��ͨC ;
 </svg>
 ```
 
+### `src/flows/rewards/assets/mine/ticket-dash.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="280" height="1" viewBox="0 0 280 1" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="Line 1734" opacity="0.2" d="M0 0.5H2M280 0.5H278M6 0.5H10M14 0.5H18M22 0.5H26M30 0.5H34M38 0.5H42M46 0.5H50M54 0.5H58M62 0.5H66M70 0.5H74M78 0.5H82M86 0.5H90M94 0.5H98M102 0.5H106M110 0.5H114M118 0.5H122M126 0.5H130M134 0.5H138M142 0.5H146M150 0.5H154M158 0.5H162M166 0.5H170M174 0.5H178M182 0.5H186M190 0.5H194M198 0.5H202M206 0.5H210M214 0.5H218M222 0.5H226M230 0.5H234M238 0.5H242M246 0.5H250M254 0.5H258M262 0.5H266M270 0.5H274" stroke="#161616" style="stroke:#161616;stroke:color(display-p3 0.0863 0.0863 0.0863);stroke-opacity:1;"/>
+</svg>
+```
+
 ### `src/flows/rewards/assets/mine/ticket-edge.svg`
 
 ```tsx
@@ -2744,6 +2955,49 @@ K��l��9́&t"�z�D'JъZ��ͨC ;
 
 ```tsx
 <svg xmlns="http://www.w3.org/2000/svg" width="292" height="182" viewBox="0 0 292 182" preserveAspectRatio="none"><path transform="translate(-21.9 -21.9)" d="M295.65 21.9C305.729 21.9 313.9 30.0708 313.9 40.15V97.7027C308.104 100.752 304.152 106.82 304.152 113.81C304.152 120.8 308.104 126.868 313.9 129.918V185.65C313.9 195.729 305.729 203.9 295.65 203.9H40.15C30.0708 203.9 21.9 195.729 21.9 185.65V130.352C28.1747 127.473 32.5317 121.15 32.5318 113.81C32.5318 106.471 28.175 100.146 21.9 97.2672V40.15C21.9 30.0708 30.0708 21.9 40.15 21.9H295.65Z" fill="#000"/></svg>
+```
+
+### `src/flows/rewards/assets/mine/ticket-wide-edge.svg`
+
+```tsx
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="171" viewBox="0 0 320 171" preserveAspectRatio="none"><defs><linearGradient id="e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86BE34"/><stop offset="1" stop-color="#557C22"/></linearGradient></defs><path transform="translate(-21.9 -21.9)" d="M323.65 21.9C333.729 21.9 341.9 30.0708 341.9 40.15V111.989C335.404 114.8 330.9 120.929 330.9 128.038C330.9 135.146 335.404 141.274 341.9 144.086V174.65C341.9 184.729 333.729 192.9 323.65 192.9H40.15C30.0708 192.9 21.9 184.729 21.9 174.65V143.958C28.2398 141.091 32.6107 135.04 32.6109 128.038C32.6109 121.035 28.2402 114.982 21.9 112.116V40.15C21.9 30.0708 30.0708 21.9 40.15 21.9H323.65Z" fill="url(#e)" stroke="#8CC21E" stroke-width="1"/></svg>
+```
+
+### `src/flows/rewards/assets/mine/ticket-wide-shape.svg`
+
+```tsx
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="171" viewBox="0 0 320 171" preserveAspectRatio="none"><path transform="translate(-21.9 -21.9)" d="M323.65 21.9C333.729 21.9 341.9 30.0708 341.9 40.15V111.989C335.404 114.8 330.9 120.929 330.9 128.038C330.9 135.146 335.404 141.274 341.9 144.086V174.65C341.9 184.729 333.729 192.9 323.65 192.9H40.15C30.0708 192.9 21.9 184.729 21.9 174.65V143.958C28.2398 141.091 32.6107 135.04 32.6109 128.038C32.6109 121.035 28.2402 114.982 21.9 112.116V40.15C21.9 30.0708 30.0708 21.9 40.15 21.9H323.65Z" fill="#000"/></svg>
+```
+
+### `src/flows/rewards/assets/mine/ticket-wide.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="363.8" height="214.8" viewBox="0 0 363.8 214.8" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Subtract" filter="url(#filter0_d_0_223)">
+<use xlink:href="#stroke0_0_223" fill="#D9D9D9" style="fill:#D9D9D9;fill:color(display-p3 0.8510 0.8510 0.8510);fill-opacity:1;"/>
+<use xlink:href="#stroke0_0_223" fill="url(#paint0_linear_0_223)"/>
+<mask id="stroke1_0_223" fill="white">
+<use xlink:href="#stroke0_0_223"/>
+</mask>
+<path d="M323.65 21.9C333.729 21.9 341.9 30.0708 341.9 40.15V111.989C335.404 114.8 330.9 120.929 330.9 128.038C330.9 135.146 335.404 141.274 341.9 144.086V174.65C341.9 184.729 333.729 192.9 323.65 192.9H40.15C30.0708 192.9 21.9 184.729 21.9 174.65V143.958C28.2398 141.091 32.6107 135.04 32.6109 128.038C32.6109 121.035 28.2402 114.982 21.9 112.116V40.15C21.9 30.0708 30.0708 21.9 40.15 21.9H323.65Z" stroke-width="2" stroke="#BDE931" style="stroke:#BDE931;stroke:color(display-p3 0.7412 0.9137 0.1922);stroke-opacity:1;" mask="url(#stroke1_0_223)"/>
+</g>
+<defs>
+<filter id="filter0_d_0_223" x="0" y="0" width="363.8" height="214.8" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="10.95"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.12 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_223"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_223" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_0_223" x1="181.9" y1="21.8999" x2="190.539" y2="209.359" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" style="stop-color:white;stop-opacity:1;"/>
+<stop offset="1" stop-color="#A9DD7C" style="stop-color:#A9DD7C;stop-color:color(display-p3 0.6627 0.8667 0.4863);stop-opacity:1;"/>
+</linearGradient>
+<path id="stroke0_0_223" d="M323.65 21.9C333.729 21.9 341.9 30.0708 341.9 40.15V111.989C335.404 114.8 330.9 120.929 330.9 128.038C330.9 135.146 335.404 141.274 341.9 144.086V174.65C341.9 184.729 333.729 192.9 323.65 192.9H40.15C30.0708 192.9 21.9 184.729 21.9 174.65V143.958C28.2398 141.091 32.6107 135.04 32.6109 128.038C32.6109 121.035 28.2402 114.982 21.9 112.116V40.15C21.9 30.0708 30.0708 21.9 40.15 21.9H323.65Z"/>
+</defs>
+</svg>
 ```
 
 ### `src/flows/rewards/assets/mine/ticket.svg`
@@ -3030,7 +3284,32 @@ export function RestartPill({ onRestart }: { onRestart: () => void }) {
   "mine.redirectProgress": "Opening KYC",
   "mine.unwrapping": "Unwrapping\nthe best brokerage plan for you",
   "demo.shotsLabel": "KYC so far — tap for the next step",
-  "demo.personalLabel": "KYC: confirm your personal details"
+  "demo.personalLabel": "KYC: confirm your personal details",
+  "mine.cv.payLabel": "You pay per order",
+  "mine.fin.saveEvery": "brokerage on every order",
+  "mine.fin.saveEveryBold": "Save {amount}",
+  "mine.fin.lemonn": "Lemonn Brokerage",
+  "mine.fin.extra": "Extra {share}%",
+  "mine.fin.extraOn": "off on your {orders} orders",
+  "mine.fin.perOrder": "/ order",
+  "mine.fin.saveOf": "You will save brokerage of",
+  "mine.fin.howDiscount": "Extra brokerage discount",
+  "mine.cv.untilTag": "Until {date}",
+  "mine.cv.extraTag": "Extra {share}% Off",
+  "mine.cv.extraOrders": "On your next {orders} orders",
+  "mine.cv.extraPayPre": "Example: Brokerage pay on",
+  "mine.cv.priceLine": "{base} brokerage, {share}% paid by your credits",
+  "mine.cv.stepsLine": "{base} − {credit} from credits = {pay}",
+  "mine.cv.splitLine": "Your credits pay {credit} of every order",
+  "mine.cv.plainLine": "Plus a bonus that pays {share}% of it for you",
+  "mine.cv.footCredits": "Your brokerage credits",
+  "mine.cv.footPlain": "Brokerage bonus",
+  "mine.cv.subSteps": "{amount} after credits",
+  "mine.cv.subSplit": "You {pay} + credits {credit}",
+  "mine.cv.subPlain": "{amount} with bonus",
+  "mine.cv.stripSave": "You save {amount} on every order",
+  "mine.cv.stripSplit": "Credits pay {share}% · you save {amount}",
+  "mine.cv.stripPlain": "With the bonus you pay just {amount}"
 }
 ```
 
@@ -3084,6 +3363,16 @@ export const creditPlan = {
   validTill: '31 Mar 2027',
   validTillShort: '31st Mar’27',
 }
+/** Credits explained, E (the design's own version, Figma 4394:28028, 10 Dec): ₹10 an order instead of ₹20, and an extra
+ *  25% off (₹10 → ₹7.5) on the next 3,000 orders. The comparison under it stays as in Current (₹375 / ₹3.75). */
+export const extraPlan = { perOrder: 10, orders: 3000 }
+/** The final welcome (Figma 535 savings, 575 credits, 576 the credits ⓘ sheet — 10 Dec). Brokerage savings: ₹10 an
+ *  order instead of ₹20. Brokerage credits: ₹10 an order (Lemonn brokerage) and an extra 25% off on the next 3,000 orders
+ *  (−₹2.5) → ₹7.5. The comparison is per order (₹20 vs ₹10 / ₹7.5) and the saving over the next 1,000 orders:
+ *  ₹10,000 / ₹12,500. */
+export const finalPlan = { perOrder: 10, extraShare: 0.25, extraOrders: 3000, compareOrders: 1000 }
+/** What the user pays per order on the final welcome, per reward. */
+export const finalPay = (free: boolean) => (free ? finalPlan.perOrder : finalPlan.perOrder * (1 - finalPlan.extraShare))
 export const creditPerOrder = creditPlan.perOrder * creditPlan.creditShare
 export const creditYouPay = creditPlan.perOrder - creditPerOrder
 /** The saving per order as the design shows it (Figma 530: "You will save ₹17.5 per order"). FLAG: ₹20 − ₹3.75 is
@@ -3196,12 +3485,17 @@ import { useFlowOption } from '../../shared/prototype'
 import type { Flow, Go } from '../types'
 import { Brokerage, type Version } from './screens/Brokerage'
 import { KycPersonal, KycShots } from './screens/KycDemo'
-import { MyDesigns } from './screens/MyDesigns'
+import { MyDesigns, type CreditsCopy, type GiftLook } from './screens/MyDesigns'
 import type { Reward } from './screens/Welcome'
 
 const VERSION = { id: 'version', default: 'v1' }
 const REWARD = { id: 'reward', default: 'waiver' } // Brokerage credits first (design ask, 9 Dec)
 const REPLAY = { id: 'replay', default: '0' }
+const CREDITS = { id: 'creditsCopy', default: 'now' }
+const GIFT = { id: 'giftIcon', default: 'lime' }
+/** 10 Dec: the final designs (Figma 535 savings, 575 credits, 576 ⓘ) are the default; the earlier coupon (with its
+ *  Credits explained versions and gift icons) stays one tap away. */
+const COUPON = { id: 'couponLook', default: 'final' }
 
 /** The welcome for the reward picked in the panel (or beside the phone): the final version, V3 from the user's own
  *  designs with the Apple Card folder (9 Dec). The other welcomes (the one built here, D1, D2, V3's other envelopes)
@@ -3210,7 +3504,10 @@ function WelcomePage({ go, alone = false }: { go: Go; alone?: boolean }) {
   const reward = useFlowOption('rewards', REWARD.id, REWARD.default) as Reward
   // Replay (settings / beside the phone): each tap stores a new value; the new key plays the welcome again from the start.
   const replay = useFlowOption('rewards', REPLAY.id, REPLAY.default)
-  return <MyDesigns key={`${reward}-${replay}`} design="v3" reward={reward} v3Envelope="folder" onClose={() => go('rewards-02')} onStart={alone ? () => {} : () => go('rewards-05')} />
+  const credits = useFlowOption('rewards', CREDITS.id, CREDITS.default) as CreditsCopy
+  const gift = useFlowOption('rewards', GIFT.id, GIFT.default) as GiftLook
+  const final = useFlowOption('rewards', COUPON.id, COUPON.default) === 'final'
+  return <MyDesigns key={`${reward}-${replay}-${credits}-${gift}-${final}`} design="v3" reward={reward} v3Envelope="folder" credits={credits} gift={gift} final={final} onClose={() => go('rewards-02')} onStart={alone ? () => {} : () => go('rewards-05')} />
 }
 
 /** The Brokerage page in the version picked in the panel (or beside the phone). */
@@ -3241,6 +3538,52 @@ export const rewards: Flow = {
       floatOn: ['rewards-01', 'rewards-06'],
       floatPicker: 'dropdown', // the floating filters as dropdowns (8 Dec, the user: they didn't all fit)
       quickSwitch: { on: ['rewards-01', 'rewards-06'], values: [{ value: 'free', label: 'Brokerage savings', short: 'Savings' }, { value: 'waiver', label: 'Brokerage credits', short: 'Credits' }], spot: { side: 'right', y: 0.835 } },
+    },
+    {
+      id: COUPON.id,
+      label: 'Coupon',
+      group: 'Welcome reward',
+      values: [
+        { value: 'final', label: 'Final (Figma 535 / 575)' },
+        { value: 'earlier', label: 'Earlier versions' },
+      ],
+      default: COUPON.default,
+      floatOn: ['rewards-01', 'rewards-06'],
+      floatPicker: 'dropdown',
+    },
+    {
+      id: CREDITS.id,
+      label: 'Credits explained',
+      group: 'Welcome reward',
+      // 10 Dec: "two discounts at once is too much" — ways to explain brokerage credits more simply. Same flow, same coupon
+      // and comparison; only what the words and figures lead with changes. Current stays the default.
+      values: [
+        { value: 'now', label: 'Current' },
+        { value: 'price', label: 'A · Final price first' },
+        { value: 'steps', label: 'B · The sum' },
+        { value: 'split', label: 'C · Who pays what' },
+        { value: 'plain', label: 'D · Plain words (bonus)' },
+        // 10 Dec: the design's own version (Figma 4394:28028), built exactly: ₹10 per order, and "Extra 25% Off · On your
+        // next 3000 orders" with ₹10 → ₹7.5 on the coupon's foot.
+        { value: 'extra', label: 'E · Extra 25% off (Figma)' },
+      ],
+      default: CREDITS.default,
+      showIf: { reward: ['waiver'], couponLook: ['earlier'] },
+      floatOn: ['rewards-01', 'rewards-06'],
+      floatPicker: 'dropdown',
+      quickSwitch: { on: ['rewards-01', 'rewards-06'], values: [{ value: 'now', label: 'Current', short: 'Now' }, { value: 'price', label: 'A · Final price first', short: 'A' }, { value: 'steps', label: 'B · The sum', short: 'B' }, { value: 'split', label: 'C · Who pays what', short: 'C' }, { value: 'plain', label: 'D · Plain words (bonus)', short: 'D' }, { value: 'extra', label: 'E · Extra 25% off (Figma)', short: 'E' }], spot: { side: 'right', y: 0.775 } },
+    },
+    {
+      id: GIFT.id,
+      label: 'Gift icon',
+      group: 'Welcome reward',
+      // 10 Dec: "place a gift icon, it can be in 3D" — on E's coupon foot, in Figma's empty square.
+      values: [{ value: 'lime', label: '3D gift · Lime' }, { value: 'dark', label: '3D gift · Dark' }, { value: 'white', label: '3D gift · White' }, { value: 'open', label: '3D gift · Open, % coin' }, { value: 'flat', label: 'Flat icon (L3)' }],
+      default: GIFT.default,
+      showIf: { reward: ['waiver'], couponLook: ['earlier'], creditsCopy: ['extra'] },
+      floatOn: ['rewards-01', 'rewards-06'],
+      floatPicker: 'dropdown',
+      quickSwitch: { on: ['rewards-01', 'rewards-06'], values: [{ value: 'lime', label: '3D gift · Lime', short: 'Lime' }, { value: 'dark', label: '3D gift · Dark', short: 'Dark' }, { value: 'white', label: '3D gift · White', short: 'White' }, { value: 'open', label: '3D gift · Open, % coin', short: 'Open' }, { value: 'flat', label: 'Flat icon (L3)', short: 'Flat' }], spot: { side: 'right', y: 0.715 } },
     },
     {
       id: VERSION.id,
@@ -5870,9 +6213,9 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
 @keyframes confFlutter { from { scale: 1 1; } to { scale: 0.25 1; } }
 @keyframes confFront { to { z-index: 1; } }
 @keyframes wasIntro {
-  0% { opacity: 0; transform: translate(calc((24 - var(--wx)) * var(--u)), calc(-27 * var(--u))) scale(2.4); }
-  12% { opacity: 1; transform: translate(calc((24 - var(--wx)) * var(--u)), calc(-27 * var(--u))) scale(2.4); animation-timing-function: var(--l3-motion-easing-standard); }
-  52% { opacity: 1; transform: translate(calc((24 - var(--wx)) * var(--u)), calc(-27 * var(--u))) scale(2.4); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+  0% { opacity: 0; transform: translate(calc((var(--px, 24) - var(--wx)) * var(--u)), calc(var(--wy, -27) * var(--u))) scale(var(--ws, 2.4)); }
+  12% { opacity: 1; transform: translate(calc((var(--px, 24) - var(--wx)) * var(--u)), calc(var(--wy, -27) * var(--u))) scale(var(--ws, 2.4)); animation-timing-function: var(--l3-motion-easing-standard); }
+  52% { opacity: 1; transform: translate(calc((var(--px, 24) - var(--wx)) * var(--u)), calc(var(--wy, -27) * var(--u))) scale(var(--ws, 2.4)); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
   100% { opacity: 0.8; transform: translate(0, 0) scale(1); }
 }
 @keyframes tuckIn {
@@ -5957,7 +6300,7 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
 }
 
 @keyframes wasOut {
-  from { opacity: 1; transform: translate(calc((24 - var(--wx)) * var(--u)), calc(-27 * var(--u))) scale(2.4); }
+  from { opacity: 1; transform: translate(calc((var(--px, 24) - var(--wx)) * var(--u)), calc(var(--wy, -27) * var(--u))) scale(var(--ws, 2.4)); }
   to { opacity: 0.8; transform: translate(0, 0) scale(1); }
 }
 
@@ -6420,6 +6763,313 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
 .sheetDock.sheetDock {
   padding-bottom: calc(var(--l3-spacing-16) + var(--os-inset-bottom, 0px));
 }
+
+/* ---- Credits explained E (Figma 4394:28028): the wider, lower ticket, 320 × 171 — the whole content width ----
+   Positions in Figma pixels of that box × --u (100cqi / 320). */
+.ticketWrap[data-shape='wide'] {
+  width: 100%;
+  aspect-ratio: 320 / 171;
+}
+
+.ticketWrap[data-shape='wide'] .tilt3d {
+  --u: calc(100cqi / 320);
+}
+
+.ticketWrap[data-shape='wide'] .ticketArt {
+  inset: -12.81% -6.84%;
+  width: 113.69%;
+  height: 125.61%;
+}
+
+.ticketWrap[data-shape='wide'] .tLabel {
+  left: calc(20 * var(--u));
+  top: calc(20 * var(--u));
+}
+
+.ticketWrap[data-shape='wide'] .ticket .tTag.tTag {
+  right: calc(20 * var(--u));
+  top: calc(19 * var(--u));
+}
+
+.ticketWrap[data-shape='wide'] .tBig {
+  left: calc(20 * var(--u));
+  top: calc(36 * var(--u));
+}
+
+.ticketWrap[data-shape='wide'] .tWas {
+  top: calc(65 * var(--u));
+  --px: 20; /* the price's left here, where ₹20 starts */
+}
+
+/* Figma Line 1734: the dashed rule, 280 wide (2 on, 4 off, charcoal at 20 %). */
+.tDash {
+  left: calc(20 * var(--u));
+  top: calc(105.6 * var(--u));
+  width: calc(280 * var(--u));
+  height: 1px;
+  max-width: none;
+  transform-origin: left;
+  animation: grow 600ms 1050ms var(--ease-out) both;
+}
+
+/* The foot: a 32 square (white at 50 %, as in Figma), then "Extra 25% Off" over "On your next 3000 orders". */
+.tExtra {
+  left: calc(20 * var(--u));
+  top: calc(120 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  animation: riseIn 500ms 1150ms var(--ease-out) both;
+}
+
+.tExtraArt {
+  flex: none;
+  width: calc(32 * var(--u));
+  height: calc(32 * var(--u));
+  border-radius: calc(4 * var(--u));
+  background: color-mix(in srgb, var(--l3-base-neutral-white-base) 50%, transparent);
+}
+
+/* The gift in it (design ask, 10 Dec): a 3D box a little bigger than the square, so it sits proud of it; it pops in as the
+   foot rises, then wiggles now and then. */
+.tExtraArt {
+  display: grid;
+  place-items: center;
+  overflow: visible;
+  color: var(--l3-base-hue-brand-lemonn-900);
+}
+
+.tGift {
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  max-width: none;
+  margin-top: calc(-4 * var(--u));
+  filter: drop-shadow(0 calc(1 * var(--u)) calc(1.5 * var(--u)) color-mix(in srgb, var(--l3-base-hue-brand-lemonn-900) 35%, transparent));
+  transform-origin: 50% 85%;
+  animation:
+    pop 500ms 1300ms var(--spring) both,
+    giftWiggle 3200ms 2600ms ease-in-out infinite;
+}
+
+.tExtraArt[data-gift='flat'] :global(svg),
+.tExtraArt[data-gift='flat'] > * {
+  animation: pop 500ms 1300ms var(--spring) both;
+}
+
+@keyframes giftWiggle {
+  0%, 70%, 100% { rotate: 0deg; translate: 0 0; }
+  75% { rotate: -8deg; translate: 0 calc(-2 * var(--u)); }
+  82% { rotate: 7deg; translate: 0 calc(-2 * var(--u)); }
+  89% { rotate: -4deg; translate: 0 0; }
+  95% { rotate: 2deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tGift { animation: none; }
+}
+
+.tExtraText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(4 * var(--u));
+  font: var(--l3-text-label-12);
+  font-size: calc(12 * var(--u));
+  line-height: calc(16 * var(--u));
+}
+
+/* Figma "L3: Tags" at 91.25 %: 15 high, 3.65 + 1.825 each side, 9.125 type on 10.95, the dark lime. */
+.ticket .tExtraTag.tExtraTag {
+  --tag-height: calc(15 * var(--u));
+  --tag-padding-inline: calc(3.65 * var(--u));
+  --tag-label-padding: calc(1.825 * var(--u));
+  display: inline-flex;
+  align-items: center;
+  height: calc(15 * var(--u));
+  min-height: 0;
+  width: max-content;
+  max-width: none;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-base-hue-brand-lemonn-900);
+  color: var(--l3-base-neutral-white-base);
+  text-shadow: none;
+}
+
+.ticket .tExtraTag.tExtraTag span {
+  font-size: calc(9.125 * var(--u));
+  line-height: calc(10.95 * var(--u));
+  white-space: nowrap;
+}
+
+/* ₹10 struck, then ₹7.5 — on the foot's right, 20 in from the edge. */
+.tExtraPrice {
+  right: calc(20 * var(--u));
+  top: calc(135 * var(--u));
+  display: flex;
+  align-items: baseline;
+  gap: calc(3 * var(--u));
+  animation: riseIn 500ms 1250ms var(--ease-out) both;
+}
+
+.tExtraPrice strong {
+  font: var(--l3-text-heading-16);
+  font-size: calc(16 * var(--u));
+  line-height: calc(22 * var(--u));
+}
+
+.tExtraWas {
+  position: relative;
+  font: var(--l3-text-heading-12);
+  font-size: calc(12 * var(--u));
+  line-height: calc(16 * var(--u));
+  opacity: 0.8;
+}
+
+.tExtraWas img {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: calc(24 * var(--u));
+  height: auto;
+  max-width: none;
+  rotate: -14deg;
+}
+
+/* ---- The final welcome (Figma 535 savings, 575 credits — 10 Dec) ----
+   Its own ticket per reward, 320 wide (the whole content width): 156 high (savings) / 184 (credits). Positions in Figma
+   pixels of that box × --u (100cqi / 320). */
+.ticketWrap[data-shape='final'] {
+  width: 100%;
+  aspect-ratio: 320 / 184;
+}
+
+.ticketWrap[data-shape='final'][data-reward='free'] {
+  aspect-ratio: 320 / 156;
+}
+
+.ticketWrap[data-shape='final'] .tilt3d {
+  --u: calc(100cqi / 320);
+}
+
+.ticketWrap[data-shape='final'] .ticketArt {
+  inset: -11.9% -6.84%;
+  width: 113.69%;
+  height: 123.8%;
+}
+
+.ticketWrap[data-shape='final'][data-reward='free'] .ticketArt {
+  inset: -14.04% -6.84%;
+  height: 128.08%;
+}
+
+.ticketWrap[data-shape='final'] .tLabel {
+  left: calc(20 * var(--u));
+  top: calc(20 * var(--u));
+}
+
+/* "Valid till 31st Mar’27": Figma's lime 800 pill, 18 from the top, 20 from the right. */
+.ticketWrap[data-shape='final'] .ticket .tTag.tTag {
+  right: calc(20 * var(--u));
+  top: calc(18 * var(--u));
+  background: var(--l3-base-hue-brand-lemonn-800);
+}
+
+/* The price: 40 on 48 (Figma), 44 from the top. */
+.ticketWrap[data-shape='final'] .tBig {
+  left: calc(20 * var(--u));
+  top: calc(44 * var(--u));
+  font-size: calc(40 * var(--u));
+  line-height: calc(48 * var(--u));
+}
+
+/* ₹20 struck, at 70 %: 62 from the top; it starts at the price's place (20 from the left). */
+.ticketWrap[data-shape='final'] .tWas {
+  --px: 20;
+  --ws: 2; /* the price is 40 here (48 before): ₹20 starts at its size and place */
+  --wy: -20;
+  top: calc(62 * var(--u));
+}
+
+.ticketWrap[data-shape='final'] .tDash {
+  top: calc(103.6 * var(--u));
+}
+
+/* Under the rule: one row (savings) or two, 8 apart (credits) — a 16 icon, 4 gap, the text; the amount on the right. */
+.fRows {
+  left: calc(20 * var(--u));
+  right: calc(20 * var(--u));
+  top: calc(120 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--u));
+  text-shadow: none;
+  animation: riseIn 500ms 1150ms var(--ease-out) both;
+}
+
+.fRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(20 * var(--u));
+}
+
+.fRowLabel {
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--u));
+  font: var(--l3-text-label-12);
+  font-size: calc(12 * var(--u));
+  line-height: calc(16 * var(--u));
+}
+
+.fRowLabel img {
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  flex: none;
+}
+
+.fRowLabel strong {
+  font: var(--l3-text-heading-12);
+  font-size: calc(12 * var(--u));
+  line-height: calc(16 * var(--u));
+}
+
+.fRowValue {
+  font: var(--l3-text-heading-14);
+  font-size: calc(14 * var(--u));
+  line-height: calc(20 * var(--u));
+}
+
+/* The final comparison: per order — the figure (Heading 20) and "/ order" (Label 12) on one line, 2 apart. */
+.finFig {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--l3-spacing-02, 2px);
+}
+
+.card[data-final] .col[data-side='others'] .colFig strong {
+  font-weight: var(--l3-text-heading-20-weight); /* Figma 535 / 575: both figures Bold */
+}
+
+.card[data-final] .col[data-side='others'] {
+  gap: var(--l3-spacing-08);
+}
+
+/* The ⓘ sheet's "Extra brokerage discount" with Figma's green 25% tag (Heading 10 white on the tag art). */
+.howExtra {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--l3-spacing-04);
+}
+
+.howTag {
+  display: inline-block;
+  padding: 1px calc(var(--l3-spacing-08) + 1px) 1px var(--l3-spacing-04);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  font: var(--l3-text-heading-10);
+  color: var(--l3-content-inverted);
+}
 ```
 
 ### `src/flows/rewards/screens/MyDesigns.tsx`
@@ -6446,7 +7096,7 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
 // price lands. Reduced motion: everything is simply there.
 // V3 (D1, in reverse): a closed envelope fades in where the ticket sits, its flap opens, the ticket slides up out of
 // it and comes forward as the envelope fades; only then does the rest of the page play its load animation.
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
+import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Actionbar } from '@l3/components/Actionbar'
 import { BottomSheetHeader } from '@l3/components/BottomSheet'
@@ -6456,16 +7106,36 @@ import { Icon } from '@l3/components/Icon'
 import { Tag } from '@l3/components/Tag'
 import { MaskIcon } from '@l3/components/MaskIcon'
 import { ProgressBar } from '@l3/components/ProgressBar'
-import { msCheck, msCheckCircleFill, msInfo, msPercentDiscountFill } from '@l3/icons/material'
+import { msCheck, msCheckCircleFill, msInfo, msPercentDiscountFill, msRedeem } from '@l3/icons/material'
 import { Screen } from '../../../shared/ui/Screen'
 import { Sheet } from '../../../shared/ui/Sheet'
 import { t } from '../copy'
-import { BROKERAGE, creditPerOrder, creditPlan, creditSaveShown, creditYouPay, freeOrders, offerPerOrder, savingsPlan } from '../data'
+import { BROKERAGE, extraPlan, finalPay, finalPlan, creditPerOrder, creditPlan, creditSaveShown, creditYouPay, freeOrders, offerPerOrder, savingsPlan } from '../data'
 import { useCount } from './useCount'
 import styles from './MyDesigns.module.css'
 import ticketArt from '../assets/mine/ticket.svg'
 import ticketShape from '../assets/mine/ticket-shape.svg'
 import ticketEdge from '../assets/mine/ticket-edge.svg'
+// E · "Extra 25% off" (the design's own version, Figma 4394:28028): a wider, lower ticket, 320 × 171.
+import ticketWideArt from '../assets/mine/ticket-wide.svg'
+import ticketWideShape from '../assets/mine/ticket-wide-shape.svg'
+import ticketWideEdge from '../assets/mine/ticket-wide-edge.svg'
+import ticketDash from '../assets/mine/ticket-dash.svg'
+import giftLime from '../assets/gift/gift-lime.svg'
+// The final welcome (Figma 535 / 575, 10 Dec): its own ticket per reward (320 × 156 savings, 320 × 184 credits).
+import finSavingsArt from '../assets/final/ticket-savings.svg'
+import finSavingsShape from '../assets/final/shape-savings.svg'
+import finSavingsEdge from '../assets/final/edge-savings.svg'
+import finCreditsArt from '../assets/final/ticket-credits.svg'
+import finCreditsShape from '../assets/final/shape-credits.svg'
+import finCreditsEdge from '../assets/final/edge-credits.svg'
+import finRupee from '../assets/final/icon-rupee.svg'
+import finPercent from '../assets/final/icon-percent.svg'
+import finStrike from '../assets/final/strike.svg'
+import finTag from '../assets/final/tag-25.svg'
+import giftDark from '../assets/gift/gift-dark.svg'
+import giftWhite from '../assets/gift/gift-white.svg'
+import giftOpen from '../assets/gift/gift-open.svg'
 import star from '../assets/mine/star.svg'
 import starRule from '../assets/mine/star-rule.svg'
 import squiggle from '../assets/mine/squiggle.svg'
@@ -6489,7 +7159,23 @@ type Design = Exclude<MyDesign, 'off'>
 type Look = 'dark' | 'light'
 /** V3's envelope: black with a green shade and a wax seal (as the user's reference), the classic V-flap one, the Apple Card folder (opens like a book), or a plain white Apple sleeve. */
 export type V3Envelope = 'black' | 'classic' | 'folder' | 'sleeve'
-type Props = { design: Design; reward: Reward; v3Envelope?: V3Envelope; onClose: () => void; onStart: () => void }
+/** How brokerage credits are explained (setting "Credits explained", 10 Dec — "selling two discounts at once is too
+ *  much"). `now` = the current design, untouched. The others keep the coupon and the comparison and change only what
+ *  the words and figures lead with:
+ *  price — A · the final price first: "You pay per order ₹3.75", how it's made on the line under it;
+ *  steps — B · the sum: ₹5, then "₹5 − ₹1.25 from credits = ₹3.75";
+ *  split — C · who pays what: you pay ₹3.75, your credits pay ₹1.25;
+ *  plain — D · plain words: the credits are a "bonus" that pays 25% of each order for you.
+ *  A–D use the exact saving, ₹16.25 an order (₹20 − ₹3.75), where the current design shows Figma's ₹17.5. */
+export type CreditsCopy = 'now' | 'price' | 'steps' | 'split' | 'plain' | 'extra'
+/** E's gift on the coupon's foot (design ask, 10 Dec: "place a gift icon, it can be in 3D"), in place of Figma's empty
+ *  square: 3D gift boxes in the ticket's colours, an open one with a % coin, or L3's flat Redeem icon. */
+export type GiftLook = 'lime' | 'dark' | 'white' | 'open' | 'flat'
+const GIFTS: Record<Exclude<GiftLook, 'flat'>, string> = { lime: giftLime, dark: giftDark, white: giftWhite, open: giftOpen }
+type Props = { design: Design; reward: Reward; v3Envelope?: V3Envelope; credits?: CreditsCopy; gift?: GiftLook; final?: boolean; onClose: () => void; onStart: () => void }
+
+/** Splits a copy string around marked values so they can be set in bold: fill(t(key, { a: '\u0001' }), [x]). */
+const fill = (text: string, values: ReactNode[]) => text.split('\u0001').flatMap((part, i) => (i ? [<strong key={i}>{values[i - 1]}</strong>, part] : [part]))
 
 /** ₹ with paise only when there are any, no trailing zero (as the design writes them): ₹20, ₹3.75, ₹17.5. */
 const money2 = (n: number) => '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 })
@@ -6518,11 +7204,18 @@ const EDGES = [1, 2, 3, 4, 5, 6, 7, 8]
 /** The lime ticket: the notched pass art and the reward on it, placed exactly where Figma has them (the 292 × 182 box,
  *  scaled with the screen), sitting flat. A 3D card in the Figma colours: a lime body with thickness, its content lifted off
  *  it, a soft shadow, a slow shimmer gliding across; the shine follows the finger / cursor. */
-function Ticket({ reward }: { reward: Reward }) {
+function Ticket({ reward, credits = 'now', gift = 'lime', final = false }: { reward: Reward; credits?: CreditsCopy; gift?: GiftLook; final?: boolean }) {
   const free = reward === 'free'
-  const price = free ? offerPerOrder : creditPlan.perOrder
+  if (final) return <FinalTicket reward={reward} />
+  const cv = free ? 'now' : credits
+  // E (Figma 4394:28028): ₹10 instead of ₹20, and on the foot "Extra 25% Off · On your next 3000 orders", ₹10 → ₹7.5.
+  const wide = cv === 'extra'
+  const price = free ? offerPerOrder : cv === 'price' ? creditYouPay : wide ? extraPlan.perOrder : creditPlan.perOrder
+  const M = '\u0001'
+  const share = creditPlan.creditShare * 100
+  const shape = wide ? ticketWideShape : ticketShape
   // Quoted: the shape's data URL has parentheses in it (an unquoted url() breaks on them and the mask is lost).
-  const mask = { maskImage: `url("${ticketShape}")`, WebkitMaskImage: `url("${ticketShape}")` }
+  const mask = { maskImage: `url("${shape}")`, WebkitMaskImage: `url("${shape}")` }
   // The card stays flat; only the shine follows the pointer.
   const tilt = (e: ReactPointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -6535,12 +7228,12 @@ function Ticket({ reward }: { reward: Reward }) {
     for (const k of ['--mx', '--my']) e.currentTarget.style.removeProperty(k)
   }
   return (
-    <div className={styles.ticketWrap} data-reward={reward}>
+    <div className={styles.ticketWrap} data-reward={reward} data-shape={wide ? 'wide' : undefined}>
       <div className={styles.tilt3d} onPointerMove={tilt} onPointerLeave={untilt} onPointerCancel={untilt}>
         {/* The soft shadow, cast by the card's shape (blurred on its own layer, so the card itself stays sharp). */}
         <span className={styles.tShadow} aria-hidden="true"><span className={styles.tShadowShape} style={mask} /></span>
-        {EDGES.map((i) => <img key={i} className={styles.tEdge} src={ticketEdge} alt="" aria-hidden="true" style={v({ '--i': i })} />)}
-        <img className={styles.ticketArt} src={ticketArt} alt="" aria-hidden="true" />
+        {EDGES.map((i) => <img key={i} className={styles.tEdge} src={wide ? ticketWideEdge : ticketEdge} alt="" aria-hidden="true" style={v({ '--i': i })} />)}
+        <img className={styles.ticketArt} src={wide ? ticketWideArt : ticketArt} alt="" aria-hidden="true" />
         {/* Light on the face, clipped to its notched shape: the slow shimmer, the pointer's shine, the one-off sheen. */}
         <span className={styles.tFx} style={mask} aria-hidden="true">
           <span className={styles.holo} />
@@ -6548,28 +7241,109 @@ function Ticket({ reward }: { reward: Reward }) {
           <span className={styles.sheen} />
         </span>
         <div className={styles.ticket}>
-          <span className={styles.tLabel}>{t('mine.perOrderLabel')}</span>
+          <span className={styles.tLabel}>{cv === 'price' ? t('mine.cv.payLabel') : t('mine.perOrderLabel')}</span>
           {free
             ? <Tag size="sm" className={`${styles.tTag} ${styles.tOffer}`} iconLeft={<img className={styles.tBadge} src={offerBadge} alt="" />}>{t('mine.offerTag')}</Tag>
-            : <Tag size="sm" className={styles.tTag}>{t('mine.validTag', { date: creditPlan.validTillShort })}</Tag>}
+            : <Tag size="sm" className={styles.tTag}>{t(wide ? 'mine.cv.untilTag' : 'mine.validTag', { date: creditPlan.validTillShort })}</Tag>}
           {/* ₹20 first, full size where the new price goes; struck through; it shrinks to its place; the price lands. */}
-          <span className={styles.tWas} style={v({ '--wx': free ? 108 : 87 })}>
+          <span className={styles.tWas} style={v({ '--wx': free || wide ? 108 : cv === 'price' ? 157 : 87 })}>
             {money2(BROKERAGE.others)}
             <img className={styles.tStrike} src={strike} alt="" aria-hidden="true" />
           </span>
           <strong className={styles.tBig}>{money2(price)}</strong>
+          {wide ? <>
+            <img className={styles.tDash} src={ticketDash} alt="" aria-hidden="true" />
+            <span className={styles.tExtra}>
+              <span className={styles.tExtraArt} data-gift={gift} aria-hidden="true">
+                {gift === 'flat' ? <Icon icon={msRedeem} size={20} /> : <img className={styles.tGift} src={GIFTS[gift]} alt="" />}
+              </span>
+              <span className={styles.tExtraText}>
+                <Tag size="sm" className={styles.tExtraTag}>{t('mine.cv.extraTag', { share })}</Tag>
+                <span>{t('mine.cv.extraOrders', { orders: extraPlan.orders })}</span>
+              </span>
+            </span>
+            <span className={styles.tExtraPrice}>
+              <span className={styles.tExtraWas}>{money2(extraPlan.perOrder)}<img src={strike} alt="" aria-hidden="true" /></span>
+              <strong>{money2(extraPlan.perOrder * (1 - creditPlan.creditShare))}</strong>
+            </span>
+          </> : <>
           <span className={styles.tLine}>
-            {free
-              ? t('mine.saveEvery', { amount: money2(BROKERAGE.others - offerPerOrder) })
-              : t('mine.creditLine', { share: creditPlan.creditShare * 100 })}
+            {free ? t('mine.saveEvery', { amount: money2(BROKERAGE.others - offerPerOrder) })
+              : cv === 'price' ? t('mine.cv.priceLine', { base: money2(creditPlan.perOrder), share })
+              : cv === 'steps' ? fill(t('mine.cv.stepsLine', { base: M, credit: M, pay: M }), [money2(creditPlan.perOrder), money2(creditPerOrder), money2(creditYouPay)])
+              : cv === 'split' ? fill(t('mine.cv.splitLine', { credit: M }), [money2(creditPerOrder)])
+              : cv === 'plain' ? t('mine.cv.plainLine', { share })
+              : t('mine.creditLine', { share })}
           </span>
           <span className={styles.tRule} aria-hidden="true" />
           {free
             ? <span className={styles.tFoot}>{t('mine.validTag', { date: freeOrders.validTill })}</span>
             : <>
-                <span className={styles.tFoot}>{t('mine.creditsIncluded')}</span>
+                <span className={styles.tFoot}>{cv === 'plain' ? t('mine.cv.footPlain') : cv === 'steps' || cv === 'split' ? t('mine.cv.footCredits') : t('mine.creditsIncluded')}</span>
                 <strong className={styles.tFootAmount}>{money2(creditPlan.credits)}</strong>
               </>}
+          </>}
+        </div>
+      </div>
+      <Confetti />
+      <DoneTick />
+    </div>
+  )
+}
+
+/** The final ticket (Figma 535 savings / 575 credits, 10 Dec). Same 3D body, light, shimmer and animation as the ticket
+ *  above, in the final layout: "Brokerage per order", the price (₹10 / ₹7.5) with ₹20 struck, "Valid till 31st Mar’27",
+ *  a dashed rule and, under it, savings: "Save ₹10 brokerage on every order"; credits: "Lemonn Brokerage ₹10" and
+ *  "Extra 25% off on your 3000 orders −₹2.5". Positions in Figma pixels × --u (100cqi / 320). */
+function FinalTicket({ reward }: { reward: Reward }) {
+  const free = reward === 'free'
+  const art = free ? finSavingsArt : finCreditsArt
+  const shape = free ? finSavingsShape : finCreditsShape
+  const edge = free ? finSavingsEdge : finCreditsEdge
+  const mask = { maskImage: `url("${shape}")`, WebkitMaskImage: `url("${shape}")` }
+  const share = finalPlan.extraShare * 100
+  const shine = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`)
+    e.currentTarget.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`)
+  }
+  const unshine = (e: ReactPointerEvent<HTMLDivElement>) => { for (const k of ['--mx', '--my']) e.currentTarget.style.removeProperty(k) }
+  return (
+    <div className={styles.ticketWrap} data-reward={reward} data-shape="final">
+      <div className={styles.tilt3d} onPointerMove={shine} onPointerLeave={unshine} onPointerCancel={unshine}>
+        <span className={styles.tShadow} aria-hidden="true"><span className={styles.tShadowShape} style={mask} /></span>
+        {EDGES.map((i) => <img key={i} className={styles.tEdge} src={edge} alt="" aria-hidden="true" style={v({ '--i': i })} />)}
+        <img className={styles.ticketArt} src={art} alt="" aria-hidden="true" />
+        <span className={styles.tFx} style={mask} aria-hidden="true">
+          <span className={styles.holo} />
+          <span className={styles.shine} />
+          <span className={styles.sheen} />
+        </span>
+        <div className={styles.ticket}>
+          <span className={styles.tLabel}>{t('mine.perOrderLabel')}</span>
+          <Tag size="sm" className={styles.tTag}>{t('mine.validTag', { date: creditPlan.validTillShort })}</Tag>
+          <span className={styles.tWas} style={v({ '--wx': free ? 97 : 107 })}>
+            {money2(BROKERAGE.others)}
+            <img className={styles.tStrike} src={finStrike} alt="" aria-hidden="true" />
+          </span>
+          <strong className={styles.tBig}>{money2(finalPay(free))}</strong>
+          <img className={styles.tDash} src={ticketDash} alt="" aria-hidden="true" />
+          <span className={styles.fRows}>
+            {free
+              ? <span className={styles.fRow}>
+                  <span className={styles.fRowLabel}><img src={finRupee} alt="" aria-hidden="true" /><span><strong>{t('mine.fin.saveEveryBold', { amount: money2(BROKERAGE.others - finalPlan.perOrder) })}</strong> {t('mine.fin.saveEvery')}</span></span>
+                </span>
+              : <>
+                  <span className={styles.fRow}>
+                    <span className={styles.fRowLabel}><img src={finRupee} alt="" aria-hidden="true" /><span>{t('mine.fin.lemonn')}</span></span>
+                    <strong className={styles.fRowValue}>{money2(finalPlan.perOrder)}</strong>
+                  </span>
+                  <span className={styles.fRow}>
+                    <span className={styles.fRowLabel}><img src={finPercent} alt="" aria-hidden="true" /><span><strong>{t('mine.fin.extra', { share })}</strong> {t('mine.fin.extraOn', { orders: finalPlan.extraOrders })}</span></span>
+                    <strong className={styles.fRowValue}>-{money2(finalPlan.perOrder * finalPlan.extraShare)}</strong>
+                  </span>
+                </>}
+          </span>
         </div>
       </div>
       <Confetti />
@@ -6755,10 +7529,11 @@ function AppleFolder() {
 /** How the waiver's per-order saving works (the ⓘ on the saving strip) — Figma 528 "Brokerage Savings": other brokers
  *  ₹20; Lemonn brokerage ₹5 (savings ₹15); the waiver discount −₹1.25 (with the "25% off as per your brokerage credit"
  *  note); net brokerage ₹3.75 (savings ₹16.25 per order); Okay. */
-function HowSheet({ reward, onClose }: { reward: Reward; onClose: () => void }) {
+function HowSheet({ reward, final = false, onClose }: { reward: Reward; final?: boolean; onClose: () => void }) {
   const free = reward === 'free'
-  const lemonn = free ? offerPerOrder : creditPlan.perOrder
-  const net = free ? offerPerOrder : creditYouPay
+  // Final (Figma 576): Lemonn ₹10, the extra 25% −₹2.5 (credits only), net ₹7.5 / ₹10.
+  const lemonn = final ? finalPlan.perOrder : free ? offerPerOrder : creditPlan.perOrder
+  const net = final ? finalPay(free) : free ? offerPerOrder : creditYouPay
   const id = useId()
   return (
     <Sheet labelledBy={id} onClose={onClose}
@@ -6779,7 +7554,17 @@ function HowSheet({ reward, onClose }: { reward: Reward; onClose: () => void }) 
         </div>
         <span className={styles.howRule} aria-hidden="true" />
         {/* The waiver discount only with brokerage credits; the savings plan has no waiver row (design ask, 9 Dec). */}
-        {!free && <>
+        {!free && final && <>
+          <div className={styles.howRow}>
+            <span className={styles.howExtra}>
+              {t('mine.fin.howDiscount')}
+              <span className={styles.howTag} style={{ backgroundImage: `url("${finTag}")` }}>{finalPlan.extraShare * 100}%</span>
+            </span>
+            <strong className={styles.howOff}>-{money2(finalPlan.perOrder * finalPlan.extraShare)}</strong>
+          </div>
+          <span className={styles.howRule} aria-hidden="true" />
+        </>}
+        {!free && !final && <>
           <div className={styles.howRow}>
             <span>{t('mine.howDiscount')}</span>
             <strong className={styles.howOff}>-{money2(creditPerOrder)}</strong>
@@ -6806,8 +7591,56 @@ function HowSheet({ reward, onClose }: { reward: Reward; onClose: () => void }) 
  *  Free (515): per order, Lemonn ₹0 vs ₹20, "You will save ₹2,000 brokerage".
  *  Waiver (531): the 100 orders' total with the per-order price under it — other brokers ₹2,000 (₹20 per order) vs
  *  Lemonn ₹375 (₹3.75 per order); D1 puts Lemonn on the right; "You will save ₹17.5 per order" and an ⓘ. */
-function Compare({ design, reward, onHow }: { design: Look; reward: Reward; onHow: () => void }) {
+/** The final comparison (Figma 535 / 575, 10 Dec): "Brokerage you pay on next 1,000 orders", per order — other brokers
+ *  ₹20 / order vs Lemonn ₹10 / order (savings) or ₹7.5 / order (credits) — and "You will save brokerage of ₹10,000"
+ *  / "₹12,500" (the saving per order over those 1,000 orders), with the ⓘ. Counts in as the other card does. */
+function FinalCompare({ reward, onHow }: { reward: Reward; onHow: () => void }) {
   const free = reward === 'free'
+  const orders = finalPlan.compareOrders
+  const pay = finalPay(free)
+  // Whole rupees for other brokers; Lemonn in ₹0.5 steps, so it counts ₹20 → ₹7.5 without odd paise on the way.
+  const others = useCount(BROKERAGE.others, { delay: LANDED + 300, ms: 700, run: 1 })
+  const lemonn = useCount(pay * 2, { from: BROKERAGE.others * 2, delay: LANDED + 500, ms: 900, run: 1 }) / 2
+  const saved = useCount((BROKERAGE.others - pay) * orders, { delay: LANDED + 900, ms: 800, run: 1 })
+  const col = (side: 'lemonn' | 'others') => (
+    <div className={styles.col} data-side={side}>
+      <span className={styles.colName}>{side === 'lemonn' ? t('compare.lemonn') : t('compare.others')}</span>
+      <span className={`${styles.colFig} ${styles.finFig}`}>
+        <strong>{money2(side === 'lemonn' ? lemonn : others)}</strong>
+        <span className={styles.per}>{t('mine.fin.perOrder')}</span>
+      </span>
+    </div>
+  )
+  return (
+    <section className={styles.compare}>
+      <p className={styles.payTitle}>
+        {t('mine.payPre')}{' '}
+        <strong className={styles.payOrders}>
+          {t('mine.titleOrders', { orders: orders.toLocaleString('en-IN') })}
+          <img className={styles.squiggle} src={squiggle} alt="" aria-hidden="true" />
+        </strong>
+      </p>
+      <div className={styles.card} data-design="dark" data-reward={reward} data-final="">
+        <div className={styles.cols}>
+          {col('others')}
+          <span className={styles.colRule} aria-hidden="true" />
+          {col('lemonn')}
+        </div>
+        <div className={styles.strip} data-notch="end">
+          <img className={styles.money} src={money} alt="" aria-hidden="true" />
+          <span className={styles.stripText}>{t('mine.fin.saveOf')} <strong className={styles.win}>{money2(saved)}</strong></span>
+          <Button variant="ghost" size="sm" className={styles.info} onClick={onHow} aria-label={t('mine.howOpen')} iconLeft={<Icon icon={msInfo} size={16} />} />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Compare({ design, reward, credits = 'now', onHow }: { design: Look; reward: Reward; credits?: CreditsCopy; onHow: () => void }) {
+  const free = reward === 'free'
+  // E (Figma 4394:28028) keeps the current comparison as it is: ₹2,000 vs ₹375, "You will save ₹17.5 per order".
+  const cv = free || credits === 'extra' ? 'now' : credits
+  const M = '\u0001'
   const plan = savingsPlan.free
   const orders = plan.orders
   // Both rewards show the same card (design ask, 9 Dec): the next 100 orders' totals with the price per order under
@@ -6818,7 +7651,7 @@ function Compare({ design, reward, onHow }: { design: Look; reward: Reward; onHo
   const lemonnTo = perLemonn * orders
   const others = useCount(othersTo, { delay: LANDED + 300, ms: 700, run: 1 })
   const lemonn = useCount(lemonnTo, { from: othersTo, delay: LANDED + 500, ms: 900, run: 1 })
-  const savedTo = free ? (BROKERAGE.others - offerPerOrder) * orders : creditSaveShown
+  const savedTo = free ? (BROKERAGE.others - offerPerOrder) * orders : cv === 'plain' ? creditYouPay : cv !== 'now' ? BROKERAGE.others - creditYouPay : creditSaveShown
   // Counts in paise so ₹17.5 lands on its paise.
   const saved = useCount(savedTo * 100, { delay: LANDED + 900, ms: 800, run: 1 }) / 100
   const col = (side: 'lemonn' | 'others') => (
@@ -6827,13 +7660,18 @@ function Compare({ design, reward, onHow }: { design: Look; reward: Reward; onHo
       <span className={styles.colFig}>
         <strong>{money2(side === 'lemonn' ? lemonn : others)}</strong>
       </span>
-      <span className={styles.colSub}>{t('mine.perOrderSub', { amount: money2(side === 'lemonn' ? perLemonn : BROKERAGE.others) })}</span>
+      <span className={styles.colSub}>
+        {side === 'others' || cv === 'now' || cv === 'price' ? t('mine.perOrderSub', { amount: money2(side === 'lemonn' ? perLemonn : BROKERAGE.others) })
+          : cv === 'steps' ? t('mine.cv.subSteps', { amount: money2(creditYouPay) })
+          : cv === 'split' ? t('mine.cv.subSplit', { pay: money2(creditYouPay), credit: money2(creditPerOrder) })
+          : t('mine.cv.subPlain', { amount: money2(creditYouPay) })}
+      </span>
     </div>
   )
   return (
     <section className={styles.compare}>
       <p className={styles.payTitle}>
-        {t('mine.payPre')}{' '}
+        {t(credits === 'extra' && !free ? 'mine.cv.extraPayPre' : 'mine.payPre')}{' '}
         <strong className={styles.payOrders}>
           {t('mine.titleOrders', { orders })}
           <img className={styles.squiggle} src={squiggle} alt="" aria-hidden="true" />
@@ -6848,7 +7686,12 @@ function Compare({ design, reward, onHow }: { design: Look; reward: Reward; onHo
         <div className={styles.strip} data-notch={lemonnFirst ? 'start' : 'end'}>
           <img className={styles.money} src={money} alt="" aria-hidden="true" />
           <span className={styles.stripText}>
-            {t('mine.youSave')} <strong className={styles.win}>{money2(saved)}</strong> {free ? t('mine.brokerage') : t('mine.perOrderSave')}
+            {cv === 'now'
+              ? <>{t('mine.youSave')} <strong className={styles.win}>{money2(saved)}</strong> {free ? t('mine.brokerage') : t('mine.perOrderSave')}</>
+              : (() => {
+                  const [pre, post] = t(cv === 'split' ? 'mine.cv.stripSplit' : cv === 'plain' ? 'mine.cv.stripPlain' : 'mine.cv.stripSave', { amount: M, share: creditPlan.creditShare * 100 }).split(M)
+                  return <>{pre}<strong className={styles.win}>{money2(saved)}</strong>{post}</>
+                })()}
           </span>
           <Button variant="ghost" size="sm" className={styles.info} onClick={onHow} aria-label={t('mine.howOpen')} iconLeft={<Icon icon={msInfo} size={16} />} />
         </div>
@@ -6857,7 +7700,7 @@ function Compare({ design, reward, onHow }: { design: Look; reward: Reward; onHo
   )
 }
 
-export function MyDesigns({ design, reward, v3Envelope = 'black', onClose, onStart }: Props) {
+export function MyDesigns({ design, reward, v3Envelope = 'black', credits = 'now', gift = 'lime', final = false, onClose, onStart }: Props) {
   const [claimed, setClaimed] = useState(false)
   const [sealed, setSealed] = useState(false)
   const [how, setHow] = useState(false)
@@ -6907,7 +7750,9 @@ export function MyDesigns({ design, reward, v3Envelope = 'black', onClose, onSta
     // One continuous move, slow out of the pocket and easing into place (no stop on the way).
     const out = wrap.animate([
       // In the envelope's pocket (the folder is smaller: Figma's 226 × 140, so the ticket sits smaller and centred in it).
-      v3Envelope === 'folder' ? { translate: `0 calc(${dy}px + 3%)`, scale: 0.72 } : { translate: `0 calc(${dy}px + 12%)`, scale: 0.8 },
+      // The final ticket is the full content width (the earlier one 91.25 %), so it starts smaller, well inside the
+      // folder (design ask, 10 Dec: "the coupon is big inside the folder"), and grows to full size on its way up.
+      v3Envelope === 'folder' ? { translate: `0 calc(${dy}px + 3%)`, scale: final ? 0.66 : 0.72 } : { translate: `0 calc(${dy}px + 12%)`, scale: 0.8 },
       { translate: '0 0', scale: 1 },
     ], { delay: CARD_FROM, duration: CARD_OUT, fill: 'backwards', easing: 'cubic-bezier(0.55, 0, 0.15, 1)' })
     return () => out.cancel()
@@ -6956,7 +7801,7 @@ export function MyDesigns({ design, reward, v3Envelope = 'black', onClose, onSta
             : <Button size="lg" fullWidth onClick={claim}>{t('welcome.cta')}</Button>}
         </ButtonGroup>
       }
-      sheet={how ? <HowSheet reward={reward} onClose={() => setHow(false)} /> : undefined}
+      sheet={how ? <HowSheet reward={reward} final={final} onClose={() => setHow(false)} /> : undefined}
     >
       <div ref={pageRef} className={styles.page} data-design={look} data-reward={reward} data-claimed={claimed || undefined} data-done={(claimed && intro) || undefined} data-intro={intro ? v3Envelope : undefined}
         data-status-content={dark && !claimed && !opening ? 'inverted' : undefined}>
@@ -6964,7 +7809,7 @@ export function MyDesigns({ design, reward, v3Envelope = 'black', onClose, onSta
         {dark ? (
           <p className={styles.eyebrow}>
             <img className={styles.star} src={star} alt="" aria-hidden="true" />
-            {reward === 'free' ? t('mine.eyebrowFree') : t('mine.eyebrowWaiver')}
+            {reward === 'free' && !final ? t('mine.eyebrowFree') : t('mine.eyebrowWaiver')}
             <img className={styles.star} src={star} alt="" aria-hidden="true" style={v({ '--tw': '600ms' })} />
           </p>
         ) : (
@@ -6979,7 +7824,7 @@ export function MyDesigns({ design, reward, v3Envelope = 'black', onClose, onSta
         <div ref={stageRef} className={styles.stage}>
           {/* After the claim: the heading, just above the envelope, once it's sealed. */}
           {claimed && !intro && <h1 className={styles.activeTitle}>{t('mine.activeTitle')}</h1>}
-          <Ticket reward={reward} />
+          <Ticket reward={reward} credits={credits} gift={gift} final={final} />
           {/* V3: the envelope the ticket comes out of (gone once it's out). */}
           {envShown && (v3Envelope === 'folder' ? <AppleFolder /> : <Envelope seal={false} wax look={v3Envelope === 'sleeve' ? 'sleeve' : 'classic'} />)}
           {envShown && (
@@ -6999,7 +7844,7 @@ export function MyDesigns({ design, reward, v3Envelope = 'black', onClose, onSta
         </div>
         {!dark && <img className={styles.starRule} src={starRule} alt="" aria-hidden="true" />}
         {/* Mounted when the page's animation starts (V3: after the envelope), so its figures count from then. */}
-        {!opening && <Compare design={look} reward={reward} onHow={() => setHow(true)} />}
+        {!opening && (final ? <FinalCompare reward={reward} onHow={() => setHow(true)} /> : <Compare design={look} reward={reward} credits={credits} onHow={() => setHow(true)} />)}
       </div>
     </Screen>
   )
