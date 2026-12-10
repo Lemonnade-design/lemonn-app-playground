@@ -984,6 +984,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-10 · Commodities shortcuts: the day's change under each name is label-12 (was 10).
 - 2026-12-10 · Commodities shortcuts: the edge's top colour is L3 border/light, fading to the surface (tried the header's honey-50, honey-100, border/intense).
 - 2026-12-10 · Commodities shortcuts: Silver and Natural Gas show the prod app's MCX icons (silver bars + coin, blue gas flame; assets/silver-mcx.png, natural-gas-mcx.png).
 - 2026-12-10 · Commodities shortcuts: Gold shows the Gold Petal artwork (`shortcutImage` in data.ts); elsewhere Gold keeps its bar art.
@@ -6519,7 +6520,7 @@ export function RowActions({ name, chain, compact, labelled, onOptionChain, onSc
 .shortcutCell.shortcutCell.shortcutCell.shortcutCell.shortcutCell { border-radius: var(--l3-radius-12); box-shadow: none; }
 .shortcutBody { padding-block: var(--l3-spacing-04); }
 .shortcutArt { display: block; width: var(--l3-size-28); height: var(--l3-size-28); object-fit: contain; } /* 28 (10 Dec, the user: was 24) */
-.change { font: var(--l3-text-label-10); }
+.change { font: var(--l3-text-label-12); } /* 12 (10 Dec, the user: was 10) */
 .meta { font: var(--l3-text-label-12); color: var(--l3-content-tertiary); white-space: nowrap; }
 .pillDivider { flex: none; align-self: stretch; width: 1px; background: var(--l3-border-light); }
 
