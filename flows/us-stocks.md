@@ -347,6 +347,9 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 2026-12-10 · Order pad: the Quantity / Amount label sits 4 above the number (was 8).
+- 2026-12-10 · Indian order pad: Quantity label size A/B (12 · 14 · 16) for the Quantity / Amount switch above the number; on the phone a floating 12 / 14 / 16 button flips it.
+- 2026-12-10 · Indian order pad: Shares symbol V9 · Stock symbol — the stock's short name (MARUTI) in QTY's place, before the number.
 - 2026-12-10 · Indian order pad: the switch above the number reads "Quantity" (was "Shares"); the US pad keeps "Shares".
 - 2026-12-10 · Indian order pad: the share count stays centred with every shares symbol — the icon, logo and × sit out of the flow, 8 to its left.
 - 2026-12-10 · Order pad header (left-aligned title, TP/SL card V4 / V7 — the Indian pad): the company logo is hidden; name and price only.
@@ -23279,8 +23282,11 @@ export const usStocks: Flow = {
     { id: 'padQtySymbol', group: 'Trade', label: 'Shares symbol (order pad)', picker: 'dropdown', floatPicker: 'dropdown', values: [
       { value: 'icon', label: 'V1 · Candlestick icon' }, { value: 'qty', label: 'V2 · QTY' }, { value: 'off', label: 'V3 · None' },
       { value: 'unit', label: 'V4 · "shares" after' }, { value: 'lots', label: 'V5 · Lots under' }, { value: 'logo', label: 'V6 · Company logo' },
-      { value: 'times', label: 'V7 · × before' }, { value: 'stack', label: 'V8 · Stack icon' },
+      { value: 'times', label: 'V7 · × before' }, { value: 'stack', label: 'V8 · Stack icon' }, { value: 'symbol', label: 'V9 · Stock symbol' },
     ], default: 'qty', /* V2 QTY is the default (10 Dec, the user) */ floatOn: ORDER_PAD_SCREEN_IDS },
+    // Quantity / Amount switch text size A/B (10 Dec, the user); on the phone, a floating button flips it.
+    { id: 'padUnitFont', group: 'Trade', label: 'Quantity label size (order pad)', values: [{ value: '12', label: '12' }, { value: '14', label: '14' }, { value: '16', label: '16' }], default: '12', floatOn: ORDER_PAD_SCREEN_IDS,
+      quickSwitch: { on: ORDER_PAD_SCREEN_IDS, values: [{ value: '12', label: 'Label 12', short: '12' }, { value: '14', label: 'Label 14', short: '14' }, { value: '16', label: 'Label 16', short: '16' }] } },
     { id: 'padPills', group: 'Trade', label: 'Quantity pills (Indian pad)', values: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], default: 'on', floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly },
     {
       id: 'padStock',
@@ -43037,6 +43043,11 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 /* Validity switch V3 (20 Nov, the user's call): both switches above the amount — Amount ⇕ | Day ⇕ — each hugging its label;
    OrderPadV2 slides them when a label changes size. */
 .switchRow { max-width: 100%; }
+/* The label over the number sits 4 from it, not the section's 8 (10 Dec, the user). */
+.switchReveal + .amountRow { margin-top: calc(-1 * var(--l3-spacing-04)); }
+/* The Quantity / Amount switch's text size A/B (10 Dec, the user): L3 Select sm is label-12. */
+.unitFont14.unitFont14 { font: var(--l3-text-label-14); }
+.unitFont16.unitFont16 { font: var(--l3-text-label-16); }
 
 /* TP/SL settings hint (first time, 23 Nov, user: "a simple blue tooltip with text and cross"): L3 Tooltip in the
    discover blue. FLAG (L3 gap): Tooltip has no colour option (it's always surface/inverted), so this sets its surface. */
@@ -43301,6 +43312,9 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   // What sits in front of a share count, as ₹ / $ sits in front of an amount (10 Dec, the user: it wasn't clear what the
   // number counts): a stocks icon (default), "QTY", or nothing.
   const qtySymbol = useFlowOption('us-stocks', 'padQtySymbol', 'qty')
+  // The Quantity / Amount switch's text size, A/B: 12 · 14 · 16 (10 Dec, the user).
+  const unitFont = useFlowOption('us-stocks', 'padUnitFont', '12')
+  const unitFontClass = unitFont === '12' ? undefined : unitFont === '14' ? styles.unitFont14 : styles.unitFont16
   const indian = useIndianPad()
   // The prototype's Market setting: pre-open / closed / holiday change the note (marketNotes.ts).
   const padMarket = usePadMarket()
@@ -43927,7 +43941,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
       {mode !== 'amount' && (qtySymbol === 'icon' || qtySymbol === 'stack') && <span className={`${styles.qtyIcon} ${styles.qtySide}`} aria-hidden="true"><Icon icon={qtySymbol === 'stack' ? msStacks : msCandlestickChart} size={24} /></span>}
       {mode !== 'amount' && qtySymbol === 'logo' && <span className={`${styles.qtyLogo} ${styles.qtySide}`} aria-hidden="true"><Avatar src={logo} initials={config.stock.symbol.slice(0, 1)} size={32} /></span>}
       {mode !== 'amount' && qtySymbol === 'times' && <span className={`${styles.prefix} ${styles.qtySide}`} aria-hidden="true">×</span>}
-      {(QTY_PREFIX || qtySymbol === 'qty') && mode !== 'amount' && <span className={styles.qtyPrefix} aria-hidden="true">QTY</span>}
+      {(QTY_PREFIX || qtySymbol === 'qty' || qtySymbol === 'symbol') && mode !== 'amount' && <span className={styles.qtyPrefix} aria-hidden="true">{qtySymbol === 'symbol' ? config.stock.symbol : 'QTY'}</span>}{/* V9: the stock's short name in QTY's place (10 Dec, the user) */}
       <input
         className={styles.amount}
         {...keypadFieldProps()}
@@ -43953,11 +43967,11 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
       {/* V3: Amount / Shares and the validity sit together above the amount, each hugging its label (20 Nov, the user's
           call); when a label changes size the row re-centres with a slide (switchRowRef). */}
       {/* Appears / leaves with the order (the sell pad's TP/SL tab has no validity): it makes room for itself (Reveal, 27 Nov, user). */}
-      <Reveal show={validityPlace === 'v3' && (modeSwitch || validity || Boolean(lotLine))} space="08" align="center">
+      <Reveal show={validityPlace === 'v3' && (modeSwitch || validity || Boolean(lotLine))} space="08" align="center" className={validityPlace === 'v3' && (modeSwitch || validity || lotLine) ? styles.switchReveal : undefined}>
         <Stack direction="horizontal" align="center" gap="12" className={styles.switchRow} ref={switchRowRef}>
           {lotLine && !modeSwitch && <span className={styles.lotLabel}>{lotLine}</span>}{/* SME: the switch carries it (10 Dec) */}
           {modeSwitch && (
-            <Select size="sm" subtle icon="swap" onClick={switchMode} aria-label={switchLabel}>
+            <Select size="sm" subtle icon="swap" onClick={switchMode} aria-label={switchLabel} className={unitFontClass}>
               {unitLabel}
             </Select>
           )}
@@ -43978,7 +43992,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
         <p className={styles.netPositions}>Net Positions: {netPositions !== null && netPositions > 0 ? '+' : ''}{netPositions}</p>
       </Reveal>
       {modeSwitch && validityPlace !== 'v3' && (
-        <Select size="sm" subtle icon="swap" onClick={switchMode} aria-label={switchLabel}>
+        <Select size="sm" subtle icon="swap" onClick={switchMode} aria-label={switchLabel} className={unitFontClass}>
           {unitLabel}
         </Select>
       )}
@@ -44122,7 +44136,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
                     {/* Amount / Shares and the validity side by side, a divider between (23 Nov, user). */}
                     <Stack direction="horizontal" align="center" gap="12">
                       {modeSwitch && (
-                        <Select size="sm" subtle icon="swap" onClick={switchMode} aria-label={switchLabel}>
+                        <Select size="sm" subtle icon="swap" onClick={switchMode} aria-label={switchLabel} className={unitFontClass}>
                           {unitLabel}
                         </Select>
                       )}
