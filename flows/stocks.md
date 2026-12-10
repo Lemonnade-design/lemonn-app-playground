@@ -461,6 +461,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
   16 / 24 icon or an Avatar only — event rows are plain buttons laid out with Stack.
 
 ### Changelog
+- 2026-12-10 · Home shortcuts: V2 (one row that scrolls sideways) is the only layout; the Shortcuts setting is gone, V1 (2 rows) and V3 (3 + More) archived (InstrumentRow keeps both behind its props).
 - 2026-12-10 · Waiver credited (shared/ui/WaiverCredited, after the first deposit): the waiver-balance meter (₹5,000 left, bar, "Next 1,000 orders") is removed; the amount says it.
 - 2026-12-10 · Reward reveal: the line under the title adds the 25% (Add ₹5,000 and get a ₹5,000 brokerage waiver: 25% off brokerage on every order).
 - 2026-12-10 · Reward card (Gold / Depth): "Deposit ₹5,000 to claim" is centred between the perforation and the inner frame (16 / 16; was 20 to the line, 12 to the frame).
@@ -40434,7 +40435,7 @@ export const stocks: Flow = {
     // at 8 — Zing, then ScalpPro. Archived the same day (the user's call): "Shortcuts shown" (8 → 3, short last row centred).
     // Shortcuts V3 (default, 10 Dec, the user): three and More, which opens the rest as the second row. V2: one row that scrolls
     // sideways, all eight kept; V1 the rows of four. Floats on Home to compare.
-    { id: 'shortcutsRow', group: 'Home', label: 'Shortcuts', values: [{ value: 'v1', label: 'V1 · 2 rows' }, { value: 'v2', label: 'V2 · 1 row, scrolls' }, { value: 'v3', label: 'V3 · 3 + More' }], default: 'v3', floatOn: HOME_SCREEN_IDS },
+    // Shortcuts V1 (2 rows) and V3 (3 + More) archived 10 Dec (the user): V2, one row that scrolls, is the only layout.
     { id: 'shortcutFallback', group: 'Home', label: 'Shortcuts removed', values: [{ value: '0', label: 'None' }, { value: '1', label: '1 · Zing fills' }, { value: '2', label: '2 · Zing + ScalpPro fill' }], default: '0' }, // not beside the phone any more (7 Dec, the user: hide); still in the settings panel
     // First-deposit offer on the IN home once KYC is done (4 Dec, the user: try versions and pick one): V5 the reward story (default since 7 Dec), V3 the light story banner,
     // V2 the dark banner, V1 the card with the amount picker. Floats on the Home screens to compare.
@@ -42175,9 +42176,8 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   // the end). Archived the same day (the user's call): "Shortcuts shown" (8 → 3, a short last row centred) — InstrumentRow
   // still centres a short row, SHORTCUT_COUNT below brings it back.
   const removedShortcuts = Number(useFlowOption('stocks', 'shortcutFallback', '0')) || 0
-  // Shortcuts V1: rows of four. V2 (10 Dec, the user): all of them in one row that scrolls sideways. V3 (10 Dec, the user):
-  // three and More (three dots); More opens the rest as the second row.
-  const shortcutsRow = useFlowOption('stocks', 'shortcutsRow', 'v3')
+  // Shortcuts: all of them in one row that scrolls sideways (V2, 10 Dec, the user: the default, the others archived). V1
+  // (rows of four) is InstrumentRow without `scroll`; V3 (three and More) is its `more` prop, both still in InstrumentRow.
   const shortcutsLook: string = DEFAULT_SHORTCUTS // circles; the Shortcuts setting archived 24 Nov (the user's call)
   // Instrument art has a dark version (23 Nov): the light one's near-white fill glares on a dark disc.
   const dark = useTheme().mode === 'dark'
@@ -42239,7 +42239,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   }
   const shortcutsBlock = (m: Market) => (
     <Stack gap="16">
-      <InstrumentRow look={instrumentLook} scroll={shortcutsRow === 'v2'} more={shortcutsRow === 'v3'} items={withFallbacks(instruments[m], m === 'in' ? removedShortcuts : 0, fallbackShortcuts).slice(0, SHORTCUT_COUNT)} tone={m} label={t('f3.instruments.label')} onOpen={onRowProduct} />
+      <InstrumentRow look={instrumentLook} scroll items={withFallbacks(instruments[m], m === 'in' ? removedShortcuts : 0, fallbackShortcuts).slice(0, SHORTCUT_COUNT)} tone={m} label={t('f3.instruments.label')} onOpen={onRowProduct} />
       {/* The feature chips (Analyst picks · Watchlist · Referral …) are parked: the user will say where they go (19 Nov). */}
       {FEATURE_CHIPS_ON_HOME && <FeatureChips items={ringed ? featureChips[m] : featureChips[m].map(({ icon: _icon, ...chip }) => chip)} tone={m} raised={ringed} label={t('f3.features.label')} onOpen={onFeature} />}
     </Stack>

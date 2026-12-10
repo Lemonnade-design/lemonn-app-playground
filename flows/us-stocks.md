@@ -347,6 +347,8 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 2026-12-10 · Order pad header (left-aligned title, TP/SL card V4 / V7 — the Indian pad): the company logo is hidden; name and price only.
+- 2026-12-10 · Indian order pad: the Max pill shows just "Max" (no count; "Max · 4x" with Boost). No pills: 24 above the label over the number and 24 under it. Shares symbol A/B in a dropdown: V1 candlestick icon · V2 QTY · V3 none · V4 "shares" after · V5 lots (SME) / shares under · V6 company logo · V7 × before · V8 stack icon.
 - 2026-12-10 · Order pad: a share count has a symbol in front, as an amount has ₹ / $: a stocks icon (candlestick, the ₹'s size and colour; local token --app-orderpad-qty-icon, L3 gap: icons stop at 24). Setting "Shares symbol (order pad)": Icon · QTY · None.
 - 2026-12-10 · Indian pad, SME: the Amount label shows what one lot costs at the pad's price, "Amount (1 lot = ₹29,400)", as Quantity shows "Quantity (1 lot = N)".
 - 2026-12-10 · User status → Brokerage credits (Indian stocks, once the first deposit has landed): Not used yet (₹5,000) · Partly used (₹3,260 left, ₹1,740 saved on 348 trades) · Used up (₹0). The wallet keeps the credits row at ₹0 when used up, as prod; "Valid from · Tomorrow" only while unused on the day they land.
@@ -23265,7 +23267,12 @@ export const usStocks: Flow = {
     // Quantity pills on the Indian pad (10 Dec, the user): On (the % of wallet pills) or Off (none, and 8 more space between
     // the number and the cards under it).
     // In front of a share count, as ₹ / $ is in front of an amount (10 Dec, the user): a stocks icon, "QTY" or nothing.
-    { id: 'padQtySymbol', group: 'Trade', label: 'Shares symbol (order pad)', values: [{ value: 'icon', label: 'Icon' }, { value: 'qty', label: 'QTY' }, { value: 'off', label: 'None' }], default: 'icon', floatOn: ORDER_PAD_SCREEN_IDS },
+    // Shares symbol A/B (10 Dec, the user: "add all for A/B testing, give a dropdown"): what marks the big number as a share count.
+    { id: 'padQtySymbol', group: 'Trade', label: 'Shares symbol (order pad)', picker: 'dropdown', floatPicker: 'dropdown', values: [
+      { value: 'icon', label: 'V1 · Candlestick icon' }, { value: 'qty', label: 'V2 · QTY' }, { value: 'off', label: 'V3 · None' },
+      { value: 'unit', label: 'V4 · "shares" after' }, { value: 'lots', label: 'V5 · Lots under' }, { value: 'logo', label: 'V6 · Company logo' },
+      { value: 'times', label: 'V7 · × before' }, { value: 'stack', label: 'V8 · Stack icon' },
+    ], default: 'icon', floatOn: ORDER_PAD_SCREEN_IDS },
     { id: 'padPills', group: 'Trade', label: 'Quantity pills (Indian pad)', values: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], default: 'on', floatOn: ORDER_PAD_SCREEN_IDS },
     {
       id: 'padStock',
@@ -42920,7 +42927,10 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 .body { padding: var(--l3-spacing-32) var(--l3-spacing-16) var(--l3-spacing-16); overflow-x: clip; }
 .fields { align-self: stretch; }
 /* No quantity pills (10 Dec, the user): 8 more between the number and the cards under it (16 + 8 = 24). */
-.fieldsNoPills { padding-top: var(--l3-spacing-08); }
+.fieldsNoPills { padding-top: var(--l3-spacing-12); }
+/* No pills (10 Dec, the user): 24 above the label over the number and 24 under the number — equal (the pad's gaps are 16
+   above and 12 below, so +8 / +12). */
+.amountNoPills { margin-top: var(--l3-spacing-08); }
 
 /* The big amount: "$" and the typed digits, centred; the input is focused (Typing) with the keypad up. */
 .amountRow { display: inline-flex; align-items: center; justify-content: center; gap: var(--l3-spacing-04); max-width: 100%; }
@@ -43090,7 +43100,13 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 /* Indian pad: "Quantity" above the big share count (27 Nov, user: the number had no label). */
 /* "QTY" in front of the Indian pad's share count (27 Nov, user), 8 off the number. */
 /* Out of the flow, so the number stays centred (27 Nov, user: "keep the number center aligned"). */
-.amountRow:has(.qtyPrefix) { position: relative; }
+.amountRow:has(.qtyPrefix, .qtyUnit) { position: relative; }
+/* Shares symbol A/B (10 Dec, the user): V4 "shares" after the number (out of the flow, so the number stays centred), V5 the
+   lots / shares under it, V6 the company logo in the ₹'s place. */
+.qtyUnit { position: absolute; left: calc(100% + var(--l3-spacing-08)); top: 50%; transform: translateY(-50%); white-space: nowrap; font: var(--l3-text-label-16); color: var(--l3-content-secondary); }
+.qtyUnder { margin: 0; font: var(--l3-text-label-14); color: var(--l3-content-secondary); }
+.qtyLogo { display: inline-flex; }
+.amountRow[data-error] .qtyUnit, .amountRow[data-error] + * .qtyUnder { color: var(--l3-content-accent-error-default); }
 /* Shares symbol (10 Dec, the user): a stocks icon in front of a share count, in the ₹'s place and colour. */
 .qtyIcon { display: inline-flex; color: var(--l3-content-secondary); }
 .qtyIcon > * { --icon-size: var(--app-orderpad-qty-icon); }
@@ -43163,7 +43179,7 @@ import { Stack } from '@l3/components/Stack'
 import { Icon } from '@l3/components/Icon'
 import { Switch } from '@l3/components/Switch'
 import { Tab, Tabs } from '@l3/components/Tabs'
-import { msAdd, msCandlestickChart, msShare } from '@l3/icons/material'
+import { msAdd, msCandlestickChart, msShare, msStacks } from '@l3/icons/material'
 import { Tooltip } from '@l3/components/Tooltip'
 import { lmAutoTpSl, lmSwitchArrowVertical } from '@l3/icons/lemonnade' // lmAutoTpSl: the V3 / V4 TP/SL button, not a gear (23 Nov, user)
 import { SlGuide } from './SlGuide'
@@ -43586,7 +43602,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
         // in front of both the name and the price.
         tpslCard === 'v4' || tpslCard === 'v7' ? (
           <span className={styles.contractRow}>
-            <Avatar src={logo} initials={config.stock.symbol.slice(0, 1)} size={32} />
+            {/* The logo is hidden (10 Dec, the user): name and price only, right after the back button. */}
             <span className={styles.contract} data-align="start">
               <span className={styles.contractName}>
                 <span className={styles.contractTitle}>{stockName}</span>
@@ -43894,7 +43910,9 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
       {mode === 'amount' && <span className={styles.prefix}>{symbol}</span>}
       {/* Indian pad (27 Nov, user): the big number is a share count — "QTY" in front of it, like the ₹ of an amount. */}
       {/* Hidden for now (27 Nov, user: "keep it hidden for now"): set QTY_PREFIX to true to bring it back. */}
-      {mode !== 'amount' && qtySymbol === 'icon' && <span className={styles.qtyIcon} aria-hidden="true"><Icon icon={msCandlestickChart} size={24} /></span>}
+      {mode !== 'amount' && (qtySymbol === 'icon' || qtySymbol === 'stack') && <span className={styles.qtyIcon} aria-hidden="true"><Icon icon={qtySymbol === 'stack' ? msStacks : msCandlestickChart} size={24} /></span>}
+      {mode !== 'amount' && qtySymbol === 'logo' && <span className={styles.qtyLogo} aria-hidden="true"><Avatar src={logo} initials={config.stock.symbol.slice(0, 1)} size={32} /></span>}
+      {mode !== 'amount' && qtySymbol === 'times' && <span className={styles.prefix} aria-hidden="true">×</span>}
       {(QTY_PREFIX || qtySymbol === 'qty') && mode !== 'amount' && <span className={styles.qtyPrefix} aria-hidden="true">QTY</span>}
       <input
         className={styles.amount}
@@ -43911,12 +43929,13 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
         onChange={() => undefined}
       />
       {keypad && active === 'amount' && <span className={styles.caret} aria-hidden="true" />}
+      {mode !== 'amount' && qtySymbol === 'unit' && <span className={styles.qtyUnit} aria-hidden="true">{Number(amountText) === 1 ? 'share' : 'shares'}</span>}
       {boosted && boostTag}
     </label>
   )
   // The amount section and its chips, drawn in the body or (V5) together in a bounding box.
   const amountSection = (
-    <Stack gap="08" align="center">
+    <Stack gap="08" align="center" className={noPills ? styles.amountNoPills : undefined}>
       {/* V3: Amount / Shares and the validity sit together above the amount, each hugging its label (20 Nov, the user's
           call); when a label changes size the row re-centres with a slide (switchRowRef). */}
       {/* Appears / leaves with the order (the sell pad's TP/SL tab has no validity): it makes room for itself (Reveal, 27 Nov, user). */}
@@ -43937,6 +43956,10 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
         </Stack>
       </Reveal>
       {amountField}
+      {/* Shares symbol V5: what the number is, under it — lots for SME, shares otherwise. */}
+      <Reveal show={mode !== 'amount' && qtySymbol === 'lots'} space="04" align="center">
+        <p className={styles.qtyUnder}>{lot > 1 ? `${(Number(amountText) / lot).toLocaleString('en-IN', { maximumFractionDigits: 2 })} ${Number(amountText) === lot ? 'lot' : 'lots'}` : Number(amountText) === 1 ? 'share' : 'shares'}</p>
+      </Reveal>
       <Reveal show={netPositions !== null} space="08" align="center">
         <p className={styles.netPositions}>Net Positions: {netPositions !== null && netPositions > 0 ? '+' : ''}{netPositions}</p>
       </Reveal>
@@ -47532,7 +47555,7 @@ export function smartChips({ side, mode, price, required, balance, leverage = 1,
   }
   const most = Math.floor(power / perShare)
   if (most < 1) return { chips: [], note: `1 share needs ${money(Math.ceil(perShare / leverage))}` }
-  if (mode === 'shares') return { chips: ladder(most).map((n) => ({ value: n, label: n === most ? `Max ${count(n)}${boost}` : count(n) })) }
+  if (mode === 'shares') return { chips: ladder(most).map((n) => ({ value: n, label: n === most ? `Max${boost}` : count(n) /* Max without its count (10 Dec, the user) */ })) }
   const spend = most * price
   const amounts = uniq([0.1, 0.25, 0.5].map((f) => niceDown(power * f)).filter((a) => a >= price && a < spend))
   return { chips: [...amounts.map((a) => ({ value: a, label: money(a) })), { value: spend, label: `Max${boost}` }] }
@@ -47588,7 +47611,7 @@ export function percentChips({ side, mode, price, required, balance, leverage = 
     const counts = [...[...(most > 1 ? [1] : []), ...more].slice(0, 3), most]
     // Amount mode: the same orders in ₹ — never share counts (9 Dec, the user: "numbers don't make sense" there).
     if (!shares) return { chips: counts.map((n) => (n === most ? pill(n, `Max${boost}`) : amountOf(n))), note: capNote }
-    return { chips: counts.map((n) => pill(n, n === most ? `Max ${unitLabel(n)}${boost}` : unitLabel(n))), note: capNote }
+    return { chips: counts.map((n) => pill(n, n === most ? `Max${boost}` : unitLabel(n)) /* Max without its count (10 Dec, the user) */), note: capNote }
   }
   const maxPill = pill(most, `Max${boost}`)
   if (shares) return { chips: [...PERCENTS.map((p) => pill(Math.max(1, Math.floor(most * p)), `${p * 100}%`)), maxPill], note: capNote }
