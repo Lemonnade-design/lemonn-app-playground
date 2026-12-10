@@ -332,6 +332,8 @@
     "src/flows/us-stocks/screens/wallet/lib/icons.ts",
     "src/flows/us-stocks/screens/wallet/lib/swipeTabs.ts",
     "src/flows/us-stocks/screens/wallet/lib/useSheetClose.ts",
+    "src/flows/us-stocks/screens/wallet/sheets/BrokerageCreditsSheet.module.css",
+    "src/flows/us-stocks/screens/wallet/sheets/BrokerageCreditsSheet.tsx",
     "src/flows/us-stocks/screens/wallet/sheets/CancelWithdrawalSheet.tsx",
     "src/flows/us-stocks/screens/wallet/sheets/DepositProgressSheet.tsx",
     "src/flows/us-stocks/screens/wallet/sheets/Sheets.module.css",
