@@ -984,6 +984,8 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-10 · Commodities shortcuts: the shadow is grey (content/primary at 5%), not gold.
+- 2026-12-10 · Commodities shortcuts: the edge is L3 border/intense, 70% opacity at the top fading to 0% at the bottom (was border/light → surface).
 - 2026-12-10 · Commodities shortcuts: the day's change under each name is label-12 (was 10).
 - 2026-12-10 · Commodities shortcuts: the edge's top colour is L3 border/light, fading to the surface (tried the header's honey-50, honey-100, border/intense).
 - 2026-12-10 · Commodities shortcuts: Silver and Natural Gas show the prod app's MCX icons (silver bars + coin, blue gas flame; assets/silver-mcx.png, natural-gas-mcx.png).
@@ -6509,10 +6511,10 @@ export function RowActions({ name, chain, compact, labelled, onOptionChain, onSc
 /* Commodities tab, contract picker and Lot summary — flow-only pieces on L3 tokens. */
 /* Commodity shortcut: a 40 white circle, light outline, 24 art — the Equity shortcuts' size and spacing (9 Dec, the user; Figma 6754:63662 had 52 / 32). 3 Dec: the circle is drawn here
    (no longer an L3 Tertiary button) — the tap target is the whole cell, a flat L3 Card (.shortcutCell). */
-/* The circle matches the Stocks home's shortcuts (10 Dec, the user; Home.module.css [data-look='mini']): a 1px edge outside the
-   disc, gold (L3 zing, the commodities header's colour; was the market's green) at 30% at the top fading to the surface at
-   the foot; the disc white; a soft gold shadow under it. */
-.shortcut { --ring: var(--l3-content-accent-zing-default); /* gold, not green (10 Dec, the user): the commodities header's colour */ box-sizing: content-box; display: inline-flex; align-items: center; justify-content: center; width: var(--l3-size-40); height: var(--l3-size-40); border: 1px solid transparent; /* 1px edge */ border-radius: var(--l3-radius-full); background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--l3-border-light) 20%, transparent)) padding-box, linear-gradient(var(--l3-surface-primary), var(--l3-surface-primary)) padding-box, linear-gradient(to bottom, var(--l3-border-light), var(--l3-surface-primary)) border-box; /* edge top L3 border/light (10 Dec, the user; tried zing-light, honey-100, border/intense) */ box-shadow: 0 4px 4px color-mix(in srgb, var(--ring) 4%, transparent); }
+/* The circle (10 Dec, the user): the Stocks home's shortcut shape (Home.module.css [data-look='mini']) in neutral colours —
+   a 1px edge outside the disc, border/intense from 70% opacity at the top to 0% at the foot; the disc white; a soft
+   grey shadow under it. */
+.shortcut { box-sizing: content-box; display: inline-flex; align-items: center; justify-content: center; width: var(--l3-size-40); height: var(--l3-size-40); border: 1px solid transparent; /* 1px edge */ border-radius: var(--l3-radius-full); background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--l3-border-light) 20%, transparent)) padding-box, linear-gradient(var(--l3-surface-primary), var(--l3-surface-primary)) padding-box, linear-gradient(to bottom, color-mix(in srgb, var(--l3-border-intense) 70%, transparent), color-mix(in srgb, var(--l3-border-intense) 0%, transparent)) border-box; /* edge: L3 border/intense, 70% opacity at the top to 0% at the foot (10 Dec, the user; tried zing-light, honey-100, border/intense, border/light) */ box-shadow: 0 4px 4px color-mix(in srgb, var(--l3-content-primary) 5%, transparent); /* grey at 5%, not gold (10 Dec, the user) */ }
 /* The edge is the border (a gradient in the border box, the white fill clipped to the padding box): a ::before under the disc
    showed through the whole circle (10 Dec), because the circle here is one element, not a ring around a separate disc. */
 /* The whole cell taps (L3 Card flat: grey hover layer, press scale); rounded so the hover layer isn't a hard box, and no ring
