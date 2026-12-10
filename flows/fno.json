@@ -1119,6 +1119,7 @@
     "src/shared/marketStatus.ts",
     "src/shared/money.module.css",
     "src/shared/money.tsx",
+    "src/shared/padMarket.ts",
     "src/shared/prototype.ts",
     "src/shared/support.ts",
     "src/shared/ui/FloatingNav.module.css",

@@ -26672,6 +26672,44 @@ export const INR_BALANCE = 52040
 export const INR_WITHDRAWABLE = 48210.75
 ```
 
+### `src/shared/padMarket.ts`
+
+```ts
+// Which market the order pad opens in (23 Nov, the user's call). One pad (us-stocks/screens/trade/OrderPadV2), two
+// markets: Indian (₹, NSE / BSE, leverage, TP / SL + trailing) and US ($, stop loss only). The page the user leaves from
+// decides: a US stock / ETF / order opens the US pad, an Indian stock page the Indian pad. The prototype's "Order pad"
+// setting (US Stocks flow, Trade) shows what was picked last and can still flip it; opened straight from the screen
+// list, the pad shows that setting (Indian by default).
+// In the app there is no setting: the pad takes the market of the instrument it was opened for.
+import { setFlowOption, useFlowOption } from './prototype'
+
+export type PadMarket = 'india' | 'us'
+
+/** The "Order pad" flow option this sets (read by usePadVersion in us-stocks/screens/trade/version.ts). */
+export const PAD_MARKET_OPTION = { flow: 'us-stocks', id: 'padVersion', default: 'india' as PadMarket }
+
+/** The preview's order pad screens (registered by the US Stocks flow), so shared settings can tell a pad from other screens. */
+export const ORDER_PAD_SCREENS = new Set<string>()
+export const registerOrderPadScreens = (ids: string[]) => ids.forEach((id) => ORDER_PAD_SCREENS.add(id))
+
+/** The market the order pad shows now. */
+export const usePadMarketPick = () => (useFlowOption(PAD_MARKET_OPTION.flow, PAD_MARKET_OPTION.id, PAD_MARKET_OPTION.default) === 'us' ? 'us' : 'india') as PadMarket
+
+/** Floating-card rule (useFloatShown): on an order pad, only while the pad is in this market; anywhere else, shown. */
+export const useShownOnPadIn = (market: PadMarket) => (screenId: string) => {
+  const pick = usePadMarketPick()
+  return !ORDER_PAD_SCREENS.has(screenId) || pick === market
+}
+
+/** Floating-card rule: never on an order pad (the pad doesn't read it); anywhere else, shown. */
+export const hiddenOnPads = (screenId: string) => !ORDER_PAD_SCREENS.has(screenId)
+
+/** Call just before opening the order pad: it opens in this market. */
+export function setPadMarket(market: PadMarket) {
+  setFlowOption(PAD_MARKET_OPTION.flow, PAD_MARKET_OPTION.id, PAD_MARKET_OPTION.default, market)
+}
+```
+
 ### `src/shared/prototype.ts`
 
 ```ts
@@ -27468,6 +27506,7 @@ export const typeText = (value: string, key: string) => {
 // In a real app these come from the user's account (KYC status, US Stocks activation, wallet, holdings).
 import type { FlowOption } from '../flows/types'
 import { optionValue, setFlowOption, useFlowOption } from './prototype'
+import { hiddenOnPads, useShownOnPadIn } from './padMarket'
 import { linkedBanks, otherBank, type LinkedBank } from './data/user'
 import { INR_BALANCE, INR_WITHDRAWABLE } from './data/wallet'
 import { CREDITS_LEFT_TRADING, freeBrokerageFor, offerDefault as FIRST_DEPOSIT } from './data/brokerageOffer'
@@ -27540,6 +27579,7 @@ export const userStatusOptions: FlowOption[] = [
     values: [{ value: 'none', label: '₹0 · never added' }, { value: 'credited', label: 'First deposit · waiver credited' }, { value: 'funded', label: 'Has money' }],
     default: 'funded',
     floatOn: INR_SCREENS,
+    useFloatShown: useShownOnPadIn('india'), // the US pad pays from the $ wallet
   },
   {
     // Indian stocks in Portfolio (26 Nov, user: developers need every empty state). Empty = no Indian holdings, no open
@@ -27555,6 +27595,7 @@ export const userStatusOptions: FlowOption[] = [
     values: [{ value: 'some', label: 'Holdings, positions & orders' }, { value: 'none', label: 'None yet' }],
     default: 'some',
     floatOn: [...INR_SCREENS, 'us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92', 'us-stocks-100'],
+    useFloatShown: hiddenOnPads, // the pads read only the balance, the same with or without trades
   },
   {
     // How much of the welcome waiver has been used (10 Dec, the user: "add a state where some part of brokerage is used").
@@ -27568,6 +27609,7 @@ export const userStatusOptions: FlowOption[] = [
     values: [{ value: 'unused', label: 'Not used yet' }, { value: 'partly', label: 'Partly used' }, { value: 'usedUp', label: 'Used up' }],
     default: 'unused',
     floatOn: [...INR_SCREENS, ...BANK_SCREENS],
+    useFloatShown: hiddenOnPads, // the pads don't show credits
   },
   {
     // F&O and Commodities activation, after the Lemonn KYC (4 Dec, the user: prod's FnoKycStatus / McxKycStatus). F&O home

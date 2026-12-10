@@ -347,6 +347,7 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 2026-12-10 · Indian order pad: the share count stays centred with every shares symbol — the icon, logo and × sit out of the flow, 8 to its left.
 - 2026-12-10 · Order pad header (left-aligned title, TP/SL card V4 / V7 — the Indian pad): the company logo is hidden; name and price only.
 - 2026-12-10 · Indian order pad: the Max pill shows just "Max" (no count; "Max · 4x" with Boost). No pills: 24 above the label over the number and 24 under it. Shares symbol A/B in a dropdown: V1 candlestick icon · V2 QTY · V3 none · V4 "shares" after · V5 lots (SME) / shares under · V6 company logo · V7 × before · V8 stack icon.
 - 2026-12-10 · Order pad: a share count has a symbol in front, as an amount has ₹ / $: a stocks icon (candlestick, the ₹'s size and colour; local token --app-orderpad-qty-icon, L3 gap: icons stop at 24). Setting "Shares symbol (order pad)": Icon · QTY · None.
@@ -23185,10 +23186,16 @@ import { UsNavProvider } from './nav'
 import { registry } from './registry'
 import { allScreens } from './screens'
 import { orderPads } from './screens/trade/orderPads'
+import { useIndianPad } from './screens/trade/indianPad'
+import { registerOrderPadScreens, useShownOnPadIn } from '../../shared/padMarket'
 import { IN_DETAILS_STATES } from './screens/orders/indianOrders'
 
 /** The preview screens that are order pads (Buy / Sell, every type and state): where the pad switch floats. */
 const ORDER_PAD_SCREEN_IDS = registry.filter((s) => s.figma in orderPads).map((s) => s.id)
+registerOrderPadScreens(ORDER_PAD_SCREEN_IDS)
+
+/** Floating-card rule (useFloatShown): only while the pad is the Indian one. */
+const indianPadOnly = useShownOnPadIn('india')
 
 /**
  * US Stocks — happy flow, imported from the teammate's prototype (US-Stocks-Happy-Flow.html, 2026-10-30) on branch
@@ -23272,8 +23279,8 @@ export const usStocks: Flow = {
       { value: 'icon', label: 'V1 · Candlestick icon' }, { value: 'qty', label: 'V2 · QTY' }, { value: 'off', label: 'V3 · None' },
       { value: 'unit', label: 'V4 · "shares" after' }, { value: 'lots', label: 'V5 · Lots under' }, { value: 'logo', label: 'V6 · Company logo' },
       { value: 'times', label: 'V7 · × before' }, { value: 'stack', label: 'V8 · Stack icon' },
-    ], default: 'icon', floatOn: ORDER_PAD_SCREEN_IDS },
-    { id: 'padPills', group: 'Trade', label: 'Quantity pills (Indian pad)', values: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], default: 'on', floatOn: ORDER_PAD_SCREEN_IDS },
+    ], default: 'qty', /* V2 QTY is the default (10 Dec, the user) */ floatOn: ORDER_PAD_SCREEN_IDS },
+    { id: 'padPills', group: 'Trade', label: 'Quantity pills (Indian pad)', values: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], default: 'on', floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly },
     {
       id: 'padStock',
       group: 'Trade',
@@ -23288,6 +23295,7 @@ export const usStocks: Flow = {
       ],
       default: 'RELIANCE',
       floatOn: ORDER_PAD_SCREEN_IDS,
+      useFloatShown: indianPadOnly,
     },
     // An open intraday position in the stock (26 Nov, developer feedback): the Indian pad's Intraday tab shows
     // "Net Positions: +1" (or −1) under the quantity, as the current pad does; None hides it.
@@ -23303,6 +23311,8 @@ export const usStocks: Flow = {
       ],
       default: '1',
       floatOn: ORDER_PAD_SCREEN_IDS,
+      // "Net Positions" shows only on the Indian pad's Intraday tab.
+      useFloatShown: (screenId) => { const india = indianPadOnly(screenId); const { product } = useIndianPad(); return india && product === 'intraday' },
     },
     // The order pad's Share icon left of TP/SL (26 Nov, the user): an edge case (some internal staff accounts in the live
     // app, condition unknown), so hidden by default.
@@ -23338,6 +23348,7 @@ export const usStocks: Flow = {
       ],
       default: 'ok',
       floatOn: ['us-stocks-43', ...ORDER_PAD_SCREEN_IDS],
+      useFloatShown: (screenId) => !ORDER_PAD_SCREEN_IDS.includes(screenId), // it shows on the result screen, not the pad
     },
     // Indian Order Details in any state (30 Nov, the user's call: "add a prototype setting to view all different states
     // that we have"): the order the user tapped (default), the page loading / couldn't load, or any sample order — every
@@ -43106,6 +43117,8 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 .qtyUnit { position: absolute; left: calc(100% + var(--l3-spacing-08)); top: 50%; transform: translateY(-50%); white-space: nowrap; font: var(--l3-text-label-16); color: var(--l3-content-secondary); }
 .qtyUnder { margin: 0; font: var(--l3-text-label-14); color: var(--l3-content-secondary); }
 .qtyLogo { display: inline-flex; }
+/* The number always stays centred (10 Dec, the user): the icon / logo / × sit out of the flow, 8 to its left. */
+.qtySide { position: absolute; right: calc(100% + var(--l3-spacing-08)); top: 50%; transform: translateY(-50%); }
 .amountRow[data-error] .qtyUnit, .amountRow[data-error] + * .qtyUnder { color: var(--l3-content-accent-error-default); }
 /* Shares symbol (10 Dec, the user): a stocks icon in front of a share count, in the ₹'s place and colour. */
 .qtyIcon { display: inline-flex; color: var(--l3-content-secondary); }
@@ -43286,7 +43299,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   const noPills = india && padPills === 'off'
   // What sits in front of a share count, as ₹ / $ sits in front of an amount (10 Dec, the user: it wasn't clear what the
   // number counts): a stocks icon (default), "QTY", or nothing.
-  const qtySymbol = useFlowOption('us-stocks', 'padQtySymbol', 'icon')
+  const qtySymbol = useFlowOption('us-stocks', 'padQtySymbol', 'qty')
   const indian = useIndianPad()
   // The prototype's Market setting: pre-open / closed / holiday change the note (marketNotes.ts).
   const padMarket = usePadMarket()
@@ -43910,9 +43923,9 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
       {mode === 'amount' && <span className={styles.prefix}>{symbol}</span>}
       {/* Indian pad (27 Nov, user): the big number is a share count — "QTY" in front of it, like the ₹ of an amount. */}
       {/* Hidden for now (27 Nov, user: "keep it hidden for now"): set QTY_PREFIX to true to bring it back. */}
-      {mode !== 'amount' && (qtySymbol === 'icon' || qtySymbol === 'stack') && <span className={styles.qtyIcon} aria-hidden="true"><Icon icon={qtySymbol === 'stack' ? msStacks : msCandlestickChart} size={24} /></span>}
-      {mode !== 'amount' && qtySymbol === 'logo' && <span className={styles.qtyLogo} aria-hidden="true"><Avatar src={logo} initials={config.stock.symbol.slice(0, 1)} size={32} /></span>}
-      {mode !== 'amount' && qtySymbol === 'times' && <span className={styles.prefix} aria-hidden="true">×</span>}
+      {mode !== 'amount' && (qtySymbol === 'icon' || qtySymbol === 'stack') && <span className={`${styles.qtyIcon} ${styles.qtySide}`} aria-hidden="true"><Icon icon={qtySymbol === 'stack' ? msStacks : msCandlestickChart} size={24} /></span>}
+      {mode !== 'amount' && qtySymbol === 'logo' && <span className={`${styles.qtyLogo} ${styles.qtySide}`} aria-hidden="true"><Avatar src={logo} initials={config.stock.symbol.slice(0, 1)} size={32} /></span>}
+      {mode !== 'amount' && qtySymbol === 'times' && <span className={`${styles.prefix} ${styles.qtySide}`} aria-hidden="true">×</span>}
       {(QTY_PREFIX || qtySymbol === 'qty') && mode !== 'amount' && <span className={styles.qtyPrefix} aria-hidden="true">QTY</span>}
       <input
         className={styles.amount}
@@ -77080,6 +77093,7 @@ export const INR_WITHDRAWABLE = 48210.75
 // Nothing here follows the clock: whoever tests picks the state and every screen that depends on it follows — the order
 // pads' notes, the order result (placed now vs. queued for the open), the US Markets banner on the F&O home.
 // In a real app these come from the exchange calendar and the time of day.
+import { useShownOnPadIn } from './padMarket'
 import type { FlowOption } from '../flows/types'
 import { useFlowOption } from './prototype'
 import { USER_STATUS } from './userStatus'
@@ -77105,6 +77119,7 @@ export const marketStatusOptions: FlowOption[] = [
     ],
     default: 'open',
     floatOn: MARKET_SCREENS,
+    useFloatShown: useShownOnPadIn('india'), // the US pad reads only the US market
   },
   {
     id: 'usMarket',
@@ -77118,6 +77133,7 @@ export const marketStatusOptions: FlowOption[] = [
     ],
     default: 'live',
     floatOn: MARKET_SCREENS,
+    useFloatShown: useShownOnPadIn('us'), // the Indian pad reads only NSE
   },
 ]
 
@@ -77382,12 +77398,28 @@ export function CurrencySwitch({ className }: { className?: string }) {
 // setting (US Stocks flow, Trade) shows what was picked last and can still flip it; opened straight from the screen
 // list, the pad shows that setting (Indian by default).
 // In the app there is no setting: the pad takes the market of the instrument it was opened for.
-import { setFlowOption } from './prototype'
+import { setFlowOption, useFlowOption } from './prototype'
 
 export type PadMarket = 'india' | 'us'
 
 /** The "Order pad" flow option this sets (read by usePadVersion in us-stocks/screens/trade/version.ts). */
 export const PAD_MARKET_OPTION = { flow: 'us-stocks', id: 'padVersion', default: 'india' as PadMarket }
+
+/** The preview's order pad screens (registered by the US Stocks flow), so shared settings can tell a pad from other screens. */
+export const ORDER_PAD_SCREENS = new Set<string>()
+export const registerOrderPadScreens = (ids: string[]) => ids.forEach((id) => ORDER_PAD_SCREENS.add(id))
+
+/** The market the order pad shows now. */
+export const usePadMarketPick = () => (useFlowOption(PAD_MARKET_OPTION.flow, PAD_MARKET_OPTION.id, PAD_MARKET_OPTION.default) === 'us' ? 'us' : 'india') as PadMarket
+
+/** Floating-card rule (useFloatShown): on an order pad, only while the pad is in this market; anywhere else, shown. */
+export const useShownOnPadIn = (market: PadMarket) => (screenId: string) => {
+  const pick = usePadMarketPick()
+  return !ORDER_PAD_SCREENS.has(screenId) || pick === market
+}
+
+/** Floating-card rule: never on an order pad (the pad doesn't read it); anywhere else, shown. */
+export const hiddenOnPads = (screenId: string) => !ORDER_PAD_SCREENS.has(screenId)
 
 /** Call just before opening the order pad: it opens in this market. */
 export function setPadMarket(market: PadMarket) {
@@ -81437,6 +81469,7 @@ function horizontalRail(el: HTMLElement, body: HTMLElement): HTMLElement | null 
 // In a real app these come from the user's account (KYC status, US Stocks activation, wallet, holdings).
 import type { FlowOption } from '../flows/types'
 import { optionValue, setFlowOption, useFlowOption } from './prototype'
+import { hiddenOnPads, useShownOnPadIn } from './padMarket'
 import { linkedBanks, otherBank, type LinkedBank } from './data/user'
 import { INR_BALANCE, INR_WITHDRAWABLE } from './data/wallet'
 import { CREDITS_LEFT_TRADING, freeBrokerageFor, offerDefault as FIRST_DEPOSIT } from './data/brokerageOffer'
@@ -81509,6 +81542,7 @@ export const userStatusOptions: FlowOption[] = [
     values: [{ value: 'none', label: '₹0 · never added' }, { value: 'credited', label: 'First deposit · waiver credited' }, { value: 'funded', label: 'Has money' }],
     default: 'funded',
     floatOn: INR_SCREENS,
+    useFloatShown: useShownOnPadIn('india'), // the US pad pays from the $ wallet
   },
   {
     // Indian stocks in Portfolio (26 Nov, user: developers need every empty state). Empty = no Indian holdings, no open
@@ -81524,6 +81558,7 @@ export const userStatusOptions: FlowOption[] = [
     values: [{ value: 'some', label: 'Holdings, positions & orders' }, { value: 'none', label: 'None yet' }],
     default: 'some',
     floatOn: [...INR_SCREENS, 'us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92', 'us-stocks-100'],
+    useFloatShown: hiddenOnPads, // the pads read only the balance, the same with or without trades
   },
   {
     // How much of the welcome waiver has been used (10 Dec, the user: "add a state where some part of brokerage is used").
@@ -81537,6 +81572,7 @@ export const userStatusOptions: FlowOption[] = [
     values: [{ value: 'unused', label: 'Not used yet' }, { value: 'partly', label: 'Partly used' }, { value: 'usedUp', label: 'Used up' }],
     default: 'unused',
     floatOn: [...INR_SCREENS, ...BANK_SCREENS],
+    useFloatShown: hiddenOnPads, // the pads don't show credits
   },
   {
     // F&O and Commodities activation, after the Lemonn KYC (4 Dec, the user: prod's FnoKycStatus / McxKycStatus). F&O home

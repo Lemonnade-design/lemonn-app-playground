@@ -392,6 +392,7 @@
     "src/shared/data/usStocks.ts",
     "src/shared/data/user.ts",
     "src/shared/data/wallet.ts",
+    "src/shared/padMarket.ts",
     "src/shared/prototype.ts",
     "src/shared/ui/IlliquidSheet.module.css",
     "src/shared/ui/IlliquidSheet.tsx",

@@ -98,6 +98,7 @@
     "src/shared/data/format.ts",
     "src/shared/data/user.ts",
     "src/shared/data/wallet.ts",
+    "src/shared/padMarket.ts",
     "src/shared/prototype.ts",
     "src/shared/textSize.ts",
     "src/shared/ui/Screen.module.css",

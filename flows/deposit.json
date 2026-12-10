@@ -314,6 +314,7 @@
     "src/shared/data/wallet.ts",
     "src/shared/money.module.css",
     "src/shared/money.tsx",
+    "src/shared/padMarket.ts",
     "src/shared/prototype.ts",
     "src/shared/ui/AmountEntry.module.css",
     "src/shared/ui/AmountEntry.tsx",
