@@ -984,6 +984,8 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-10 · Commodities shortcuts: the circle is 40 overall, its 1px edge inside (was 42, edge outside), so circles and names line up exactly with the Equity shortcuts (labels sat 2px lower).
+- 2026-12-10 · Equity feed: the banner carousel (US Stocks, Referral) is the 3rd section, under the chart (was under the shortcuts).
 - 2026-12-10 · Commodities shortcuts: shadow at 4% (content/primary); the edge is drawn like the Equity shortcuts' (a 1px ring behind a separate white disc), so both edges are the same width.
 - 2026-12-10 · Commodities shortcuts: the shadow is grey (content/primary at 5%), not gold.
 - 2026-12-10 · Commodities shortcuts: the edge is L3 border/intense in three stops: 70% opacity at the top and halfway, 0% at the bottom (was border/light → surface).
@@ -6515,7 +6517,7 @@ export function RowActions({ name, chain, compact, labelled, onOptionChain, onSc
 /* The circle (10 Dec, the user): the Stocks home's shortcut shape (Home.module.css [data-look='mini']) in neutral colours —
    a 1px edge outside the disc, border/intense at 70% opacity from the top to halfway, fading to 0% at the foot; the disc white; a soft
    grey shadow under it. */
-.shortcut { position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--l3-size-40); height: var(--l3-size-40); padding: 1px; /* 1px edge, outside the 40 disc */ box-sizing: content-box; border-radius: var(--l3-radius-full); background: linear-gradient(to bottom, color-mix(in srgb, var(--l3-border-intense) 70%, transparent) 0%, color-mix(in srgb, var(--l3-border-intense) 70%, transparent) 50%, color-mix(in srgb, var(--l3-border-intense) 0%, transparent) 100%); /* edge: L3 border/intense, three stops — 70% opacity at the top and halfway, 0% at the foot (10 Dec, the user) */ box-shadow: 0 4px 4px color-mix(in srgb, var(--l3-content-primary) 4%, transparent); /* grey at 4%, not gold (10 Dec, the user) */ }
+.shortcut { position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--l3-size-40); height: var(--l3-size-40); padding: 1px; /* 1px edge inside the 40, as on the Equity shortcuts (10 Dec: was outside, 42 overall — labels sat 2px lower) */ box-sizing: border-box; border-radius: var(--l3-radius-full); background: linear-gradient(to bottom, color-mix(in srgb, var(--l3-border-intense) 70%, transparent) 0%, color-mix(in srgb, var(--l3-border-intense) 70%, transparent) 50%, color-mix(in srgb, var(--l3-border-intense) 0%, transparent) 100%); /* edge: L3 border/intense, three stops — 70% opacity at the top and halfway, 0% at the foot (10 Dec, the user) */ box-shadow: 0 4px 4px color-mix(in srgb, var(--l3-content-primary) 4%, transparent); /* grey at 4%, not gold (10 Dec, the user) */ }
 /* The white disc, 1px inside the ring — drawn the way the Equity shortcuts draw theirs (a ring behind a separate disc, 10 Dec,
    the user: "same border width as equity"; as a border-box gradient the 1px edge rendered thinner). */
 .shortcut::before { content: ''; position: absolute; inset: 1px; border-radius: var(--l3-radius-full); background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--l3-border-light) 20%, transparent)), var(--l3-surface-primary); }
@@ -9512,7 +9514,7 @@ export function Shortcuts({ onWatchlist, onDestination, stocksLook = false }: { 
 
 export function Watchlists({ lists, onAdd, onOpen }: { lists: Watchlist[]; onAdd: () => void; onOpen: (name: string) => void }) {
   return <section className={styles.watchlists} aria-label={t('shortcut.watchlist')}>
-    <Stack direction="horizontal" align="center" justify="between" className={styles.inset}><SectionHeader title={t('watchlists.title', { count: lists.length })} /><Button variant="ghost" size="sm" iconLeft={<Icon icon={msAdd} size={12} />} onClick={onAdd}>{t('watchlists.add')}</Button></Stack>
+    <Stack direction="horizontal" align="center" justify="between" className={styles.inset}><SectionHeader className={styles.grow} title={t('watchlists.title', { count: lists.length })} /><Button className={styles.noShrink} variant="ghost" size="sm" iconLeft={<Icon icon={msAdd} size={12} />} onClick={onAdd}>{t('watchlists.add')}</Button></Stack>
     {lists.length === 0 ? <p className={styles.emptyLine}>{t('journey.watchlistsEmpty')}</p> : <Rail label={t('shortcut.watchlist')} visible={1.4}>{lists.map((list) => <Card key={list.id} onClick={() => onOpen(list.name)}>
       <Stack direction="horizontal" gap="12" align="center"><Avatar initials={list.name[0]} size={40} /><Stack gap="04" className={styles.grow}><p className={styles.heading}>{list.name}</p><p className={styles.description}>{t('watchlists.count', { count: list.count })}</p></Stack><Icon icon={msChevronRight} size={20} /></Stack>
     </Card>)}</Rail>}
@@ -9709,6 +9711,8 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
 .heading { font: var(--l3-text-heading-14); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .description { font: var(--l3-text-description-12); color: var(--l3-content-secondary); white-space: nowrap; }
 .grow { flex: 1; min-width: 0; }
+/* Keeps a button's label whole beside a growing heading (Watchlists' "Add watchlist"). */
+.noShrink { flex-shrink: 0; }
 .feed { padding-block: var(--l3-spacing-24) 0; } /* page end: the body's --app-body-end */
 .ribbonIcon { display: inline-flex; width: var(--l3-size-16); height: var(--l3-size-16); }
 /* The shortcuts row (shared ShortcutCircles brings its own 16 at the sides): 8 above it, as before. */
@@ -19263,11 +19267,11 @@ export function Home({ equityHint, product = 'equity', segment = 'equity', picke
       {p === 'equity' && <Stack gap="32" className={styles.feed}>
         {!peek && feedStart}
         <Shortcuts stocksLook={v2} onWatchlist={() => scroll('watchlists')} onDestination={open} />
+        <TradingChart onChoose={choose} onDestination={open} onChain={onChain} onScalper={onScalper} />
         <BannerCarousel>
           {onUsStocks && <UsBanner copy={usBannerCopy()} onOpen={onUsStocks} inset={false} />}
           <ReferralBanner src={referralBanner} onOpen={() => open(t('shortcut.referral'))} />
         </BannerCarousel>
-        <TradingChart onChoose={choose} onDestination={open} onChain={onChain} onScalper={onScalper} />
         <div className={styles.divider} />
         <div data-fno="watchlists"><Watchlists lists={lists} onAdd={() => setModal({ kind: 'create' })} onOpen={open} /></div>
         <div data-fno="options"><ContractSection kind="options" onChoose={choose} onContract={(contract) => setModal({ kind: 'detail', title: contract.name, contract })} onViewAll={onOptions} /></div>
