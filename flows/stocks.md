@@ -507,6 +507,8 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-12-08 · Reward sheet V8 · Stamp and Claim sheet V3 · Keypad panel are final for now (the user): the Reward sheet look and Claim sheet look settings are gone (beside the phone and on the phone's Home pill, which keeps only ↻). V1–V6 reward sheets and the V2 slider claim sheet moved to stocks/archive (nothing imports them); V1 · Keypad stays in the shared claim sheet as look="keypad".
 - 2026-12-09 · Stock page: the NSE / BSE switch beside the advanced-chart button is a Tertiary Small button with the ⇕ icon (was a subtle Select), matching the chart button.
 - 2026-12-09 · **Final: First deposit offer is V5 · Reward story.** V1 · Card, V2 · Dark banner, V3 · Story, V4 · Claim reward and V6 · Coupon reel moved to `archive/` (DepositOfferCard, DepositOfferBanner, DepositOfferStory, DepositClaimCard, DepositCouponReel); the setting is gone. `useCountUp` moved out of DepositOfferCard into `components/useCountUp.ts`.
+- 2026-12-10 · Shortcuts V2 (default): the eight shortcuts in one row that scrolls sideways (cells hug their names, the fifth peeks in). V1, the rows of four, stays as the prototype option "Shortcuts".
+- 2026-12-10 · Reward ticket: the line under the tear reads "Deposit ₹5,000 to claim" (was "1,000 discounted orders"; `reveal.deposit`). The line under the title ends at "…₹5,000 brokerage waiver" (": discounted brokerage on your next 1,000 orders" removed).
 - 2026-12-09 · Reward ticket, PM copy: "Welcome reward / ₹5,000 / brokerage waiver / 1,000 discounted orders". The two items under the tear ("250 Orders at ₹0", "Add ₹5,000 to claim it") are one line: "1,000 discounted orders" (`DISCOUNTED_ORDERS`, shared brokerageOffer). "brokerage waiver" replaces "free brokerage" on the V5 home card too. The line under the title matches: "Add ₹5,000 and get a ₹5,000 brokerage waiver: discounted brokerage on your next 1,000 orders".
 - 2026-12-09 · V5 home card: the ticket's "on every order" sits 2 higher, and the ticket is 6 taller at the bottom (bottom padding 12) so its top and bottom look even.
 - 2026-12-09 · **Waiver credited.** When the first deposit lands (Money added with no money before, or User status → Money: First deposit · waiver credited), the Stocks home opens WaiverCredited once (not the ticket again, the user): a gold coin pops in spinning, confetti bursts, a green check lands on it; "First deposit done" · "Brokerage waiver credited" · ₹0 → ₹5,000 counting up; a Waiver balance card whose L3 progress bar fills ("₹5,000 left · next 1,000 orders · applied automatically") · Start trading → Home. FLAG: hand-made coin and confetti.
@@ -28805,7 +28807,7 @@ import { Button } from '@l3/components/Button'
 import { Icon } from '@l3/components/Icon'
 import { msClose, msPercentDiscountFill } from '@l3/icons/material'
 import { formatInr } from '../../../shared/money'
-import { DISCOUNTED_ORDERS, freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
+import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
 import { useCountUp } from './useCountUp'
 import { t } from '../copy'
 import type { RewardCardStyle } from './rewardCardStyle'
@@ -28860,10 +28862,10 @@ export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold' }: {
                 <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
                 <p className={styles.noun}>{t('claim.noun')}</p>
                 <span className={styles.tear} aria-hidden="true" />
-                {/* One line under the tear (9 Dec, PM copy): "1,000 discounted orders". Was "250 / Orders at ₹0" +
-                    "Add ₹5,000 / to claim it". */}
+                {/* One line under the tear (10 Dec, the user): "Deposit ₹5,000 to claim". Was "1,000 discounted orders"
+                    (9 Dec), before that "250 / Orders at ₹0" + "Add ₹5,000 / to claim it". */}
                 <div className={styles.cardBottom}>
-                  <p className={styles.value}>{t('reveal.discounted', { count: DISCOUNTED_ORDERS.toLocaleString('en-IN') })}</p>{/* one line (9 Dec, the user) */}
+                  <p className={styles.value}>{t('reveal.deposit', { amount: inr(offerDefault) })}</p>
                 </div>
               </div>
             </div>
@@ -28873,7 +28875,7 @@ export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold' }: {
         <div className={styles.text}>
           <p className={styles.eyebrow}>{t('reveal.eyebrow')}</p>
           <h2 id={TITLE_ID} className={styles.title}>{t('takeover.title')}</h2>
-          <p className={styles.sub}>{t('takeover.sub', { add: inr(offerDefault), free: inr(free), count: DISCOUNTED_ORDERS.toLocaleString('en-IN') })}</p>
+          <p className={styles.sub}>{t('takeover.sub', { add: inr(offerDefault), free: inr(free) })}</p>
         </div>
       </section>
       <div className={styles.dock}>
@@ -30569,6 +30571,30 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
   width: calc((100% - 3 * var(--l3-spacing-08)) / 4);
 }
 
+/* Shortcuts V2 (10 Dec, the user): all eight in one row that scrolls sideways. Each cell hugs its name (at least 64 wide)
+   with 16 between, so about four and a half show and the next one peeks in at the edge. */
+.instrumentScroll {
+  display: flex;
+  gap: var(--l3-spacing-16);
+  overflow-x: auto;
+  padding-inline: var(--l3-spacing-16);
+  scrollbar-width: none;
+}
+
+.instrumentScroll::-webkit-scrollbar {
+  display: none;
+}
+
+.instrumentScroll > .instrumentCell {
+  flex: none;
+  width: auto;
+  min-width: var(--l3-size-64);
+}
+
+.instrumentScroll .instrumentLabel {
+  white-space: nowrap;
+}
+
 /* One instrument: the whole cell is the tap target; rounded so its press layer isn't a hard box. */
 .instrument[data-variant='flat'][data-padding='none'] {
   border-radius: var(--l3-radius-12);
@@ -31800,11 +31826,8 @@ export type InstrumentLook = 'solid' | 'ring' | 'soft' | 'mini'
  * Rows of four; a last row that isn't full is centred (3 Dec, for the archived "Shortcuts shown" — the grid now stays at 8, with
  * fallbacks filling removed shortcuts). L3 gap: Grid can't centre a short last row, so this is a wrapping Stack (justify center) whose cells are a
  * quarter of the row less the gaps (.instrumentCell) — the same widths and gaps the 4-column Grid gave. */
-export function InstrumentRow({ items, tone, label, onOpen, look = 'solid' }: { items: Instrument[]; tone: 'in' | 'us'; label: string; onOpen?: (id: string) => void; look?: InstrumentLook }) {
-  return (
-    <Inset paddingInline="16" paddingBlock="00">
-      <Stack direction="horizontal" wrap justify="center" gap="08" role="list" aria-label={label}>
-        {items.map((item) => (
+export function InstrumentRow({ items, tone, label, onOpen, look = 'solid', scroll = false }: { items: Instrument[]; tone: 'in' | 'us'; label: string; onOpen?: (id: string) => void; look?: InstrumentLook; /** V2 (10 Dec, the user): one row that scrolls sideways instead of rows of four. */ scroll?: boolean }) {
+  const cells = items.map((item) => (
           <div key={item.id} role="listitem" className={styles.instrumentCell} data-tone={tone} data-look={look}>
             <Card variant="flat" padding="none" className={styles.instrument} onClick={() => onOpen?.(item.id)}>
               <span className={styles.instrumentBody}>
@@ -31816,7 +31839,14 @@ export function InstrumentRow({ items, tone, label, onOpen, look = 'solid' }: { 
               </span>
             </Card>
           </div>
-        ))}
+  ))
+  // V2: one row that scrolls sideways (16 before the first and after the last, like the feature chips); each cell hugs its
+  // name, so the fifth peeks in at the edge and says the row scrolls.
+  if (scroll) return <div className={styles.instrumentScroll} role="list" aria-label={label}>{cells}</div>
+  return (
+    <Inset paddingInline="16" paddingBlock="00">
+      <Stack direction="horizontal" wrap justify="center" gap="08" role="list" aria-label={label}>
+        {cells}
       </Stack>
     </Inset>
   )
@@ -39676,12 +39706,12 @@ export { useCountUp } from '../../../shared/ui/useCountUp'
   "story5.unlockedSub": "Your welcome reward",
   "story5.eyebrow": "Add {amount} to claim",
   "takeover.title": "Free brokerage unlocked",
-  "takeover.sub": "Add {add} and get a {free} brokerage waiver: discounted brokerage on your next {count} orders",
+  "takeover.sub": "Add {add} and get a {free} brokerage waiver",
   "takeover.close": "Close",
   "reveal.eyebrow": "Reward unlocked",
     "credited.cta": "Start trading",
   "reveal.orders": "Orders at ₹0",
-  "reveal.discounted": "{count} discounted orders",
+  "reveal.deposit": "Deposit {amount} to claim",
   "reveal.add": "Add {amount}",
   "reveal.addTail": "to claim it",
   "story6.label": "Your KYC is complete. ₹0 brokerage: add {add} and get {amount} free brokerage. Any amount counts, your money stays yours.",
@@ -40318,6 +40348,8 @@ export const stocks: Flow = {
     // shown; the off state stays in UsHomeF1.tsx behind US_SHORTCUTS_ON.
     // Shortcuts are backend controlled (3 Dec): when some are removed, fallback shortcuts fill their places so the grid stays
     // at 8 — Zing, then ScalpPro. Archived the same day (the user's call): "Shortcuts shown" (8 → 3, short last row centred).
+    // Shortcuts V2 (10 Dec, the user): one row that scrolls sideways, all eight kept; V1 the rows of four. Floats on Home to compare.
+    { id: 'shortcutsRow', group: 'Home', label: 'Shortcuts', values: [{ value: 'v1', label: 'V1 · 2 rows' }, { value: 'v2', label: 'V2 · 1 row, scrolls' }], default: 'v2', floatOn: HOME_SCREEN_IDS },
     { id: 'shortcutFallback', group: 'Home', label: 'Shortcuts removed', values: [{ value: '0', label: 'None' }, { value: '1', label: '1 · Zing fills' }, { value: '2', label: '2 · Zing + ScalpPro fill' }], default: '0' }, // not beside the phone any more (7 Dec, the user: hide); still in the settings panel
     // First-deposit offer on the IN home once KYC is done (4 Dec, the user: try versions and pick one): V5 the reward story (default since 7 Dec), V3 the light story banner,
     // V2 the dark banner, V1 the card with the amount picker. Floats on the Home screens to compare.
@@ -42058,6 +42090,8 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   // the end). Archived the same day (the user's call): "Shortcuts shown" (8 → 3, a short last row centred) — InstrumentRow
   // still centres a short row, SHORTCUT_COUNT below brings it back.
   const removedShortcuts = Number(useFlowOption('stocks', 'shortcutFallback', '0')) || 0
+  // Shortcuts V1: rows of four. V2 (10 Dec, the user): all of them in one row that scrolls sideways.
+  const shortcutsRow = useFlowOption('stocks', 'shortcutsRow', 'v2')
   const shortcutsLook: string = DEFAULT_SHORTCUTS // circles; the Shortcuts setting archived 24 Nov (the user's call)
   // Instrument art has a dark version (23 Nov): the light one's near-white fill glares on a dark disc.
   const dark = useTheme().mode === 'dark'
@@ -42119,7 +42153,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   }
   const shortcutsBlock = (m: Market) => (
     <Stack gap="16">
-      <InstrumentRow look={instrumentLook} items={withFallbacks(instruments[m], m === 'in' ? removedShortcuts : 0, fallbackShortcuts).slice(0, SHORTCUT_COUNT)} tone={m} label={t('f3.instruments.label')} onOpen={onRowProduct} />
+      <InstrumentRow look={instrumentLook} scroll={shortcutsRow === 'v2'} items={withFallbacks(instruments[m], m === 'in' ? removedShortcuts : 0, fallbackShortcuts).slice(0, SHORTCUT_COUNT)} tone={m} label={t('f3.instruments.label')} onOpen={onRowProduct} />
       {/* The feature chips (Analyst picks · Watchlist · Referral …) are parked: the user will say where they go (19 Nov). */}
       {FEATURE_CHIPS_ON_HOME && <FeatureChips items={ringed ? featureChips[m] : featureChips[m].map(({ icon: _icon, ...chip }) => chip)} tone={m} raised={ringed} label={t('f3.features.label')} onOpen={onFeature} />}
     </Stack>
