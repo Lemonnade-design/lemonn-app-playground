@@ -1,6 +1,6 @@
 {
  "source": "Yahoo Finance (public chart + search endpoints)",
- "fetchedAt": "2026-12-09T17:45:18.504Z",
+ "fetchedAt": "2026-12-10T00:39:01.854Z",
  "symbols": [
   "ADANIENT",
   "ADANIGREEN",
@@ -311,10 +311,6 @@
     {
      "date": "2026-12-08",
      "close": 2566.8
-    },
-    {
-     "date": "2026-12-09",
-     "close": 2514
     }
    ],
    "sector": "Energy",
@@ -571,10 +567,6 @@
     {
      "date": "2026-12-08",
      "close": 1210.5
-    },
-    {
-     "date": "2026-12-09",
-     "close": 1186
     }
    ],
    "sector": "Utilities",
@@ -831,10 +823,6 @@
     {
      "date": "2026-12-08",
      "close": 1907.1
-    },
-    {
-     "date": "2026-12-09",
-     "close": 1909
     }
    ],
    "sector": "Industrials",
@@ -1091,10 +1079,6 @@
     {
      "date": "2026-12-08",
      "close": 186.94
-    },
-    {
-     "date": "2026-12-09",
-     "close": 185.7
     }
    ],
    "sector": "Utilities",
@@ -1351,10 +1335,6 @@
     {
      "date": "2026-12-08",
      "close": 2599.6
-    },
-    {
-     "date": "2026-12-09",
-     "close": 2575.8
     }
    ],
    "sector": "Basic Materials",
@@ -1611,10 +1591,6 @@
     {
      "date": "2026-12-08",
      "close": 1427
-    },
-    {
-     "date": "2026-12-09",
-     "close": 1418.3
     }
    ],
    "sector": "Financial Services",
@@ -1871,10 +1847,6 @@
     {
      "date": "2026-12-08",
      "close": 10250
-    },
-    {
-     "date": "2026-12-09",
-     "close": 10304
     }
    ],
    "sector": "Consumer Cyclical",
@@ -2131,10 +2103,6 @@
     {
      "date": "2026-12-08",
      "close": 1834.3
-    },
-    {
-     "date": "2026-12-09",
-     "close": 1831
     }
    ],
    "sector": "Financial Services",
@@ -2391,14 +2359,10 @@
     {
      "date": "2026-12-08",
      "close": 1080.5
-    },
-    {
-     "date": "2026-12-09",
-     "close": 1090.9
     }
    ],
-   "sector": null,
-   "industry": null
+   "sector": "Financial Services",
+   "industry": "Credit Services"
   },
   "BEL": {
    "price": 411.7,
@@ -2651,10 +2615,6 @@
     {
      "date": "2026-12-08",
      "close": 409.25
-    },
-    {
-     "date": "2026-12-09",
-     "close": 411.7
     }
    ],
    "sector": "Industrials",
@@ -2911,10 +2871,6 @@
     {
      "date": "2026-12-08",
      "close": 2033.8
-    },
-    {
-     "date": "2026-12-09",
-     "close": 2030.9
     }
    ],
    "sector": "Communication Services",
@@ -3171,10 +3127,6 @@
     {
      "date": "2026-12-08",
      "close": 391.1
-    },
-    {
-     "date": "2026-12-09",
-     "close": 389.2
     }
    ],
    "sector": "Energy",
@@ -3431,10 +3383,6 @@
     {
      "date": "2026-12-08",
      "close": 12705
-    },
-    {
-     "date": "2026-12-09",
-     "close": 12628
     }
    ],
    "sector": "Healthcare",
@@ -3691,10 +3639,6 @@
     {
      "date": "2026-12-08",
      "close": 3493
-    },
-    {
-     "date": "2026-12-09",
-     "close": 3585
     }
    ],
    "sector": "Consumer Defensive",
@@ -3951,10 +3895,6 @@
     {
      "date": "2026-12-08",
      "close": 8246
-    },
-    {
-     "date": "2026-12-09",
-     "close": 8229
     }
    ],
    "sector": "Consumer Cyclical",
@@ -4211,10 +4151,6 @@
     {
      "date": "2026-12-08",
      "close": 379.4
-    },
-    {
-     "date": "2026-12-09",
-     "close": 402.35
     }
    ],
    "sector": "Consumer Cyclical",
@@ -4471,10 +4407,6 @@
     {
      "date": "2026-12-08",
      "close": 3119.1
-    },
-    {
-     "date": "2026-12-09",
-     "close": 3139.2
     }
    ],
    "sector": "Basic Materials",
@@ -4731,10 +4663,6 @@
     {
      "date": "2026-12-08",
      "close": 5505
-    },
-    {
-     "date": "2026-12-09",
-     "close": 5438
     }
    ],
    "sector": "Industrials",
@@ -4991,10 +4919,6 @@
     {
      "date": "2026-12-08",
      "close": 1555
-    },
-    {
-     "date": "2026-12-09",
-     "close": 1604.6
     }
    ],
    "sector": "Technology",
@@ -5251,10 +5175,6 @@
     {
      "date": "2026-12-08",
      "close": 870.9
-    },
-    {
-     "date": "2026-12-09",
-     "close": 866.5
     }
    ],
    "sector": "Financial Services",
@@ -5511,10 +5431,6 @@
     {
      "date": "2026-12-08",
      "close": 924.7
-    },
-    {
-     "date": "2026-12-09",
-     "close": 928.25
     }
    ],
    "sector": "Basic Materials",
@@ -5771,10 +5687,6 @@
     {
      "date": "2026-12-08",
      "close": 2253.3
-    },
-    {
-     "date": "2026-12-09",
-     "close": 2233.6
     }
    ],
    "sector": "Consumer Defensive",
@@ -6031,10 +5943,6 @@
     {
      "date": "2026-12-08",
      "close": 548.3
-    },
-    {
-     "date": "2026-12-09",
-     "close": 556
     }
    ],
    "sector": "Basic Materials",
@@ -6291,10 +6199,6 @@
     {
      "date": "2026-12-08",
      "close": 1666.5
-    },
-    {
-     "date": "2026-12-09",
-     "close": 1665.3
     }
    ],
    "sector": "Financial Services",
@@ -6551,10 +6455,6 @@
     {
      "date": "2026-12-08",
      "close": 11.95
-    },
-    {
-     "date": "2026-12-09",
-     "close": 11.82
     }
    ],
    "sector": "Communication Services",
@@ -6811,10 +6711,6 @@
     {
      "date": "2026-12-08",
      "close": 5675
-    },
-    {
-     "date": "2026-12-09",
-     "close": 5655
     }
    ],
    "sector": "Industrials",
@@ -7071,10 +6967,6 @@
     {
      "date": "2026-12-08",
      "close": 1228.9
-    },
-    {
-     "date": "2026-12-09",
-     "close": 1252.8
     }
    ],
    "sector": "Technology",
@@ -7331,10 +7223,6 @@
     {
      "date": "2026-12-08",
      "close": 147.7
-    },
-    {
-     "date": "2026-12-09",
-     "close": 148.76
     }
    ],
    "sector": "Energy",
@@ -7591,10 +7479,6 @@
     {
      "date": "2026-12-08",
      "close": 79.95
-    },
-    {
-     "date": "2026-12-09",
-     "close": 79.6
     }
    ],
    "sector": "Financial Services",
@@ -7851,10 +7735,6 @@
     {
      "date": "2026-12-08",
      "close": 301.8
-    },
-    {
-     "date": "2026-12-09",
-     "close": 300.5
     }
    ],
    "sector": "Consumer Defensive",
@@ -8111,10 +7991,6 @@
     {
      "date": "2026-12-08",
      "close": 1353.3
-    },
-    {
-     "date": "2026-12-09",
-     "close": 1358.6
     }
    ],
    "sector": "Basic Materials",
@@ -8371,10 +8247,6 @@
     {
      "date": "2026-12-08",
      "close": 518.8
-    },
-    {
-     "date": "2026-12-09",
-     "close": 518.7
     }
    ],
    "sector": "Financial Services",
@@ -8631,10 +8503,6 @@
     {
      "date": "2026-12-08",
      "close": 410
-    },
-    {
-     "date": "2026-12-09",
-     "close": 411.5
     }
    ],
    "sector": "Financial Services",
@@ -8891,10 +8759,6 @@
     {
      "date": "2026-12-08",
      "close": 4160
-    },
-    {
-     "date": "2026-12-09",
-     "close": 4137.5
     }
    ],
    "sector": "Industrials",
@@ -9151,10 +9015,6 @@
     {
      "date": "2026-12-08",
      "close": 3403.2
-    },
-    {
-     "date": "2026-12-09",
-     "close": 3366
     }
    ],
    "sector": "Consumer Cyclical",
@@ -9411,10 +9271,6 @@
     {
      "date": "2026-12-08",
      "close": 13625
-    },
-    {
-     "date": "2026-12-09",
-     "close": 13500
     }
    ],
    "sector": "Consumer Cyclical",
@@ -9671,10 +9527,6 @@
     {
      "date": "2026-12-08",
      "close": 1306
-    },
-    {
-     "date": "2026-12-09",
-     "close": 1297
     }
    ],
    "sector": "Consumer Defensive",
@@ -9931,10 +9783,6 @@
     {
      "date": "2026-12-08",
      "close": 79.6
-    },
-    {
-     "date": "2026-12-09",
-     "close": 78.28
     }
    ],
    "sector": "Utilities",
@@ -10191,10 +10039,6 @@
     {
      "date": "2026-12-08",
      "close": 322.5
-    },
-    {
-     "date": "2026-12-09",
-     "close": 317.8
     }
    ],
    "sector": "Utilities",
@@ -10451,10 +10295,6 @@
     {
      "date": "2026-12-08",
      "close": 225
-    },
-    {
-     "date": "2026-12-09",
-     "close": 221.59
     }
    ],
    "sector": "Energy",
@@ -10711,10 +10551,6 @@
     {
      "date": "2026-12-08",
      "close": 262.6
-    },
-    {
-     "date": "2026-12-09",
-     "close": 269
     }
    ],
    "sector": "Utilities",
@@ -10971,10 +10807,6 @@
     {
      "date": "2026-12-08",
      "close": 1327.1
-    },
-    {
-     "date": "2026-12-09",
-     "close": 1324.9
     }
    ],
    "sector": "Energy",
@@ -11231,10 +11063,6 @@
     {
      "date": "2026-12-08",
      "close": 1123
-    },
-    {
-     "date": "2026-12-09",
-     "close": 1132.5
     }
    ],
    "sector": "Financial Services",
@@ -11491,10 +11319,6 @@
     {
      "date": "2026-12-08",
      "close": 913.85
-    },
-    {
-     "date": "2026-12-09",
-     "close": 914.5
     }
    ],
    "sector": "Financial Services",
@@ -11751,10 +11575,6 @@
     {
      "date": "2026-12-08",
      "close": 20250
-    },
-    {
-     "date": "2026-12-09",
-     "close": 20200
     }
    ],
    "sector": "Basic Materials",
@@ -12011,14 +11831,10 @@
     {
      "date": "2026-12-08",
      "close": 56.74
-    },
-    {
-     "date": "2026-12-09",
-     "close": 57.75
     }
    ],
-   "sector": null,
-   "industry": null
+   "sector": "Financial Services",
+   "industry": "Banks—Regional"
   },
   "SUNPHARMA": {
    "price": 1937.1,
@@ -12271,10 +12087,6 @@
     {
      "date": "2026-12-08",
      "close": 1920
-    },
-    {
-     "date": "2026-12-09",
-     "close": 1937.1
     }
    ],
    "sector": "Healthcare",
@@ -12531,10 +12343,6 @@
     {
      "date": "2026-12-08",
      "close": 34.88
-    },
-    {
-     "date": "2026-12-09",
-     "close": 34.52
     }
    ],
    "sector": "Industrials",
@@ -12791,10 +12599,6 @@
     {
      "date": "2026-12-08",
      "close": 165.6
-    },
-    {
-     "date": "2026-12-09",
-     "close": 163.75
     }
    ],
    "sector": "Basic Materials",
@@ -13051,10 +12855,6 @@
     {
      "date": "2026-12-08",
      "close": 2667.1
-    },
-    {
-     "date": "2026-12-09",
-     "close": 2693
     }
    ],
    "sector": "Technology",
@@ -13311,10 +13111,6 @@
     {
      "date": "2026-12-08",
      "close": 4828.7
-    },
-    {
-     "date": "2026-12-09",
-     "close": 4765.8
     }
    ],
    "sector": "Consumer Cyclical",
@@ -13571,10 +13367,6 @@
     {
      "date": "2026-12-08",
      "close": 4925
-    },
-    {
-     "date": "2026-12-09",
-     "close": 5030
     }
    ],
    "sector": "Healthcare",
@@ -13831,10 +13623,6 @@
     {
      "date": "2026-12-08",
      "close": 4377.6
-    },
-    {
-     "date": "2026-12-09",
-     "close": 4404.1
     }
    ],
    "sector": "Consumer Cyclical",
@@ -14091,10 +13879,6 @@
     {
      "date": "2026-12-08",
      "close": 12307
-    },
-    {
-     "date": "2026-12-09",
-     "close": 12235
     }
    ],
    "sector": "Basic Materials",
@@ -14351,10 +14135,6 @@
     {
      "date": "2026-12-08",
      "close": 202.36
-    },
-    {
-     "date": "2026-12-09",
-     "close": 204.29
     }
    ],
    "sector": "Technology",
@@ -14611,10 +14391,6 @@
     {
      "date": "2026-12-08",
      "close": 17.73
-    },
-    {
-     "date": "2026-12-09",
-     "close": 18.29
     }
    ],
    "sector": "Financial Services",
