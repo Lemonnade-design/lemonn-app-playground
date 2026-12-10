@@ -347,6 +347,7 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 2026-12-10 · Order pad on the phone: a floating V1 … V9 button steps through the Shares symbol versions.
 - 2026-12-10 · Order pad: the Quantity / Amount label sits 4 above the number (was 8).
 - 2026-12-10 · Indian order pad: Quantity label size A/B (12 · 14 · 16) for the Quantity / Amount switch above the number; on the phone a floating 12 / 14 / 16 button flips it.
 - 2026-12-10 · Indian order pad: Shares symbol V9 · Stock symbol — the stock's short name (MARUTI) in QTY's place, before the number.
@@ -23283,7 +23284,13 @@ export const usStocks: Flow = {
       { value: 'icon', label: 'V1 · Candlestick icon' }, { value: 'qty', label: 'V2 · QTY' }, { value: 'off', label: 'V3 · None' },
       { value: 'unit', label: 'V4 · "shares" after' }, { value: 'lots', label: 'V5 · Lots under' }, { value: 'logo', label: 'V6 · Company logo' },
       { value: 'times', label: 'V7 · × before' }, { value: 'stack', label: 'V8 · Stack icon' }, { value: 'symbol', label: 'V9 · Stock symbol' },
-    ], default: 'qty', /* V2 QTY is the default (10 Dec, the user) */ floatOn: ORDER_PAD_SCREEN_IDS },
+    ], default: 'qty', /* V2 QTY is the default (10 Dec, the user) */ floatOn: ORDER_PAD_SCREEN_IDS,
+      // Phone (app mode): a floating V1 … V9 button on the order pads steps through the versions (10 Dec, the user).
+      quickSwitch: { on: ORDER_PAD_SCREEN_IDS, values: [
+        { value: 'icon', label: 'V1 · Candlestick icon', short: 'V1' }, { value: 'qty', label: 'V2 · QTY', short: 'V2' }, { value: 'off', label: 'V3 · None', short: 'V3' },
+        { value: 'unit', label: 'V4 · "shares" after', short: 'V4' }, { value: 'lots', label: 'V5 · Lots under', short: 'V5' }, { value: 'logo', label: 'V6 · Company logo', short: 'V6' },
+        { value: 'times', label: 'V7 · × before', short: 'V7' }, { value: 'stack', label: 'V8 · Stack icon', short: 'V8' }, { value: 'symbol', label: 'V9 · Stock symbol', short: 'V9' },
+      ] } },
     // Quantity / Amount switch text size A/B (10 Dec, the user); on the phone, a floating button flips it.
     { id: 'padUnitFont', group: 'Trade', label: 'Quantity label size (order pad)', values: [{ value: '12', label: '12' }, { value: '14', label: '14' }, { value: '16', label: '16' }], default: '12', floatOn: ORDER_PAD_SCREEN_IDS,
       quickSwitch: { on: ORDER_PAD_SCREEN_IDS, values: [{ value: '12', label: 'Label 12', short: '12' }, { value: '14', label: 'Label 14', short: '14' }, { value: '16', label: 'Label 16', short: '16' }] } },
