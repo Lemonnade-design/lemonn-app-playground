@@ -347,6 +347,7 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 2026-12-10 · Indian order pad: the switch above the number reads "Quantity" (was "Shares"); the US pad keeps "Shares".
 - 2026-12-10 · Indian order pad: the share count stays centred with every shares symbol — the icon, logo and × sit out of the flow, 8 to its left.
 - 2026-12-10 · Order pad header (left-aligned title, TP/SL card V4 / V7 — the Indian pad): the company logo is hidden; name and price only.
 - 2026-12-10 · Indian order pad: the Max pill shows just "Max" (no count; "Max · 4x" with Boost). No pills: 24 above the label over the number and 24 under it. Shares symbol A/B in a dropdown: V1 candlestick icon · V2 QTY · V3 none · V4 "shares" after · V5 lots (SME) / shares under · V6 company logo · V7 × before · V8 stack icon.
@@ -43888,7 +43889,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   const fieldError = noSharesError ? false : typeof config.fieldError === 'function' ? config.fieldError(derived) : config.fieldError
   // SME in amount mode shows what one lot costs at the pad's price (10 Dec, the user), as quantity mode shows its size.
   const amountLabel = lot > 1 ? `Amount (1 lot = ${formatInr(unitPrice * lot, { decimals: Number.isInteger(unitPrice * lot) ? 0 : 2 })})` : 'Amount'
-  const unitLabel = mode === 'amount' ? amountLabel : lot > 1 ? `Quantity (1 lot = ${lot.toLocaleString('en-IN')})` : 'Shares'
+  const unitLabel = mode === 'amount' ? amountLabel : lot > 1 ? `Quantity (1 lot = ${lot.toLocaleString('en-IN')})` : india ? 'Quantity' : 'Shares' /* Indian pad: "Quantity" (10 Dec, the user) */
   const switchLabel = `${unitLabel}. Switch to ${mode === 'amount' ? 'shares' : 'amount'}`
 
   // FLAG: the order type switch is L3 Tabs (pill-group, toggle) but its choice also goes to another screen of the same page group.
