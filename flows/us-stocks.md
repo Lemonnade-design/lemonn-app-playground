@@ -347,6 +347,8 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 2026-12-10 · Order pad: a share count has a symbol in front, as an amount has ₹ / $: a stocks icon (candlestick, the ₹'s size and colour; local token --app-orderpad-qty-icon, L3 gap: icons stop at 24). Setting "Shares symbol (order pad)": Icon · QTY · None.
+- 2026-12-10 · Indian pad, SME: the Amount label shows what one lot costs at the pad's price, "Amount (1 lot = ₹29,400)", as Quantity shows "Quantity (1 lot = N)".
 - 2026-12-10 · User status → Brokerage credits (Indian stocks, once the first deposit has landed): Not used yet (₹5,000) · Partly used (₹3,260 left, ₹1,740 saved on 348 trades) · Used up (₹0). The wallet keeps the credits row at ₹0 when used up, as prod; "Valid from · Tomorrow" only while unused on the day they land.
 - 2026-12-10 · Brokerage credits sheet: Valid till is the second row, under Credits left; Saved so far moves last.
 - 2026-12-10 · Brokerage credits sheet: Saved so far shows ₹5,000.00 with "1,000 trades" under it in secondary text (L3 Key-value row caption).
@@ -23262,6 +23264,8 @@ export const usStocks: Flow = {
     // each price. Prices are the market snapshot's.
     // Quantity pills on the Indian pad (10 Dec, the user): On (the % of wallet pills) or Off (none, and 8 more space between
     // the number and the cards under it).
+    // In front of a share count, as ₹ / $ is in front of an amount (10 Dec, the user): a stocks icon, "QTY" or nothing.
+    { id: 'padQtySymbol', group: 'Trade', label: 'Shares symbol (order pad)', values: [{ value: 'icon', label: 'Icon' }, { value: 'qty', label: 'QTY' }, { value: 'off', label: 'None' }], default: 'icon', floatOn: ORDER_PAD_SCREEN_IDS },
     { id: 'padPills', group: 'Trade', label: 'Quantity pills (Indian pad)', values: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], default: 'on', floatOn: ORDER_PAD_SCREEN_IDS },
     {
       id: 'padStock',
@@ -43087,6 +43091,10 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 /* "QTY" in front of the Indian pad's share count (27 Nov, user), 8 off the number. */
 /* Out of the flow, so the number stays centred (27 Nov, user: "keep the number center aligned"). */
 .amountRow:has(.qtyPrefix) { position: relative; }
+/* Shares symbol (10 Dec, the user): a stocks icon in front of a share count, in the ₹'s place and colour. */
+.qtyIcon { display: inline-flex; color: var(--l3-content-secondary); }
+.qtyIcon > * { --icon-size: var(--app-orderpad-qty-icon); }
+.amountRow[data-error] .qtyIcon { color: var(--l3-content-accent-error-default); }
 .qtyPrefix { position: absolute; right: calc(100% + var(--l3-spacing-08)); top: 50%; transform: translateY(-50%); white-space: nowrap; font: var(--l3-text-label-14); color: var(--l3-content-secondary); }
 
 /* The dock's button row: one button, or Buy (secondary) + Add money side by side when the balance is short. The second
@@ -43155,7 +43163,7 @@ import { Stack } from '@l3/components/Stack'
 import { Icon } from '@l3/components/Icon'
 import { Switch } from '@l3/components/Switch'
 import { Tab, Tabs } from '@l3/components/Tabs'
-import { msAdd, msShare } from '@l3/icons/material'
+import { msAdd, msCandlestickChart, msShare } from '@l3/icons/material'
 import { Tooltip } from '@l3/components/Tooltip'
 import { lmAutoTpSl, lmSwitchArrowVertical } from '@l3/icons/lemonnade' // lmAutoTpSl: the V3 / V4 TP/SL button, not a gear (23 Nov, user)
 import { SlGuide } from './SlGuide'
@@ -43260,6 +43268,9 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   // Quantity pills on the Indian pad (10 Dec, the user): On, or Off — no pills, and 8 more between the number and the cards under it.
   const padPills = useFlowOption('us-stocks', 'padPills', 'on')
   const noPills = india && padPills === 'off'
+  // What sits in front of a share count, as ₹ / $ sits in front of an amount (10 Dec, the user: it wasn't clear what the
+  // number counts): a stocks icon (default), "QTY", or nothing.
+  const qtySymbol = useFlowOption('us-stocks', 'padQtySymbol', 'icon')
   const indian = useIndianPad()
   // The prototype's Market setting: pre-open / closed / holiday change the note (marketNotes.ts).
   const padMarket = usePadMarket()
@@ -43846,7 +43857,9 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   const coversPosition = netPositions !== null && netPositions > 0 && config.side === 'sell'
   const noSharesError = coversPosition && !!derived.error && /no shares/i.test(derived.error)
   const fieldError = noSharesError ? false : typeof config.fieldError === 'function' ? config.fieldError(derived) : config.fieldError
-  const unitLabel = mode === 'amount' ? 'Amount' : lot > 1 ? `Quantity (1 lot = ${lot.toLocaleString('en-IN')})` : 'Shares'
+  // SME in amount mode shows what one lot costs at the pad's price (10 Dec, the user), as quantity mode shows its size.
+  const amountLabel = lot > 1 ? `Amount (1 lot = ${formatInr(unitPrice * lot, { decimals: Number.isInteger(unitPrice * lot) ? 0 : 2 })})` : 'Amount'
+  const unitLabel = mode === 'amount' ? amountLabel : lot > 1 ? `Quantity (1 lot = ${lot.toLocaleString('en-IN')})` : 'Shares'
   const switchLabel = `${unitLabel}. Switch to ${mode === 'amount' ? 'shares' : 'amount'}`
 
   // FLAG: the order type switch is L3 Tabs (pill-group, toggle) but its choice also goes to another screen of the same page group.
@@ -43881,7 +43894,8 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
       {mode === 'amount' && <span className={styles.prefix}>{symbol}</span>}
       {/* Indian pad (27 Nov, user): the big number is a share count — "QTY" in front of it, like the ₹ of an amount. */}
       {/* Hidden for now (27 Nov, user: "keep it hidden for now"): set QTY_PREFIX to true to bring it back. */}
-      {QTY_PREFIX && india && mode !== 'amount' && <span className={styles.qtyPrefix} aria-hidden="true">QTY</span>}
+      {mode !== 'amount' && qtySymbol === 'icon' && <span className={styles.qtyIcon} aria-hidden="true"><Icon icon={msCandlestickChart} size={24} /></span>}
+      {(QTY_PREFIX || qtySymbol === 'qty') && mode !== 'amount' && <span className={styles.qtyPrefix} aria-hidden="true">QTY</span>}
       <input
         className={styles.amount}
         {...keypadFieldProps()}
