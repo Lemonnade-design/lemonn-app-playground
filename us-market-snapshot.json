@@ -1,6 +1,6 @@
 {
  "source": "Yahoo Finance (public chart endpoint)",
- "fetchedAt": "2026-12-10T04:28:14.754Z",
+ "fetchedAt": "2026-12-10T05:00:25.859Z",
  "symbols": [
   "AAL",
   "AAPL",
@@ -4934,6 +4934,7 @@
    "low52": 56.56,
    "volume": 27279576,
    "closes": [
+    63.95,
     63.26,
     64.54,
     62.69,
@@ -4972,6 +4973,7 @@
    "low52": 2.25,
    "volume": 42470130,
    "closes": [
+    3.41,
     3.28,
     3.24,
     3.05,
@@ -5010,6 +5012,7 @@
    "low52": 31.97,
    "volume": 23492321,
    "closes": [
+    39.88,
     38.67,
     38.32,
     37.76,
@@ -5048,6 +5051,7 @@
    "low52": 470.06,
    "volume": 598090,
    "closes": [
+    539.07,
     548.61,
     550.96,
     549.13,
@@ -8776,12 +8780,12 @@
  "fx": {
   "usdInr": {
    "symbol": "USDINR=X",
-   "price": 92.55,
+   "price": 92.63,
    "open": 92.43,
    "prevClose": 92.54,
-   "change": 0.01,
-   "changePct": 0.01,
-   "dayHigh": 92.58,
+   "change": 0.09,
+   "changePct": 0.1,
+   "dayHigh": 92.63,
    "dayLow": 92.4,
    "high52": 97.05,
    "low52": 85.86
