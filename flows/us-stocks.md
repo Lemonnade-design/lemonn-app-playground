@@ -347,6 +347,9 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 10 Dec: The error line under the number (e.g. "Available amount is enough only for 366 shares") is evenly spaced: 16 above it (from the number, or the pills) and 16 below it (to the cards). It was 28 / 16.
+- 10 Dec: Boost layout V3 (B3 on the phone): V2 with plain cards, no Raised gradient: white with the hairline only.
+- 10 Dec: Boost layout A/B (Settings → Trade → "Boost layout", B1 / B2 on the phone). V2: Boost and Advance options as two half-width cards side by side, each one 48 row (bolt · "Boost 4x" · switch; tune · "Advance options", a dot when the validity changed); with Boost on, the warning line under both; the TP/SL card sits above them. No Boost (BSE, Intraday, Limit / SL, SME): the Advance options pill as in V1.
 - 10 Dec: Indian pad with quantity pills: 24 above the Amount / Quantity label and 24 under the pills, the same as without pills.
 - 2026-12-10 · Indian order pad finalised: no shares symbol before the number (V1–V9 A/B and its phone button removed) and the Quantity / Amount label at 14 (12 · 14 · 16 A/B removed).
 - 2026-12-10 · Order pad on the phone: a floating V1 … V9 button steps through the Shares symbol versions.
@@ -23282,6 +23285,18 @@ export const usStocks: Flow = {
     // the number and the cards under it).
     // In front of a share count, as ₹ / $ is in front of an amount (10 Dec, the user): a stocks icon, "QTY" or nothing.
     // Shares symbol (V1–V9) and Quantity label size (12 · 14 · 16) A/Bs finalised 10 Dec (the user): no symbol, label 14.
+    // Boost + Advance options (10 Dec, the user: the full-width Boost card looked too big): V1 · Boost full width with the
+    // Advance options pill under it; V2 · two half-width cards side by side; V3 · V2 with plain cards (no gradient). Only on the Indian pad's Delivery Market on NSE.
+    {
+      id: 'padBoostLayout',
+      group: 'Trade',
+      label: 'Boost layout (Indian pad)',
+      values: [{ value: 'v1', label: 'V1 · full width' }, { value: 'v2', label: 'V2 · two cards' }, { value: 'v3', label: 'V3 · two cards, plain' }],
+      default: 'v1',
+      floatOn: ORDER_PAD_SCREEN_IDS,
+      useFloatShown: indianPadOnly,
+      quickSwitch: { on: ORDER_PAD_SCREEN_IDS, values: [{ value: 'v1', label: 'Boost V1 · full width', short: 'B1' }, { value: 'v2', label: 'Boost V2 · two cards', short: 'B2' }, { value: 'v3', label: 'Boost V3 · two cards, plain', short: 'B3' }] },
+    },
     { id: 'padPills', group: 'Trade', label: 'Quantity pills (Indian pad)', values: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], default: 'on', floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly },
     {
       id: 'padStock',
@@ -41488,6 +41503,9 @@ export const IN_DETAILS_STATES: { value: string; label: string }[] = [
 /* The tappable Validity card: the text left-aligned (a Card button centres by default); the value + swap icon like an L3 Select (sm). */
 .choiceCard.choiceCard { text-align: left; width: 100%; box-shadow: var(--card-border); } /* no soft elevation (9 Dec, the user): the hairline only, like the card under it */
 .swapValue { display: inline-flex; align-items: center; gap: var(--l3-spacing-04); font: var(--l3-text-label-14); color: var(--l3-content-primary); white-space: nowrap; }
+
+/* V2's Advance options card (AdvanceCard): a button that looks like the Boost card beside it; reset its own box. */
+.advanceButton { width: 100%; border: 0; background: none; font: inherit; color: inherit; }
 ```
 
 ### `src/flows/us-stocks/screens/trade/DisclosedQty.tsx`
@@ -41503,7 +41521,7 @@ export const IN_DETAILS_STATES: { value: string; label: string }[] = [
 // 9 Dec (the user): the sheet is "Advance options": the order's Validity (moved off the pad: Day / Instant / Year, as the
 // order type allows) as L3 pill tabs, then Disclosed quantity behind an L3 Switch. Apply sets both.
 // FLAG: copy hard-coded like the rest of the pad (no copy.ts in this flow yet).
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type MutableRefObject } from 'react'
 import { BottomSheet, BottomSheetHeader } from '@l3/components/BottomSheet'
 import { Badge } from '@l3/components/Badge'
 import { Button } from '@l3/components/Button'
@@ -41514,6 +41532,7 @@ import { Switch } from '@l3/components/Switch'
 import { Card } from '@l3/components/Card'
 import { Tab } from '@l3/components/Tabs'
 import { msDelete, msEdit, msTune } from '@l3/icons/material'
+import { PadCard, padCard } from './PadCard'
 import { lmSwitchArrowVertical } from '@l3/icons/lemonnade'
 import { Reveal } from '../../../../shared/ui/Reveal'
 import { Keyboard } from '../../../../shared/ui/Keyboard'
@@ -41537,9 +41556,11 @@ const VALIDITY_HELP: Record<string, string> = {
 
 /** The pill, or the applied card, plus the sheet. `orderQty`: the shares on the pad now. `validity`: the order's
  *  validity, set in the sheet (none on the sell pad's TP/SL tab). */
-export function DisclosedQtyControl({ orderQty, validity }: { orderQty: number; validity?: ValidityChoice }) {
+/** `pill`: false when V2's Advance options card (AdvanceCard, beside Boost) opens the sheet instead, through `openRef`. */
+export function DisclosedQtyControl({ orderQty, validity, pill = true, openRef }: { orderQty: number; validity?: ValidityChoice; pill?: boolean; openRef?: MutableRefObject<(() => void) | null> }) {
   const [disclosed, setDisclosed] = useState<number | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
+  if (openRef) openRef.current = () => setSheetOpen(true)
   // The order shrank under the disclosed part (or under its 10%): the card says so, and Sell would be refused.
   const error = disclosed === null ? null
     : disclosed > orderQty ? `More than your order of ${qtyText(orderQty)}`
@@ -41557,7 +41578,7 @@ export function DisclosedQtyControl({ orderQty, validity }: { orderQty: number; 
         </Stack>
       </Reveal>
       {/* The pill stays under the cards (9 Dec, the user): with a disclosed quantity set, validity is still one tap away. */}
-      <Reveal show space="16" align="center" className={styles.tight}>
+      <Reveal show={pill} space="16" align="center" className={styles.tight}>
         {/* The dot sits on the icon's top-right (9 Dec, the user). */}
         <Tab appearance="pill" size="md" emphasis="tertiary" action raised="none" className={styles.pill} iconLeft={<Badge dot={validityChanged} color="discover" label={`Validity: ${validity?.label ?? ''}`}><Icon icon={msTune} size={16} /></Badge>} onClick={() => setSheetOpen(true)}>
           Advance options
@@ -41573,6 +41594,19 @@ export function DisclosedQtyControl({ orderQty, validity }: { orderQty: number; 
           onApply={(n, v) => { setDisclosed(n); if (v && validity) validity.onChange(v); setSheetOpen(false) }}
         />
     </>
+  )
+}
+
+/** V2 (10 Dec, the user): "Advance options" as a half-width pad card beside Boost, one 48 row: the tune icon (a dot on it
+ *  when the validity isn't the order type's default) and the title. `validityLabel` names it for screen readers. */
+export function AdvanceCard({ validityLabel, changed, onOpen, plain = false }: { validityLabel?: string; changed: boolean; onOpen: () => void; plain?: boolean }) {
+  return (
+    <PadCard className={padCard.fill} plain={plain}>
+      <button type="button" className={`${padCard.compact} ${styles.advanceButton}`} aria-label={validityLabel ? `Advance options. Validity ${validityLabel}` : 'Advance options'} onPointerDown={(e) => e.preventDefault()} onClick={onOpen}>
+        <Badge dot={changed} color="discover" label={changed ? 'Changed from default' : ''}><span className={padCard.compactIcon} aria-hidden="true"><Icon icon={msTune} size={16} /></span></Badge>
+        <span className={padCard.compactTitle}>Advance options</span>
+      </button>
+    </PadCard>
   )
 }
 
@@ -41961,6 +41995,19 @@ export function FeeBreakdownSheet({ onClose, orderUsd }: { onClose: () => void; 
   font: var(--l3-text-description-12);
   color: var(--l3-content-secondary);
 }
+
+/* V2: the warning line under the two cards (LeverageInfo), a plain button. */
+.infoLine {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--l3-spacing-06);
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  font: var(--l3-text-description-12);
+  color: var(--l3-content-secondary);
+}
 ```
 
 ### `src/flows/us-stocks/screens/trade/LeverageCard.tsx`
@@ -41990,7 +42037,9 @@ import styles from './LeverageCard.module.css'
 export const LEVERAGE = 4
 
 /** `on` / `onChange`: the pad holds the switch, so the quantity and the Buy button can show the boosted quantity (1 Dec). */
-export function LeverageCard({ on = false, onChange }: { on?: boolean; onChange: (on: boolean) => void }) {
+/** `layout`: 'row' (V1, full width: tile · title · switch in one 56 row) or 'tile' (V2, 10 Dec, the user: a half-width card
+ *  beside Advance options, one 48 row: bolt · "Boost 4x" · switch; the info line goes under both cards, LeverageInfo). */
+export function LeverageCard({ on = false, onChange, layout = 'row', plain = false }: { on?: boolean; onChange: (on: boolean) => void; layout?: 'row' | 'tile'; plain?: boolean }) {
   const setOn = onChange
   const [sheet, setSheet] = useState(false)
   const [explainer, setExplainer] = useState(false)
@@ -41999,6 +42048,37 @@ export function LeverageCard({ on = false, onChange }: { on?: boolean; onChange:
     if (on) setOn(false)
     else if (leverageSheetSeen()) setOn(true)
     else setSheet(true)
+  }
+  const sheets = (
+    <>
+      <LeverageSheet
+        multiplier={LEVERAGE}
+        open={sheet}
+        onClose={() => setSheet(false)}
+        onConfirm={() => {
+          setSheet(false)
+          setOn(true)
+        }}
+      />
+      <LeverageSheet mode="explain" multiplier={LEVERAGE} open={explainer} onClose={() => setExplainer(false)} onConfirm={() => setExplainer(false)} />
+    </>
+  )
+  if (layout === 'tile') {
+    return (
+      <>
+        <PadCard className={padCard.fill} plain={plain}>
+          {/* One 48 row: bolt · "Boost 4x" · switch (production's "Boost returns by 4x" doesn't fit half a pad). */}
+          <div className={padCard.compact} onPointerDown={(e) => e.preventDefault()} onClick={toggle}>
+            <span className={padCard.compactIcon} data-tone="success" aria-hidden="true"><Icon icon={msBoltFill} size={16} /></span>
+            <p id={titleId} className={padCard.compactTitle}>
+              Boost <span className={styles.chosen}>{LEVERAGE}x</span>
+            </p>
+            <Switch size="sm" checked={on} onChange={toggle} onClick={(e) => e.stopPropagation()} aria-labelledby={titleId} />
+          </div>
+        </PadCard>
+        {sheets}
+      </>
+    )
   }
   return (
     <>
@@ -42024,15 +42104,20 @@ export function LeverageCard({ on = false, onChange }: { on?: boolean; onChange:
             </div>
           </div>
       </PadCard>
-      <LeverageSheet
-        multiplier={LEVERAGE}
-        open={sheet}
-        onClose={() => setSheet(false)}
-        onConfirm={() => {
-          setSheet(false)
-          setOn(true)
-        }}
-      />
+      {sheets}
+    </>
+  )
+}
+
+/** V2 (10 Dec, the user): with Boost on, the warning sits under the two cards as one tappable line (opens the explainer). */
+export function LeverageInfo() {
+  const [explainer, setExplainer] = useState(false)
+  return (
+    <>
+      <button type="button" className={styles.infoLine} onPointerDown={(e) => e.preventDefault()} onClick={() => setExplainer(true)}>
+        <Icon icon={msInfo} size={14} />
+        Leverage can multiply your profits and losses.
+      </button>
       <LeverageSheet mode="explain" multiplier={LEVERAGE} open={explainer} onClose={() => setExplainer(false)} onConfirm={() => setExplainer(false)} />
     </>
   )
@@ -42946,6 +43031,10 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 .amountNoPills { margin-top: var(--l3-spacing-08); }
 /* Indian pad with quantity pills (10 Dec, the user): 24 under the pills too, as with no pills (the card's Reveal leaves 12, so +12). */
 .pillsEnd { margin-bottom: var(--l3-spacing-12); }
+/* With an error line (10 Dec, the user: "even it out"): it sits 16 under the number (or the pills) and 16 above the cards,
+   so the extra 12 that makes the 24 above the cards goes. */
+.fieldsNoPills[data-has-error] { padding-top: 0; }
+[data-has-error] > .pillsEnd { margin-bottom: var(--l3-spacing-04); } /* the Reveal leaves 12 under the pills, so +4 */
 
 /* The big amount: "$" and the typed digits, centred; the input is focused (Typing) with the keypad up. */
 .amountRow { display: inline-flex; align-items: center; justify-content: center; gap: var(--l3-spacing-04); max-width: 100%; }
@@ -43168,6 +43257,9 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
   --btn-sell-surface-disabled: var(--l3-button-brand-surface-disabled);
   --btn-sell-content-disabled: var(--l3-button-brand-content-disabled);
 }
+
+/* Boost layout V2 (10 Dec, the user): the two cards span the pad's full width, no side margin (the grid and its Stack both stretch). */
+.boostGrid { align-self: stretch; }
 ```
 
 ### `src/flows/us-stocks/screens/trade/OrderPadV2.tsx`
@@ -43220,11 +43312,11 @@ import { inShortName } from '../../../../shared/data/inShortNames'
 import { al, forCurrentStock } from './format'
 import type { Derived, OrderPadConfig, OrderType, PadChip, PadMode } from './types'
 import { usePadVersion, usePriceCards, useTpslCard, useAmountBox, useAmountCard, useAmountCardStacked, useAmountGlow, useAmountSize, useOrderTypesLeft, useValidityPlace, useIntradayPosition, useShareIcon } from './version'
-import { LEVERAGE, LeverageCard } from './LeverageCard'
+import { LEVERAGE, LeverageCard, LeverageInfo } from './LeverageCard'
 import { percentChips } from './smartChips'
 import { tradeIds } from './ids'
 import { TPSL_INDIA, TPSL_US, TpslControl } from './Tpsl'
-import { DisclosedQtyControl } from './DisclosedQty'
+import { AdvanceCard, DisclosedQtyControl } from './DisclosedQty'
 import { SELL_TPSL, useSellTpsl } from './SellTpsl'
 import { FeeBreakdownSheet } from './FeeBreakdown'
 import { CHARGE_FACTOR } from './orderPads'
@@ -43306,6 +43398,10 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   // Quantity pills on the Indian pad (10 Dec, the user): On, or Off — no pills, and 8 more between the number and the cards under it.
   const padPills = useFlowOption('us-stocks', 'padPills', 'on')
   const noPills = india && padPills === 'off'
+  // Boost + Advance options layout (10 Dec, the user: the full-width Boost card looked too big): V1 · Boost full width,
+  // the Advance options pill under it; V2 · two half-width cards side by side, Boost left, Advance options right; V3 · V2 with plain cards (no gradient).
+  const boostLayout = useFlowOption('us-stocks', 'padBoostLayout', 'v1')
+  const advanceOpen = useRef<(() => void) | null>(null)
   // What sits in front of a share count, as ₹ / $ sits in front of an amount (10 Dec, the user: it wasn't clear what the
   // number counts): a stocks icon (default), "QTY", or nothing.
   // Finalised 10 Dec (the user): no shares symbol (was the V1–V9 A/B; the other versions' code stays for reference).
@@ -44165,7 +44261,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
           ) : amountSection}
           {/* The part that changes with the order type (chips, prices, SL): it dissolves — drops + fades out, rises + fades
               in (19 Nov, the user's call: only this part moves; the tabs, the amount and the dock stay put). */}
-          <Stack gap="16" align="center" className={noPills ? `${styles.fields} ${styles.fieldsNoPills}` : styles.fields} ref={fields}>
+          <Stack gap="16" align="center" className={noPills ? `${styles.fields} ${styles.fieldsNoPills}` : styles.fields} ref={fields} data-has-error={(Boolean(derived.error) && !noSharesError) || undefined}>
           {!amountBox && !amountCard && chipTabs && (india ? <Stack align="center" className={styles.pillsEnd}>{chipTabs}</Stack> : chipTabs)}{/* Indian pad: 24 under the pills (10 Dec, the user) */}
           {/* No helper line under the amount: the order's ₹ value is in the Buy / Sell button. Only an error shows here. */}
           {/* Errors and cards that come and go with a value or a toggle make room for themselves (Reveal, 27 Nov, user). */}
@@ -44174,7 +44270,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
           </Reveal>
           {/* Indian pad, Delivery Market on NSE only (production: "Boost returns by 4X"; leverage is MTF, which BSE doesn't
               have): Minted's leverage card (Enable leverage upto 2x / 3x / 4x). */}
-          <Reveal show={boostShown} space="16" align="center">
+          <Reveal show={boostShown && boostLayout === 'v1'} space="16" align="center">
             <LeverageCard on={boostOn} onChange={setBoostOn} />
           </Reveal>
           {/* Price cards (flow option "Price cards"): one card holding every price, a line between (merged, the default),
@@ -44197,9 +44293,20 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
             blockRef={tpslBlock}
             onSetChange={setTpslSet}
           />
+          {/* V2 (10 Dec, the user): Boost and Advance options as two equal cards, under the TP/SL card (the user's call) in an L3 Grid; with Boost on, its warning
+              line under them. Where there's no Boost (BSE, Intraday, Limit / SL, SME) the Advance options pill stays as in V1. */}
+          <Reveal show={boostShown && boostLayout !== 'v1'} space="16" align="center">
+            <Stack gap="12" align="center" className={styles.boostGrid}>
+              <Grid columns={2} gap="12" className={styles.boostGrid}>
+                <LeverageCard layout="tile" plain={boostLayout === 'v3'} on={boostOn} onChange={setBoostOn} />
+                <AdvanceCard plain={boostLayout === 'v3'} validityLabel={validityOn ? validityLabel : undefined} changed={validityOn && validityValue !== validityDefault} onOpen={() => advanceOpen.current?.()} />
+              </Grid>
+              <Reveal show={boostOn} align="center"><LeverageInfo /></Reveal>
+            </Stack>
+          </Reveal>
           {/* Indian pad, Buy and Sell (Sell 27 Nov; Buy too 1 Dec, the user): "Advance options" at the far bottom, under the
               prices and TP/SL → Disclosed quantity (DisclosedQty.tsx): the sheet, then an applied card in the pill's place. */}
-          {india && <DisclosedQtyControl orderQty={Math.floor(tpslOrder.qty)} validity={validityOn ? { label: validityLabel, value: validityValue, defaultValue: validityDefault, options: validityOptions, onChange: setValidity } : undefined} />}
+          {india && <DisclosedQtyControl pill={!(boostShown && boostLayout !== 'v1')} openRef={advanceOpen} orderQty={Math.floor(tpslOrder.qty)} validity={validityOn ? { label: validityLabel, value: validityValue, defaultValue: validityDefault, options: validityOptions, onChange: setValidity } : undefined} />}
         </Stack>
           </Stack>
         )}
@@ -44768,6 +44875,18 @@ export function OrderResultV2({ config }: { config: OrderResultConfig }) {
 /* The tile's fill: its accent's default surface at 20% (the user's call, 19 Nov), not the -light surface. */
 .tile[data-tone='success'] { background: rgb(from var(--l3-surface-accent-success-default) r g b / var(--l3-opacity-20)); color: var(--l3-content-accent-success-default); }
 .tile[data-tone='discover'] { background: rgb(from var(--l3-surface-accent-discover-default) r g b / var(--l3-opacity-20)); color: var(--l3-content-accent-discover-default); }
+/* V2 (10 Dec, the user): the Advance options card's tile, neutral: the secondary surface, primary icon. */
+.tile[data-tone='neutral'] { background: var(--l3-surface-secondary); color: var(--l3-content-primary); }
+
+/* V2 (10 Dec, the user): Boost and Advance options as two half-width cards side by side, each one 48 row (the user:
+   "keep the height small, like 48"): a 16 icon, the title, the control at the right, 12 in. */
+.compact { display: flex; align-items: center; gap: var(--l3-spacing-06); height: var(--l3-size-48); padding: 0 var(--l3-spacing-12); box-sizing: border-box; cursor: pointer; text-align: start; }
+.compactIcon { display: inline-flex; flex: none; }
+.compactIcon[data-tone='success'] { color: var(--l3-content-accent-success-default); }
+.compactTitle { flex: 1; min-width: 0; margin: 0; font: var(--l3-text-label-14); color: var(--l3-content-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cardFill { height: 100%; }
+/* V3 (10 Dec, the user): plain, no gradient: the white card and its 1px border-light hairline, no sheen or shadow. */
+.plain.plain { background: var(--l3-surface-primary); box-shadow: var(--card-border); }
 ```
 
 ### `src/flows/us-stocks/screens/trade/PadCard.tsx`
@@ -44786,23 +44905,25 @@ import { raised } from '@l3/components/Raised'
 import styles from './PadCard.module.css'
 
 /** The card: an L3 Card (padding none), Raised soft. */
-export function PadCard({ children, className, 'aria-label': ariaLabel }: { children: ReactNode; className?: string; 'aria-label'?: string }) {
+/** `plain` (Boost layout V3, 10 Dec, the user): no Raised sheen, a flat white card with its hairline only. */
+export function PadCard({ children, className, plain = false, 'aria-label': ariaLabel }: { children: ReactNode; className?: string; plain?: boolean; 'aria-label'?: string }) {
   const wrap = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const card = wrap.current?.firstElementChild
-    Object.entries(raised('soft')).forEach(([k, v]) => card?.setAttribute(k, v))
-  }, [])
+    if (plain) Object.keys(raised('soft')).forEach((k) => card?.removeAttribute(k))
+    else Object.entries(raised('soft')).forEach(([k, v]) => card?.setAttribute(k, v))
+  }, [plain])
   return (
     <div ref={wrap} className={styles.raisedWrap}>
-      <Card padding="none" className={[styles.card, className].filter(Boolean).join(' ')} aria-label={ariaLabel}>
+      <Card padding="none" className={[styles.card, plain && styles.plain, className].filter(Boolean).join(' ')} aria-label={ariaLabel}>
         {children}
       </Card>
     </div>
   )
 }
 
-/** The icon on its 32 tile: success (leverage) or discover (TP/SL). */
-export function PadCardTile({ icon, tone }: { icon: IconProps['icon']; tone: 'success' | 'discover' }) {
+/** The icon on its 32 tile: success (leverage), discover (TP/SL) or neutral (V2's Advance options card). */
+export function PadCardTile({ icon, tone }: { icon: IconProps['icon']; tone: 'success' | 'discover' | 'neutral' }) {
   return (
     <span className={styles.tile} data-tone={tone} aria-hidden="true">
       <Icon icon={icon} size={20} />
@@ -44811,7 +44932,7 @@ export function PadCardTile({ icon, tone }: { icon: IconProps['icon']; tone: 'su
 }
 
 /** Class names for the head row (a div or a <label>, so the caller picks the tap target) and its title. */
-export const padCard = { head: styles.head, title: styles.title }
+export const padCard = { head: styles.head, title: styles.title, compact: styles.compact, compactIcon: styles.compactIcon, compactTitle: styles.compactTitle, fill: styles.cardFill }
 ```
 
 ### `src/flows/us-stocks/screens/trade/PriceField.module.css`
