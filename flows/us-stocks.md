@@ -347,6 +347,8 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 10 Dec: Indian pad with quantity pills: 24 above the Amount / Quantity label and 24 under the pills, the same as without pills.
+- 2026-12-10 · Indian order pad finalised: no shares symbol before the number (V1–V9 A/B and its phone button removed) and the Quantity / Amount label at 14 (12 · 14 · 16 A/B removed).
 - 2026-12-10 · Order pad on the phone: a floating V1 … V9 button steps through the Shares symbol versions.
 - 2026-12-10 · Order pad: the Quantity / Amount label sits 4 above the number (was 8).
 - 2026-12-10 · Indian order pad: Quantity label size A/B (12 · 14 · 16) for the Quantity / Amount switch above the number; on the phone a floating 12 / 14 / 16 button flips it.
@@ -23279,21 +23281,7 @@ export const usStocks: Flow = {
     // Quantity pills on the Indian pad (10 Dec, the user): On (the % of wallet pills) or Off (none, and 8 more space between
     // the number and the cards under it).
     // In front of a share count, as ₹ / $ is in front of an amount (10 Dec, the user): a stocks icon, "QTY" or nothing.
-    // Shares symbol A/B (10 Dec, the user: "add all for A/B testing, give a dropdown"): what marks the big number as a share count.
-    { id: 'padQtySymbol', group: 'Trade', label: 'Shares symbol (order pad)', picker: 'dropdown', floatPicker: 'dropdown', values: [
-      { value: 'icon', label: 'V1 · Candlestick icon' }, { value: 'qty', label: 'V2 · QTY' }, { value: 'off', label: 'V3 · None' },
-      { value: 'unit', label: 'V4 · "shares" after' }, { value: 'lots', label: 'V5 · Lots under' }, { value: 'logo', label: 'V6 · Company logo' },
-      { value: 'times', label: 'V7 · × before' }, { value: 'stack', label: 'V8 · Stack icon' }, { value: 'symbol', label: 'V9 · Stock symbol' },
-    ], default: 'qty', /* V2 QTY is the default (10 Dec, the user) */ floatOn: ORDER_PAD_SCREEN_IDS,
-      // Phone (app mode): a floating V1 … V9 button on the order pads steps through the versions (10 Dec, the user).
-      quickSwitch: { on: ORDER_PAD_SCREEN_IDS, values: [
-        { value: 'icon', label: 'V1 · Candlestick icon', short: 'V1' }, { value: 'qty', label: 'V2 · QTY', short: 'V2' }, { value: 'off', label: 'V3 · None', short: 'V3' },
-        { value: 'unit', label: 'V4 · "shares" after', short: 'V4' }, { value: 'lots', label: 'V5 · Lots under', short: 'V5' }, { value: 'logo', label: 'V6 · Company logo', short: 'V6' },
-        { value: 'times', label: 'V7 · × before', short: 'V7' }, { value: 'stack', label: 'V8 · Stack icon', short: 'V8' }, { value: 'symbol', label: 'V9 · Stock symbol', short: 'V9' },
-      ] } },
-    // Quantity / Amount switch text size A/B (10 Dec, the user); on the phone, a floating button flips it.
-    { id: 'padUnitFont', group: 'Trade', label: 'Quantity label size (order pad)', values: [{ value: '12', label: '12' }, { value: '14', label: '14' }, { value: '16', label: '16' }], default: '12', floatOn: ORDER_PAD_SCREEN_IDS,
-      quickSwitch: { on: ORDER_PAD_SCREEN_IDS, values: [{ value: '12', label: 'Label 12', short: '12' }, { value: '14', label: 'Label 14', short: '14' }, { value: '16', label: 'Label 16', short: '16' }] } },
+    // Shares symbol (V1–V9) and Quantity label size (12 · 14 · 16) A/Bs finalised 10 Dec (the user): no symbol, label 14.
     { id: 'padPills', group: 'Trade', label: 'Quantity pills (Indian pad)', values: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], default: 'on', floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly },
     {
       id: 'padStock',
@@ -42956,6 +42944,8 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 /* No pills (10 Dec, the user): 24 above the label over the number and 24 under the number — equal (the pad's gaps are 16
    above and 12 below, so +8 / +12). */
 .amountNoPills { margin-top: var(--l3-spacing-08); }
+/* Indian pad with quantity pills (10 Dec, the user): 24 under the pills too, as with no pills (the card's Reveal leaves 12, so +12). */
+.pillsEnd { margin-bottom: var(--l3-spacing-12); }
 
 /* The big amount: "$" and the typed digits, centred; the input is focused (Typing) with the keypad up. */
 .amountRow { display: inline-flex; align-items: center; justify-content: center; gap: var(--l3-spacing-04); max-width: 100%; }
@@ -43318,9 +43308,10 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   const noPills = india && padPills === 'off'
   // What sits in front of a share count, as ₹ / $ sits in front of an amount (10 Dec, the user: it wasn't clear what the
   // number counts): a stocks icon (default), "QTY", or nothing.
-  const qtySymbol = useFlowOption('us-stocks', 'padQtySymbol', 'qty')
+  // Finalised 10 Dec (the user): no shares symbol (was the V1–V9 A/B; the other versions' code stays for reference).
+  const qtySymbol = 'off' as string
   // The Quantity / Amount switch's text size, A/B: 12 · 14 · 16 (10 Dec, the user).
-  const unitFont = useFlowOption('us-stocks', 'padUnitFont', '12')
+  const unitFont = '14' as string // finalised 10 Dec (the user): 14
   const unitFontClass = unitFont === '12' ? undefined : unitFont === '14' ? styles.unitFont14 : styles.unitFont16
   const indian = useIndianPad()
   // The prototype's Market setting: pre-open / closed / holiday change the note (marketNotes.ts).
@@ -43970,7 +43961,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   )
   // The amount section and its chips, drawn in the body or (V5) together in a bounding box.
   const amountSection = (
-    <Stack gap="08" align="center" className={noPills ? styles.amountNoPills : undefined}>
+    <Stack gap="08" align="center" className={india ? styles.amountNoPills : undefined}>{/* 24 above the label, pills or not (10 Dec, the user) */}
       {/* V3: Amount / Shares and the validity sit together above the amount, each hugging its label (20 Nov, the user's
           call); when a label changes size the row re-centres with a slide (switchRowRef). */}
       {/* Appears / leaves with the order (the sell pad's TP/SL tab has no validity): it makes room for itself (Reveal, 27 Nov, user). */}
@@ -44175,7 +44166,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
           {/* The part that changes with the order type (chips, prices, SL): it dissolves — drops + fades out, rises + fades
               in (19 Nov, the user's call: only this part moves; the tabs, the amount and the dock stay put). */}
           <Stack gap="16" align="center" className={noPills ? `${styles.fields} ${styles.fieldsNoPills}` : styles.fields} ref={fields}>
-          {!amountBox && !amountCard && chipTabs}
+          {!amountBox && !amountCard && chipTabs && (india ? <Stack align="center" className={styles.pillsEnd}>{chipTabs}</Stack> : chipTabs)}{/* Indian pad: 24 under the pills (10 Dec, the user) */}
           {/* No helper line under the amount: the order's ₹ value is in the Buy / Sell button. Only an error shows here. */}
           {/* Errors and cards that come and go with a value or a toggle make room for themselves (Reveal, 27 Nov, user). */}
           <Reveal show={Boolean(derived.error) && !noSharesError} space="16" align="center">
