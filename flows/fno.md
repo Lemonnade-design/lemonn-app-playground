@@ -984,6 +984,8 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 11 Dec: Commodities home — Hot picks moved under the scalper chart (Upcoming Events now follows the shortcuts).
+- 11 Dec: Commodity tab · live finalised as V1 · Label (the setting is gone; V2 · Tag archived in CommodityTabFace). Upcoming Events on Commodities home: new setting, V2 · one card with the next one peeking half-way under a fade and a Ghost Small View all on it (calendar on the left, the touch area runs the full width); the heading "Upcoming Events ›" taps through to View all (V1 · three cards stays the default).
 
 - 11 Dec: Commodity tab — no cycling animation while it's the open tab: it reads plain "Commodity" with its own icon; the cycle (Gold → Silver → Crude oil → Live) runs only while another tab is open.
 
@@ -6116,6 +6118,20 @@ h�Ҝÿ}�`l��&0:s9Ї�Guw�,�H&��Z�qؒ~�y�Jot��
 /* Upcoming events header: the title takes the row, View all (calendar icon) keeps its full label. */
 .headerTitle.headerTitle { flex: 1; min-width: 0; }
 .headerViewAll.headerViewAll { flex: none; }
+
+/* Upcoming Events V2 (11 Dec, the user): the first card whole, the second cut half-way and fading into the page, View all
+   centred on the fade. The fade runs from clear to the page surface; the cut sits ~half-way down the second row (the
+   rows are 120 apart: a 104 card + 16). FLAG: 176 = the first row + half the next — a local layout number, not a token. */
+.peek { position: relative; max-height: calc(var(--l3-size-80) * 2 + var(--l3-spacing-16)); overflow: hidden; }
+.peekFade {
+  position: absolute; inset-inline: 0; bottom: 0; height: var(--l3-size-80);
+  display: flex; align-items: flex-end; justify-content: center;
+  background: linear-gradient(to bottom, transparent, var(--l3-surface-default) 70%);
+}
+
+/* V2's heading as a link: title + chevron 4 apart, hugging, no button chrome; greys a touch on press. */
+.headLink { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--l3-spacing-04); margin: 0; padding: 0; border: 0; background: none; color: var(--l3-content-primary); font: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.headLink:active { opacity: .6; }
 ```
 
 ### `src/flows/fno/commodities/components/AllEvents.tsx`
@@ -6130,8 +6146,9 @@ import { SectionHeader } from '@l3/components/SectionHeader'
 import { Stack } from '@l3/components/Stack'
 import { Tag } from '@l3/components/Tag'
 import { Tabs } from '@l3/components/Tabs'
-import { msApps, msArrowDropDown, msCalendarMonth, msArrowDropUp, msCandlestickChart, msEvent, msSchedule, msTrendingDown, msTrendingUp, msWbIncandescentFill } from '@l3/icons/material'
+import { msApps, msArrowDropDown, msCalendarMonth, msChevronRight, msArrowDropUp, msCandlestickChart, msEvent, msSchedule, msTrendingDown, msTrendingUp, msWbIncandescentFill } from '@l3/icons/material'
 import { useEffect, useState } from 'react'
+import { useFlowOption } from '../../../../shared/prototype'
 import { Screen } from '../../../../shared/ui/Screen'
 import { t } from '../../copy'
 import { eventNoteLines, timelineEventsSample, type AllEventsDay, type AllEventsItem } from '../data'
@@ -6155,6 +6172,23 @@ const HOME_CARDS = 3
  * first 3 cards.
  */
 export function UpcomingEventsSection({ onViewAll, ...actions }: Actions & { onViewAll: () => void }) {
+  // Two versions (11 Dec, the user; setting "Upcoming Events" on Commodities home): V1 · three cards + View all in the
+  // header; V2 · one card, the next one peeking half-way under a fade, with View all on the fade (no header button).
+  const v2 = useFlowOption('fno', 'upcomingEvents', 'v1') === 'v2'
+  if (v2) return <section className={parts.contractSection} aria-label={t('upcomingEvents.title')}>
+    {/* The heading is the way in (11 Dec, the user): "Upcoming Events ›", the whole heading taps through to View all.
+        L3 gap: SectionHeader has no tappable title, so it sits in a plain button with a chevron right after it. */}
+    <button type="button" className={styles.headLink} onClick={onViewAll}>
+      <SectionHeader className={styles.header} title={t('upcomingEvents.title')} />
+      <Icon icon={msChevronRight} />
+    </button>
+    <div className={styles.peek}>
+      <TimelineDays days={firstCards(timelineEventsSample(), 2)} {...actions} />
+      <div className={styles.peekFade}>
+        <Button variant="ghost" size="sm" fullWidth onClick={onViewAll} iconLeft={<Icon icon={msCalendarMonth} />}>{t('viewAll')}</Button>{/* Ghost Small, calendar on the left, the whole fade width taps (11 Dec, the user) */}
+      </div>
+    </div>
+  </section>
   return <section className={parts.contractSection} aria-label={t('upcomingEvents.title')}>
     {/* View all with a calendar icon in the chevron's place (11 Dec, the user): it opens the calendar. L3 gap: SectionHeader's
         view-all action only takes a chevron, so a Ghost Small button sits beside the header (as ExpiringHeader). */}
@@ -6772,9 +6806,10 @@ export function CommoditiesFeed({ instrument, lists, onCommodity, onAsset, onPic
   // Expiring This Week is the final V5 · Timeline (user, 26 Nov); the other versions are archived (commodities/archive/).
   return <Stack gap="32" className={parts.feed}>
     <CommodityShortcuts onOpen={onCommodity} />
-    <HotPicks signals={commoditySignals} onOpen={(signal) => { pickForChain(signal); (onHotPick ?? onChain)() }} />
     <UpcomingEventsSection onAsset={onAsset} onOptionChain={onChain} onScalper={onScalper} onViewAll={onExpiries} />
     <TradingChart instrument={instrument} onInstrument={onPicker} onChoose={onChoose} onDestination={onDestination} onChain={onChain} onScalper={onScalper} />
+    {/* Hot picks under the scalper chart (11 Dec, the user). */}
+    <HotPicks signals={commoditySignals} onOpen={(signal) => { pickForChain(signal); (onHotPick ?? onChain)() }} />
     <div className={parts.divider} />
     <div data-fno="watchlists"><Watchlists lists={lists} onAdd={onAddWatchlist} onOpen={onDestination} /></div>
     <div data-fno="options"><PopularCommodities onChoose={onChoose} onContract={onContract} onViewAll={() => onDestination(t('commodities.popular'))} /></div>
@@ -10402,7 +10437,9 @@ export function ProductTabsV2({ value, onChange, equityHint = false, children }:
   const hint = hintOpen && value === 'commodities'
   // How the Commodity tab shows "Live till 11:30" at the end of its cycle (8 Dec, the user): V1 the tab's own icon and
   // label become the dot and the text; V2 the whole tab content becomes one green tag (dot + text).
-  const liveTag = useFlowOption('fno', 'commodityLive', 'label') === 'tag'
+  // Finalised 11 Dec (the user): V1 · Label. V2 · Tag is archived — its code stays in CommodityTabFace (liveTag); set
+  // this to true to bring it back.
+  const liveTag = false as boolean
   return (
     <div className={styles.tabs} data-product-tabs="">
       <Tabs
@@ -13345,7 +13382,7 @@ export const fno: Flow = {
     // 'tickerZing' (Ticker Zing chip V1–V3) archived 3 Dec: V2 · Pill is the only one (fno/archive/TickerZingV1V3.module.css).
     // The Commodity tab's "Live till 11:30" step (8 Dec, the user): V1 = the tab's icon and label become the green live dot and
     // the text; V2 = the tab shows one green tag (dot + text) instead.
-    { id: 'commodityLive', group: 'Home', label: 'Commodity tab · live', values: [{ value: 'label', label: 'V1 · Label' }, { value: 'tag', label: 'V2 · Tag' }], default: 'label', floatOn: ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'fno-08'] },
+    { id: 'upcomingEvents', group: 'Home', label: 'Upcoming Events', values: [{ value: 'v1', label: 'V1 · Three cards' }, { value: 'v2', label: 'V2 · One card + fade' }], default: 'v1', floatOn: ['fno-08', 'fno-01', 'fno-02', 'fno-03', 'fno-04'] },
     // DASH watch intro (11 Dec, the user, from the live app): the mascot peeks in over the option chart and says it's
     // checking your rules, then leaves. Prod shows it once a day; here every time the Scalper opens, or off.
     { id: 'dashWatch', group: 'Scalper', label: 'DASH watch intro', values: [{ value: 'on', label: 'On (each visit)' }, { value: 'off', label: 'Off' }], default: 'on', floatOn: ['fno-05'] },
