@@ -347,6 +347,8 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 11 Dec: Order settings sheet — TP/SL, Validity and Disclosed quantity each lead with an icon on the neutral 32 tile.
+- 11 Dec: Clean pad Order settings — the TP/SL row reads "Set" while off and "Edit" once applied.
 - 11 Dec: Indian pad — the TP/SL card (and the V2 Boost / Advance tiles) follow "Boost card bg": Plain makes them plain too. In Boost V2 / V3 the Boost + Advance options cards are always last, under TP/SL and an applied Disclosed qty card.
 - 11 Dec: Indian pad — Quantity ⇄ Amount only on Market. Limit, SL and every other order type show a plain "Quantity" label (no switch) and take a quantity; an amount carried over falls back to quantity.
 - 11 Dec: Indian pad — new setting "Boost card bg (Indian pad)", A/B for the full-width Boost card: A · Gradient (Raised, default) or B · Plain (surface-default + hairline). Plain cards use surface-default.
@@ -41584,7 +41586,7 @@ export const IN_DETAILS_STATES: { value: string; label: string }[] = [
 
 /* The applied card: one PriceField-style row (12 padded), label over the value, Edit · Remove at the right. */
 .row { padding: var(--l3-spacing-12); }
-.text { min-width: 0; }
+.text { flex: 1; min-width: 0; } /* fills between the icon tile and the value (11 Dec) */
 .label { font: var(--l3-text-description-12); color: var(--l3-content-secondary); }
 .value { font: var(--l3-text-heading-16); color: var(--l3-content-primary); }
 .of { font: var(--l3-text-label-14); color: var(--l3-content-secondary); }
@@ -41649,9 +41651,9 @@ import { Switch } from '@l3/components/Switch'
 import { Card } from '@l3/components/Card'
 import { Tab } from '@l3/components/Tabs'
 import { Tooltip } from '@l3/components/Tooltip'
-import { msChevronRight, msDelete, msEdit, msTune } from '@l3/icons/material'
-import { PadCard, padCard } from './PadCard'
-import { lmSwitchArrowVertical } from '@l3/icons/lemonnade'
+import { msChevronRight, msDelete, msEdit, msSchedule, msTune, msVisibility } from '@l3/icons/material'
+import { PadCard, PadCardTile, padCard } from './PadCard'
+import { lmAutoTpSl, lmSwitchArrowVertical } from '@l3/icons/lemonnade'
 import { Reveal } from '../../../../shared/ui/Reveal'
 import { Keyboard } from '../../../../shared/ui/Keyboard'
 import { useSheetLayer } from '../../components/Phone'
@@ -41817,6 +41819,8 @@ function AdvanceOptionsSheet({ open, orderQty, validity, disclosed, tpsl, onClos
         {tpsl && (
           <Card padding="none" className={styles.choiceCard} onClick={() => { onClose(); setTimeout(tpsl.onOpen, 250) }} aria-label={`${tpsl.title}. ${tpsl.status}`}>
             <Stack direction="horizontal" align="center" justify="between" gap="12" className={styles.row}>
+              {/* Each card leads with its icon on the pad cards' 32 tile (11 Dec, the user). */}
+              <PadCardTile icon={lmAutoTpSl} tone="neutral" />
               <Stack gap="04" className={styles.text}>
                 <span className={styles.sectionTitle}>{tpsl.title}</span>
                 <span className={styles.label}>Book profit or cap your loss on this order.</span>
@@ -41837,6 +41841,7 @@ function AdvanceOptionsSheet({ open, orderQty, validity, disclosed, tpsl, onClos
             // and the swap icon show at the right, as the old pill did.
             <Card padding="none" className={styles.choiceCard} onClick={() => setPickedValidity(next.value)} aria-label={`Validity ${label}. Switch to ${next.label}`}>
               <Stack direction="horizontal" align="center" justify="between" gap="12" className={styles.row}>
+                <PadCardTile icon={msSchedule} tone="neutral" />
                 <Stack gap="04" className={styles.text}>
                   <span className={styles.sectionTitle}>Validity</span>
                   <span className={styles.label}>{VALIDITY_HELP[current]}</span>
@@ -41849,6 +41854,7 @@ function AdvanceOptionsSheet({ open, orderQty, validity, disclosed, tpsl, onClos
         <Stack gap="08">
           <PriceFieldBox error={Boolean(error)}>
             <label className={styles.switchRow}><Stack direction="horizontal" align="center" justify="between" gap="12" className={styles.row}>
+              <PadCardTile icon={msVisibility} tone="neutral" />
               <Stack gap="04" className={styles.text}>
                 <span className={styles.sectionTitle}>Disclosed quantity</span>
                 <span className={styles.label}>Show only part of your order in the market at a time.</span>
@@ -44661,7 +44667,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
           </PadCardPlain.Provider>
           {/* Indian pad, Buy and Sell (Sell 27 Nov; Buy too 1 Dec, the user): "Advance options" at the far bottom, under the
               prices and TP/SL → Disclosed quantity (DisclosedQty.tsx): the sheet, then an applied card in the pill's place. */}
-          {india && <DisclosedQtyControl hint={cleanPad || (boostShown && boostLayout !== 'v1') ? undefined : gtdHint} pill={!cleanPad && !(boostShown && boostLayout !== 'v1')} tpsl={cleanPad ? { title: TPSL_INDIA.title, status: tpslSet ? 'Set' : 'Off', onOpen: () => tpslOpen.current?.() } : undefined} openRef={advanceOpen} orderQty={Math.floor(tpslOrder.qty)} validity={validityOn ? { label: validityLabel, value: validityValue, defaultValue: validityDefault, options: validityOptions, onChange: setValidity } : undefined} />}
+          {india && <DisclosedQtyControl hint={cleanPad || (boostShown && boostLayout !== 'v1') ? undefined : gtdHint} pill={!cleanPad && !(boostShown && boostLayout !== 'v1')} tpsl={cleanPad ? { title: TPSL_INDIA.title, status: tpslSet ? 'Edit' : 'Set', onOpen: () => tpslOpen.current?.() } : undefined} openRef={advanceOpen} orderQty={Math.floor(tpslOrder.qty)} validity={validityOn ? { label: validityLabel, value: validityValue, defaultValue: validityDefault, options: validityOptions, onChange: setValidity } : undefined} />}
           {/* V2 (10 Dec, the user): Boost and Advance options as two equal cards, always last — under TP/SL and any applied Disclosed qty card (11 Dec, the user) in an L3 Grid; with Boost on, its warning
               line under them. Where there's no Boost (BSE, Intraday, Limit / SL, SME) the Advance options pill stays as in V1. */}
           <Reveal show={boostShown && boostLayout !== 'v1' && !cleanPad} space="16" align="center">
