@@ -461,6 +461,10 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
   16 / 24 icon or an Avatar only — event rows are plain buttons laid out with Stack.
 
 ### Changelog
+
+- 11 Dec: Home — the "N New" tag is no longer cut off (the card and the row leave room above it); each index in the hero pill has a 48 tall touch area (the capsule still looks 32).
+
+- 11 Dec: Home instruments — the "N New" tag sits 4 higher on its circle (−8 from the top).
 - 2026-12-11 · Index capsule (hero): no longer an infinite, self-running ticker. The indices show once in a row you swipe by hand; it stops at the last one (no hairline after it), 16 in from each end.
 - 2026-12-11 · US shortcuts: with four or fewer (US Stocks), the row fills the width, each shortcut an equal share, 8 apart, no scroll. US coming soon: title heading 18 (was 20), line under it description 14 (was 16).
 - 2026-12-10 · Home shortcuts: V2 (one row that scrolls sideways) is the only layout; the Shortcuts setting is gone, V1 (2 rows) and V3 (3 + More) archived (InstrumentRow keeps both behind its props).
@@ -30531,14 +30535,24 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
 /* V3: one outlined capsule, centred in the hero — surface/primary on the hero's glow, 12 between an index and the
    hairline beside it. FLAG: hand-made capsule (L3 has no chip row that isn't a tab or a filter). */
 .indexPill {
+  position: relative;
+  isolation: isolate;
   align-self: stretch;
   margin-inline: var(--l3-spacing-04); /* 20 from the screen's edges with the hero's 16 */
-  padding-block: var(--l3-spacing-08);
+  /* 48 touch area per index (11 Dec, the user): each index is 48 tall, the capsule stays 32 — drawn by ::before, 8 in
+     from the top and bottom — and the extra 8 above and below is taken back so the hero doesn't move. */
+  margin-block: calc(-1 * var(--l3-spacing-08));
+}
+.indexPill::before {
+  content: '';
+  position: absolute;
+  inset: var(--l3-spacing-08) 0;
+  z-index: -1;
   border-radius: var(--l3-radius-full);
   background: var(--l3-surface-primary);
   box-shadow: inset 0 0 0 1px var(--l3-border-light); /* 1px outline */
-  overflow: hidden;
 }
+.indexPill .index { padding-block: var(--l3-spacing-16); }
 
 /* The running ticker: a sideways scroller (no scrollbar) whose track holds the row three times; Overview.tsx IndexPill
    moves the scroll along and wraps it by one row, and a finger or pointer can drag it. The indices fade out over the
@@ -30604,6 +30618,9 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
   gap: var(--l3-spacing-16);
   overflow-x: auto;
   padding-inline: var(--l3-spacing-16);
+  /* Room for the "N New" tag above a card (a sideways scroller clips vertically too), taken back so nothing moves. */
+  padding-top: var(--l3-spacing-04);
+  margin-top: calc(-1 * var(--l3-spacing-04));
   scrollbar-width: none;
 }
 
@@ -30628,6 +30645,7 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
 /* One instrument: the whole cell is the tap target; rounded so its press layer isn't a hard box. */
 .instrument[data-variant='flat'][data-padding='none'] {
   border-radius: var(--l3-radius-12);
+  overflow: visible; /* the "N New" tag sits above the card's top edge (11 Dec, the user: it was cut off); L3 Card clips padding="none" */
 }
 
 .instrumentBody {
@@ -30785,7 +30803,7 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
    success / discover). Its top lines up with the cell's top (the body's 4 padding), so the Card's rounded clip never cuts it. */
 .instrumentNew {
   position: absolute;
-  top: calc(-1 * var(--l3-spacing-04));
+  top: calc(-1 * var(--l3-spacing-08)); /* 4 higher (11 Dec, the user) */
   left: 50%;
   translate: -50% 0;
   white-space: nowrap;

@@ -985,6 +985,8 @@ From a product brief: surface short-term moves with the options contract to trad
 
 ### Changelog
 
+- 11 Dec: Commodities home, Upcoming events — View all shows a calendar icon in place of the chevron (it opens the calendar).
+
 - 2026-12-11 · DASH watch intro on the Scalper (fno-05), from a screen recording of the live app: 1.2 s after the page opens the DASH mascot slides in at the right edge over the option chart, a bubble grows out of it ("Hey, Checking 6 rules for you" · "I am analysing all your trades" · DASH AI ✦ · ✕), stays ~4 s, folds back and the mascot slides out; meanwhile the tool row is the "19 Active signals · View all" strip. Setting "DASH watch intro" (On each visit / Off; prod: once a day). FLAG: no mascot artwork — the DASH orb with two eyes stands in.
 - 2026-12-10 · Commodities shortcuts: the circle is 40 overall, its 1px edge inside (was 42, edge outside), so circles and names line up exactly with the Equity shortcuts (labels sat 2px lower).
 - 2026-12-10 · Equity feed: the banner carousel (US Stocks, Referral) is the 3rd section, under the chart (was under the shortcuts).
@@ -6108,6 +6110,10 @@ h�Ҝÿ}�`l��&0:s9Ї�Guw�,�H&��Z�qؒ~�y�Jot��
 .tlTitle { display: flex; align-items: center; gap: var(--l3-spacing-08); max-width: 100%; }
 .tlName { margin: 0; min-width: 0; font: var(--l3-text-label-14); color: var(--l3-content-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tlWhen { margin: 0; font: var(--l3-text-label-12); color: var(--l3-content-secondary); white-space: nowrap; }
+
+/* Upcoming events header: the title takes the row, View all (calendar icon) keeps its full label. */
+.headerTitle.headerTitle { flex: 1; min-width: 0; }
+.headerViewAll.headerViewAll { flex: none; }
 ```
 
 ### `src/flows/fno/commodities/components/AllEvents.tsx`
@@ -6119,9 +6125,10 @@ import { Card } from '@l3/components/Card'
 import { EmptyState } from '@l3/components/EmptyState'
 import { Icon } from '@l3/components/Icon'
 import { SectionHeader } from '@l3/components/SectionHeader'
+import { Stack } from '@l3/components/Stack'
 import { Tag } from '@l3/components/Tag'
 import { Tabs } from '@l3/components/Tabs'
-import { msApps, msArrowDropDown, msArrowDropUp, msCandlestickChart, msEvent, msSchedule, msTrendingDown, msTrendingUp, msWbIncandescentFill } from '@l3/icons/material'
+import { msApps, msArrowDropDown, msCalendarMonth, msArrowDropUp, msCandlestickChart, msEvent, msSchedule, msTrendingDown, msTrendingUp, msWbIncandescentFill } from '@l3/icons/material'
 import { useEffect, useState } from 'react'
 import { Screen } from '../../../../shared/ui/Screen'
 import { t } from '../../copy'
@@ -6147,7 +6154,12 @@ const HOME_CARDS = 3
  */
 export function UpcomingEventsSection({ onViewAll, ...actions }: Actions & { onViewAll: () => void }) {
   return <section className={parts.contractSection} aria-label={t('upcomingEvents.title')}>
-    <SectionHeader className={styles.header} title={t('upcomingEvents.title')} action={{ type: 'view-all', label: t('viewAll'), onClick: onViewAll }} />
+    {/* View all with a calendar icon in the chevron's place (11 Dec, the user): it opens the calendar. L3 gap: SectionHeader's
+        view-all action only takes a chevron, so a Ghost Small button sits beside the header (as ExpiringHeader). */}
+    <Stack direction="horizontal" gap="08" align="center" justify="between">
+      <SectionHeader className={`${styles.header} ${styles.headerTitle}`} title={t('upcomingEvents.title')} />
+      <Button variant="ghost" size="sm" className={styles.headerViewAll} onClick={onViewAll} iconRight={<Icon icon={msCalendarMonth} />}>{t('viewAll')}</Button>
+    </Stack>
     <TimelineDays days={firstCards(timelineEventsSample(), HOME_CARDS)} {...actions} />
   </section>
 }

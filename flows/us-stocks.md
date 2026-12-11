@@ -347,6 +347,8 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 11 Dec: Clean pad — the settings button reads "Advance" (tune icon + label, round pill).
+- 11 Dec: Indian order details — rows as prod's table: Price "Market" on market orders, Last price under Avg. price, Disclosed qty, Timings (In market / After market order), Parent order ID on a TP / SL leg, Exchange order ID always ("–" until the exchange has it). Clean pad: the settings button is round. TP/SL card: Remove (delete) beside Edit, as the Disclosed quantity card.
 - 11 Dec: Indian pad — new "Order pad layout" setting (L1 Classic / L2 Clean). Clean: the top bar's TP/SL switch becomes one settings button (tune icon, a dot when something is set) that opens "Order settings" with TP/SL (opens its sheet), Validity and Disclosed quantity; no Advance options pill on the page; Boost is a small pill (bolt · Boost 4x · switch) instead of the card. DASH bubble: its pointer now sits on the bubble's edge line.
 - 11 Dec: Indian pad DASH — the bar now matches prod's bubble (order_pad_dash_footer_dash_apply_button_widget.dart): a white speech bubble (radius 16) with a tail pointing at the orb, an orange → green → yellow sweep edge at half strength with a soft glow (2 wide and turning every 4 s while it suggests a price, 1 wide otherwise), bold message, Apply filled yellow-green → green, Revert with a green edge, ✕ a grey disc with a white cross.
 - 11 Dec: Indian pad DASH — ✕ hides the message bar only; the orb stays at the edge and a tap on it brings the bar back.
@@ -38829,19 +38831,28 @@ function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order
 
         <Section paddingInline="16" paddingBlock="24" gap="16">
           <KeyValueList aria-label="Order details">
-            {open && market && <LastPrice sym={order.sym} price={market.price} changePct={market.changePct} />}
+            {/* Rows and order as prod's order details table (nats_order_enrichment.dart, 11 Dec, the user: "we missed a few
+                things"): Price "Market" on market orders, Last price under Avg. price, Disclosed qty, Timings, Parent order ID
+                on a TP / SL leg, Exchange order ID always ("–" until the exchange has it). */}
             <KeyValueRow label={typeLabel} value={IN_TYPE_LABEL[order.type]} />
             <KeyValueRow label="Product" value={product} />
             {via && <KeyValueRow label="Placed via" value={via} />}
             {order.triggerPrice !== undefined && <KeyValueRow label="Trigger price" value={inr(order.triggerPrice)} />}
             {order.limitPrice !== undefined && <KeyValueRow label="Limit price" value={inr(order.limitPrice)} />}
+            {order.limitPrice === undefined && order.triggerPrice === undefined && <KeyValueRow label="Price" value="Market" />}
             <KeyValueRow label="Avg. price" value={filledAny ? inr(order.avgPrice!) : '–'} />
+            {open && market && <LastPrice sym={order.sym} price={market.price} changePct={market.changePct} />}
+            {order.disclosedQty !== undefined && <KeyValueRow label="Disclosed qty" value={`${order.disclosedQty} of ${order.qty}`} />}
             <KeyValueRow label="Validity" value={validity} />
+            <KeyValueRow label="Timings" value={order.status === 'amo' ? 'After market order' : 'In market order'} />
             <KeyValueRow label="Placed on" value={order.placedAt} />
             {order.doneAt && !open && <KeyValueRow label={doneLabel} value={order.doneAt} />}
             <KeyValueRow label="Exchange" value={exchange} />
             <KeyValueRow label="Order ID" value={inOrderId(order)} copy />
-            {AT_EXCHANGE.includes(order.status) && <KeyValueRow label="Exchange order ID" value={exchOrderId(order)} copy />}
+            {order.leg && <KeyValueRow label="Parent order ID" value={inOrderId({ ...order, id: order.leg.parent })} copy />}
+            {AT_EXCHANGE.includes(order.status)
+              ? <KeyValueRow label="Exchange order ID" value={exchOrderId(order)} copy />
+              : <KeyValueRow label="Exchange order ID" value="–" />}
           </KeyValueList>
         </Section>
 
@@ -41278,6 +41289,8 @@ export type InOrder = {
   tpsl?: InTpsl
   /** This order is the TP or SL leg of another order (placed when that one executed). */
   leg?: { of: 'tp' | 'sl'; parent: string }
+  /** Disclosed quantity: shares shown to the market at a time (prod's "Disclosed Qty." row). */
+  disclosedQty?: number
   /** Prototype: the exchange refuses the cancel (the "cancellation failed" toast). */
   cancelFails?: boolean
   // ── For the orders list card (30 Nov, the user's call: every case of the developer's prod card) ──
@@ -41307,7 +41320,7 @@ export type InTpsl = { tp?: InTpslLeg; sl?: InTpslLeg & { trailing?: boolean } }
 /** Orders still working — the Open list (today is Mon 24 Nov). */
 export const inOpenOrders: InOrder[] = [
   // A busy day (30 Nov, the user: "20–30 orders in one day, to test an open day with many"): 22 more on 24 Nov.
-  { id: 'in-o6', sym: 'ITC', side: 'sell', type: 'limit', product: 'Delivery', qty: 40, filled: 0, limitPrice: 262.5, status: 'open', validity: 'Day', placedAt: '24 Nov, 3:12 PM', violations: 2 },
+  { id: 'in-o6', sym: 'ITC', side: 'sell', type: 'limit', product: 'Delivery', qty: 40, filled: 0, limitPrice: 262.5, status: 'open', validity: 'Day', placedAt: '24 Nov, 3:12 PM', violations: 2, disclosedQty: 10 },
   { id: 'in-o7', sym: 'SBIN', side: 'buy', type: 'limit', product: 'Intraday', qty: 15, filled: 0, limitPrice: 960.5, status: 'open', validity: 'Day', placedAt: '24 Nov, 2:58 PM', source: 'strategy', strategyName: 'Momentum breakout' },
   { id: 'in-o8', sym: 'ICICIBANK', side: 'buy', type: 'sl', product: 'Delivery', qty: 50, filled: 0, triggerPrice: 1427, limitPrice: 1431, status: 'trigger-pending', validity: 'Day', placedAt: '24 Nov, 2:41 PM' },
   { id: 'in-o9', sym: 'AXISBANK', side: 'sell', type: 'limit', product: 'Delivery', qty: 5, filled: 0, limitPrice: 1243, status: 'open', validity: 'Day', placedAt: '24 Nov, 2:27 PM' },
@@ -43340,6 +43353,9 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 .boostPill[data-on] { background: color-mix(in srgb, var(--l3-content-accent-success-default) 12%, var(--l3-surface-default)); }
 .boostPillIcon { color: var(--l3-content-accent-success-default); }
 .boostPillX { color: var(--l3-content-accent-success-default); }
+
+/* Clean pad: the settings button is a round pill with its label "Advance" (11 Dec, the user). FLAG (L3 gap): Button has no round shape. */
+.settingsRound.settingsRound { border-radius: var(--l3-radius-full); }
 ```
 
 ### `src/flows/us-stocks/screens/trade/OrderPadV2.tsx`
@@ -43908,10 +43924,13 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
             <Button
               size="sm"
               variant="tertiary"
-              aria-label="Order settings: TP/SL, validity, disclosed quantity"
+              aria-label="Advance: TP/SL, validity, disclosed quantity"
+              className={styles.settingsRound}
               iconLeft={<Badge dot={tpslSet || (validityOn && validityValue !== validityDefault)} color="discover" label="Changed from default"><Icon icon={msTune} size={16} /></Badge>}
               onClick={() => advanceOpen.current?.()}
-            />
+            >
+              Advance
+            </Button>
           </>
         ) : tpslCard === 'v7' ? (
           // V7 (23 Nov, user): V4's top bar with a labelled L3 Switch in place of the settings button.
@@ -46294,7 +46313,7 @@ import { Select } from '@l3/components/Select'
 import { Stack } from '@l3/components/Stack'
 import { Switch } from '@l3/components/Switch'
 import { Tag } from '@l3/components/Tag'
-import { msAddCircleFill, msCheckCircleFill, msChevronRight, msEdit } from '@l3/icons/material'
+import { msAddCircleFill, msCheckCircleFill, msChevronRight, msDelete, msEdit } from '@l3/icons/material'
 import { lmAutoTpSl } from '@l3/icons/lemonnade'
 import { useSheetLayer } from '../../components/Phone'
 import { PadAmount, usePadMoney } from './padMoney'
@@ -46532,7 +46551,7 @@ export function TpslControl({ order, features = TPSL_INDIA, fractional = false, 
     // it, so what follows (Disclosed quantity) keeps its own spacing (1 Dec, the user: "spacing … if the tp sl card is not there").
     <Stack gap="00" className={styles.control} data-empty={!set && !(v7 && on) && viaSettings && !(blocked && noFractions) ? '' : undefined}>
       {set ? (
-        <TpslCard tpsl={set} ltp={ltp} title={features.title} onEdit={open} />
+        <TpslCard tpsl={set} ltp={ltp} title={features.title} onEdit={open} onRemove={() => setTpsl(null)} />
       ) : v7 && on ? (
         // V7, switched on but not set yet: the set card's head (tile, name) with a "Set SL ›" text action in the edit
         // button's place, and no targets yet (23 Nov, the user's call). It opens the sheet; the whole row is the tap target.
@@ -46598,7 +46617,7 @@ export function TpslControl({ order, features = TPSL_INDIA, fractional = false, 
 }
 
 /** Once set (Figma 4292:35483): "TP/SL ✓", edit, and each leg that's on with its target. */
-function TpslCard({ tpsl, ltp, title, onEdit }: { tpsl: Tpsl; ltp: number; title: string; onEdit: () => void }) {
+function TpslCard({ tpsl, ltp, title, onEdit, onRemove }: { tpsl: Tpsl; ltp: number; title: string; onEdit: () => void; onRemove: () => void }) {
   return (
     // The same pad card as when it's off (PadCard): the tile, the name ✓, and an edit button in the Switch's place.
     <PadCard aria-label={title}>
@@ -46608,7 +46627,11 @@ function TpslCard({ tpsl, ltp, title, onEdit }: { tpsl: Tpsl; ltp: number; title
           {title}
           <Icon icon={msCheckCircleFill} size={16} className={styles.ok} />
         </span>
-        <Button variant="ghost" size="md" iconLeft={<Icon icon={msEdit} size={20} />} aria-label={`Edit ${title}`} onClick={(e) => { e.stopPropagation(); onEdit() }} />
+        {/* Edit · Remove, as the Disclosed quantity card (11 Dec, the user): a button row, so L3 draws each ghost 40 × 40. */}
+        <Stack direction="horizontal" gap="08" align="center" data-button-row>
+          <Button variant="ghost" size="md" iconLeft={<Icon icon={msEdit} size={20} />} aria-label={`Edit ${title}`} onClick={(e) => { e.stopPropagation(); onEdit() }} />
+          <Button variant="ghost" size="md" iconLeft={<Icon icon={msDelete} size={20} />} aria-label={`Remove ${title}`} onClick={(e) => { e.stopPropagation(); onRemove() }} />
+        </Stack>
       </div>
       <div className={styles.summaryBody}>
         <KeyValueList size="sm" aria-label={`${title} targets`}>
