@@ -347,6 +347,10 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 11 Dec: Indian pad — the applied TP/SL card grows in / out (Reveal) and the TP/SL pill narrows and fades as it hides / returns; nothing pops.
+- 11 Dec: Advance options sheet — the Disclosed quantity card is surface primary, as Validity (it was black in dark).
+- 11 Dec: Indian pad DASH floats just above the dock over the page (no white band); it takes no room in the dock.
+- 11 Dec: Indian pad — Boost layout V3 · two pills is the default.
 - 11 Dec: Indian pad, Boost layout V3 pills — once TP/SL is applied its card shows and the TP/SL pill hides; removing the card brings the pill back.
 - 11 Dec: Indian pad — Boost layout V3 pills use the small grey pill (32 tall, as the clean pad's Boost), centred side by side. DASH no longer opens or asks by itself: it lands as the orb; a tap opens it and asks (prod's auto-open is for dev).
 - 11 Dec: Indian pad — card background Plain by default. New Boost layout V3 · two pills: at the bottom a Boost pill and a TP/SL pill (each with a Switch); TP/SL on opens its sheet, Save shows the TP/SL card (edit) above, off clears it; Advance (validity, disclosed qty) moves to the top bar.
@@ -23368,7 +23372,7 @@ export const usStocks: Flow = {
       label: 'Boost layout (Indian pad)',
       showIf: { padLayout: ['classic'] },
       values: [{ value: 'v1', label: 'V1 · full width' }, { value: 'v2', label: 'V2 · two cards' }, { value: 'pills', label: 'V3 · two pills (Boost + TP/SL)' }],
-      default: 'v1',
+      default: 'pills', // 11 Dec, the user: the two pills are the default
       floatOn: ORDER_PAD_SCREEN_IDS,
       useFloatShown: indianPadOnly,
       quickSwitch: { on: ORDER_PAD_SCREEN_IDS, values: [{ value: 'v1', label: 'Boost V1 · full width', short: 'B1' }, { value: 'v2', label: 'Boost V2 · two cards', short: 'B2' }, { value: 'pills', label: 'Boost V3 · two pills', short: 'B3' }] },
@@ -41873,7 +41877,8 @@ function AdvanceOptionsSheet({ open, orderQty, validity, disclosed, tpsl, onClos
           )
         })()}
         <Stack gap="08">
-          <PriceFieldBox error={Boolean(error)}>
+          {/* surface primary, as the Validity card above (11 Dec, the user: it was black in dark mode). */}
+          <PriceFieldBox error={Boolean(error)} surface="primary">
             <label className={styles.switchRow}><Stack direction="horizontal" align="center" justify="between" gap="12" className={styles.row}>
               <PadCardTile icon={msVisibility} tone="neutral" />
               <Stack gap="04" className={styles.text}>
@@ -43491,6 +43496,15 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 
 /* Boost layout V3 · two pills (11 Dec, the user): the clean pad's .boostPill for both; TP/SL's icon in discover blue. */
 .tpslPillIcon { color: var(--l3-content-accent-discover-default); }
+/* The TP/SL pill leaves / comes back by narrowing (0fr ⇄ 1fr) and fading; the row's gap goes with it. */
+.pillCollapse {
+  display: grid;
+  grid-template-columns: 1fr;
+  transition: grid-template-columns var(--l3-motion-duration-medium) ease, opacity var(--l3-motion-duration-medium) ease, margin var(--l3-motion-duration-medium) ease;
+}
+.pillCollapse[data-hidden] { grid-template-columns: 0fr; opacity: 0; margin-inline-start: calc(-1 * var(--l3-spacing-08)); }
+.pillCollapseInner { min-width: 0; overflow: hidden; display: flex; }
+.pillCollapseInner > label { flex: none; }
 ```
 
 ### `src/flows/us-stocks/screens/trade/OrderPadV2.tsx`
@@ -43650,7 +43664,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   // Boost + Advance options layout (10 Dec, the user: the full-width Boost card looked too big): V1 · Boost full width,
   // the Advance options pill under it; V2 · two half-width cards side by side, Boost left, Advance options right; V3 · V2 with plain cards (no gradient).
   // 'v3' (two cards, plain) was folded into V2 + the one Plain switch (11 Dec): a saved 'v3' reads as V2, plain.
-  const boostLayoutSaved = useFlowOption('us-stocks', 'padBoostLayout', 'v1')
+  const boostLayoutSaved = useFlowOption('us-stocks', 'padBoostLayout', 'pills')
   const boostLayout = boostLayoutSaved === 'v3' ? 'v2' : boostLayoutSaved
   // Every pad card's background, one switch (11 Dec, the user): Gradient (the raised sheen) or Plain (surface-default + hairline).
   const boostPlain = useFlowOption('us-stocks', 'padBoostBg', 'plain') === 'plain' || boostLayoutSaved === 'v3'
@@ -44766,13 +44780,16 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
                 )}
                 {/* Once TP/SL is applied its card (edit / remove) is on the pad, so the pill goes (11 Dec, the user); removing
                     the card brings it back. */}
-                {!tpslSet && (
-                  <label className={styles.boostPill} onPointerDown={(e) => e.preventDefault()}>
-                    <Icon icon={lmAutoTpSl} size={16} className={styles.tpslPillIcon} />
-                    <span>{TPSL_INDIA.title}</span>
-                    <Switch size="sm" checked={false} onChange={() => tpslOpen.current?.()} aria-label={TPSL_INDIA.title} />
-                  </label>
-                )}
+                {/* It narrows and fades out / in (11 Dec, the user: no popping), the Boost pill sliding to the centre. */}
+                <span className={styles.pillCollapse} data-hidden={tpslSet || undefined} inert={tpslSet || undefined}>
+                  <span className={styles.pillCollapseInner}>
+                    <label className={styles.boostPill} onPointerDown={(e) => e.preventDefault()}>
+                      <Icon icon={lmAutoTpSl} size={16} className={styles.tpslPillIcon} />
+                      <span>{TPSL_INDIA.title}</span>
+                      <Switch size="sm" checked={false} onChange={() => tpslOpen.current?.()} aria-label={TPSL_INDIA.title} />
+                    </label>
+                  </span>
+                </span>
               </Stack>
               <Reveal show={boostShown && boostOn} align="center"><LeverageInfo /></Reveal>
             </Stack>
@@ -45754,6 +45771,18 @@ export const padCard = { head: styles.head, title: styles.title, compact: styles
    the dock doesn't jump. */
 .dash[data-closed] { min-height: calc(var(--l3-size-48) + var(--l3-spacing-24)); box-sizing: border-box; }
 .bar[hidden] { display: none; }
+
+/* No white band (11 Dec, the user): DASH floats just above the dock, over the page's end, as prod — it takes no room in
+   the dock and the page shows through round the orb and bar. Only the orb and bar take taps. */
+.dash.dash {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  z-index: 1;
+  background: transparent;
+  pointer-events: none;
+}
+.dash.dash > * { pointer-events: auto; }
 ```
 
 ### `src/flows/us-stocks/screens/trade/PadDash.tsx`
@@ -46698,7 +46727,7 @@ export function SlGuide({ title, onClose, target = '[data-sl-card]', hint, place
 // Prototype only: TP/SL doesn't change the dock or the order.
 // FLAG: copy hard-coded like the rest of the pad (no copy.ts in this flow yet). No ⓘ tooltips (Figma has them on
 // Limit and the trailing rows). The filled field box and hairlines are hand-laid (Tpsl.module.css).
-import { useEffect, useState, type MutableRefObject } from 'react'
+import { useEffect, useRef, useState, type MutableRefObject } from 'react'
 import { BottomSheet, BottomSheetHeader } from '@l3/components/BottomSheet'
 import { Button } from '@l3/components/Button'
 import { Tab } from '@l3/components/Tabs'
@@ -46939,6 +46968,10 @@ export function TpslControl({ order, features = TPSL_INDIA, fractional = false, 
   }, [showing, shake.count])
   // The quantity turned fractional with TP/SL set: it can't stay. Whole again: the line goes.
   const hasSet = set !== null
+  // Settings-only pads (clean pad, the two pills): the applied card grows in and out (11 Dec, the user: it popped);
+  // the last applied TP/SL stays in it while it closes.
+  const lastSet = useRef(set)
+  if (set) lastSet.current = set
   useEffect(() => {
     if (!noFractions) return setBlocked(false)
     if (!hasSet && !(v7 && on)) return
@@ -46952,7 +46985,12 @@ export function TpslControl({ order, features = TPSL_INDIA, fractional = false, 
     // data-empty: no card here (V3 / V4, not set yet) and no red line — a 0-high row that gives back the gap in front of
     // it, so what follows (Disclosed quantity) keeps its own spacing (1 Dec, the user: "spacing … if the tp sl card is not there").
     <Stack gap="00" className={styles.control} data-empty={!set && !(v7 && on) && viaSettings && !(blocked && noFractions) ? '' : undefined}>
-      {set ? (
+      {viaSettings && !(v7 && on && !set) && (
+        <Reveal show={hasSet}>
+          {lastSet.current && <TpslCard tpsl={lastSet.current} ltp={ltp} title={features.title} onEdit={open} onRemove={() => setTpsl(null)} />}
+        </Reveal>
+      )}
+      {set && viaSettings ? null : set ? (
         <TpslCard tpsl={set} ltp={ltp} title={features.title} onEdit={open} onRemove={() => setTpsl(null)} />
       ) : v7 && on ? (
         // V7, switched on but not set yet: the set card's head (tile, name) with a "Set SL ›" text action in the edit
