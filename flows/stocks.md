@@ -461,6 +461,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
   16 / 24 icon or an Avatar only — event rows are plain buttons laid out with Stack.
 
 ### Changelog
+- 11 Dec: Home ticker pinned under the tabs runs as a plain strip again: the hero's 48 touch area and its own capsule apply only in the hero (the bar draws the shape when pinned).
 
 - 11 Dec: index pill — the divider between indices stays inside the capsule (20 tall, centred) now that each index has a 48 touch area.
 
@@ -30560,6 +30561,13 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
 /* The divider between indices stays inside the 32 capsule (11 Dec, the user: with the 48 touch area it ran out of the
    capsule): 8 off the top and bottom of the 48 row, plus 6 more so it sits clear of the outline (20 tall). */
 .indexPill .divider { margin-block: calc(var(--l3-spacing-08) + var(--l3-spacing-06)); }
+/* Pinned under the tabs (the bar's running ticker, 11 Dec, the user: "the marquee broke, it looks like a pill"): the 48
+   touch area and the capsule are for the hero only. Here the indices are their normal height, no capsule of its own
+   (the bar draws the shape), the hairlines run the row's height as before. */
+[data-pinned-ticker] .indexPill { margin-block: 0; }
+[data-pinned-ticker] .indexPill::before { display: none; }
+[data-pinned-ticker] .indexPill .index { padding-block: 0; }
+[data-pinned-ticker] .indexPill .divider { margin-block: 0; }
 
 /* The running ticker: a sideways scroller (no scrollbar) whose track holds the row three times; Overview.tsx IndexPill
    moves the scroll along and wraps it by one row, and a finger or pointer can drag it. The indices fade out over the
@@ -42444,7 +42452,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
               <span className={styles.stuckShape} aria-hidden="true" />
               {/* The capsule (20 Nov, the user's call): the hero's own running ticker carries on into the bar — one ticker,
                   never swapped for the static strip, still running, in step with the hero's (they share one position). */}
-              {tickerLook === 'pill' && <div className={styles.stuckGhost}>{tickerOf(tab)}</div>}
+              {tickerLook === 'pill' && <div className={styles.stuckGhost} data-pinned-ticker>{tickerOf(tab)}</div>}
               {tickerLook === 'line' && <div className={styles.stuckGhost} aria-hidden="true">{tickerOf(tab)}</div>}
               {/* The tray keeps its own strip all the way (same spacing, same place): only the surface changes. */}
               {tickerLook !== 'pill' && <div className={styles.stuckStrip}>{tickerLook === 'tray' ? tickerOf(tab) : indexStrip}</div>}
