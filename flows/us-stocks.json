@@ -286,6 +286,8 @@
     "src/flows/us-stocks/screens/trade/PadDash.tsx",
     "src/flows/us-stocks/screens/trade/PriceField.module.css",
     "src/flows/us-stocks/screens/trade/PriceField.tsx",
+    "src/flows/us-stocks/screens/trade/RotatingLabel.module.css",
+    "src/flows/us-stocks/screens/trade/RotatingLabel.tsx",
     "src/flows/us-stocks/screens/trade/SellTpsl.module.css",
     "src/flows/us-stocks/screens/trade/SellTpsl.tsx",
     "src/flows/us-stocks/screens/trade/SlGuide.module.css",

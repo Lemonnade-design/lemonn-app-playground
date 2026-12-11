@@ -462,6 +462,10 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 
 ### Changelog
 
+- 11 Dec: index pill — the divider between indices stays inside the capsule (20 tall, centred) now that each index has a 48 touch area.
+
+- 11 Dec: US Stocks coming soon — two more states under User status → US Stocks: "Coming soon · under review" and "Coming soon · activated" (the page keeps the art and pitch, the status card in place of the button). Activating from the coming-soon page stays coming soon (setUsJourney keeps the user pre-launch); the approved sheet says we'll notify them at launch, with one Done.
+
 - 11 Dec: Home — the "N New" tag is no longer cut off (the card and the row leave room above it); each index in the hero pill has a 48 tall touch area (the capsule still looks 32).
 
 - 11 Dec: Home instruments — the "N New" tag sits 4 higher on its circle (−8 from the top).
@@ -30553,6 +30557,9 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
   box-shadow: inset 0 0 0 1px var(--l3-border-light); /* 1px outline */
 }
 .indexPill .index { padding-block: var(--l3-spacing-16); }
+/* The divider between indices stays inside the 32 capsule (11 Dec, the user: with the 48 touch area it ran out of the
+   capsule): 8 off the top and bottom of the 48 row, plus 6 more so it sits clear of the outline (20 tall). */
+.indexPill .divider { margin-block: calc(var(--l3-spacing-08) + var(--l3-spacing-06)); }
 
 /* The running ticker: a sideways scroller (no scrollbar) whose track holds the row three times; Overview.tsx IndexPill
    moves the scroll along and wraps it by one row, and a finger or pointer can drag it. The indices fade out over the
@@ -38552,24 +38559,34 @@ import { ButtonGroup } from '@l3/components/ButtonGroup'
 import { msCheckCircle } from '@l3/icons/material'
 import { Sheet } from '../../../../../shared/ui/Sheet'
 import { Spot } from '../../../../../shared/ui/Spot'
+import { useUsComingSoon } from '../../../../../shared/userStatus'
 import { t } from '../../../copy'
 
 /**
  * stocks-22 · "US Stocks is active", over the activated Home: the moment the review is approved (the twin of the
  * "activation submitted" sheet, stocks-18). Add Money → the $0 USD wallet; Later (or closing) → the activated Home.
  * Not in Jojo's Figma: added so the user is told they were approved, not only shown a green card.
+ * Before launch ("US Stocks → Coming soon", 11 Dec, the user): nothing to buy yet, so it says we'll notify them at launch
+ * and has one Done that closes it onto the coming-soon page.
  */
 export function ActivationApprovedSheet({ onAddMoney, onLater }: { onAddMoney?: () => void; onLater?: () => void }) {
   const id = useId()
+  const soon = useUsComingSoon()
   return (
     <Sheet
       labelledBy={id}
       onClose={onLater}
-      header={<BottomSheetHeader size="lg" headingId={id} icon={<Spot icon={msCheckCircle} tone="success" size="md" />} heading={t('us.approved.title')} description={t('us.approved.description')} />}
+      header={<BottomSheetHeader size="lg" headingId={id} icon={<Spot icon={msCheckCircle} tone="success" size="md" />} heading={t('us.approved.title')} description={t(soon ? 'us.approved.soonDescription' : 'us.approved.description')} />}
       footer={
         <ButtonGroup aria-label={t('us.approved.actions')}>
-          <Button variant="brand" size="lg" onClick={onAddMoney}>{t('us.approved.addMoney')}</Button>
-          <Button size="lg" variant="secondary" onClick={onLater}>{t('us.approved.later')}</Button>
+          {soon ? (
+            <Button size="lg" onClick={onLater}>{t('us.approved.done')}</Button>
+          ) : (
+            <>
+              <Button variant="brand" size="lg" onClick={onAddMoney}>{t('us.approved.addMoney')}</Button>
+              <Button size="lg" variant="secondary" onClick={onLater}>{t('us.approved.later')}</Button>
+            </>
+          )}
         </ButtonGroup>
       }
     />
@@ -39499,6 +39516,8 @@ export { useCountUp } from '../../../shared/ui/useCountUp'
   "us.approved.description": "You can now buy US stocks. Add money to your US wallet to place your first order.",
   "us.approved.addMoney": "Add Money to US wallet",
   "us.approved.later": "Later",
+  "us.approved.soonDescription": "You're all set for launch. We'll notify you the day US Stocks goes live.",
+  "us.approved.done": "Done",
   "us.approved.actions": "US Stocks activated",
   "us.activate.title": "Activate US Stocks",
   "us.activate.subtitle": "Takes under a minute",
@@ -73208,6 +73227,10 @@ export const userStatusOptions: FlowOption[] = [
       // Before US Stocks launches (7 Dec, the user: was a separate "US Stocks coming soon" toggle on Stocks → Home): the
       // US tab is a coming-soon page; everywhere else the account counts as not active. Last in the list (8 Dec, the user).
       { value: 'soon', label: 'US Stocks coming soon' },
+      // Activated ahead of launch (11 Dec, the user): the US tab stays coming soon, with where the user stands in place of
+      // the button. Activating from the coming-soon page lands here too (setUsJourney keeps the user before launch).
+      { value: 'soonReview', label: 'Coming soon · under review' },
+      { value: 'soonActive', label: 'Coming soon · activated' },
     ],
     // The prototype opens on a user who's all set: activated, money in the wallet, holding US stocks.
     default: 'holding',
@@ -73243,7 +73266,9 @@ const option = (id: string) => userStatusOptions.find((o) => o.id === id)!
 const useStatus = (id: string) => useFlowOption(USER_STATUS, id, option(id).default)
 
 /** The account state as a US Stocks step: "US Stocks coming soon" counts as not active. */
-const journeyOf = (account: string): UsJourney => (account === 'soon' ? 'activate' : (account as UsJourney))
+const SOON_JOURNEY: Record<string, UsJourney> = { soon: 'activate', soonReview: 'review', soonActive: 'activated' }
+const journeyOf = (account: string): UsJourney => SOON_JOURNEY[account] ?? (account as UsJourney)
+const isSoon = (account: string) => account in SOON_JOURNEY
 
 /** The US Stocks account as the app sees it: "kyc" until KYC is Done, then the pick under "US Stocks" (10 Dec: KYC is its
  *  own setting now, first under Indian stocks; an old "kyc" pick counts as not active). */
@@ -73251,7 +73276,7 @@ const accountOf = (account: string, kycStep: string) => (kycStep !== 'done' ? 'k
 const useAccount = () => accountOf(useStatus('account'), useStatus('kycStep'))
 
 /** US Stocks hasn't launched yet ("User account state: US Stocks coming soon"): the Home's US tab is a coming-soon page. */
-export const useUsComingSoon = () => useAccount() === 'soon'
+export const useUsComingSoon = () => isSoon(useAccount())
 
 /**
  * The Indian side of the account as one step (9 Dec, the user: "treat it like a real app, the logic should work for all
@@ -73394,6 +73419,14 @@ export function setUsJourney(step: UsJourney) {
     return
   }
   setFlowOption(USER_STATUS, 'kycStep', kyc.default, 'done')
+  // Before launch, a step stays coming soon (11 Dec, the user: activating from the coming-soon page must not open the live
+  // US tab): under review → "Coming soon · under review", activated (any money step) → "Coming soon · activated".
+  const now = optionValue(USER_STATUS, 'account', option('account').default)
+  if (isSoon(now)) {
+    const soon = step === 'activate' || step === 'failed' ? 'soon' : step === 'review' || step === 'support' ? 'soonReview' : 'soonActive'
+    setFlowOption(USER_STATUS, 'account', option('account').default, soon)
+    return
+  }
   setFlowOption(USER_STATUS, 'account', option('account').default, step)
 }
 

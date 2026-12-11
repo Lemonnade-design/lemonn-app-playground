@@ -985,6 +985,8 @@ From a product brief: surface short-term moves with the options contract to trad
 
 ### Changelog
 
+- 11 Dec: Commodity tab — no cycling animation while it's the open tab: it reads plain "Commodity" with its own icon; the cycle (Gold → Silver → Crude oil → Live) runs only while another tab is open.
+
 - 11 Dec: Commodities home, Upcoming events — View all shows a calendar icon in place of the chevron (it opens the calendar).
 
 - 2026-12-11 · DASH watch intro on the Scalper (fno-05), from a screen recording of the live app: 1.2 s after the page opens the DASH mascot slides in at the right edge over the option chart, a bubble grows out of it ("Hey, Checking 6 rules for you" · "I am analysing all your trades" · DASH AI ✦ · ✕), stays ~4 s, folds back and the mascot slides out; meanwhile the tool row is the "19 Active signals · View all" strip. Setting "DASH watch intro" (On each visit / Off; prod: once a day). FLAG: no mascot artwork — the DASH orb with two eyes stands in.
@@ -10391,7 +10393,11 @@ export function ProductTabsV2({ value, onChange, equityHint = false, children }:
   equityHint?: boolean
   children?: ReactNode
 }) {
-  const tick = useCommodityCycle()
+  // No cycling while the Commodity tab is the one open (11 Dec, the user): it reads plain "Commodity" with its own icon;
+  // the cycle runs only to draw the eye to the tab from the others.
+  const onCommodity = value === 'commodities'
+  const cycle = useCommodityCycle(!onCommodity)
+  const tick = onCommodity ? 0 : cycle
   const [hintOpen, setHintOpen] = useState(equityHint)
   const hint = hintOpen && value === 'commodities'
   // How the Commodity tab shows "Live till 11:30" at the end of its cycle (8 Dec, the user): V1 the tab's own icon and
@@ -52401,6 +52407,10 @@ export const userStatusOptions: FlowOption[] = [
       // Before US Stocks launches (7 Dec, the user: was a separate "US Stocks coming soon" toggle on Stocks → Home): the
       // US tab is a coming-soon page; everywhere else the account counts as not active. Last in the list (8 Dec, the user).
       { value: 'soon', label: 'US Stocks coming soon' },
+      // Activated ahead of launch (11 Dec, the user): the US tab stays coming soon, with where the user stands in place of
+      // the button. Activating from the coming-soon page lands here too (setUsJourney keeps the user before launch).
+      { value: 'soonReview', label: 'Coming soon · under review' },
+      { value: 'soonActive', label: 'Coming soon · activated' },
     ],
     // The prototype opens on a user who's all set: activated, money in the wallet, holding US stocks.
     default: 'holding',
@@ -52436,7 +52446,9 @@ const option = (id: string) => userStatusOptions.find((o) => o.id === id)!
 const useStatus = (id: string) => useFlowOption(USER_STATUS, id, option(id).default)
 
 /** The account state as a US Stocks step: "US Stocks coming soon" counts as not active. */
-const journeyOf = (account: string): UsJourney => (account === 'soon' ? 'activate' : (account as UsJourney))
+const SOON_JOURNEY: Record<string, UsJourney> = { soon: 'activate', soonReview: 'review', soonActive: 'activated' }
+const journeyOf = (account: string): UsJourney => SOON_JOURNEY[account] ?? (account as UsJourney)
+const isSoon = (account: string) => account in SOON_JOURNEY
 
 /** The US Stocks account as the app sees it: "kyc" until KYC is Done, then the pick under "US Stocks" (10 Dec: KYC is its
  *  own setting now, first under Indian stocks; an old "kyc" pick counts as not active). */
@@ -52444,7 +52456,7 @@ const accountOf = (account: string, kycStep: string) => (kycStep !== 'done' ? 'k
 const useAccount = () => accountOf(useStatus('account'), useStatus('kycStep'))
 
 /** US Stocks hasn't launched yet ("User account state: US Stocks coming soon"): the Home's US tab is a coming-soon page. */
-export const useUsComingSoon = () => useAccount() === 'soon'
+export const useUsComingSoon = () => isSoon(useAccount())
 
 /**
  * The Indian side of the account as one step (9 Dec, the user: "treat it like a real app, the logic should work for all
@@ -52587,6 +52599,14 @@ export function setUsJourney(step: UsJourney) {
     return
   }
   setFlowOption(USER_STATUS, 'kycStep', kyc.default, 'done')
+  // Before launch, a step stays coming soon (11 Dec, the user: activating from the coming-soon page must not open the live
+  // US tab): under review → "Coming soon · under review", activated (any money step) → "Coming soon · activated".
+  const now = optionValue(USER_STATUS, 'account', option('account').default)
+  if (isSoon(now)) {
+    const soon = step === 'activate' || step === 'failed' ? 'soon' : step === 'review' || step === 'support' ? 'soonReview' : 'soonActive'
+    setFlowOption(USER_STATUS, 'account', option('account').default, soon)
+    return
+  }
   setFlowOption(USER_STATUS, 'account', option('account').default, step)
 }
 

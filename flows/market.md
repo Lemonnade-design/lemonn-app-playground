@@ -166,6 +166,8 @@ card is used by every stock list in the app.
 - **List divider** — ListCell has no divider option; the stock rows draw their own 1px hairline (`StockListCard` `look="list"`).
 
 ### Changelog
+
+- 11 Dec: the list's name + filter bar ("All (20)" and the filter button) hides while the list scrolls down and comes back as soon as the list scrolls back up 8 (even slowly; counted from where it last changed) or at the top; it slides up under the top bar and back down (medium duration, eased); its background is solid like the rest of the top bar (was a white → clear fade).
 - 2026-12-09 — Watchlists follow the ₹ journey: no sample lists (a "No watchlists yet · Create watchlist" empty state on the page) until the user has money; lists created in the session still show.
 - 1 Dec 2026 — Watchlist (market-11): the list header's + (add stocks to this list) is hidden for now (user); `SHOW_ADD_STOCKS` in Watchlist.tsx brings it back. Add stocks stays reachable from the empty state.
 - 1 Dec 2026 — Watchlist (market-11): the top bar's + reads "+ New" (L3 Button tertiary sm, icon + label) instead of the icon-only action (user).
@@ -1245,22 +1247,29 @@ export function EditWatchlist({ confirmingDelete = false, onBack }: Props) {
   --market-filter-row: calc(var(--l3-spacing-12) * 2 + var(--l3-size-32));
 }
 
-/* The filter bar hangs just under the top bar, over the list, on a fade from the page colour: 100% at the top, 80% in
-   just under the title, clear at the bottom — the list scrolls up under it (18 Nov). */
+/* The filter bar hangs just under the top bar, over the list, on the page colour (solid since 11 Dec; was a fade). */
 .filterRow {
   position: absolute;
   inset-inline: 0;
   top: 100%;
   min-height: var(--market-filter-row);
-  background: linear-gradient(
-    to bottom,
-    var(--l3-surface-default) 0%,
-    /* The 80% stop sits just under the title (19 Nov; was 50%): the row is 56 tall, the title's text ends at 38, so the
-       stop is at 40 (16 above the row's foot) and the title is always on solid-enough ground. */
-    color-mix(in srgb, var(--l3-surface-default) 80%, transparent) calc(100% - var(--l3-spacing-16)),
-    transparent 100%
-  );
+  /* Solid like the rest of the top bar (11 Dec, the user; was a fade): on .filterSlide, which slides. */
 }
+
+/* Hidden while the list scrolls down, back on scrolling up (11 Dec, the user): the bar slides up under the top bar and
+   back down, like a top bar's content-bottom part. The row clips; its inner part slides; the white goes with it. */
+.filterRow {
+  overflow-x: visible;
+  overflow-y: clip; /* clips only top and bottom: the filter button's dot can still poke out at the side */
+  background: none;
+}
+.filterRow[data-hidden] { pointer-events: none; }
+.filterSlide {
+  background: var(--l3-surface-default);
+  transition: transform var(--l3-motion-duration-medium) cubic-bezier(.2, .8, .2, 1);
+}
+.filterRow[data-hidden] .filterSlide { transform: translateY(-100%); }
+@media (prefers-reduced-motion: reduce) { .filterSlide { transition: none; } }
 
 .filterHint {
   flex: 1;
@@ -1482,10 +1491,21 @@ export function Market({ market: initialMarket, tab: initialTab = 'all', filters
   // Scrolled down the list? Then the "Apply filters" hint fades out (only the filter button stays); applied chips stay
   // put (18 Nov, the user's call).
   const [scrolled, setScrolled] = useState(false)
+  const [filterHidden, setFilterHidden] = useState(false)
   useEffect(() => {
     const box = scroller()
     if (!box) return
-    const onScroll = () => setScrolled(box.scrollTop > 0)
+    // 11 Dec, the user: the list's name + filter bar hides while scrolling down the list, back on scrolling up (or at the top).
+    // The anchor moves only once the scroll has gone 8 one way, so a slow reverse scroll (a pixel or two per event) adds
+    // up and brings the bar back (11 Dec, the user: it only came back at the top).
+    let anchor = box.scrollTop
+    const onScroll = () => {
+      const y = box.scrollTop
+      setScrolled(y > 0)
+      if (y <= 0) { setFilterHidden(false); anchor = 0; return }
+      if (y - anchor > 8) { setFilterHidden(true); anchor = y }
+      else if (anchor - y > 8) { setFilterHidden(false); anchor = y }
+    }
     onScroll()
     box.addEventListener('scroll', onScroll, { passive: true })
     return () => box.removeEventListener('scroll', onScroll)
@@ -1579,7 +1599,8 @@ export function Market({ market: initialMarket, tab: initialTab = 'all', filters
               </Stack>
               {/* The filter bar hangs under the top bar, over the list, on a fade (white → 80% → clear, 18 Nov): the list
                   scrolls up under it. The list starts its height lower (.page) so nothing is hidden at rest. */}
-              <div className={styles.filterRow} data-scrolled={scrolled || undefined}>
+              <div className={styles.filterRow} data-scrolled={scrolled || undefined} data-hidden={filterHidden || undefined} aria-hidden={filterHidden || undefined}>
+              <div className={styles.filterSlide}>{/* slides up under the top bar when hidden (the row clips it) */}
               <Inset paddingInline="16" paddingBlock="12">
                 {/* No gap: the chips run up to the filter button and fade out under their right edge (18 Nov). */}
                 <Stack direction="horizontal" align="center" gap="00">
@@ -1599,6 +1620,7 @@ export function Market({ market: initialMarket, tab: initialTab = 'all', filters
                   </span>
                 </Stack>
               </Inset>
+              </div>
               </div>
             </Stack>
           }
@@ -29733,6 +29755,10 @@ export const userStatusOptions: FlowOption[] = [
       // Before US Stocks launches (7 Dec, the user: was a separate "US Stocks coming soon" toggle on Stocks → Home): the
       // US tab is a coming-soon page; everywhere else the account counts as not active. Last in the list (8 Dec, the user).
       { value: 'soon', label: 'US Stocks coming soon' },
+      // Activated ahead of launch (11 Dec, the user): the US tab stays coming soon, with where the user stands in place of
+      // the button. Activating from the coming-soon page lands here too (setUsJourney keeps the user before launch).
+      { value: 'soonReview', label: 'Coming soon · under review' },
+      { value: 'soonActive', label: 'Coming soon · activated' },
     ],
     // The prototype opens on a user who's all set: activated, money in the wallet, holding US stocks.
     default: 'holding',
@@ -29768,7 +29794,9 @@ const option = (id: string) => userStatusOptions.find((o) => o.id === id)!
 const useStatus = (id: string) => useFlowOption(USER_STATUS, id, option(id).default)
 
 /** The account state as a US Stocks step: "US Stocks coming soon" counts as not active. */
-const journeyOf = (account: string): UsJourney => (account === 'soon' ? 'activate' : (account as UsJourney))
+const SOON_JOURNEY: Record<string, UsJourney> = { soon: 'activate', soonReview: 'review', soonActive: 'activated' }
+const journeyOf = (account: string): UsJourney => SOON_JOURNEY[account] ?? (account as UsJourney)
+const isSoon = (account: string) => account in SOON_JOURNEY
 
 /** The US Stocks account as the app sees it: "kyc" until KYC is Done, then the pick under "US Stocks" (10 Dec: KYC is its
  *  own setting now, first under Indian stocks; an old "kyc" pick counts as not active). */
@@ -29776,7 +29804,7 @@ const accountOf = (account: string, kycStep: string) => (kycStep !== 'done' ? 'k
 const useAccount = () => accountOf(useStatus('account'), useStatus('kycStep'))
 
 /** US Stocks hasn't launched yet ("User account state: US Stocks coming soon"): the Home's US tab is a coming-soon page. */
-export const useUsComingSoon = () => useAccount() === 'soon'
+export const useUsComingSoon = () => isSoon(useAccount())
 
 /**
  * The Indian side of the account as one step (9 Dec, the user: "treat it like a real app, the logic should work for all
@@ -29919,6 +29947,14 @@ export function setUsJourney(step: UsJourney) {
     return
   }
   setFlowOption(USER_STATUS, 'kycStep', kyc.default, 'done')
+  // Before launch, a step stays coming soon (11 Dec, the user: activating from the coming-soon page must not open the live
+  // US tab): under review → "Coming soon · under review", activated (any money step) → "Coming soon · activated".
+  const now = optionValue(USER_STATUS, 'account', option('account').default)
+  if (isSoon(now)) {
+    const soon = step === 'activate' || step === 'failed' ? 'soon' : step === 'review' || step === 'support' ? 'soonReview' : 'soonActive'
+    setFlowOption(USER_STATUS, 'account', option('account').default, soon)
+    return
+  }
   setFlowOption(USER_STATUS, 'account', option('account').default, step)
 }
 

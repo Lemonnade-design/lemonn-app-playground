@@ -347,6 +347,14 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 11 Dec: Indian pad — the quantity error sits right under the number (4 under its box, ~14 to the digits) with 24 to what follows, so label, number and error read as one group.
+- 11 Dec: Indian pad — prod's order checks (cash_buy / cash_sell_validations, the "error cases" Slack doc): minimum 1 and max 10,000 shares; money (enough only for N / not enough / wallet empty); order value over ₹1 Cr; limit price > 0, max 9,99,999.99, inside the circuit (±10% of the previous close, only while NSE is open), on the ₹0.05 tick, SL limit vs trigger; trigger > 0, on the tick, inside the circuit, above (buy) / below (sell) the market price; sell: next-day sell (non-POA), no shares, only N shares (Delivery / MTF). Any of them disables Buy / Sell (money errors turn the dock to Add money). Typed prices count as typed (the price keypad now has "."), the % steppers land on the tick. New setting "Stock situation (Indian pad)": T2T (Intraday dimmed + toast, note, Are you sure?), illiquid (red note, trading off), under watch (note, Are you sure?), pledged (Delivery sell note), next-day sell. Picking Intraday shows the "eligible to receive 5x margin" toast.
+- 11 Dec: Indian pad — "Available amount is enough only for N shares" (split dock: Buy N qty + Add money) / "not enough" (Add money only) now shows whenever the order costs more than the balance; it only showed on screens whose US sample had an error.
+- 11 Dec: Indian order details — rows, labels and order match prod's details table: Price, Avg. executed price, Last price, Trigger price, Disclosed qty, Validity, Exchange, Timings, Order ID, Parent order ID, Exchange ID, Created at, then Executed / Cancelled / Failed at The failure reason stays in the banner on top (the user's call; prod has it as the last row).
+- 11 Dec: Clean pad — the Advance button's label rolls once through what's inside (TP/SL → Validity → Disclosed qty) and settles back on Advance; the width follows each word (RotatingLabel). Reduced motion: Advance only.
+- 11 Dec: Clean pad Boost pill — even spacing: 8 before the bolt (its glyph sits ~3 in), 8 bolt → text, 12 text → switch, 12 after the switch.
+- 11 Dec: Indian pad — prod's GTD intro tooltip, "Get up to 1 year validity with GTD order type", on the Advance options entry (the pill, the V2 card, or the Clean pad's Advance button) when the order's validity is a year; blue, with ✕, once per session; opening Advance options closes it too. DASH bubble message at 12 (heading 12).
+- 11 Dec: Indian pad orders — the processing and result screens show the order just placed (its stock, quantity, ₹ value, price, type and validity), not the US sample (Buy NVDA, $). The DASH success plays on top of it.
 - 11 Dec: Clean pad — the settings button reads "Advance" (tune icon + label, round pill).
 - 11 Dec: Indian order details — rows as prod's table: Price "Market" on market orders, Last price under Avg. price, Disclosed qty, Timings (In market / After market order), Parent order ID on a TP / SL leg, Exchange order ID always ("–" until the exchange has it). Clean pad: the settings button is round. TP/SL card: Remove (delete) beside Edit, as the Disclosed quantity card.
 - 11 Dec: Indian pad — new "Order pad layout" setting (L1 Classic / L2 Clean). Clean: the top bar's TP/SL switch becomes one settings button (tune icon, a dot when something is set) that opens "Order settings" with TP/SL (opens its sheet), Validity and Disclosed quantity; no Advance options pill on the page; Boost is a small pill (bolt · Boost 4x · switch) instead of the card. DASH bubble: its pointer now sits on the bubble's edge line.
@@ -23357,6 +23365,26 @@ export const usStocks: Flow = {
       floatOn: ORDER_PAD_SCREEN_IDS,
       useFloatShown: indianPadOnly,
     },
+    // What's special about the stock (11 Dec, the user: prod's error states, from the "New stock order pad: error cases"
+    // doc): T2T (Intraday off + toast, note, "Are you sure?"), illiquid (red note, Buy / Sell off), under watch (note,
+    // "Are you sure?"), pledged (Delivery sell note), next-day sell (non-POA: Delivery / MTF sell blocked).
+    {
+      id: 'padSituation',
+      group: 'Trade',
+      label: 'Stock situation (Indian pad)',
+      picker: 'dropdown',
+      values: [
+        { value: 'normal', label: 'Normal' },
+        { value: 't2t', label: 'Trade to Trade (T2T)' },
+        { value: 'illiquid', label: 'Illiquid · trading blocked' },
+        { value: 'watch', label: 'Under watch (surveillance)' },
+        { value: 'pledged', label: 'Pledged · Delivery sell' },
+        { value: 'nextDay', label: 'Sell next trading day (non-POA)' },
+      ],
+      default: 'normal',
+      floatOn: ORDER_PAD_SCREEN_IDS,
+      useFloatShown: indianPadOnly,
+    },
     // An open intraday position in the stock (26 Nov, developer feedback): the Indian pad's Intraday tab shows
     // "Net Positions: +1" (or −1) under the quantity, as the current pad does; None hides it.
     {
@@ -38779,7 +38807,7 @@ function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order
   }
 
   const doneLabel = order.status === 'executed' || order.status === 'partial-executed' ? 'Executed at'
-    : order.status === 'cancelled' ? 'Cancelled at' : order.status === 'rejected' ? (leg ? 'Failed at' : 'Rejected at') : 'Expired on'
+    : order.status === 'cancelled' ? 'Cancelled at' : order.status === 'rejected' ? 'Failed at' : 'Expired on'
   const product = order.mtf ? `${order.mtf.boosted ? 'Boosted MTF' : 'MTF'} · ${order.mtf.x}x` : order.product
   const via = order.sip === 'boosted' ? `Boosted SIP${order.mtf ? ` · ${order.mtf.x}x` : ''}` : order.sip === 'regular' ? 'Regular SIP'
     : order.source === 'strategy' ? 'Strategy' : order.source === 'chart' ? 'Chart' : undefined
@@ -38787,6 +38815,7 @@ function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order
   const typeLabel = leg ? `${leg.toUpperCase()} order type` : 'Order type'
   const tpslEditable = !!tpsl && [tpsl.tp, tpsl.sl].some((l) => l?.status === 'pending')
   // The banner: why it ended (a failed TP/SL leg's too, 30 Nov, the user), or why Cancel / Modify can't be used.
+  // The reason stays in the banner on top, failed orders too (11 Dec, the user: prod has it as the table's last row).
   const banner = order.reason
     ? <Aerobar type={REASON_BAR[order.status] ?? 'primary'} floating placement="inline" heading={order.reason} />
     : order.locked && <Aerobar type="primary" floating placement="inline" heading={order.locked.why} />
@@ -38831,28 +38860,29 @@ function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order
 
         <Section paddingInline="16" paddingBlock="24" gap="16">
           <KeyValueList aria-label="Order details">
-            {/* Rows and order as prod's order details table (nats_order_enrichment.dart, 11 Dec, the user: "we missed a few
-                things"): Price "Market" on market orders, Last price under Avg. price, Disclosed qty, Timings, Parent order ID
-                on a TP / SL leg, Exchange order ID always ("–" until the exchange has it). */}
+            {/* Rows, labels and order as prod's order details table (nats_order_enrichment.dart, 11 Dec, the user: "match
+                prod"): type, price, avg. executed price, last price (open orders), trigger, disclosed qty, validity,
+                exchange, timings, order ID, parent order ID (a TP / SL leg), exchange ID, created at, then when it ended. A
+                failed order's reason stays in the banner on top (prod: last row). Product and Placed via stay under the type (prod shows the product in the header line). */}
             <KeyValueRow label={typeLabel} value={IN_TYPE_LABEL[order.type]} />
             <KeyValueRow label="Product" value={product} />
             {via && <KeyValueRow label="Placed via" value={via} />}
-            {order.triggerPrice !== undefined && <KeyValueRow label="Trigger price" value={inr(order.triggerPrice)} />}
             {order.limitPrice !== undefined && <KeyValueRow label="Limit price" value={inr(order.limitPrice)} />}
-            {order.limitPrice === undefined && order.triggerPrice === undefined && <KeyValueRow label="Price" value="Market" />}
-            <KeyValueRow label="Avg. price" value={filledAny ? inr(order.avgPrice!) : '–'} />
+            {order.limitPrice === undefined && <KeyValueRow label="Price" value="Market" />}
+            <KeyValueRow label="Avg. executed price" value={filledAny ? inr(order.avgPrice!) : '–'} />
             {open && market && <LastPrice sym={order.sym} price={market.price} changePct={market.changePct} />}
+            {order.triggerPrice !== undefined && <KeyValueRow label="Trigger price" value={inr(order.triggerPrice)} />}
             {order.disclosedQty !== undefined && <KeyValueRow label="Disclosed qty" value={`${order.disclosedQty} of ${order.qty}`} />}
             <KeyValueRow label="Validity" value={validity} />
-            <KeyValueRow label="Timings" value={order.status === 'amo' ? 'After market order' : 'In market order'} />
-            <KeyValueRow label="Placed on" value={order.placedAt} />
-            {order.doneAt && !open && <KeyValueRow label={doneLabel} value={order.doneAt} />}
             <KeyValueRow label="Exchange" value={exchange} />
+            <KeyValueRow label="Timings" value={order.status === 'amo' ? 'After market order' : 'In market order'} />
             <KeyValueRow label="Order ID" value={inOrderId(order)} copy />
             {order.leg && <KeyValueRow label="Parent order ID" value={inOrderId({ ...order, id: order.leg.parent })} copy />}
             {AT_EXCHANGE.includes(order.status)
-              ? <KeyValueRow label="Exchange order ID" value={exchOrderId(order)} copy />
-              : <KeyValueRow label="Exchange order ID" value="–" />}
+              ? <KeyValueRow label="Exchange ID" value={exchOrderId(order)} copy />
+              : <KeyValueRow label="Exchange ID" value="–" />}
+            <KeyValueRow label="Created at" value={order.placedAt} />
+            {order.doneAt && !open && <KeyValueRow label={doneLabel} value={order.doneAt} />}
           </KeyValueList>
         </Section>
 
@@ -41560,6 +41590,22 @@ export const IN_DETAILS_STATES: { value: string; label: string }[] = [
 
 /* V2's Advance options card (AdvanceCard): a button that looks like the Boost card beside it; reset its own box. */
 .advanceButton { width: 100%; border: 0; background: none; font: inherit; color: inherit; }
+
+/* The GTD intro tooltip on the Advance options entry (11 Dec, the user): the TP/SL hint's blue. */
+.gtdHint [role='tooltip'] {
+  --tt-surface: var(--l3-surface-accent-discover-default);
+  color: var(--l3-static-white);
+}
+/* Room under the Advance options pill for its tooltip (L3 Tooltip fits inside the nearest clipping box). Clips sideways
+   only; the 80 below is taken back so nothing moves. */
+.hintRoom {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  overflow-x: clip;
+  padding-bottom: var(--l3-size-80);
+  margin-bottom: calc(-1 * var(--l3-size-80));
+}
 ```
 
 ### `src/flows/us-stocks/screens/trade/DisclosedQty.tsx`
@@ -41585,6 +41631,7 @@ import { Stack } from '@l3/components/Stack'
 import { Switch } from '@l3/components/Switch'
 import { Card } from '@l3/components/Card'
 import { Tab } from '@l3/components/Tabs'
+import { Tooltip } from '@l3/components/Tooltip'
 import { msChevronRight, msDelete, msEdit, msTune } from '@l3/icons/material'
 import { PadCard, padCard } from './PadCard'
 import { lmSwitchArrowVertical } from '@l3/icons/lemonnade'
@@ -41613,8 +41660,10 @@ const VALIDITY_HELP: Record<string, string> = {
 /** `pill`: false when V2's Advance options card (AdvanceCard, beside Boost) opens the sheet instead, through `openRef`. */
 /** Clean pad (flow option "Order pad layout"): the sheet is "Order settings" and opens with a TP/SL row (its own sheet). */
 export type SettingsTpsl = { title: string; status: string; onOpen: () => void }
+/** The GTD intro tooltip shown on the Advance options entry (OrderPadV2). */
+export type EntryHint = { text: string; open: boolean; onClose: () => void }
 
-export function DisclosedQtyControl({ orderQty, validity, pill = true, openRef, tpsl }: { orderQty: number; validity?: ValidityChoice; pill?: boolean; openRef?: MutableRefObject<(() => void) | null>; tpsl?: SettingsTpsl }) {
+export function DisclosedQtyControl({ orderQty, validity, pill = true, openRef, tpsl, hint }: { orderQty: number; validity?: ValidityChoice; pill?: boolean; openRef?: MutableRefObject<(() => void) | null>; tpsl?: SettingsTpsl; hint?: EntryHint }) {
   const [disclosed, setDisclosed] = useState<number | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   if (openRef) openRef.current = () => setSheetOpen(true)
@@ -41637,9 +41686,15 @@ export function DisclosedQtyControl({ orderQty, validity, pill = true, openRef, 
       {/* The pill stays under the cards (9 Dec, the user): with a disclosed quantity set, validity is still one tap away. */}
       <Reveal show={pill} space="16" align="center" className={styles.tight}>
         {/* The dot sits on the icon's top-right (9 Dec, the user). */}
-        <Tab appearance="pill" size="md" emphasis="tertiary" action raised="none" className={styles.pill} iconLeft={<Badge dot={validityChanged} color="discover" label={`Validity: ${validity?.label ?? ''}`}><Icon icon={msTune} size={16} /></Badge>} onClick={() => setSheetOpen(true)}>
-          Advance options
-        </Tab>
+        {/* hintRoom: the pad's body ends at this pill, so the tooltip would flip above it (onto the price card); this
+            box reaches lower and becomes what the tooltip fits inside. */}
+        <span className={styles.hintRoom}>
+        <Tooltip content={hint?.text} placement="bottom" open={Boolean(hint?.open)} onClose={hint?.onClose} className={styles.gtdHint}>
+          <Tab appearance="pill" size="md" emphasis="tertiary" action raised="none" className={styles.pill} iconLeft={<Badge dot={validityChanged} color="discover" label={`Validity: ${validity?.label ?? ''}`}><Icon icon={msTune} size={16} /></Badge>} onClick={() => { hint?.onClose(); setSheetOpen(true) }}>
+            Advance options
+          </Tab>
+        </Tooltip>
+        </span>
       </Reveal>
       {/* Always mounted: L3 BottomSheet animates open from closed. */}
       <AdvanceOptionsSheet
@@ -41657,14 +41712,16 @@ export function DisclosedQtyControl({ orderQty, validity, pill = true, openRef, 
 
 /** V2 (10 Dec, the user): "Advance options" as a half-width pad card beside Boost, one 48 row: the tune icon (a dot on it
  *  when the validity isn't the order type's default) and the title. `validityLabel` names it for screen readers. */
-export function AdvanceCard({ validityLabel, changed, onOpen, plain = false }: { validityLabel?: string; changed: boolean; onOpen: () => void; plain?: boolean }) {
+export function AdvanceCard({ validityLabel, changed, onOpen, plain = false, hint }: { validityLabel?: string; changed: boolean; onOpen: () => void; plain?: boolean; hint?: EntryHint }) {
   return (
+    <Tooltip content={hint?.text} placement="bottom" open={Boolean(hint?.open)} onClose={hint?.onClose} className={styles.gtdHint}>
     <PadCard className={padCard.fill} plain={plain}>
-      <button type="button" className={`${padCard.compact} ${styles.advanceButton}`} aria-label={validityLabel ? `Advance options. Validity ${validityLabel}` : 'Advance options'} onPointerDown={(e) => e.preventDefault()} onClick={onOpen}>
+      <button type="button" className={`${padCard.compact} ${styles.advanceButton}`} aria-label={validityLabel ? `Advance options. Validity ${validityLabel}` : 'Advance options'} onPointerDown={(e) => e.preventDefault()} onClick={() => { hint?.onClose(); onOpen() }}>
         <Badge dot={changed} color="discover" label={changed ? 'Changed from default' : ''}><span className={padCard.compactIcon} aria-hidden="true"><Icon icon={msTune} size={16} /></span></Badge>
         <span className={padCard.compactTitle}>Advance options</span>
       </button>
     </PadCard>
+    </Tooltip>
   )
 }
 
@@ -43105,6 +43162,11 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 /* With an error line (10 Dec, the user: "even it out"): it sits 16 under the number (or the pills) and 16 above the cards,
    so the extra 12 that makes the 24 above the cards goes. */
 .fieldsNoPills[data-has-error] { padding-top: 0; }
+/* The error belongs to the quantity (11 Dec, the user: it read as far below the number). It sits 4 under the number's
+   box (the digits have no descenders, so ~14 to the glyphs), and 24 above whatever follows, so the number, its label and
+   the error read as one group. */
+.fieldsNoPills[data-has-error] { margin-top: calc(-1 * var(--l3-spacing-12)); }
+.fieldsNoPills .error { padding-bottom: var(--l3-spacing-08); }
 [data-has-error] > .pillsEnd { margin-bottom: var(--l3-spacing-04); } /* the Reveal leaves 12 under the pills, so +4 */
 
 /* The big amount: "$" and the typed digits, centred; the input is focused (Typing) with the keypad up. */
@@ -43131,7 +43193,7 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 
 /* Dock: the note strip, Balance · Approx. req., the main button, then the keypad. The note sits above the dock's
    hairline (on the page, outside the button dock); the hairline opens the dock itself. */
-.dock { --app-dock-surface: var(--l3-surface-default); background: var(--app-dock-surface); }
+.dock { position: relative; --app-dock-surface: var(--l3-surface-default); background: var(--app-dock-surface); }
 .note { margin: 0; padding: var(--l3-spacing-08) var(--l3-spacing-16); font: var(--l3-text-label-12); color: var(--l3-content-secondary); text-align: center; }
 .dockBody { padding: var(--l3-spacing-12) var(--l3-spacing-16); border-top: 1px solid var(--l3-border-light); }
 .funds { font: var(--l3-text-label-12); }
@@ -43340,7 +43402,9 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
   align-items: center;
   gap: var(--l3-spacing-08);
   height: var(--l3-size-32);
-  padding: 0 var(--l3-spacing-06) 0 var(--l3-spacing-12);
+  /* Even edges (11 Dec, the user: "uneven"): the bolt glyph sits ~3 inside its 16 box, so 8 before it reads as 11, the
+     same as the 12 after the switch; the switch gets 4 more so text → switch matches bolt → text. */
+  padding: 0 var(--l3-spacing-12) 0 var(--l3-spacing-08);
   border-radius: var(--l3-radius-full);
   background: var(--l3-surface-secondary);
   font: var(--l3-text-label-14);
@@ -43353,9 +43417,23 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 .boostPill[data-on] { background: color-mix(in srgb, var(--l3-content-accent-success-default) 12%, var(--l3-surface-default)); }
 .boostPillIcon { color: var(--l3-content-accent-success-default); }
 .boostPillX { color: var(--l3-content-accent-success-default); }
+.boostPill > :last-child { margin-inline-start: var(--l3-spacing-04); }
 
 /* Clean pad: the settings button is a round pill with its label "Advance" (11 Dec, the user). FLAG (L3 gap): Button has no round shape. */
 .settingsRound.settingsRound { border-radius: var(--l3-radius-full); }
+
+/* The GTD intro tooltip on the Advance options entry (11 Dec, the user): the same blue as the TP/SL hint. */
+.gtdHint [role='tooltip'] {
+  --tt-surface: var(--l3-surface-accent-discover-default);
+  color: var(--l3-static-white);
+}
+
+/* Prod's red footer note (an illiquid stock: trading is blocked), 11 Dec. */
+.note[data-tone='error'] { color: var(--l3-content-accent-error-default); }
+/* A T2T stock: Intraday dimmed to 40% (prod), still tappable for its toast. FLAG (L3 gap): Tabs has no disabled tab. */
+.t2tTabs [role='tab']:nth-of-type(2) { opacity: .4; } /* Intraday, the second tab */
+/* The pad's toast floats just above the dock, 16 from the sides. */
+.padToast { position: absolute; inset-inline: var(--l3-spacing-16); bottom: calc(100% + var(--l3-spacing-08)); z-index: 2; }
 ```
 
 ### `src/flows/us-stocks/screens/trade/OrderPadV2.tsx`
@@ -43391,6 +43469,11 @@ import { Switch } from '@l3/components/Switch'
 import { Tab, Tabs } from '@l3/components/Tabs'
 import { msAdd, msBoltFill, msCandlestickChart, msShare, msStacks, msTune } from '@l3/icons/material'
 import { Badge } from '@l3/components/Badge'
+import { Aerobar } from '@l3/components/Aerobar'
+import { BottomSheetHeader } from '@l3/components/BottomSheet'
+import { ButtonGroup } from '@l3/components/ButtonGroup'
+import { Sheet } from '../../../../shared/ui/Sheet'
+import { RotatingLabel } from './RotatingLabel'
 import { Tooltip } from '@l3/components/Tooltip'
 import { lmAutoTpSl, lmSwitchArrowVertical } from '@l3/icons/lemonnade' // lmAutoTpSl: the V3 / V4 TP/SL button, not a gear (23 Nov, user)
 import { SlGuide } from './SlGuide'
@@ -43415,14 +43498,14 @@ import { tradeIds } from './ids'
 import { TPSL_INDIA, TPSL_US, TpslControl } from './Tpsl'
 import { AdvanceCard, DisclosedQtyControl } from './DisclosedQty'
 import { PadDash, type PadDashPhase } from './PadDash'
-import { dashCarry, setDashCarry, setDashOrder } from './dashOrder'
+import { dashCarry, setDashCarry, setDashOrder, setLastInOrder } from './dashOrder'
 import { SELL_TPSL, useSellTpsl } from './SellTpsl'
 import { FeeBreakdownSheet } from './FeeBreakdown'
 import { CHARGE_FACTOR } from './orderPads'
 import { PriceField, PriceFieldBox } from './PriceField'
 import { PadAmount, PadCurrencyProvider, usePadMoney, usePadSymbol } from './padMoney'
 import { marketPadNote, usePadMarket } from './marketNotes'
-import { LIMIT_VALIDITY_LABELS, NEXT_LIMIT_VALIDITY, PRODUCT_LABELS, indianPadFor, productsOn, setIndianPadStock, setIndianPadLeverage, padLot, padMaxQty, testStockName, INDIAN_SYMBOL, requiredFor, setIndianPad, useIndianPad, validityPrefix, type Product } from './indianPad'
+import { LIMIT_VALIDITY_LABELS, NEXT_LIMIT_VALIDITY, PRODUCT_LABELS, indianPadFor, productsOn, setIndianPadStock, setIndianPadLeverage, setIndianPadSituation, setIndianPadMarketOpen, toTick, isT2t, placeConfirm, INTRADAY_MARGIN, type StockSituation, padLot, padMaxQty, testStockName, INDIAN_SYMBOL, requiredFor, setIndianPad, useIndianPad, validityPrefix, type Product } from './indianPad'
 import styles from './OrderPadV2.module.css'
 import { Reveal } from '../../../../shared/ui/Reveal'
 
@@ -43471,6 +43554,11 @@ type PadProps = { config: OrderPadConfig; backdrop?: boolean; sheet?: ReactNode 
 
 /** The TP/SL settings hint shows until it's closed once (per session: the prototype keeps no account). */
 let tpslHintSeen = false
+/** Prod's GTD intro (order_pad_order_type_row.dart, opGttIntroductionShownCounter): once per user, "Get up to 1 Year
+ *  validity with GTD order type" when the validity is a year. Here the validity is inside Advance options, so the tooltip
+ *  points at that entry (11 Dec, the user). Per session in the prototype. */
+let gtdHintSeen = false
+export const GTD_HINT = 'Get up to 1 year validity with GTD order type'
 
 /** The pad for the flow option "Order pad": US (the config as it is, in $) or Indian (the same state as RELIANCE, in ₹).
  *  Switching remounts the pad. */
@@ -43572,6 +43660,14 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
       : config.type === 'limit' ? (['day', 'instant', 'year'] as const).map((v) => ({ value: v, label: LIMIT_VALIDITY_LABELS[v] }))
         : [{ value: 'day', label: 'Day' }, { value: 'year', label: 'Year' }]
   const validityValue = intraday ? indian.intradayValidity : config.type === 'market' ? indian.marketValidity : config.type === 'limit' ? indian.limitValidity : indian.validity
+  const [gtdHintOpen, setGtdHintOpen] = useState(!gtdHintSeen)
+  const hideGtdHint = () => { gtdHintSeen = true; setGtdHintOpen(false) }
+  // The GTD tooltip on the Advance options entry: a year's validity, the order has one, not seen yet.
+  // Opens 0.6 s after the pad does: the Advance options entry grows in (Reveal clips it meanwhile), and the tooltip
+  // measures where it fits — under the entry — once that has settled.
+  const [gtdHintReady, setGtdHintReady] = useState(false)
+  useEffect(() => { const t = setTimeout(() => setGtdHintReady(true), 600); return () => clearTimeout(t) }, [])
+  const gtdHint = { text: GTD_HINT, open: gtdHintReady && gtdHintOpen && validityOn && validityValue === 'year', onClose: hideGtdHint }
   // The validity an order type starts on (indianPad.ts): Market and Intraday Day, Limit and SL Year. A card shows once it differs.
   const validityDefault = intraday || config.type === 'market' ? 'day' : 'year'
   const setValidity = (v: string) =>
@@ -43650,7 +43746,10 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
     setKeypad(open)
   }
 
-  const prices = pcts.map((pct) => al(config.stock.price, pct))
+  // Typed prices count exactly as typed (11 Dec: so prod's price checks — tick, > 0, circuit — can be hit); the % steppers
+  // land on the ₹0.05 tick on the Indian pad, so the pad's own prices never show a tick error.
+  const [typedPrices, setTypedPrices] = useState<(number | undefined)[]>([])
+  const prices = pcts.map((pct, i) => typedPrices[i] ?? (config.currency === 'inr' ? toTick(al(config.stock.price, pct)) : al(config.stock.price, pct)))
   // The price one share costs: market price, or the last price field (limit / SL limit).
   const unitPrice = config.type === 'market' ? config.stock.price : slAtMarket ? prices[0] : (prices[prices.length - 1] ?? config.stock.price)
   // Indian stocks trade in whole shares: an amount shown as shares rounds down.
@@ -43666,6 +43765,19 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   const tpslFeatures = padVersion === 'india' ? TPSL_INDIA : TPSL_US
   const tpslOrder = { symbol: config.stock.symbol, ltp: config.stock.price, change: config.stock.change, qty: config.mode === 'shares' ? value : unitPrice ? value / unitPrice : 0, entry: unitPrice }
   const tpslFractional = tpslOrder.qty > 0 && !Number.isInteger(Number(tpslOrder.qty.toFixed(4)))
+  // Stock situation (flow option, 11 Dec): T2T, illiquid, under watch, pledged, next-day sell — prod's notes, toasts and
+  // confirm dialogs. The circuit check runs only while NSE is open.
+  const situation = useFlowOption('us-stocks', 'padSituation', 'normal') as StockSituation
+  // The pad's toast (a tapped Intraday on a T2T stock, the Intraday margin): floats above the dock, gone after 4 s.
+  const [padToast, setPadToast] = useState<string | null>(null)
+  const toastTimer = useRef<number | undefined>(undefined)
+  const showPadToast = (text: string) => {
+    setPadToast(text)
+    window.clearTimeout(toastTimer.current)
+    toastTimer.current = window.setTimeout(() => setPadToast(null), 4000)
+  }
+  useEffect(() => () => window.clearTimeout(toastTimer.current), [])
+  if (india) { setIndianPadSituation(situation); setIndianPadMarketOpen(!padMarket.queued) }
   const derived: Derived = config.derive(value, prices, mode, { usd: money, inr: (n) => inr(n) })
   // What the order is worth in the pad's currency (the field is kept in the config's unit), for the ₹ on the Buy / Sell button.
   const orderValue = config.mode === 'amount' ? value : value * unitPrice
@@ -43756,15 +43868,26 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   // Nothing entered (amount or shares at 0): Buy / Sell is disabled until there is (20 Nov, the user's call). Only the
   // button that places the order: Add money (an empty wallet) stays live.
   const placesOrder = config.cta.label === 'Buy' || config.cta.label === 'Sell'
-  const ctaDisabled = short || kycGate
+  // Indian pad (11 Dec, prod): any quantity / price / trigger error, or an illiquid stock, disables Buy / Sell. Money
+  // errors don't: they turn the dock into Add money (or Buy what the balance covers + Add money).
+  const ctaDisabled = kycGate
+    ? false
+    : (india && placesOrder && (derived.blocked || (Boolean(derived.error) && !short))) ? true
+    : short
     ? false
     : (placesOrder && !(value > 0)) || (typeof config.cta.disabled === 'function' ? config.cta.disabled(derived) : config.cta.disabled)
   const goTo = (key: keyof NonNullable<OrderPadConfig['to']>) => (config.to?.[key] ? () => go(config.to![key]!) : undefined)
   // Indian pad: Add money is the ₹ one (the first-deposit offer before any money; 9 Dec), not the US wallet's.
-  const placeOrder = goTo('cta')
+  const placeNow = goTo('cta')
+  // A surveillance or T2T stock asks "Are you sure?" before placing (prod's confirm dialogs, 11 Dec).
+  const [confirmPlace, setConfirmPlace] = useState(false)
+  const confirmText = india ? placeConfirm() : undefined
+  const placeOrder = placeNow && (confirmText ? () => setConfirmPlace(true) : placeNow)
   const onCta = kycGate ? () => go('kyc-01') : short ? () => go(india ? (newUser ? 'deposit-28' : 'deposit-09') : ADD_MONEY) : placeOrder && (() => {
     // Placed at DASH's price: the result page shows the DASH success (OrderResultV2), with this saving.
     setDashOrder(dashShown && dashPhase === 'applied' ? { saved: dashSavings } : null)
+    // Indian pad: the order as placed, for the processing and result screens (in ₹, this stock).
+    if (india) setLastInOrder({ sym: config.stock.symbol, name: stockName, side: config.side === 'sell' ? 'sell' : 'buy', qty: Math.floor(tpslOrder.qty), price: unitPrice, type: config.type === 'market' ? 'Market' : config.type === 'limit' ? 'Limit' : 'Stop loss', validity: validityOn ? validityLabel : 'Day' })
     placeOrder()
   })
   // Buying more than the balance covers, with some balance (27 Nov, user; the live Indian pad): the dock splits into
@@ -43812,6 +43935,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
       if (text === undefined) return
       setPriceDraft(text)
       const price = Number(text) || 0
+      if (india) setTypedPrices((all) => { const next = [...all]; next[active] = price; return next })
       // The price sets its % from the last price (not rounded, so the card shows exactly what was typed).
       if (price > 0) setPcts((all) => all.map((old, j) => (j === active ? (price / config.stock.price - 1) * 100 : old)))
       return
@@ -43921,16 +44045,19 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
           <>
             {tpslCard !== 'v7' && tpslCard !== 'v4' && exchangeSwitch}
             {tpslCard === 'v4' && exchangeSwitch}
+            <Tooltip content={gtdHint.text} placement="bottom" open={gtdHint.open} onClose={gtdHint.onClose} className={styles.gtdHint}>
             <Button
               size="sm"
               variant="tertiary"
               aria-label="Advance: TP/SL, validity, disclosed quantity"
               className={styles.settingsRound}
               iconLeft={<Badge dot={tpslSet || (validityOn && validityValue !== validityDefault)} color="discover" label="Changed from default"><Icon icon={msTune} size={16} /></Badge>}
-              onClick={() => advanceOpen.current?.()}
+              onClick={() => { hideGtdHint(); advanceOpen.current?.() }}
             >
-              Advance
+              {/* Rolls through what's inside, once, back to Advance (11 Dec, the user). */}
+              <RotatingLabel words={['Advance', 'TP/SL', 'Validity', 'Disclosed qty']} />
             </Button>
+            </Tooltip>
           </>
         ) : tpslCard === 'v7' ? (
           // V7 (23 Nov, user): V4's top bar with a labelled L3 Switch in place of the settings button.
@@ -43973,7 +44100,13 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
             aria-label="Product"
             items={productsOn(indian.exchange).map((product) => ({ value: product, label: PRODUCT_LABELS[product] }))}
             value={indian.product}
-            onChange={(product) => setIndianPad({ product: product as Product })}
+            className={isT2t() ? styles.t2tTabs : undefined}
+            onChange={(product) => {
+              // T2T: Intraday is off (dimmed; L3 Tabs has no disabled tab — L3 gap), a tap says why (prod toast).
+              if (product === 'intraday' && isT2t()) { showPadToast('Intraday is disabled for this stock.'); return }
+              if (product === 'intraday') showPadToast(`You are eligible to receive ${INTRADAY_MARGIN}x margin on this stock!`)
+              setIndianPad({ product: product as Product })
+            }}
           />
         ) : undefined
       }
@@ -43987,7 +44120,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   // A Market order says nothing unless it's Instant.
   const notePrefix = india ? validityPrefix(indian, config.type) : config.type === 'market' ? '' : 'Day order · '
   const marketNote = marketPadNote(padMarket, config.type, config.side, derived.note)
-  const note = marketNote ? `${notePrefix}${forCurrentStock(marketNote)}` : undefined
+  const note = derived.noteTone === 'error' ? derived.note : marketNote ? `${notePrefix}${forCurrentStock(marketNote)}` : undefined
   // Indian sell pad, TP/SL tab: TP/SL Qty · Est. P/L, and Apply (not a money button: it places no trade now). Apply goes
   // back to the stock page (prototype; the live app confirms there).
   const footer = sellTpslTab ? (
@@ -44002,9 +44135,11 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
     </div>
   ) : (
     <div className={styles.dock}>
+      {padToast && <div className={styles.padToast}><Aerobar type="primary" floating placement="inline" heading={padToast} /></div>}
       {dashShown && <PadDash phase={dashPhase} savings={dashSavings} price={dashPrice} onAsk={askDash} onApply={applyDash} onRevert={revertDash} onRetry={askDash} />}
       {/* Indian pad: the market note ("NSE is open till 3:30 PM") hides while the keypad is up (11 Dec, the user). */}
-      <Reveal show={Boolean(note) && !(india && keypad)}><p className={styles.note}>{note}</p></Reveal>
+      {/* A red note (an illiquid stock) stays up with the keypad: it says why Buy is off. */}
+      <Reveal show={Boolean(note) && (!(india && keypad) || derived.noteTone === 'error')}><p className={styles.note} data-tone={derived.noteTone}>{note}</p></Reveal>
       <Stack gap="12" className={styles.dockBody}>
         <Stack direction="horizontal" justify="between" align="center" className={styles.funds}>
           <span><span className={styles.muted}>{config.availLabel === 'Avail.' ? 'Balance:' : config.availLabel}</span> <strong><PadAmount text={avail} /></strong></span>
@@ -44039,7 +44174,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
         </div>
       </Stack>
       <KeypadSlide open={keypad}>
-        <Keyboard onKey={onKey} decimal={decimals > 0} />
+        <Keyboard onKey={onKey} decimal={typeof active === 'number' || decimals > 0} />{/* a price takes paise (11 Dec) */}
       </KeypadSlide>
     </div>
   )
@@ -44157,6 +44292,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
         value: pcts[i],
         onChange: (pct) => {
           setPcts((all) => all.map((old, j) => (j === i ? pct : old)))
+          setTypedPrices((all) => { const next = [...all]; next[i] = undefined; return next })
           if (active === i) { setPriceDraft(null); setFresh(true) }
         },
         min: -20,
@@ -44492,20 +44628,33 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
             <Stack gap="12" align="center" className={styles.boostGrid}>
               <Grid columns={2} gap="12" className={styles.boostGrid}>
                 <LeverageCard layout="tile" plain={boostLayout === 'v3'} on={boostOn} onChange={setBoostOn} />
-                <AdvanceCard plain={boostLayout === 'v3'} validityLabel={validityOn ? validityLabel : undefined} changed={validityOn && validityValue !== validityDefault} onOpen={() => advanceOpen.current?.()} />
+                <AdvanceCard hint={cleanPad ? undefined : gtdHint} plain={boostLayout === 'v3'} validityLabel={validityOn ? validityLabel : undefined} changed={validityOn && validityValue !== validityDefault} onOpen={() => advanceOpen.current?.()} />
               </Grid>
               <Reveal show={boostOn} align="center"><LeverageInfo /></Reveal>
             </Stack>
           </Reveal>
           {/* Indian pad, Buy and Sell (Sell 27 Nov; Buy too 1 Dec, the user): "Advance options" at the far bottom, under the
               prices and TP/SL → Disclosed quantity (DisclosedQty.tsx): the sheet, then an applied card in the pill's place. */}
-          {india && <DisclosedQtyControl pill={!cleanPad && !(boostShown && boostLayout !== 'v1')} tpsl={cleanPad ? { title: TPSL_INDIA.title, status: tpslSet ? 'Set' : 'Off', onOpen: () => tpslOpen.current?.() } : undefined} openRef={advanceOpen} orderQty={Math.floor(tpslOrder.qty)} validity={validityOn ? { label: validityLabel, value: validityValue, defaultValue: validityDefault, options: validityOptions, onChange: setValidity } : undefined} />}
+          {india && <DisclosedQtyControl hint={cleanPad || (boostShown && boostLayout !== 'v1') ? undefined : gtdHint} pill={!cleanPad && !(boostShown && boostLayout !== 'v1')} tpsl={cleanPad ? { title: TPSL_INDIA.title, status: tpslSet ? 'Set' : 'Off', onOpen: () => tpslOpen.current?.() } : undefined} openRef={advanceOpen} orderQty={Math.floor(tpslOrder.qty)} validity={validityOn ? { label: validityLabel, value: validityValue, defaultValue: validityDefault, options: validityOptions, onChange: setValidity } : undefined} />}
         </Stack>
           </Stack>
         )}
       </Stack>
       {sheet}
       {feesOpen && <FeeBreakdownSheet orderUsd={orderValue} onClose={() => setFeesOpen(false)} />}
+      {confirmPlace && confirmText && (
+        <Sheet
+          labelledBy="pad-confirm"
+          onClose={() => setConfirmPlace(false)}
+          header={<BottomSheetHeader headingId="pad-confirm" heading="Are you sure?" description={confirmText} />}
+          footer={
+            <ButtonGroup direction="horizontal" aria-label="Place the order?">
+              <Button size="lg" variant="secondary" onClick={() => setConfirmPlace(false)}>Cancel</Button>
+              <Button size="lg" variant={config.side === 'buy' ? 'buy' : 'sell'} onClick={() => { setConfirmPlace(false); placeNow?.() }}>{config.side === 'buy' ? 'Buy' : 'Sell'}</Button>
+            </ButtonGroup>
+          }
+        />
+      )}
     </Phone>
   )
 }
@@ -44859,7 +45008,7 @@ import { tradeIds } from './ids'
 import { OrderLoader, ResultBadge, type LoaderPhase } from './OrderLoader'
 import { orderResults } from './orderResults'
 import { useOrderRejected, useProcessingAnimation, usePadVersion } from './version'
-import { dashOrder } from './dashOrder'
+import { dashOrder, lastInOrder } from './dashOrder'
 import { marketResultNote, usePadMarket } from './marketNotes'
 import type { OrderResultConfig } from './types'
 import styles from './OrderResultV2.module.css'
@@ -44869,6 +45018,26 @@ function sideLine(config: OrderResultConfig): string | undefined {
   const side = /\b(buy|sell)\b/i.exec(`${config.label} ${config.title}`)?.[1]
   if (!side) return undefined
   return `${side[0].toUpperCase()}${side.slice(1).toLowerCase()} ${currentStock().sym}`
+}
+
+/** Indian pad: the result as the order just placed — its stock, quantity and ₹ (11 Dec, the user). The US sample config
+ *  (NVDA, $) stays for the US pad. */
+function forIndianOrder(config: OrderResultConfig): OrderResultConfig {
+  const o = lastInOrder()
+  const qty = `${o.qty.toLocaleString('en-IN')}`
+  const value = inr2(o.qty * o.price)
+  const executed = config.rows.some(([k]) => k === 'Avg. Price')
+  const sym = (text: string) => text.replace(/NVDA/g, o.sym).replace(/\b2 qty\b/, `${qty} qty`)
+  return {
+    ...config,
+    label: sym(config.label),
+    title: config.title,
+    description: sym(config.description ?? ''),
+    rows: executed
+      ? [['Order Value', value], ['Number of Shares', qty], ['Avg. Price', inr2(o.price)], ['Validity', o.validity]]
+      : [['Order Value', value], ['Number of Shares', qty], ['Order Type', o.type], ['Validity', o.validity]],
+    note: undefined,
+  }
 }
 
 /** "Yay! Buy Order Executed" → "Order Executed"; "Oops! Sell Order not Placed" → "Order not Placed" (the side is in the line above). */
@@ -44960,8 +45129,9 @@ export function OrderProcessingV2({ config, backdrop }: { config: OrderResultCon
   const result = orderResults[NEXT]
   const [phase, setPhase] = useState<LoaderPhase>('run')
   const [step, setStep] = useState(0)
-  const side = `Buy ${stock.sym}`
-  const amount = result.rows.find(([k]) => k === 'Order Value')?.[1] ?? ''
+  const indiaPad = usePadVersion() === 'india'
+  const side = indiaPad ? `${lastInOrder().side === 'sell' ? 'Sell' : 'Buy'} ${lastInOrder().sym}` : `Buy ${stock.sym}`
+  const amount = (indiaPad ? forIndianOrder(result) : result).rows.find(([k]) => k === 'Order Value')?.[1] ?? ''
 
   useTimeline(glass ? [
     [GLASS.settle, () => setPhase('settle')],
@@ -44994,7 +45164,7 @@ export function OrderProcessingV2({ config, backdrop }: { config: OrderResultCon
                 {/* No progress bar (19 Nov, the user's call): the result's hairline keeps its place, hidden until done. */}
                 <span className={[styles.rule, done && styles.swap].filter(Boolean).join(' ')} data-hidden={!done || undefined} aria-hidden="true" key={done ? 'rr' : 'pr'} />
                 <p className={[styles.line, done && styles.swap].filter(Boolean).join(' ')} key={done ? 'rl' : 'pl'}>
-                  {done ? forCurrentStock(result.description) : forCurrentStock(config.description)}
+                  {done ? forCurrentStock((indiaPad ? forIndianOrder(result) : result).description) : forCurrentStock(config.description)}
                 </p>
               </Stack>
             ) : (
@@ -45011,15 +45181,17 @@ export function OrderProcessingV2({ config, backdrop }: { config: OrderResultCon
   )
 }
 
-export function OrderResultV2({ config }: { config: OrderResultConfig }) {
+export function OrderResultV2({ config: usConfig }: { config: OrderResultConfig }) {
+  const config = usePadVersion() === 'india' ? forIndianOrder(usConfig) : usConfig
   // Order created (T13) names the market it waits on (Indian or US, and how: pre-open, closed, holiday).
   const market = usePadMarket()
-  const note = config === orderResults[CREATED] ? (marketResultNote(market) ?? config.note) : config.note
+  // Created (T13) names the market it waits on — for the Indian pad too (its own note, not the US one).
+  const note = usConfig === orderResults[CREATED] ? (marketResultNote(market) ?? config.note) : config.note
   const { leave, go } = useUsNav()
   // Back leaves the whole order (pad, processing, result): to the page the order was started from (the stock or ETF
   // page), or the stock page when the result was opened straight from the list (19 Nov, the user's call).
   const exit = () => leave(isOrderScreen, config.back)
-  const side = sideLine(config)
+  const side = usePadVersion() === 'india' ? sideLine(config)?.replace(/\S+$/, lastInOrder().sym) : sideLine(config)
   const outcome = config.art === 'error' ? 'error' : 'success'
 
   // Entrance (Minted's "Order Placed"): the summary starts at the middle of the screen and rises to its place while the
@@ -45140,7 +45312,7 @@ export function OrderResultV2({ config }: { config: OrderResultConfig }) {
         <Section className={styles.sheet} padding="16" gap="16">
           <KeyValueList variant="card" size="md" aria-label="Order details">
             {config.rows.map(([label, value]) => (
-              <KeyValueRow key={label} label={label} value={<Usd text={value} align="end" />} />
+              <KeyValueRow key={label} label={label} value={india ? value : <Usd text={value} align="end" />} />
             ))}
           </KeyValueList>
           {note && <p className={styles.note}>{forCurrentStock(note)}</p>}
@@ -45384,7 +45556,7 @@ export const padCard = { head: styles.head, title: styles.title, compact: styles
   flex: 1;
   min-width: 0;
   margin: 0;
-  font: var(--l3-text-heading-14); /* prod: bodySmall, bold */
+  font: var(--l3-text-heading-12); /* 12 (11 Dec, the user) */
   color: var(--l3-content-primary);
 }
 /* Loading: the line breathes while DASH works. */
@@ -45698,6 +45870,57 @@ export function PriceField({ label, unit, price, stepper, fixed, primaryLabel = 
       </Stack>
       {stepperEl}
     </Stack>
+  )
+}
+```
+
+### `src/flows/us-stocks/screens/trade/RotatingLabel.module.css`
+
+```css
+/* The rolling label (RotatingLabel.tsx): one line tall, clips the word rolling in; its width eases to the word's. */
+.box {
+  position: relative;
+  display: inline-block;
+  height: 1lh;
+  overflow: hidden;
+  vertical-align: bottom;
+  white-space: nowrap;
+  transition: width .3s cubic-bezier(.2, .8, .2, 1);
+}
+.sizer { position: absolute; visibility: hidden; white-space: nowrap; }
+.word { display: inline-block; animation: rollIn .36s cubic-bezier(.2, .8, .2, 1) both; }
+.word[data-first] { animation: none; }
+@keyframes rollIn { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .box { transition: none; } .word { animation: none; } }
+```
+
+### `src/flows/us-stocks/screens/trade/RotatingLabel.tsx`
+
+```tsx
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import styles from './RotatingLabel.module.css'
+
+/**
+ * A button label that rolls through what's behind it, once, and settles back on the first (11 Dec, the user: the Clean
+ * pad's "Advance" shows TP/SL → Validity → Disclosed qty → Advance). Each word rolls up from below; the width follows
+ * the word. Reduced motion: the first word only. Screen readers keep the button's own aria-label.
+ */
+export function RotatingLabel({ words, delay = 900, every = 1100 }: { words: string[]; delay?: number; every?: number }) {
+  const [at, setAt] = useState(0)
+  useEffect(() => {
+    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timers = words.slice(1).concat(words[0]).map((_, i) => setTimeout(() => setAt((i + 1) % words.length), delay + i * every))
+    return () => timers.forEach(clearTimeout)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // The box's width animates to the current word's (measured from a hidden copy).
+  const sizer = useRef<HTMLSpanElement>(null)
+  const [width, setWidth] = useState<number>()
+  useLayoutEffect(() => { if (sizer.current) setWidth(sizer.current.offsetWidth) }, [at])
+  return (
+    <span className={styles.box} style={width ? { width } : undefined} aria-hidden="true">
+      <span ref={sizer} className={styles.sizer}>{words[at]}</span>
+      <span key={at} className={styles.word} data-first={at === 0 && width === undefined ? '' : undefined}>{words[at]}</span>
+    </span>
   )
 }
 ```
@@ -47418,6 +47641,13 @@ let order: { saved: number } | null = null
 /** The last order placed with DASH's price applied (null: not with DASH). */
 export const dashOrder = () => order
 export const setDashOrder = (next: { saved: number } | null) => { order = next }
+
+/** The last order placed from the Indian pad (11 Dec, the user: the result showed the US sample, "Buy NVDA", in $):
+ *  processing and result read it to show that order in ₹. Default: the pad's own sample (26 Reliance at market). */
+export type InPlacedOrder = { sym: string; name: string; side: 'buy' | 'sell'; qty: number; price: number; type: string; validity: string }
+let inOrder: InPlacedOrder = { sym: 'RELIANCE', name: 'Reliance', side: 'buy', qty: 26, price: 1184.5, type: 'Market', validity: 'Day' }
+export const lastInOrder = () => inOrder
+export const setLastInOrder = (next: InPlacedOrder) => { inOrder = next }
 ```
 
 ### `src/flows/us-stocks/screens/trade/format.ts`
@@ -47560,7 +47790,7 @@ import { getCompany } from '../../../../shared/data/companies'
 import { formatInr } from '../../../../shared/money'
 import { tradeIds as ids } from './ids'
 import { CHARGE_FACTOR, SELL_NOTE, orderPads } from './orderPads'
-import type { OrderPadConfig, PadChip, PadMoney, PadStock } from './types'
+import type { Derived, OrderPadConfig, PadChip, PadMoney, PadStock } from './types'
 
 // ── The pad's settings: they stay put across the Market / Limit / SL screens and the Buy / Sell pads ────────────────
 
@@ -47647,6 +47877,76 @@ export const padMaxQty = () => (isSme() ? TEST_SME.maxQty : undefined)
 /** A name for a test stock the catalogue doesn't have. */
 export const testStockName = (symbol: string) => (symbol === TEST_SME.symbol ? TEST_SME.name : undefined)
 
+// ── Prod's order pad checks (cash_buy_validations.dart / cash_sell_validations.dart; the "New stock order pad: error
+// cases" Slack doc, 11 Dec). One red line under the quantity, the first failing check in prod's order: quantity →
+// money → price → trigger. FLAG: prototype numbers — tick ₹0.05, circuit ±10% of the previous close, 10,000 shares and
+// ₹1 Cr per order (prod reads them from the exchange and the user's trade info).
+
+/** What's special about the stock (flow option "Stock situation (Indian pad)"; OrderPadV2 sets it before drawing). */
+export type StockSituation = 'normal' | 't2t' | 'illiquid' | 'watch' | 'pledged' | 'nextDay'
+let situation: StockSituation = 'normal'
+export const setIndianPadSituation = (next: StockSituation) => { situation = next }
+/** Is the market open now (OrderPadV2 sets it): the circuit check is skipped outside market hours, as in prod. */
+let marketOpen = true
+export const setIndianPadMarketOpen = (open: boolean) => { marketOpen = open }
+
+export const TICK = 0.05
+export const MAX_QTY = 10000
+const MAX_PRICE = 999999.99
+const MAX_ORDER_VALUE = 1e7
+const CIRCUIT = 0.1
+const onTick = (n: number) => Math.abs(Math.round(n / TICK) * TICK - n) < 1e-6
+/** A price on the tick (the pad's own prices: the % steppers land on the tick; typed prices are checked as typed). */
+export const toTick = (n: number) => Number((Math.round(n / TICK) * TICK).toFixed(2))
+/** The circuit band (DPR) around the previous close. */
+export const circuitBand = () => {
+  const close = indianStock.price / (1 + indianStock.change / 100)
+  return { lcl: toTick(close * (1 - CIRCUIT)), ucl: toTick(close * (1 + CIRCUIT)) }
+}
+
+/** Limit and trigger checks (prod P2–P6, T1–T5), in prod's order: the limit price first, then the trigger. */
+function priceError(type: 'market' | 'limit' | 'sl', side: 'buy' | 'sell', prices: number[], slAtMarket: boolean): string | undefined {
+  if (type === 'market') return undefined
+  const { lcl, ucl } = circuitBand()
+  const band = `${formatInr(lcl)} and ${formatInr(ucl)}`
+  const trigger = type === 'sl' ? prices[0] : undefined
+  const limit = type === 'limit' ? prices[0] : slAtMarket ? undefined : prices[1]
+  if (limit !== undefined) {
+    if (!(limit > 0)) return 'Limit Price should be greater than 0'
+    if (limit > MAX_PRICE) return "Max price entered can't be more than 9,99,999.99"
+    if (marketOpen && (limit < lcl || limit > ucl)) return `Limit price should be between ${band}`
+    if (!onTick(limit)) return `Limit Price should be in multiples of ${TICK}`
+    if (trigger !== undefined && side === 'buy' && limit < trigger) return 'Limit Price should be more than or equal to Trigger Price'
+    if (trigger !== undefined && side === 'sell' && limit > trigger) return 'Limit Price should be less than or equal to Trigger Price'
+  }
+  if (trigger !== undefined) {
+    if (!(trigger > 0)) return 'Trigger Price should be greater than 0'
+    if (trigger >= MAX_PRICE) return "Max price entered can't be more than 9,99,999.99"
+    if (!onTick(trigger)) return `Trigger Price should be in multiples of ${TICK}`
+    if (marketOpen && (trigger < lcl || trigger > ucl)) return `Trigger price should be between ${band}`
+    if (side === 'buy' && trigger < indianStock.price) return 'Trigger Price should be more than Market Price'
+    if (side === 'sell' && trigger > indianStock.price) return 'Trigger Price should be less than Market Price'
+  }
+  return undefined
+}
+
+/** The footer note for the stock's situation (prod's order: illiquid, pledged, then T2T, under watch). */
+function situationNote(side: 'buy' | 'sell', product: Product): Pick<Derived, 'note' | 'noteTone' | 'blocked'> | undefined {
+  if (situation === 'illiquid') return { note: 'Trading is not allowed as this contract is ILLIQUID', noteTone: 'error', blocked: true }
+  if (situation === 'pledged' && side === 'sell' && product === 'delivery') return { note: 'This stock will be first unpledged before selling' }
+  if (situation === 't2t') return { note: 'This is a Trade to Trade Stock' }
+  if (situation === 'watch') return { note: 'Stock is under watch by exchange' }
+  return undefined
+}
+export const isT2t = () => situation === 't2t'
+/** Placing asks "Are you sure?" first (prod's confirm dialogs): a surveillance or T2T stock. */
+export const placeConfirm = () =>
+  situation === 'watch'
+    ? 'This stock is under the exchange\'s surveillance (ASM). Prices can move sharply and extra margin may apply.'
+    : situation === 't2t'
+      ? 'Security is under Gross settlement (Trade for Trade), would you like to continue?'
+      : undefined
+
 /** Boost's multiple while the pad draws (OrderPadV2 sets it): the SME checks size the wallet with it. */
 let padLeverage = 1
 export const setIndianPadLeverage = (n: number) => { padLeverage = n }
@@ -47726,8 +48026,15 @@ function indianPad(id: string, us: OrderPadConfig): OrderPadConfig {
           const heldLots = heldNow()
           return { req: inr(order), error: lotError ?? (shares > heldLots ? `You can sell up to ${heldLots.toLocaleString('en-IN')} shares` : undefined), note: SELL_NOTE }
         }
-        const error = !usDerived.error ? undefined : held > 0 ? (shares > held ? `You can sell up to ${held} shares` : undefined) : usDerived.error.replace(/\bNVDA\b/g, padSymbol)
-        return { req: usDerived.req === undefined ? undefined : inr(order), error, note: SELL_NOTE }
+        // Prod's sell checks, in order (11 Dec): min / max qty; next-day sell (non-POA, not Intraday); then the holdings
+        // (Delivery / MTF; Intraday sells against a position, no holdings check); then the price and trigger.
+        const qtyError = shares < 1 ? 'The minimum order quantity is 1' : shares > MAX_QTY ? `Max allowed quantity is ${MAX_QTY.toLocaleString('en-IN')} shares` : undefined
+        const holdError = product === 'intraday' ? undefined
+          : situation === 'nextDay' ? 'You can sell shares on the next trading day'
+          : held <= 0 ? 'Your account has no shares to sell'
+          : shares > held ? `Your account has only ${held.toLocaleString('en-IN')} shares to sell` : undefined
+        const error = qtyError ?? holdError ?? priceError(us.type, 'sell', prices, slAtMarket)
+        return { req: usDerived.req === undefined ? undefined : inr(order), error, note: SELL_NOTE, ...situationNote('sell', product) }
       }
 
       const required = requiredFor(order, product)
@@ -47740,7 +48047,12 @@ function indianPad(id: string, us: OrderPadConfig): OrderPadConfig {
       }
       // Whole shares the balance buys at this price (the split dock's "Buy 356 qty").
       const enoughFor = unit > 0 ? Math.floor(balance / requiredFor(unit, product)) : 0
-      const error = !usDerived.error ? undefined : balance <= 0 ? 'Your wallet is empty. Add money to buy.' : required > balance ? (enoughFor > 0 ? `Available amount is enough only for ${enoughFor} share${enoughFor === 1 ? '' : 's'}` : 'Available amount is not enough') : undefined
+      // Checked on every value (11 Dec, the user: typing more than the balance buys showed no error — it only showed on
+      // the screens whose US sample had an error): prod cash_buy_validations.dart.
+      const qtyError = shares < 1 ? 'The minimum order quantity is 1' : shares > MAX_QTY ? `Max allowed quantity is ${MAX_QTY.toLocaleString('en-IN')} shares` : undefined
+      const moneyError = balance <= 0 ? 'Your wallet is empty. Add money to buy.' : required > balance ? (enoughFor > 0 ? `Available amount is enough only for ${enoughFor} share${enoughFor === 1 ? '' : 's'}` : 'Available amount is not enough') : undefined
+      const valueError = order > MAX_ORDER_VALUE ? `Enter quantity less than ${Math.floor(MAX_ORDER_VALUE / unit).toLocaleString('en-IN')} as Order Value can not exceed ${formatInr(MAX_ORDER_VALUE, { decimals: 0 })}` : undefined
+      const error = qtyError ?? moneyError ?? valueError ?? priceError(us.type, 'buy', prices, slAtMarket)
       const note =
         us.type === 'market'
           ? (CLOSED_NOTES[id] ?? (product === 'intraday'
@@ -47758,6 +48070,7 @@ function indianPad(id: string, us: OrderPadConfig): OrderPadConfig {
         reqLabel: product === 'intraday' ? `Margin (${INTRADAY_MARGIN}x)` : undefined,
         error,
         note,
+        ...situationNote('buy', product),
       }
     },
   }
@@ -48410,6 +48723,10 @@ export type Derived = {
   reqLabel?: string
   error?: string
   note?: string
+  /** The note is an error (red), e.g. an illiquid stock (Indian pad). */
+  noteTone?: 'error'
+  /** The order can't be placed whatever the value (an illiquid stock): Buy / Sell disabled. */
+  blocked?: boolean
 }
 
 /** A quick-fill chip: sets the field to `apply(current value)`. */
@@ -82381,6 +82698,10 @@ export const userStatusOptions: FlowOption[] = [
       // Before US Stocks launches (7 Dec, the user: was a separate "US Stocks coming soon" toggle on Stocks → Home): the
       // US tab is a coming-soon page; everywhere else the account counts as not active. Last in the list (8 Dec, the user).
       { value: 'soon', label: 'US Stocks coming soon' },
+      // Activated ahead of launch (11 Dec, the user): the US tab stays coming soon, with where the user stands in place of
+      // the button. Activating from the coming-soon page lands here too (setUsJourney keeps the user before launch).
+      { value: 'soonReview', label: 'Coming soon · under review' },
+      { value: 'soonActive', label: 'Coming soon · activated' },
     ],
     // The prototype opens on a user who's all set: activated, money in the wallet, holding US stocks.
     default: 'holding',
@@ -82416,7 +82737,9 @@ const option = (id: string) => userStatusOptions.find((o) => o.id === id)!
 const useStatus = (id: string) => useFlowOption(USER_STATUS, id, option(id).default)
 
 /** The account state as a US Stocks step: "US Stocks coming soon" counts as not active. */
-const journeyOf = (account: string): UsJourney => (account === 'soon' ? 'activate' : (account as UsJourney))
+const SOON_JOURNEY: Record<string, UsJourney> = { soon: 'activate', soonReview: 'review', soonActive: 'activated' }
+const journeyOf = (account: string): UsJourney => SOON_JOURNEY[account] ?? (account as UsJourney)
+const isSoon = (account: string) => account in SOON_JOURNEY
 
 /** The US Stocks account as the app sees it: "kyc" until KYC is Done, then the pick under "US Stocks" (10 Dec: KYC is its
  *  own setting now, first under Indian stocks; an old "kyc" pick counts as not active). */
@@ -82424,7 +82747,7 @@ const accountOf = (account: string, kycStep: string) => (kycStep !== 'done' ? 'k
 const useAccount = () => accountOf(useStatus('account'), useStatus('kycStep'))
 
 /** US Stocks hasn't launched yet ("User account state: US Stocks coming soon"): the Home's US tab is a coming-soon page. */
-export const useUsComingSoon = () => useAccount() === 'soon'
+export const useUsComingSoon = () => isSoon(useAccount())
 
 /**
  * The Indian side of the account as one step (9 Dec, the user: "treat it like a real app, the logic should work for all
@@ -82567,6 +82890,14 @@ export function setUsJourney(step: UsJourney) {
     return
   }
   setFlowOption(USER_STATUS, 'kycStep', kyc.default, 'done')
+  // Before launch, a step stays coming soon (11 Dec, the user: activating from the coming-soon page must not open the live
+  // US tab): under review → "Coming soon · under review", activated (any money step) → "Coming soon · activated".
+  const now = optionValue(USER_STATUS, 'account', option('account').default)
+  if (isSoon(now)) {
+    const soon = step === 'activate' || step === 'failed' ? 'soon' : step === 'review' || step === 'support' ? 'soonReview' : 'soonActive'
+    setFlowOption(USER_STATUS, 'account', option('account').default, soon)
+    return
+  }
   setFlowOption(USER_STATUS, 'account', option('account').default, step)
 }
 
