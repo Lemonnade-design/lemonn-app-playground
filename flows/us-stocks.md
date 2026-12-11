@@ -347,6 +347,7 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 11 Dec: Indian pad — Boost pill: "Boost 4x" has a dotted underline; tapping it opens the Boost explainer (read-only, Got it); the rest of the pill toggles Boost. (Was an ⓘ.)
 - 11 Dec: Quantity pills (Indian pad) is a regular setting again, not archived; Off by default.
 - 11 Dec: Indian pad — the Advance button (pills pad) gets the FTUX torch tip ("New! Validity and disclosed qty are here"), first time per visit. Setting "Advance tip (FTUX)": First time · Every time (testing) · Off.
 - 11 Dec: Indian pad — the Boost pill's first switch-on opens the "Activate leverage" explainer (with Don't show this again), as the Boost card. Decided pad versions archived (Order pad layout, Boost (clean pad), Boost layout, Pad cards background, Quantity pills): hidden and on their default until the preview's new "Show archived versions" switch is on.
@@ -43512,6 +43513,19 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 .pillCollapse[data-hidden] { grid-template-columns: 0fr; opacity: 0; margin-inline-start: calc(-1 * var(--l3-spacing-08)); }
 .pillCollapseInner { min-width: 0; overflow: hidden; display: flex; }
 .pillCollapseInner > label { flex: none; }
+/* Boost pill's "Boost 4x" (11 Dec, the user): a dotted underline marks the text as tappable — it opens the explainer.
+   FLAG (L3 gap): no inline term / glossary link in L3. */
+.pillTerm {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-decoration-color: var(--l3-content-secondary);
+  text-underline-offset: var(--l3-spacing-04);
+}
 ```
 
 ### `src/flows/us-stocks/screens/trade/OrderPadV2.tsx`
@@ -43785,6 +43799,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   // Boost pills (11 Dec, the user): the first switch-on opens the "Activate leverage" explainer (LeverageSheet, with
   // "Don't show this again"), as the Boost card does; Confirm turns it on. Once skipped, the switch just turns on.
   const [boostSheet, setBoostSheet] = useState(false)
+  const [boostExplain, setBoostExplain] = useState(false)
   const turnBoost = (on: boolean) => {
     if (!on) return setBoostOn(false)
     if (leverageSheetSeen()) return setBoostOn(true)
@@ -44788,12 +44803,16 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
               off → clears it. No Boost (BSE, Intraday, Limit / SL, SME) → the TP/SL pill alone. FLAG (L3 gap): no switch pill. */}
           {pillsPad && (
             // The clean pad's small pill (11 Dec, the user): 32 tall, grey, hugging its content; Boost and TP/SL centred side by side.
-            <Stack gap="08" align="center">
+            <Stack gap="12" align="center">{/* 12 to the warning line (11 Dec, the user: +4) */}
               <Stack direction="horizontal" gap="08" justify="center" wrap>
                 {boostShown && (
                   <label className={styles.boostPill} data-on={boostOn || undefined} onPointerDown={(e) => e.preventDefault()}>
                     <Icon icon={msBoltFill} size={16} className={styles.boostPillIcon} />
-                    <span>Boost <span className={styles.boostPillX}>{`${LEVERAGE}x`}</span></span>
+                    {/* "Boost 4x" with a dotted underline (11 Dec, the user): tapping the text opens the Boost explainer
+                        (read-only); the rest of the pill toggles Boost. */}
+                    <button type="button" className={styles.pillTerm} aria-label="About Boost" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setBoostExplain(true) }}>
+                      Boost <span className={styles.boostPillX}>{`${LEVERAGE}x`}</span>
+                    </button>
                     <Switch size="sm" checked={boostOn} onChange={(e) => turnBoost(e.target.checked)} aria-label={`Boost returns by ${LEVERAGE}x`} />
                   </label>
                 )}
@@ -44818,6 +44837,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
         )}
       </Stack>
       {sheet}
+      <LeverageSheet mode="explain" multiplier={LEVERAGE} open={boostExplain} onClose={() => setBoostExplain(false)} onConfirm={() => setBoostExplain(false)} />
       <LeverageSheet multiplier={LEVERAGE} open={boostSheet} onClose={() => setBoostSheet(false)} onConfirm={() => { setBoostSheet(false); setBoostOn(true) }} />
       {feesOpen && <FeeBreakdownSheet orderUsd={orderValue} onClose={() => setFeesOpen(false)} />}
       {confirmPlace && confirmText && (
