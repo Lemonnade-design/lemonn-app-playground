@@ -1002,6 +1002,8 @@
     "src/flows/fno/components/CommodityTabIcon.module.css",
     "src/flows/fno/components/CommodityTabIcon.tsx",
     "src/flows/fno/components/ContractSection.tsx",
+    "src/flows/fno/components/DashWatch.module.css",
+    "src/flows/fno/components/DashWatch.tsx",
     "src/flows/fno/components/Discovery.tsx",
     "src/flows/fno/components/FixedWidth.module.css",
     "src/flows/fno/components/FixedWidth.tsx",

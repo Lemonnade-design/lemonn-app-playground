@@ -984,6 +984,8 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+
+- 2026-12-11 · DASH watch intro on the Scalper (fno-05), from a screen recording of the live app: 1.2 s after the page opens the DASH mascot slides in at the right edge over the option chart, a bubble grows out of it ("Hey, Checking 6 rules for you" · "I am analysing all your trades" · DASH AI ✦ · ✕), stays ~4 s, folds back and the mascot slides out; meanwhile the tool row is the "19 Active signals · View all" strip. Setting "DASH watch intro" (On each visit / Off; prod: once a day). FLAG: no mascot artwork — the DASH orb with two eyes stands in.
 - 2026-12-10 · Commodities shortcuts: the circle is 40 overall, its 1px edge inside (was 42, edge outside), so circles and names line up exactly with the Equity shortcuts (labels sat 2px lower).
 - 2026-12-10 · Equity feed: the banner carousel (US Stocks, Referral) is the 3rd section, under the chart (was under the shortcuts).
 - 2026-12-10 · Commodities shortcuts: shadow at 4% (content/primary); the edge is drawn like the Equity shortcuts' (a 1px ring behind a separate white disc), so both edges are the same width.
@@ -9471,6 +9473,184 @@ export function ContractSection({ kind, contracts, onChoose, onContract, onViewA
 }
 ```
 
+### `src/flows/fno/components/DashWatch.module.css`
+
+```css
+/* DASH watch intro (DashWatch.tsx): over the option chart, at its right edge, 48 below the chart's head. The mascot sits
+   half off the screen's edge; the bubble grows out of it to the left, 12 from the screen's left edge. */
+.watch {
+  position: absolute;
+  top: var(--l3-spacing-48);
+  left: var(--l3-spacing-12);
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+/* The mascot: the DASH orb (40) half off the edge, with two eyes. Slides in from the right, wobbles once as it lands. */
+.mascot {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  margin-right: calc(-1 * var(--l3-spacing-12)); /* 28 of the 40 on screen, the eyes in view (live app) */
+  transform: translateX(110%);
+  transition: transform .5s cubic-bezier(.34, 1.4, .64, 1);
+}
+.watch:not([data-phase='leaving']) .mascot { transform: none; }
+.watch[data-phase='leaving'] .mascot { transition-timing-function: cubic-bezier(.5, 0, .75, 0); }
+.eyes {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--l3-spacing-06);
+  padding-top: var(--l3-spacing-04);
+}
+.eyes > span {
+  width: var(--l3-spacing-04);
+  height: var(--l3-spacing-06);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-static-black);
+  animation: blink 3s ease-in-out 1s infinite;
+}
+@keyframes blink { 0%, 92%, 100% { transform: none; } 96% { transform: scaleY(.15); } }
+
+/* The bubble: a white card with a light DASH-green tint and a green edge, a soft shadow. It grows from the mascot (its
+   right end) to the left and the text fades in; folding back, the reverse. */
+.bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  margin-right: calc(-1 * var(--l3-spacing-12)); /* tucks under the mascot */
+  padding: var(--l3-spacing-08) var(--l3-spacing-20) var(--l3-spacing-08) var(--l3-spacing-12);
+  border: 1px solid var(--app-dash-green); /* 1px: the DASH edge */
+  border-radius: var(--l3-radius-12);
+  background: linear-gradient(90deg, var(--l3-surface-default), color-mix(in srgb, var(--app-dash-glow-1) 14%, var(--l3-surface-default)));
+  box-shadow: var(--l3-shadow-elevation);
+  transform-origin: right center;
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform .4s cubic-bezier(.2, .8, .2, 1), opacity .3s ease;
+  pointer-events: auto;
+}
+.watch[data-phase='open'] .bubble { transform: none; opacity: 1; }
+.text, .tag { opacity: 0; transition: opacity .25s ease; }
+.watch[data-phase='open'] .text, .watch[data-phase='open'] .tag { opacity: 1; transition-delay: .15s; }
+
+.text { flex: 1; min-width: 0; }
+.title, .sub { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title { font: var(--l3-text-label-14); color: var(--l3-content-primary); }
+.sub { font: var(--l3-text-description-10); color: var(--l3-content-secondary); }
+.tag {
+  flex: none;
+  font: var(--l3-text-label-10);
+  letter-spacing: var(--app-dash-caps-tracking);
+  text-transform: uppercase;
+  color: var(--l3-content-accent-success-default);
+}
+
+/* ✕ on the bubble's top-right corner, over the edge (live app: a green disc with a white cross). Touch area 32. */
+.close {
+  position: absolute;
+  top: calc(-1 * var(--l3-spacing-08));
+  right: var(--l3-spacing-16);
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-20);
+  height: var(--l3-size-20);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-content-accent-success-default);
+  color: var(--l3-static-white);
+  cursor: pointer;
+}
+.close::before { content: ''; position: absolute; inset: calc(-1 * var(--l3-spacing-06)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot, .bubble, .text, .tag { transition: none; }
+  .eyes > span { animation: none; }
+}
+```
+
+### `src/flows/fno/components/DashWatch.tsx`
+
+```tsx
+// DASH watch intro on the Scalper (11 Dec, the user, from a screen recording of the live app). Prod: the "watch idle"
+// intro surface (`DashWatchIntroGate`, candle_chart_page.dart): once a day, while ScalpPro is up, the DASH mascot peeks in
+// from the right edge over the option chart and opens a bubble — "Hey, Checking N rules for you" / "I am analysing all
+// your trades" · DASH AI ✦ · ✕ — then folds it back and slides out. While it's up the tool row turns into the
+// "N Active signals · View all" strip.
+//
+// Timing, read off the recording (10 fps): the mascot slides in 1.2 s after the page opens (0.5 s); the bubble grows out
+// of it to the left 0.6 s later (0.4 s, the text fading in); it stays ~3.8 s; it folds back into the mascot (0.4 s) and
+// the mascot slides out (0.5 s). ✕ folds it at once.
+//
+// FLAG (L3 gap): no mascot artwork with a face in the prototype — the DASH orb (shared DashOrb) with two eyes stands in.
+// FLAG (L3 gap): no assistant bubble / coach mark in L3 (CoachMark isn't placeable); the bubble is local, on L3 tokens.
+import { useEffect, useState } from 'react'
+import { Icon } from '@l3/components/Icon'
+import { msClose } from '@l3/icons/material'
+import { DashOrb } from '../../../shared/ui/dash/DashOrb'
+import { t } from '../copy'
+import styles from './DashWatch.module.css'
+
+export type DashWatchPhase = 'waiting' | 'peek' | 'open' | 'closing' | 'leaving' | 'gone'
+
+/** Rules DASH is watching for this user (sample; prod counts the user's active DASH rules). */
+export const DASH_WATCH_RULES = 6
+
+const AT = { peek: 1200, open: 1800, close: 5600, leave: 6000, gone: 6500 }
+
+/** The intro's timeline, from the page opening. `skip` (setting off) keeps it gone. */
+export function useDashWatch(skip: boolean) {
+  const [phase, setPhase] = useState<DashWatchPhase>(skip ? 'gone' : 'waiting')
+  useEffect(() => {
+    if (skip) { setPhase('gone'); return }
+    setPhase('waiting')
+    const steps: [number, DashWatchPhase][] = [[AT.peek, 'peek'], [AT.open, 'open'], [AT.close, 'closing'], [AT.leave, 'leaving'], [AT.gone, 'gone']]
+    const timers = steps.map(([ms, next]) => setTimeout(() => setPhase(next), ms))
+    return () => timers.forEach(clearTimeout)
+  }, [skip])
+  // ✕: fold now, then slide out.
+  const dismiss = () => {
+    setPhase('closing')
+    setTimeout(() => setPhase('leaving'), 400)
+    setTimeout(() => setPhase('gone'), 900)
+  }
+  return { phase, dismiss }
+}
+
+export function DashWatch({ phase, onDismiss }: { phase: DashWatchPhase; onDismiss: () => void }) {
+  if (phase === 'gone' || phase === 'waiting') return null
+  return (
+    <div className={styles.watch} data-phase={phase} role="status" aria-label={t('dashWatch.open')}>
+      <div className={styles.bubble} aria-hidden={phase !== 'open' || undefined}>
+        <div className={styles.text}>
+          <p className={styles.title}>{t('dashWatch.title', { count: DASH_WATCH_RULES })}</p>
+          <p className={styles.sub}>{t('dashWatch.sub')}</p>
+        </div>
+        <span className={styles.tag}>{t('dashWatch.tag')} <span aria-hidden="true">✦</span></span>
+        <button type="button" className={styles.close} aria-label={t('dashWatch.close')} onClick={onDismiss}>
+          <Icon icon={msClose} size={12} />
+        </button>
+      </div>
+      <span className={styles.mascot} aria-hidden="true">
+        <DashOrb size="compact" halo={false} />
+        <span className={styles.eyes}><span /><span /></span>
+      </span>
+    </div>
+  )
+}
+```
+
 ### `src/flows/fno/components/Discovery.tsx`
 
 ```tsx
@@ -12661,7 +12841,14 @@ function addMinutes(start: string, add: number) {
   "journey.positionsEmpty.kycText": "Complete your KYC to start trading F&O.",
   "journey.ordersEmpty.historyTitle": "No orders yet",
   "journey.ordersEmpty.historyText": "Orders you place show up here.",
-  "journey.noSignalPnl": "No strategies applied yet"
+  "journey.noSignalPnl": "No strategies applied yet",
+  "dashWatch.title": "Hey, Checking {count} rules for you",
+  "dashWatch.sub": "I am analysing all your trades",
+  "dashWatch.tag": "DASH AI",
+  "dashWatch.open": "DASH is checking your rules",
+  "dashWatch.close": "Hide",
+  "dashWatch.signals": "{count} Active signals",
+  "dashWatch.viewAll": "View all"
 }
 ```
 
@@ -13141,6 +13328,9 @@ export const fno: Flow = {
     // The Commodity tab's "Live till 11:30" step (8 Dec, the user): V1 = the tab's icon and label become the green live dot and
     // the text; V2 = the tab shows one green tag (dot + text) instead.
     { id: 'commodityLive', group: 'Home', label: 'Commodity tab · live', values: [{ value: 'label', label: 'V1 · Label' }, { value: 'tag', label: 'V2 · Tag' }], default: 'label', floatOn: ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'fno-08'] },
+    // DASH watch intro (11 Dec, the user, from the live app): the mascot peeks in over the option chart and says it's
+    // checking your rules, then leaves. Prod shows it once a day; here every time the Scalper opens, or off.
+    { id: 'dashWatch', group: 'Scalper', label: 'DASH watch intro', values: [{ value: 'on', label: 'On (each visit)' }, { value: 'off', label: 'Off' }], default: 'on', floatOn: ['fno-05'] },
     { id: 'breakevenSheet', group: 'Scalper', label: 'Breakeven sheet', values: [{ value: 'v1', label: 'Version 1' }, { value: 'v2', label: 'Version 2' }], default: 'v2', floatOn: ['fno-36'] },
     // Expiring This Week has no setting any more: the final V5 · Timeline only (user, 26 Nov). Its earlier versions and the
     // settings Expiring This Week (V1–V5), Timeline (V5 / V6) and Event phase are archived (commodities/archive/).
@@ -13162,7 +13352,7 @@ export const fno: Flow = {
     { id: 'fno-02', section: 'home', group: 'home', name: 'Equity home · watchlists & Smart Options', figma: '11569:41100', tab: true, note: 'The same long screen, scrolled to watchlists.', render: (go) => home(go, 'watchlists') },
     { id: 'fno-03', section: 'home', group: 'home', name: 'Equity home · Futures Heatmap', figma: '11569:41100', tab: true, render: (go) => home(go, 'heatmap') },
     { id: 'fno-04', section: 'home', group: 'home', name: 'Equity home · Smart Futures', figma: '11569:41100', tab: true, render: (go) => home(go, 'futures') },
-    { id: 'fno-05', section: 'scalper', name: 'Scalper', figma: '', note: 'From ScalpPro on F&O home, the Expiring cards, the Expiry calendar or the Scalper bottom-nav tab — always a new page in from the right; back returns to the page it was opened from. The chart-tools sheet groups personal DASH AI indicators separately from Lemon indicators.', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} /> },
+    { id: 'fno-05', section: 'scalper', name: 'Scalper', figma: '', note: 'From ScalpPro on F&O home, the Expiring cards, the Expiry calendar or the Scalper bottom-nav tab — always a new page in from the right; back returns to the page it was opened from. The chart-tools sheet groups personal DASH AI indicators separately from Lemon indicators.', render: (go) => <Scalper dashWatch onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} /> },
     { id: 'fno-06', section: 'scalper', group: 'scalper', name: 'Scalper · DASH indicator', figma: '', note: 'From DASH AI’s View indicator. Opens the chart-tools sheet directly on Indicators, the saved DASH AI indicator under Your indicators with a focus guide. Tap rows to add / remove indicators (several at once); search filters the list.', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} createdIndicator="Supertrend (10, 3) with EMA 20" onCreateIndicator={() => go('dash-20')} /> },
     { id: 'fno-07', section: 'scalper', group: 'scalper', name: 'Scalper · indicator applied', figma: '', note: 'With the saved DASH AI indicator on the chart: “1 ▾” at the chart’s top-left and illustrative EMA 9 / 21 lines on the NIFTY 50 candles.', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} createdIndicator="Supertrend (10, 3) with EMA 20" openIndicators={false} initialIndicator="Supertrend (10, 3) with EMA 20" onCreateIndicator={() => go('dash-20')} /> },
     { id: 'fno-123', section: 'scalper', group: 'scalper', name: 'Add more strategies (sheet)', figma: '', badge: 'new', note: 'From “Add more strategies +” at the end of the tab bar. Rebuilt from the real app (prod IndicatorSelectionBottomSheet, strategies, side panel hidden): Zing Trades (ⓘ → About strategies; search icon); Markets | Strategies (2) | Favourites. Markets: Equity | Commodities switch with its filter pills in one row (Equity: All · Popular · Nifty · Sensex; Commodities: Popular · Crude Oil · Gold · Natural Gas · Silver), contracts as cards (commodities with Per Lot). Strategies: Nifty · Sensex · Bank Nifty · FnO Stocks; strategy cards with Signal notification, Last week, Avg. trades, Win rate, ☆ · Learn in 30 secs · Apply; the Note: disclaimer. Apply adds the strategy as a tab and closes the sheet; Remove takes it off. The Intraday Stocks pill (only when the backend serves it) isn’t here.', render: (go) => <Scalper onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} onBack={() => backOr(go, 'fno-01')} onCreateIndicator={() => go('dash-20')} initialSheet="strategies" /> },
@@ -19688,13 +19878,38 @@ export function Home({ equityHint, product = 'equity', segment = 'equity', picke
 .panel[data-tall] {
   flex: 1.5;
 }
+
+/* DASH watch intro (components/DashWatch): the pane is its anchor. */
+.panel { position: relative; }
+
+/* While DASH watches, the tool row is the live app's "N Active signals" strip: the Zing light surface, the Zing mark, the
+   count, View all at the right. Same height as the tool row, so nothing under it moves. */
+.signalStrip {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  width: 100%;
+  height: var(--l3-spacing-36);
+  padding: 0 var(--l3-spacing-12);
+  border: 0;
+  border-bottom: 1px solid var(--l3-border-accent-zing-light);
+  background: var(--l3-surface-accent-zing-light);
+  color: var(--l3-content-primary);
+  font: var(--l3-text-label-12);
+  cursor: pointer;
+  animation: stripIn .3s ease both;
+}
+@keyframes stripIn { from { opacity: 0; } }
+.signalStripLabel { flex: 1; text-align: left; }
+.signalStripAll { display: inline-flex; align-items: center; color: var(--l3-content-secondary); }
+@media (prefers-reduced-motion: reduce) { .signalStrip { animation: none; } }
 ```
 
 ### `src/flows/fno/screens/Scalper.tsx`
 
 ```tsx
 import { useInrBalance, useInrJourney } from '../../../shared/userStatus'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Button } from '@l3/components/Button'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
 import type { ChartCandle } from '@l3/components/Chart'
@@ -19716,12 +19931,16 @@ import { AddStrategiesSheet, type StrategyList } from '../sheets/AddStrategiesSh
 import { BreakevenSheet } from '../sheets/BreakevenSheet'
 import { ChartToolsSheet, type ToolsSection } from '../sheets/ChartToolsSheet'
 import { SignalsSheet, type SignalsSheetState } from '../sheets/SignalsSheet'
+import { DashWatch, useDashWatch } from '../components/DashWatch'
+import { useFlowOption } from '../../../shared/prototype'
 import styles from './Scalper.module.css'
 import flat from '../flatCards.module.css'
 import mascot from '../assets/strategies/mascot-avatar-light-1.png'
 import zingMark from '../assets/zing-z.svg' // the small Zing logo: the gold Z only
 
 type ScalperProps = {
+  /** The DASH watch intro plays as the page opens (the plain Scalper, fno-05; flow option "DASH watch intro"). */
+  dashWatch?: boolean
   onBack: () => void
   /** An indicator made with DASH AI: listed under Your indicators. */
   createdIndicator?: string
@@ -19758,10 +19977,21 @@ const SELL_REQ_PER_UNIT = 157436.49 / LOT
  * - the order dock: Market / Limit-Trigger, Buy at Mkt · quantity in lots · Sell at Mkt, the margin each needs.
  * The spot pane's "add" button opens the chart-tools sheet (indicators). Prices are sample data.
  */
-export function Scalper({ onBack, createdIndicator, openIndicators, initialIndicator, onCreateIndicator, onApplyIndicator, initialPosition, initialSheet, initialSignals, initialStrategyList, initialStrategies = [], onKyc, onAddMoney }: ScalperProps) {
+export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndicators, initialIndicator, onCreateIndicator, onApplyIndicator, initialPosition, initialSheet, initialSignals, initialStrategyList, initialStrategies = [], onKyc, onAddMoney }: ScalperProps) {
   // Money and P&L follow the journey (9 Dec, the user): the wallet is the app's one ₹ balance; the day's P&L (strategy tab and Zing
   // chip) is ₹0 until the user has trades; a Buy the wallet can't cover goes to Complete KYC / Add money instead of opening a position.
   const journey = useInrJourney()
+  // DASH watch intro (DashWatch.tsx): the mascot and its bubble over the option chart; meanwhile the tool row is the
+  // "N Active signals" strip (live app), back to the tools a second after the mascot has gone.
+  const watchOn = useFlowOption('fno', 'dashWatch', 'on') === 'on' && dashWatch
+  const watch = useDashWatch(!watchOn)
+  const [stripUp, setStripUp] = useState(false)
+  useEffect(() => {
+    if (watch.phase === 'open') setStripUp(true)
+    if (watch.phase !== 'gone') return
+    const timer = setTimeout(() => setStripUp(false), 1000)
+    return () => clearTimeout(timer)
+  }, [watch.phase])
   const balance = useInrBalance()
   const scalperPnl = journey === 'trading' ? dayPnl : 0
   /** Add more strategies (the tab bar's last tab): the sheet, the strategies applied from it, and the tab that's up. */
@@ -19841,6 +20071,14 @@ export function Scalper({ onBack, createdIndicator, openIndicators, initialIndic
               <span className={styles.addRing} aria-hidden="true"><Icon icon={msAdd} size={16} /></span>
             </button>
           </div>
+          {stripUp ? (
+            // The live app's strip while DASH watches: the Zing mark, "19 Active signals", View all (opens the signals).
+            <button type="button" className={styles.signalStrip} onClick={() => setSignalsOpen(true)}>
+              <img src={zingMark} alt="" className={styles.zingMark} />
+              <span className={styles.signalStripLabel}>{t('dashWatch.signals', { count: scalperZingSignals })}</span>
+              <span className={styles.signalStripAll}>{t('dashWatch.viewAll')} <Icon icon={msKeyboardArrowDown} size={16} /></span>
+            </button>
+          ) : (
           <nav className={styles.tools} aria-label={t('scalper.tools')}>
             <Button variant="ghost" size="sm" iconLeft={<Icon icon={msMonitoring} />} className={styles.tool}>{t('scalper.positions')}</Button>
             <span className={styles.divider} aria-hidden="true" />
@@ -19858,6 +20096,7 @@ export function Scalper({ onBack, createdIndicator, openIndicators, initialIndic
               </span>
             </button>
           </nav>
+          )}
         </div>
       }
       bottom={
@@ -19955,6 +20194,7 @@ export function Scalper({ onBack, createdIndicator, openIndicators, initialIndic
         <button type="button" className={styles.handle} aria-label={t('scalper.resize')} />
       </div>
       <ChartPanel
+        dash={<DashWatch phase={watch.phase} onDismiss={watch.dismiss} />}
         instrument={position ? { ...option, ...recent(option, POSITION_CANDLES) } : option}
         room={position ? POSITION_ROOM : undefined}
         include={position ? scaleFor : undefined}
@@ -19983,10 +20223,11 @@ export function Scalper({ onBack, createdIndicator, openIndicators, initialIndic
 }
 
 /** One chart pane: the instrument (name ⇅, segment ⇅, link), its price and change, the pane's buttons, the chart. */
-function ChartPanel({ instrument, lines, applied = 0, refresh, onTools, overlay, include, room, tall }: { instrument: ScalperInstrument; lines?: PaneLine[]; overlay?: TradingPaneProps['overlay']; include?: number[]; room?: number; /** With a position open the option pane takes more of the height, so its pills have room (Figma C). */ tall?: boolean; /** Indicators on this chart: "N ▾" at its top-left (opens the sheet). */ applied?: number; /** The live app's reset button, bottom centre of the option chart. */ refresh?: boolean; onTools: () => void }) {
+function ChartPanel({ dash, instrument, lines, applied = 0, refresh, onTools, overlay, include, room, tall }: { /** Floats over this pane (the DASH watch intro). */ dash?: ReactNode; instrument: ScalperInstrument; lines?: PaneLine[]; overlay?: TradingPaneProps['overlay']; include?: number[]; room?: number; /** With a position open the option pane takes more of the height, so its pills have room (Figma C). */ tall?: boolean; /** Indicators on this chart: "N ▾" at its top-left (opens the sheet). */ applied?: number; /** The live app's reset button, bottom centre of the option chart. */ refresh?: boolean; onTools: () => void }) {
   const { name, segment, side, price, change, percent } = instrument
   return (
     <section className={styles.panel} data-tall={tall || undefined} aria-label={name}>
+      {dash}
       <div className={styles.panelHead}>
         <div className={styles.instrument}>
           <div className={styles.nameRow}>

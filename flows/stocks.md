@@ -461,6 +461,8 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
   16 / 24 icon or an Avatar only — event rows are plain buttons laid out with Stack.
 
 ### Changelog
+- 2026-12-11 · Index capsule (hero): no longer an infinite, self-running ticker. The indices show once in a row you swipe by hand; it stops at the last one (no hairline after it), 16 in from each end.
+- 2026-12-11 · US shortcuts: with four or fewer (US Stocks), the row fills the width, each shortcut an equal share, 8 apart, no scroll. US coming soon: title heading 18 (was 20), line under it description 14 (was 16).
 - 2026-12-10 · Home shortcuts: V2 (one row that scrolls sideways) is the only layout; the Shortcuts setting is gone, V1 (2 rows) and V3 (3 + More) archived (InstrumentRow keeps both behind its props).
 - 2026-12-10 · Waiver credited (shared/ui/WaiverCredited, after the first deposit): the waiver-balance meter (₹5,000 left, bar, "Next 1,000 orders") is removed; the amount says it.
 - 2026-12-10 · Reward reveal: the line under the title adds the 25% (Add ₹5,000 and get a ₹5,000 brokerage waiver: 25% off brokerage on every order).
@@ -30571,6 +30573,11 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
   padding-inline-end: var(--l3-spacing-12);
 }
 
+/* No loop (11 Dec, the user): the indices once, 16 in from each end of the capsule (so nothing sits in the fade at rest),
+   no hairline after the last. */
+.indexPill[data-static] .indexPillRow { padding-inline: var(--l3-spacing-16); }
+.indexPill[data-static] .indexItem:last-child .divider { display: none; }
+
 /* Reduced motion: nothing runs — one row, scrolled by hand. */
 @media (prefers-reduced-motion: reduce) {
   .indexPillView {
@@ -30599,6 +30606,10 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
   padding-inline: var(--l3-spacing-16);
   scrollbar-width: none;
 }
+
+/* Four or fewer (US Stocks, 11 Dec, the user): the row fills the width, each cell an equal share, 8 apart. */
+.instrumentScroll[data-fill] { gap: var(--l3-spacing-08); overflow-x: visible; }
+.instrumentScroll[data-fill] > .instrumentCell.instrumentCell { flex: 1 1 0; min-width: 0; }
 
 .instrumentScroll::-webkit-scrollbar {
   display: none;
@@ -31925,7 +31936,8 @@ export function InstrumentRow({ items, tone, label, onOpen, look = 'solid', scro
   ))
   // V2: one row that scrolls sideways (16 before the first and after the last, like the feature chips); each cell hugs its
   // name, so the fifth peeks in at the edge and says the row scrolls.
-  if (scroll) return <div className={styles.instrumentScroll} role="list" aria-label={label}>{cells}</div>
+  // Four or fewer (US Stocks, 11 Dec, the user): nothing to scroll, so the cells share the row's full width.
+  if (scroll) return <div className={styles.instrumentScroll} role="list" aria-label={label} data-fill={cells.length <= 4 || undefined}>{cells}</div>
   return (
     <Inset paddingInline="16" paddingBlock="00">
       <Stack direction="horizontal" wrap justify="center" gap="08" role="list" aria-label={label} ref={listRef}>
@@ -33021,6 +33033,10 @@ const MARQUEE_RESUME_MS = 1400
  * the copy that carries it to the sticky bar — so they are always in step. `holds`: how many of them a finger or pointer
  * is on (the ticker waits while there is one).
  */
+/** The ticker no longer loops (11 Dec, the user: "this will not be infinite scroll"): the indices show once, in a row you
+ *  swipe by hand that stops at the last one; nothing runs on its own. The loop code stays below for reference. */
+const TICKER_LOOPS = false
+
 const marquees = new Map<string, { pos: number; holds: number; at: number }>()
 
 /**
@@ -33037,7 +33053,32 @@ export function IndexPill({ onIndex, items = indices, label = t('indices.label')
   const key = items.map((item) => item.id).join('|')
   useEffect(() => {
     const el = view.current
-    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!el) return
+    if (!TICKER_LOOPS) {
+      // One row, scrolled by hand: touch and trackpads natively, a mouse by press and drag. A drag is not a tap.
+      let drag: { x: number; left: number; moved: boolean } | null = null
+      const scale = () => el.getBoundingClientRect().width / el.offsetWidth || 1
+      const onDown = (e: PointerEvent) => { if (e.pointerType === 'mouse' && e.button === 0) drag = { x: e.clientX, left: el.scrollLeft, moved: false } }
+      const onMove = (e: PointerEvent) => {
+        if (!drag) return
+        const dx = (e.clientX - drag.x) / scale()
+        if (Math.abs(dx) > 4) drag.moved = true
+        if (drag.moved) el.scrollLeft = drag.left - dx
+      }
+      const onUp = () => {
+        if (drag?.moved) el.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation() }, { capture: true, once: true })
+        drag = null
+      }
+      el.addEventListener('pointerdown', onDown)
+      window.addEventListener('pointermove', onMove)
+      window.addEventListener('pointerup', onUp)
+      return () => {
+        el.removeEventListener('pointerdown', onDown)
+        window.removeEventListener('pointermove', onMove)
+        window.removeEventListener('pointerup', onUp)
+      }
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const state = marquees.get(key) ?? { pos: 0, holds: 0, at: performance.now() }
     marquees.set(key, state)
     const rowWidth = () => (el.firstElementChild?.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0
@@ -33139,12 +33180,12 @@ export function IndexPill({ onIndex, items = indices, label = t('indices.label')
     </div>
   )
   return (
-    <div className={styles.indexPill} role="region" aria-label={label}>
+    <div className={styles.indexPill} role="region" aria-label={label} data-static={!TICKER_LOOPS || undefined}>
       <div ref={view} className={styles.indexPillView}>
         <div className={styles.indexPillTrack}>
-          {row(true)}
+          {TICKER_LOOPS && row(true)}
           {row(false)}
-          {row(true)}
+          {TICKER_LOOPS && row(true)}
         </div>
       </div>
     </div>
@@ -35532,7 +35573,7 @@ export function UsActivationCard({ state, spec: specOverride, holdings, onCta }:
 }
 .soon.soon .title.title { /* beats Home's .flatCards h2 (section headings at 16) */
   margin: 0;
-  font: var(--l3-text-heading-20); /* one line, even on a 360 phone (24 Nov, user: 32 on two lines was too big) */
+  font: var(--l3-text-heading-18); /* 11 Dec, user: smaller (was 20; 24 Nov: 32 on two lines was too big) */
   color: var(--l3-content-primary);
 }
 .subtitle,
@@ -35541,7 +35582,7 @@ export function UsActivationCard({ state, spec: specOverride, holdings, onCta }:
   color: var(--l3-content-secondary);
 }
 .subtitle {
-  font: var(--l3-text-description-16); /* one line (24 Nov, user) */
+  font: var(--l3-text-description-14); /* 11 Dec, user: smaller (was 16) */
 }
 .note {
   font: var(--l3-text-description-12);

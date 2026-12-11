@@ -347,6 +347,16 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 11 Dec: Indian pad — new "Order pad layout" setting (L1 Classic / L2 Clean). Clean: the top bar's TP/SL switch becomes one settings button (tune icon, a dot when something is set) that opens "Order settings" with TP/SL (opens its sheet), Validity and Disclosed quantity; no Advance options pill on the page; Boost is a small pill (bolt · Boost 4x · switch) instead of the card. DASH bubble: its pointer now sits on the bubble's edge line.
+- 11 Dec: Indian pad DASH — the bar now matches prod's bubble (order_pad_dash_footer_dash_apply_button_widget.dart): a white speech bubble (radius 16) with a tail pointing at the orb, an orange → green → yellow sweep edge at half strength with a soft glow (2 wide and turning every 4 s while it suggests a price, 1 wide otherwise), bold message, Apply filled yellow-green → green, Revert with a green edge, ✕ a grey disc with a white cross.
+- 11 Dec: Indian pad DASH — ✕ hides the message bar only; the orb stays at the edge and a tap on it brings the bar back.
+- 11 Dec: Indian pad DASH — the orb and the bar are centred on each other (the orb sat at the bar's bottom); on Apply the orb grows in place (1.2×) instead of lifting.
+- 11 Dec: Indian pad DASH — 12 between the DASH bar and the dock's funds line; the ✕ floats on the bar's top-right corner (half outside, white disc), and Apply sits 20 in from the bar's edge so their touch areas don't overlap.
+- 11 Dec: Indian pad DASH — the orb is 44 (was 32) and shows 70% of itself, coming out of the screen's left edge (it took too much room).
+- 11 Dec: Indian pad — the quantity pills (25% · 50% · 75% · Max) are hidden by default; the "Quantity pills" setting turns them on.
+- 11 Dec: Indian pad — the market note under the fields ("NSE is open till 3:30 PM") hides while the keypad is up, and slides back when it closes.
+- 11 Dec: DASH on the Indian order pad (prod order_pad_dash.dart): a DASH helper at the top of the dock on a new Buy order (in the dock, not over the page, so it never covers a field) — orb + message bar + Apply / Revert / Retry + ✕. Intro → "Getting a smart price for you" (asks by itself on open with qty > 1, and when the keypad closes) → "Save ₹… with limit order at ₹…" · Apply opens the Limit pad at DASH's price with the same qty → "₹… savings applied!" · Revert. Error setting: "It's taking longer to get smart price" · Retry. Market closed: the AMO line. Hidden on SL / TP-SL / SME. An order placed with DASH applied opens the result with "Placed with DASH" and its saving. Settings → Trade → "DASH on the pad".
+- 11 Dec: DASH on the order result (Settings → Trade → "DASH on the result", D0 / D1 / D2 on the phone; Indian pad, successful orders). Placed with DASH: 1 s in, the tick flips into the DASH orb with a confetti burst, "Order Executed" slides out for the ₹ saved (a green tag counting up) and the line becomes "Saved using Dash". DASH not used: the line takes turns with "You could have saved ₹… using DASH". Prod plays Lotties; rebuilt in CSS here (no Lottie player).
 - 10 Dec: The error line under the number (e.g. "Available amount is enough only for 366 shares") is evenly spaced: 16 above it (from the number, or the pills) and 16 below it (to the cards). It was 28 / 16.
 - 10 Dec: Boost layout V3 (B3 on the phone): V2 with plain cards, no Raised gradient: white with the hairline only.
 - 10 Dec: Boost layout A/B (Settings → Trade → "Boost layout", B1 / B2 on the phone). V2: Boost and Advance options as two half-width cards side by side, each one 48 row (bolt · "Boost 4x" · switch; tune · "Advance options", a dot when the validity changed); with Boost on, the warning line under both; the TP/SL card sits above them. No Boost (BSE, Intraday, Limit / SL, SME): the Advance options pill as in V1.
@@ -23196,12 +23206,15 @@ import { UsNavProvider } from './nav'
 import { registry } from './registry'
 import { allScreens } from './screens'
 import { orderPads } from './screens/trade/orderPads'
+import { tradeIds } from './screens/trade/ids'
 import { useIndianPad } from './screens/trade/indianPad'
 import { registerOrderPadScreens, useShownOnPadIn } from '../../shared/padMarket'
 import { IN_DETAILS_STATES } from './screens/orders/indianOrders'
 
 /** The preview screens that are order pads (Buy / Sell, every type and state): where the pad switch floats. */
 const ORDER_PAD_SCREEN_IDS = registry.filter((s) => s.figma in orderPads).map((s) => s.id)
+// The order result screens a DASH state can show on: executed (T14) and created (T13).
+const DASH_RESULT_SCREEN_IDS = registry.filter((s) => s.figma === tradeIds.T14 || s.figma === tradeIds.T13).map((s) => s.id)
 registerOrderPadScreens(ORDER_PAD_SCREEN_IDS)
 
 /** Floating-card rule (useFloatShown): only while the pad is the Indian one. */
@@ -23297,7 +23310,35 @@ export const usStocks: Flow = {
       useFloatShown: indianPadOnly,
       quickSwitch: { on: ORDER_PAD_SCREEN_IDS, values: [{ value: 'v1', label: 'Boost V1 · full width', short: 'B1' }, { value: 'v2', label: 'Boost V2 · two cards', short: 'B2' }, { value: 'v3', label: 'Boost V3 · two cards, plain', short: 'B3' }] },
     },
-    { id: 'padPills', group: 'Trade', label: 'Quantity pills (Indian pad)', values: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], default: 'on', floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly },
+    // DASH on the Indian order pad (11 Dec; prod's floating DASH helper above the dock): On (asks for a smart price, Apply →
+    // a Limit order at it, Revert) · Price fails (Retry) · Off.
+    {
+      id: 'padDash',
+      group: 'Trade',
+      label: 'DASH on the pad (Indian)',
+      values: [{ value: 'on', label: 'On' }, { value: 'error', label: 'Price fails (Retry)' }, { value: 'off', label: 'Off' }],
+      default: 'on',
+      floatOn: ORDER_PAD_SCREEN_IDS,
+      useFloatShown: indianPadOnly,
+    },
+    // DASH on the order result (11 Dec, the user, from a dev's note): Off · Applied (the tick flips into DASH, confetti, the
+    // ₹ saved counts up, "Saved using Dash") · Missed ("You could have saved ₹… using DASH" takes turns with the line).
+    // Indian pad, successful orders only.
+    {
+      id: 'resultDash',
+      group: 'Trade',
+      label: 'DASH on the result (Indian)',
+      values: [{ value: 'off', label: 'Off' }, { value: 'applied', label: 'Placed with DASH' }, { value: 'missed', label: 'DASH not used' }],
+      default: 'off',
+      floatOn: DASH_RESULT_SCREEN_IDS,
+      useFloatShown: indianPadOnly,
+      quickSwitch: { on: DASH_RESULT_SCREEN_IDS, values: [{ value: 'off', label: 'No DASH', short: 'D0' }, { value: 'applied', label: 'Placed with DASH', short: 'D1' }, { value: 'missed', label: 'DASH not used', short: 'D2' }] },
+    },
+    // Order pad layout (11 Dec, the user: "the pad looks cluttered"): Classic · Clean — the top bar's TP/SL becomes one
+    // settings button (TP/SL, Validity, Disclosed quantity in one sheet) and Boost a small pill. Indian buy pad.
+    { id: 'padLayout', group: 'Trade', label: 'Order pad layout (Indian)', values: [{ value: 'classic', label: 'Classic' }, { value: 'clean', label: 'Clean · settings sheet' }], default: 'classic', floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly, quickSwitch: { on: ORDER_PAD_SCREEN_IDS, values: [{ value: 'classic', label: 'Classic', short: 'L1' }, { value: 'clean', label: 'Clean', short: 'L2' }] } },
+    { id: 'padPills', group: 'Trade', label: 'Quantity pills (Indian pad)', values: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], default: 'off', // hidden by default (11 Dec, the user)
+      floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly },
     {
       id: 'padStock',
       group: 'Trade',
@@ -41531,7 +41572,7 @@ import { Stack } from '@l3/components/Stack'
 import { Switch } from '@l3/components/Switch'
 import { Card } from '@l3/components/Card'
 import { Tab } from '@l3/components/Tabs'
-import { msDelete, msEdit, msTune } from '@l3/icons/material'
+import { msChevronRight, msDelete, msEdit, msTune } from '@l3/icons/material'
 import { PadCard, padCard } from './PadCard'
 import { lmSwitchArrowVertical } from '@l3/icons/lemonnade'
 import { Reveal } from '../../../../shared/ui/Reveal'
@@ -41557,7 +41598,10 @@ const VALIDITY_HELP: Record<string, string> = {
 /** The pill, or the applied card, plus the sheet. `orderQty`: the shares on the pad now. `validity`: the order's
  *  validity, set in the sheet (none on the sell pad's TP/SL tab). */
 /** `pill`: false when V2's Advance options card (AdvanceCard, beside Boost) opens the sheet instead, through `openRef`. */
-export function DisclosedQtyControl({ orderQty, validity, pill = true, openRef }: { orderQty: number; validity?: ValidityChoice; pill?: boolean; openRef?: MutableRefObject<(() => void) | null> }) {
+/** Clean pad (flow option "Order pad layout"): the sheet is "Order settings" and opens with a TP/SL row (its own sheet). */
+export type SettingsTpsl = { title: string; status: string; onOpen: () => void }
+
+export function DisclosedQtyControl({ orderQty, validity, pill = true, openRef, tpsl }: { orderQty: number; validity?: ValidityChoice; pill?: boolean; openRef?: MutableRefObject<(() => void) | null>; tpsl?: SettingsTpsl }) {
   const [disclosed, setDisclosed] = useState<number | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   if (openRef) openRef.current = () => setSheetOpen(true)
@@ -41590,6 +41634,7 @@ export function DisclosedQtyControl({ orderQty, validity, pill = true, openRef }
           orderQty={orderQty}
           validity={validity}
           disclosed={disclosed}
+          tpsl={tpsl}
           onClose={() => setSheetOpen(false)}
           onApply={(n, v) => { setDisclosed(n); if (v && validity) validity.onChange(v); setSheetOpen(false) }}
         />
@@ -41631,8 +41676,9 @@ function AppliedCard({ label, value, of, error = false, name, onEdit, onRemove }
 
 /** The sheet: Validity (pill tabs, with what the picked one means), then Disclosed quantity behind a switch (the shares
  *  shown, typed or stepped), Apply. */
-function AdvanceOptionsSheet({ open, orderQty, validity, disclosed, onClose, onApply }: {
+function AdvanceOptionsSheet({ open, orderQty, validity, disclosed, tpsl, onClose, onApply }: {
   open: boolean
+  tpsl?: SettingsTpsl
   orderQty: number
   validity?: ValidityChoice
   disclosed: number | null
@@ -41670,7 +41716,7 @@ function AdvanceOptionsSheet({ open, orderQty, validity, disclosed, onClose, onA
       onClose={onClose}
       container={layer}
       aria-labelledby="advance-title"
-      header={<BottomSheetHeader size="sm" heading="Advance options" headingId="advance-title" />}
+      header={<BottomSheetHeader size="sm" heading={tpsl ? 'Order settings' : 'Advance options'} headingId="advance-title" />}
       footer={
         <ButtonGroup aria-label="Advance options">
           <Button size="lg" fullWidth disabled={discloseOn && (value <= 0 || Boolean(error))} onClick={() => onApply(discloseOn ? value : null, pickedValidity)}>Apply</Button>
@@ -41680,6 +41726,18 @@ function AdvanceOptionsSheet({ open, orderQty, validity, disclosed, onClose, onA
       utility={<Reveal show={discloseOn}><Keyboard onKey={type} /></Reveal>}
     >
       <Stack gap="16">
+        {/* Clean pad (11 Dec, the user): TP/SL first — a card like Validity's; it opens the TP/SL sheet in this one's place. */}
+        {tpsl && (
+          <Card padding="none" className={styles.choiceCard} onClick={() => { onClose(); setTimeout(tpsl.onOpen, 250) }} aria-label={`${tpsl.title}. ${tpsl.status}`}>
+            <Stack direction="horizontal" align="center" justify="between" gap="12" className={styles.row}>
+              <Stack gap="04" className={styles.text}>
+                <span className={styles.sectionTitle}>{tpsl.title}</span>
+                <span className={styles.label}>Book profit or cap your loss on this order.</span>
+              </Stack>
+              <span className={styles.swapValue} aria-hidden="true">{tpsl.status}<Icon icon={msChevronRight} size={16} /></span>
+            </Stack>
+          </Card>
+        )}
         {/* Each part in a card (9 Dec, the user). Validity: what the picked one means under the title, and one tap on the
             swap pill moves to the next (Day → Instant → Year, as the order allows), like the pad's old validity pill. */}
         {validity && (() => {
@@ -43260,6 +43318,28 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 
 /* Boost layout V2 (10 Dec, the user): the two cards span the pad's full width, no side margin (the grid and its Stack both stretch). */
 .boostGrid { align-self: stretch; }
+
+
+/* Clean pad: Boost as a small pill (11 Dec, the user: the card looked very big). 32 tall, the chips' size: bolt, "Boost 4x",
+   a small Switch; grey, a green tint when on. The whole pill is the tap target. FLAG (L3 gap): no switch pill in L3. */
+.boostPill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  height: var(--l3-size-32);
+  padding: 0 var(--l3-spacing-06) 0 var(--l3-spacing-12);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-secondary);
+  font: var(--l3-text-label-14);
+  color: var(--l3-content-primary);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .2s ease;
+}
+.boostPill[data-on] { background: color-mix(in srgb, var(--l3-content-accent-success-default) 12%, var(--l3-surface-default)); }
+.boostPillIcon { color: var(--l3-content-accent-success-default); }
+.boostPillX { color: var(--l3-content-accent-success-default); }
 ```
 
 ### `src/flows/us-stocks/screens/trade/OrderPadV2.tsx`
@@ -43293,7 +43373,8 @@ import { Stack } from '@l3/components/Stack'
 import { Icon } from '@l3/components/Icon'
 import { Switch } from '@l3/components/Switch'
 import { Tab, Tabs } from '@l3/components/Tabs'
-import { msAdd, msCandlestickChart, msShare, msStacks } from '@l3/icons/material'
+import { msAdd, msBoltFill, msCandlestickChart, msShare, msStacks, msTune } from '@l3/icons/material'
+import { Badge } from '@l3/components/Badge'
 import { Tooltip } from '@l3/components/Tooltip'
 import { lmAutoTpSl, lmSwitchArrowVertical } from '@l3/icons/lemonnade' // lmAutoTpSl: the V3 / V4 TP/SL button, not a gear (23 Nov, user)
 import { SlGuide } from './SlGuide'
@@ -43317,6 +43398,8 @@ import { percentChips } from './smartChips'
 import { tradeIds } from './ids'
 import { TPSL_INDIA, TPSL_US, TpslControl } from './Tpsl'
 import { AdvanceCard, DisclosedQtyControl } from './DisclosedQty'
+import { PadDash, type PadDashPhase } from './PadDash'
+import { dashCarry, setDashCarry, setDashOrder } from './dashOrder'
 import { SELL_TPSL, useSellTpsl } from './SellTpsl'
 import { FeeBreakdownSheet } from './FeeBreakdown'
 import { CHARGE_FACTOR } from './orderPads'
@@ -43396,7 +43479,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   const symbol = usePadSymbol()
   const india = config.currency === 'inr'
   // Quantity pills on the Indian pad (10 Dec, the user): On, or Off — no pills, and 8 more between the number and the cards under it.
-  const padPills = useFlowOption('us-stocks', 'padPills', 'on')
+  const padPills = useFlowOption('us-stocks', 'padPills', 'off')
   const noPills = india && padPills === 'off'
   // Boost + Advance options layout (10 Dec, the user: the full-width Boost card looked too big): V1 · Boost full width,
   // the Advance options pill under it; V2 · two half-width cards side by side, Boost left, Advance options right; V3 · V2 with plain cards (no gradient).
@@ -43497,6 +43580,10 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   const tpslOpen = useRef<(() => void) | null>(null)
   // V7 (23 Nov, user): the top bar's Stop loss switch; on → the stop loss card in the pad (TpslControl `on`).
   const [slOn, setSlOn] = useState(false)
+  // Clean pad (flow option "Order pad layout", 11 Dec, the user: "the pad looks cluttered"): the top bar's TP/SL switch
+  // becomes a settings button that opens one "Order settings" sheet — TP/SL, Validity, Disclosed quantity — and Boost is a
+  // small pill, not a card. Indian buy pad only (the sell pad's TP/SL is a tab).
+  const cleanPad = useFlowOption('us-stocks', 'padLayout', 'classic') === 'clean' && india && !sellTpslPad
   // Turning it on (24 Nov, user): the keypad closes (the card would sit behind the dock), and the first time the guide
   // (SlGuide) lights the new stop loss card, which the user must tap to set it.
   const [slGuide, setSlGuide] = useState(false)
@@ -43512,10 +43599,14 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   }
   // The unit the field is showing; `value` is always kept in the config's own unit (config.mode).
   // Indian stocks open on shares; the Amount / Shares switch turns it to ₹ (9 Dec, the user; was shares only).
+  // DASH's Apply opens the Limit pad at DASH's price with the same quantity (read once, then cleared).
+  const [dashFrom] = useState(() => (india && config.type === 'limit' ? dashCarry() : null))
+  useEffect(() => { if (dashFrom) setDashCarry(null) }, [dashFrom])
   const [mode, setMode] = useState<PadMode>(india ? 'shares' : config.mode)
-  const [value, setValue] = useState(config.value)
-  const [amountText, setAmountText] = useState(config.value ? String(Number(config.value.toFixed(4))) : '')
-  const [pcts, setPcts] = useState(() => (config.prices ?? []).map((price) => price.pct))
+  // `value` is in the config's unit: shares, or ₹ (then the shares × DASH's price, a hair over so it floors to the count).
+  const [value, setValue] = useState(dashFrom ? (config.mode === 'amount' ? dashFrom.qty * al(config.stock.price, dashFrom.pct) + 0.001 : dashFrom.qty) : config.value)
+  const [amountText, setAmountText] = useState(dashFrom ? String(dashFrom.qty) : config.value ? String(Number(config.value.toFixed(4))) : '')
+  const [pcts, setPcts] = useState(() => (config.prices ?? []).map((price, i, all) => (dashFrom && i === all.length - 1 ? dashFrom.pct : price.pct)))
   // The field the keypad types into: the amount, or a price card (its index). Tapping a field picks it; the blue caret
   // shows on that one. A typed price is kept as text while you type and sets its % (the Stepper follows).
   const [active, setActive] = useState<'amount' | number>('amount')
@@ -43596,6 +43687,55 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   // Indian pad: the button says how many shares it places, "Buy 22 QTY" (27 Nov, user: the number typed had no label).
   // 9 Dec, the user: the quantity shows in the amount mode too (the whole shares the amount buys).
   const orderShares = mode === 'shares' ? Number(amountText) : Math.floor(tpslOrder.qty)
+  // DASH (11 Dec; prod's order_pad_dash.dart, PadDash.tsx): a floating helper above the dock on the Indian pad that offers
+  // a cheaper limit price. Shown on a new Buy order (not the sell pad's TP/SL tab, not with the stop loss switch on, not on
+  // SME stocks): on Market, and on Limit only once a DASH price is applied. Flow option "DASH on the pad": On · Error
+  // (the price never comes: Retry) · Off.
+  const dashOption = useFlowOption('us-stocks', 'padDash', 'on')
+  const padMarketNow = usePadMarket()
+  const [dashPhase, setDashPhase] = useState<PadDashPhase>(dashFrom ? 'applied' : padMarketNow.queued ? 'amo' : 'intro')
+  const [dashHidden, setDashHidden] = useState(false)
+  const dashShown = dashOption !== 'off' && india && config.side === 'buy' && !sellTpslTab && !slOn && lot === 1 && !dashHidden &&
+    (config.type === 'market' || (config.type === 'limit' && dashPhase === 'applied'))
+  const dashTimer = useRef(0)
+  useEffect(() => () => clearTimeout(dashTimer.current), [])
+  // Asking DASH: "Getting a smart price for you", then the price (or, on the Error setting, Retry). Sample: 1.2 s.
+  const askDash = () => {
+    if (padMarketNow.queued) return
+    clearTimeout(dashTimer.current)
+    setDashPhase('loading')
+    dashTimer.current = window.setTimeout(() => setDashPhase(dashOption === 'error' ? 'error' : 'suggest'), 1200)
+  }
+  // DASH's price: 0.4% under the market price, on the 0.05 tick (sample; prod gets it from DASH's analysis). The saving is
+  // on the whole quantity, × the leverage with Boost on (prod: × the stock's MTF multiplier).
+  const dashPrice = dashFrom ? al(config.stock.price, dashFrom.pct) : Math.floor(config.stock.price * 0.996 * 20) / 20
+  const dashSavings = dashFrom ? dashFrom.saved : Math.max(0, (config.stock.price - dashPrice) * orderShares * (boosted ? LEVERAGE : 1))
+  // A quantity over 1 on open: DASH asks by itself after 200 ms (prod).
+  useEffect(() => {
+    if (!dashShown || dashPhase !== 'intro' || orderShares <= 1) return
+    const timer = setTimeout(askDash, 200)
+    return () => clearTimeout(timer)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // Closing the keypad with a quantity: DASH checks for a price (prod).
+  useEffect(() => {
+    if (!keypad && dashShown && dashPhase === 'intro' && orderShares > 0) askDash()
+  }, [keypad]) // eslint-disable-line react-hooks/exhaustive-deps
+  // The quantity changed after a price came: ask again (the saving changes with it).
+  useEffect(() => {
+    if (dashPhase === 'suggest' && orderShares <= 0) setDashPhase('intro')
+  }, [orderShares]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Apply: a Limit order at DASH's price, same quantity. Revert: back to Market.
+  const applyDash = () => {
+    const target = config.to?.limit
+    if (!target) return
+    setDashCarry({ pct: (dashPrice / config.stock.price - 1) * 100, qty: orderShares, saved: dashSavings })
+    keypadOnSwitch = keypadRef.current
+    leaveTo(target)
+  }
+  const revertDash = () => {
+    const target = config.to?.market
+    if (target) { keypadOnSwitch = keypadRef.current; leaveTo(target) }
+  }
   const ctaQty = india && !short && orderShares > 0 ? orderShares.toLocaleString('en-IN') : undefined
   // Nothing entered (amount or shares at 0): Buy / Sell is disabled until there is (20 Nov, the user's call). Only the
   // button that places the order: Add money (an empty wallet) stays live.
@@ -43605,7 +43745,12 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
     : (placesOrder && !(value > 0)) || (typeof config.cta.disabled === 'function' ? config.cta.disabled(derived) : config.cta.disabled)
   const goTo = (key: keyof NonNullable<OrderPadConfig['to']>) => (config.to?.[key] ? () => go(config.to![key]!) : undefined)
   // Indian pad: Add money is the ₹ one (the first-deposit offer before any money; 9 Dec), not the US wallet's.
-  const onCta = kycGate ? () => go('kyc-01') : short ? () => go(india ? (newUser ? 'deposit-28' : 'deposit-09') : ADD_MONEY) : goTo('cta')
+  const placeOrder = goTo('cta')
+  const onCta = kycGate ? () => go('kyc-01') : short ? () => go(india ? (newUser ? 'deposit-28' : 'deposit-09') : ADD_MONEY) : placeOrder && (() => {
+    // Placed at DASH's price: the result page shows the DASH success (OrderResultV2), with this saving.
+    setDashOrder(dashShown && dashPhase === 'applied' ? { saved: dashSavings } : null)
+    placeOrder()
+  })
   // Buying more than the balance covers, with some balance (27 Nov, user; the live Indian pad): the dock splits into
   // "Buy <what the balance buys>" (secondary, places that smaller order) and Add money (brand). Shares on the Indian pad
   // and in the shares mode ("Buy 356 qty"); the amount in the amount mode ("Buy $412.30"). Nothing affordable → Add money alone.
@@ -43754,7 +43899,21 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
       // Indian pad: the exchange switch (NSE ⇄ BSE), as the production pad's top right.
       // TP/SL card V4: the settings button (opens the TP/SL sheet) at the right, on both pads; the Indian pad's NSE ⇄ BSE left of it.
       actions={
-        tpslCard === 'v7' ? (
+        cleanPad ? (
+          // Clean pad: one settings button (tune, L3 tertiary small, icon only) — TP/SL, Validity, Disclosed quantity in one
+          // sheet. A dot when something there is set away from its default. NSE ⇄ BSE stays where the TP/SL card puts it.
+          <>
+            {tpslCard !== 'v7' && tpslCard !== 'v4' && exchangeSwitch}
+            {tpslCard === 'v4' && exchangeSwitch}
+            <Button
+              size="sm"
+              variant="tertiary"
+              aria-label="Order settings: TP/SL, validity, disclosed quantity"
+              iconLeft={<Badge dot={tpslSet || (validityOn && validityValue !== validityDefault)} color="discover" label="Changed from default"><Icon icon={msTune} size={16} /></Badge>}
+              onClick={() => advanceOpen.current?.()}
+            />
+          </>
+        ) : tpslCard === 'v7' ? (
           // V7 (23 Nov, user): V4's top bar with a labelled L3 Switch in place of the settings button.
           <>
             {/* The whole pill (text, switch and the room round them) is the tap target (24 Nov, user). Not on the
@@ -43824,7 +43983,9 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
     </div>
   ) : (
     <div className={styles.dock}>
-      <Reveal show={Boolean(note)}><p className={styles.note}>{note}</p></Reveal>
+      {dashShown && <PadDash phase={dashPhase} savings={dashSavings} price={dashPrice} onAsk={askDash} onApply={applyDash} onRevert={revertDash} onRetry={askDash} />}
+      {/* Indian pad: the market note ("NSE is open till 3:30 PM") hides while the keypad is up (11 Dec, the user). */}
+      <Reveal show={Boolean(note) && !(india && keypad)}><p className={styles.note}>{note}</p></Reveal>
       <Stack gap="12" className={styles.dockBody}>
         <Stack direction="horizontal" justify="between" align="center" className={styles.funds}>
           <span><span className={styles.muted}>{config.availLabel === 'Avail.' ? 'Balance:' : config.availLabel}</span> <strong><PadAmount text={avail} /></strong></span>
@@ -44270,8 +44431,20 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
           </Reveal>
           {/* Indian pad, Delivery Market on NSE only (production: "Boost returns by 4X"; leverage is MTF, which BSE doesn't
               have): Minted's leverage card (Enable leverage upto 2x / 3x / 4x). */}
-          <Reveal show={boostShown && boostLayout === 'v1'} space="16" align="center">
+          <Reveal show={boostShown && boostLayout === 'v1' && !cleanPad} space="16" align="center">
             <LeverageCard on={boostOn} onChange={setBoostOn} />
+          </Reveal>
+          {/* Clean pad: Boost as a small pill — bolt, "Boost 4x", a small Switch; the whole pill toggles it. With it on, the
+              warning line (opens the explainer) under it. */}
+          <Reveal show={boostShown && cleanPad} space="16" align="center">
+            <Stack gap="08" align="center">
+              <label className={styles.boostPill} data-on={boostOn || undefined} onPointerDown={(e) => e.preventDefault()}>
+                <Icon icon={msBoltFill} size={16} className={styles.boostPillIcon} />
+                <span>Boost <span className={styles.boostPillX}>{`${LEVERAGE}x`}</span></span>
+                <Switch size="sm" checked={boostOn} onChange={(e) => setBoostOn(e.target.checked)} aria-label={`Boost returns by ${LEVERAGE}x`} />
+              </label>
+              <Reveal show={boostOn} align="center"><LeverageInfo /></Reveal>
+            </Stack>
           </Reveal>
           {/* Price cards (flow option "Price cards"): one card holding every price, a line between (merged, the default),
               or a card per price (separate, the earlier design, kept for A/B). */}
@@ -44288,14 +44461,15 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
             features={padVersion === 'india' ? TPSL_INDIA : TPSL_US}
             fractional={tpslFractional}
             openRef={tpslOpen}
-            on={tpslCard === 'v7' ? slOn : undefined}
+            on={tpslCard === 'v7' && !cleanPad ? slOn : undefined}
+            settingsOnly={cleanPad}
             onOnChange={setSlOn}
             blockRef={tpslBlock}
             onSetChange={setTpslSet}
           />
           {/* V2 (10 Dec, the user): Boost and Advance options as two equal cards, under the TP/SL card (the user's call) in an L3 Grid; with Boost on, its warning
               line under them. Where there's no Boost (BSE, Intraday, Limit / SL, SME) the Advance options pill stays as in V1. */}
-          <Reveal show={boostShown && boostLayout !== 'v1'} space="16" align="center">
+          <Reveal show={boostShown && boostLayout !== 'v1' && !cleanPad} space="16" align="center">
             <Stack gap="12" align="center" className={styles.boostGrid}>
               <Grid columns={2} gap="12" className={styles.boostGrid}>
                 <LeverageCard layout="tile" plain={boostLayout === 'v3'} on={boostOn} onChange={setBoostOn} />
@@ -44306,7 +44480,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
           </Reveal>
           {/* Indian pad, Buy and Sell (Sell 27 Nov; Buy too 1 Dec, the user): "Advance options" at the far bottom, under the
               prices and TP/SL → Disclosed quantity (DisclosedQty.tsx): the sheet, then an applied card in the pill's place. */}
-          {india && <DisclosedQtyControl pill={!(boostShown && boostLayout !== 'v1')} openRef={advanceOpen} orderQty={Math.floor(tpslOrder.qty)} validity={validityOn ? { label: validityLabel, value: validityValue, defaultValue: validityDefault, options: validityOptions, onChange: setValidity } : undefined} />}
+          {india && <DisclosedQtyControl pill={!cleanPad && !(boostShown && boostLayout !== 'v1')} tpsl={cleanPad ? { title: TPSL_INDIA.title, status: tpslSet ? 'Set' : 'Off', onOpen: () => tpslOpen.current?.() } : undefined} openRef={advanceOpen} orderQty={Math.floor(tpslOrder.qty)} validity={validityOn ? { label: validityLabel, value: validityValue, defaultValue: validityDefault, options: validityOptions, onChange: setValidity } : undefined} />}
         </Stack>
           </Stack>
         )}
@@ -44579,6 +44753,50 @@ function OrderResultV1({ config }: { config: OrderResultConfig }) {
 @media (prefers-reduced-motion: reduce) {
   .page *, .dock, .swap { animation: none !important; }
 }
+
+/* ---- DASH on the result (11 Dec, the user; prod's order_pad_feedback_page.dart, rebuilt in CSS) ---- */
+/* The badge flips about its vertical axis (0.8 s): the tick turns edge-on, the DASH orb comes round in its place. */
+.flipBox { position: relative; display: grid; place-items: center; width: var(--l3-size-80); height: var(--l3-size-80); perspective: 400px; }
+.flipFace { display: grid; place-items: center; width: 100%; height: 100%; }
+.flipBox[data-flip='flipping'] .flipFace { animation: flipOut .4s ease-in both; }
+.flipBox[data-flip='orb'] .flipFace { animation: flipIn .4s ease-out both; }
+@keyframes flipOut { to { transform: rotateY(90deg); } }
+@keyframes flipIn { from { transform: rotateY(-90deg); } to { transform: none; } }
+.dashOrb { display: grid; place-items: center; }
+
+/* Confetti: pieces flung out from the badge's centre once, then falling and fading. Colours: the DASH palette and L3's
+   success accent. FLAG (L3 gap): no celebration effect in L3. */
+.confetti { position: absolute; inset: 50% auto auto 50%; width: 0; height: 0; pointer-events: none; }
+.piece {
+  position: absolute;
+  width: var(--l3-spacing-06);
+  height: var(--l3-spacing-10);
+  border-radius: 1px;
+  background: var(--app-dash-glow-1);
+  transform: rotate(var(--a)) translateY(0);
+  opacity: 0;
+  animation: confetti 1.1s cubic-bezier(.15, .7, .3, 1) both;
+}
+.piece[data-c='1'] { background: var(--l3-content-accent-success-default); }
+.piece[data-c='2'] { background: var(--app-dash-glow-3); }
+@keyframes confetti {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(0) rotate(0); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) rotate(220deg); }
+}
+
+/* A text slot that swaps: the first item slides down and out, the second slides up into its place (prod's
+   _AnimatedTextSection, 50 px). The slot keeps the first item's height. */
+.slot { position: relative; display: grid; justify-items: center; overflow: hidden; }
+.slot > * { grid-area: 1 / 1; transition: transform .8s ease-in-out, opacity .8s ease-in-out; }
+.slotIn { transform: translateY(100%); opacity: 0; }
+.slot[data-swapped] > .slotOut { transform: translateY(100%); opacity: 0; }
+.slot[data-swapped] > .slotIn { transform: none; opacity: 1; }
+.savedTag { font-variant-numeric: tabular-nums; }
+.savedLine { margin: 0; font: var(--l3-text-label-14); color: var(--l3-content-accent-success-default); }
+@media (prefers-reduced-motion: reduce) {
+  .slot > *, .flipFace, .piece { transition: none; animation: none !important; }
+}
 ```
 
 ### `src/flows/us-stocks/screens/trade/OrderResultV2.tsx`
@@ -44610,7 +44828,10 @@ import { Actionbar } from '@l3/components/Actionbar'
 import { KeyValueList, KeyValueRow } from '@l3/components/KeyValueList'
 import { Section } from '@l3/components/Section'
 import { Stack } from '@l3/components/Stack'
+import { Tag } from '@l3/components/Tag'
 import { Phone } from '../../components/Phone'
+import { DashOrb } from '../../../../shared/ui/dash/DashOrb'
+import { useFlowOption } from '../../../../shared/prototype'
 import { useUsNav } from '../../nav'
 import { Usd } from '../../../../shared/money'
 import { currentStock } from '../../data'
@@ -44618,7 +44839,8 @@ import { forCurrentStock } from './format'
 import { tradeIds } from './ids'
 import { OrderLoader, ResultBadge, type LoaderPhase } from './OrderLoader'
 import { orderResults } from './orderResults'
-import { useOrderRejected, useProcessingAnimation } from './version'
+import { useOrderRejected, useProcessingAnimation, usePadVersion } from './version'
+import { dashOrder } from './dashOrder'
 import { marketResultNote, usePadMarket } from './marketNotes'
 import type { OrderResultConfig } from './types'
 import styles from './OrderResultV2.module.css'
@@ -44663,6 +44885,49 @@ function useTimeline(steps: [number, () => void][], active: boolean) {
     const timers = ref.current.map(([ms], i) => setTimeout(() => ref.current[i][1](), ms))
     return () => timers.forEach(clearTimeout)
   }, [active])
+}
+
+/** DASH on the result (11 Dec, the user, after a dev's note: the live feedback page has it, the new one didn't). Prod's
+ *  order_pad_feedback_page.dart, rebuilt in CSS (no Lottie player here; the user's call):
+ *  · applied — the order was placed with DASH's price: 1 s in, the tick flips (0.8 s) into the DASH orb, a confetti burst
+ *    goes off behind it, "Order Executed" slides out for the ₹ saved (a green tag counting up over 1 s, 0.3 s after the
+ *    flip) and the line under it slides out for "Saved using Dash".
+ *  · missed — DASH was on for the stock but not used: the line under the heading alternates with "You could have saved
+ *    ₹… using DASH"; no flip.
+ *  Indian pad only, on a successful order. Sample saving; the app reads it from the order (ordersDash). */
+const DASH_SAVED = 18.75
+const DASH = { flip: 1000, flipFor: 800, count: 300, countFor: 1000, swapEvery: 2600 }
+const inr2 = (n: number) => `₹${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+
+/** Counts 0 → value over `ms` once `start` turns true (ease-out). */
+function useCountUp(value: number, ms: number, start: boolean) {
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    if (!start) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(value); return }
+    let frame = 0
+    const t0 = performance.now()
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / ms)
+      setN(value * (1 - (1 - p) ** 3))
+      if (p < 1) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [value, ms, start])
+  return n
+}
+
+/** Confetti: 18 small pieces in the DASH and L3 accent colours, flung out from behind the badge once. FLAG (L3 gap):
+ *  L3 has no celebration effect; prod plays a Lottie (reverse_confetti.json). */
+function DashConfetti() {
+  return (
+    <span className={styles.confetti} aria-hidden="true">
+      {Array.from({ length: 18 }, (_, i) => (
+        <span key={i} className={styles.piece} data-c={i % 3} style={{ '--a': `${i * 20 + (i % 3) * 7}deg`, '--d': `${56 + (i % 4) * 14}px` } as CSSProperties} />
+      ))}
+    </span>
+  )
 }
 
 export function OrderProcessingV2({ config, backdrop }: { config: OrderResultConfig; backdrop?: boolean }) {
@@ -44760,6 +45025,35 @@ export function OrderResultV2({ config }: { config: OrderResultConfig }) {
     return () => clearTimeout(timer)
   }, [enter])
 
+  // DASH on this order (flow option "DASH on the result"), Indian pad, success only.
+  const dashOption = useFlowOption('us-stocks', 'resultDash', 'off')
+  const india = usePadVersion() === 'india'
+  // An order placed from the pad with DASH's price applied shows "Placed with DASH" with its own saving, whatever the option.
+  const [placed] = useState(dashOrder)
+  const dash = india && outcome === 'success' ? (placed ? 'applied' : dashOption) : 'off'
+  const dashSaved = placed?.saved ?? DASH_SAVED
+  const [flip, setFlip] = useState<'tick' | 'flipping' | 'orb'>('tick')
+  const [counting, setCounting] = useState(false)
+  const [missedAlt, setMissedAlt] = useState(false)
+  // Starts once the page's entrance has played (prod: 1 s after the page shows; here the summary is still rising then).
+  useEffect(() => {
+    if (dash !== 'applied') { setFlip('tick'); setCounting(false); return }
+    if (entering) return
+    const timers = [
+      setTimeout(() => setFlip('flipping'), DASH.flip),
+      setTimeout(() => setFlip('orb'), DASH.flip + DASH.flipFor / 2),
+      setTimeout(() => setCounting(true), DASH.flip + DASH.flipFor + DASH.count),
+    ]
+    return () => timers.forEach(clearTimeout)
+  }, [dash, entering])
+  useEffect(() => {
+    if (dash !== 'missed') { setMissedAlt(false); return }
+    const timer = setInterval(() => setMissedAlt((v) => !v), DASH.swapEvery)
+    return () => clearInterval(timer)
+  }, [dash])
+  const saved = useCountUp(dashSaved, DASH.countFor, counting)
+  const swapped = dash === 'applied' && flip !== 'tick' // the texts slide with the flip, as prod's
+
   const footer = config.actions?.length ? (
     <div className={styles.dock}>
       <ButtonGroup direction="horizontal" aria-label="Order result">
@@ -44788,12 +45082,35 @@ export function OrderResultV2({ config }: { config: OrderResultConfig }) {
       >
         <div ref={measure} className={styles.summary}>
           <Stack align="center" gap="16">
-            <ResultBadge outcome={outcome} className={styles.badge} />
+            {dash === 'applied' ? (
+              <span className={styles.flipBox} data-flip={flip}>
+                {flip === 'orb' && <DashConfetti />}
+                <span className={styles.flipFace}>
+                  {flip === 'orb' ? <span className={styles.dashOrb}><DashOrb size="md" halo={false} /></span> : <ResultBadge outcome={outcome} className={styles.badge} />}
+                </span>
+              </span>
+            ) : (
+              <ResultBadge outcome={outcome} className={styles.badge} />
+            )}
             <Stack align="center" gap="08" className={styles.lines}>
               {side && <p className={[styles.side, styles.in].join(' ')} style={{ '--i': 0 } as CSSProperties}>{side}</p>}
-              <h1 className={[styles.heading, styles.in].join(' ')} style={{ '--i': 1 } as CSSProperties}>{headingOf(config.title)}</h1>
+              {/* DASH applied: the heading slides down and out, the ₹ saved (a green tag) slides up into its place. */}
+              <span className={[styles.slot, styles.in].join(' ')} data-swapped={swapped || undefined} style={{ '--i': 1 } as CSSProperties}>
+                <h1 className={[styles.heading, styles.slotOut].join(' ')}>{headingOf(config.title)}</h1>
+                {dash === 'applied' && (
+                  <span className={styles.slotIn} aria-live="polite">
+                    <Tag color="success" variant="tertiary" size="lg" className={styles.savedTag}>{inr2(saved)}</Tag>
+                  </span>
+                )}
+              </span>
               <span className={[styles.rule, styles.in].join(' ')} style={{ '--i': 2 } as CSSProperties} aria-hidden="true" />
-              <p className={[styles.line, styles.in].join(' ')} style={{ '--i': 3 } as CSSProperties}>{forCurrentStock(config.description)}</p>
+              {/* DASH applied: "Saved using Dash" slides up in place of the line. Missed: the line and "You could have saved"
+                  take turns. */}
+              <span className={[styles.slot, styles.in].join(' ')} data-swapped={swapped || missedAlt || undefined} style={{ '--i': 3 } as CSSProperties}>
+                <p className={[styles.line, styles.slotOut].join(' ')}>{forCurrentStock(config.description)}</p>
+                {dash === 'applied' && <p className={[styles.savedLine, styles.slotIn].join(' ')}>Saved using Dash</p>}
+                {dash === 'missed' && <p className={[styles.line, styles.slotIn].join(' ')}>You could have saved {inr2(dashSaved)} using DASH</p>}
+              </span>
             </Stack>
           </Stack>
         </div>
@@ -44933,6 +45250,263 @@ export function PadCardTile({ icon, tone }: { icon: IconProps['icon']; tone: 'su
 
 /** Class names for the head row (a div or a <label>, so the caller picks the tap target) and its title. */
 export const padCard = { head: styles.head, title: styles.title, compact: styles.compact, compactIcon: styles.compactIcon, compactTitle: styles.compactTitle, fill: styles.cardFill }
+```
+
+### `src/flows/us-stocks/screens/trade/PadDash.module.css`
+
+```css
+/* DASH on the Indian order pad (PadDash.tsx): at the top of the dock, 12 above the funds line, 16 from the sides. In the
+   dock rather than over the page (prod floats it over the page's end), so it never covers a field. The orb at the bar's
+   bottom left, the bar beside it. */
+.dash {
+  /* 12 under it, above the dock's funds line (11 Dec, the user: it sat right on the dock). */
+  padding: var(--l3-spacing-12) var(--l3-spacing-16);
+  display: flex;
+  align-items: center; /* the orb and the bar centred on each other (11 Dec, the user) */
+  gap: 0; /* the bubble's tail reaches the orb */
+  isolation: isolate; /* the bubble's edge and glow (z-index -1, -2) sit behind its white fill, inside this row */
+  animation: dashIn .3s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes dashIn { from { opacity: 0; transform: translateY(var(--l3-spacing-08)); } }
+
+/* The orb (32): a plain button. On Apply it lifts and grows (prod: up and right, scale 1 → 1.5, elastic, 1 s). */
+.orb {
+  flex: none;
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  /* 44 (11 Dec, the user: 12 bigger than 32). FLAG: no L3 size 44 — 40 + 4. */
+  --pad-dash-orb: calc(var(--l3-size-40) + var(--l3-spacing-04));
+  width: var(--pad-dash-orb);
+  /* 70% of it, coming out of the screen's left edge (11 Dec, the user: the full orb took too much room; half was too little). */
+  margin-left: calc(-1 * var(--l3-spacing-16) - var(--pad-dash-orb) * .3);
+  transition: transform 1s cubic-bezier(.34, 1.56, .64, 1);
+  transform-origin: center;
+}
+.orb.orb > span { --orb-box: var(--pad-dash-orb); } /* beats DashOrb's own size 'sm' (32) */
+.dash[data-phase='applied'] .orb { transform: scale(1.2); } /* grows in place on Apply, still centred on the bar */
+
+/* The bar: prod's DASH bubble (order_pad_dash_footer_dash_apply_button_widget.dart, 11 Dec, the user: "ours looks very
+   plain"). A white speech bubble (radius 16) with a tail at its left middle pointing at the orb; its edge is a sweep of
+   orange → green → yellow at half strength with a soft glow, 2 wide and turning every 4 s while DASH suggests a price
+   (Apply), 1 wide and still otherwise. FLAG (L3 gap): no AI accent, gradient edge or bubble shape in L3 — local tokens
+   (--app-dash-sweep-*). */
+@property --dash-sweep { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.bar {
+  --sweep: conic-gradient(from var(--dash-sweep), var(--app-dash-sweep-orange), var(--app-dash-sweep-green) 35%, var(--app-dash-sweep-yellow) 70%, var(--app-dash-sweep-orange));
+  --edge: 1px;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  min-height: var(--l3-size-48);
+  margin-left: var(--l3-spacing-14); /* room for the tail */
+  padding: var(--l3-spacing-08) var(--l3-spacing-20) var(--l3-spacing-08) var(--l3-spacing-12);
+  box-sizing: border-box;
+  border-radius: var(--l3-radius-16);
+  background: var(--l3-surface-default);
+  animation: sweep var(--app-dash-sweep-turn) linear infinite paused;
+}
+.bar[data-live] { --edge: 2px; animation-play-state: running; }
+@keyframes sweep { to { --dash-sweep: 360deg; } }
+/* The edge: the sweep, cut to a ring of --edge (mask), at half strength (prod: opacity .5). */
+.bar::before,
+.bar::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--edge));
+  z-index: -1;
+  border-radius: calc(var(--l3-radius-16) + var(--edge));
+  background: var(--sweep);
+  animation: inherit;
+  pointer-events: none;
+}
+.bar::before {
+  padding: var(--edge);
+  opacity: .5;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* The glow: the same sweep, blurred, under the bubble (prod's backdrop blur over the ring). */
+.bar::after {
+  z-index: -2;
+  opacity: .5;
+  filter: blur(var(--l3-spacing-08));
+}
+
+/* The tail: white, edged with the sweep's green → yellow at half strength (the ring passes behind it). */
+.tail {
+  position: absolute;
+  top: 50%;
+  /* Its ends sit on the edge ring's centre line (half the edge outside the bubble), on the straight part of the bubble's
+     side: 16 tall, so they never reach the corners' curve (radius 16 on a 48 bubble leaves 16 straight). */
+  left: calc(-1 * var(--l3-spacing-14) - var(--edge) / 2);
+  width: var(--l3-spacing-16);
+  height: var(--l3-spacing-16);
+  transform: translateY(-50%);
+  overflow: visible;
+  pointer-events: none;
+}
+.tailFill { fill: var(--l3-surface-default); }
+.tailEdge {
+  fill: none;
+  stroke: color-mix(in srgb, var(--app-dash-sweep-green) 40%, var(--app-dash-sweep-yellow)); /* the ring's colour where it meets it */
+  stroke-opacity: .5;
+  stroke-width: var(--edge);
+  vector-effect: non-scaling-stroke;
+}
+
+.message {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: var(--l3-text-heading-14); /* prod: bodySmall, bold */
+  color: var(--l3-content-primary);
+}
+/* Loading: the line breathes while DASH works. */
+.message[data-loading] { animation: breathe 1.2s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .5; } }
+
+/* Apply / Retry: filled yellow-green → green, no edge (prod). Revert: a green → yellow-green edge on white. */
+.action.action {
+  flex: none;
+  --btn-border: transparent;
+  border: 1px solid transparent; /* 1px: Revert's edge (clear on Apply) */
+  border-radius: var(--l3-radius-08);
+  font-weight: var(--l3-text-heading-14-weight);
+  color: var(--l3-content-primary);
+}
+.action[data-kind='apply'] {
+  background: linear-gradient(90deg, var(--app-dash-apply-1), var(--app-dash-apply-2), var(--app-dash-apply-3)) border-box;
+}
+.action[data-kind='revert'] {
+  background:
+    linear-gradient(var(--l3-surface-default), var(--l3-surface-default)) padding-box,
+    linear-gradient(90deg, var(--app-dash-revert-1), var(--app-dash-revert-2)) border-box;
+}
+
+/* ✕ floats on the bar's top-right corner, half on the card and half outside (11 Dec, the user). Its 32 touch area (the
+   ::before) is centred on the corner, so it reaches 16 into the bar — and Apply ends 20 in from the bar's right edge,
+   so the two touch areas stay 4 apart. */
+.close {
+  position: absolute;
+  top: calc(-1 * var(--l3-spacing-10));
+  right: calc(-1 * var(--l3-spacing-10));
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-20);
+  height: var(--l3-size-20);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-content-tertiary); /* prod: a grey disc (black03) with a white cross */
+  color: var(--l3-static-white);
+  cursor: pointer;
+}
+.close::before { content: ''; position: absolute; inset: calc(-1 * var(--l3-spacing-06)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dash, .message, .orb, .bar, .bar::before, .bar::after { animation: none; transition: none; }
+}
+
+/* ✕ folded the bar away: only the orb stays at the edge (tap it to bring the bar back); the row keeps the bar's height so
+   the dock doesn't jump. */
+.dash[data-closed] { min-height: calc(var(--l3-size-48) + var(--l3-spacing-24)); box-sizing: border-box; }
+.bar[hidden] { display: none; }
+```
+
+### `src/flows/us-stocks/screens/trade/PadDash.tsx`
+
+```tsx
+// DASH on the Indian order pad (11 Dec, the user, via the fork: "add prod's floating DASH widget"). Production:
+// lib/features/order_pad/presentation/widgets/order_pad_dash.dart, placed by order_pad_page.dart `_buildBottomOverlay`.
+// A floating overlay just above the dock: the DASH orb on the left, a message bar beside it with one button, a small ✕
+// at the bar's top right. The pad (OrderPadV2) owns the state; this draws it.
+//
+// States (copy from prod's intl_en.arb; the intro and AMO lines are server-sent in prod, sample text here):
+//   intro    — the intro line, no button; tapping the orb asks for a price
+//   loading  — "Getting a smart price for you"
+//   suggest  — "Save ₹{savings} with limit order at ₹{price}" · Apply (→ a Limit order at that price)
+//   applied  — "₹{savings} savings applied!" · Revert (Limit tab, only once a DASH price is applied)
+//   error    — "It's taking longer to get smart price" · Retry
+//   amo      — market closed and DASH AMO off: the AMO intro line, no button
+// On Apply the orb grows in place (1 → 1.2, a springy 1 s; prod lifts it and plays a wave Lottie). ✕ hides the bar only;
+// the orb stays, half out of the left edge, and a tap on it brings the bar back.
+// The look is the DASH strip of the Indian order cards (InOrderCard): a soft lime tint with a green edge.
+// FLAG (L3 gap): no AI / DASH accent family or floating assistant bar in L3; the bar, its gradient edge and the orb lift
+// are local. FLAG: copy hard-coded like the rest of the pad.
+import { useState } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { msClose } from '@l3/icons/material'
+import { DashOrb } from '../../../../shared/ui/dash/DashOrb'
+import styles from './PadDash.module.css'
+
+export type PadDashPhase = 'intro' | 'loading' | 'suggest' | 'applied' | 'error' | 'amo'
+
+/** Sample server lines (prod: userPreferences.dashIntroMessage / orderPadDashAMOIntroMessage). */
+export const DASH_INTRO = 'Tap DASH for a smarter limit price'
+export const DASH_AMO = 'DASH finds you a smart price once the market opens'
+
+const inr2 = (n: number) => `₹${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+
+export function PadDash({ phase, savings, price, onAsk, onApply, onRevert, onRetry, onClose }: {
+  phase: PadDashPhase
+  /** The ₹ the DASH price saves on the whole order (× the leverage when Boost is on). */
+  savings: number
+  /** DASH's limit price. */
+  price: number
+  onAsk: () => void
+  onApply: () => void
+  onRevert: () => void
+  onRetry: () => void
+  /** Called when ✕ folds the bar away (the orb stays). */
+  onClose?: () => void
+}) {
+  // ✕ hides the bar only; the orb stays at the edge and a tap on it brings the bar back (11 Dec, the user).
+  const [open, setOpen] = useState(true)
+  const onOrb = () => {
+    if (!open) { setOpen(true); return }
+    if (phase === 'intro' || phase === 'error') onAsk()
+  }
+  const message =
+    phase === 'loading' ? 'Getting a smart price for you'
+      : phase === 'suggest' ? `Save ${inr2(savings)} with limit order at ${inr2(price)}`
+        : phase === 'applied' ? `${inr2(savings)} savings applied!`
+          : phase === 'error' ? 'It’s taking longer to get smart price'
+            : phase === 'amo' ? DASH_AMO
+              : DASH_INTRO
+  const action = phase === 'suggest' ? { label: 'Apply', onClick: onApply }
+    : phase === 'applied' ? { label: 'Revert', onClick: onRevert }
+      : phase === 'error' ? { label: 'Retry', onClick: onRetry }
+        : null
+  // Pointer-down kept off the amount field, so the keypad stays on it (as the pad's cards).
+  return (
+    <div className={styles.dash} data-phase={phase} data-closed={!open || undefined} onPointerDown={(e) => e.preventDefault()}>
+      <button type="button" className={styles.orb} aria-label={open ? 'Ask DASH for a smart price' : 'Show DASH'} aria-expanded={open} onClick={onOrb}>
+        <DashOrb size="sm" halo={false} />
+      </button>
+      <div className={styles.bar} role="status" aria-live="polite" hidden={!open} data-live={phase === 'suggest' || undefined}>
+        {/* The speech-bubble tail pointing at the orb (prod's _DashFooterClipper notch). */}
+        <svg className={styles.tail} viewBox="0 0 16 16" aria-hidden="true" preserveAspectRatio="none">
+          {/* x 14 sits on the bubble's edge line; 14–16 reaches over it so the edge doesn't show inside the tail's mouth. */}
+          <path className={styles.tailFill} d="M14 0 C14 5 9 6 2 7.4 Q0 8 2 8.6 C9 10 14 11 14 16 L16 16 L16 0 Z" />
+          <path className={styles.tailEdge} d="M14 0 C14 5 9 6 2 7.4 Q0 8 2 8.6 C9 10 14 11 14 16" />
+        </svg>
+        <p className={styles.message} data-loading={phase === 'loading' || undefined}>{message}</p>
+        {action && <Button variant="tertiary" size="sm" className={styles.action} data-kind={phase === 'applied' ? 'revert' : 'apply'} onClick={action.onClick}>{action.label}</Button>}
+        <button type="button" className={styles.close} aria-label="Hide DASH" onClick={() => { setOpen(false); onClose?.() }}>
+          <Icon icon={msClose} size={12} />
+        </button>
+      </div>
+    </div>
+  )
+}
 ```
 
 ### `src/flows/us-stocks/screens/trade/PriceField.module.css`
@@ -45870,7 +46444,9 @@ const convertTrail = (v: number, to: Unit, ltp: number) =>
 
 /** The off card (name + Switch) until TP/SL is set, then the summary card; both open the sheet. `features`: what this
  *  market offers (TPSL_INDIA / TPSL_US); `fractional`: the order's quantity isn't whole. */
-export function TpslControl({ order, features = TPSL_INDIA, fractional = false, openRef, on, onOnChange, blockRef, onSetChange }: {
+export function TpslControl({ order, features = TPSL_INDIA, fractional = false, openRef, on, onOnChange, blockRef, onSetChange, settingsOnly = false }: {
+  /** Clean pad: nothing on the page until set — the top bar's settings opens it (as V3 / V4). */
+  settingsOnly?: boolean
   order: TpslOrder
   features?: TpslFeatures
   fractional?: boolean
@@ -45893,7 +46469,7 @@ export function TpslControl({ order, features = TPSL_INDIA, fractional = false, 
   const Sheet = sheetVersion === 'b' ? TpslSheetB : TpslSheet
   const cardVersion = useTpslCard() // flow option "TP/SL card": v1 · card with a Switch, v2 · a small + button
   // V3 / V4: no card on the pad; a settings button elsewhere (by the order types / in the top bar) opens the sheet.
-  const viaSettings = cardVersion === 'v3' || cardVersion === 'v4' || cardVersion === 'v7'
+  const viaSettings = settingsOnly || cardVersion === 'v3' || cardVersion === 'v4' || cardVersion === 'v7'
   const set = tpsl && ((tpsl.tp.on && tpsl.tp.trigger !== null) || (tpsl.sl.on && tpsl.sl.trigger !== null)) ? tpsl : null
   useEffect(() => { onSetChange?.(!!set) }, [!!set]) // eslint-disable-line react-hooks/exhaustive-deps
   // Whole shares only (US): "Not on fractional shares" in red under the card (no toast, 19 Nov, the user's call) in
@@ -45922,7 +46498,7 @@ export function TpslControl({ order, features = TPSL_INDIA, fractional = false, 
     setShake((s) => ({ count: s.count + 1, afterOpen: !(blocked && noFractions) }))
     setBlocked(true)
   }
-  const v7 = cardVersion === 'v7' && on !== undefined
+  const v7 = !settingsOnly && cardVersion === 'v7' && on !== undefined
   useEffect(() => {
     if (!v7) return
     if (!on) return setTpsl(null)
@@ -46802,6 +47378,23 @@ export function TrailInfoSheet({ open, trail, unit, onClose }: {
     </BottomSheet>
   )
 }
+```
+
+### `src/flows/us-stocks/screens/trade/dashOrder.ts`
+
+```ts
+// DASH between screens (11 Dec): what Apply carries from the Market pad to the Limit pad (DASH's price as a % of the market
+// price, the quantity, the saving), and whether the last order was placed at DASH's price (the result page shows the
+// DASH success with that saving). Prototype state, kept in memory.
+type Carry = { pct: number; qty: number; saved: number }
+let carry: Carry | null = null
+export const dashCarry = () => carry
+export const setDashCarry = (next: Carry | null) => { carry = next }
+
+let order: { saved: number } | null = null
+/** The last order placed with DASH's price applied (null: not with DASH). */
+export const dashOrder = () => order
+export const setDashOrder = (next: { saved: number } | null) => { order = next }
 ```
 
 ### `src/flows/us-stocks/screens/trade/format.ts`
