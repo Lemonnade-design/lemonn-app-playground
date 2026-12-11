@@ -347,8 +347,12 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 11 Dec: Advance FTUC guide — its tooltip text at 14 on one line (L3 Tooltip is 12 and wraps at its max width; L3 gap: no size option).
+- 11 Dec: Advance FTUC guide — the lit hole follows the button as its label rolls (Advance → TP/SL → …), so the pill is never cut off.
+- 11 Dec: Clean pad — new "Boost (clean pad)" switch: Pill (default) or Card · plain (the big full-width Boost card, no gradient). Advance stays top right.
+- 11 Dec: Clean pad — FTUC torch guide on the new Advance button the first time the pad opens (once per session): the screen dims, the pill is lit with a pulsing ring and a blue tooltip ("New! TP/SL, validity and more are here", right-aligned to the pill). Tap it to open the sheet, tap the dim to dismiss. Reuses SlGuide (now takes a target, hint, placement).
 - 11 Dec: Phone app mode — a screen with floating settings (the order pad) shows ONE tune button; its card holds those settings and the quick switches (L2, IN, B2 …), which no longer float as buttons of their own.
-- 11 Dec: Indian pad — the "eligible for 5x margin" toast floats under the top bar, blue (discover), with a ✕ (L3 gap: floating Aerobar has no ✕, an L3 ghost icon Button sits over it).
+- 11 Dec: Indian pad — the "eligible for 5x margin" toast floats under the top bar, blue (discover), no ⓘ icon, with a ✕ (L3 gap: floating Aerobar has no ✕, an L3 ghost icon Button sits over it).
 - 11 Dec: Price / Disclosed qty cards — the hairline inside stops 1px short of each side, so the red error border runs unbroken over it.
 - 11 Dec: Order settings sheet — TP/SL, Validity and Disclosed quantity each lead with an icon on the neutral 32 tile.
 - 11 Dec: Clean pad Order settings — the TP/SL row reads "Set" while off and "Edit" once applied.
@@ -23366,6 +23370,7 @@ export const usStocks: Flow = {
     // Order pad layout (11 Dec, the user: "the pad looks cluttered"): Classic · Clean — the top bar's TP/SL becomes one
     // settings button (TP/SL, Validity, Disclosed quantity in one sheet) and Boost a small pill. Indian buy pad.
     { id: 'padLayout', group: 'Trade', label: 'Order pad layout (Indian)', values: [{ value: 'classic', label: 'Classic' }, { value: 'clean', label: 'Clean · settings sheet' }], default: 'classic', floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly, quickSwitch: { on: ORDER_PAD_SCREEN_IDS, values: [{ value: 'classic', label: 'Classic', short: 'L1' }, { value: 'clean', label: 'Clean', short: 'L2' }] } },
+    { id: 'cleanBoost', group: 'Trade', label: 'Boost (clean pad)', showIf: { padLayout: ['clean'] }, values: [{ value: 'pill', label: 'Pill' }, { value: 'card', label: 'Card · plain' }], default: 'pill', floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly },
     { id: 'padPills', group: 'Trade', label: 'Quantity pills (Indian pad)', values: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], default: 'off', // hidden by default (11 Dec, the user)
       floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly },
     {
@@ -43463,7 +43468,7 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 .t2tTabs [role='tab']:nth-of-type(2) { opacity: .4; } /* Intraday, the second tab */
 /* The pad's toast floats just above the dock, 16 from the sides. */
 .padToast { position: absolute; inset-inline: var(--l3-spacing-16); top: calc(100% + var(--l3-spacing-08)); z-index: 2; } /* floats under the top bar (11 Dec) */
-.padToast > [role='status'] > div { padding-inline-end: calc(var(--l3-spacing-08) + var(--l3-size-32)); } /* room for the ✕ */
+.padToast.padToast > [role='status'][data-floating] > div { padding-inline-end: calc(var(--l3-spacing-08) + var(--l3-size-32) + var(--l3-spacing-04)); } /* room for the ✕ (beats L3's floating .body padding) */
 .padToastClose { position: absolute; inset-inline-end: var(--l3-spacing-08); top: 50%; translate: 0 -50%; }
 
 /* Indian Limit / SL (11 Dec, the user): "Quantity" as a plain label where Market has the Quantity ⇄ Amount switch —
@@ -43570,6 +43575,8 @@ const padSwitchedFrom = () => (shownPad && (shownPad.closedAt === null || perfor
 let keypadOnSwitch: boolean | null = null
 /** V7's stop loss guide shows once per session (prototype). */
 let slGuideSeen = false
+/** The clean pad's Advance FTUC guide shows once per session (prototype). */
+let advanceGuideSeen = false
 
 const MAX_DIGITS = 7
 
@@ -43738,9 +43745,20 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   // becomes a settings button that opens one "Order settings" sheet — TP/SL, Validity, Disclosed quantity — and Boost is a
   // small pill, not a card. Indian buy pad only (the sell pad's TP/SL is a tab).
   const cleanPad = useFlowOption('us-stocks', 'padLayout', 'classic') === 'clean' && india && !sellTpslPad
+  // Clean pad's Boost (11 Dec, the user, A/B): the small pill, or the big full-width card, plain (no gradient).
+  const cleanBoostCard = useFlowOption('us-stocks', 'cleanBoost', 'pill') === 'card'
   // Turning it on (24 Nov, user): the keypad closes (the card would sit behind the dock), and the first time the guide
   // (SlGuide) lights the new stop loss card, which the user must tap to set it.
   const [slGuide, setSlGuide] = useState(false)
+  // FTUC (11 Dec, the user): the first time the clean pad opens (once per session in the prototype), a torch guide lights
+  // the new Advance button. Waits 0.8 s for the button to grow in; a tap on it opens the sheet, a tap on the dim closes.
+  const [advanceGuide, setAdvanceGuide] = useState(false)
+  useEffect(() => {
+    if (!cleanPad || advanceGuideSeen) return
+    const t = window.setTimeout(() => { advanceGuideSeen = true; setAdvanceGuide(true) }, 800)
+    return () => window.clearTimeout(t)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cleanPad])
   const tpslBlock = useRef<(() => void) | null>(null)
   const turnSl = (on: boolean) => {
     // US, fractional shares: no stop loss. The switch stays off and only the red line shows, shaking (24 Nov, user).
@@ -43817,7 +43835,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   // L3 gap: a floating Aerobar has no ✕, so an L3 ghost icon Button sits over its right end.
   const padToastNode = padToast && (
     <div className={styles.padToast}>
-      <Aerobar type="discover" floating placement="inline" heading={padToast} />
+      <Aerobar type="discover" floating placement="inline" icon={false} heading={padToast} />
       <Button variant="ghost" size="sm" className={styles.padToastClose} iconLeft={<Icon icon={msClose} />} aria-label="Dismiss" onClick={() => { window.clearTimeout(toastTimer.current); setPadToast(null) }} />
     </div>
   )
@@ -44103,6 +44121,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
               variant="tertiary"
               aria-label="Advance: TP/SL, validity, disclosed quantity"
               className={styles.settingsRound}
+              data-advance-entry
               iconLeft={<Badge dot={tpslSet || (validityOn && validityValue !== validityDefault)} color="discover" label="Changed from default"><Icon icon={msTune} size={16} /></Badge>}
               onClick={() => { hideGtdHint(); advanceOpen.current?.() }}
             >
@@ -44497,7 +44516,9 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   return (
     <Phone label={forCurrentStock(config.label)} header={<>{header}{padToastNode}</>} footer={footer} gesture="none" topLine
       // V7's first-time stop loss guide: over the whole page (top bar and dock too).
-      overlay={slGuide ? <SlGuide title={(padVersion === 'india' ? TPSL_INDIA : TPSL_US).title} onClose={() => setSlGuide(false)} /> : undefined}>
+      overlay={slGuide ? <SlGuide title={(padVersion === 'india' ? TPSL_INDIA : TPSL_US).title} onClose={() => setSlGuide(false)} />
+        : advanceGuide ? <SlGuide title="Advance" target="[data-advance-entry]" hint="New! TP/SL, validity and more are here" placement="bottom" round dimCloses onClose={() => setAdvanceGuide(false)} />
+        : undefined}>
       <Stack
         gap="16"
         align="center"
@@ -44639,12 +44660,12 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
           </Reveal>
           {/* Indian pad, Delivery Market on NSE only (production: "Boost returns by 4X"; leverage is MTF, which BSE doesn't
               have): Minted's leverage card (Enable leverage upto 2x / 3x / 4x). */}
-          <Reveal show={boostShown && boostLayout === 'v1' && !cleanPad} space="16" align="center">
-            <LeverageCard on={boostOn} onChange={setBoostOn} plain={boostPlain} />
+          <Reveal show={boostShown && ((boostLayout === 'v1' && !cleanPad) || (cleanPad && cleanBoostCard))} space="16" align="center">
+            <LeverageCard on={boostOn} onChange={setBoostOn} plain={boostPlain || cleanPad} />
           </Reveal>
           {/* Clean pad: Boost as a small pill — bolt, "Boost 4x", a small Switch; the whole pill toggles it. With it on, the
               warning line (opens the explainer) under it. */}
-          <Reveal show={boostShown && cleanPad} space="16" align="center">
+          <Reveal show={boostShown && cleanPad && !cleanBoostCard} space="16" align="center">
             <Stack gap="08" align="center">
               <label className={styles.boostPill} data-on={boostOn || undefined} onPointerDown={(e) => e.preventDefault()}>
                 <Icon icon={msBoltFill} size={16} className={styles.boostPillIcon} />
@@ -46356,6 +46377,18 @@ export function useSellTpsl({ ltp, avg, held }: { ltp: number; avg: number; held
 .anchor.anchor [role='tooltip']::after {
   left: calc(50% - var(--tt-arrow-w) / 2);
 }
+
+/* A pill target (the clean pad's Advance button, 11 Dec): the hole and its ring are fully rounded. */
+.guide[data-round] .spot { border-radius: var(--l3-radius-full); }
+/* … and its hint ends at the pill's right edge (it sits at the screen's right; centred, it ran off — 11 Dec), the arrow
+   under the pill's middle. */
+.guide[data-round] .anchor.anchor [role='tooltip'] { left: auto; right: 0; translate: none; }
+.guide[data-round] .anchor.anchor [role='tooltip']::after { left: auto; right: calc(var(--spot-w) / 2 - var(--tt-arrow-w) / 2); }
+/* The pill's label rolls (Advance → TP/SL → …), so its width changes: the hole follows it smoothly. */
+.guide[data-round] .spot { transition: left var(--l3-motion-duration-medium) var(--l3-motion-easing-standard), width var(--l3-motion-duration-medium) var(--l3-motion-easing-standard); }
+/* The Advance FTUC's hint at 14 (11 Dec, the user; L3 Tooltip is 12). L3 gap: Tooltip has no size. */
+.guide[data-round] .anchor.anchor [role='tooltip'] { max-width: none; white-space: nowrap; } /* one line (11 Dec, the user) */
+.guide[data-round] .anchor.anchor [role='tooltip'] > span { font: var(--l3-text-description-14); }
 ```
 
 ### `src/flows/us-stocks/screens/trade/SlGuide.tsx`
@@ -46376,14 +46409,26 @@ type Spot = { x: number; y: number; w: number; h: number }
 /** Room around the card inside the lit hole. */
 const PAD = 4
 
-export function SlGuide({ title, onClose }: { title: string; onClose: () => void }) {
+export function SlGuide({ title, onClose, target = '[data-sl-card]', hint, placement = 'top', round = false, dimCloses = false }: {
+  title: string
+  onClose: () => void
+  /** What the torch lights (11 Dec: the clean pad's Advance button reuses this guide, `[data-advance-entry]`). */
+  target?: string
+  /** The tooltip's text; default "Tap here to set your <title>". */
+  hint?: string
+  placement?: 'top' | 'bottom'
+  /** A pill target: the hole is fully rounded. */
+  round?: boolean
+  /** A tap on the dim ends the guide too (the Advance one only points something out; the SL one must be acted on). */
+  dimCloses?: boolean
+}) {
   const root = useRef<HTMLDivElement>(null)
   const [spot, setSpot] = useState<Spot | null>(null)
 
   useLayoutEffect(() => {
     const measure = () => {
       const el = root.current
-      const card = el?.parentElement?.querySelector<HTMLElement>('[data-sl-card]')
+      const card = el?.parentElement?.querySelector<HTMLElement>(target)
       if (!el || !card) return
       const box = el.getBoundingClientRect()
       // Behind the dock or below the fold: bring it into view first.
@@ -46397,11 +46442,16 @@ export function SlGuide({ title, onClose }: { title: string; onClose: () => void
     // The keypad slides away first and the card moves with the page: measure again once it has settled.
     const timers = [0, 150, 400].map((ms) => window.setTimeout(measure, ms))
     window.addEventListener('resize', measure)
+    // The target can change size while lit (11 Dec: the Advance button's label rolls Advance → TP/SL → …): follow it.
+    const lit = root.current?.parentElement?.querySelector<HTMLElement>(target)
+    const watch = lit ? new ResizeObserver(measure) : null
+    if (lit && watch) watch.observe(lit)
     return () => {
       timers.forEach((id) => window.clearTimeout(id))
       window.removeEventListener('resize', measure)
+      watch?.disconnect()
     }
-  }, [])
+  }, [target])
 
   const onTap = (e: MouseEvent<HTMLDivElement>) => {
     const el = root.current
@@ -46410,7 +46460,7 @@ export function SlGuide({ title, onClose }: { title: string; onClose: () => void
     const scale = box.width / el.offsetWidth || 1
     const x = (e.clientX - box.left) / scale
     const y = (e.clientY - box.top) / scale
-    if (x < spot.x || x > spot.x + spot.w || y < spot.y || y > spot.y + spot.h) return
+    if (x < spot.x || x > spot.x + spot.w || y < spot.y || y > spot.y + spot.h) { if (dimCloses) onClose(); return }
     // Hand the tap to the card under the hole (it opens the stop loss sheet), then end the guide.
     el.style.visibility = 'hidden'
     ;(document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.click()
@@ -46420,11 +46470,11 @@ export function SlGuide({ title, onClose }: { title: string; onClose: () => void
   const style = spot && ({ '--spot-x': `${spot.x}px`, '--spot-y': `${spot.y}px`, '--spot-w': `${spot.w}px`, '--spot-h': `${spot.h}px` } as CSSProperties)
 
   return (
-    <div ref={root} className={styles.guide} data-ready={spot ? '' : undefined} style={style ?? undefined} onClick={onTap}>
+    <div ref={root} className={styles.guide} data-ready={spot ? '' : undefined} data-round={round || undefined} style={style ?? undefined} onClick={onTap}>
       {spot && (
         <div className={styles.spot}>
           {/* The blue hint (as V4's "You can set SL from here"): one line, no button; it goes when the card is tapped. */}
-          <Tooltip open placement="top" content={`Tap here to set your ${title === title.toUpperCase() ? title : title.toLowerCase()}`} className={styles.anchor}>
+          <Tooltip open placement={placement} content={hint ?? `Tap here to set your ${title === title.toUpperCase() ? title : title.toLowerCase()}`} className={styles.anchor}>
             <span className={styles.fill} />
           </Tooltip>
         </div>
