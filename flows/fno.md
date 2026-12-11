@@ -984,6 +984,9 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 11 Dec: Commodity tab · live — V3 · Card: under the header, above the shortcuts, a rounded green L3 Aerobar (inline, 16 side margins, live dot, "Commodities are live till 11:30 PM") on landing, folding away after 5 s; the tab stays plain Commodity.
+- 11 Dec: Commodity tab · live (on the tab) — V1 · In the tab (default, Commodity ⇄ Live now) or V2 · Strip: the tab reads plain Commodity, and a green strip under the tabs ("Commodities are live till 11:30 PM", live dot) shows on landing, gone after 5 s.
+- 11 Dec: Upcoming Events — the top-right View all has its calendar icon on the left (V1 and V3).
 - 11 Dec: Commodity tab — while it is the open tab it swaps only "Commodity" ⇄ "Live now" (green dot), no Gold / Silver / Crude oil; from the other tabs the full cycle runs.
 - 11 Dec: Commodity tab — the live step reads "Live now" (was "Live till 11:30").
 - 11 Dec: Upcoming Events V3 — new "fade" switch (shown with V3): Off shows the first 3 cards whole, no fade.
@@ -6188,7 +6191,7 @@ export function UpcomingEventsSection({ onViewAll, ...actions }: Actions & { onV
   if (version === 'v3') return <section className={parts.contractSection} aria-label={t('upcomingEvents.title')}>
     <Stack direction="horizontal" gap="08" align="center" justify="between">
       <SectionHeader className={`${styles.header} ${styles.headerTitle}`} title={t('upcomingEvents.title')} />
-      <Button variant="ghost" size="sm" className={styles.headerViewAll} onClick={onViewAll} iconRight={<Icon icon={msCalendarMonth} />}>{t('viewAll')}</Button>
+      <Button variant="ghost" size="sm" className={styles.headerViewAll} onClick={onViewAll} iconLeft={<Icon icon={msCalendarMonth} />}>{t('viewAll')}</Button>
     </Stack>
     {fade ? <div className={styles.peek} data-plain>
       <TimelineDays days={firstCards(timelineEventsSample(), 2)} {...actions} />
@@ -6214,7 +6217,7 @@ export function UpcomingEventsSection({ onViewAll, ...actions }: Actions & { onV
         view-all action only takes a chevron, so a Ghost Small button sits beside the header (as ExpiringHeader). */}
     <Stack direction="horizontal" gap="08" align="center" justify="between">
       <SectionHeader className={`${styles.header} ${styles.headerTitle}`} title={t('upcomingEvents.title')} />
-      <Button variant="ghost" size="sm" className={styles.headerViewAll} onClick={onViewAll} iconRight={<Icon icon={msCalendarMonth} />}>{t('viewAll')}</Button>
+      <Button variant="ghost" size="sm" className={styles.headerViewAll} onClick={onViewAll} iconLeft={<Icon icon={msCalendarMonth} />}>{t('viewAll')}</Button>
     </Stack>
     <TimelineDays days={firstCards(timelineEventsSample(), HOME_CARDS)} {...actions} />
   </section>
@@ -6781,10 +6784,24 @@ export function RowActions({ name, chain, compact, labelled, onOptionChain, onSc
 .actionLabel { font: var(--l3-text-label-10); color: var(--l3-content-secondary); white-space: nowrap; pointer-events: none; }
 ```
 
+### `src/flows/fno/commodities/components/CommoditiesFeed.module.css`
+
+```css
+/* Commodity tab · live V3 (11 Dec): the card sits 16 in from each side, 16 above the shortcuts; the padding is inside the
+   Reveal, so when it folds the space goes with it. */
+.liveCard { padding: 0 var(--l3-spacing-16) var(--l3-spacing-16); }
+```
+
 ### `src/flows/fno/commodities/components/CommoditiesFeed.tsx`
 
 ```tsx
+import { useEffect, useState } from 'react'
+import { Aerobar } from '@l3/components/Aerobar'
 import { Stack } from '@l3/components/Stack'
+import { Reveal } from '../../../../shared/ui/Reveal'
+import { useFlowOption } from '../../../../shared/prototype'
+import { LiveDot } from '../../components/CommodityTabIcon'
+import styles from './CommoditiesFeed.module.css'
 import { ContractSection, type Choose } from '../../components/ContractSection'
 import { Watchlists } from '../../components/Discovery'
 import { TradingChart } from '../../components/TradingChart'
@@ -6825,7 +6842,10 @@ type Props = {
 export function CommoditiesFeed({ instrument, lists, onCommodity, onAsset, onPicker, onChoose, onContract, onDestination, onAddWatchlist, onChain, onHotPick, onScalper, onExpiries, onTrendInfo }: Props) {
   // Expiring This Week is the final V5 · Timeline (user, 26 Nov); the other versions are archived (commodities/archive/).
   return <Stack gap="32" className={parts.feed}>
-    <CommodityShortcuts onOpen={onCommodity} />
+    <div>
+      <LiveCard />
+      <CommodityShortcuts onOpen={onCommodity} />
+    </div>
     <UpcomingEventsSection onAsset={onAsset} onOptionChain={onChain} onScalper={onScalper} onViewAll={onExpiries} />
     <TradingChart instrument={instrument} onInstrument={onPicker} onChoose={onChoose} onDestination={onDestination} onChain={onChain} onScalper={onScalper} />
     {/* Hot picks under the scalper chart (11 Dec, the user). */}
@@ -6836,6 +6856,29 @@ export function CommoditiesFeed({ instrument, lists, onCommodity, onAsset, onPic
     <div data-fno="heatmap"><CommodityHeatmap onOpen={onDestination} onViewAll={() => onDestination(t('heatmap.title'))} /></div>
     <div data-fno="futures"><ContractSection kind="futures" contracts={smartFutures} onChoose={onChoose} onContract={onContract} onViewAll={() => onDestination(t('futures.title'))} /></div>
   </Stack>
+}
+
+/**
+ * Commodity tab · live, V3 · Card (11 Dec, the user): under the header, above the shortcuts, a rounded green note (L3
+ * Aerobar, inline, 16 from each side) — "Commodities are live till 11:30 PM" with the live dot. Shows when the user lands
+ * on the tab and folds away after 5 s, taking its room with it.
+ */
+function LiveCard() {
+  const on = useFlowOption('fno', 'commodityLiveOn', 'tab') === 'card'
+  const [open, setOpen] = useState(on)
+  useEffect(() => {
+    setOpen(on)
+    if (!on) return
+    const id = window.setTimeout(() => setOpen(false), 5000)
+    return () => window.clearTimeout(id)
+  }, [on])
+  return (
+    <Reveal show={open}>
+      <div className={styles.liveCard}>
+        <Aerobar type="success" floating placement="inline" icon={<LiveDot />} heading={t('v2.commodityLiveStrip')} />
+      </div>
+    </Reveal>
+  )
 }
 ```
 
@@ -10382,6 +10425,19 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
   width: 100%;
   height: 100%;
 }
+
+/* Commodity live strip (V2, 11 Dec): end to end under the product tabs, the success-light surface, the live dot + one line. */
+.liveStrip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--l3-spacing-08);
+  margin: 0;
+  padding: var(--l3-spacing-08) var(--l3-spacing-16);
+  background: var(--l3-surface-accent-success-light);
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-primary);
+}
 ```
 
 ### `src/flows/fno/components/HomeTopV2.tsx`
@@ -10408,7 +10464,8 @@ import { Tooltip } from '@l3/components/Tooltip'
 import { msArrowOutward } from '@l3/icons/material'
 import { DashEntry } from '../../../shared/ui/dash/DashEntry'
 import { MarketIndices } from './Overview'
-import { CommodityTabFace, labelAt, useCommodityCycle } from './CommodityTabIcon'
+import { CommodityTabFace, LiveDot, labelAt, useCommodityCycle } from './CommodityTabIcon'
+import { Reveal } from '../../../shared/ui/Reveal'
 import { useFlowOption } from '../../../shared/prototype'
 import { useInrJourney } from '../../../shared/userStatus'
 import { SearchWalletActions } from '../../../shared/ui/TopBarAction'
@@ -10455,10 +10512,24 @@ export function ProductTabsV2({ value, onChange, equityHint = false, children }:
   // Silver, Crude oil; from the other tabs it runs the whole cycle. The ticks stay increasing (the face rolls on each
   // change): even cycle → the base step of the next round, odd → that round's live step (CommodityTabIcon: 5 steps a round).
   const onCommodity = value === 'commodities'
+  // Where "live" shows on the Commodity tab itself (11 Dec, the user, A/B): V1 · In the tab (the swap above); V2 · Strip —
+  // the tab reads plain "Commodity" and a green strip under the tabs says "Commodities are live till 11:30 PM" when the
+  // user lands on the tab, gone after 5 s. From the other tabs the full cycle runs in both.
+  const liveOn = useFlowOption('fno', 'commodityLiveOn', 'tab')
+  const liveStrip = liveOn === 'strip'
+  // V3 · Card: the same note as a rounded card above the shortcuts (CommoditiesFeed); the tab stays plain here too.
+  const plainTab = onCommodity && liveOn !== 'tab'
+  const [stripOpen, setStripOpen] = useState(false)
+  useEffect(() => {
+    if (!plainTab || !liveStrip) { setStripOpen(false); return }
+    setStripOpen(true)
+    const id = window.setTimeout(() => setStripOpen(false), 5000)
+    return () => window.clearTimeout(id)
+  }, [plainTab, liveStrip])
   // Holds: "Commodity" 0.8 s, "Live now" 3 s (odd ticks are live on the Commodity tab).
-  const cycle = useCommodityCycle(true, onCommodity ? (c) => c % 2 === 1 : undefined)
+  const cycle = useCommodityCycle(!plainTab, onCommodity ? (c) => c % 2 === 1 : undefined)
   const ownTick = (c: number) => Math.floor(c / 2) * 5 + (c % 2 ? 4 : 0)
-  const tick = onCommodity ? ownTick(cycle) : cycle
+  const tick = plainTab ? 0 : onCommodity ? ownTick(cycle) : cycle
   const prevTick = onCommodity ? ownTick(Math.max(cycle - 1, 0)) : undefined
   const [hintOpen, setHintOpen] = useState(equityHint)
   const hint = hintOpen && value === 'commodities'
@@ -10499,6 +10570,10 @@ export function ProductTabsV2({ value, onChange, equityHint = false, children }:
           <span className={styles.equityHintBox} aria-hidden="true" />
         </Tooltip>
       )}
+      {/* V2 · Strip: end to end under the tabs, above the page; slides open and shut (Reveal). */}
+      <Reveal show={stripOpen}>
+        <p className={styles.liveStrip} role="status"><LiveDot />{t('v2.commodityLiveStrip')}</p>
+      </Reveal>
       {children}
     </div>
   )
@@ -11848,6 +11923,7 @@ function addMinutes(start: string, add: number) {
   "equity": "Equity",
   "commodities": "Commodity",
   "v2.commodityLive": "Live now",
+  "v2.commodityLiveStrip": "Commodities are live till 11:30 PM",
   "v2.commodityTab.gold": "Gold",
   "v2.commodityTab.silver": "Silver",
   "v2.commodityTab.crudeOil": "Crude oil",
@@ -13410,6 +13486,7 @@ export const fno: Flow = {
     // The Commodity tab's "Live till 11:30" step (8 Dec, the user): V1 = the tab's icon and label become the green live dot and
     // the text; V2 = the tab shows one green tag (dot + text) instead.
     { id: 'upcomingFade', group: 'Home', label: 'Upcoming Events · fade', showIf: { upcomingEvents: ['v3'] }, values: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off · 3 cards' }], default: 'on', floatOn: ['fno-08', 'fno-01', 'fno-02', 'fno-03', 'fno-04'] },
+    { id: 'commodityLiveOn', group: 'Home', label: 'Commodity tab · live (on the tab)', values: [{ value: 'tab', label: 'V1 · In the tab' }, { value: 'strip', label: 'V2 · Strip, 5 s' }, { value: 'card', label: 'V3 · Card above shortcuts, 5 s' }], default: 'tab', floatOn: ['fno-08', 'fno-01', 'fno-02', 'fno-03', 'fno-04'] },
     { id: 'upcomingEvents', group: 'Home', label: 'Upcoming Events', values: [{ value: 'v1', label: 'V1 · Three cards' }, { value: 'v2', label: 'V2 · One card + fade' }, { value: 'v3', label: 'V3 · Fade, View all top right' }], default: 'v1', floatOn: ['fno-08', 'fno-01', 'fno-02', 'fno-03', 'fno-04'] },
     // DASH watch intro (11 Dec, the user, from the live app): the mascot peeks in over the option chart and says it's
     // checking your rules, then leaves. Prod shows it once a day; here every time the Scalper opens, or off.
@@ -50793,6 +50870,134 @@ export function Rail({ children, label, visible, rows = 1, snap = 'start', class
   return (
     <div ref={railRef} className={[styles.rail, className].filter(Boolean).join(' ')} role="region" aria-label={label} data-rows={rows} data-snap={snap} style={{ '--rail-visible': visible } as CSSProperties} onScroll={onScroll}>
       {children}
+    </div>
+  )
+}
+```
+
+### `src/shared/ui/Reveal.module.css`
+
+```css
+/* Reveal (Reveal.tsx): the space grows with --l3-motion-duration-medium; the content fades and drops 8 into place. */
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  align-self: stretch;
+  min-width: 0;
+  margin-top: calc(-1 * var(--reveal-space));
+  opacity: 0;
+  transform: translateY(calc(-1 * var(--l3-spacing-08)));
+  transition:
+    grid-template-rows var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    margin-top var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    opacity var(--l3-motion-duration-short) var(--l3-motion-easing-standard),
+    transform var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+.reveal[data-open] {
+  grid-template-rows: 1fr;
+  margin-top: 0;
+  opacity: 1;
+  transform: none;
+}
+/* Content first, then the space: on the way in the fade trails the growth a little, on the way out it leads. */
+.reveal[data-open] { transition-delay: 0s, 0s, 60ms, 0s; }
+
+.inner {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.reveal[data-align="center"] .inner { align-items: center; }
+.reveal[data-settled] .inner { overflow: visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { transition: opacity var(--l3-motion-duration-short) linear; transform: none; }
+}
+```
+
+### `src/shared/ui/Reveal.tsx`
+
+```tsx
+// Reveal: something that appears or leaves because of a tap or a value (an error, a note, a card, a field) makes room
+// for itself instead of popping in (27 Nov, user: "it should be animated, like maybe it's sliding down or making space
+// for itself, so that it don't feel random. Same for appearance and disappearance").
+//
+// Opening: the space grows (height 0 → its own height) while the content fades in and drops 8 into place. Closing: the
+// reverse, then it unmounts. What's on screen when the page first draws doesn't animate.
+//
+// Inside a Stack, pass the Stack's gap as `space`: a closed Reveal also takes back the gap in front of it, so the
+// layout moves as one smooth step rather than a jump of the gap and then a slide. L3 has no reveal / collapse
+// component (L3 gap); the motion uses L3's motion tokens.
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import styles from './Reveal.module.css'
+
+type Space = '00' | '04' | '08' | '12' | '16' | '20' | '24'
+
+const CLOSE_MS = 300 // --l3-motion-duration-medium (250) + a frame or two, then unmount
+
+export function Reveal({ show, appear = false, space = '00', align = 'stretch', className, children }: {
+  /** Shown or not. Changing it animates; the first render doesn't. */
+  show: boolean
+  /** Animate in on mount too (something added to a list, e.g. a new order card). */
+  appear?: boolean
+  /** The gap of the Stack it sits in, taken back while closed. */
+  space?: Space
+  /** How the content sits across: like the Stack around it (centred or full width). */
+  align?: 'center' | 'stretch'
+  className?: string
+  children: ReactNode
+}) {
+  const [mounted, setMounted] = useState(show)
+  const [open, setOpen] = useState(show && !appear)
+  const [settled, setSettled] = useState(show) // open and done: no clipping (focus rings, raised shadows)
+  // While closing, keep drawing what was there (the condition is already false, so `children` may be empty).
+  const last = useRef(children)
+  if (show) last.current = children
+
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    setSettled(false)
+    if (show) setMounted(true)
+    else setOpen(false)
+  }, [show])
+  // Opening: the closed state is drawn first (reading the height makes the browser compute it), then it opens, so
+  // the open state transitions from it. No requestAnimationFrame: it doesn't run in a background tab.
+  useLayoutEffect(() => {
+    if (show && mounted && !open && ref.current) {
+      void ref.current.offsetHeight
+      setOpen(true)
+    }
+  }, [show, mounted, open])
+
+  useEffect(() => {
+    if (!mounted) return undefined
+    if (show && open) {
+      const t = window.setTimeout(() => setSettled(true), CLOSE_MS)
+      return () => window.clearTimeout(t)
+    }
+    if (!show) {
+      const t = window.setTimeout(() => setMounted(false), CLOSE_MS)
+      return () => window.clearTimeout(t)
+    }
+    return undefined
+  }, [show, open, mounted])
+
+  if (!mounted) return null
+  return (
+    <div
+      ref={ref}
+      className={[styles.reveal, className].filter(Boolean).join(' ')}
+      data-open={open || undefined}
+      data-settled={settled || undefined}
+      data-align={align}
+      aria-hidden={!show || undefined}
+      inert={!show || undefined}
+      style={{ '--reveal-space': `var(--l3-spacing-${space})` } as CSSProperties}
+    >
+      <div className={styles.inner}>{show ? children : last.current}</div>
     </div>
   )
 }

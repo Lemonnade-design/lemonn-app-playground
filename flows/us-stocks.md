@@ -347,6 +347,8 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 11 Dec: Indian order details — TP/SL inline as prod: "Target profit" and "(Trailing) stop loss" rows after Last price, a pencil after the label while the leg is pending (opens the TP/SL sheet), a status tag once done; the header adds "TP (₹…) • TSL (₹…)" under the name. The separate TP/SL card is gone.
+- 11 Dec: Pad settings regrouped — Order pad layout, Boost (clean pad: Pill / Card), Boost layout (classic: V1 full width / V2 two cards), then ONE "Pad cards · background" switch (Gradient / Plain) for Boost, Advance and TP/SL in every layout. Boost V3 (two cards, plain) is now V2 + Plain; a saved V3 still reads that way.
 - 11 Dec: Indian pad — Back with no history to return to goes to the Indian stock page (stocks-32), not the US stock page.
 - 11 Dec: Advance FTUC guide — its tooltip text at 14 on one line (L3 Tooltip is 12 and wraps at its max width; L3 gap: no size option).
 - 11 Dec: Advance FTUC guide — the lit hole tracks the button every frame as its label rolls (Advance → TP/SL → …), no lag, so the pill is never cut off.
@@ -23322,28 +23324,6 @@ export const usStocks: Flow = {
     // the number and the cards under it).
     // In front of a share count, as ₹ / $ is in front of an amount (10 Dec, the user): a stocks icon, "QTY" or nothing.
     // Shares symbol (V1–V9) and Quantity label size (12 · 14 · 16) A/Bs finalised 10 Dec (the user): no symbol, label 14.
-    // Boost + Advance options (10 Dec, the user: the full-width Boost card looked too big): V1 · Boost full width with the
-    // Advance options pill under it; V2 · two half-width cards side by side; V3 · V2 with plain cards (no gradient). Only on the Indian pad's Delivery Market on NSE.
-    // The full-width Boost card's background (V1 layout), A/B (11 Dec, the user).
-    {
-      id: 'padBoostBg',
-      group: 'Trade',
-      label: 'Boost card bg (Indian pad)',
-      values: [{ value: 'raised', label: 'A · Gradient' }, { value: 'plain', label: 'B · Plain' }],
-      default: 'raised',
-      floatOn: ORDER_PAD_SCREEN_IDS,
-      useFloatShown: indianPadOnly,
-    },
-    {
-      id: 'padBoostLayout',
-      group: 'Trade',
-      label: 'Boost layout (Indian pad)',
-      values: [{ value: 'v1', label: 'V1 · full width' }, { value: 'v2', label: 'V2 · two cards' }, { value: 'v3', label: 'V3 · two cards, plain' }],
-      default: 'v1',
-      floatOn: ORDER_PAD_SCREEN_IDS,
-      useFloatShown: indianPadOnly,
-      quickSwitch: { on: ORDER_PAD_SCREEN_IDS, values: [{ value: 'v1', label: 'Boost V1 · full width', short: 'B1' }, { value: 'v2', label: 'Boost V2 · two cards', short: 'B2' }, { value: 'v3', label: 'Boost V3 · two cards, plain', short: 'B3' }] },
-    },
     // DASH on the Indian order pad (11 Dec; prod's floating DASH helper above the dock): On (asks for a smart price, Apply →
     // a Limit order at it, Revert) · Price fails (Retry) · Off.
     {
@@ -23371,7 +23351,32 @@ export const usStocks: Flow = {
     // Order pad layout (11 Dec, the user: "the pad looks cluttered"): Classic · Clean — the top bar's TP/SL becomes one
     // settings button (TP/SL, Validity, Disclosed quantity in one sheet) and Boost a small pill. Indian buy pad.
     { id: 'padLayout', group: 'Trade', label: 'Order pad layout (Indian)', values: [{ value: 'classic', label: 'Classic' }, { value: 'clean', label: 'Clean · settings sheet' }], default: 'classic', floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly, quickSwitch: { on: ORDER_PAD_SCREEN_IDS, values: [{ value: 'classic', label: 'Classic', short: 'L1' }, { value: 'clean', label: 'Clean', short: 'L2' }] } },
-    { id: 'cleanBoost', group: 'Trade', label: 'Boost (clean pad)', showIf: { padLayout: ['clean'] }, values: [{ value: 'pill', label: 'Pill' }, { value: 'card', label: 'Card · plain' }], default: 'pill', floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly },
+    { id: 'cleanBoost', group: 'Trade', label: 'Boost (clean pad)', showIf: { padLayout: ['clean'] }, values: [{ value: 'pill', label: 'Pill' }, { value: 'card', label: 'Card' }], default: 'pill', floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly },
+    // Boost + Advance options (10 Dec, the user: the full-width Boost card looked too big): V1 · Boost full width with the
+    // Advance options pill under it; V2 · two half-width cards side by side. Classic pad only (the clean pad has its own
+    // Boost switch above). Only on the Indian pad's Delivery Market on NSE. (V3 · two cards, plain is now V2 + Plain below.)
+    {
+      id: 'padBoostLayout',
+      group: 'Trade',
+      label: 'Boost layout (Indian pad)',
+      showIf: { padLayout: ['classic'] },
+      values: [{ value: 'v1', label: 'V1 · full width' }, { value: 'v2', label: 'V2 · two cards' }],
+      default: 'v1',
+      floatOn: ORDER_PAD_SCREEN_IDS,
+      useFloatShown: indianPadOnly,
+      quickSwitch: { on: ORDER_PAD_SCREEN_IDS, values: [{ value: 'v1', label: 'Boost V1 · full width', short: 'B1' }, { value: 'v2', label: 'Boost V2 · two cards', short: 'B2' }] },
+    },
+    // ONE background switch for every pad card (11 Dec, the user: the controls were scattered): Boost (any layout, the
+    // clean pad's card too), Advance options and TP/SL — Gradient (raised sheen) or Plain (surface-default + hairline).
+    {
+      id: 'padBoostBg',
+      group: 'Trade',
+      label: 'Pad cards · background (Indian)',
+      values: [{ value: 'raised', label: 'Gradient' }, { value: 'plain', label: 'Plain' }],
+      default: 'raised',
+      floatOn: ORDER_PAD_SCREEN_IDS,
+      useFloatShown: indianPadOnly,
+    },
     { id: 'padPills', group: 'Trade', label: 'Quantity pills (Indian pad)', values: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], default: 'off', // hidden by default (11 Dec, the user)
       floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly },
     {
@@ -38662,7 +38667,7 @@ import { TPSL_INDIA, type Tpsl, type TpslLeg } from '../trade/Tpsl'
 import { TpslSheetB } from '../trade/TpslSheetB'
 import {
   IN_OPEN_STATUSES, IN_STATUS_TAG, IN_TYPE_LABEL, getCurrentInOrder, inOrderById, inOrdersReturn, inOrderId, inStatusLabel, inTimeline,
-  inTpslLine, type InOrder, type InOrderStatus, type InTpsl, type InTpslLeg,
+  inTpslPrices, type InOrder, type InOrderStatus, type InTpsl, type InTpslLeg,
 } from './indianOrders'
 import { OrderCancelled } from './OrderCancelled'
 import styles from './OrderDetails.module.css'
@@ -38865,7 +38870,10 @@ function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order
             density="breathable"
             iconLeft={<Avatar src={company?.logoUrl} initials={company?.initials ?? order.sym.slice(0, 2)} size={40} />}
             label={<span className={styles.nameLink}>{nameHead}<span className={styles.nameTail}>{nameTail}<span className={styles.nameChevron}><Icon icon={msChevronRight} size={20} /></span></span></span>}
-            description={order.contract ? exchange : `${order.sym} · ${exchange}`}
+            description={tpsl
+              // Prod's header (11 Dec, the user): the order's TP / (T)SL prices on a line under the name.
+              ? <><span className={styles.descLine}>{order.contract ? exchange : `${order.sym} · ${exchange}`}</span><span className={styles.descLine}>{inTpslPrices(tpsl)}</span></>
+              : order.contract ? exchange : `${order.sym} · ${exchange}`}
             trailing={<Tag variant="tertiary" color={order.side === 'buy' ? 'profit' : 'loss'} size="sm">{sideLabel}</Tag>}
             onClick={openAsset}
           />
@@ -38896,6 +38904,10 @@ function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order
             {order.limitPrice === undefined && <KeyValueRow label="Price" value="Market" />}
             <KeyValueRow label="Avg. executed price" value={filledAny ? inr(order.avgPrice!) : '–'} />
             {open && market && <LastPrice sym={order.sym} price={market.price} changePct={market.changePct} />}
+            {/* TP/SL inline, as prod (11 Dec, the user): Target profit and (Trailing) stop loss rows, a pencil after the label
+                while that leg is pending (opens the pad's TP/SL sheet); a leg that's done shows its status instead. */}
+            {tpsl?.tp && <TpslRow leg={tpsl.tp} name="Target profit" sign="+" onEdit={backdrop ? undefined : openTpsl} />}
+            {tpsl?.sl && <TpslRow leg={tpsl.sl} name={tpsl.sl.trailing ? 'Trailing stop loss' : 'Stop loss'} sign="−" onEdit={backdrop ? undefined : openTpsl} />}
             {order.triggerPrice !== undefined && <KeyValueRow label="Trigger price" value={inr(order.triggerPrice)} />}
             {order.disclosedQty !== undefined && <KeyValueRow label="Disclosed qty" value={`${order.disclosedQty} of ${order.qty}`} />}
             <KeyValueRow label="Validity" value={validity} />
@@ -38910,28 +38922,6 @@ function InOrderPage({ backdrop, order, tpslFails }: { backdrop?: boolean; order
             {order.doneAt && !open && <KeyValueRow label={doneLabel} value={order.doneAt} />}
           </KeyValueList>
         </Section>
-
-        {tpsl && (
-          <>
-            <hr className={styles.rule} />
-            <Section paddingInline="16" paddingBlock="24">
-              <Card>
-              <Stack gap="12">
-              {/* Edit as Tertiary Small (30 Nov, the user). FLAG (L3 gap): SectionHeader's action is only Ghost "view all". */}
-              {/* 1 Dec (user): Edit sits in the card's top-right corner, as far from the top as from the right, with the edit icon. */}
-              <Stack direction="horizontal" align="start" gap="12">
-                <SectionHeader className={styles.grow} title="TP/SL" description={inTpslLine(tpsl)} />
-                {tpslEditable && !backdrop && <Button variant="tertiary" size="sm" iconLeft={<Icon icon={msEdit} />} onClick={openTpsl}>Edit</Button>}
-              </Stack>
-              <KeyValueList aria-label="Target and stop loss">
-                {tpsl.tp && <TpslRows leg={tpsl.tp} name="Target" short="TP" sign="+" />}
-                {tpsl.sl && <TpslRows leg={tpsl.sl} name={tpsl.sl.trailing ? 'Trailing stop loss' : 'Stop loss'} short="SL" sign="−" />}
-              </KeyValueList>
-              </Stack>
-              </Card>
-            </Section>
-          </>
-        )}
 
         <hr className={styles.rule} />
 
@@ -39008,17 +38998,21 @@ const LEG_TAG: Record<Exclude<InTpslLeg['status'], 'pending'>, { label: string; 
 }
 
 /** One TP/SL leg: its trigger (price and %) with its status once it's done, then its order type. */
-function TpslRows({ leg, name, short, sign }: { leg: InTpslLeg; name: string; short: string; sign: string }) {
+function TpslRow({ leg, name, sign, onEdit }: { leg: InTpslLeg; name: string; sign: string; onEdit?: () => void }) {
   const tag = leg.status === 'pending' ? undefined : LEG_TAG[leg.status]
   return (
-    <>
-      <KeyValueRow
-        label={name}
-        value={`${inr(leg.price)} (${sign}${leg.pct}%)`}
-        valueEnd={tag && <Tag variant="tertiary" color={tag.color} size="sm">{tag.label}</Tag>}
-      />
-      <KeyValueRow label={`${short} order type`} value={leg.type === 'limit' ? 'Limit' : 'Market'} />
-    </>
+    <KeyValueRow
+      label={
+        <span className={styles.tpslLabel}>
+          {name}
+          {leg.status === 'pending' && onEdit && (
+            <Button variant="ghost" size="sm" className={styles.tpslEdit} iconLeft={<Icon icon={msEdit} />} aria-label={`Edit ${name.toLowerCase()}`} onClick={onEdit} />
+          )}
+        </span>
+      }
+      value={`${inr(leg.price)} (${sign}${leg.pct}%)`}
+      valueEnd={tag && <Tag variant="tertiary" color={tag.color} size="sm">{tag.label}</Tag>}
+    />
   )
 }
 
@@ -39650,6 +39644,12 @@ export function OrderCard({ order, onOpen }: { order: UsOrder; onOpen: () => voi
 .nameTail { white-space: nowrap; }
 /* View trade history: 24 below the Order status timeline (the section's 16 + 8; 1 Dec, user). */
 .tradesRow { margin-top: var(--l3-spacing-08); }
+
+/* Indian order details, TP/SL inline as prod (11 Dec): the pencil sits right after the label without making the row
+   taller; the header's TP / SL prices on their own line under the name. */
+.tpslLabel { display: inline-flex; align-items: center; gap: var(--l3-spacing-04); }
+.tpslEdit { margin-block: calc(-1 * var(--l3-spacing-08)); }
+.descLine { display: block; }
 ```
 
 ### `src/flows/us-stocks/screens/orders/OrderDetailsScreen.tsx`
@@ -41561,6 +41561,12 @@ export function inStatusLabel(o: InOrder): string {
 }
 
 /** "TP 5% • SL 3%" (TSL when the stop loss trails). */
+/** Prod's order header line: "TP (₹1,239.00) • TSL (₹1,144.60)". */
+export function inTpslPrices(t: InTpsl): string {
+  const rs = (n: number) => `₹${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  return [t.tp && `TP (${rs(t.tp.price)})`, t.sl && `${t.sl.trailing ? 'TSL' : 'SL'} (${rs(t.sl.price)})`].filter(Boolean).join(' • ')
+}
+
 export function inTpslLine(t: InTpsl): string {
   return [t.tp && `TP ${t.tp.pct}%`, t.sl && `${t.sl.trailing ? 'TSL' : 'SL'} ${t.sl.pct}%`].filter(Boolean).join(' • ')
 }
@@ -43634,9 +43640,11 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   const noPills = india && padPills === 'off'
   // Boost + Advance options layout (10 Dec, the user: the full-width Boost card looked too big): V1 · Boost full width,
   // the Advance options pill under it; V2 · two half-width cards side by side, Boost left, Advance options right; V3 · V2 with plain cards (no gradient).
-  const boostLayout = useFlowOption('us-stocks', 'padBoostLayout', 'v1')
-  // The full-width Boost card's background, A/B (11 Dec, the user): Raised (the gradient sheen) or Plain (surface-default + hairline).
-  const boostPlain = useFlowOption('us-stocks', 'padBoostBg', 'raised') === 'plain'
+  // 'v3' (two cards, plain) was folded into V2 + the one Plain switch (11 Dec): a saved 'v3' reads as V2, plain.
+  const boostLayoutSaved = useFlowOption('us-stocks', 'padBoostLayout', 'v1')
+  const boostLayout = boostLayoutSaved === 'v3' ? 'v2' : boostLayoutSaved
+  // Every pad card's background, one switch (11 Dec, the user): Gradient (the raised sheen) or Plain (surface-default + hairline).
+  const boostPlain = useFlowOption('us-stocks', 'padBoostBg', 'raised') === 'plain' || boostLayoutSaved === 'v3'
   const advanceOpen = useRef<(() => void) | null>(null)
   // What sits in front of a share count, as ₹ / $ sits in front of an amount (10 Dec, the user: it wasn't clear what the
   // number counts): a stocks icon (default), "QTY", or nothing.
@@ -44667,7 +44675,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
           {/* Indian pad, Delivery Market on NSE only (production: "Boost returns by 4X"; leverage is MTF, which BSE doesn't
               have): Minted's leverage card (Enable leverage upto 2x / 3x / 4x). */}
           <Reveal show={boostShown && ((boostLayout === 'v1' && !cleanPad) || (cleanPad && cleanBoostCard))} space="16" align="center">
-            <LeverageCard on={boostOn} onChange={setBoostOn} plain={boostPlain || cleanPad} />
+            <LeverageCard on={boostOn} onChange={setBoostOn} plain={boostPlain} />
           </Reveal>
           {/* Clean pad: Boost as a small pill — bolt, "Boost 4x", a small Switch; the whole pill toggles it. With it on, the
               warning line (opens the explainer) under it. */}
@@ -44691,7 +44699,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
           {/* Every order type (Market, Limit, SL), under the prices on Limit / SL: the TP/SL card and sheet (Tpsl.tsx), one
               design for both pads (20 Nov, the user's call); the flow option "Order pad" picks what it offers — Indian:
               TP/SL + trailing; US: Stop loss only, none on fractional shares ($100 of NVDA = 0.64 shares: a red line under it). */}
-          <PadCardPlain.Provider value={boostPlain || boostLayout === 'v3'}>{/* TP/SL card's bg follows Boost's (11 Dec) */}
+          <PadCardPlain.Provider value={boostPlain}>{/* TP/SL card's bg follows Boost's (11 Dec) */}
           <TpslControl
             order={tpslOrder}
             features={padVersion === 'india' ? TPSL_INDIA : TPSL_US}
@@ -44712,8 +44720,8 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
           <Reveal show={boostShown && boostLayout !== 'v1' && !cleanPad} space="16" align="center">
             <Stack gap="12" align="center" className={styles.boostGrid}>
               <Grid columns={2} gap="12" className={styles.boostGrid}>
-                <LeverageCard layout="tile" plain={boostLayout === 'v3' || boostPlain} on={boostOn} onChange={setBoostOn} />
-                <AdvanceCard hint={cleanPad ? undefined : gtdHint} plain={boostLayout === 'v3' || boostPlain} validityLabel={validityOn ? validityLabel : undefined} changed={validityOn && validityValue !== validityDefault} onOpen={() => advanceOpen.current?.()} />
+                <LeverageCard layout="tile" plain={boostPlain} on={boostOn} onChange={setBoostOn} />
+                <AdvanceCard hint={cleanPad ? undefined : gtdHint} plain={boostPlain} validityLabel={validityOn ? validityLabel : undefined} changed={validityOn && validityValue !== validityDefault} onOpen={() => advanceOpen.current?.()} />
               </Grid>
               <Reveal show={boostOn} align="center"><LeverageInfo /></Reveal>
             </Stack>
