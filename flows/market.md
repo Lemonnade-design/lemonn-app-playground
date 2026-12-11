@@ -27902,7 +27902,20 @@ const linkOptions = new Map((linkParams.get('o') ?? '').split(',').filter(Boolea
  * their default, whatever this browser picked before — so the link opens the screen exactly as it was copied.
  */
 export const EXACT = linkParams.has('exact')
-const picked = (flow: string, option: string, fallback: string) => {
+/**
+ * Archived versions (11 Dec, the user: "we have finalised, all default versions are the final ones"): an option marked
+ * `archived` is hidden in every settings list and reads its default, until the preview's "Show archived versions"
+ * switch (preview.showArchived) is on — then they all come back as they were set. A link's `o=` still sets one.
+ */
+const archivedDefaults = new Map<string, string>()
+export function registerArchived(owners: { id: string; options?: { id: string; default: string; archived?: boolean }[] }[]) {
+  owners.forEach((owner) => (owner.options ?? []).forEach((o) => { if (o.archived) archivedDefaults.set(`${owner.id}.${o.id}`, o.default) }))
+}
+export const SHOW_ARCHIVED = { flow: 'preview', option: 'showArchived', fallback: 'off' } as const
+export const showArchivedNow = () => (picked(SHOW_ARCHIVED.flow, SHOW_ARCHIVED.option, SHOW_ARCHIVED.fallback) ?? 'off') === 'on'
+const picked = (flow: string, option: string, fallback: string): string | null => {
+  const id = `${flow}.${option}`
+  if (archivedDefaults.has(id) && !linkOptions.has(id) && !showArchivedNow()) return archivedDefaults.get(id)!
   const key = optionKey(flow, option, fallback)
   return linkOptions.get(`${flow}.${option}`) ?? memory.get(key) ?? (EXACT ? null : readOption(key))
 }
@@ -27918,21 +27931,22 @@ export function useFlowOption(flow: string, option: string, fallback: string) {
   )
 }
 
-type OptionLike = { id: string; default: string; showIf?: Record<string, string[]> }
+type OptionLike = { id: string; default: string; showIf?: Record<string, string[]>; archived?: boolean }
 
 /** Every option of a flow as it's set now (the settings panel's show / hide and nesting). */
 export function useFlowOptionValues(flow: { id: string; options?: OptionLike[] }): Record<string, string> {
   const snap = useSyncExternalStore(
     (onChange) => { optionListeners.add(onChange); return () => { optionListeners.delete(onChange) } },
-    () => JSON.stringify(Object.fromEntries((flow.options ?? []).map((o) => {
+    () => JSON.stringify({ ...Object.fromEntries((flow.options ?? []).map((o) => {
       return [o.id, picked(flow.id, o.id, o.default) ?? o.default]
-    }))),
+    })), '@archived': showArchivedNow() ? 'on' : 'off' }), // re-render the lists when the archived switch flips
   )
   return JSON.parse(snap)
 }
 
 /** Whether an option matters right now (every option it depends on has one of the listed values, all the way up). */
 export function optionShown(options: OptionLike[], option: OptionLike, values: Record<string, string>): boolean {
+  if (option.archived && !showArchivedNow()) return false
   return Object.entries(option.showIf ?? {}).every(([id, allowed]) => {
     const parent = options.find((o) => o.id === id)
     return allowed.includes(values[id]) && (!parent || optionShown(options, parent, values))

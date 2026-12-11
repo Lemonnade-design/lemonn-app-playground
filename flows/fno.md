@@ -984,6 +984,8 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 11 Dec: Commodity live — V4 (Live next to Commodity P&L) is final; the setting is archived (Show archived versions brings it back).
+- 11 Dec: Commodity live V4 — the label next to Commodity P&L reads just "Live".
 - 11 Dec: Commodity live V4 · Next to Commodity P&L (the default): a green dot + "Live now" right of the P&L overline; the tab stays plain "Commodity".
 - 11 Dec: Commodity tab · live — V3 · Card: under the header, above the shortcuts, a rounded green L3 Aerobar (inline, 16 side margins, live dot, "Commodities are live till 11:30 PM") on landing, folding away after 5 s; the tab stays plain Commodity.
 - 11 Dec: Commodity tab · live (on the tab) — V1 · In the tab (default, Commodity ⇄ Live now) or V2 · Strip: the tab reads plain Commodity, and a green strip under the tabs ("Commodities are live till 11:30 PM", live dot) shows on landing, gone after 5 s.
@@ -10709,7 +10711,7 @@ export function PnlHero({ product, peek = false, onPositions, onTicker, kyc }: H
         {liveByPnl ? (
           <Stack direction="horizontal" gap="12" align="center">
             <p className={styles.overline}>{period}</p>
-            <span className={styles.pnlLive}><LiveDot />{t('v2.commodityLive')}</span>
+            <span className={styles.pnlLive}><LiveDot />{t('v2.commodityLivePnl')}</span>
           </Stack>
         ) : <p className={styles.overline}>{period}</p>}
         <Stack gap="08" align="center" className={styles.pressable} role="button" tabIndex={0} aria-label={t('v2.hero.open', { value: pnl.value })} onClick={onPositions} onKeyDown={open}>
@@ -11942,6 +11944,7 @@ function addMinutes(start: string, add: number) {
   "equity": "Equity",
   "commodities": "Commodity",
   "v2.commodityLive": "Live now",
+  "v2.commodityLivePnl": "Live",
   "v2.commodityLiveStrip": "Commodities are live till 11:30 PM",
   "v2.commodityTab.gold": "Gold",
   "v2.commodityTab.silver": "Silver",
@@ -13505,7 +13508,7 @@ export const fno: Flow = {
     // The Commodity tab's "Live till 11:30" step (8 Dec, the user): V1 = the tab's icon and label become the green live dot and
     // the text; V2 = the tab shows one green tag (dot + text) instead.
     { id: 'upcomingFade', group: 'Home', label: 'Upcoming Events · fade', showIf: { upcomingEvents: ['v3'] }, values: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off · 3 cards' }], default: 'on', floatOn: ['fno-08', 'fno-01', 'fno-02', 'fno-03', 'fno-04'] },
-    { id: 'commodityLiveOn', group: 'Home', label: 'Commodity tab · live (on the tab)', values: [{ value: 'tab', label: 'V1 · In the tab' }, { value: 'strip', label: 'V2 · Strip, 5 s' }, { value: 'card', label: 'V3 · Card above shortcuts, 5 s' }, { value: 'pnl', label: 'V4 · Next to Commodity P&L' }], default: 'pnl', floatOn: ['fno-08', 'fno-01', 'fno-02', 'fno-03', 'fno-04'] },
+    { id: 'commodityLiveOn', archived: true, group: 'Home', label: 'Commodity tab · live (on the tab)', values: [{ value: 'tab', label: 'V1 · In the tab' }, { value: 'strip', label: 'V2 · Strip, 5 s' }, { value: 'card', label: 'V3 · Card above shortcuts, 5 s' }, { value: 'pnl', label: 'V4 · Next to Commodity P&L' }], default: 'pnl', floatOn: ['fno-08', 'fno-01', 'fno-02', 'fno-03', 'fno-04'] },
     { id: 'upcomingEvents', group: 'Home', label: 'Upcoming Events', values: [{ value: 'v1', label: 'V1 · Three cards' }, { value: 'v2', label: 'V2 · One card + fade' }, { value: 'v3', label: 'V3 · Fade, View all top right' }], default: 'v1', floatOn: ['fno-08', 'fno-01', 'fno-02', 'fno-03', 'fno-04'] },
     // DASH watch intro (11 Dec, the user, from the live app): the mascot peeks in over the option chart and says it's
     // checking your rules, then leaves. Prod shows it once a day; here every time the Scalper opens, or off.
@@ -49529,7 +49532,20 @@ const linkOptions = new Map((linkParams.get('o') ?? '').split(',').filter(Boolea
  * their default, whatever this browser picked before — so the link opens the screen exactly as it was copied.
  */
 export const EXACT = linkParams.has('exact')
-const picked = (flow: string, option: string, fallback: string) => {
+/**
+ * Archived versions (11 Dec, the user: "we have finalised, all default versions are the final ones"): an option marked
+ * `archived` is hidden in every settings list and reads its default, until the preview's "Show archived versions"
+ * switch (preview.showArchived) is on — then they all come back as they were set. A link's `o=` still sets one.
+ */
+const archivedDefaults = new Map<string, string>()
+export function registerArchived(owners: { id: string; options?: { id: string; default: string; archived?: boolean }[] }[]) {
+  owners.forEach((owner) => (owner.options ?? []).forEach((o) => { if (o.archived) archivedDefaults.set(`${owner.id}.${o.id}`, o.default) }))
+}
+export const SHOW_ARCHIVED = { flow: 'preview', option: 'showArchived', fallback: 'off' } as const
+export const showArchivedNow = () => (picked(SHOW_ARCHIVED.flow, SHOW_ARCHIVED.option, SHOW_ARCHIVED.fallback) ?? 'off') === 'on'
+const picked = (flow: string, option: string, fallback: string): string | null => {
+  const id = `${flow}.${option}`
+  if (archivedDefaults.has(id) && !linkOptions.has(id) && !showArchivedNow()) return archivedDefaults.get(id)!
   const key = optionKey(flow, option, fallback)
   return linkOptions.get(`${flow}.${option}`) ?? memory.get(key) ?? (EXACT ? null : readOption(key))
 }
@@ -49545,21 +49561,22 @@ export function useFlowOption(flow: string, option: string, fallback: string) {
   )
 }
 
-type OptionLike = { id: string; default: string; showIf?: Record<string, string[]> }
+type OptionLike = { id: string; default: string; showIf?: Record<string, string[]>; archived?: boolean }
 
 /** Every option of a flow as it's set now (the settings panel's show / hide and nesting). */
 export function useFlowOptionValues(flow: { id: string; options?: OptionLike[] }): Record<string, string> {
   const snap = useSyncExternalStore(
     (onChange) => { optionListeners.add(onChange); return () => { optionListeners.delete(onChange) } },
-    () => JSON.stringify(Object.fromEntries((flow.options ?? []).map((o) => {
+    () => JSON.stringify({ ...Object.fromEntries((flow.options ?? []).map((o) => {
       return [o.id, picked(flow.id, o.id, o.default) ?? o.default]
-    }))),
+    })), '@archived': showArchivedNow() ? 'on' : 'off' }), // re-render the lists when the archived switch flips
   )
   return JSON.parse(snap)
 }
 
 /** Whether an option matters right now (every option it depends on has one of the listed values, all the way up). */
 export function optionShown(options: OptionLike[], option: OptionLike, values: Record<string, string>): boolean {
+  if (option.archived && !showArchivedNow()) return false
   return Object.entries(option.showIf ?? {}).every(([id, allowed]) => {
     const parent = options.find((o) => o.id === id)
     return allowed.includes(values[id]) && (!parent || optionShown(options, parent, values))

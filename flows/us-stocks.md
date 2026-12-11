@@ -347,6 +347,8 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 11 Dec: Indian pad — the Advance button (pills pad) gets the FTUX torch tip ("New! Validity and disclosed qty are here"), first time per visit. Setting "Advance tip (FTUX)": First time · Every time (testing) · Off.
+- 11 Dec: Indian pad — the Boost pill's first switch-on opens the "Activate leverage" explainer (with Don't show this again), as the Boost card. Decided pad versions archived (Order pad layout, Boost (clean pad), Boost layout, Pad cards background, Quantity pills): hidden and on their default until the preview's new "Show archived versions" switch is on.
 - 11 Dec: Indian pad — the applied TP/SL card grows in / out (Reveal) and the TP/SL pill narrows and fades as it hides / returns; nothing pops.
 - 11 Dec: Advance options sheet — the Disclosed quantity card is surface primary, as Validity (it was black in dark).
 - 11 Dec: Indian pad DASH floats just above the dock over the page (no white band); it takes no room in the dock.
@@ -23361,13 +23363,14 @@ export const usStocks: Flow = {
     },
     // Order pad layout (11 Dec, the user: "the pad looks cluttered"): Classic · Clean — the top bar's TP/SL becomes one
     // settings button (TP/SL, Validity, Disclosed quantity in one sheet) and Boost a small pill. Indian buy pad.
-    { id: 'padLayout', group: 'Trade', label: 'Order pad layout (Indian)', values: [{ value: 'classic', label: 'Classic' }, { value: 'clean', label: 'Clean · settings sheet' }], default: 'classic', floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly, quickSwitch: { on: ORDER_PAD_SCREEN_IDS, values: [{ value: 'classic', label: 'Classic', short: 'L1' }, { value: 'clean', label: 'Clean', short: 'L2' }] } },
-    { id: 'cleanBoost', group: 'Trade', label: 'Boost (clean pad)', showIf: { padLayout: ['clean'] }, values: [{ value: 'pill', label: 'Pill' }, { value: 'card', label: 'Card' }], default: 'pill', floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly },
+    { id: 'padLayout', archived: true, group: 'Trade', label: 'Order pad layout (Indian)', values: [{ value: 'classic', label: 'Classic' }, { value: 'clean', label: 'Clean · settings sheet' }], default: 'classic', floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly, quickSwitch: { on: ORDER_PAD_SCREEN_IDS, values: [{ value: 'classic', label: 'Classic', short: 'L1' }, { value: 'clean', label: 'Clean', short: 'L2' }] } },
+    { id: 'cleanBoost', archived: true, group: 'Trade', label: 'Boost (clean pad)', showIf: { padLayout: ['clean'] }, values: [{ value: 'pill', label: 'Pill' }, { value: 'card', label: 'Card' }], default: 'pill', floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly },
     // Boost + Advance options (10 Dec, the user: the full-width Boost card looked too big): V1 · Boost full width with the
     // Advance options pill under it; V2 · two half-width cards side by side. Classic pad only (the clean pad has its own
     // Boost switch above). Only on the Indian pad's Delivery Market on NSE. (V3 · two cards, plain is now V2 + Plain below.)
     {
       id: 'padBoostLayout',
+      archived: true, // decided (11 Dec, the user): the default is final
       group: 'Trade',
       label: 'Boost layout (Indian pad)',
       showIf: { padLayout: ['classic'] },
@@ -23381,6 +23384,7 @@ export const usStocks: Flow = {
     // clean pad's card too), Advance options and TP/SL — Gradient (raised sheen) or Plain (surface-default + hairline).
     {
       id: 'padBoostBg',
+      archived: true, // decided (11 Dec, the user): the default is final
       group: 'Trade',
       label: 'Pad cards · background (Indian)',
       values: [{ value: 'raised', label: 'Gradient' }, { value: 'plain', label: 'Plain' }],
@@ -23388,7 +23392,9 @@ export const usStocks: Flow = {
       floatOn: ORDER_PAD_SCREEN_IDS,
       useFloatShown: indianPadOnly,
     },
-    { id: 'padPills', group: 'Trade', label: 'Quantity pills (Indian pad)', values: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], default: 'off', // hidden by default (11 Dec, the user)
+    // FTUX tip on the pad's Advance button (11 Dec, the user): a torch guide the first time; "Every time" to test it.
+    { id: 'advanceTip', group: 'Trade', label: 'Advance tip (FTUX)', values: [{ value: 'once', label: 'First time' }, { value: 'always', label: 'Every time' }, { value: 'off', label: 'Off' }], default: 'once', floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly },
+    { id: 'padPills', archived: true, group: 'Trade', label: 'Quantity pills (Indian pad)', values: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], default: 'off', // hidden by default (11 Dec, the user)
       floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly },
     {
       id: 'padStock',
@@ -43565,6 +43571,7 @@ import { al, forCurrentStock } from './format'
 import type { Derived, OrderPadConfig, OrderType, PadChip, PadMode } from './types'
 import { usePadVersion, usePriceCards, useTpslCard, useAmountBox, useAmountCard, useAmountCardStacked, useAmountGlow, useAmountSize, useOrderTypesLeft, useValidityPlace, useIntradayPosition, useShareIcon } from './version'
 import { LEVERAGE, LeverageCard, LeverageInfo } from './LeverageCard'
+import { LeverageSheet, leverageSheetSeen } from './LeverageSheet'
 import { percentChips } from './smartChips'
 import { tradeIds } from './ids'
 import { TPSL_INDIA, TPSL_US, TpslControl } from './Tpsl'
@@ -43774,6 +43781,14 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   const hideTpslHint = () => { tpslHintSeen = true; setTpslHint(false) }
   const tpslOpen = useRef<(() => void) | null>(null)
   const tpslClear = useRef<(() => void) | null>(null)
+  // Boost pills (11 Dec, the user): the first switch-on opens the "Activate leverage" explainer (LeverageSheet, with
+  // "Don't show this again"), as the Boost card does; Confirm turns it on. Once skipped, the switch just turns on.
+  const [boostSheet, setBoostSheet] = useState(false)
+  const turnBoost = (on: boolean) => {
+    if (!on) return setBoostOn(false)
+    if (leverageSheetSeen()) return setBoostOn(true)
+    setBoostSheet(true)
+  }
   // V7 (23 Nov, user): the top bar's Stop loss switch; on → the stop loss card in the pad (TpslControl `on`).
   const [slOn, setSlOn] = useState(false)
   // Clean pad (flow option "Order pad layout", 11 Dec, the user: "the pad looks cluttered"): the top bar's TP/SL switch
@@ -43795,12 +43810,14 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   // FTUC (11 Dec, the user): the first time the clean pad opens (once per session in the prototype), a torch guide lights
   // the new Advance button. Waits 0.8 s for the button to grow in; a tap on it opens the sheet, a tap on the dim closes.
   const [advanceGuide, setAdvanceGuide] = useState(false)
+  // Pills pad too (11 Dec, the user). Setting "Advance tip (FTUX)": first time (once per visit) · every time (testing) · off.
+  const advanceTip = useFlowOption('us-stocks', 'advanceTip', 'once')
   useEffect(() => {
-    if (!cleanPad || advanceGuideSeen) return
+    if (!(cleanPad || pillsPad) || advanceTip === 'off' || (advanceTip === 'once' && advanceGuideSeen)) return
     const t = window.setTimeout(() => { advanceGuideSeen = true; setAdvanceGuide(true) }, 800)
     return () => window.clearTimeout(t)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cleanPad])
+  }, [cleanPad, pillsPad, advanceTip])
   const tpslBlock = useRef<(() => void) | null>(null)
   const turnSl = (on: boolean) => {
     // US, fractional shares: no stop loss. The switch stays off and only the red line shows, shaking (24 Nov, user).
@@ -44154,6 +44171,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
               variant="tertiary"
               aria-label="Advance: validity, disclosed quantity"
               className={styles.settingsRound}
+              data-advance-entry
               iconLeft={<Badge dot={validityOn && validityValue !== validityDefault} color="discover" label="Changed from default"><Icon icon={msTune} size={16} /></Badge>}
               onClick={() => advanceOpen.current?.()}
             >
@@ -44568,7 +44586,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
     <Phone label={forCurrentStock(config.label)} header={<>{header}{padToastNode}</>} footer={footer} gesture="none" topLine
       // V7's first-time stop loss guide: over the whole page (top bar and dock too).
       overlay={slGuide ? <SlGuide title={(padVersion === 'india' ? TPSL_INDIA : TPSL_US).title} onClose={() => setSlGuide(false)} />
-        : advanceGuide ? <SlGuide title="Advance" target="[data-advance-entry]" hint="New! TP/SL, validity and more are here" placement="bottom" round dimCloses onClose={() => setAdvanceGuide(false)} />
+        : advanceGuide ? <SlGuide title="Advance" target="[data-advance-entry]" hint={pillsPad ? 'New! Validity and disclosed qty are here' : 'New! TP/SL, validity and more are here'} placement="bottom" round dimCloses onClose={() => setAdvanceGuide(false)} />
         : undefined}>
       <Stack
         gap="16"
@@ -44721,7 +44739,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
               <label className={styles.boostPill} data-on={boostOn || undefined} onPointerDown={(e) => e.preventDefault()}>
                 <Icon icon={msBoltFill} size={16} className={styles.boostPillIcon} />
                 <span>Boost <span className={styles.boostPillX}>{`${LEVERAGE}x`}</span></span>
-                <Switch size="sm" checked={boostOn} onChange={(e) => setBoostOn(e.target.checked)} aria-label={`Boost returns by ${LEVERAGE}x`} />
+                <Switch size="sm" checked={boostOn} onChange={(e) => turnBoost(e.target.checked)} aria-label={`Boost returns by ${LEVERAGE}x`} />
               </label>
               <Reveal show={boostOn} align="center"><LeverageInfo /></Reveal>
             </Stack>
@@ -44775,7 +44793,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
                   <label className={styles.boostPill} data-on={boostOn || undefined} onPointerDown={(e) => e.preventDefault()}>
                     <Icon icon={msBoltFill} size={16} className={styles.boostPillIcon} />
                     <span>Boost <span className={styles.boostPillX}>{`${LEVERAGE}x`}</span></span>
-                    <Switch size="sm" checked={boostOn} onChange={(e) => setBoostOn(e.target.checked)} aria-label={`Boost returns by ${LEVERAGE}x`} />
+                    <Switch size="sm" checked={boostOn} onChange={(e) => turnBoost(e.target.checked)} aria-label={`Boost returns by ${LEVERAGE}x`} />
                   </label>
                 )}
                 {/* Once TP/SL is applied its card (edit / remove) is on the pad, so the pill goes (11 Dec, the user); removing
@@ -44799,6 +44817,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
         )}
       </Stack>
       {sheet}
+      <LeverageSheet multiplier={LEVERAGE} open={boostSheet} onClose={() => setBoostSheet(false)} onConfirm={() => { setBoostSheet(false); setBoostOn(true) }} />
       {feesOpen && <FeeBreakdownSheet orderUsd={orderValue} onClose={() => setFeesOpen(false)} />}
       {confirmPlace && confirmText && (
         <Sheet
@@ -78854,7 +78873,20 @@ const linkOptions = new Map((linkParams.get('o') ?? '').split(',').filter(Boolea
  * their default, whatever this browser picked before — so the link opens the screen exactly as it was copied.
  */
 export const EXACT = linkParams.has('exact')
-const picked = (flow: string, option: string, fallback: string) => {
+/**
+ * Archived versions (11 Dec, the user: "we have finalised, all default versions are the final ones"): an option marked
+ * `archived` is hidden in every settings list and reads its default, until the preview's "Show archived versions"
+ * switch (preview.showArchived) is on — then they all come back as they were set. A link's `o=` still sets one.
+ */
+const archivedDefaults = new Map<string, string>()
+export function registerArchived(owners: { id: string; options?: { id: string; default: string; archived?: boolean }[] }[]) {
+  owners.forEach((owner) => (owner.options ?? []).forEach((o) => { if (o.archived) archivedDefaults.set(`${owner.id}.${o.id}`, o.default) }))
+}
+export const SHOW_ARCHIVED = { flow: 'preview', option: 'showArchived', fallback: 'off' } as const
+export const showArchivedNow = () => (picked(SHOW_ARCHIVED.flow, SHOW_ARCHIVED.option, SHOW_ARCHIVED.fallback) ?? 'off') === 'on'
+const picked = (flow: string, option: string, fallback: string): string | null => {
+  const id = `${flow}.${option}`
+  if (archivedDefaults.has(id) && !linkOptions.has(id) && !showArchivedNow()) return archivedDefaults.get(id)!
   const key = optionKey(flow, option, fallback)
   return linkOptions.get(`${flow}.${option}`) ?? memory.get(key) ?? (EXACT ? null : readOption(key))
 }
@@ -78870,21 +78902,22 @@ export function useFlowOption(flow: string, option: string, fallback: string) {
   )
 }
 
-type OptionLike = { id: string; default: string; showIf?: Record<string, string[]> }
+type OptionLike = { id: string; default: string; showIf?: Record<string, string[]>; archived?: boolean }
 
 /** Every option of a flow as it's set now (the settings panel's show / hide and nesting). */
 export function useFlowOptionValues(flow: { id: string; options?: OptionLike[] }): Record<string, string> {
   const snap = useSyncExternalStore(
     (onChange) => { optionListeners.add(onChange); return () => { optionListeners.delete(onChange) } },
-    () => JSON.stringify(Object.fromEntries((flow.options ?? []).map((o) => {
+    () => JSON.stringify({ ...Object.fromEntries((flow.options ?? []).map((o) => {
       return [o.id, picked(flow.id, o.id, o.default) ?? o.default]
-    }))),
+    })), '@archived': showArchivedNow() ? 'on' : 'off' }), // re-render the lists when the archived switch flips
   )
   return JSON.parse(snap)
 }
 
 /** Whether an option matters right now (every option it depends on has one of the listed values, all the way up). */
 export function optionShown(options: OptionLike[], option: OptionLike, values: Record<string, string>): boolean {
+  if (option.archived && !showArchivedNow()) return false
   return Object.entries(option.showIf ?? {}).every(([id, allowed]) => {
     const parent = options.find((o) => o.id === id)
     return allowed.includes(values[id]) && (!parent || optionShown(options, parent, values))
