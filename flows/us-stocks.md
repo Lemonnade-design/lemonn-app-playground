@@ -347,6 +347,7 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 11 Dec: Price / Disclosed qty cards — the hairline inside stops 1px short of each side, so the red error border runs unbroken over it.
 - 11 Dec: Order settings sheet — TP/SL, Validity and Disclosed quantity each lead with an icon on the neutral 32 tile.
 - 11 Dec: Clean pad Order settings — the TP/SL row reads "Set" while off and "Edit" once applied.
 - 11 Dec: Indian pad — the TP/SL card (and the V2 Boost / Advance tiles) follow "Boost card bg": Plain makes them plain too. In Boost V2 / V3 the Boost + Advance options cards are always last, under TP/SL and an applied Disclosed qty card.
@@ -41599,7 +41600,7 @@ export const IN_DETAILS_STATES: { value: string; label: string }[] = [
 /* Advance options sheet (9 Dec): each part's title, and the Disclosed quantity row with its switch at the right. */
 .sectionTitle { font: var(--l3-text-label-14); color: var(--l3-content-primary); }
 .switchRow { display: block; cursor: pointer; }
-.divided { border-top: 1px solid var(--l3-border-light); } /* 1px hairline between the switch and the shares shown */
+.divided { background: linear-gradient(var(--l3-border-light), var(--l3-border-light)) top center / calc(100% - 2px) 1px no-repeat; } /* 1px hairline between the switch and the shares shown, stopping 1px short of each side so the card's border (red in error) runs over it (11 Dec, the user) */
 /* The tappable Validity card: the text left-aligned (a Card button centres by default); the value + swap icon like an L3 Select (sm). */
 .choiceCard.choiceCard { text-align: left; width: 100%; box-shadow: var(--card-border); } /* no soft elevation (9 Dec, the user): the hairline only, like the card under it */
 .swapValue { display: inline-flex; align-items: center; gap: var(--l3-spacing-04); font: var(--l3-text-label-14); color: var(--l3-content-primary); white-space: nowrap; }
@@ -45759,7 +45760,7 @@ export function PadDash({ phase, savings, price, onAsk, onApply, onRevert, onRet
 .boxError.boxError { --card-border: inset 0 0 0 1px var(--l3-border-accent-error-default); }
 
 .row { padding: var(--pf-pad); }
-.row + .row { border-top: 1px solid var(--l3-border-light); } /* 1px hairline */
+.row + .row { background: linear-gradient(var(--l3-border-light), var(--l3-border-light)) top center / calc(100% - 2px) 1px no-repeat; } /* 1px hairline, 1px short of each side: the card's border (red in error) stays on top */
 
 /* The tap target for typing: the left part of the row, out to the box's left, top and bottom edges. */
 .text { flex: 1; min-width: 0; align-self: stretch; margin: calc(-1 * var(--pf-pad)) 0 calc(-1 * var(--pf-pad)) calc(-1 * var(--pf-pad)); padding: var(--pf-pad) 0 var(--pf-pad) var(--pf-pad); cursor: text; }
@@ -45780,7 +45781,7 @@ export function PadDash({ phase, savings, price, onAsk, onApply, onRevert, onRet
    L3 gap: Stepper has no on-grey button option. */
 .stepper.stepper[data-size] button:not(:disabled) { background: var(--l3-surface-primary); color: var(--l3-content-accent-discover-default); }
 /* A row that comes and goes in a Reveal (Tpsl LMT): its hairline sits on the row, inside the collapse. */
-.row + .revealRow .row { border-top: 1px solid var(--l3-border-light); } /* 1px hairline */
+.row + .revealRow .row { background: linear-gradient(var(--l3-border-light), var(--l3-border-light)) top center / calc(100% - 2px) 1px no-repeat; } /* 1px hairline, 1px short of each side: the card's border (red in error) stays on top */
 ```
 
 ### `src/flows/us-stocks/screens/trade/PriceField.tsx`

@@ -984,6 +984,10 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 11 Dec: Commodity tab — while it is the open tab it swaps only "Commodity" ⇄ "Live now" (green dot), no Gold / Silver / Crude oil; from the other tabs the full cycle runs.
+- 11 Dec: Commodity tab — the live step reads "Live now" (was "Live till 11:30").
+- 11 Dec: Upcoming Events V3 — new "fade" switch (shown with V3): Off shows the first 3 cards whole, no fade.
+- 11 Dec: Upcoming Events V3 — V2's one card + fading peek, View all only at the top right (no button on the fade).
 - 11 Dec: Commodities home — Hot picks moved under the scalper chart (Upcoming Events now follows the shortcuts).
 - 11 Dec: Commodity tab · live finalised as V1 · Label (the setting is gone; V2 · Tag archived in CommodityTabFace). Upcoming Events on Commodities home: new setting, V2 · one card with the next one peeking half-way under a fade and a Ghost Small View all on it (calendar on the left, the touch area runs the full width); the heading "Upcoming Events ›" taps through to View all (V1 · three cards stays the default).
 
@@ -6132,6 +6136,9 @@ h�Ҝÿ}�`l��&0:s9Ї�Guw�,�H&��Z�qؒ~�y�Jot��
 /* V2's heading as a link: title + chevron 4 apart, hugging, no button chrome; greys a touch on press. */
 .headLink { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--l3-spacing-04); margin: 0; padding: 0; border: 0; background: none; color: var(--l3-content-primary); font: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .headLink:active { opacity: .6; }
+/* V3: no button on the fade, so the cut sits a little higher (the second card shows ~a third) and the fade ignores taps. */
+.peek[data-plain] { max-height: calc(var(--l3-size-80) * 2); }
+.peek[data-plain] .peekFade { height: var(--l3-size-64); pointer-events: none; }
 ```
 
 ### `src/flows/fno/commodities/components/AllEvents.tsx`
@@ -6174,8 +6181,21 @@ const HOME_CARDS = 3
 export function UpcomingEventsSection({ onViewAll, ...actions }: Actions & { onViewAll: () => void }) {
   // Two versions (11 Dec, the user; setting "Upcoming Events" on Commodities home): V1 · three cards + View all in the
   // header; V2 · one card, the next one peeking half-way under a fade, with View all on the fade (no header button).
-  const v2 = useFlowOption('fno', 'upcomingEvents', 'v1') === 'v2'
-  if (v2) return <section className={parts.contractSection} aria-label={t('upcomingEvents.title')}>
+  const version = useFlowOption('fno', 'upcomingEvents', 'v1')
+  // V3's fade, on / off (11 Dec, the user): off shows the first 3 cards whole, no fade.
+  const fade = useFlowOption('fno', 'upcomingFade', 'on') === 'on'
+  // V3 (11 Dec, the user): V2's one card + fading peek, but View all only at the top right (as V1), none on the fade.
+  if (version === 'v3') return <section className={parts.contractSection} aria-label={t('upcomingEvents.title')}>
+    <Stack direction="horizontal" gap="08" align="center" justify="between">
+      <SectionHeader className={`${styles.header} ${styles.headerTitle}`} title={t('upcomingEvents.title')} />
+      <Button variant="ghost" size="sm" className={styles.headerViewAll} onClick={onViewAll} iconRight={<Icon icon={msCalendarMonth} />}>{t('viewAll')}</Button>
+    </Stack>
+    {fade ? <div className={styles.peek} data-plain>
+      <TimelineDays days={firstCards(timelineEventsSample(), 2)} {...actions} />
+      <div className={styles.peekFade} aria-hidden="true" />
+    </div> : <TimelineDays days={firstCards(timelineEventsSample(), HOME_CARDS)} {...actions} />}
+  </section>
+  if (version === 'v2') return <section className={parts.contractSection} aria-label={t('upcomingEvents.title')}>
     {/* The heading is the way in (11 Dec, the user): "Upcoming Events ›", the whole heading taps through to View all.
         L3 gap: SectionHeader has no tappable title, so it sits in a plain button with a chevron right after it. */}
     <button type="button" className={styles.headLink} onClick={onViewAll}>
@@ -9388,11 +9408,12 @@ export const labelAt = (tick: number): CommodityLabel => LABELS[stepOf(tick, tru
 export const isLiveStep = (tick: number) => stepOf(tick, true) === LIVE_STEP
 
 /** The cycle's tick (counts up; 0 until the first change). Owned by the tab row so the icon and the label move together. */
-export function useCommodityCycle(enabled = true) {
+/** `liveAt` says which ticks are the live step (held longer); the Commodity tab's own two-step swap passes odd ticks. */
+export function useCommodityCycle(enabled = true, liveAt: (tick: number) => boolean = isLiveStep) {
   const [tick, setTick] = useState(0)
   useEffect(() => {
     if (!enabled || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const id = window.setTimeout(() => setTick((n) => n + 1), isLiveStep(tick) ? LIVE_HOLD_MS : HOLD_MS)
+    const id = window.setTimeout(() => setTick((n) => n + 1), liveAt(tick) ? LIVE_HOLD_MS : HOLD_MS)
     return () => window.clearTimeout(id)
   }, [enabled, tick])
   return tick
@@ -9430,9 +9451,11 @@ export function CommodityTabIcon({ base, tick: givenTick }: {
  * string label, so the tab row puts this in the Tab's badge slot and hides its own label visually (kept for screen
  * readers). With `liveTag` (Commodity tab · live V2) the live row is one green tag instead of the dot + text.
  */
-export function CommodityTabFace({ base, tick, labelFor, liveTag = false }: {
+export function CommodityTabFace({ base, tick, prevTick = tick - 1, labelFor, liveTag = false }: {
   base: string
   tick: number
+  /** The step rolling out (default the one before; the Commodity tab's own Commodity ⇄ Live skips the assets). */
+  prevTick?: number
   /** The label for a step ('base' | 'gold' | … | 'live'). */
   labelFor: (step: CommodityLabel) => string
   liveTag?: boolean
@@ -9457,7 +9480,7 @@ export function CommodityTabFace({ base, tick, labelFor, liveTag = false }: {
   }
   return (
     <span className={styles.face} aria-hidden="true">
-      {tick > 0 && row(tick - 1, `out${tick}`, styles.rowOut)}
+      {tick > 0 && row(prevTick, `out${tick}`, styles.rowOut)}
       {row(tick, `in${tick}`, tick > 0 ? styles.rowIn : undefined)}
     </span>
   )
@@ -10428,11 +10451,15 @@ export function ProductTabsV2({ value, onChange, equityHint = false, children }:
   equityHint?: boolean
   children?: ReactNode
 }) {
-  // No cycling while the Commodity tab is the one open (11 Dec, the user): it reads plain "Commodity" with its own icon;
-  // the cycle runs only to draw the eye to the tab from the others.
+  // On the Commodity tab itself (11 Dec, the user) the tab only swaps "Commodity" ⇄ "Live now" (green dot) — no Gold,
+  // Silver, Crude oil; from the other tabs it runs the whole cycle. The ticks stay increasing (the face rolls on each
+  // change): even cycle → the base step of the next round, odd → that round's live step (CommodityTabIcon: 5 steps a round).
   const onCommodity = value === 'commodities'
-  const cycle = useCommodityCycle(!onCommodity)
-  const tick = onCommodity ? 0 : cycle
+  // Holds: "Commodity" 0.8 s, "Live now" 3 s (odd ticks are live on the Commodity tab).
+  const cycle = useCommodityCycle(true, onCommodity ? (c) => c % 2 === 1 : undefined)
+  const ownTick = (c: number) => Math.floor(c / 2) * 5 + (c % 2 ? 4 : 0)
+  const tick = onCommodity ? ownTick(cycle) : cycle
+  const prevTick = onCommodity ? ownTick(Math.max(cycle - 1, 0)) : undefined
   const [hintOpen, setHintOpen] = useState(equityHint)
   const hint = hintOpen && value === 'commodities'
   // How the Commodity tab shows "Live till 11:30" at the end of its cycle (8 Dec, the user): V1 the tab's own icon and
@@ -10457,7 +10484,7 @@ export function ProductTabsV2({ value, onChange, equityHint = false, children }:
                 // Crude oil → Live till 11:30 — sliding with a snap. The face sits in the badge slot; the plain label
                 // (the same text) stays for screen readers, hidden on screen.
                 label: commodityLabel(labelAt(tick)),
-                badge: <span className={styles.commodityFace}><CommodityTabFace base={commodities} tick={tick} labelFor={commodityLabel} liveTag={liveTag} /></span>,
+                badge: <span className={styles.commodityFace}><CommodityTabFace base={commodities} tick={tick} prevTick={prevTick} labelFor={commodityLabel} liveTag={liveTag} /></span>,
               }
             : {
                 label: t(product),
@@ -11820,7 +11847,7 @@ function addMinutes(start: string, add: number) {
   "signals": "2 Signals",
   "equity": "Equity",
   "commodities": "Commodity",
-  "v2.commodityLive": "Live till 11:30",
+  "v2.commodityLive": "Live now",
   "v2.commodityTab.gold": "Gold",
   "v2.commodityTab.silver": "Silver",
   "v2.commodityTab.crudeOil": "Crude oil",
@@ -13382,7 +13409,8 @@ export const fno: Flow = {
     // 'tickerZing' (Ticker Zing chip V1–V3) archived 3 Dec: V2 · Pill is the only one (fno/archive/TickerZingV1V3.module.css).
     // The Commodity tab's "Live till 11:30" step (8 Dec, the user): V1 = the tab's icon and label become the green live dot and
     // the text; V2 = the tab shows one green tag (dot + text) instead.
-    { id: 'upcomingEvents', group: 'Home', label: 'Upcoming Events', values: [{ value: 'v1', label: 'V1 · Three cards' }, { value: 'v2', label: 'V2 · One card + fade' }], default: 'v1', floatOn: ['fno-08', 'fno-01', 'fno-02', 'fno-03', 'fno-04'] },
+    { id: 'upcomingFade', group: 'Home', label: 'Upcoming Events · fade', showIf: { upcomingEvents: ['v3'] }, values: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off · 3 cards' }], default: 'on', floatOn: ['fno-08', 'fno-01', 'fno-02', 'fno-03', 'fno-04'] },
+    { id: 'upcomingEvents', group: 'Home', label: 'Upcoming Events', values: [{ value: 'v1', label: 'V1 · Three cards' }, { value: 'v2', label: 'V2 · One card + fade' }, { value: 'v3', label: 'V3 · Fade, View all top right' }], default: 'v1', floatOn: ['fno-08', 'fno-01', 'fno-02', 'fno-03', 'fno-04'] },
     // DASH watch intro (11 Dec, the user, from the live app): the mascot peeks in over the option chart and says it's
     // checking your rules, then leaves. Prod shows it once a day; here every time the Scalper opens, or off.
     { id: 'dashWatch', group: 'Scalper', label: 'DASH watch intro', values: [{ value: 'on', label: 'On (each visit)' }, { value: 'off', label: 'Off' }], default: 'on', floatOn: ['fno-05'] },
