@@ -1,6 +1,6 @@
 {
  "source": "Yahoo Finance (public chart + search endpoints)",
- "fetchedAt": "2026-12-11T20:09:10.183Z",
+ "fetchedAt": "2026-12-11T20:37:55.877Z",
  "symbols": [
   "ADANIENT",
   "ADANIGREEN",
@@ -824,7 +824,9 @@
      "date": "2026-12-10",
      "close": 1882.8
     }
-   ]
+   ],
+   "sector": "Industrials",
+   "industry": "Marine Shipping"
   },
   "ADANIPOWER": {
    "price": 188.49,
