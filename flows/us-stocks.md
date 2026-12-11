@@ -347,6 +347,7 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 11 Dec: Quantity pills (Indian pad) is a regular setting again, not archived; Off by default.
 - 11 Dec: Indian pad — the Advance button (pills pad) gets the FTUX torch tip ("New! Validity and disclosed qty are here"), first time per visit. Setting "Advance tip (FTUX)": First time · Every time (testing) · Off.
 - 11 Dec: Indian pad — the Boost pill's first switch-on opens the "Activate leverage" explainer (with Don't show this again), as the Boost card. Decided pad versions archived (Order pad layout, Boost (clean pad), Boost layout, Pad cards background, Quantity pills): hidden and on their default until the preview's new "Show archived versions" switch is on.
 - 11 Dec: Indian pad — the applied TP/SL card grows in / out (Reveal) and the TP/SL pill narrows and fades as it hides / returns; nothing pops.
@@ -23394,7 +23395,7 @@ export const usStocks: Flow = {
     },
     // FTUX tip on the pad's Advance button (11 Dec, the user): a torch guide the first time; "Every time" to test it.
     { id: 'advanceTip', group: 'Trade', label: 'Advance tip (FTUX)', values: [{ value: 'once', label: 'First time' }, { value: 'always', label: 'Every time' }, { value: 'off', label: 'Off' }], default: 'once', floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly },
-    { id: 'padPills', archived: true, group: 'Trade', label: 'Quantity pills (Indian pad)', values: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], default: 'off', // hidden by default (11 Dec, the user)
+    { id: 'padPills', group: 'Trade', label: 'Quantity pills (Indian pad)', values: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], default: 'off', // hidden by default (11 Dec, the user)
       floatOn: ORDER_PAD_SCREEN_IDS, useFloatShown: indianPadOnly },
     {
       id: 'padStock',
