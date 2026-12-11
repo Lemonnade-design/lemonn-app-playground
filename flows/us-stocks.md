@@ -347,6 +347,7 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 11 Dec: Indian pad — the GTD validity tip stays on one line (no wrap at the tooltip max width).
 - 11 Dec: Indian pad — the quantity error sits right under the number (4 under its box, ~14 to the digits) with 24 to what follows, so label, number and error read as one group.
 - 11 Dec: Indian pad — prod's order checks (cash_buy / cash_sell_validations, the "error cases" Slack doc): minimum 1 and max 10,000 shares; money (enough only for N / not enough / wallet empty); order value over ₹1 Cr; limit price > 0, max 9,99,999.99, inside the circuit (±10% of the previous close, only while NSE is open), on the ₹0.05 tick, SL limit vs trigger; trigger > 0, on the tick, inside the circuit, above (buy) / below (sell) the market price; sell: next-day sell (non-POA), no shares, only N shares (Delivery / MTF). Any of them disables Buy / Sell (money errors turn the dock to Add money). Typed prices count as typed (the price keypad now has "."), the % steppers land on the tick. New setting "Stock situation (Indian pad)": T2T (Intraday dimmed + toast, note, Are you sure?), illiquid (red note, trading off), under watch (note, Are you sure?), pledged (Delivery sell note), next-day sell. Picking Intraday shows the "eligible to receive 5x margin" toast.
 - 11 Dec: Indian pad — "Available amount is enough only for N shares" (split dock: Buy N qty + Add money) / "not enough" (Add money only) now shows whenever the order costs more than the balance; it only showed on screens whose US sample had an error.
@@ -41596,6 +41597,9 @@ export const IN_DETAILS_STATES: { value: string; label: string }[] = [
   --tt-surface: var(--l3-surface-accent-discover-default);
   color: var(--l3-static-white);
 }
+/* One line (11 Dec, the user): the GTD tip is short enough for the phone width, so it doesn't wrap at L3's tooltip max. */
+.gtdHint [role='tooltip'] { max-width: none; }
+.gtdHint [role='tooltip'] > span:first-child { white-space: nowrap; }
 /* Room under the Advance options pill for its tooltip (L3 Tooltip fits inside the nearest clipping box). Clips sideways
    only; the 80 below is taken back so nothing moves. */
 .hintRoom {
@@ -43427,6 +43431,9 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
   --tt-surface: var(--l3-surface-accent-discover-default);
   color: var(--l3-static-white);
 }
+/* One line (11 Dec, the user): the GTD tip is short enough for the phone width, so it doesn't wrap at L3's tooltip max. */
+.gtdHint [role='tooltip'] { max-width: none; }
+.gtdHint [role='tooltip'] > span:first-child { white-space: nowrap; }
 
 /* Prod's red footer note (an illiquid stock: trading is blocked), 11 Dec. */
 .note[data-tone='error'] { color: var(--l3-content-accent-error-default); }
