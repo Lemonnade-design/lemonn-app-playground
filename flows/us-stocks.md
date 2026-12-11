@@ -347,6 +347,8 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 11 Dec: Phone app mode — a screen with floating settings (the order pad) shows ONE tune button; its card holds those settings and the quick switches (L2, IN, B2 …), which no longer float as buttons of their own.
+- 11 Dec: Indian pad — the "eligible for 5x margin" toast floats under the top bar, blue (discover), with a ✕ (L3 gap: floating Aerobar has no ✕, an L3 ghost icon Button sits over it).
 - 11 Dec: Price / Disclosed qty cards — the hairline inside stops 1px short of each side, so the red error border runs unbroken over it.
 - 11 Dec: Order settings sheet — TP/SL, Validity and Disclosed quantity each lead with an icon on the neutral 32 tile.
 - 11 Dec: Clean pad Order settings — the TP/SL row reads "Set" while off and "Edit" once applied.
@@ -43460,7 +43462,9 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 /* A T2T stock: Intraday dimmed to 40% (prod), still tappable for its toast. FLAG (L3 gap): Tabs has no disabled tab. */
 .t2tTabs [role='tab']:nth-of-type(2) { opacity: .4; } /* Intraday, the second tab */
 /* The pad's toast floats just above the dock, 16 from the sides. */
-.padToast { position: absolute; inset-inline: var(--l3-spacing-16); bottom: calc(100% + var(--l3-spacing-08)); z-index: 2; }
+.padToast { position: absolute; inset-inline: var(--l3-spacing-16); top: calc(100% + var(--l3-spacing-08)); z-index: 2; } /* floats under the top bar (11 Dec) */
+.padToast > [role='status'] > div { padding-inline-end: calc(var(--l3-spacing-08) + var(--l3-size-32)); } /* room for the ✕ */
+.padToastClose { position: absolute; inset-inline-end: var(--l3-spacing-08); top: 50%; translate: 0 -50%; }
 
 /* Indian Limit / SL (11 Dec, the user): "Quantity" as a plain label where Market has the Quantity ⇄ Amount switch —
    the switch's text and colour, no underline or swap icon (nothing to tap). */
@@ -43499,7 +43503,7 @@ import { Stack } from '@l3/components/Stack'
 import { Icon } from '@l3/components/Icon'
 import { Switch } from '@l3/components/Switch'
 import { Tab, Tabs } from '@l3/components/Tabs'
-import { msAdd, msBoltFill, msCandlestickChart, msShare, msStacks, msTune } from '@l3/icons/material'
+import { msAdd, msBoltFill, msCandlestickChart, msClose, msShare, msStacks, msTune } from '@l3/icons/material'
 import { Badge } from '@l3/components/Badge'
 import { Aerobar } from '@l3/components/Aerobar'
 import { BottomSheetHeader } from '@l3/components/BottomSheet'
@@ -43809,6 +43813,14 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   // The pad's toast (a tapped Intraday on a T2T stock, the Intraday margin): floats above the dock, gone after 4 s.
   const [padToast, setPadToast] = useState<string | null>(null)
   const toastTimer = useRef<number | undefined>(undefined)
+  // The pad toast (5x margin…) floats under the top bar, blue (discover) with a ✕ (11 Dec, the user).
+  // L3 gap: a floating Aerobar has no ✕, so an L3 ghost icon Button sits over its right end.
+  const padToastNode = padToast && (
+    <div className={styles.padToast}>
+      <Aerobar type="discover" floating placement="inline" heading={padToast} />
+      <Button variant="ghost" size="sm" className={styles.padToastClose} iconLeft={<Icon icon={msClose} />} aria-label="Dismiss" onClick={() => { window.clearTimeout(toastTimer.current); setPadToast(null) }} />
+    </div>
+  )
   const showPadToast = (text: string) => {
     setPadToast(text)
     window.clearTimeout(toastTimer.current)
@@ -44175,7 +44187,6 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
     </div>
   ) : (
     <div className={styles.dock}>
-      {padToast && <div className={styles.padToast}><Aerobar type="primary" floating placement="inline" heading={padToast} /></div>}
       {dashShown && <PadDash phase={dashPhase} savings={dashSavings} price={dashPrice} onAsk={askDash} onApply={applyDash} onRevert={revertDash} onRetry={askDash} />}
       {/* Indian pad: the market note ("NSE is open till 3:30 PM") hides while the keypad is up (11 Dec, the user). */}
       {/* A red note (an illiquid stock) stays up with the keypad: it says why Buy is off. */}
@@ -44484,7 +44495,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   const chipTabs = noPills ? null : chipRow && chipNote ? <Stack gap="08" align="center">{chipRow}{chipNote}</Stack> : chipRow ?? chipNote
 
   return (
-    <Phone label={forCurrentStock(config.label)} header={header} footer={footer} gesture="none" topLine
+    <Phone label={forCurrentStock(config.label)} header={<>{header}{padToastNode}</>} footer={footer} gesture="none" topLine
       // V7's first-time stop loss guide: over the whole page (top bar and dock too).
       overlay={slGuide ? <SlGuide title={(padVersion === 'india' ? TPSL_INDIA : TPSL_US).title} onClose={() => setSlGuide(false)} /> : undefined}>
       <Stack
