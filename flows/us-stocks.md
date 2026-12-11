@@ -347,8 +347,9 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
 ### Changelog
+- 11 Dec: Indian pad — Back with no history to return to goes to the Indian stock page (stocks-32), not the US stock page.
 - 11 Dec: Advance FTUC guide — its tooltip text at 14 on one line (L3 Tooltip is 12 and wraps at its max width; L3 gap: no size option).
-- 11 Dec: Advance FTUC guide — the lit hole follows the button as its label rolls (Advance → TP/SL → …), so the pill is never cut off.
+- 11 Dec: Advance FTUC guide — the lit hole tracks the button every frame as its label rolls (Advance → TP/SL → …), no lag, so the pill is never cut off.
 - 11 Dec: Clean pad — new "Boost (clean pad)" switch: Pill (default) or Card · plain (the big full-width Boost card, no gradient). Advance stays top right.
 - 11 Dec: Clean pad — FTUC torch guide on the new Advance button the first time the pad opens (once per session): the screen dims, the pill is lit with a pulsing ring and a blue tooltip ("New! TP/SL, validity and more are here", right-aligned to the pill). Tap it to open the sheet, tap the dim to dismiss. Reuses SlGuide (now takes a target, hint, placement).
 - 11 Dec: Phone app mode — a screen with floating settings (the order pad) shows ONE tune button; its card holds those settings and the quick switches (L2, IN, B2 …), which no longer float as buttons of their own.
@@ -43577,6 +43578,8 @@ let keypadOnSwitch: boolean | null = null
 let slGuideSeen = false
 /** The clean pad's Advance FTUC guide shows once per session (prototype). */
 let advanceGuideSeen = false
+/** The Indian stock page (Stocks flow) the Indian pad is opened from. */
+const INDIAN_STOCK_PAGE = 'stocks-32'
 
 const MAX_DIGITS = 7
 
@@ -43745,6 +43748,9 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
   // becomes a settings button that opens one "Order settings" sheet — TP/SL, Validity, Disclosed quantity — and Boost is a
   // small pill, not a card. Indian buy pad only (the sell pad's TP/SL is a tab).
   const cleanPad = useFlowOption('us-stocks', 'padLayout', 'classic') === 'clean' && india && !sellTpslPad
+  // Back with no app history to return to (opened from the list or a link, after a reload): the Indian pad goes to the
+  // Indian stock page (stocks-32), not the US one in its config (11 Dec, the user: back sometimes landed on the US stock).
+  const padBack = india ? INDIAN_STOCK_PAGE : config.back
   // Clean pad's Boost (11 Dec, the user, A/B): the small pill, or the big full-width card, plain (no gradient).
   const cleanBoostCard = useFlowOption('us-stocks', 'cleanBoost', 'pill') === 'card'
   // Turning it on (24 Nov, user): the keypad closes (the card would sit behind the dock), and the first time the guide
@@ -44071,7 +44077,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
     <Actionbar
       headingLevel={1}
       className={[styles.bar, india && styles.barTabs].filter(Boolean).join(' ')}
-      onBack={() => back(config.back)}
+      onBack={() => back(padBack)}
       title={
         // Spans, not Stack: the title sits inside the Actionbar's <h1>, where L3's block-level Stack isn't valid.
         // L3 gap: Actionbar has no centred "logo + symbol over price" title.
@@ -44198,7 +44204,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
     <div className={styles.dock}>
       <Stack gap="12" className={styles.dockBody}>
         {sellTpsl.funds}
-        <Button size="lg" fullWidth disabled={!sellTpsl.valid} onClick={() => back(config.back)}>{SELL_TPSL.apply}</Button>
+        <Button size="lg" fullWidth disabled={!sellTpsl.valid} onClick={() => back(padBack)}>{SELL_TPSL.apply}</Button>
       </Stack>
       <KeypadSlide open={sellTpsl.typing}>
         <Keyboard onKey={sellTpsl.onKey} decimal />
@@ -46384,8 +46390,6 @@ export function useSellTpsl({ ltp, avg, held }: { ltp: number; avg: number; held
    under the pill's middle. */
 .guide[data-round] .anchor.anchor [role='tooltip'] { left: auto; right: 0; translate: none; }
 .guide[data-round] .anchor.anchor [role='tooltip']::after { left: auto; right: calc(var(--spot-w) / 2 - var(--tt-arrow-w) / 2); }
-/* The pill's label rolls (Advance → TP/SL → …), so its width changes: the hole follows it smoothly. */
-.guide[data-round] .spot { transition: left var(--l3-motion-duration-medium) var(--l3-motion-easing-standard), width var(--l3-motion-duration-medium) var(--l3-motion-easing-standard); }
 /* The Advance FTUC's hint at 14 (11 Dec, the user; L3 Tooltip is 12). L3 gap: Tooltip has no size. */
 .guide[data-round] .anchor.anchor [role='tooltip'] { max-width: none; white-space: nowrap; } /* one line (11 Dec, the user) */
 .guide[data-round] .anchor.anchor [role='tooltip'] > span { font: var(--l3-text-description-14); }
@@ -46437,19 +46441,21 @@ export function SlGuide({ title, onClose, target = '[data-sl-card]', hint, place
       const r = card.getBoundingClientRect()
       // The preview scales the phone: screen px → this layer's own CSS px.
       const scale = box.width / el.offsetWidth || 1
-      setSpot({ x: (r.left - box.left) / scale - PAD, y: (r.top - box.top) / scale - PAD, w: r.width / scale + PAD * 2, h: r.height / scale + PAD * 2 })
+      const next = { x: (r.left - box.left) / scale - PAD, y: (r.top - box.top) / scale - PAD, w: r.width / scale + PAD * 2, h: r.height / scale + PAD * 2 }
+      setSpot((was) => (was && Math.abs(was.x - next.x) < 0.5 && Math.abs(was.y - next.y) < 0.5 && Math.abs(was.w - next.w) < 0.5 && Math.abs(was.h - next.h) < 0.5 ? was : next))
     }
     // The keypad slides away first and the card moves with the page: measure again once it has settled.
     const timers = [0, 150, 400].map((ms) => window.setTimeout(measure, ms))
     window.addEventListener('resize', measure)
-    // The target can change size while lit (11 Dec: the Advance button's label rolls Advance → TP/SL → …): follow it.
-    const lit = root.current?.parentElement?.querySelector<HTMLElement>(target)
-    const watch = lit ? new ResizeObserver(measure) : null
-    if (lit && watch) watch.observe(lit)
+    // The target can change size while lit (11 Dec: the Advance button's label rolls Advance → TP/SL → …): follow it
+    // every frame, so the hole moves with the button, not after it (a ResizeObserver + transition lagged behind).
+    let frame = 0
+    const follow = () => { measure(); frame = window.requestAnimationFrame(follow) }
+    frame = window.requestAnimationFrame(follow)
     return () => {
       timers.forEach((id) => window.clearTimeout(id))
       window.removeEventListener('resize', measure)
-      watch?.disconnect()
+      window.cancelAnimationFrame(frame)
     }
   }, [target])
 
