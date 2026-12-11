@@ -462,6 +462,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 
 ### Changelog
 - 11 Dec: Home ticker pinned under the tabs runs as a plain strip again: the hero's 48 touch area and its own capsule apply only in the hero (the bar draws the shape when pinned).
+- 11 Dec: Hero index ticker: the hover / press grey stays inside the 32 capsule; the 48 touch area around it is invisible.
 
 - 11 Dec: index pill — the divider between indices stays inside the capsule (20 tall, centred) now that each index has a 48 touch area.
 
@@ -30557,7 +30558,13 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
   background: var(--l3-surface-primary);
   box-shadow: inset 0 0 0 1px var(--l3-border-light); /* 1px outline */
 }
-.indexPill .index { padding-block: var(--l3-spacing-16); }
+.indexPill .index { padding-block: var(--l3-spacing-08); }
+/* The 48 touch area is the Card's own 8 above and below, invisible: its hover / press layer is clipped to the content
+   (11 Dec, the user: the grey ran out of the 32 capsule), so it looks exactly as before. */
+.indexPill .indexItem > [data-interactive] {
+  padding-block: var(--l3-spacing-08);
+  background-clip: content-box;
+}
 /* The divider between indices stays inside the 32 capsule (11 Dec, the user: with the 48 touch area it ran out of the
    capsule): 8 off the top and bottom of the 48 row, plus 6 more so it sits clear of the outline (20 tall). */
 .indexPill .divider { margin-block: calc(var(--l3-spacing-08) + var(--l3-spacing-06)); }
@@ -30567,6 +30574,7 @@ export function HeroButtons({ buy, add }: HeroButtonsProps) {
 [data-pinned-ticker] .indexPill { margin-block: 0; }
 [data-pinned-ticker] .indexPill::before { display: none; }
 [data-pinned-ticker] .indexPill .index { padding-block: 0; }
+[data-pinned-ticker] .indexPill .indexItem > [data-interactive] { padding-block: 0; }
 [data-pinned-ticker] .indexPill .divider { margin-block: 0; }
 
 /* The running ticker: a sideways scroller (no scrollbar) whose track holds the row three times; Overview.tsx IndexPill
