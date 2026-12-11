@@ -984,6 +984,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 11 Dec: Commodity live V4 · Next to Commodity P&L (the default): a green dot + "Live now" right of the P&L overline; the tab stays plain "Commodity".
 - 11 Dec: Commodity tab · live — V3 · Card: under the header, above the shortcuts, a rounded green L3 Aerobar (inline, 16 side margins, live dot, "Commodities are live till 11:30 PM") on landing, folding away after 5 s; the tab stays plain Commodity.
 - 11 Dec: Commodity tab · live (on the tab) — V1 · In the tab (default, Commodity ⇄ Live now) or V2 · Strip: the tab reads plain Commodity, and a green strip under the tabs ("Commodities are live till 11:30 PM", live dot) shows on landing, gone after 5 s.
 - 11 Dec: Upcoming Events — the top-right View all has its calendar icon on the left (V1 and V3).
@@ -10438,6 +10439,15 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
   font: var(--l3-text-label-12);
   color: var(--l3-content-primary);
 }
+
+/* Commodity live V4 (11 Dec, the user): "● Live now" right of the Commodity P&L overline, in the success green. */
+.pnlLive {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--l3-spacing-04);
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-accent-success-default);
+}
 ```
 
 ### `src/flows/fno/components/HomeTopV2.tsx`
@@ -10515,7 +10525,7 @@ export function ProductTabsV2({ value, onChange, equityHint = false, children }:
   // Where "live" shows on the Commodity tab itself (11 Dec, the user, A/B): V1 · In the tab (the swap above); V2 · Strip —
   // the tab reads plain "Commodity" and a green strip under the tabs says "Commodities are live till 11:30 PM" when the
   // user lands on the tab, gone after 5 s. From the other tabs the full cycle runs in both.
-  const liveOn = useFlowOption('fno', 'commodityLiveOn', 'tab')
+  const liveOn = useFlowOption('fno', 'commodityLiveOn', 'pnl')
   const liveStrip = liveOn === 'strip'
   // V3 · Card: the same note as a rounded card above the shortcuts (CommoditiesFeed); the tab stays plain here too.
   const plainTab = onCommodity && liveOn !== 'tab'
@@ -10685,6 +10695,10 @@ export function PnlHero({ product, peek = false, onPositions, onTicker, kyc }: H
   const name = t(`v2.hero.${product}`)
   // 2 Dec (user): no Total / Today switcher — just "Equity P&L" / "Commodity P&L" (the total P&L).
   const period = t('v2.hero.label', { name })
+  // V4 · Next to Commodity P&L (11 Dec, the user, the default): a green dot + "Live now" right of the overline, always on
+  // while the market is open; the tab stays plain "Commodity".
+  const liveOn = useFlowOption('fno', 'commodityLiveOn', 'pnl')
+  const liveByPnl = product === 'commodities' && liveOn === 'pnl'
   const open = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPositions() }
   }
@@ -10692,7 +10706,12 @@ export function PnlHero({ product, peek = false, onPositions, onTicker, kyc }: H
     <section className={styles.hero} data-product={product} aria-label={period}>
       <span className={styles.wash} aria-hidden="true" />
       {kyc ? <div className={styles.value}>{kyc}</div> : <Stack gap="12" align="center" className={styles.value}>
-        <p className={styles.overline}>{period}</p>
+        {liveByPnl ? (
+          <Stack direction="horizontal" gap="12" align="center">
+            <p className={styles.overline}>{period}</p>
+            <span className={styles.pnlLive}><LiveDot />{t('v2.commodityLive')}</span>
+          </Stack>
+        ) : <p className={styles.overline}>{period}</p>}
         <Stack gap="08" align="center" className={styles.pressable} role="button" tabIndex={0} aria-label={t('v2.hero.open', { value: pnl.value })} onClick={onPositions} onKeyDown={open}>
           <span className={styles.amount}>
             {pnl.value}
@@ -13486,7 +13505,7 @@ export const fno: Flow = {
     // The Commodity tab's "Live till 11:30" step (8 Dec, the user): V1 = the tab's icon and label become the green live dot and
     // the text; V2 = the tab shows one green tag (dot + text) instead.
     { id: 'upcomingFade', group: 'Home', label: 'Upcoming Events · fade', showIf: { upcomingEvents: ['v3'] }, values: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off · 3 cards' }], default: 'on', floatOn: ['fno-08', 'fno-01', 'fno-02', 'fno-03', 'fno-04'] },
-    { id: 'commodityLiveOn', group: 'Home', label: 'Commodity tab · live (on the tab)', values: [{ value: 'tab', label: 'V1 · In the tab' }, { value: 'strip', label: 'V2 · Strip, 5 s' }, { value: 'card', label: 'V3 · Card above shortcuts, 5 s' }], default: 'tab', floatOn: ['fno-08', 'fno-01', 'fno-02', 'fno-03', 'fno-04'] },
+    { id: 'commodityLiveOn', group: 'Home', label: 'Commodity tab · live (on the tab)', values: [{ value: 'tab', label: 'V1 · In the tab' }, { value: 'strip', label: 'V2 · Strip, 5 s' }, { value: 'card', label: 'V3 · Card above shortcuts, 5 s' }, { value: 'pnl', label: 'V4 · Next to Commodity P&L' }], default: 'pnl', floatOn: ['fno-08', 'fno-01', 'fno-02', 'fno-03', 'fno-04'] },
     { id: 'upcomingEvents', group: 'Home', label: 'Upcoming Events', values: [{ value: 'v1', label: 'V1 · Three cards' }, { value: 'v2', label: 'V2 · One card + fade' }, { value: 'v3', label: 'V3 · Fade, View all top right' }], default: 'v1', floatOn: ['fno-08', 'fno-01', 'fno-02', 'fno-03', 'fno-04'] },
     // DASH watch intro (11 Dec, the user, from the live app): the mascot peeks in over the option chart and says it's
     // checking your rules, then leaves. Prod shows it once a day; here every time the Scalper opens, or off.
