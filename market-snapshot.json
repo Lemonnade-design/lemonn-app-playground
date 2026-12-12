@@ -1,6 +1,6 @@
 {
  "source": "Yahoo Finance (public chart + search endpoints)",
- "fetchedAt": "2026-12-11T20:37:55.877Z",
+ "fetchedAt": "2026-12-12T03:03:31.922Z",
  "symbols": [
   "ADANIENT",
   "ADANIGREEN",
@@ -3641,8 +3641,8 @@
      "close": 3538
     }
    ],
-   "sector": "Consumer Defensive",
-   "industry": "Discount Stores"
+   "sector": null,
+   "industry": null
   },
   "EICHERMOT": {
    "price": 8301,
@@ -5945,8 +5945,8 @@
      "close": 541
     }
    ],
-   "sector": "Basic Materials",
-   "industry": "Other Industrial Metals & Mining"
+   "sector": null,
+   "industry": null
   },
   "ICICIBANK": {
    "price": 1674,
@@ -9273,8 +9273,8 @@
      "close": 13659
     }
    ],
-   "sector": "Consumer Cyclical",
-   "industry": "Auto Manufacturers"
+   "sector": null,
+   "industry": null
   },
   "NESTLEIND": {
    "price": 1287.7,
