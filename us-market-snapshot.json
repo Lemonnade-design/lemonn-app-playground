@@ -1,6 +1,6 @@
 {
  "source": "Yahoo Finance (public chart endpoint)",
- "fetchedAt": "2026-12-12T06:43:03.116Z",
+ "fetchedAt": "2026-12-12T10:54:37.349Z",
  "symbols": [
   "AAL",
   "AAPL",
@@ -7059,6 +7059,7 @@
    "low52": 40.6,
    "volume": 200,
    "closes": [
+    65.21,
     65.21,
     65.21,
     65.21,
