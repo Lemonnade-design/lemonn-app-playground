@@ -380,6 +380,8 @@
     "src/shared/ui/AmountEntry.module.css",
     "src/shared/ui/AmountEntry.tsx",
     "src/shared/ui/BankPicker.tsx",
+    "src/shared/ui/BrokerageProgress.module.css",
+    "src/shared/ui/BrokerageProgress.tsx",
     "src/shared/ui/CenteredTabs.module.css",
     "src/shared/ui/CenteredTabs.tsx",
     "src/shared/ui/DepositClaimSheet.copy.json",

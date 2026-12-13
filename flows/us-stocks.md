@@ -79352,6 +79352,276 @@ export function BankOptions({ banks, selected, name, onPick, variant = 'card', r
 }
 ```
 
+### `src/shared/ui/BrokerageProgress.module.css`
+
+```css
+/*
+ * Free brokerage unlocked — the claim sheet's V4 progress card (BrokerageProgress.tsx). A light-green card (the
+ * "unlocked a deal" strip of food apps), the title and the amount unlocked on one line, the L3 ProgressBar with the
+ * milestone dots and a ⫽ break drawn over it, the milestone labels under it, and the nudge line.
+ * FLAG · L3 gap: milestones on a progress bar are hand-made (dots, break, label buttons). Tokens only.
+ */
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-12);
+  padding: var(--l3-spacing-16);
+  border-radius: var(--l3-radius-16);
+  background: var(--l3-surface-accent-success-light);
+  text-align: left;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--l3-spacing-08);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-06);
+  color: var(--l3-content-accent-success-default);
+  font: var(--l3-text-heading-14);
+}
+
+/* The tick is grey until something is unlocked, then green with a small pop. */
+.check {
+  display: inline-flex;
+  color: var(--l3-content-disabled);
+  transition: color var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
+}
+
+.check[data-on] {
+  color: var(--l3-content-accent-success-default);
+  animation: pop var(--l3-motion-duration-medium) var(--l3-motion-easing-ai-pop);
+}
+
+.value {
+  color: var(--l3-content-accent-success-default);
+  font: var(--l3-text-heading-18);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The bar, with room for the 16 dots on its 8 line; a new scale (past ₹1L) fades in. */
+.track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--l3-size-16);
+  animation: fadeIn var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+
+/* The ⫽ break: a short gap in the bar, in the card's own green, with two slanted strokes. */
+.break {
+  position: absolute;
+  left: calc(var(--at) * 100%);
+  width: var(--l3-spacing-08);
+  height: var(--l3-size-16);
+  background:
+    linear-gradient(var(--l3-content-secondary), var(--l3-content-secondary)) left / 1px 100% no-repeat,
+    linear-gradient(var(--l3-content-secondary), var(--l3-content-secondary)) right / 1px 100% no-repeat,
+    var(--l3-surface-accent-success-light);
+  transform: translateX(-50%) skewX(-20deg);
+}
+
+/* A milestone: a white dot ringed in the track's grey; reached, solid green with a white ring. */
+.dot {
+  position: absolute;
+  left: calc(var(--at) * 100%);
+  box-sizing: border-box;
+  width: var(--l3-size-16);
+  height: var(--l3-size-16);
+  border: var(--l3-spacing-02) solid var(--l3-surface-tertiary);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  transform: translateX(-50%);
+  transition:
+    background var(--l3-motion-duration-short) var(--l3-motion-easing-standard),
+    border-color var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
+}
+
+.dot[data-reached] {
+  border-color: var(--l3-surface-primary);
+  background: var(--l3-surface-accent-success-default);
+  animation: pop var(--l3-motion-duration-medium) var(--l3-motion-easing-ai-pop);
+}
+
+/* The last dot sits on the bar's end, inside the card. */
+.dot:last-child {
+  transform: translateX(-100%);
+}
+
+/* Milestone labels, each under its dot (the first and last flush with the bar's ends). Tap = type that amount. */
+.marks {
+  position: relative;
+  height: var(--l3-spacing-20);
+  margin-top: calc(-1 * var(--l3-spacing-04));
+  animation: fadeIn var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+
+.mark {
+  position: absolute;
+  top: 0;
+  left: calc(var(--at) * 100%);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-label-12);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateX(-50%);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mark[data-edge='start'] {
+  transform: none;
+  cursor: default;
+}
+
+.mark[data-edge='end'] {
+  transform: translateX(-100%);
+}
+
+.mark[data-reached]:not([data-edge='start']) {
+  color: var(--l3-content-accent-success-default);
+}
+
+.mark:focus-visible {
+  outline: 2px solid var(--l3-content-primary);
+  outline-offset: 2px;
+  border-radius: var(--l3-radius-04);
+}
+
+/* The nudge: "Add ₹5,000 more to unlock ₹10,000". */
+.line {
+  margin: 0;
+  color: var(--l3-content-primary);
+  font: var(--l3-text-description-14);
+}
+
+@keyframes pop {
+  50% { transform: translateX(-50%) scale(1.25); }
+}
+
+.check[data-on] { animation-name: popPlain; }
+.dot:last-child[data-reached] { animation-name: popEnd; }
+
+@keyframes popPlain {
+  50% { transform: scale(1.25); }
+}
+
+@keyframes popEnd {
+  50% { transform: translateX(-100%) scale(1.25); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track, .marks, .dot, .check { animation: none; transition: none; }
+}
+```
+
+### `src/shared/ui/BrokerageProgress.tsx`
+
+```tsx
+/**
+ * Free brokerage unlocked, as a progress bar with milestones (claim sheet V4, 13 Dec, the user's idea: "like Swiggy's
+ * add ₹30 more for free delivery"). The amount typed on the sheet fills the bar; milestones ₹5K · ₹10K · ⫽ · ₹50K · ₹1L
+ * sit on it, and the line under it pushes to the next one ("Add ₹5,000 more to unlock ₹10,000").
+ *
+ * The brokerage has no cap, so the bar never says "maximum": past ₹1L the scale switches at once to ₹1L · ₹2L · ⫽ · ₹5L ·
+ * ₹10L; past ₹10L the bar is full and the line says there's no limit. The scale is not linear: each milestone has a fixed
+ * place on the bar, and the ⫽ between the 2nd and 3rd says a stretch is skipped.
+ *
+ * A milestone's label is a button: a tap types that amount in (one tap to "go for ₹10K").
+ * FLAG · L3 gap: L3 ProgressBar has one value and no milestones — the dots, ⫽ break and labels are drawn over it here.
+ */
+import type { CSSProperties } from 'react'
+import { Icon } from '@l3/components/Icon'
+import { ProgressBar } from '@l3/components/ProgressBar'
+import { msCheckCircleFill } from '@l3/icons/material'
+import { formatInr } from '../money'
+import { RollingNumber } from './RollingNumber'
+import { freeBrokerageFor } from '../data/brokerageOffer'
+import { makeCopy } from '../copy'
+import copy from './DepositClaimSheet.copy.json'
+import styles from './BrokerageProgress.module.css'
+
+const t = makeCopy('depositClaim', copy)
+const inr = (n: number) => formatInr(n, { decimals: 0 })
+
+/** The two scales (₹ added): up to ₹1L, then up to ₹10L. Each milestone has a fixed place on the bar (PLACES). */
+const SCALES = [
+  [0, 5_000, 10_000, 50_000, 1_00_000],
+  [0, 1_00_000, 2_00_000, 5_00_000, 10_00_000],
+] as const
+/** Where each milestone sits on the bar (0–1). The ⫽ break sits between the 3rd and the 4th. */
+const PLACES = [0, 0.3, 0.55, 0.8, 1] as const
+const BREAK_AT = (PLACES[2] + PLACES[3]) / 2
+
+/** "₹5K", "₹1L", "₹10L": short Indian labels for the milestones. */
+const short = (n: number) => (n >= 1_00_000 ? `₹${n / 1_00_000}L` : n >= 1_000 ? `₹${n / 1_000}K` : `₹${n}`)
+
+/** The amount's place on the bar (0–1): linear inside each stretch between two milestones. */
+function placeOf(amount: number, marks: readonly number[]) {
+  if (amount >= marks[marks.length - 1]) return 1
+  for (let i = 0; i < marks.length - 1; i++) {
+    if (amount <= marks[i + 1]) return PLACES[i] + ((amount - marks[i]) / (marks[i + 1] - marks[i])) * (PLACES[i + 1] - PLACES[i])
+  }
+  return 1
+}
+
+export function BrokerageProgress({ amount, onPick }: {
+  /** The amount typed (₹). */
+  amount: number
+  /** A milestone tapped: type this amount in. */
+  onPick: (amount: number) => void
+}) {
+  const scale = amount > SCALES[0][SCALES[0].length - 1] ? 1 : 0
+  const marks = SCALES[scale]
+  const free = freeBrokerageFor(amount)
+  const next = marks.find((m) => m > amount)
+  const line = amount === 0
+    ? t('claimSheet.progress.start')
+    : next === undefined
+      ? t('claimSheet.progress.noLimit')
+      : t('claimSheet.progress.next', { more: inr(next - amount), next: inr(freeBrokerageFor(next)) })
+  return (
+    <div className={styles.progress} data-surface="success">
+      <div className={styles.head}>
+        <span className={styles.title}>
+          <span className={styles.check} data-on={free > 0 || undefined}><Icon icon={msCheckCircleFill} size={20} /></span>
+          {t('claimSheet.progress.title')}
+        </span>
+        <RollingNumber value={inr(free)} className={styles.value} />
+      </div>
+      {/* key: the scale switches at once past ₹1L (a quick fade, not a slide) */}
+      <div key={scale} className={styles.track}>
+        <ProgressBar value={placeOf(amount, marks) * 100} size="md" status="success" label={t('claimSheet.progress.title')} valueText={inr(free)} />
+        <span className={styles.break} style={{ '--at': BREAK_AT } as CSSProperties} aria-hidden="true" />
+        {marks.slice(1).map((m, i) => (
+          <span key={m} className={styles.dot} data-reached={amount >= m || undefined} style={{ '--at': PLACES[i + 1] } as CSSProperties} aria-hidden="true" />
+        ))}
+      </div>
+      <div key={`marks-${scale}`} className={styles.marks} role="group" aria-label={t('claimSheet.suggest')}>
+        {marks.map((m, i) => (
+          <button key={m} type="button" className={styles.mark} data-reached={amount >= m || undefined} data-edge={i === 0 ? 'start' : i === marks.length - 1 ? 'end' : undefined} style={{ '--at': PLACES[i] } as CSSProperties} disabled={m === 0} aria-label={t('claimSheet.chipLabel', { amount: inr(m), free: inr(freeBrokerageFor(m)) })} onClick={() => onPick(m)}>
+            {short(m)}
+          </button>
+        ))}
+      </div>
+      <p className={styles.line} aria-live="polite">{line}</p>
+    </div>
+  )
+}
+```
+
 ### `src/shared/ui/CenteredTabs.module.css`
 
 ```css
@@ -79411,6 +79681,10 @@ export function CenteredTabs(props: ComponentProps<typeof Tabs>) {
   "claimSheet.get": "+{free} free brokerage",
   "claimSheet.lowLine": "With {amount}, you can buy very few contracts",
   "claimSheet.orders": "₹0 brokerage on your next {count} orders",
+  "claimSheet.progress.next": "Add {more} more to unlock {next}",
+  "claimSheet.progress.noLimit": "No limit. Add more, get more",
+  "claimSheet.progress.start": "Add money to unlock free brokerage",
+  "claimSheet.progress.title": "Free brokerage unlocked",
   "claimSheet.recommended": "Recommended",
   "claimSheet.suggest": "Suggested amounts",
   "claimSheet.title": "Claim your free brokerage"
@@ -79712,6 +79986,7 @@ import { msPercentDiscountFill, msWarningFill } from '@l3/icons/material'
 import { formatInr } from '../money'
 import { Sheet } from './Sheet'
 import { RollingNumber } from './RollingNumber'
+import { BrokerageProgress } from './BrokerageProgress'
 import { AmountDock, AmountEntry, AmountKeypad, amountValue, typeAmount } from './AmountEntry'
 import { freeBrokerageFor, freeOrdersFor, offerDefault, offerTiers } from '../data/brokerageOffer'
 import { makeCopy } from '../copy'
@@ -79727,8 +80002,9 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, 
   onClose: () => void
   /** 'keypad': V1, the wallet's keypad on the sheet. 'panel': V3 (8 Dec, the user's mock-up), a grey panel at the
    *  bottom with "The more money you add the more you get", white key boxes and the button; RECOMMENDED as a green tab
-   *  behind the ₹5,000 card. */
-  look?: 'keypad' | 'panel'
+   *  behind the ₹5,000 card. 'progress': V4 (13 Dec, the user), V3's panel, with a "Free brokerage unlocked" progress
+   *  bar under the amount in place of the ticket and the amount cards (BrokerageProgress). */
+  look?: 'keypad' | 'panel' | 'progress'
   /** The amount typed in on open (V6: the coupon tapped). */
   startAmount?: number
   /** Add money at this amount (the first-deposit Add money). */
@@ -79746,7 +80022,7 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, 
   // orders line keeps its space but stays hidden (the sheet doesn't jump).
   // V3 (8 Dec, the user): the ticket holds only the free brokerage; "Get 25% brokerage off on every order" is the
   // panel line above the keypad.
-  const reward = look === 'panel' ? (
+  const reward = look === 'progress' ? null : look === 'panel' ? (
     <span className={styles.reward}>
       <span className={styles.ticket} data-look="panel">
         <span>{getLine}</span>
@@ -79770,7 +80046,7 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, 
   )
   // V1: the wallet's own dock (keypad + button), as on Add money. V3: a grey panel with rounded top corners — the line,
   // the keypad as white key boxes, the button (8 Dec, the user's mock-up).
-  const footer = look === 'panel' ? (
+  const footer = look !== 'keypad' ? (
     <div className={styles.panel} data-surface="secondary">
       {/* ₹2,000 or less (8 Dec, the user): the line warns that this buys very few contracts, to push for more. It shakes
           on every amount entered while low (keyed on the amount); the normal line stays still. */}
@@ -79807,7 +80083,9 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, 
   return (
     <Sheet label={t('claimSheet.title')} onClose={onClose} footer={footer} className={styles.surface}>{/* no header (7 Dec, the user): the sheet is named for screen readers only */}
       <div className={styles.entry} data-look={look}>{/* the Figma's spacing (7 Dec, the user): 40 above the amount, 24 below the cards */}
-        <AmountEntry amount={text} currency="₹" size="lg" below={<span aria-live="polite">{reward}</span>} chips={chips} />
+        {look === 'progress'
+          ? <AmountEntry amount={text} currency="₹" size="lg" chips={<BrokerageProgress amount={amount} onPick={(m) => setText(String(m))} />} />
+          : <AmountEntry amount={text} currency="₹" size="lg" below={<span aria-live="polite">{reward}</span>} chips={chips} />}
       </div>
     </Sheet>
   )

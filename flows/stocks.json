@@ -116,6 +116,14 @@
       "figmaUrl": ""
     },
     {
+      "id": "stocks-52",
+      "name": "Home · claim sheet",
+      "figma": "",
+      "note": "The claim sheet over Home (Claim now on the offer banner or the reward sheet), at ₹5,000. Setting Claim sheet: V3 · Keypad panel (the amount, the gold ticket, the amount cards) or V4 · Progress bar — under the amount a light-green \"Free brokerage unlocked ₹5,000\" card: a bar with milestones ₹5K · ₹10K · ⫽ · ₹50K · ₹1L that fills as the amount is typed (dots turn green as they are passed), \"Add ₹5,000 more to unlock ₹10,000\" under it (food apps\\",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
       "id": "stocks-11",
       "name": "Home · US Stocks intro (FTUX) sheet",
       "figma": "5756:68986",
@@ -575,6 +583,8 @@
     "src/shared/support.ts",
     "src/shared/ui/AmountEntry.module.css",
     "src/shared/ui/AmountEntry.tsx",
+    "src/shared/ui/BrokerageProgress.module.css",
+    "src/shared/ui/BrokerageProgress.tsx",
     "src/shared/ui/CenteredTabs.module.css",
     "src/shared/ui/CenteredTabs.tsx",
     "src/shared/ui/DepositClaimSheet.copy.json",
