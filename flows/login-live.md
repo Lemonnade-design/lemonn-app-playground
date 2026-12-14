@@ -100,6 +100,7 @@ Components and layout deliberately aren't L3 (a pixel copy). Colours are all L3 
 
 ### Changelog
 
+- 14 Dec: Welcome V1 · Live, V2 · Animated and V3 · Carousel archived: the version switch offers only V4 and V5 (default). Code kept (`ARCHIVED_WELCOME_VERSIONS` in data.ts); a saved V1–V3 pick shows V5.
 - 14 Dec: V5 cards: stocks and commodities show price only (no % change); radius 16; no symbol line.
 - 14 Dec: V5 Zing and Smart Invest cards rebuilt as the app's own cards: Zing = the signals-sheet card (made-up name "Ember Breakout", NATGASMINI, Win rate 62%, Apply; Buy Call 360 · RR 0.83 · RSI 30.96), its rays coming out of the Zing (Active) button; Smart Invest = the Explore Strategy card (Last week day rings, AUM, Slots left; grey footer with Monthly charges ₹0 ~~₹300~~ + Invest Now). Rays in dark are a lighter grey so they show.
 - 14 Dec: V5 pop-out cards and their rays follow dark mode (surface/primary: white in light, charcoal in dark).
@@ -309,6 +310,10 @@ pieces of the app. The live Welcome stays exactly as it is (V1), so the three ca
 - `onboarding_page.dart` builds today's page for `'v1'` (no change at all) and the new page for `'v2'` / `'v3'` / `'v4'`.
   While the config is loading, show `'v1'` (as today with the CoinSwitch button).
 - The prototype opens V4 by default (for review, 14 Dec); the app's default stays `'v1'` until the test starts.
+- **Archived 14 Dec (the user):** V1 · Live, V2 · Animated and V3 · Carousel are out of the prototype's version switch;
+  only **V4 · Real screens** and **V5 · Highlights** (the default) are offered. Their code stays
+  (`ARCHIVED_WELCOME_VERSIONS` in `data.ts`; take a value out to bring it back). In the app nothing to build for V2 / V3;
+  today's page (`'v1'`) stays as the fallback while the config loads or is unknown.
 - Log the variant with the existing Welcome screen-view event (a `welcome_variant` property) so the test can be read.
 
 #### 3.2 The new page (both versions), top to bottom
@@ -5962,6 +5967,18 @@ export const ARCHIVED_FEATURES: string[] = ['dash']
 const shown = (f: string) => !ARCHIVED_FEATURES.includes(f)
 export const WELCOME_FEATURES: WelcomeFeature[] = (['zing', 'dash', 'smartInvest', 'commodities', 'stocks'] as WelcomeFeature[]).filter(shown)
 
+/** The Welcome versions (the A/B switch), in order. Archived versions keep their code but leave the switch: take a value
+ *  out of ARCHIVED_WELCOME_VERSIONS to bring it back. V1 · Live, V2 · Animated and V3 · Carousel archived 14 Dec (the user). */
+export const WELCOME_VERSIONS = [
+  { value: 'v1', label: 'V1 · Live', short: 'V1' },
+  { value: 'v2', label: 'V2 · Animated', short: 'V2' },
+  { value: 'v3', label: 'V3 · Carousel', short: 'V3' },
+  { value: 'v4', label: 'V4 · Real screens', short: 'V4' },
+  { value: 'v5', label: 'V5 · Highlights', short: 'V5' },
+]
+export const ARCHIVED_WELCOME_VERSIONS: string[] = ['v1', 'v2', 'v3']
+export const SHOWN_WELCOME_VERSIONS = WELCOME_VERSIONS.filter((v) => !ARCHIVED_WELCOME_VERSIONS.includes(v.value))
+
 /** Zing Scalper: a closed trade on a Zing signal. */
 export const zingTrade = { contract: 'NIFTY 24,600 CE', entry: 142.5, exit: 167.3, pnl: 1240, minutes: 4 }
 
@@ -6068,6 +6085,7 @@ export const highlightCommodities: { asset: CommodityAsset; price: number }[] = 
 import type { Flow, FlowScreen } from '../types'
 import { welcomeScreens } from './screens/welcome.screens'
 import { pinScreens } from './screens/pin.screens'
+import { SHOWN_WELCOME_VERSIONS } from './data'
 
 const all: FlowScreen[] = [...welcomeScreens, ...pinScreens]
 const range = (from: number, to: number) =>
@@ -6092,8 +6110,9 @@ export const loginLive: Flow = {
   screens,
   options: [
     // The Welcome A/B test (Change 3, 14 Dec): V1 = the live Welcome as it is; V2 = animated stack of product moments;
-    // V3 = auto-moving, swipeable feature carousel; V4 = the same carousel with the real app screens in a phone. Screen login-live-01 (and 02) shows the picked one.
-    { id: 'welcome', group: 'Welcome', label: 'Welcome version', values: [{ value: 'v1', label: 'V1 · Live' }, { value: 'v2', label: 'V2 · Animated' }, { value: 'v3', label: 'V3 · Carousel' }, { value: 'v4', label: 'V4 · Real screens' }, { value: 'v5', label: 'V5 · Highlights' }], default: 'v5', floatOn: ['login-live-01', 'login-live-02', 'login-live-04', 'login-live-05', 'login-live-06'], quickSwitch: { on: ['login-live-01', 'login-live-02', 'login-live-04', 'login-live-05', 'login-live-06'], values: [{ value: 'v1', label: 'V1 · Live', short: 'V1' }, { value: 'v2', label: 'V2 · Animated', short: 'V2' }, { value: 'v3', label: 'V3 · Carousel', short: 'V3' }, { value: 'v4', label: 'V4 · Real screens', short: 'V4' }, { value: 'v5', label: 'V5 · Highlights', short: 'V5' }], spot: { side: 'right', y: 0.3 } } },
+    // V3 = auto-moving, swipeable feature carousel; V4 = the same carousel with the real app screens in a phone; V5 = V4 with
+    // a highlight card. Screen login-live-01 (and 02) shows the picked one. V1–V3 are archived (data.ts): only V4 and V5 are offered.
+    { id: 'welcome', group: 'Welcome', label: 'Welcome version', values: SHOWN_WELCOME_VERSIONS.map(({ value, label }) => ({ value, label })), default: 'v5', floatOn: ['login-live-01', 'login-live-02', 'login-live-06'], quickSwitch: { on: ['login-live-01', 'login-live-02', 'login-live-06'], values: SHOWN_WELCOME_VERSIONS, spot: { side: 'right', y: 0.3 } } },
   ],
 }
 ```
@@ -7353,7 +7372,7 @@ import shotSmartInvestDark from '../assets/welcome-shot-smart-invest_dark.jpg'
 import { Highlight } from '../components/Highlights'
 import { Moment } from '../components/Moments'
 import { t } from '../copy'
-import { SHOWCASE, WELCOME_FEATURES, type ShowcaseFeature, type ShowcaseShot, type WelcomeFeature } from '../data'
+import { ARCHIVED_WELCOME_VERSIONS, SHOWCASE, WELCOME_FEATURES, type ShowcaseFeature, type ShowcaseShot, type WelcomeFeature } from '../data'
 import { Welcome } from './Welcome'
 import styles from './WelcomeNext.module.css'
 
@@ -7647,9 +7666,11 @@ export function WelcomeScreens({ showCoinswitch, onLogin, highlights = false }: 
 
 /* ───────────────────────── The A/B switch ───────────────────────── */
 
-/** The Welcome version the "Welcome" setting picks (flow option `welcome`): v5 (default for now), v1 = live, v2, v3, v4. */
+/** The Welcome version the "Welcome" setting picks (flow option `welcome`): v5 (default for now) or v4. V1 (live), V2 and
+ *  V3 are archived (data.ts ARCHIVED_WELCOME_VERSIONS): a saved pick of one of them shows V5. */
 export function WelcomeVersion(props: Props) {
-  const version = useFlowOption('login-live', 'welcome', 'v5')
+  const picked = useFlowOption('login-live', 'welcome', 'v5')
+  const version = ARCHIVED_WELCOME_VERSIONS.includes(picked) ? 'v5' : picked
   if (version === 'v2') return <WelcomeAnimated {...props} />
   if (version === 'v3') return <WelcomeCarousel {...props} />
   if (version === 'v4') return <WelcomeScreens {...props} />
@@ -7683,7 +7704,7 @@ export const pinScreens: FlowScreen[] = [
   // ── Welcome (onboarding_page.dart) ───────────────────────────────────────────────────────────────────────
   {
     id: 'login-live-01', section: 'welcome', name: 'Welcome', figma: '',
-    note: 'First screen for a logged-out user (OnboardingPage, "Login Landing Page"). The Welcome version switch beside the phone (or in Settings) picks the version (A/B test): V1 · Live (default), V2 · Animated (also at login-live-04), V3 · Carousel (login-live-05), V4 · Real screens (login-live-06). The carousel plays by itself (every 2 s). Login / Signup and Continue with CoinSwitch both open the phone number screen.',
+    note: 'First screen for a logged-out user (OnboardingPage, "Login Landing Page"). The Welcome version switch beside the phone (or in Settings) picks the version (A/B test): V5 · Highlights (default) or V4 · Real screens (login-live-06). V1 · Live, V2 · Animated and V3 · Carousel are archived (14 Dec): their code stays, the switch no longer offers them. The carousel plays by itself (every 2 s). Login / Signup and Continue with CoinSwitch both open the phone number screen.',
     render: (go) => <WelcomeVersion onLogin={() => go(PHONE)} />,
   },
   {
