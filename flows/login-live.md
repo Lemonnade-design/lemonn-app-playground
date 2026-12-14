@@ -88,7 +88,7 @@ secondary / tertiary), `LiveToast` (`CustomToast`), `LiveLoader`. Plus `NumPad`,
 
 ### Differences from the live app
 
-- Remote-only images are drawn stand-ins: the biometric illustration (SVG fingerprint) and the right arrow on buttons.
+- Remote-only images are drawn stand-ins: the biometric illustration (the Material Symbols fingerprint, L3's `msFingerprint`, on two discs) and the right arrow on buttons.
 - The fingerprint prompt is the OS dialog, so it isn't drawn. Server-sent toast text is sample text.
 - Toasts stay on screen (the live app hides them after 3 s). Semantics, analytics, SMS autofill and the terms
   WebView aren't copied.
@@ -100,6 +100,8 @@ Components and layout deliberately aren't L3 (a pixel copy). Colours are all L3 
 
 ### Changelog
 
+- 14 Dec: Enable biometrics (login-live-56): the hand-drawn fingerprint replaced by the Material Symbols fingerprint (L3's `msFingerprint`), 72 wide on the green disc. In Flutter: `Icons.fingerprint_rounded` until the CDN illustration is used.
+- 14 Dec: V5 cards: no rays; a shadow below the card instead (`--app-welcome-card-shadow`, darker in dark) to lift it off the phone and the page.
 - 14 Dec: Welcome V1 · Live, V2 · Animated and V3 · Carousel archived: the version switch offers only V4 and V5 (default). Code kept (`ARCHIVED_WELCOME_VERSIONS` in data.ts); a saved V1–V3 pick shows V5.
 - 14 Dec: V5 cards: stocks and commodities show price only (no % change); radius 16; no symbol line.
 - 14 Dec: V5 Zing and Smart Invest cards rebuilt as the app's own cards: Zing = the signals-sheet card (made-up name "Ember Breakout", NATGASMINI, Win rate 62%, Apply; Buy Call 360 · RR 0.83 · RSI 30.96), its rays coming out of the Zing (Active) button; Smart Invest = the Explore Strategy card (Last week day rings, AUM, Slots left; grey footer with Monthly charges ₹0 ~~₹300~~ + Invest Now). Rays in dark are a lighter grey so they show.
@@ -404,15 +406,13 @@ The V3 carousel (same timer rules, 3.5 s a slide), but each slide shows the real
 V4 exactly (same slides, phone, copy, timing), plus **one card per slide that pops out of the phone**: the part of
 that screen people should notice, lifted out so the slide isn't a flat screenshot.
 
-- Card: an L3 static Card, 16 padding, radius 16 (L3 Card is 12; this floating card is rounder), `shadowElevationHigh`, on `surfacePrimary`, following the app's theme (white in light, charcoal in dark), like the phone. It spans the page minus
+- Card: an L3 static Card, 16 padding, radius 16 (L3 Card is 12; this floating card is rounder), its 1px `borderLight` hairline plus a shadow below it (no rays), on `surfacePrimary`, following the app's theme (white in light, charcoal in dark), like the phone. It spans the page minus
   24 each side (wider than the phone) and sits 8 above the bottom of the phone area, over the phone's lower half.
   It's decorative (the title and line under it say what it is): hidden from screen readers.
-- Picked out of the screen: rays in the card's colour from the phone's screen to the card, 48 tall, from 14% in at the top to the
-  card's full width at the bottom, clear at the top → 75% at the card: `surfacePrimary` (white) in light, `surfaceTertiary`
-  (a lighter grey than the charcoal card) in dark, so they show on the dark screen.
-  Zing Scalper: the card stays at the bottom, and its rays reach up to the Zing (Active) button at the screen's top right
-  (88 under the stage's top; 74%–89% across at the top), so the signal comes out of it. No frame on the screen. The rays run on 16 behind the card, to its sides, so their edges slip into its rounded corners (no sharp corner, no gap).
-  In Flutter: a `ClipPath` trapezoid with a `LinearGradient`, behind the card.
+- Lifted off the phone and the page by a shadow below it only, no rays (14 Dec, the user): light `0 12 24 −8 black 24%`
+  + `0 4 8 −4 black 8%`; dark `0 16 32 −8 black 80%` + `0 4 8 −4 black 50%` (local token `--app-welcome-card-shadow`;
+  L3 gap: L3 elevation is all-round, no drop shadow below). In Flutter: two `BoxShadow`s with a negative `spreadRadius`
+  and a y offset.
 - What each card shows (numbers as in that slide's screen):
 
 | Slide | Card |
@@ -4348,8 +4348,8 @@ export function ForgotPinHeader({ title, subtitle, subtitle2, extra }: { title: 
 ```css
 /*
  * V5 · Highlights — the card that pops out of the phone. Every value is an --l3-* token.
- * The card is an L3 static Card on surface/primary (white in light, charcoal in dark); this wrapper only places it and
- * lifts it (elevation-high). It follows the app's light / dark mode.
+ * The card is an L3 static Card on surface/primary (white in light, charcoal in dark) with a shadow below it; this
+ * wrapper only places it. It follows the app's light / dark mode. No rays (taken out 14 Dec, the user).
  */
 
 .highlight {
@@ -4357,35 +4357,13 @@ export function ForgotPinHeader({ title, subtitle, subtitle2, extra }: { title: 
   flex-direction: column;
   color: var(--l3-content-primary);
 }
-/* Picked out of the screen: rays from the phone's screen to the card, widening as they come out, clear at the top and
-   nearly the card's colour at it (white in light; in dark a lighter grey than the card, so they show on the dark screen).
-   They start inside the screen (14% in from the card's edges, the card being wider than the phone) and run on 16 behind
-   the card (under the opaque Card) to its sides, so their edge slips into the card's rounded corner instead of ending in
-   a sharp corner beside it. */
-.rays {
-  --rays: var(--l3-surface-primary);
-  flex: none;
-  height: calc(var(--l3-spacing-48) + var(--l3-radius-16));
-  margin-bottom: calc(-1 * var(--l3-radius-16));
-  clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
-  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--rays) 75%, transparent));
-  pointer-events: none;
-}
-:global(html[data-mode='dark']) .rays { --rays: var(--l3-surface-tertiary); }
-/* Zing: the signal comes out of the Zing (Active) button at the top right of the Scalper screen. The card stays at the
-   bottom; the rays fill the room from the button down to it (the stage places this card's top at the button). */
-.highlight[data-feature='zing'] .rays {
-  flex: 1;
-  height: auto;
-  clip-path: polygon(74% 0, 89% 0, 100% 100%, 0 100%);
-}
-/* A floating card, rounder than L3 Card's 12 (the user, 14 Dec): L3 gap. Lifted (elevation-high) over its hairline. */
+/* A floating card, rounder than L3 Card's 12 (the user, 14 Dec): L3 gap. Its hairline plus a shadow below it
+   (--app-welcome-card-shadow, local token) to lift it off the phone and the page. */
 .card.card {
-  position: relative; /* over the rays */
   padding: var(--l3-spacing-16);
   gap: 0;
   border-radius: var(--l3-radius-16);
-  box-shadow: var(--card-border), var(--l3-shadow-elevation-high);
+  box-shadow: var(--card-border), var(--app-welcome-card-shadow);
 }
 
 .title { font: var(--l3-text-label-14); }
@@ -4763,7 +4741,6 @@ export function Highlight({ feature }: { feature: ShowcaseFeature }) {
   if (!Body) return null
   return (
     <div className={styles.highlight} data-product="lm" data-feature={feature} aria-hidden inert>
-      <div className={styles.rays} />
       <Card surface="primary" className={styles.card} footer={Footer && <Footer />} footerFilled={!!Footer}>
         <Body />
       </Card>
@@ -6151,20 +6128,20 @@ import styles from './Biometric.module.css'
 /**
  * Stand-in for AssetEndpoints.biometricIllustration: the live app loads it from the CDN
  * (Environment.getAssetUrl('assets/biometric_illustration.png')) and it is not in the repo, so this is drawn
- * to look alike: a fingerprint on a soft disc. 200 × 200, cover.
+ * to look alike: a fingerprint on a soft disc. 200 × 200, cover. The fingerprint is Material Symbols' (14 Dec, the user:
+ * the hand-drawn one looked wrong).
  */
+const FINGERPRINT = 'M481-781q106 0 200 45.5T838-604q7 9 4.5 16t-8.5 12q-6 5-14 4.5t-14-8.5q-55-78-141.5-119.5T481-741q-97 0-182 41.5T158-580q-6 9-14 10t-14-4q-7-5-8.5-12.5T126-602q62-85 155.5-132T481-781Zm0 94q135 0 232 90t97 223q0 50-35.5 83.5T688-257q-51 0-87.5-33.5T564-374q0-33-24.5-55.5T481-452q-34 0-58.5 22.5T398-374q0 97 57.5 162T604-121q9 3 12 10t1 15q-2 7-8 12t-15 3q-104-26-170-103.5T358-374q0-50 36-84t87-34q51 0 87 34t36 84q0 33 25 55.5t59 22.5q34 0 58-22.5t24-55.5q0-116-85-195t-203-79q-118 0-203 79t-85 194q0 24 4.5 60t21.5 84q3 9-.5 16T208-205q-8 3-15.5-.5T182-217q-15-39-21.5-77.5T154-374q0-133 96.5-223T481-687Zm0-192q64 0 125 15.5T724-819q9 5 10.5 12t-1.5 14q-3 7-10 11t-17-1q-53-27-109.5-41.5T481-839q-58 0-114 13.5T260-783q-8 5-16 2.5T232-791q-4-8-2-14.5t10-11.5q56-30 117-46t124-16Zm0 289q93 0 160 62.5T708-374q0 9-5.5 14.5T688-354q-8 0-14-5.5t-6-14.5q0-75-55.5-125.5T481-550q-76 0-130.5 50.5T296-374q0 81 28 137.5T406-123q6 6 6 14t-6 14q-6 6-14 6t-14-6q-59-62-90.5-126.5T256-374q0-91 66-153.5T481-590Zm-1 196q9 0 14.5 6t5.5 14q0 75 54 123t126 48q6 0 17-1t23-3q9-2 15.5 2.5T744-191q2 8-3 14t-13 8q-18 5-31.5 5.5t-16.5.5q-89 0-154.5-60T460-374q0-8 5.5-14t14.5-6Z'
+
 function BiometricIllustration() {
   return (
     <svg className={styles.image} viewBox="0 0 200 200" role="img" aria-label={t('biometric')}>
       <circle cx="100" cy="100" r="80" fill="var(--live-brand0526)" opacity="0.5" />
       <circle cx="100" cy="100" r="58" fill="var(--live-green01)" opacity="0.9" />
-      <g fill="none" stroke="var(--live-black)" strokeWidth="4" strokeLinecap="round">
-        <path d="M72 82c8-12 20-18 30-18 14 0 26 8 32 20" />
-        <path d="M66 104c0-22 14-34 34-34s34 12 34 30c0 20 2 30-4 42" />
-        <path d="M78 130c4-8 4-16 4-28 0-10 8-18 18-18s18 8 18 18c0 16 0 26 6 38" />
-        <path d="M92 140c3-8 4-18 4-38" />
-        <path d="M108 104c0 18 2 28 8 38" />
-      </g>
+      {/* The fingerprint: Material Symbols "fingerprint" (rounded, as L3's msFingerprint), 72 wide, centred on the disc. */}
+      <svg x="64" y="64" width="72" height="72" viewBox="0 -960 960 960">
+        <path fill="var(--live-black)" d={FINGERPRINT} />
+      </svg>
     </svg>
   )
 }
@@ -7246,10 +7223,6 @@ export function Welcome({
   bottom: var(--l3-spacing-08);
   z-index: 1;
 }
-/* Zing: the card stays at the bottom, and its rays reach up to the Zing (Active) button at the top right of the Scalper
-   screen (its lower half: 16 shadow room + rim + bezel + 61 into the screen = 88 under the stage's top), so the signal
-   comes out of it. */
-.stage > [data-feature='zing'] { top: calc(var(--l3-spacing-24) + var(--l3-spacing-64)); }
 .phoneArea {
   position: relative;
   flex: 1;
