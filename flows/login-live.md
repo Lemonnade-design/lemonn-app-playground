@@ -101,6 +101,7 @@ Components and layout deliberately aren't L3 (a pixel copy). Colours are all L3 
 ### Changelog
 
 - 14 Dec: V5 cards: stocks and commodities show price only (no % change); radius 16; no symbol line.
+- 14 Dec: V5 pop-out cards and their rays follow dark mode (surface/primary: white in light, charcoal in dark).
 - 14 Dec: V4/V5 phones follow dark mode: dark screenshots for Option chain, Zing Scalper, Smart Invest and Commodities, slide 1 (drawn) follows the theme. New Scalper screenshots (Natural Gas Mini); its V5 card is that trade (360 Call, Target +1.68, Stop loss −0.70). New Smart Invest screenshots (Explore Strategy); its V5 card is Credit Spread Alpha (AUM, Slots left).
 - 14 Dec: V5 · Highlights (V4 + a card per slide that pops out of the phone: top stocks, option chain strikes, the Scalper trade, a Smart Invest strategy, the MCX assets); V5 is the prototype default. 04–06 follow the Welcome switch. The SEBI line sits inside the dock (same colour).
 - 14 Dec: V4 adds a Stocks slide first (Stocks home below its IN / US tabs); Smart Invest's wash is lime (brand light).
@@ -397,11 +398,11 @@ The V3 carousel (same timer rules, 3.5 s a slide), but each slide shows the real
 V4 exactly (same slides, phone, copy, timing), plus **one card per slide that pops out of the phone**: the part of
 that screen people should notice, lifted out so the slide isn't a flat screenshot.
 
-- Card: an L3 static Card, 16 padding, radius 16 (L3 Card is 12; this floating card is rounder), `shadowElevationHigh`, always light (like the phone). It spans the page minus
+- Card: an L3 static Card, 16 padding, radius 16 (L3 Card is 12; this floating card is rounder), `shadowElevationHigh`, on `surfacePrimary`, following the app's theme (white in light, charcoal in dark), like the phone. It spans the page minus
   24 each side (wider than the phone) and sits 8 above the bottom of the phone area, over the phone's lower half.
   It's decorative (the title and line under it say what it is): hidden from screen readers.
-- Picked out of the screen: white rays from the phone's screen to the card, 48 tall, from 14% in at the top to the
-  card's full width at the bottom, `surfaceDefault` (white) clear at the top → 75% at the card. No frame on the screen. The rays run on 16 behind the card, to its sides, so their edges slip into its rounded corners (no sharp corner, no gap).
+- Picked out of the screen: rays in the card's colour from the phone's screen to the card, 48 tall, from 14% in at the top to the
+  card's full width at the bottom, `surfacePrimary` (white in light, charcoal in dark) clear at the top → 75% at the card. No frame on the screen. The rays run on 16 behind the card, to its sides, so their edges slip into its rounded corners (no sharp corner, no gap).
   In Flutter: a `ClipPath` trapezoid with a `LinearGradient`, behind the card.
 - What each card shows (numbers as in that slide's screen):
 
@@ -4302,7 +4303,8 @@ export function ForgotPinHeader({ title, subtitle, subtitle2, extra }: { title: 
 ```css
 /*
  * V5 · Highlights — the card that pops out of the phone. Every value is an --l3-* token.
- * The card is an L3 static Card; this wrapper only places it and lifts it (elevation-high), always light.
+ * The card is an L3 static Card on surface/primary (white in light, charcoal in dark); this wrapper only places it and
+ * lifts it (elevation-high). It follows the app's light / dark mode.
  */
 
 .highlight {
@@ -4310,7 +4312,7 @@ export function ForgotPinHeader({ title, subtitle, subtitle2, extra }: { title: 
   box-shadow: var(--l3-shadow-elevation-high);
   color: var(--l3-content-primary);
 }
-/* Picked out of the screen: rays of white light from the phone's screen to the card, widening as they come out. They
+/* Picked out of the screen: rays in the card's own colour (white in light, charcoal in dark) from the phone's screen to the card, widening as they come out. They
    start inside the screen (14% in from the card's edges, the card being wider than the phone), clear at the top, and
    reach the card nearly white. They run on 16 behind the card (z-index -1, under the opaque Card) to its sides, so their
    edge slips into the card's rounded corner (12 in at its top edge) instead of ending in a sharp corner beside it. */
@@ -4327,7 +4329,7 @@ export function ForgotPinHeader({ title, subtitle, subtitle2, extra }: { title: 
   background: linear-gradient(
     to bottom,
     transparent,
-    color-mix(in srgb, var(--l3-surface-default) 75%, transparent)
+    color-mix(in srgb, var(--l3-surface-primary) 75%, transparent)
   );
   pointer-events: none;
 }
@@ -4605,13 +4607,13 @@ const BODIES: Partial<Record<ShowcaseFeature, () => ReactElement>> = {
 }
 
 /** The card that pops out of V5's phone for `feature` (nothing for a feature without one). Decorative: the slide's title
- *  and line say what it is. */
+ *  and line say what it is. Follows the app's light / dark mode; surface/primary (white in light, charcoal in dark). */
 export function Highlight({ feature }: { feature: ShowcaseFeature }) {
   const Body = BODIES[feature]
   if (!Body) return null
   return (
-    <div className={styles.highlight} data-product="lm" data-mode="light" data-feature={feature} aria-hidden>
-      <Card>
+    <div className={styles.highlight} data-product="lm" data-feature={feature} aria-hidden>
+      <Card surface="primary">
         <Body />
       </Card>
     </div>
