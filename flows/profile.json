@@ -20,7 +20,7 @@
       "goesTo": [
         "stocks-01",
         "profile-02",
-        "login-01"
+        "login-live-01"
       ],
       "figmaUrl": ""
     },

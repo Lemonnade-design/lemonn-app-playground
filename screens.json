@@ -30,11 +30,11 @@
    "screens": 21
   },
   {
-   "id": "login",
-   "title": "Login",
-   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login.md",
-   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login",
-   "screens": 9
+   "id": "login-live",
+   "title": "Login · live app",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live",
+   "screens": 42
   },
   {
    "id": "market",
@@ -2227,130 +2227,317 @@
     "stocks-01"
    ]
   },
-  "login-01": {
-   "flow": "login",
+  "login-live-01": {
+   "flow": "login-live",
    "name": "Welcome",
-   "defined": "src/flows/login/index.tsx:20",
-   "component": "Welcome",
-   "file": "src/flows/login/screens/Welcome.tsx",
-   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7914",
-   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-01",
-   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login.md",
-   "goesTo": [
-    "login-03",
-    "login-06"
-   ]
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:22",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-01",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
-  "login-02": {
-   "flow": "login",
+  "login-live-02": {
+   "flow": "login-live",
+   "name": "Welcome · without CoinSwitch",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:27",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-02",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
+   "stateOf": "login-live-01"
+  },
+  "login-live-03": {
+   "flow": "login-live",
+   "name": "Welcome · screen reader on",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:32",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-03",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
+   "stateOf": "login-live-01"
+  },
+  "login-live-04": {
+   "flow": "login-live",
+   "name": "Welcome V2 · animated",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:37",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-04",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
+   "stateOf": "login-live-01"
+  },
+  "login-live-05": {
+   "flow": "login-live",
+   "name": "Welcome V3 · carousel",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:42",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-05",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
+   "stateOf": "login-live-01"
+  },
+  "login-live-06": {
+   "flow": "login-live",
+   "name": "Welcome V4 · real screens",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:47",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-06",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
+   "stateOf": "login-live-01"
+  },
+  "login-live-10": {
+   "flow": "login-live",
    "name": "Mobile number",
-   "defined": "src/flows/login/index.tsx:25",
-   "component": "Phone",
-   "file": "src/flows/login/screens/Phone.tsx",
-   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7915",
-   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-02",
-   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login.md",
-   "goesTo": [
-    "login-01",
-    "login-04"
-   ]
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:23",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-10",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
-  "login-03": {
-   "flow": "login",
+  "login-live-11": {
+   "flow": "login-live",
    "name": "Mobile number · typed",
-   "defined": "src/flows/login/index.tsx:30",
-   "component": "Phone",
-   "file": "src/flows/login/screens/Phone.tsx",
-   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7915",
-   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-03",
-   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login.md",
-   "goesTo": [
-    "login-01",
-    "login-04"
-   ]
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:28",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-11",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
-  "login-04": {
-   "flow": "login",
+  "login-live-12": {
+   "flow": "login-live",
+   "name": "Mobile number · referral code applied",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:33",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-12",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
+  },
+  "login-live-13": {
+   "flow": "login-live",
+   "name": "Mobile number · checking",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:38",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-13",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
+  },
+  "login-live-14": {
+   "flow": "login-live",
+   "name": "Mobile number · error toast",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:43",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-14",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
+  },
+  "login-live-15": {
+   "flow": "login-live",
+   "name": "Terms sheet",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:48",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-15",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
+  },
+  "login-live-16": {
+   "flow": "login-live",
+   "name": "Terms sheet · both ticked",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:53",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-16",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
+  },
+  "login-live-17": {
+   "flow": "login-live",
+   "name": "Terms sheet · generating OTP",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:58",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-17",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
+  },
+  "login-live-18": {
+   "flow": "login-live",
    "name": "OTP",
-   "defined": "src/flows/login/index.tsx:34",
-   "component": "Otp",
-   "file": "src/flows/login/screens/Otp.tsx",
-   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7916",
-   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-04",
-   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login.md",
-   "goesTo": [
-    "login-03",
-    "login-06",
-    "login-05"
-   ]
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:63",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-18",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
-  "login-05": {
-   "flow": "login",
-   "name": "OTP · incorrect",
-   "defined": "src/flows/login/index.tsx:39",
-   "component": "Otp",
-   "file": "src/flows/login/screens/Otp.tsx",
-   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7916",
-   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-05",
-   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login.md",
-   "goesTo": [
-    "login-03",
-    "login-06",
-    "login-05"
-   ]
+  "login-live-19": {
+   "flow": "login-live",
+   "name": "OTP · typed",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:68",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-19",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
-  "login-06": {
-   "flow": "login",
-   "name": "Fingerprint unlock",
-   "defined": "src/flows/login/index.tsx:44",
-   "component": "Biometrics",
-   "file": "src/flows/login/screens/Biometrics.tsx",
-   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7917",
-   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-06",
-   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login.md",
-   "goesTo": [
-    "login-07"
-   ]
+  "login-live-20": {
+   "flow": "login-live",
+   "name": "OTP · verifying",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:73",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-20",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
-  "login-07": {
-   "flow": "login",
-   "name": "Set PIN",
-   "defined": "src/flows/login/index.tsx:48",
-   "component": "CreatePin",
-   "file": "src/flows/login/screens/Pin.tsx",
-   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7918",
-   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-07",
-   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login.md",
-   "goesTo": [
-    "login-09"
-   ]
+  "login-live-21": {
+   "flow": "login-live",
+   "name": "OTP · wrong code toast",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:78",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-21",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
-  "login-08": {
-   "flow": "login",
-   "name": "Enter PIN · returning user",
-   "defined": "src/flows/login/index.tsx:53",
-   "component": "EnterPin",
-   "file": "src/flows/login/screens/Pin.tsx",
-   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7918",
-   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-08",
-   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login.md",
-   "goesTo": [
-    "stocks-01",
-    "login-04"
-   ]
+  "login-live-22": {
+   "flow": "login-live",
+   "name": "OTP · too many attempts toast",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:83",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-22",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
-  "login-09": {
-   "flow": "login",
-   "name": "Add email",
-   "defined": "src/flows/login/index.tsx:58",
-   "component": "Email",
-   "file": "src/flows/login/screens/Email.tsx",
-   "figma": "https://www.figma.com/design/sG24GPizTdwbMBxLm0IpTA/?node-id=5436-7919",
-   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-09",
-   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login.md",
-   "goesTo": [
-    "kyc-01"
-   ]
+  "login-live-23": {
+   "flow": "login-live",
+   "name": "OTP · resend available",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:88",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-23",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
+  },
+  "login-live-24": {
+   "flow": "login-live",
+   "name": "OTP · resent toast",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:93",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-24",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
+  },
+  "login-live-25": {
+   "flow": "login-live",
+   "name": "OTP · WhatsApp",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:98",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-25",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
+  },
+  "login-live-50": {
+   "flow": "login-live",
+   "name": "Choose PIN · empty",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:54",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-50",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
+  },
+  "login-live-51": {
+   "flow": "login-live",
+   "name": "Choose PIN · typing",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:59",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-51",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
+   "stateOf": "login-live-50"
+  },
+  "login-live-52": {
+   "flow": "login-live",
+   "name": "Confirm PIN · empty",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:64",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-52",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
+  },
+  "login-live-53": {
+   "flow": "login-live",
+   "name": "Confirm PIN · typing",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:69",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-53",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
+   "stateOf": "login-live-52"
+  },
+  "login-live-54": {
+   "flow": "login-live",
+   "name": "Confirm PIN · checking",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:74",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-54",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
+   "stateOf": "login-live-52"
+  },
+  "login-live-55": {
+   "flow": "login-live",
+   "name": "Confirm PIN · PIN does not match",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:79",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-55",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
+   "stateOf": "login-live-52"
+  },
+  "login-live-56": {
+   "flow": "login-live",
+   "name": "Enable biometrics",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:84",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-56",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
+  },
+  "login-live-60": {
+   "flow": "login-live",
+   "name": "Enter PIN · empty",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:91",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-60",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
+  },
+  "login-live-61": {
+   "flow": "login-live",
+   "name": "Enter PIN · typing",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:96",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-61",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
+   "stateOf": "login-live-60"
+  },
+  "login-live-62": {
+   "flow": "login-live",
+   "name": "Enter PIN · checking",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:101",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-62",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
+   "stateOf": "login-live-60"
+  },
+  "login-live-63": {
+   "flow": "login-live",
+   "name": "Enter PIN · slow",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:106",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-63",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
+   "stateOf": "login-live-60"
+  },
+  "login-live-64": {
+   "flow": "login-live",
+   "name": "Enter PIN · wrong PIN",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:111",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-64",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
+   "stateOf": "login-live-60"
+  },
+  "login-live-65": {
+   "flow": "login-live",
+   "name": "Enter PIN · too many attempts",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:116",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-65",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
+   "stateOf": "login-live-60"
+  },
+  "login-live-66": {
+   "flow": "login-live",
+   "name": "Enter PIN · timed out",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:121",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-66",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
+   "stateOf": "login-live-60"
+  },
+  "login-live-67": {
+   "flow": "login-live",
+   "name": "Enter PIN · fingerprint",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:126",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-67",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
+   "stateOf": "login-live-60"
+  },
+  "login-live-68": {
+   "flow": "login-live",
+   "name": "Enter PIN · offline",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:131",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-68",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
+   "stateOf": "login-live-60"
+  },
+  "login-live-69": {
+   "flow": "login-live",
+   "name": "Enter PIN · fingerprint failed",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:136",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-69",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
+   "stateOf": "login-live-60"
+  },
+  "login-live-26": {
+   "flow": "login-live",
+   "name": "Forgot PIN · verify mobile number",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:103",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-26",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
+  },
+  "login-live-27": {
+   "flow": "login-live",
+   "name": "Forgot PIN · invalid OTP",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:108",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-27",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
+  },
+  "login-live-28": {
+   "flow": "login-live",
+   "name": "Forgot PIN · verify email",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:113",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-28",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "market-01": {
    "flow": "market",
@@ -2634,7 +2821,7 @@
    "goesTo": [
     "stocks-01",
     "profile-02",
-    "login-01"
+    "login-live-01"
    ]
   },
   "profile-02": {

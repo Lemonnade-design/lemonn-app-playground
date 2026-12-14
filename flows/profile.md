@@ -10,7 +10,7 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/profile · 
 
 | Id | Screen | Figma | Taps go to | Note |
 |---|---|---|---|---|
-| `profile-01` | Profile | — | `stocks-01`, `profile-02`, `login-01` | The live page 1:1 (scrolls: account, app settings, help, Logout). From the profile icon on Stocks home. |
+| `profile-01` | Profile | — | `stocks-01`, `profile-02`, `login-live-01` | The live page 1:1 (scrolls: account, app settings, help, Logout). From the profile icon on Stocks home. |
 | `profile-02` | Settings | — | `profile-01` | Three setting cards: Biometric, Theme (Light / Dark / Auto, live), Accessibility (off). |
 | `profile-03` | Settings · accessibility on | — | `profile-01` | Accessibility on: darker colours (♿ Accessible theme) and a bigger font together; the illustration shows it. |
 | `profile-04` | Settings · couldn’t save | — | `profile-01` | A change didn’t save: error toast with Retry at the bottom; the controls show what’s stored. |
@@ -124,6 +124,7 @@ platform's string table (Flutter ARB, iOS Localizable.strings).
   (`components/SettingCard`).
 
 ### Changelog
+- 14 Dec: Logout goes to the live login's Welcome (`login-live-01`); the Login concept flow is out of the list.
 - 2026-12-09 · Balance is the user's ₹ balance (shared useInrBalance: ₹0 before the first deposit, the deposit once it lands, ₹52,040.00 with money), the same number as the wallet and the order pads. Was its own −₹245.30 sample.
 - 2026-11-28 · Screens reached only inside another screen (a tab, filter, sheet or setting) are marked `stateOf` that screen, so `npm run where -- --unlinked` lists only screens no tap reaches.
 - 23 Nov 2026 — INSTANT_BALANCE (₹149) moved to src/shared/data/user.ts so the INR wallet's instant-balance card shows the same offer; profile/data.ts re-exports it.
@@ -405,7 +406,7 @@ export const profile: Flow = {
     {
       id: 'profile-01', section: 'profile', name: 'Profile', figma: '',
       note: 'The live page 1:1 (scrolls: account, app settings, help, Logout). From the profile icon on Stocks home.',
-      render: (go) => <Profile onBack={() => go('stocks-01')} onSettings={() => go('profile-02')} onLogout={() => go('login-01')} />,
+      render: (go) => <Profile onBack={() => go('stocks-01')} onSettings={() => go('profile-02')} onLogout={() => go('login-live-01')} />,
     },
     {
       id: 'profile-02', section: 'settings', name: 'Settings', figma: '',
