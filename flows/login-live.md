@@ -100,6 +100,7 @@ Components and layout deliberately aren't L3 (a pixel copy). Colours are all L3 
 
 ### Changelog
 
+- 14 Dec: V4 adds a Stocks slide first (Stocks home below its IN / US tabs); Smart Invest's wash is lime (brand light).
 - 14 Dec: V4 · Real screens is the default Welcome for now (switch on 01 / 02 for V1–V3).
 - 14 Dec: carousel dots (V3, V4) smaller and quieter; V4 commodities uses the new screenshot.
 - 14 Dec: V4's status bars take each screen's header colour; logo-to-phone space 40.
@@ -312,7 +313,7 @@ New file `views/onboarding_page_v2.dart` (one page, a `variant` parameter), widg
 | Part | Spec (L3) |
 |---|---|
 | Page | `l3.surfaceDefault`, drawn edge to edge: the hero runs under the status bar (`SystemUiOverlayStyle` with a transparent status bar; icons dark in light mode, light in dark). Content starts 24 below the status bar. |
-| Colour wash | A large blurred ellipse at the top (150 % of the width, 85 % of the height, blur 48), in the current feature's light accent: Zing `surfaceAccentZingLight`, Dash `surfaceAccentBrandLight`, Smart Invest `surfaceAccentIndigoLight`, commodities `surfaceAccentWarningLight`, stocks and the option chain `surfaceAccentIndicatorUpLight`. It cross-fades (`AnimatedContainer`, `motionDurationLong`) when the feature changes. |
+| Colour wash | A large blurred ellipse at the top (150 % of the width, 85 % of the height, blur 48), in the current feature's light accent: Zing `surfaceAccentZingLight`, Dash `surfaceAccentBrandLight`, Smart Invest `surfaceAccentBrandLight`, commodities `surfaceAccentWarningLight`, stocks and the option chain `surfaceAccentIndicatorUpLight`. It cross-fades (`AnimatedContainer`, `motionDurationLong`) when the feature changes. |
 | Logo | Lemonn full logo, 32 high, centred. |
 | Dock | `ButtonGroup`, vertical, Large buttons: **Login / Signup** (primary) and **Continue with CoinSwitch** (secondary, the CoinSwitch mark on the left). Both go where today's buttons go (phone number page). CoinSwitch hides when `showCoinswitchButton` is false, as today. |
 | SEBI line | Under the dock, centred, Description 10, `contentSecondary` (same text as today). |
@@ -372,10 +373,11 @@ The V3 carousel (same timer rules, 3.5 s a slide), but each slide shows the real
 
 | # | Feature | Phone shows (asset) |
 |---|---|---|
-| 1 | Option chain | real app screenshot, `welcome-shot-option-chain.jpg` |
-| 2 | Zing Scalper | real app screenshot, `welcome-shot-scalper.jpg` |
-| 3 | Smart Invest | `welcome-shot-smart-invest.jpg` (the app's `smart_invest_intro_phone.png`, cut to its screen) |
-| 4 | Commodities | real app screenshot, `welcome-shot-commodities.jpg` |
+| 1 | Stocks | Stocks home below its tabs (holdings, indices, shortcuts). In the prototype drawn from `stocks-01`; in the app a screenshot cut below the IN / US tabs (US stocks aren't released) |
+| 2 | Option chain | real app screenshot, `welcome-shot-option-chain.jpg` |
+| 3 | Zing Scalper | real app screenshot, `welcome-shot-scalper.jpg` |
+| 4 | Smart Invest | `welcome-shot-smart-invest.jpg` (the app's `smart_invest_intro_phone.png`, cut to its screen) |
+| 5 | Commodities | real app screenshot, `welcome-shot-commodities.jpg` |
 
 - **In the app these are pictures** in `assets/images/` (1× / 2× / 3×): the four above from the prototype folder
   (`src/flows/login-live/assets/`). They're light only; add dark ones if wanted.
@@ -3753,9 +3755,11 @@ export const inSymbol = 'RELIANCE'
  *  - else `screen`: the prototype's screen with that id, drawn still.
  *  Both go in the same phone frame.
  *  `wash` is the hero colour (a WelcomeFeature colour). */
-export type ShowcaseFeature = 'zing' | 'optionChain' | 'dash' | 'smartInvest' | 'commodities'
+export type ShowcaseFeature = 'stocks' | 'zing' | 'optionChain' | 'dash' | 'smartInvest' | 'commodities'
 export type ShowcaseShot = 'optionChain' | 'scalper' | 'smartInvest' | 'commodities'
-const SHOWCASE_ALL: { feature: ShowcaseFeature; wash: WelcomeFeature; shot?: ShowcaseShot; screen?: string }[] = [
+const SHOWCASE_ALL: { feature: ShowcaseFeature; wash: WelcomeFeature; shot?: ShowcaseShot; screen?: string; cropTop?: number }[] = [
+  // cropTop: the drawn screen starts this far down (its top bar and the IN / US tabs are cut: US stocks stay out).
+  { feature: 'stocks', wash: 'stocks', screen: 'stocks-01', cropTop: 100 },
   { feature: 'optionChain', wash: 'stocks', shot: 'optionChain' },
   { feature: 'zing', wash: 'zing', shot: 'scalper' },
   { feature: 'dash', wash: 'dash', screen: 'dash-02' },
@@ -4743,7 +4747,7 @@ export function Welcome({
 }
 .wash[data-feature='zing'] { --wash: var(--l3-surface-accent-zing-light); }
 .wash[data-feature='dash'] { --wash: var(--l3-surface-accent-brand-light); }
-.wash[data-feature='smartInvest'] { --wash: var(--l3-surface-accent-indigo-light); }
+.wash[data-feature='smartInvest'] { --wash: var(--l3-surface-accent-brand-light); } /* lime, like its own screen's header */
 .wash[data-feature='commodities'] { --wash: var(--l3-surface-accent-warning-light); }
 .wash[data-feature='stocks'] { --wash: var(--l3-surface-accent-indicator-up-light); }
 
@@ -4996,9 +5000,14 @@ export function Welcome({
   display: block;
   width: 100%;
 }
-/* 266 / 392: the bare 392-wide screen fills the frame's inside. */
+/* 266 / 392: the bare 392-wide screen fills the frame's inside, below the status bar (32, the bar laid over it). */
 .deviceScreen {
   zoom: 0.6786;
+  padding-top: var(--l3-size-32);
+  background: var(--l3-surface-default);
+}
+.deviceClip {
+  overflow: hidden;
 }
 ```
 
@@ -5278,7 +5287,7 @@ export function WelcomeScreens({ showCoinswitch, onLogin }: Props) {
           every={SHOWCASE_EVERY_MS}
           wash={(i) => <Wash feature={SHOWCASE[i].wash} />}
           slide={(i, near) => {
-            const { feature, shot, screen } = SHOWCASE[i]
+            const { feature, shot, screen, cropTop = 0 } = SHOWCASE[i]
             return (
               <div className={styles.showcase}>
                 <div className={styles.phoneArea}>
@@ -5286,7 +5295,7 @@ export function WelcomeScreens({ showCoinswitch, onLogin }: Props) {
                     {shot ? (
                       <img className={styles.deviceShot} src={SHOTS[shot]} alt="" />
                     ) : (
-                      <div className={styles.deviceScreen}>{near && screen && <ScreenShot id={screen} frame={false} />}</div>
+                      <div className={styles.deviceScreen}><div className={styles.deviceClip}><div style={{ marginTop: -cropTop }}>{near && screen && <ScreenShot id={screen} frame={false} />}</div></div></div>
                     )}
                   </Device>
                 </div>
