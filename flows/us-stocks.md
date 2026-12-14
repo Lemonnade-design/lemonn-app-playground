@@ -346,6 +346,7 @@ whole-share amounts is not decided; today they don't. V1 (smart round numbers, `
 Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarations → Bank (automatic check) → Under review → Approved → Add money
 → Pay on bank → Money ready → Stock → Buy → Executed → Wallet → Withdraw.
 
+- 13 Dec: Order pad — the amount and the quantity show thousands commas as they are typed (Indian grouping on the Indian pad, 1,23,456; US grouping on the US pad).
 ### Changelog
 - 11 Dec: Indian pad — Boost pill: "Boost 4x" has a dotted underline; tapping it opens the Boost explainer (read-only, Got it); the rest of the pill toggles Boost. (Was an ⓘ.)
 - 11 Dec: Quantity pills (Indian pad) is a regular setting again, not archived; Off by default.
@@ -43660,6 +43661,15 @@ export const GTD_HINT = 'Get up to 1 year validity with GTD order type'
 
 /** The pad for the flow option "Order pad": US (the config as it is, in $) or Indian (the same state as RELIANCE, in ₹).
  *  Switching remounts the pad. */
+/** The amount or quantity as typed, with thousands commas (13 Dec, the user): Indian grouping on the Indian pad
+ *  (1,23,456), US grouping on the US pad (123,456). Decimals and a trailing "." stay as typed. */
+function groupTyped(text: string, india: boolean) {
+  if (!text) return text
+  const [whole, decimals] = text.split('.')
+  const grouped = Number(whole || 0).toLocaleString(india ? 'en-IN' : 'en-US')
+  return decimals === undefined ? grouped : `${grouped}.${decimals}`
+}
+
 export function OrderPadV2(props: PadProps) {
   const padVersion = usePadVersion()
   // The Indian pad reads RELIANCE's price from the market snapshot and its settings (exchange, product …) from a store.
@@ -44517,8 +44527,8 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
         autoComplete="off"
         aria-label={mode === 'amount' ? (india ? 'Amount in rupees' : 'Amount in dollars') : 'Number of shares'}
         placeholder="0"
-        value={amountText}
-        size={Math.max(amountText.length, 1)}
+        value={groupTyped(amountText, india)}
+        size={Math.max(groupTyped(amountText, india).length, 1)}
         onChange={() => undefined}
       />
       {keypad && active === 'amount' && <span className={styles.caret} aria-hidden="true" />}
