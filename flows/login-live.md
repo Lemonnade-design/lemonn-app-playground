@@ -100,7 +100,7 @@ Components and layout deliberately aren't L3 (a pixel copy). Colours are all L3 
 
 ### Changelog
 
-- 14 Dec: Enable biometrics (login-live-56): the hand-drawn fingerprint replaced by the Material Symbols fingerprint (L3's `msFingerprint`), 72 wide on the green disc. In Flutter: `Icons.fingerprint_rounded` until the CDN illustration is used.
+- 14 Dec: Enable biometrics (login-live-56): the hand-drawn fingerprint replaced by the Material Symbols fingerprint (L3's `msFingerprint`), 72 wide on the green disc; the outer disc is L3 `surfaceAccentBrandLight`. In Flutter: `Icons.fingerprint_rounded` until the CDN illustration is used.
 - 14 Dec: V5 cards: no rays; a shadow below the card instead (`--app-welcome-card-shadow`, darker in dark) to lift it off the phone and the page.
 - 14 Dec: Welcome V1 · Live, V2 · Animated and V3 · Carousel archived: the version switch offers only V4 and V5 (default). Code kept (`ARCHIVED_WELCOME_VERSIONS` in data.ts); a saved V1–V3 pick shows V5.
 - 14 Dec: V5 cards: stocks and commodities show price only (no % change); radius 16; no symbol line.
@@ -6136,7 +6136,8 @@ const FINGERPRINT = 'M481-781q106 0 200 45.5T838-604q7 9 4.5 16t-8.5 12q-6 5-14 
 function BiometricIllustration() {
   return (
     <svg className={styles.image} viewBox="0 0 200 200" role="img" aria-label={t('biometric')}>
-      <circle cx="100" cy="100" r="80" fill="var(--live-brand0526)" opacity="0.5" />
+      {/* The outer disc in L3 brand light (14 Dec, the user; was the live brand0526 at 50%, navy in dark). */}
+      <circle cx="100" cy="100" r="80" fill="var(--l3-surface-accent-brand-light)" />
       <circle cx="100" cy="100" r="58" fill="var(--live-green01)" opacity="0.9" />
       {/* The fingerprint: Material Symbols "fingerprint" (rounded, as L3's msFingerprint), 72 wide, centred on the disc. */}
       <svg x="64" y="64" width="72" height="72" viewBox="0 -960 960 960">
