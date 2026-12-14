@@ -101,6 +101,7 @@ Components and layout deliberately aren't L3 (a pixel copy). Colours are all L3 
 ### Changelog
 
 - 14 Dec: V5 cards: stocks and commodities show price only (no % change); radius 16; no symbol line.
+- 14 Dec: V5 Zing and Smart Invest cards rebuilt as the app's own cards: Zing = the signals-sheet card (made-up name "Ember Breakout", NATGASMINI, Win rate 62%, Apply; Buy Call 360 · RR 0.83 · RSI 30.96), its rays coming out of the Zing (Active) button; Smart Invest = the Explore Strategy card (Last week day rings, AUM, Slots left; grey footer with Monthly charges ₹0 ~~₹300~~ + Invest Now). Rays in dark are a lighter grey so they show.
 - 14 Dec: V5 pop-out cards and their rays follow dark mode (surface/primary: white in light, charcoal in dark).
 - 14 Dec: V4/V5 phones follow dark mode: dark screenshots for Option chain, Zing Scalper, Smart Invest and Commodities, slide 1 (drawn) follows the theme. New Scalper screenshots (Natural Gas Mini); its V5 card is that trade (360 Call, Target +1.68, Stop loss −0.70). New Smart Invest screenshots (Explore Strategy); its V5 card is Credit Spread Alpha (AUM, Slots left).
 - 14 Dec: V5 · Highlights (V4 + a card per slide that pops out of the phone: top stocks, option chain strikes, the Scalper trade, a Smart Invest strategy, the MCX assets); V5 is the prototype default. 04–06 follow the Welcome switch. The SEBI line sits inside the dock (same colour).
@@ -402,7 +403,10 @@ that screen people should notice, lifted out so the slide isn't a flat screensho
   24 each side (wider than the phone) and sits 8 above the bottom of the phone area, over the phone's lower half.
   It's decorative (the title and line under it say what it is): hidden from screen readers.
 - Picked out of the screen: rays in the card's colour from the phone's screen to the card, 48 tall, from 14% in at the top to the
-  card's full width at the bottom, `surfacePrimary` (white in light, charcoal in dark) clear at the top → 75% at the card. No frame on the screen. The rays run on 16 behind the card, to its sides, so their edges slip into its rounded corners (no sharp corner, no gap).
+  card's full width at the bottom, clear at the top → 75% at the card: `surfacePrimary` (white) in light, `surfaceTertiary`
+  (a lighter grey than the charcoal card) in dark, so they show on the dark screen.
+  Zing Scalper: the card stays at the bottom, and its rays reach up to the Zing (Active) button at the screen's top right
+  (88 under the stage's top; 74%–89% across at the top), so the signal comes out of it. No frame on the screen. The rays run on 16 behind the card, to its sides, so their edges slip into its rounded corners (no sharp corner, no gap).
   In Flutter: a `ClipPath` trapezoid with a `LinearGradient`, behind the card.
 - What each card shows (numbers as in that slide's screen):
 
@@ -410,8 +414,8 @@ that screen people should notice, lifted out so the slide isn't a flat screensho
 |---|---|
 | Stocks | "Top stocks": Reliance, TCS, HDFC Bank, Infosys side by side, like the commodities — logo (Avatar 40), short name (Label 14, one line), price under it (Description 12, `contentSecondary`, one line; no day change), from the market feed. Under them, after a hairline: "Plus every other stock on NSE and BSE" (Description 12, secondary, centred) |
 | Option chain | Call LTP · Strike · Put LTP header; 25,750 and 25,800 (with an "OI Support" success tag), the spot line (NIFTY 25,859.85 −0.24% on a `surfaceInverted` pill), then 25,850. Strikes on a `surfaceSecondary` band |
-| Zing Scalper | Zing mark + "Suggested trade", "NATGASMINI 23DEC 360 Call" (Label 16), Tags "Target +1.68" (profit) and "Stop loss −0.70" (loss) — the trade on the screen |
-| Smart Invest | the first strategy on the screen: Credit Spread Alpha, ₹80,000 Min. deposit; a hairline; AUM 47L, Slots left 79/200 |
+| Zing Scalper | the app's signal card (signals sheet): lemon avatar 40, "Ember Breakout" (a made-up strategy name, not a real signal), grey Tags "NATGASMINI" and "Win rate **62%**" (the % in up green); Apply (Primary Small, where the app has View); a hairline; "**Buy** Call 360 · **RR** 0.83 · **RSI** 30.96" spread across (the label words in text secondary) |
+| Smart Invest | the app's Explore Strategy card: Lemonn mark avatar 40, Credit Spread Alpha, ₹80,000 / Min. Deposit; a hairline; Last week (day rings M T W green, Th F red; a no-trade day is grey), AUM 47L, Slots left 79/200 (/200 in text secondary); grey footer strip (L3 Card `footerFilled`): Monthly charges ₹0 ~~₹300~~ + Invest Now (Primary Small) |
 | Commodities | "Commodities" + a green "Live" dot; Crude Oil, Gold, Natural Gas, Silver with the app's MCX icons (`tab_mcx_*.png`, 40) the asset name as the hero (Label 14, one line) and its price under it, small (Description 12, `contentSecondary`, one line, no decimals; no day change). Columns are as wide as their name and spread across the card, so nothing wraps |
 
 - In the app the cards are real widgets over the picture (not part of the picture), so their numbers can be live.
@@ -420,7 +424,7 @@ that screen people should notice, lifted out so the slide isn't a flat screensho
 
 #### 3.6 Copy (new keys in `intl_en.arb`)
 
-V5's card labels are the `highlight.*` keys in `copy.redesign.json` (Top stocks, Suggested trade, Target / Stop loss, Min. deposit, AUM, Slots left, Live, the asset names).
+V5's card labels are the `highlight.*` keys in `copy.redesign.json` (Top stocks, Win rate, Apply, RR, Min. Deposit, Last week, AUM, Slots left, Monthly charges, Invest Now, Live, the asset names).
 
 | Key | Text |
 |---|---|
@@ -4099,6 +4103,42 @@ J�Jax�_�O���u�����hY����s�Q�:�;�_��
 �)��@�y�J�Jd��2��;�2S% �" +���]��iWk���!7�5�" �" """ �UU��0۟�/_�?��*�۟�/_�?��*" """ """ """ """ """ """ """ """ """ """ """ """ """ """ """ """ """ """ """ """ """ """ """ """ ""�X~��	�@V�v����~��Z""""" ""	5U1�A�m���˕qm���˕I���7�G�U��ʷ�}��}X�V���:���b� �V>U���N�|�}Gؠ�'Տ�o���*�Q�("	�c�[�>���ʷ�}��}X�V���:���b� �V>U���N�|�}Gؠ�'Տ�o���*�Q�("	�c�[�>���ʷ�}��}X�V���:���b� �V>U���N�|�}Gؠ�'Տ�o���*�Q�("	�c�[�>���ʷ�}��}X�V���:���b� �V>U���N�|�}Gؠ�'Տ�o���*�Q�("	�c�[�>���ʷ�}��}X�V���:���b� �V>U���N�|�}Gؠ�'Տ�o���*�Q�("	�c�[�>���ʷ�}��}X�V���:���b� �V>U���N�|�}Gؠ�'Տ�o���*�Q�("	�c�[�>���ʷ�}��}X�V���:���b� �V>U���N�|�}Gؠ�'Տ�o���*�Q�("	�c�[�>���ʷ�}��}X�V���:���b� �V>U���N�|�}Gؠ�'Տ�o���*�Q�("	�c�[�>���ʷ�}��}X�V���:���b� �V>U���N�|�}Gؠ�'Տ�o���*�Q�("	�c�[�>���ʷ�}��}X�V���:���b� �V>U���N�|�}Gؠ�'Տ�o���*�Q�("	�c�[�>���ʷ�}��}X�V���:���b� �V>U���N�|�}Gؠ�'Տ�o���*�Q�("	�c�[�>���ʷ�}��}X�V���:���b� �V>U���N�|�}Gؠ�'Տ�o���*�Q�("g����.��M������]���A��
 ```
 
+### `src/flows/login-live/assets/zing-signal-lemon.png`
+
+```tsx
+�PNG
+
+   IHDR   �   �   �>a�   IDATx��	|T����$d�!�KI���bY+(�V�@��JUJ[�b[k��oE�u��j�ʟ�wA�n@%�,*"�YK��L�d���3$d�̼yyo23����{�޼s޽�s�aA�8���LD�!($�(�/F��O�OĻ~%����U�
+�)���'@{U`���(F�A�=g����h,�L>��pL �I�OY��� '�@��H�9Ƹ���.��킨f��BYR!��hP���P !���I,��|�c��D$��ۛ�B�#f�z"���8�^V0VӴY<~_ͧ�\e;b�B��mTeH���ـ�-�ܥx��LXJ�k`���:J����><��N��Cj��׹Gp  eٗk���IG�@�c��v�M���(�RW��F�h�Y��W|������
+����,���,�v�]z !�ⴲ�?�E|a0��mZ������|NB2�^�������1%�� Q;��_@Z�{��{ &:k�U��'������69��~�+S�C��N&�[��ܟ3�)�(���������D�����+-jq��^i�d��&��A�������~��=o��wX!�q+���d�l�>y��|FZi�Q�{!���
+�]>9J��ք�1Lv��k�0�G�Sr�c���oA�A�9�����b,S 9����񷑖�
+����߰K�۽��/�P{�v��</�%,���`c����&X�=l��;�[W[9<T�� ��I>K�La�+���{�Z˦��<��3S=�*�0�|��
+Q�1U�=��f���b",��o�W�W�"ؑ��QZ�^>c��i
+ *���wk,���(:�w��W�5A�o����X>k��)
+ Jv�j���4����`���J����Yg�gh�q<ց구��a!rο2�K�Z�CHA��@����Fڤ ����]"X�XS�F�P,�E�r8�g�v[���@:y���l�L�X{�%�KB~��4{�KR0�a�Js��;�?!ݺF��Ѕ�u�� �@���s���²�0JiX<=� �� ��	�k�8�`�b��f[)�Q4A�J��G|�3�# �o��ә�r>:=Y6��j�� lp<�/��,�N� �-��Э �<�<�/#������A�����<W���R g*W=ºVr�+�Qu����j�����Ξ�L�uǍ�c���9�,�f=m�*����A�_����Q��הl��c�2e��h.��ہ�������iOV��g����D�{�^)�|�0�mz�$�����9���@Ɵ{(QCգ��z��<]���g��.�G��;s���[Ν��Τu7���D��|s�N�ꄻx��).��V�{�e��{&q͐K|j��w�p��O��W�Æ��1��P]����E��o�C��cZ��k��K�a"ֽ���|#�4l<�����FY�m�l!��PHLl��I�=�C�oa2�.�^:F�ǮP��Y��~�)�V�$K�=�(�9_s�KX�r���b��˱��ڊ4ߜ�K�J�NZE(*������/���$�U�b�<�o�c��M�ف^���ki��sF���#>"
+�x�c8j|��[(�(�M�H�c�]o�(�G��8��_��	>���������w�s���w���c�bb�����V�p�R[��?���BXO�H����c#�(�dKi����8J���+�p��_�. �zt�C�b��J�X��̀�z9��b�q�����
+P���v�|;��3���5�ϝ=�Ac�jKmR����������=�ޏP�,�ga
+1#��r�+̔�@Q�Q;hG�q������V	�۹�	_R����<|O86�˸���a�f�)�S�.=2�	l��U����m�Ct ��0аT�lP����+,�������	t z6N mP M�T/:pP�@G���"�Be˺A�T��x��Ne�T��"Ti,k� ���_�~U�ݣ��9�o/D��<]�5B�*%N$�U�z���1�&|ؿhW�K���.%,߁#ep��
+�	\�$��VBe�L�w��mP�P����K��S�HP���m09���(�v��J����СG��@S����YI��L�?�����r���ZG>�({��!#�K}����++�\�O7}�5d!��`��̌4L�|"�^�3���`5J�:��H�jʷ�\`��-�}��6oź��z�zl۱zЯV��"��I��8S��܅<4��n*����#b��������g�]�C���(]�}�{�׷�B 7��/c��Ё�*��y�=Y�l��qW������-��.���+!!�	����mZj�a�oN|���o��&!ކŷ݄KF���G :ʕ�VYY��������>��>�
+c.�*ٕ�ä�������k�f����5���oV|آ�<��:�v�O���"p�Txl3}�$��ל��H����T�i<�6�_��*�@�H�ռ��E#Ў��5������l��es�~��^�X�p�������Ń�߅+&���a-Gߢ��<xt�q�>�8���Z
+o�Ϲ�H�#t�aK���������F�]|[�-fk�)��~�s<�?�6+ї��\ �7p�P ݇����{�-ǐs�1rĹ���Am�U!�kä	c�q�k(��ĉ��H�n~�#%HO`�	:�6��?`�=,~֘��):L�8v
+�%+ ���_u	_�[Ƚ�:W�����U��N�K�����n��/��~�T���&6B��$GI��]��I�ʧ��4^���-]db~�-(-�%�;w�~+z$��|G���y�W�w���qL� U�	T>���}5�}E���ٟTd%��/{陣��q��)��3ODu��z���e�F����Z+��s��o��x���G�_΀)�_�G
+vb}VV�mf͘3� Gz,�W�MhP^��ju��0Ɣ��-J�� |�vEL��h��N/y	���s�8g=MMa?��!��b��y!n��%-�'�zNK�K���NoX��7[���R� ���s@��ߴ�rkE5,c��֯�l�&9.v���òW�`��e�/d�
+6�a)=-T�0�򮰰h�t������ t�c��z��g8,eH?XF�����칳heE\�%�Y�
+�Y� m:���?\�!z'�E^^�{}��E��s���*��Ce']��̳��3��<olk!]�^&�7M?�66��=p�(��b�+�� C_�����;�~8r���þXarZ���`B�}�*�>XI	����r�K��2r���yt��I�M2#��E��
+TR�)��Y� ��Q�A��YĞ���dW��-:��I����ݵ�jc�%�����X� �6�fkвՐ��(C�B�,�m����ְ��hL�G�������q��K��Əްf�wqL��i���}����w�=��̃�&oa)�wF=��a��2����@�7j�u{�_�C��
+f���w��$��^��0��,�˒���s�����~'�0�`�E��]�?��r����ː��n��:�D�X�S�8�4LQ\�s�Y�??�{$ �M*.��?�1?�5�Х����h���`5�2w�jc���65&@�6��%{ �s�	E�n�!G�n����)�R�.��@��	�0���M��!�x�H�90��7��~S��Ӓ�����U��9yV!e-e.?7�������fK��i��?��
+��EN#o�
+z�C�f싚0���.9�Q*��<]�ӑ�-e-Z"�X�nE�-��8}��q;n3��z~�������a������RW�ς�$�\r����(����!�&I@ӗ�D��Bč��4�����+�)������P�hV^��{>˩�r	�t�pL-Bgb�6��u�,���Fn���"%.�7�����!@� Z�#"P�����*��3m�\�JaG�s���Л�4�/�N�ly���%)屸�.  IDAT���yy�
+�uU6���wa&,�W�7>pn+"D�hy2�@R}�==<����}o �\�6b�N!�"���1�L�h+en���l�o�S�߳1|��F�v`�8����*��gM����h�aDe� ��.m��+/��r��ӹ��!D������ ����)jPA�-z ���o��0��8�_�@'F�0a˴��%ng�J��N�Nz��ԢP�@(a���n�bR��_���Q~��k5���L����w(&��F ���T�u�_�p�F��mO$�B�*�V@N�����j�,������=������y��_W!��NϠ��ԘG�ؔur�A���O�`�:C
+�\�s�x��)ḋ=Hv�E��l�=@G�Z������Dz-4�U(:� ���B/a^r���R'��P�%[_�KetE�9|���=m�%�lQ����7`�b������Ç5�B�ꖆ{Y�:{.��BwS��-d��lu��Pl�Z��v"v����G'�Qt�T�l��������_�/=6����A�e�0�;:�y�l�)�)��>)��$Q#�Y^�JtQ=^F1:�Ջ�L�p��8�G>�jR��<�xγ���]uTOz��]�Q=tU����S�����%[�;r�i�A��£2*�ц%
+H��
+�.a%�q��p���oK1���p�6�5�b?���T$�X���z��q�5��.�c��D�W ))İ�X�P�0ӭQ��#���)@��碇@/"���1�͒2���Aڴ\C./R�E�eM2D����i���T7�.}�����"_<5����%^Fi�z��wJQ�&7�&N!�x�e?��	"Z��)<�h&|���G��f��)�(f�%"�2���ݓ���\=��CQݟW��~M��B���0mŞL&U#������5m'�D�b��4�]�w�[Čp&�K6�Y��b&�q����K��Q�w�8�x(�Bދ&��,�5���8��6��1�hQ�
+����SuN�"͑	D2���=K�CT���R��t鰮Qi+ո�9z<�`ɢmg�Ж2�筂�xO/�^�[- �!���%]����+�/�l�>߰�q+f"�����s7 �D�l{]D�n�V\�a��z\s�:��䳄EX^����x
+i3G!1�s ��������p.bF!q�(�\�+��-��nM~��?�'N��~k��,�P��nߘa��4W ���uڇt�d��g��V�������?���.�X�{QB�`��{��ݞ��g�8o!�\=��ޑv�4X�����Wp`�ը-oz�§�{
+X�܅�ߝ޳x��ԝ�vٿiD�l�,�b�fЮ�F�u?��]�p����rG�7�1��R�STQ�I.�d\M�/�D;;�C|0�8���T�õ�T�n��|a�EU�Q����e�B�k���8�s)�bE�����#z(��g��&�t������R�zĚ�DͶ��mW�mlm��x��43Z��NSD�Ŕ<w��T�z���n5_-�� Q��@��5������XW�����#�/�űS����k���dh��y�ݧt�v��_볔�&�2��P�ƈ�E�(/�5����������� �g���M]z���OP�l�l�gA� �{~:M�݄���Q����j��NJ�Q'1�3R��ѹ�������4G���yZm�0ET��Q�O8Jᨌ��[�QI�Vx��5��Wc;o4�t�@�S5�����=�Qt��F���/ۈ�   ��2���   IDAT ���Ds��V    IEND�B`�
+```
+
 ### `src/flows/login-live/components/Carousel.module.css`
 
 ```css
@@ -4308,34 +4348,39 @@ export function ForgotPinHeader({ title, subtitle, subtitle2, extra }: { title: 
  */
 
 .highlight {
-  border-radius: var(--l3-radius-16);
-  box-shadow: var(--l3-shadow-elevation-high);
+  display: flex;
+  flex-direction: column;
   color: var(--l3-content-primary);
 }
-/* Picked out of the screen: rays in the card's own colour (white in light, charcoal in dark) from the phone's screen to the card, widening as they come out. They
-   start inside the screen (14% in from the card's edges, the card being wider than the phone), clear at the top, and
-   reach the card nearly white. They run on 16 behind the card (z-index -1, under the opaque Card) to its sides, so their
-   edge slips into the card's rounded corner (12 in at its top edge) instead of ending in a sharp corner beside it. */
-.highlight { position: relative; }
-.highlight::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  left: 0;
-  right: 0;
-  bottom: calc(100% - var(--l3-radius-16));
+/* Picked out of the screen: rays from the phone's screen to the card, widening as they come out, clear at the top and
+   nearly the card's colour at it (white in light; in dark a lighter grey than the card, so they show on the dark screen).
+   They start inside the screen (14% in from the card's edges, the card being wider than the phone) and run on 16 behind
+   the card (under the opaque Card) to its sides, so their edge slips into the card's rounded corner instead of ending in
+   a sharp corner beside it. */
+.rays {
+  --rays: var(--l3-surface-primary);
+  flex: none;
   height: calc(var(--l3-spacing-48) + var(--l3-radius-16));
+  margin-bottom: calc(-1 * var(--l3-radius-16));
   clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    color-mix(in srgb, var(--l3-surface-primary) 75%, transparent)
-  );
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--rays) 75%, transparent));
   pointer-events: none;
 }
-.highlight > * {
+:global(html[data-mode='dark']) .rays { --rays: var(--l3-surface-tertiary); }
+/* Zing: the signal comes out of the Zing (Active) button at the top right of the Scalper screen. The card stays at the
+   bottom; the rays fill the room from the button down to it (the stage places this card's top at the button). */
+.highlight[data-feature='zing'] .rays {
+  flex: 1;
+  height: auto;
+  clip-path: polygon(74% 0, 89% 0, 100% 100%, 0 100%);
+}
+/* A floating card, rounder than L3 Card's 12 (the user, 14 Dec): L3 gap. Lifted (elevation-high) over its hairline. */
+.card.card {
+  position: relative; /* over the rays */
   padding: var(--l3-spacing-16);
-  border-radius: var(--l3-radius-16); /* a floating card, rounder than L3 Card's 12 (the user, 14 Dec): L3 gap */
+  gap: 0;
+  border-radius: var(--l3-radius-16);
+  box-shadow: var(--card-border), var(--l3-shadow-elevation-high);
 }
 
 .title { font: var(--l3-text-label-14); }
@@ -4344,7 +4389,6 @@ export function ForgotPinHeader({ title, subtitle, subtitle2, extra }: { title: 
 .value { font: var(--l3-text-label-14); }
 .caption { font: var(--l3-text-description-12); color: var(--l3-content-secondary); }
 .grow { flex: 1; min-width: 0; }
-.rule { height: 1px; background: var(--l3-border-light); }
 
 /* Option chain: three columns, calls left, strike centre (on a grey band), puts right. */
 .chainHead,
@@ -4436,6 +4480,67 @@ export function ForgotPinHeader({ title, subtitle, subtitle2, extra }: { title: 
   color: var(--l3-content-secondary);
   text-align: center;
 }
+
+/* Zing: the signal card, as in the app's signals sheet. Grey tags (market, win rate) read in text secondary (L3's
+   neutral tag is text primary), the win rate in the up colour. */
+.greyTag.greyTag { --tag-content: var(--l3-content-secondary); }
+.up { font-weight: var(--l3-text-heading-10-weight); color: var(--l3-content-accent-indicator-up-default); }
+/* The trade, under a line: Buy Call 360 · RR 0.83 · RSI 30.96, spread across the card. */
+.trade {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--l3-spacing-08);
+  padding-top: var(--l3-spacing-12);
+  box-shadow: inset 0 1px 0 var(--l3-border-light); /* 1px: Figma stroke weight has no variable */
+  font: var(--l3-text-label-14);
+  white-space: nowrap;
+}
+.muted { color: var(--l3-content-secondary); }
+
+/* With a footer (Smart Invest) the Card pads its body and footer itself: 16 like the other cards, the grey strip 12 · 16. */
+.card.card[data-footer] { padding: 0; }
+.card.card[data-footer] > :first-child { padding: var(--l3-spacing-16); }
+.card.card[data-footer] > :last-child { padding: var(--l3-spacing-12) var(--l3-spacing-16); }
+
+/* Smart Invest, as the app's Explore Strategy card. */
+.head {
+  padding-bottom: var(--l3-spacing-12);
+  box-shadow: inset 0 -1px 0 var(--l3-border-light); /* 1px: Figma stroke weight has no variable */
+}
+/* Three stats: left, centre and right in auto · 1fr · auto columns (Grid has equal columns only). */
+.stats {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--l3-spacing-16);
+}
+.stat { display: flex; flex-direction: column; gap: var(--l3-spacing-04); }
+.stat:nth-child(2) { align-items: center; }
+.stat:last-child { align-items: flex-end; }
+/* Last week: one small ring per trading day — profit, loss, or no trade (grey). */
+.days { display: flex; gap: var(--l3-spacing-04); }
+.day {
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-20);
+  height: var(--l3-size-20);
+  border-radius: var(--l3-radius-full);
+  font: var(--l3-text-label-10);
+  color: var(--l3-content-secondary);
+  background: var(--l3-surface-secondary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-intense); /* 1px ring */
+}
+.day[data-result='profit'] {
+  background: var(--l3-surface-accent-success-light);
+  color: var(--l3-content-accent-success-default);
+  box-shadow: inset 0 0 0 1px var(--l3-border-accent-success-default);
+}
+.day[data-result='loss'] {
+  background: var(--l3-surface-accent-error-light);
+  color: var(--l3-content-accent-error-default);
+  box-shadow: inset 0 0 0 1px var(--l3-border-accent-error-default);
+}
+.price { display: flex; align-items: baseline; gap: var(--l3-spacing-04); font: var(--l3-text-label-14); }
+.was { font: var(--l3-text-label-12); color: var(--l3-content-secondary); }
 ```
 
 ### `src/flows/login-live/components/Highlights.tsx`
@@ -4452,18 +4557,18 @@ export function ForgotPinHeader({ title, subtitle, subtitle2, extra }: { title: 
 import type { ReactElement } from 'react'
 import { Avatar } from '@l3/components/Avatar'
 import { BrandLogo } from '@l3/components/BrandLogo'
+import { Button } from '@l3/components/Button'
 import { Card } from '@l3/components/Card'
-import { Icon } from '@l3/components/Icon'
 import { PriceChange } from '@l3/components/PriceChange'
 import { Stack } from '@l3/components/Stack'
 import { Tag } from '@l3/components/Tag'
-import { msSavings } from '@l3/icons/material'
 import { getCompany, useMarketSnapshot } from '../../../shared/data/companies'
 import { formatInr } from '../../../shared/money'
 import crudeOil from '../assets/mcx-crude_oil.png'
 import gold from '../assets/mcx-gold.png'
 import naturalGas from '../assets/mcx-natural_gas.png'
 import silver from '../assets/mcx-silver.png'
+import lemon from '../assets/zing-signal-lemon.png'
 import { t } from '../copy'
 import { HIGHLIGHT_STOCKS, highlightBasket, highlightChain, highlightCommodities, highlightZing, type CommodityAsset, type ShowcaseFeature } from '../data'
 import styles from './Highlights.module.css'
@@ -4535,45 +4640,79 @@ function OptionChain() {
   )
 }
 
+/** The Zing signal card, as in the app's signals sheet: who sent it, on what and how good it is, Apply; the trade under a
+ *  line. The strategy name is made up. */
 function ZingTrade() {
+  const s = highlightZing
   return (
     <Stack gap="12">
-      <Stack direction="horizontal" gap="08" align="center">
-        <BrandLogo brand="zing" variant="icon" size={24} decorative />
-        <span className={styles.caption}>{t('highlight.zing.signal')}</span>
+      <Stack direction="horizontal" align="center" gap="12">
+        <Avatar src={lemon} size={40} />
+        <Stack gap="04" className={styles.grow}>
+          <span className={styles.big}>{s.strategy}</span>
+          <Stack direction="horizontal" gap="08" align="center">
+            <Tag size="sm" variant="tertiary" color="neutral" className={styles.greyTag}>{s.underlying}</Tag>
+            <Tag size="sm" variant="tertiary" color="neutral" className={styles.greyTag}>
+              {t('highlight.zing.winRate')} <b className={styles.up}>{t('highlight.zing.percent', { value: s.winRate })}</b>
+            </Tag>
+          </Stack>
+        </Stack>
+        <Button size="sm">{t('highlight.zing.apply')}</Button>
       </Stack>
-      <span className={styles.big}>{highlightZing.contract}</span>
-      <Stack direction="horizontal" gap="08">
-        <Tag color="profit" variant="tertiary" size="md">{t('highlight.zing.target', { value: `+${num(highlightZing.target)}` })}</Tag>
-        <Tag color="loss" variant="tertiary" size="md">{t('highlight.zing.stopLoss', { value: num(highlightZing.stopLoss) })}</Tag>
-      </Stack>
+      <div className={styles.trade}>
+        <span><span className={styles.muted}>{s.side}</span> {s.contract}</span>
+        <span><span className={styles.muted}>{t('highlight.zing.rr')}</span> {num(s.rr)}</span>
+        <span><span className={styles.muted}>{s.rule[0]}</span> {s.rule[1]}</span>
+      </div>
     </Stack>
   )
 }
 
+/** Smart Invest, as the app's Explore Strategy card: name and minimum deposit; last week's days, AUM, slots left; the
+ *  grey footer with the monthly charges (₹0, was ₹300) and Invest Now. */
 function SmartBasket() {
   const b = highlightBasket
   return (
     <Stack gap="12">
-      <Stack direction="horizontal" gap="12" align="center">
-        <Avatar icon={<Icon icon={msSavings} size={20} />} size={40} label={b.name} />
+      <Stack direction="horizontal" gap="12" align="center" className={styles.head}>
+        <Avatar icon={<BrandLogo brand="lemonn" variant="icon" size={24} decorative />} size={40} />
         <span className={[styles.big, styles.grow].join(' ')}>{b.name}</span>
         <Stack gap="00" align="end">
           <span className={styles.value}>{formatInr(b.minimum, { decimals: 0 })}</span>
           <span className={styles.caption}>{t('highlight.smart.minimum')}</span>
         </Stack>
       </Stack>
-      <div className={styles.rule} />
-      <Stack direction="horizontal" justify="between">
-        <Stack gap="00">
+      <div className={styles.stats}>
+        <span className={styles.stat}>
+          <span className={styles.caption}>{t('highlight.smart.lastWeek')}</span>
+          <span className={styles.days}>
+            {b.lastWeek.map((d) => <span key={d.day} className={styles.day} data-result={d.result}>{d.day}</span>)}
+          </span>
+        </span>
+        <span className={styles.stat}>
           <span className={styles.caption}>{t('highlight.smart.aum')}</span>
           <span className={styles.value}>{b.aum}</span>
-        </Stack>
-        <Stack gap="00" align="end">
+        </span>
+        <span className={styles.stat}>
           <span className={styles.caption}>{t('highlight.smart.slots')}</span>
-          <span className={styles.value}>{b.slotsLeft}/{b.slots}</span>
-        </Stack>
+          <span className={styles.value}>{b.slotsLeft}<span className={styles.muted}>/{b.slots}</span></span>
+        </span>
+      </div>
+    </Stack>
+  )
+}
+
+function SmartBasketFooter() {
+  const b = highlightBasket
+  return (
+    <Stack direction="horizontal" align="center" justify="between" gap="12" className={styles.grow}>
+      <Stack gap="00">
+        <span className={styles.caption}>{t('highlight.smart.monthly')}</span>
+        <span className={styles.price}>
+          {formatInr(b.monthlyCharge, { decimals: 0 })} <s className={styles.was}>{formatInr(b.monthlyChargeWas, { decimals: 0 })}</s>
+        </span>
       </Stack>
+      <Button size="sm">{t('highlight.smart.invest')}</Button>
     </Stack>
   )
 }
@@ -4598,6 +4737,11 @@ function Commodities() {
   )
 }
 
+/** A grey footer strip under the card (Smart Invest's charges + Invest Now, as in the app). */
+const FOOTERS: Partial<Record<ShowcaseFeature, () => ReactElement>> = {
+  smartInvest: SmartBasketFooter,
+}
+
 const BODIES: Partial<Record<ShowcaseFeature, () => ReactElement>> = {
   stocks: TopStocks,
   optionChain: OptionChain,
@@ -4610,10 +4754,12 @@ const BODIES: Partial<Record<ShowcaseFeature, () => ReactElement>> = {
  *  and line say what it is. Follows the app's light / dark mode; surface/primary (white in light, charcoal in dark). */
 export function Highlight({ feature }: { feature: ShowcaseFeature }) {
   const Body = BODIES[feature]
+  const Footer = FOOTERS[feature]
   if (!Body) return null
   return (
-    <div className={styles.highlight} data-product="lm" data-feature={feature} aria-hidden>
-      <Card surface="primary">
+    <div className={styles.highlight} data-product="lm" data-feature={feature} aria-hidden inert>
+      <div className={styles.rays} />
+      <Card surface="primary" className={styles.card} footer={Footer && <Footer />} footerFilled={!!Footer}>
         <Body />
       </Card>
     </div>
@@ -5721,10 +5867,14 @@ export function ResendOtp({
   "highlight.chain.strike": "Strike",
   "highlight.chain.put": "Put LTP",
   "highlight.chain.oiSupport": "OI Support",
-  "highlight.zing.signal": "Suggested trade",
-  "highlight.zing.target": "Target {value}",
-  "highlight.zing.stopLoss": "Stop loss {value}",
-  "highlight.smart.minimum": "Min. deposit",
+  "highlight.zing.winRate": "Win rate",
+  "highlight.zing.percent": "{value}%",
+  "highlight.zing.apply": "Apply",
+  "highlight.zing.rr": "RR",
+  "highlight.smart.minimum": "Min. Deposit",
+  "highlight.smart.lastWeek": "Last week",
+  "highlight.smart.monthly": "Monthly charges",
+  "highlight.smart.invest": "Invest Now",
   "highlight.smart.aum": "AUM",
   "highlight.smart.slots": "Slots left",
   "highlight.commodities.title": "Commodities",
@@ -5869,9 +6019,36 @@ export const highlightChain = {
   ],
 }
 /** Zing Scalper: the suggested trade on the chart (from the screenshot). */
-export const highlightZing = { contract: 'NATGASMINI 23DEC 360 Call', target: 1.68, stopLoss: -0.7, spot: 360.6 }
+export const highlightZing = {
+  /** A made-up strategy name (not a real Zing signal), on the Scalper screen's trade: NATGASMINI, Buy Call 360. */
+  strategy: 'Ember Breakout',
+  underlying: 'NATGASMINI',
+  winRate: 62,
+  side: 'Buy',
+  contract: 'Call 360',
+  rr: 0.83,
+  rule: ['RSI', '30.96'] as const,
+}
 /** Smart Invest: the first strategy on its page (from the app's picture: Explore Strategy, Credit Spread Alpha). */
-export const highlightBasket = { name: 'Credit Spread Alpha', minimum: 80000, aum: '47L', slotsLeft: 79, slots: 200 }
+export type DayResult = 'profit' | 'loss' | 'none'
+/** Smart Invest's V5 card: the first strategy on the app's Explore Strategy list (Credit Spread Alpha). */
+export const highlightBasket = {
+  name: 'Credit Spread Alpha',
+  minimum: 80000,
+  aum: '47L',
+  slotsLeft: 79,
+  slots: 200,
+  /** One ring per trading day last week: profit (green), loss (red) or no trade (grey). */
+  lastWeek: [
+    { day: 'M', result: 'profit' },
+    { day: 'T', result: 'profit' },
+    { day: 'W', result: 'profit' },
+    { day: 'Th', result: 'loss' },
+    { day: 'F', result: 'loss' },
+  ] as { day: string; result: DayResult }[],
+  monthlyCharge: 0,
+  monthlyChargeWas: 300,
+}
 /** Commodities: the four MCX assets on its home with their price, ₹ (the prototype's MCX numbers, fno
  *  strategies/data.ts marketCommodities: CRUDEOIL, GOLD, NATURALGAS, SILVER). Price only, no day change (the user). */
 export type CommodityAsset = 'crudeOil' | 'gold' | 'naturalGas' | 'silver'
@@ -7050,6 +7227,10 @@ export function Welcome({
   bottom: var(--l3-spacing-08);
   z-index: 1;
 }
+/* Zing: the card stays at the bottom, and its rays reach up to the Zing (Active) button at the top right of the Scalper
+   screen (its lower half: 16 shadow room + rim + bezel + 61 into the screen = 88 under the stage's top), so the signal
+   comes out of it. */
+.stage > [data-feature='zing'] { top: calc(var(--l3-spacing-24) + var(--l3-spacing-64)); }
 .phoneArea {
   position: relative;
   flex: 1;

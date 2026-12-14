@@ -34,6 +34,7 @@
     "src/flows/login-live/assets/welcome-shot-scalper_dark.jpg",
     "src/flows/login-live/assets/welcome-shot-smart-invest.jpg",
     "src/flows/login-live/assets/welcome-shot-smart-invest_dark.jpg",
+    "src/flows/login-live/assets/zing-signal-lemon.png",
     "src/flows/login-live/components/Carousel.module.css",
     "src/flows/login-live/components/Carousel.tsx",
     "src/flows/login-live/components/ForgotPinHeader.tsx",
