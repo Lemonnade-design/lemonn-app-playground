@@ -100,7 +100,7 @@ Components and layout deliberately aren't L3 (a pixel copy). Colours are all L3 
 
 ### Changelog
 
-- 15 Dec: Welcome V6 · Floating card: V5 with the phone at 80%, the card 24 up and hovering (rises 8 and settles every 3.2 s over a soft floor shadow). Pick it in the Welcome version switch; V5 stays the default.
+- 15 Dec: Welcome V6 · Floating card: V5 with the phone at 80%, the card 24 up and hovering (rises 8 and settles every 3.2 s over a soft floor shadow). V6 is the default (15 Dec, the user); V4 and V5 stay in the switch.
 - 14 Dec: Enable biometrics (login-live-56): the hand-drawn fingerprint replaced by the Material Symbols fingerprint (L3's `msFingerprint`), 72 wide on the green disc; the outer disc is L3 `surfaceAccentBrandLight`. In Flutter: `Icons.fingerprint_rounded` until the CDN illustration is used.
 - 14 Dec: V5 cards: no rays; a shadow below the card instead (`--app-welcome-card-shadow`, darker in dark) to lift it off the phone and the page.
 - 14 Dec: Welcome V1 · Live, V2 · Animated and V3 · Carousel archived: the version switch offers only V4 and V5 (default). Code kept (`ARCHIVED_WELCOME_VERSIONS` in data.ts); a saved V1–V3 pick shows V5.
@@ -314,7 +314,7 @@ pieces of the app. The live Welcome stays exactly as it is (V1), so the three ca
   While the config is loading, show `'v1'` (as today with the CoinSwitch button).
 - The prototype opens V4 by default (for review, 14 Dec); the app's default stays `'v1'` until the test starts.
 - **Archived 14 Dec (the user):** V1 · Live, V2 · Animated and V3 · Carousel are out of the prototype's version switch;
-  only **V4 · Real screens**, **V5 · Highlights** (the default) and **V6 · Floating card** (15 Dec) are offered. Their code stays
+  only **V4 · Real screens**, **V5 · Highlights** and **V6 · Floating card** (15 Dec; the default since 15 Dec) are offered. Their code stays
   (`ARCHIVED_WELCOME_VERSIONS` in `data.ts`; take a value out to bring it back). In the app nothing to build for V2 / V3;
   today's page (`'v1'`) stays as the fallback while the config loads or is unknown.
 - Log the variant with the existing Welcome screen-view event (a `welcome_variant` property) so the test can be read.
@@ -6105,7 +6105,7 @@ export const loginLive: Flow = {
     // The Welcome A/B test (Change 3, 14 Dec): V1 = the live Welcome as it is; V2 = animated stack of product moments;
     // V3 = auto-moving, swipeable feature carousel; V4 = the same carousel with the real app screens in a phone; V5 = V4 with
     // a highlight card. Screen login-live-01 (and 02) shows the picked one. V1–V3 are archived (data.ts): only V4 and V5 are offered.
-    { id: 'welcome', group: 'Welcome', label: 'Welcome version', values: SHOWN_WELCOME_VERSIONS.map(({ value, label }) => ({ value, label })), default: 'v5', floatOn: ['login-live-01', 'login-live-02', 'login-live-06'], quickSwitch: { on: ['login-live-01', 'login-live-02', 'login-live-06'], values: SHOWN_WELCOME_VERSIONS, spot: { side: 'right', y: 0.3 } } },
+    { id: 'welcome', group: 'Welcome', label: 'Welcome version', values: SHOWN_WELCOME_VERSIONS.map(({ value, label }) => ({ value, label })), default: 'v6', floatOn: ['login-live-01', 'login-live-02', 'login-live-06'], quickSwitch: { on: ['login-live-01', 'login-live-02', 'login-live-06'], values: SHOWN_WELCOME_VERSIONS, spot: { side: 'right', y: 0.3 } } },
   ],
 }
 ```
@@ -7689,11 +7689,11 @@ export function WelcomeScreens({ showCoinswitch, onLogin, highlights = false, fl
 
 /* ───────────────────────── The A/B switch ───────────────────────── */
 
-/** The Welcome version the "Welcome" setting picks (flow option `welcome`): v5 (default for now), v6 or v4. V1 (live), V2 and
- *  V3 are archived (data.ts ARCHIVED_WELCOME_VERSIONS): a saved pick of one of them shows V5. */
+/** The Welcome version the "Welcome" setting picks (flow option `welcome`): v6 (the default since 15 Dec), v5 or v4. V1 (live), V2 and
+ *  V3 are archived (data.ts ARCHIVED_WELCOME_VERSIONS): a saved pick of one of them shows V6. */
 export function WelcomeVersion(props: Props) {
-  const picked = useFlowOption('login-live', 'welcome', 'v5')
-  const version = ARCHIVED_WELCOME_VERSIONS.includes(picked) ? 'v5' : picked
+  const picked = useFlowOption('login-live', 'welcome', 'v6')
+  const version = ARCHIVED_WELCOME_VERSIONS.includes(picked) ? 'v6' : picked
   if (version === 'v2') return <WelcomeAnimated {...props} />
   if (version === 'v3') return <WelcomeCarousel {...props} />
   if (version === 'v4') return <WelcomeScreens {...props} />
@@ -7728,7 +7728,7 @@ export const pinScreens: FlowScreen[] = [
   // ── Welcome (onboarding_page.dart) ───────────────────────────────────────────────────────────────────────
   {
     id: 'login-live-01', section: 'welcome', name: 'Welcome', figma: '',
-    note: 'First screen for a logged-out user (OnboardingPage, "Login Landing Page"). The Welcome version switch beside the phone (or in Settings) picks the version (A/B test): V5 · Highlights (default) or V4 · Real screens (login-live-06). V1 · Live, V2 · Animated and V3 · Carousel are archived (14 Dec): their code stays, the switch no longer offers them. The carousel plays by itself (every 2 s). Login / Signup and Continue with CoinSwitch both open the phone number screen.',
+    note: 'First screen for a logged-out user (OnboardingPage, "Login Landing Page"). The Welcome version switch beside the phone (or in Settings) picks the version (A/B test): V6 · Floating card (default), V5 · Highlights or V4 · Real screens (login-live-06). V1 · Live, V2 · Animated and V3 · Carousel are archived (14 Dec): their code stays, the switch no longer offers them. The carousel plays by itself (every 2 s). Login / Signup and Continue with CoinSwitch both open the phone number screen.',
     render: (go) => <WelcomeVersion onLogin={() => go(PHONE)} />,
   },
   {
