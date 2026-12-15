@@ -100,7 +100,7 @@ Components and layout deliberately aren't L3 (a pixel copy). Colours are all L3 
 
 ### Changelog
 
-- 15 Dec: Welcome V6 · Floating card: V5 with the phone at 80%, the card 24 up and hovering (rises 8 and settles every 3.2 s over a soft floor shadow). V6 is the default (15 Dec, the user); V4 and V5 stay in the switch.
+- 15 Dec: Welcome V6 · Floating card: V5 with the phone at 80%, the card 24 up and hovering (drifts up 8 and back, 3 s each way, ease-in-out, over a soft floor shadow). V6 is the default (15 Dec, the user); V4 and V5 stay in the switch.
 - 14 Dec: Enable biometrics (login-live-56): the hand-drawn fingerprint replaced by the Material Symbols fingerprint (L3's `msFingerprint`), 72 wide on the green disc; the outer disc is L3 `surfaceAccentBrandLight`. In Flutter: `Icons.fingerprint_rounded` until the CDN illustration is used.
 - 14 Dec: V5 cards: no rays; a shadow below the card instead (`--app-welcome-card-shadow`, darker in dark) to lift it off the phone and the page.
 - 14 Dec: Welcome V1 · Live, V2 · Animated and V3 · Carousel archived: the version switch offers only V4 and V5 (default). Code kept (`ARCHIVED_WELCOME_VERSIONS` in data.ts); a saved V1–V3 pick shows V5.
@@ -435,10 +435,10 @@ three things change:
 - **Smaller phone:** the phone is 80% of V4/V5's (230 wide instead of 288), scaled from its top centre.
   In Flutter: `Transform.scale(scale: 0.8, alignment: Alignment.topCenter)` around the phone.
 - **Card higher:** 24 above the bottom of the phone area (V5: 8), leaving room for its floor shadow.
-- **Hovering:** the card rises 8 and settles back, every 3.2 s, standard easing, forever. Under it a soft oval floor
+- **Hovering:** the card drifts up 8 and back down, 3 s each way, ease-in-out, alternating forever (no stop, no jump; 15 Dec, the user: it pushed suddenly with the standard easing). Under it a soft oval floor
   shadow (76% of the card's width, 16 tall, 16 below it; a radial fade from black 8% in light / 30% in dark (softened 15 Dec, the user), local
   token `--app-welcome-float-floor`) narrows to 80% and fades to half as the card rises, so it reads as floating.
-  Still with reduced motion. In Flutter: one repeating `AnimationController` (3.2 s, reverse) driving a
+  Still with reduced motion. In Flutter: one `AnimationController` (3 s) with `repeat(reverse: true)` and `Curves.easeInOut`, driving a
   `Transform.translate` on the card and a `Transform.scale` + `Opacity` on the shadow; off when
   `MediaQuery.disableAnimations`.
 
@@ -7241,14 +7241,14 @@ export function Welcome({
   z-index: 1;
 }
 /* V6 · Floating card: V5 with the focus on the card. The phone is 80% (230 wide, from its top centre), the card sits 24
-   above the bottom and hovers: it rises 8 and settles every 3.2 s, over a soft floor shadow that narrows and fades as it
-   rises. Still with reduced motion. */
+   above the bottom and hovers: a slow, even drift up 8 and back down (3 s each way, ease-in-out, alternating, so it
+   never stops or jumps), over a soft floor shadow that narrows and fades as it rises. Still with reduced motion. */
 .showcase[data-float] .deviceRim {
   transform: translateX(-50%) scale(0.8);
   transform-origin: 50% 0;
 }
 .showcase[data-float] .stage > [data-feature] { bottom: var(--l3-spacing-24); }
-.showcase[data-float] .stage > [data-feature] > * { animation: hover 3.2s var(--l3-motion-easing-standard) infinite; }
+.showcase[data-float] .stage > [data-feature] > * { animation: hover 3s ease-in-out infinite alternate; }
 .showcase[data-float] .stage > [data-feature]::after {
   content: '';
   position: absolute;
@@ -7259,15 +7259,15 @@ export function Welcome({
   height: var(--l3-spacing-16);
   border-radius: var(--l3-radius-full);
   background: radial-gradient(closest-side, var(--app-welcome-float-floor), transparent);
-  animation: floor 3.2s var(--l3-motion-easing-standard) infinite;
+  animation: floor 3s ease-in-out infinite alternate;
 }
 @keyframes hover {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(calc(-1 * var(--l3-spacing-08))); }
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(-1 * var(--l3-spacing-08))); }
 }
 @keyframes floor {
-  0%, 100% { transform: scaleX(1); opacity: 1; }
-  50% { transform: scaleX(0.8); opacity: 0.5; }
+  from { transform: scaleX(1); opacity: 1; }
+  to { transform: scaleX(0.8); opacity: 0.5; }
 }
 @media (prefers-reduced-motion: reduce) {
   .showcase[data-float] .stage > [data-feature] > *,
