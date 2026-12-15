@@ -27005,6 +27005,26 @@ export function useSystemKeyboard() {
 .key:active {
   background: var(--l3-surface-secondary);
 }
+
+/* The key-box look (AmountKeypad boxes; 15 Dec, the user: the first-deposit sheet's keys, grey on the page's own colour):
+   16 at the sides and bottom, none on top, boxes 60 tall, 4 apart, 12 corners, label 18; pressed, a key shrinks a little
+   and darkens. FLAG · L3 gap: no L3 keypad; no size-60 token. */
+.keypad[data-look='boxes'] {
+  gap: var(--l3-spacing-04);
+  padding: 0 var(--l3-spacing-16) var(--l3-spacing-16);
+  border-top: 0;
+}
+.keypad[data-look='boxes'] > .key {
+  height: calc(var(--l3-size-56) + var(--l3-spacing-04));
+  background: var(--l3-surface-secondary);
+  font: var(--l3-text-label-18);
+  transition: transform var(--l3-motion-duration-short) var(--l3-motion-easing-standard), background-color var(--l3-motion-duration-short);
+}
+.keypad[data-look='boxes'] > .key[data-empty] { background: none; }
+/* Delete (the last key) has no box, matching the empty cell left of 0 (15 Dec, the user); pressed it still darkens and shrinks. */
+.keypad[data-look='boxes'] > .key:last-child { background: none; }
+.keypad[data-look='boxes'] > button.key:active { transform: scale(0.94); background: var(--l3-surface-tertiary); }
+@media (prefers-reduced-motion: reduce) { .keypad[data-look='boxes'] > button.key:active { transform: none; } }
 ```
 
 ### `src/shared/ui/AmountEntry.tsx`
@@ -27080,9 +27100,9 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'Backspace'
 
 /** The app's own number keypad (FLAG: L3 has none): big digits on the page, no key boxes, as in Groww. Always a 4 × 3
  *  grid of equal keys: without the "." (₹ amounts) its cell is an empty key, not a gap (7 Dec, the user). */
-export function AmountKeypad({ decimal = false, onKey, className }: { decimal?: boolean; onKey: (key: string) => void; /** A screen's own look for the keys (the claim sheet V3: white key boxes). */ className?: string }) {
+export function AmountKeypad({ decimal = false, onKey, className, boxes = false }: { decimal?: boolean; onKey: (key: string) => void; /** A screen's own look for the keys (the claim sheet V3: white key boxes). */ className?: string; /** The key-box look (15 Dec, the login and KYC number pads): grey boxes on the page, 4 apart, shrinking a little when pressed. */ boxes?: boolean }) {
   return (
-    <div className={[styles.keypad, className].filter(Boolean).join(' ')} role="group" aria-label="Number keypad">
+    <div className={[styles.keypad, className].filter(Boolean).join(' ')} data-look={boxes ? 'boxes' : undefined} role="group" aria-label="Number keypad">
       {KEYS.map((k) =>
         k === '.' && !decimal ? <span key="blank" className={styles.key} data-empty aria-hidden="true" /> : (
           <button key={k} type="button" className={styles.key} aria-label={k === 'Backspace' ? 'Delete' : k === '.' ? 'Decimal point' : undefined} onPointerDown={keepFocus} onClick={() => onKey(k)}>

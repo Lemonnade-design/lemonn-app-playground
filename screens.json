@@ -2,6 +2,13 @@
  "about": "Every flow and screen of the app by its code. Flow code = folder (src/flows/<flow>); screen code = \"<flow>-<number>\", unique, never reused. The prototype opens a screen at #/<screen-code>; its flow doc is flows/<flow>.md.",
  "flows": [
   {
+   "id": "account",
+   "title": "Account opening (live)",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account",
+   "screens": 149
+  },
+  {
    "id": "dash",
    "title": "DASH Ai · Trading rules",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/dash.md",
@@ -30,11 +37,18 @@
    "screens": 21
   },
   {
+   "id": "kyc-live",
+   "title": "KYC · live app",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live",
+   "screens": 189
+  },
+  {
    "id": "login-live",
    "title": "Login · live app",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live",
-   "screens": 42
+   "screens": 43
   },
   {
    "id": "market",
@@ -87,6 +101,1147 @@
   }
  ],
  "screens": {
+  "account-01": {
+   "flow": "account",
+   "name": "Onboarding email",
+   "defined": "src/flows/account/flow.identity.tsx:37",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-01",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-02": {
+   "flow": "account",
+   "name": "Auto-redirect",
+   "defined": "src/flows/account/flow.identity.tsx:38",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-02",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-03": {
+   "flow": "account",
+   "name": "Auto-redirect · subscription",
+   "defined": "src/flows/account/flow.identity.tsx:39",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-03",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-02"
+  },
+  "account-04": {
+   "flow": "account",
+   "name": "PAN",
+   "defined": "src/flows/account/flow.identity.tsx:40",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-04",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-05": {
+   "flow": "account",
+   "name": "PAN · typed",
+   "defined": "src/flows/account/flow.identity.tsx:41",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-05",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-04"
+  },
+  "account-06": {
+   "flow": "account",
+   "name": "PAN · invalid",
+   "defined": "src/flows/account/flow.identity.tsx:42",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-06",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-04"
+  },
+  "account-07": {
+   "flow": "account",
+   "name": "PAN · confirm sheet",
+   "defined": "src/flows/account/flow.identity.tsx:43",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-07",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-04"
+  },
+  "account-08": {
+   "flow": "account",
+   "name": "PAN · submitting",
+   "defined": "src/flows/account/flow.identity.tsx:44",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-08",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-05"
+  },
+  "account-09": {
+   "flow": "account",
+   "name": "PAN · error sheet",
+   "defined": "src/flows/account/flow.identity.tsx:45",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-09",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-05"
+  },
+  "account-10": {
+   "flow": "account",
+   "name": "PAN · error toast",
+   "defined": "src/flows/account/flow.identity.tsx:46",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-10",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-05"
+  },
+  "account-11": {
+   "flow": "account",
+   "name": "Email",
+   "defined": "src/flows/account/flow.identity.tsx:48",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-11",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-12": {
+   "flow": "account",
+   "name": "Email · different mail",
+   "defined": "src/flows/account/flow.identity.tsx:49",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-12",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-13": {
+   "flow": "account",
+   "name": "Email · invalid",
+   "defined": "src/flows/account/flow.identity.tsx:50",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-13",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-12"
+  },
+  "account-14": {
+   "flow": "account",
+   "name": "Email · OTP",
+   "defined": "src/flows/account/flow.identity.tsx:51",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-14",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-15": {
+   "flow": "account",
+   "name": "Email · invalid OTP",
+   "defined": "src/flows/account/flow.identity.tsx:52",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-15",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-14"
+  },
+  "account-16": {
+   "flow": "account",
+   "name": "Email · verified",
+   "defined": "src/flows/account/flow.identity.tsx:53",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-16",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-17": {
+   "flow": "account",
+   "name": "Name and date of birth",
+   "defined": "src/flows/account/flow.identity.tsx:55",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-17",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-11"
+  },
+  "account-18": {
+   "flow": "account",
+   "name": "Name and date of birth · date picker",
+   "defined": "src/flows/account/flow.identity.tsx:56",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-18",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-17"
+  },
+  "account-19": {
+   "flow": "account",
+   "name": "PAN details",
+   "defined": "src/flows/account/flow.identity.tsx:59",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-19",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-20": {
+   "flow": "account",
+   "name": "Confirm details",
+   "defined": "src/flows/account/flow.identity.tsx:60",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-20",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-21": {
+   "flow": "account",
+   "name": "Confirm details · expanded",
+   "defined": "src/flows/account/flow.identity.tsx:61",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-21",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-20"
+  },
+  "account-22": {
+   "flow": "account",
+   "name": "Confirm details · nominee added",
+   "defined": "src/flows/account/flow.identity.tsx:62",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-22",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-20"
+  },
+  "account-23": {
+   "flow": "account",
+   "name": "Confirm details · commodities on",
+   "defined": "src/flows/account/flow.identity.tsx:63",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-23",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-20"
+  },
+  "account-24": {
+   "flow": "account",
+   "name": "Enable F&O sheet",
+   "defined": "src/flows/account/flow.identity.tsx:64",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-24",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-25": {
+   "flow": "account",
+   "name": "No nominee sheet",
+   "defined": "src/flows/account/flow.identity.tsx:65",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-25",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-26": {
+   "flow": "account",
+   "name": "Risk disclosure sheet",
+   "defined": "src/flows/account/flow.identity.tsx:66",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-26",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-27": {
+   "flow": "account",
+   "name": "Personal details",
+   "defined": "src/flows/account/flow.identity.tsx:67",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-27",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-28": {
+   "flow": "account",
+   "name": "Personal details · delay alert",
+   "defined": "src/flows/account/flow.identity.tsx:68",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-28",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-27"
+  },
+  "account-29": {
+   "flow": "account",
+   "name": "Fetching details",
+   "defined": "src/flows/account/flow.identity.tsx:70",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-29",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-30": {
+   "flow": "account",
+   "name": "KRA details",
+   "defined": "src/flows/account/flow.identity.tsx:71",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-30",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-29"
+  },
+  "account-31": {
+   "flow": "account",
+   "name": "KRA details · delay alert",
+   "defined": "src/flows/account/flow.identity.tsx:72",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-31",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-30"
+  },
+  "account-32": {
+   "flow": "account",
+   "name": "KRA details · CKYC not done",
+   "defined": "src/flows/account/flow.identity.tsx:73",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-32",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-29"
+  },
+  "account-33": {
+   "flow": "account",
+   "name": "Rewards · Free AMC",
+   "defined": "src/flows/account/flow.identity.tsx:74",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-33",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-34": {
+   "flow": "account",
+   "name": "Additional details",
+   "defined": "src/flows/account/flow.identity.tsx:75",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-34",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-35": {
+   "flow": "account",
+   "name": "Additional details · name errors",
+   "defined": "src/flows/account/flow.identity.tsx:76",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-35",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-34"
+  },
+  "account-36": {
+   "flow": "account",
+   "name": "Additional details · mother same as name",
+   "defined": "src/flows/account/flow.identity.tsx:77",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-36",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-34"
+  },
+  "account-37": {
+   "flow": "account",
+   "name": "Rewards · Zero maintenance fee",
+   "defined": "src/flows/account/flow.identity.tsx:78",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-37",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-38": {
+   "flow": "account",
+   "name": "Consent details",
+   "defined": "src/flows/account/flow.identity.tsx:79",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-38",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-39": {
+   "flow": "account",
+   "name": "PAN details · mismatch toast",
+   "defined": "src/flows/account/flow.identity.tsx:80",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-39",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-19"
+  },
+  "account-40": {
+   "flow": "account",
+   "name": "E-sign · Digio",
+   "defined": "src/flows/account/flow.identity.tsx:83",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-40",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-41": {
+   "flow": "account",
+   "name": "Aadhaar verification · Digio",
+   "defined": "src/flows/account/flow.identity.tsx:84",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-41",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-42": {
+   "flow": "account",
+   "name": "Digio · cancelled",
+   "defined": "src/flows/account/flow.identity.tsx:85",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-42",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-41"
+  },
+  "account-43": {
+   "flow": "account",
+   "name": "Digio · failed",
+   "defined": "src/flows/account/flow.identity.tsx:86",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-43",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-41"
+  },
+  "account-44": {
+   "flow": "account",
+   "name": "Processing KYC · congrats",
+   "defined": "src/flows/account/flow.identity.tsx:87",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-44",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-45": {
+   "flow": "account",
+   "name": "Processing KYC",
+   "defined": "src/flows/account/flow.identity.tsx:88",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-45",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-46": {
+   "flow": "account",
+   "name": "Express KYC · processing",
+   "defined": "src/flows/account/flow.identity.tsx:89",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-46",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-47": {
+   "flow": "account",
+   "name": "Express KYC failed · PAN mismatch",
+   "defined": "src/flows/account/flow.identity.tsx:90",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-47",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-46"
+  },
+  "account-48": {
+   "flow": "account",
+   "name": "Express KYC failed · selfie",
+   "defined": "src/flows/account/flow.identity.tsx:91",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-48",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-46"
+  },
+  "account-49": {
+   "flow": "account",
+   "name": "PAN–Aadhaar not linked",
+   "defined": "src/flows/account/flow.identity.tsx:92",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-49",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-29"
+  },
+  "account-50": {
+   "flow": "account",
+   "name": "Wait screen",
+   "defined": "src/flows/account/flow.identity.tsx:93",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-50",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-29"
+  },
+  "account-51": {
+   "flow": "account",
+   "name": "KRA verification · on hold",
+   "defined": "src/flows/account/flow.identity.tsx:96",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-51",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-52": {
+   "flow": "account",
+   "name": "Error screen",
+   "defined": "src/flows/account/flow.identity.tsx:97",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-52",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-29"
+  },
+  "account-53": {
+   "flow": "account",
+   "name": "Error screen · from the server",
+   "defined": "src/flows/account/flow.identity.tsx:98",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-53",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-29"
+  },
+  "account-54": {
+   "flow": "account",
+   "name": "Contact support",
+   "defined": "src/flows/account/flow.identity.tsx:99",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-54",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-29"
+  },
+  "account-55": {
+   "flow": "account",
+   "name": "Account status sheets",
+   "defined": "src/flows/account/flow.identity.tsx:100",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-55",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-56": {
+   "flow": "account",
+   "name": "Exit sheet (Are you sure?)",
+   "defined": "src/flows/account/flow.identity.tsx:101",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-56",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-04"
+  },
+  "account-57": {
+   "flow": "account",
+   "name": "Digio · permission denied",
+   "defined": "src/flows/account/flow.identity.tsx:102",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-57",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-41"
+  },
+  "account-58": {
+   "flow": "account",
+   "name": "Express KYC failed · PAN mismatch, no retry",
+   "defined": "src/flows/account/flow.identity.tsx:103",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-58",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-46"
+  },
+  "account-59": {
+   "flow": "account",
+   "name": "Express KYC failed · selfie, retry",
+   "defined": "src/flows/account/flow.identity.tsx:104",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-59",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-46"
+  },
+  "account-60": {
+   "flow": "account",
+   "name": "Add bank details · UPI",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-60",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-61": {
+   "flow": "account",
+   "name": "Add bank details · invalid UPI ID",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-61",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-60"
+  },
+  "account-62": {
+   "flow": "account",
+   "name": "Add bank details · UPI ID filled",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-62",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-60"
+  },
+  "account-63": {
+   "flow": "account",
+   "name": "Add bank details · manual",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-63",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-64": {
+   "flow": "account",
+   "name": "Add bank details · manual, all errors",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-64",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-63"
+  },
+  "account-65": {
+   "flow": "account",
+   "name": "Add bank details · manual, IFSC found",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-65",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-63"
+  },
+  "account-66": {
+   "flow": "account",
+   "name": "Add bank details · UPI off",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-66",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-60"
+  },
+  "account-67": {
+   "flow": "account",
+   "name": "Bank confirmation sheet",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-67",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-60"
+  },
+  "account-68": {
+   "flow": "account",
+   "name": "Bank confirmation sheet · countdown",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-68",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-67"
+  },
+  "account-69": {
+   "flow": "account",
+   "name": "Verifying bank · V1",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-69",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-70": {
+   "flow": "account",
+   "name": "Verifying bank · V1, UPI",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-70",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-71": {
+   "flow": "account",
+   "name": "Verifying payment · V2",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-71",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-76"
+  },
+  "account-72": {
+   "flow": "account",
+   "name": "Verifying payment · V2, taking longer",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-72",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-71"
+  },
+  "account-73": {
+   "flow": "account",
+   "name": "Name mismatch sheet",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-73",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-63"
+  },
+  "account-74": {
+   "flow": "account",
+   "name": "Name mismatch sheet · no retries",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-74",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-63"
+  },
+  "account-75": {
+   "flow": "account",
+   "name": "Duplicate account sheet",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-75",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-63"
+  },
+  "account-76": {
+   "flow": "account",
+   "name": "Link bank via UPI sheet · V2",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-76",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-60"
+  },
+  "account-77": {
+   "flow": "account",
+   "name": "Link bank account · UPI page V1",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-77",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-60"
+  },
+  "account-78": {
+   "flow": "account",
+   "name": "Link bank account · no UPI apps",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-78",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-77"
+  },
+  "account-79": {
+   "flow": "account",
+   "name": "Verifying payment status · V1",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-79",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-80": {
+   "flow": "account",
+   "name": "Penny-drop error · something went wrong",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-80",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-79"
+  },
+  "account-81": {
+   "flow": "account",
+   "name": "Penny-drop error · bank details don’t match",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-81",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-79"
+  },
+  "account-82": {
+   "flow": "account",
+   "name": "Penny-drop error · bank details already exist",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-82",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-79"
+  },
+  "account-83": {
+   "flow": "account",
+   "name": "Penny-drop error sheet · name mismatch (V2)",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-83",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-71"
+  },
+  "account-84": {
+   "flow": "account",
+   "name": "Penny-drop error sheet · something went wrong (V2)",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-84",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-71"
+  },
+  "account-85": {
+   "flow": "account",
+   "name": "Confirm bank details",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-85",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-86": {
+   "flow": "account",
+   "name": "Bank verified",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-86",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-87": {
+   "flow": "account",
+   "name": "Bank statement required sheet",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-87",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-60"
+  },
+  "account-88": {
+   "flow": "account",
+   "name": "Nominee declaration sheet",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-88",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-89": {
+   "flow": "account",
+   "name": "Skip nominee sheet · one-page KYC",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-89",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-90"
+  },
+  "account-90": {
+   "flow": "account",
+   "name": "Add nominee",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-90",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-91": {
+   "flow": "account",
+   "name": "Add nominee · filled",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-91",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-90"
+  },
+  "account-92": {
+   "flow": "account",
+   "name": "Add nominee · name error",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-92",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-90"
+  },
+  "account-93": {
+   "flow": "account",
+   "name": "Add nominee · date of birth error",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-93",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-90"
+  },
+  "account-94": {
+   "flow": "account",
+   "name": "Nominee date of birth sheet",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-94",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-90"
+  },
+  "account-95": {
+   "flow": "account",
+   "name": "Add nominee · minor, guardian",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-95",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-90"
+  },
+  "account-96": {
+   "flow": "account",
+   "name": "Add nominee · other contact details",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-96",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-90"
+  },
+  "account-97": {
+   "flow": "account",
+   "name": "Add nominee · contact errors",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-97",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-90"
+  },
+  "account-98": {
+   "flow": "account",
+   "name": "No nominee declaration sheet",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-98",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-99": {
+   "flow": "account",
+   "name": "Nominee listing · one nominee",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-99",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-100": {
+   "flow": "account",
+   "name": "Skip nominee OTP",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-100",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-101": {
+   "flow": "account",
+   "name": "Skip nominee OTP · code typed",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-101",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-100"
+  },
+  "account-102": {
+   "flow": "account",
+   "name": "Skip nominee OTP · wrong code",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-102",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-103": {
+   "flow": "account",
+   "name": "Skip nominee OTP · verified",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-103",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-104": {
+   "flow": "account",
+   "name": "Nominee view sheet",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-104",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-99"
+  },
+  "account-105": {
+   "flow": "account",
+   "name": "Nominee listing · several",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-105",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-99"
+  },
+  "account-106": {
+   "flow": "account",
+   "name": "Nominee listing · at the maximum",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-106",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-99"
+  },
+  "account-107": {
+   "flow": "account",
+   "name": "Nominee listing · edit mode",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-107",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-99"
+  },
+  "account-108": {
+   "flow": "account",
+   "name": "% share sheet",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-108",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-109": {
+   "flow": "account",
+   "name": "% share sheet · errors",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-109",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-108"
+  },
+  "account-110": {
+   "flow": "account",
+   "name": "Activate F&O · loading (CAMS)",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-110",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-111": {
+   "flow": "account",
+   "name": "Activate F&O · account aggregator",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-111",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-112": {
+   "flow": "account",
+   "name": "Exit sheet · manual upload",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-112",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-113": {
+   "flow": "account",
+   "name": "Unable to fetch data · try again",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-113",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-111"
+  },
+  "account-114": {
+   "flow": "account",
+   "name": "Unable to fetch data · customer support",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-114",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-113"
+  },
+  "account-115": {
+   "flow": "account",
+   "name": "Upload income proof",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-115",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-116": {
+   "flow": "account",
+   "name": "Upload income proof · uploading",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-116",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-115"
+  },
+  "account-117": {
+   "flow": "account",
+   "name": "Upload income proof · uploaded",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-117",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-115"
+  },
+  "account-118": {
+   "flow": "account",
+   "name": "Upload income proof · password protected",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-118",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-115"
+  },
+  "account-119": {
+   "flow": "account",
+   "name": "Upload income proof · file too large",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-119",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-115"
+  },
+  "account-120": {
+   "flow": "account",
+   "name": "Upload income proof · server error",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-120",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-115"
+  },
+  "account-121": {
+   "flow": "account",
+   "name": "Income proof uploaded",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-121",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-122": {
+   "flow": "account",
+   "name": "Broker fallback sheet · one broker",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-122",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-111"
+  },
+  "account-123": {
+   "flow": "account",
+   "name": "Broker fallback sheet · two or more",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-123",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-122"
+  },
+  "account-124": {
+   "flow": "account",
+   "name": "Connect broker sheet",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-124",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-122"
+  },
+  "account-125": {
+   "flow": "account",
+   "name": "Broker login",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-125",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-126": {
+   "flow": "account",
+   "name": "Broker · fetching income proof",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-126",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-127": {
+   "flow": "account",
+   "name": "Broker · getting your statement",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-127",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-128": {
+   "flow": "account",
+   "name": "Broker · statement submitted",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-128",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-129": {
+   "flow": "account",
+   "name": "Broker · ready to download sheet",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-129",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-125"
+  },
+  "account-130": {
+   "flow": "account",
+   "name": "Broker · couldn’t get your statement",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-130",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-125"
+  },
+  "account-131": {
+   "flow": "account",
+   "name": "Broker · couldn’t upload your statement",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-131",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-127"
+  },
+  "account-132": {
+   "flow": "account",
+   "name": "Broker email · income proof found",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-132",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-125"
+  },
+  "account-133": {
+   "flow": "account",
+   "name": "Broker email · forward it",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-133",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-132"
+  },
+  "account-134": {
+   "flow": "account",
+   "name": "Broker email · did you forward it",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-134",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-132"
+  },
+  "account-135": {
+   "flow": "account",
+   "name": "No income proof detected sheet",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-135",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-125"
+  },
+  "account-136": {
+   "flow": "account",
+   "name": "F&O request (RDD)",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-136",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-110"
+  },
+  "account-137": {
+   "flow": "account",
+   "name": "Activate segments sheet · F&O and commodities",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-137",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-136"
+  },
+  "account-138": {
+   "flow": "account",
+   "name": "Activate segments sheet · commodities only",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-138",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-136"
+  },
+  "account-139": {
+   "flow": "account",
+   "name": "Activate segments sheet · F&O only",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-139",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-136"
+  },
+  "account-140": {
+   "flow": "account",
+   "name": "Review details",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-140",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-141": {
+   "flow": "account",
+   "name": "Review details · loading",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-141",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-140"
+  },
+  "account-142": {
+   "flow": "account",
+   "name": "Review details · error",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-142",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-140"
+  },
+  "account-143": {
+   "flow": "account",
+   "name": "F&O request · fetch in progress",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-143",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-144": {
+   "flow": "account",
+   "name": "F&O request · successful",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-144",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-143"
+  },
+  "account-145": {
+   "flow": "account",
+   "name": "F&O request · segment status lines",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-145",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-143"
+  },
+  "account-146": {
+   "flow": "account",
+   "name": "Activate F&O consent sheet",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-146",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-136"
+  },
+  "account-147": {
+   "flow": "account",
+   "name": "Enable F&O sheet",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-147",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-136"
+  },
+  "account-148": {
+   "flow": "account",
+   "name": "DDPI sheet",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-148",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-147"
+  },
+  "account-149": {
+   "flow": "account",
+   "name": "Risk disclosure sheet",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-149",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-147"
+  },
   "dash-02": {
    "flow": "dash",
    "name": "DASH home",
@@ -2227,25 +3382,1475 @@
     "stocks-01"
    ]
   },
+  "kyc-live-01": {
+   "flow": "kyc-live",
+   "name": "Onboarding email",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:65",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-01",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-02": {
+   "flow": "kyc-live",
+   "name": "Auto-redirect",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:66",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-02",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-03": {
+   "flow": "kyc-live",
+   "name": "Auto-redirect · subscription",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:67",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-03",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-02"
+  },
+  "kyc-live-150": {
+   "flow": "kyc-live",
+   "name": "Auto-redirect · email verified",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:68",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-150",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-02"
+  },
+  "kyc-live-151": {
+   "flow": "kyc-live",
+   "name": "Google · Sign in to lemonn",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:69",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-151",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-01"
+  },
+  "kyc-live-04": {
+   "flow": "kyc-live",
+   "name": "PAN",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:70",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-04",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-05": {
+   "flow": "kyc-live",
+   "name": "PAN · typed",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:71",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-05",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-04"
+  },
+  "kyc-live-06": {
+   "flow": "kyc-live",
+   "name": "PAN · invalid",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:72",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-06",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-04"
+  },
+  "kyc-live-07": {
+   "flow": "kyc-live",
+   "name": "PAN · confirm sheet",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:73",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-07",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-04"
+  },
+  "kyc-live-08": {
+   "flow": "kyc-live",
+   "name": "PAN · submitting",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:74",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-08",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-05"
+  },
+  "kyc-live-09": {
+   "flow": "kyc-live",
+   "name": "PAN · error sheet",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:75",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-09",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-05"
+  },
+  "kyc-live-10": {
+   "flow": "kyc-live",
+   "name": "PAN · error toast",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:76",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-10",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-05"
+  },
+  "kyc-live-11": {
+   "flow": "kyc-live",
+   "name": "Email",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:77",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-11",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-12": {
+   "flow": "kyc-live",
+   "name": "Email · different mail",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:78",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-12",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-13": {
+   "flow": "kyc-live",
+   "name": "Email · invalid",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:79",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-13",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-12"
+  },
+  "kyc-live-14": {
+   "flow": "kyc-live",
+   "name": "Email · OTP",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:80",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-14",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-15": {
+   "flow": "kyc-live",
+   "name": "Email · invalid OTP",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:81",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-15",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-14"
+  },
+  "kyc-live-16": {
+   "flow": "kyc-live",
+   "name": "Email · verified",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:82",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-16",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-17": {
+   "flow": "kyc-live",
+   "name": "Name and date of birth",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:83",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-17",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-11"
+  },
+  "kyc-live-18": {
+   "flow": "kyc-live",
+   "name": "Name and date of birth · date picker",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:84",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-18",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-17"
+  },
+  "kyc-live-19": {
+   "flow": "kyc-live",
+   "name": "PAN details",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:85",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-19",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-20": {
+   "flow": "kyc-live",
+   "name": "Confirm details",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:86",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-20",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-21": {
+   "flow": "kyc-live",
+   "name": "Confirm details · expanded",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:87",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-21",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-20"
+  },
+  "kyc-live-22": {
+   "flow": "kyc-live",
+   "name": "Confirm details · nominee added",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:88",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-22",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-20"
+  },
+  "kyc-live-23": {
+   "flow": "kyc-live",
+   "name": "Confirm details · commodities on",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:89",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-23",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-20"
+  },
+  "kyc-live-24": {
+   "flow": "kyc-live",
+   "name": "Enable F&O sheet",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:90",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-24",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-25": {
+   "flow": "kyc-live",
+   "name": "No nominee sheet",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:91",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-25",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-26": {
+   "flow": "kyc-live",
+   "name": "Risk disclosure sheet",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:92",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-26",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-27": {
+   "flow": "kyc-live",
+   "name": "Personal details",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:93",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-27",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-28": {
+   "flow": "kyc-live",
+   "name": "Personal details · delay alert",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:94",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-28",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-27"
+  },
+  "kyc-live-29": {
+   "flow": "kyc-live",
+   "name": "Fetching details",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:95",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-29",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-30": {
+   "flow": "kyc-live",
+   "name": "KRA details",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:96",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-30",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-29"
+  },
+  "kyc-live-31": {
+   "flow": "kyc-live",
+   "name": "KRA details · delay alert",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:97",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-31",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-30"
+  },
+  "kyc-live-32": {
+   "flow": "kyc-live",
+   "name": "KRA details · CKYC not done",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:98",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-32",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-29"
+  },
+  "kyc-live-33": {
+   "flow": "kyc-live",
+   "name": "Rewards · Free AMC",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:99",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-33",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-34": {
+   "flow": "kyc-live",
+   "name": "Additional details",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:100",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-34",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-35": {
+   "flow": "kyc-live",
+   "name": "Additional details · name errors",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:101",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-35",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-34"
+  },
+  "kyc-live-36": {
+   "flow": "kyc-live",
+   "name": "Additional details · mother same as name",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:102",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-36",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-34"
+  },
+  "kyc-live-37": {
+   "flow": "kyc-live",
+   "name": "Rewards · Zero maintenance fee",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:103",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-37",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-38": {
+   "flow": "kyc-live",
+   "name": "Consent details",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:104",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-38",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-39": {
+   "flow": "kyc-live",
+   "name": "PAN details · mismatch toast",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:105",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-39",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-19"
+  },
+  "kyc-live-40": {
+   "flow": "kyc-live",
+   "name": "E-sign · Digio",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:106",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-40",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-41": {
+   "flow": "kyc-live",
+   "name": "Aadhaar verification · Digio",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:107",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-41",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-42": {
+   "flow": "kyc-live",
+   "name": "Digio · cancelled",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:108",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-42",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-41"
+  },
+  "kyc-live-43": {
+   "flow": "kyc-live",
+   "name": "Digio · failed",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:109",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-43",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-41"
+  },
+  "kyc-live-44": {
+   "flow": "kyc-live",
+   "name": "Processing KYC · congrats",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:110",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-44",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-45": {
+   "flow": "kyc-live",
+   "name": "Processing KYC",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:111",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-45",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-46": {
+   "flow": "kyc-live",
+   "name": "Express KYC · processing",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:112",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-46",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-47": {
+   "flow": "kyc-live",
+   "name": "Express KYC failed · PAN mismatch",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:113",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-47",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-46"
+  },
+  "kyc-live-48": {
+   "flow": "kyc-live",
+   "name": "Express KYC failed · selfie",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:114",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-48",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-46"
+  },
+  "kyc-live-49": {
+   "flow": "kyc-live",
+   "name": "PAN–Aadhaar not linked",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:115",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-49",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-29"
+  },
+  "kyc-live-50": {
+   "flow": "kyc-live",
+   "name": "Wait screen",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:116",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-50",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-29"
+  },
+  "kyc-live-51": {
+   "flow": "kyc-live",
+   "name": "KRA verification · on hold",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:117",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-51",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-52": {
+   "flow": "kyc-live",
+   "name": "Error screen",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:118",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-52",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-29"
+  },
+  "kyc-live-53": {
+   "flow": "kyc-live",
+   "name": "Error screen · from the server",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:119",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-53",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-29"
+  },
+  "kyc-live-54": {
+   "flow": "kyc-live",
+   "name": "Contact support",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:120",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-54",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-29"
+  },
+  "kyc-live-55": {
+   "flow": "kyc-live",
+   "name": "Account status sheets",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:121",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-55",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-56": {
+   "flow": "kyc-live",
+   "name": "Exit sheet (Are you sure?)",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:122",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-56",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-04"
+  },
+  "kyc-live-57": {
+   "flow": "kyc-live",
+   "name": "Digio · permission denied",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:123",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-57",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-41"
+  },
+  "kyc-live-58": {
+   "flow": "kyc-live",
+   "name": "Express KYC failed · PAN mismatch, no retry",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:124",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-58",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-46"
+  },
+  "kyc-live-59": {
+   "flow": "kyc-live",
+   "name": "Express KYC failed · selfie, retry",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:125",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-59",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-46"
+  },
+  "kyc-live-60": {
+   "flow": "kyc-live",
+   "name": "Add bank details · Confirm Bank sheet",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-60",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-61": {
+   "flow": "kyc-live",
+   "name": "Add bank details · invalid UPI ID",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-61",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-60"
+  },
+  "kyc-live-62": {
+   "flow": "kyc-live",
+   "name": "Add bank details · UPI ID filled",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-62",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-60"
+  },
+  "kyc-live-63": {
+   "flow": "kyc-live",
+   "name": "Add bank details · manual",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-63",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-60"
+  },
+  "kyc-live-64": {
+   "flow": "kyc-live",
+   "name": "Add bank details · manual, all errors",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-64",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-63"
+  },
+  "kyc-live-65": {
+   "flow": "kyc-live",
+   "name": "Add bank details · manual, IFSC found",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-65",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-63"
+  },
+  "kyc-live-66": {
+   "flow": "kyc-live",
+   "name": "Add bank details · UPI off",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-66",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-60"
+  },
+  "kyc-live-67": {
+   "flow": "kyc-live",
+   "name": "Confirm Bank sheet · no countdown",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-67",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-60"
+  },
+  "kyc-live-68": {
+   "flow": "kyc-live",
+   "name": "Add bank details · UPI",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-68",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-60"
+  },
+  "kyc-live-69": {
+   "flow": "kyc-live",
+   "name": "Verifying bank · V1",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-69",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-70": {
+   "flow": "kyc-live",
+   "name": "Verifying bank · V1, UPI",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-70",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-71": {
+   "flow": "kyc-live",
+   "name": "Verifying payment · V2",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-71",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-76"
+  },
+  "kyc-live-72": {
+   "flow": "kyc-live",
+   "name": "Verifying payment · V2, taking longer",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-72",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-71"
+  },
+  "kyc-live-73": {
+   "flow": "kyc-live",
+   "name": "Name mismatch sheet",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-73",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-63"
+  },
+  "kyc-live-74": {
+   "flow": "kyc-live",
+   "name": "Name mismatch sheet · no retries",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-74",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-63"
+  },
+  "kyc-live-75": {
+   "flow": "kyc-live",
+   "name": "Duplicate account sheet",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-75",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-63"
+  },
+  "kyc-live-76": {
+   "flow": "kyc-live",
+   "name": "Link bank via UPI sheet · V2",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-76",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-60"
+  },
+  "kyc-live-77": {
+   "flow": "kyc-live",
+   "name": "Link bank account · UPI page V1",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-77",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-60"
+  },
+  "kyc-live-78": {
+   "flow": "kyc-live",
+   "name": "Link bank account · no UPI apps",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-78",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-77"
+  },
+  "kyc-live-79": {
+   "flow": "kyc-live",
+   "name": "Verifying payment status · V1",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-79",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-80": {
+   "flow": "kyc-live",
+   "name": "Penny-drop error · something went wrong",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-80",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-79"
+  },
+  "kyc-live-81": {
+   "flow": "kyc-live",
+   "name": "Penny-drop error · bank details don’t match",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-81",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-79"
+  },
+  "kyc-live-82": {
+   "flow": "kyc-live",
+   "name": "Penny-drop error · bank details already exist",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-82",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-79"
+  },
+  "kyc-live-83": {
+   "flow": "kyc-live",
+   "name": "Penny-drop error sheet · name mismatch (V2)",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-83",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-71"
+  },
+  "kyc-live-84": {
+   "flow": "kyc-live",
+   "name": "Penny-drop error sheet · something went wrong (V2)",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-84",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-71"
+  },
+  "kyc-live-85": {
+   "flow": "kyc-live",
+   "name": "Confirm bank details",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-85",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-86": {
+   "flow": "kyc-live",
+   "name": "Bank verified",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-86",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-87": {
+   "flow": "kyc-live",
+   "name": "Bank statement required sheet",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-87",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-60"
+  },
+  "kyc-live-88": {
+   "flow": "kyc-live",
+   "name": "Nominee declaration sheet",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-88",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-89": {
+   "flow": "kyc-live",
+   "name": "Skip nominee sheet · one-page KYC",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-89",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-90"
+  },
+  "kyc-live-90": {
+   "flow": "kyc-live",
+   "name": "Add nominee",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-90",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-91": {
+   "flow": "kyc-live",
+   "name": "Add nominee · filled",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-91",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-90"
+  },
+  "kyc-live-92": {
+   "flow": "kyc-live",
+   "name": "Add nominee · name error",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-92",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-90"
+  },
+  "kyc-live-93": {
+   "flow": "kyc-live",
+   "name": "Add nominee · date of birth error",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-93",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-90"
+  },
+  "kyc-live-94": {
+   "flow": "kyc-live",
+   "name": "Nominee date of birth sheet",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-94",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-90"
+  },
+  "kyc-live-95": {
+   "flow": "kyc-live",
+   "name": "Add nominee · minor, guardian",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-95",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-90"
+  },
+  "kyc-live-96": {
+   "flow": "kyc-live",
+   "name": "Add nominee · other contact details",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-96",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-90"
+  },
+  "kyc-live-97": {
+   "flow": "kyc-live",
+   "name": "Add nominee · contact errors",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-97",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-90"
+  },
+  "kyc-live-98": {
+   "flow": "kyc-live",
+   "name": "No nominee declaration sheet",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-98",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-99": {
+   "flow": "kyc-live",
+   "name": "Nominee listing · one nominee",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-99",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-100": {
+   "flow": "kyc-live",
+   "name": "Skip nominee OTP",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-100",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-101": {
+   "flow": "kyc-live",
+   "name": "Skip nominee OTP · code typed",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-101",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-100"
+  },
+  "kyc-live-102": {
+   "flow": "kyc-live",
+   "name": "Skip nominee OTP · wrong code",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-102",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-103": {
+   "flow": "kyc-live",
+   "name": "Skip nominee OTP · verified",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-103",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-104": {
+   "flow": "kyc-live",
+   "name": "Nominee view sheet",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-104",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-99"
+  },
+  "kyc-live-105": {
+   "flow": "kyc-live",
+   "name": "Nominee listing · several",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-105",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-99"
+  },
+  "kyc-live-106": {
+   "flow": "kyc-live",
+   "name": "Nominee listing · at the maximum",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-106",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-99"
+  },
+  "kyc-live-107": {
+   "flow": "kyc-live",
+   "name": "Nominee listing · edit mode",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-107",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-99"
+  },
+  "kyc-live-108": {
+   "flow": "kyc-live",
+   "name": "% share sheet",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-108",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-109": {
+   "flow": "kyc-live",
+   "name": "% share sheet · errors",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-109",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-108"
+  },
+  "kyc-live-160": {
+   "flow": "kyc-live",
+   "name": "Add bank details · step card",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-160",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-60"
+  },
+  "kyc-live-161": {
+   "flow": "kyc-live",
+   "name": "E-sign verification required sheet",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-161",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-60"
+  },
+  "kyc-live-162": {
+   "flow": "kyc-live",
+   "name": "Add bank details · step card, Confirm Bank sheet",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-162",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-60"
+  },
+  "kyc-live-163": {
+   "flow": "kyc-live",
+   "name": "Verifying bank · step card",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-163",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-162"
+  },
+  "kyc-live-110": {
+   "flow": "kyc-live",
+   "name": "Activate F&O · loading (CAMS)",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-110",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-111": {
+   "flow": "kyc-live",
+   "name": "Activate F&O · verify your number",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-111",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-112": {
+   "flow": "kyc-live",
+   "name": "Exit sheet · manual upload",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-112",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-111"
+  },
+  "kyc-live-113": {
+   "flow": "kyc-live",
+   "name": "Unable to fetch data · try again",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-113",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-111"
+  },
+  "kyc-live-114": {
+   "flow": "kyc-live",
+   "name": "Unable to fetch data · customer support",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-114",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-113"
+  },
+  "kyc-live-115": {
+   "flow": "kyc-live",
+   "name": "Upload income proof",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-115",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-116": {
+   "flow": "kyc-live",
+   "name": "Upload income proof · uploading",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-116",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-115"
+  },
+  "kyc-live-117": {
+   "flow": "kyc-live",
+   "name": "Upload income proof · uploaded",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-117",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-115"
+  },
+  "kyc-live-118": {
+   "flow": "kyc-live",
+   "name": "Upload income proof · password protected",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-118",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-115"
+  },
+  "kyc-live-119": {
+   "flow": "kyc-live",
+   "name": "Upload income proof · file too large",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-119",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-115"
+  },
+  "kyc-live-120": {
+   "flow": "kyc-live",
+   "name": "Upload income proof · server error",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-120",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-115"
+  },
+  "kyc-live-121": {
+   "flow": "kyc-live",
+   "name": "Income proof uploaded",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-121",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-122": {
+   "flow": "kyc-live",
+   "name": "Broker fallback sheet · one broker",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-122",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-111"
+  },
+  "kyc-live-123": {
+   "flow": "kyc-live",
+   "name": "Broker fallback sheet · two or more",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-123",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-122"
+  },
+  "kyc-live-124": {
+   "flow": "kyc-live",
+   "name": "Connect broker sheet",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-124",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-122"
+  },
+  "kyc-live-125": {
+   "flow": "kyc-live",
+   "name": "Broker login",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-125",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-126": {
+   "flow": "kyc-live",
+   "name": "Broker · fetching income proof",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-126",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-127": {
+   "flow": "kyc-live",
+   "name": "Broker · getting your statement",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-127",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-128": {
+   "flow": "kyc-live",
+   "name": "Broker · statement submitted",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-128",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-129": {
+   "flow": "kyc-live",
+   "name": "Broker · ready to download sheet",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-129",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-125"
+  },
+  "kyc-live-130": {
+   "flow": "kyc-live",
+   "name": "Broker · couldn’t get your statement",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-130",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-125"
+  },
+  "kyc-live-131": {
+   "flow": "kyc-live",
+   "name": "Broker · couldn’t upload your statement",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-131",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-127"
+  },
+  "kyc-live-132": {
+   "flow": "kyc-live",
+   "name": "Broker email · income proof found",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-132",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-125"
+  },
+  "kyc-live-133": {
+   "flow": "kyc-live",
+   "name": "Broker email · forward it",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-133",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-132"
+  },
+  "kyc-live-134": {
+   "flow": "kyc-live",
+   "name": "Broker email · did you forward it",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-134",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-132"
+  },
+  "kyc-live-135": {
+   "flow": "kyc-live",
+   "name": "No income proof detected sheet",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-135",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-125"
+  },
+  "kyc-live-136": {
+   "flow": "kyc-live",
+   "name": "F&O request (RDD)",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-136",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-110"
+  },
+  "kyc-live-137": {
+   "flow": "kyc-live",
+   "name": "Activate segments sheet · F&O and commodities",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-137",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-136"
+  },
+  "kyc-live-138": {
+   "flow": "kyc-live",
+   "name": "Activate segments sheet · commodities only",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-138",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-136"
+  },
+  "kyc-live-139": {
+   "flow": "kyc-live",
+   "name": "Activate segments sheet · F&O only",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-139",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-136"
+  },
+  "kyc-live-170": {
+   "flow": "kyc-live",
+   "name": "SMS consent · read the OTP message",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-170",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-111"
+  },
+  "kyc-live-171": {
+   "flow": "kyc-live",
+   "name": "Activate F&O · searching for accounts",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-171",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-111"
+  },
+  "kyc-live-172": {
+   "flow": "kyc-live",
+   "name": "Activate F&O · bank accounts",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-172",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-111"
+  },
+  "kyc-live-173": {
+   "flow": "kyc-live",
+   "name": "Activate F&O · consent approved",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-173",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-111"
+  },
+  "kyc-live-140": {
+   "flow": "kyc-live",
+   "name": "Review details",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-140",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-141": {
+   "flow": "kyc-live",
+   "name": "Review details · loading",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-141",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-140"
+  },
+  "kyc-live-142": {
+   "flow": "kyc-live",
+   "name": "Review details · error",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-142",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-140"
+  },
+  "kyc-live-143": {
+   "flow": "kyc-live",
+   "name": "F&O request · fetch in progress",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-143",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-144": {
+   "flow": "kyc-live",
+   "name": "F&O request · successful",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-144",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-143"
+  },
+  "kyc-live-145": {
+   "flow": "kyc-live",
+   "name": "F&O request · segment status lines",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-145",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-143"
+  },
+  "kyc-live-146": {
+   "flow": "kyc-live",
+   "name": "Activate F&O consent sheet",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-146",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-136"
+  },
+  "kyc-live-147": {
+   "flow": "kyc-live",
+   "name": "Enable F&O sheet",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-147",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-136"
+  },
+  "kyc-live-148": {
+   "flow": "kyc-live",
+   "name": "DDPI sheet",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-148",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-147"
+  },
+  "kyc-live-149": {
+   "flow": "kyc-live",
+   "name": "Risk disclosure sheet",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-149",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-147"
+  },
+  "kyc-live-180": {
+   "flow": "kyc-live",
+   "name": "V2 · Email · Gmail access",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-180",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-181": {
+   "flow": "kyc-live",
+   "name": "V2 · Google · Sign in to lemonn",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-181",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-180"
+  },
+  "kyc-live-182": {
+   "flow": "kyc-live",
+   "name": "V2 · Pitch · KYC starts in 3, 2, 1",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-182",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-183": {
+   "flow": "kyc-live",
+   "name": "V2 · PAN",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-183",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-184": {
+   "flow": "kyc-live",
+   "name": "V2 · PAN · stuck",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-184",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-183"
+  },
+  "kyc-live-185": {
+   "flow": "kyc-live",
+   "name": "V2 · Help · finding someone (PAN)",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-185",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-186": {
+   "flow": "kyc-live",
+   "name": "V2 · Help · agent ready (PAN)",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-186",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-187": {
+   "flow": "kyc-live",
+   "name": "V2 · Help · outside hours, ticket (PAN)",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-187",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-185"
+  },
+  "kyc-live-188": {
+   "flow": "kyc-live",
+   "name": "V2 · Fetching details",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-188",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-189": {
+   "flow": "kyc-live",
+   "name": "V2 · Confirm details",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-189",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-190": {
+   "flow": "kyc-live",
+   "name": "V2 · Add bank · the ₹1 moment",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-190",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-191": {
+   "flow": "kyc-live",
+   "name": "V2 · Verifying bank · taking longer",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-191",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-192": {
+   "flow": "kyc-live",
+   "name": "V2 · Bank name doesn’t match",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-192",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-191"
+  },
+  "kyc-live-193": {
+   "flow": "kyc-live",
+   "name": "V2 · Help · finding someone (bank)",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-193",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-194": {
+   "flow": "kyc-live",
+   "name": "V2 · Help · agent ready (bank)",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-194",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-195": {
+   "flow": "kyc-live",
+   "name": "V2 · Help · outside hours, ticket (bank)",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-195",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-193"
+  },
+  "kyc-live-196": {
+   "flow": "kyc-live",
+   "name": "V2 · Bank failed again · agent",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-196",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-192"
+  },
+  "kyc-live-197": {
+   "flow": "kyc-live",
+   "name": "V2 · Bank verified · e-sign, get ready",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-197",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-198": {
+   "flow": "kyc-live",
+   "name": "V2 · E-sign · Digio",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-198",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-199": {
+   "flow": "kyc-live",
+   "name": "V2 · E-sign · where did it stop?",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-199",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-198"
+  },
+  "kyc-live-200": {
+   "flow": "kyc-live",
+   "name": "V2 · Help · finding someone (e-sign)",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-200",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-201": {
+   "flow": "kyc-live",
+   "name": "V2 · Help · agent ready (e-sign)",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-201",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-202": {
+   "flow": "kyc-live",
+   "name": "V2 · Income proof · before your bank",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-202",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-203": {
+   "flow": "kyc-live",
+   "name": "V2 · Income proof · Onemoney",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-203",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-204": {
+   "flow": "kyc-live",
+   "name": "V2 · Statement didn’t come",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-204",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-203"
+  },
+  "kyc-live-205": {
+   "flow": "kyc-live",
+   "name": "V2 · Congrats",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-205",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-206": {
+   "flow": "kyc-live",
+   "name": "V2 · Being verified · promised time",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-206",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-207": {
+   "flow": "kyc-live",
+   "name": "V2 · Being verified · past the promised time",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-207",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-206"
+  },
+  "kyc-live-208": {
+   "flow": "kyc-live",
+   "name": "V2 · Coming back · stopped at PAN",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-208",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-209": {
+   "flow": "kyc-live",
+   "name": "V2 · Help · agent ready (Confirm details)",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-209",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
   "login-live-01": {
    "flow": "login-live",
    "name": "Welcome",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:22",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:44",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-01",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-02": {
    "flow": "login-live",
    "name": "Welcome · without CoinSwitch",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:27",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:49",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-02",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
+   "stateOf": "login-live-01"
+  },
+  "login-live-07": {
+   "flow": "login-live",
+   "name": "Welcome · from an influencer's link",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:54",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-07",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
    "stateOf": "login-live-01"
   },
   "login-live-03": {
    "flow": "login-live",
    "name": "Welcome · screen reader on",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:32",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:59",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-03",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
    "stateOf": "login-live-01"
@@ -2253,7 +4858,7 @@
   "login-live-04": {
    "flow": "login-live",
    "name": "Welcome V2 · animated",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:37",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:64",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-04",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
    "stateOf": "login-live-01"
@@ -2261,7 +4866,7 @@
   "login-live-05": {
    "flow": "login-live",
    "name": "Welcome V3 · carousel",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:42",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:69",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-05",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
    "stateOf": "login-live-01"
@@ -2269,7 +4874,7 @@
   "login-live-06": {
    "flow": "login-live",
    "name": "Welcome V4 · real screens",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:47",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:74",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-06",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
    "stateOf": "login-live-01"
@@ -2277,126 +4882,126 @@
   "login-live-10": {
    "flow": "login-live",
    "name": "Mobile number",
-   "defined": "src/flows/login-live/screens/welcome.screens.tsx:23",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:31",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-10",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-11": {
    "flow": "login-live",
    "name": "Mobile number · typed",
-   "defined": "src/flows/login-live/screens/welcome.screens.tsx:28",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:36",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-11",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-12": {
    "flow": "login-live",
    "name": "Mobile number · referral code applied",
-   "defined": "src/flows/login-live/screens/welcome.screens.tsx:33",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:41",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-12",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-13": {
    "flow": "login-live",
    "name": "Mobile number · checking",
-   "defined": "src/flows/login-live/screens/welcome.screens.tsx:38",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:46",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-13",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-14": {
    "flow": "login-live",
    "name": "Mobile number · error toast",
-   "defined": "src/flows/login-live/screens/welcome.screens.tsx:43",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:51",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-14",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-15": {
    "flow": "login-live",
    "name": "Terms sheet",
-   "defined": "src/flows/login-live/screens/welcome.screens.tsx:48",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:56",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-15",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-16": {
    "flow": "login-live",
-   "name": "Terms sheet · both ticked",
-   "defined": "src/flows/login-live/screens/welcome.screens.tsx:53",
+   "name": "Terms sheet · unticked",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:61",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-16",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-17": {
    "flow": "login-live",
    "name": "Terms sheet · generating OTP",
-   "defined": "src/flows/login-live/screens/welcome.screens.tsx:58",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:66",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-17",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-18": {
    "flow": "login-live",
    "name": "OTP",
-   "defined": "src/flows/login-live/screens/welcome.screens.tsx:63",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:71",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-18",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-19": {
    "flow": "login-live",
    "name": "OTP · typed",
-   "defined": "src/flows/login-live/screens/welcome.screens.tsx:68",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:76",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-19",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-20": {
    "flow": "login-live",
    "name": "OTP · verifying",
-   "defined": "src/flows/login-live/screens/welcome.screens.tsx:73",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:81",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-20",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-21": {
    "flow": "login-live",
    "name": "OTP · wrong code toast",
-   "defined": "src/flows/login-live/screens/welcome.screens.tsx:78",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:86",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-21",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-22": {
    "flow": "login-live",
    "name": "OTP · too many attempts toast",
-   "defined": "src/flows/login-live/screens/welcome.screens.tsx:83",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:91",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-22",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-23": {
    "flow": "login-live",
    "name": "OTP · resend available",
-   "defined": "src/flows/login-live/screens/welcome.screens.tsx:88",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:96",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-23",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-24": {
    "flow": "login-live",
    "name": "OTP · resent toast",
-   "defined": "src/flows/login-live/screens/welcome.screens.tsx:93",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:101",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-24",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-25": {
    "flow": "login-live",
    "name": "OTP · WhatsApp",
-   "defined": "src/flows/login-live/screens/welcome.screens.tsx:98",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:106",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-25",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-50": {
    "flow": "login-live",
    "name": "Choose PIN · empty",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:54",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:81",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-50",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-51": {
    "flow": "login-live",
    "name": "Choose PIN · typing",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:59",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:86",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-51",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
    "stateOf": "login-live-50"
@@ -2404,14 +5009,14 @@
   "login-live-52": {
    "flow": "login-live",
    "name": "Confirm PIN · empty",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:64",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:91",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-52",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-53": {
    "flow": "login-live",
    "name": "Confirm PIN · typing",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:69",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:96",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-53",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
    "stateOf": "login-live-52"
@@ -2419,7 +5024,7 @@
   "login-live-54": {
    "flow": "login-live",
    "name": "Confirm PIN · checking",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:74",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:101",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-54",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
    "stateOf": "login-live-52"
@@ -2427,7 +5032,7 @@
   "login-live-55": {
    "flow": "login-live",
    "name": "Confirm PIN · PIN does not match",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:79",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:106",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-55",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
    "stateOf": "login-live-52"
@@ -2435,21 +5040,21 @@
   "login-live-56": {
    "flow": "login-live",
    "name": "Enable biometrics",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:84",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:111",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-56",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-60": {
    "flow": "login-live",
    "name": "Enter PIN · empty",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:91",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:118",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-60",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-61": {
    "flow": "login-live",
    "name": "Enter PIN · typing",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:96",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:123",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-61",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
    "stateOf": "login-live-60"
@@ -2457,7 +5062,7 @@
   "login-live-62": {
    "flow": "login-live",
    "name": "Enter PIN · checking",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:101",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:128",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-62",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
    "stateOf": "login-live-60"
@@ -2465,7 +5070,7 @@
   "login-live-63": {
    "flow": "login-live",
    "name": "Enter PIN · slow",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:106",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:133",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-63",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
    "stateOf": "login-live-60"
@@ -2473,7 +5078,7 @@
   "login-live-64": {
    "flow": "login-live",
    "name": "Enter PIN · wrong PIN",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:111",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:138",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-64",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
    "stateOf": "login-live-60"
@@ -2481,7 +5086,7 @@
   "login-live-65": {
    "flow": "login-live",
    "name": "Enter PIN · too many attempts",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:116",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:143",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-65",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
    "stateOf": "login-live-60"
@@ -2489,7 +5094,7 @@
   "login-live-66": {
    "flow": "login-live",
    "name": "Enter PIN · timed out",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:121",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:148",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-66",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
    "stateOf": "login-live-60"
@@ -2497,7 +5102,7 @@
   "login-live-67": {
    "flow": "login-live",
    "name": "Enter PIN · fingerprint",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:126",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:153",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-67",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
    "stateOf": "login-live-60"
@@ -2505,7 +5110,7 @@
   "login-live-68": {
    "flow": "login-live",
    "name": "Enter PIN · offline",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:131",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:158",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-68",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
    "stateOf": "login-live-60"
@@ -2513,7 +5118,7 @@
   "login-live-69": {
    "flow": "login-live",
    "name": "Enter PIN · fingerprint failed",
-   "defined": "src/flows/login-live/screens/pin.screens.tsx:136",
+   "defined": "src/flows/login-live/screens/pin.screens.tsx:163",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-69",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md",
    "stateOf": "login-live-60"
@@ -2521,21 +5126,21 @@
   "login-live-26": {
    "flow": "login-live",
    "name": "Forgot PIN · verify mobile number",
-   "defined": "src/flows/login-live/screens/welcome.screens.tsx:103",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:111",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-26",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-27": {
    "flow": "login-live",
    "name": "Forgot PIN · invalid OTP",
-   "defined": "src/flows/login-live/screens/welcome.screens.tsx:108",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:116",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-27",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
   "login-live-28": {
    "flow": "login-live",
    "name": "Forgot PIN · verify email",
-   "defined": "src/flows/login-live/screens/welcome.screens.tsx:113",
+   "defined": "src/flows/login-live/screens/welcome.screens.tsx:121",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/login-live-28",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/login-live.md"
   },
