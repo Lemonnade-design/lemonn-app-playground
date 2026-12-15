@@ -170,6 +170,7 @@ Components and layout deliberately aren't L3 (a pixel copy). Colours are all L3 
 - 15 Dec: Confirm PIN back bar has no line under it (L3 gap: Actionbar can't hide its 1px line; overridden in Pin.module.css).
 - 15 Dec: Mobile number page: the Lemonn logo (BrandLogo, 24 tall) sits top left, on the Help row (Help top right). The number stays headlineLarge 32 (a 40 size was tried and reverted).
 - 15 Dec: Mobile number page: Help is an L3 Tertiary Small button (was a blue text link).
+- 15 Dec: Welcome: flipping the influencer switch (or his feature slides) no longer flickers: each mode starts the carousel fresh (WelcomeScreens keys it by mode) instead of carrying the old slide index, video state and dock height across.
 
 
 ## Build checklist (CHECKLIST.md) — tick every line
@@ -15269,7 +15270,17 @@ function Device({ children, light = false }: { children: ReactNode; light?: bool
  * V4: one feature per slide — the real app screen in a phone (a real app screenshot, or the prototype's own screen drawn
  * still), fading out at the bottom, and under it the feature's mark and title and one line. Every phone is the same frame. Auto-moves every 3.5 s; swipe or tap a dot.
  */
-export function WelcomeScreens({ showCoinswitch, onLogin, highlights = false, floating = false, invited: forceInvited = false }: Props & { highlights?: boolean; floating?: boolean }) {
+export function WelcomeScreens(props: Props & { highlights?: boolean; floating?: boolean }) {
+  // Switching between the normal and the influencer welcome (or his video alone / with the features) changes the number of
+  // slides; carrying the old slide index, the video's ended state and the dock height across made the carousel jump and
+  // flicker (15 Dec). Each mode starts fresh instead.
+  const invited = useInvited() || !!props.invited
+  const withFeatures = useInfluencerFeatures()
+  const mode = !invited ? 'plain' : withFeatures ? 'invited-features' : 'invited-video'
+  return <WelcomeScreensMode key={mode} {...props} />
+}
+
+function WelcomeScreensMode({ showCoinswitch, onLogin, highlights = false, floating = false, invited: forceInvited = false }: Props & { highlights?: boolean; floating?: boolean }) {
   // Influencer link: his video is slide 1 (it plays through before the carousel moves on), the badge sits under the logo
   // and each feature slide carries one line from him (components/Influencer).
   const invited = useInvited() || forceInvited
