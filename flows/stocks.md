@@ -1010,6 +1010,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 16 Dec: Returning user on the home: they count as a trading user (KYC done, money, trades: the P&L and holdings show, never the first-deposit banner, whatever the ₹ wallet pick); the full-screen welcome-back takeover is the offer, and the top bar gets prod's gold "₹0 Brokerage" pill (SubscriptionHeaderPill, zero brokerage: gold edge, warm fill, left of search; "Welcome back" → "Free brokerage" → "Claim now →", all in gold, one sliding into the next, the pill one size) until they add money; a tap opens the takeover again. Money added after returning ends it (pill and takeover gone) until Returning user is switched off and on again or stocks-53 opens.
 - 16 Dec: Returning user: the gold "₹0 Brokerage" pill is gone from the home's top bar (the user: they may hold stocks here, so the home keeps their P&L; the full-screen welcome-back takeover stays). The offer's lasting entry point is now the F&O home's hero (fno README).
 - 16 Dec: The first-deposit banner (V5 · Reward story) moved to shared/ui/DepositRewardStory (with its copy) so the F&O home can show it for a returning user; unchanged here.
+- 16 Dec: Drawn as a product shot (the welcome's Stocks slide), the home ignores the user's brokerage state: always the trading home with masked holdings; no first-deposit offer, reward takeover, credited celebration or sheet (it had shown the welcome-back reward over the welcome when Returning user was on).
 
 
 ## Source — this flow
@@ -41265,6 +41266,7 @@ import { FeatureChips, InstrumentRow, type FeatureChip, type Instrument } from '
 import { productsClassic, products, productsF1, productsF1Us, productsWithInvest, productsWithUs, newIpoCount, zingSignalCount, type MoverList } from '../data'
 import { t } from '../copy'
 import styles from './Home.module.css'
+import { useProductShot } from '../../../shared/productShot'
 
 /** Where the page is scrolled to — the board shows the long page as several frames, like the live app's screenshots. */
 export type HomePart = 'top' | 'movers' | 'invest' | 'sectors' | 'highlights' | 'more'
@@ -41797,7 +41799,12 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   const { kycStep } = useUserStatus()
   // 9 Dec: the ₹ journey decides the top. 'kyc' → the KYC card; 'noMoney' (KYC done, ₹0 — after KYC, or any user who never
   // added money) → the first-deposit offer in the same place; 'credited' / 'funded' / 'trading' → neither card.
-  const inrJourney = useInrJourney()
+  // Drawn as a product shot (the welcome's slides, shared/productShot): independent of the user's brokerage state
+  // (16 Dec, the user: "this screen should be independent of brokerage logic"): always the trading home (masked
+  // holdings), never the first-deposit offer, the reward takeover, the credited celebration or any sheet.
+  const shot = useProductShot()
+  const userJourney = useInrJourney()
+  const inrJourney: typeof userJourney = shot ? 'trading' : userJourney
   const inEmptyHome = useInPortfolioEmpty()
   const offerUser = inrJourney === 'noMoney'
   const kycTop = inrJourney === 'kyc' || offerUser
@@ -41809,14 +41816,14 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   // KYC done: the first-deposit offer takes the card's place (4 Dec, the user: "once KYC is done, the top card asks to add
   // money and sells the free brokerage"). Without a handler (a screen that doesn't take money) "You're all set" stays.
   // Its motion waits until nothing covers Home (the US intro sheet opens over it on the first visit).
-  const takeoverOpen = takeover && (offerUser || returning) && !!onDepositOffer && market === 'in'
+  const takeoverOpen = !shot && takeover && (offerUser || returning) && !!onDepositOffer && market === 'in'
   // The first deposit has landed (9 Dec, the user: "once the money is added and the waiver credited, show it, gamified,
   // like the card"): a celebration of its own (WaiverCredited: coin, confetti, the waiver balance), once per credit. Picking another
   // step and coming back to "First deposit · waiver credited" plays it again.
   const [creditedSeen, setCreditedSeen] = useState(waiverCelebrated)
-  useEffect(() => { if (inrJourney !== 'credited') { markWaiverCelebrated(false); setCreditedSeen(false) } }, [inrJourney])
+  useEffect(() => { if (shot) return; if (inrJourney !== 'credited') { markWaiverCelebrated(false); setCreditedSeen(false) } }, [inrJourney, shot])
   const endCredited = () => { markWaiverCelebrated(); setCreditedSeen(true) }
-  const creditedOpen = inrJourney === 'credited' && !creditedSeen && market === 'in'
+  const creditedOpen = !shot && inrJourney === 'credited' && !creditedSeen && market === 'in'
   // Tapping the reward card in the takeover plays its animation again (7 Dec, the user): the card is marked
   // data-replay in each version; a new key remounts the takeover from the start.
   const [cardReplay, setCardReplay] = useState(0)
@@ -42040,7 +42047,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
 
   return (
     <Screen
-      sheet={sheet ?? (risk ? <RiskDisclosureSheet onAgree={agreeRisk} onClose={() => { setRisk(false); switchTo('in') }} /> : explaining ? <DepositProgressSheet deposits={depositsOnTheWay} onClose={() => setExplaining(false)} onRetry={onUsAddMoney} /> : claiming && onDepositOffer ? <DepositClaimSheet key={claimAt} look={claimLook} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} /> : creditedOpen ? <WaiverCredited returning={returning} onStart={endCredited} onClose={endCredited} />: takeoverOpen ? <DepositRewardStamp key={`stamp-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} returning={returning} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : intro && f1 ? introSheet : guiding && <MarketSwitchGuide key={version.id} onView={() => switchInPage('us')} onClose={() => setGuideDoneFor(version.id)} />)}
+      sheet={shot ? undefined : sheet ?? (risk ? <RiskDisclosureSheet onAgree={agreeRisk} onClose={() => { setRisk(false); switchTo('in') }} /> : explaining ? <DepositProgressSheet deposits={depositsOnTheWay} onClose={() => setExplaining(false)} onRetry={onUsAddMoney} /> : claiming && onDepositOffer ? <DepositClaimSheet key={claimAt} look={claimLook} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} /> : creditedOpen ? <WaiverCredited returning={returning} onStart={endCredited} onClose={endCredited} />: takeoverOpen ? <DepositRewardStamp key={`stamp-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} returning={returning} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : intro && f1 ? introSheet : guiding && <MarketSwitchGuide key={version.id} onView={() => switchInPage('us')} onClose={() => setGuideDoneFor(version.id)} />)}
       toast={showToast && <Aerobar type="success" floating icon={<Icon icon={msCheckCircle} />} heading={t('us.ready.title')} paragraph={t('us.ready.subtitle')} duration={3000} action={{ label: t('us.ready.ok'), onClick: () => setToastGone(true) }} onDismiss={() => setToastGone(true)} />}
       bottom={<MainNav value="stocks" onChange={onTab} />}
     >
