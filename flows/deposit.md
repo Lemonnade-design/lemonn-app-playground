@@ -962,6 +962,11 @@ export function AddBank({ usStocks = false, initial, onBack, onVerify }: {
 /* Add money · offer (first-deposit offer panel). */
 .offerTitle { margin: 0; font: var(--l3-text-label-16); color: var(--l3-content-primary); }
 .offerText { margin: 0; font: var(--l3-text-description-14); color: var(--l3-content-secondary); }
+
+/* The wallet notice sits 16 below the top bar (16 Dec, the user); L3 Section has no top-only padding. */
+.notice {
+  padding-top: var(--l3-spacing-16);
+}
 ```
 
 ### `src/flows/deposit/screens/AddMoney.tsx`
@@ -1096,8 +1101,9 @@ export function AddMoney({ initial = '', first = true, offer = false, balance: b
         />
       }
     >
-      {/* The server's notice ("Payments delayed"), prod's DepositPageWarningSection: at the top of the page. */}
-      {notice && <Section paddingBlock="00" paddingInline="16"><PageNoticeCard notice={notice} /></Section>}
+      {/* The server's notice ("Payments delayed"), prod's DepositPageWarningSection: at the top of the page, 16 below the
+          top bar (16 Dec, the user). */}
+      {notice && <Section paddingBlock="00" paddingInline="16" className={noteStyles.notice}><PageNoticeCard notice={notice} /></Section>}
       <AmountEntry
         amount={text}
         currency="₹"

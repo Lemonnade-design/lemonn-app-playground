@@ -37646,6 +37646,11 @@ export function ChargesBreakdownSheet({ open, onClose, amount, rate, charges }: 
 .unsupportedBank {
   opacity: var(--l3-opacity-60);
 }
+
+/* The wallet notice sits 16 below the top bar (16 Dec, the user, as Add money); L3 Section has no top-only padding. */
+.notice {
+  padding-top: var(--l3-spacing-16);
+}
 ```
 
 ### `src/flows/us-stocks/screens/money/WithdrawBreakdownSheet.tsx`
@@ -37917,8 +37922,9 @@ export function WithdrawScreen({ id, initial, backdrop, wallet = 'usd', withdraw
         />
       }
     >
-      {/* The server's notice ("Withdrawals delayed"), prod's WithdrawPageWidget warning: INR only, at the top. */}
-      {notice && <Section paddingBlock="00" paddingInline="16"><PageNoticeCard notice={notice} /></Section>}
+      {/* The server's notice ("Withdrawals delayed"), prod's WithdrawPageWidget warning: INR only, at the top, 16 below
+          the top bar (16 Dec, the user, as Add money). */}
+      {notice && <Section paddingBlock="00" paddingInline="16" className={styles.notice}><PageNoticeCard notice={notice} /></Section>}
       <AmountEntry
         amount={typed}
         currency={inr ? '₹' : '$'}

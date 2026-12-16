@@ -117,6 +117,7 @@
     "src/flows/kyc-live/sheets/identity/KraSheets.tsx",
     "src/flows/kyc-live/sheets/identity/PanConfirmSheet.tsx",
     "src/flows/kyc-live/sheets/identity/PickerSheet.tsx",
+    "src/flows/kyc-live/sheets/identity/RiskSheet.module.css",
     "src/flows/kyc-live/sheets/identity/StatusSheets.tsx",
     "src/flows/kyc-live/v2/Guide.module.css",
     "src/flows/kyc-live/v2/Guide.tsx",
@@ -171,6 +172,8 @@
     "src/shared/ui/AmountEntry.module.css",
     "src/shared/ui/AmountEntry.tsx",
     "src/shared/ui/Reveal.module.css",
-    "src/shared/ui/Reveal.tsx"
+    "src/shared/ui/Reveal.tsx",
+    "src/shared/ui/Sheet.module.css",
+    "src/shared/ui/Sheet.tsx"
   ]
 }

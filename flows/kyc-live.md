@@ -115,6 +115,9 @@ Chain: 180 email → 181 Google → 182 pitch (3-2-1, shrinks into the bubble) �
 - 16 Dec: Card style: the ✕ sits on the card's top-right corner (not on his video); the video has no badge, only his name at its foot.
 - 16 Dec: His video moves only while his voice plays: it stops on the frame it reached the moment his line ends or is paused, everywhere he appears (card, circle, rectangle, the welcome pitch). With no sound (Guide voice Off, or sound blocked before the first tap) he moves for as long as the line takes. The rectangle's play / pause follows it: play once the line has ended says it again.
 - 16 Dec: Confirm details: View all / Show less moved from the Personal details header into the card, at its foot, full width (L3 Card action footer, a Tertiary Small button).
+- 16 Dec: Fixed Confirm doing nothing on the guide journey's Confirm details (kyc-live-189): the F&O-off and no-nominee checks only stop Confirm where the screen handles them; otherwise it opens the risk disclosure, then goes on (kyc-live-190).
+- 16 Dec: Risk disclosure sheet (Confirm details, Consent, kyc-live-26) in the US Stocks risk disclosure's design: L3 sheet, small header (Risk disclosure · For F&O and Commodities), bullet list, Find the source here, I understand in the dock; no ✕ (scrim / drag closes).
+- 16 Dec: Flow setting "Transcript" (Show / Hide) on the guide screens: Hide drops his line's bubble in every guide style; voice, video and any buttons stay (the line stays in the page, visually hidden, for the voice and screen readers).
 
 
 ## Source — this flow
@@ -3082,14 +3085,15 @@ export { KycPage } from './KycPage'
   "id.sheet.nonominee.p5": "I confirm that I have understood the above implications and that my decision to opt out of nomination is voluntary.",
   "id.sheet.nonominee.continue": "Continue Without Nominee",
   "id.sheet.nonominee.close": "Close no nominee declaration",
-  "id.sheet.risk.title": "Risk Disclosure Derivatives",
-  "id.sheet.risk.p1": "• 9 out of 10 individual traders in the equity Futures and Options Segment, incurred net losses.",
-  "id.sheet.risk.p2": "• On average, loss makers registered net trading losses close to ₹50,000.",
-  "id.sheet.risk.p3": "• Over and above the net trading losses incurred, loss makers expended an additional 28% of net trading losses as transaction costs.",
-  "id.sheet.risk.p4": "• Those making net trading profits, incurred between 15% to 50% of such profits as transaction costs.",
-  "id.sheet.risk.source": "Find the source ",
+  "id.sheet.risk.title": "Risk disclosure",
+  "id.sheet.risk.description": "For F&O and Commodities",
+  "id.sheet.risk.p1": "9 out of 10 individual traders in the equity Futures and Options Segment, incurred net losses.",
+  "id.sheet.risk.p2": "On average, loss makers registered net trading losses close to ₹50,000.",
+  "id.sheet.risk.p3": "Over and above the net trading losses incurred, loss makers expended an additional 28% of net trading losses as transaction costs.",
+  "id.sheet.risk.p4": "Those making net trading profits, incurred between 15% to 50% of such profits as transaction costs.",
+  "id.sheet.risk.source": "Find the source",
   "id.sheet.risk.here": "here",
-  "id.sheet.risk.understand": "I Understand",
+  "id.sheet.risk.understand": "I understand",
   "id.sheet.risk.close": "Close risk disclosure",
   "id.sheet.ddpi.title": "Sell quicker with DDPI",
   "id.sheet.ddpi.sell": "Sell without a TPIN every time",
@@ -4334,7 +4338,7 @@ import { fnoScreens } from './flow.fno'
 import { identityScreens } from './flow.identity'
 import { v2Screens } from './flow.v2'
 import { VOICE_OPTION } from './v2/Voice'
-import { GUIDE_CIRCLE_OPTION, GUIDE_CIRCLE_SIZES, GUIDE_STYLE_OPTION } from './v2/data'
+import { GUIDE_CIRCLE_OPTION, GUIDE_CIRCLE_SIZES, GUIDE_STYLE_OPTION, GUIDE_TRANSCRIPT_OPTION } from './v2/data'
 
 /**
  * "Journey" switch: Live = today's KYC; Influencer guide = the V2 journey (kyc-live-180…209). It shows beside the phone
@@ -4446,6 +4450,17 @@ export const kycLive: Flow = {
       showIf: { [GUIDE_STYLE_OPTION]: ['circle'] },
       values: GUIDE_CIRCLE_SIZES.map((v) => ({ value: v, label: `${v} px` })),
       default: '80',
+      floatOn: v2Screens.map((s) => s.id),
+    },
+    {
+      // His line as text beside / under him, or voice and video only (16 Dec, the user: "toggle to hide the transcribe").
+      id: GUIDE_TRANSCRIPT_OPTION,
+      label: 'Transcript',
+      values: [
+        { value: 'show', label: 'Show' },
+        { value: 'hide', label: 'Hide' },
+      ],
+      default: 'show',
       floatOn: v2Screens.map((s) => s.id),
     },
   ],
@@ -8422,9 +8437,11 @@ export function ConfirmDetails({
   const allDdpi = (on: boolean) => ({ acceptDdpi: on, ddpiTransfer: on, ddpiPledging: on, ddpiMf: on, ddpiTendering: on })
 
   /** _onConfirm: F&O unticked → Enable F&O sheet; no nominee → declaration sheet; F&O or MCX → risk sheet; else submit. */
+  // Each check only stops Confirm where the screen handles it (16 Dec: the guide journey's Confirm details passes no
+  // F&O-off / no-nominee step, and Confirm did nothing there); otherwise it moves on to the risk disclosure, then submit.
   const confirm = () => {
-    if (!form.fno) return onFnoOff?.()
-    if (!nominee) return onNoNominee?.()
+    if (!form.fno && onFnoOff) return onFnoOff()
+    if (!nominee && onNoNominee) return onNoNominee()
     if (form.fno || (mcx && form.mcx)) return onRisk ? onRisk() : setLocal('risk')
     onSubmit?.()
   }
@@ -12366,6 +12383,12 @@ export function SmsConsentSheet({ onAllow, onDeny }: { onAllow?: () => void; onD
 // Copies lib/features/kyc/presentation/widgets/bottomsheets/: kyc_enable_fno_bottomsheet.dart (KycEnableFnoBottomSheet),
 // kyc_no_nominee_declaration_bottomsheet.dart, kyc_risk_disclosure_bottomsheet.dart, kyc_ddpi_bottomsheet.dart,
 // kyc_nominee_view_bottomsheet.dart. All are showModalBottomSheet content over the 0.54 barrier.
+import { useId } from 'react'
+import { BottomSheetHeader } from '@l3/components/BottomSheet'
+import { Button } from '@l3/components/Button'
+import { ButtonGroup } from '@l3/components/ButtonGroup'
+import { Sheet } from '../../../../shared/ui/Sheet'
+import riskStyles from './RiskSheet.module.css'
 import { Stack } from '@l3/components/Stack'
 import { LiveButton, LiveText } from '../../components/Live'
 import { LiveSheet } from '../../components/LiveSheet'
@@ -12444,33 +12467,30 @@ export function NoNomineeSheet({ onContinue, onClose }: { onContinue?: () => voi
 }
 
 /**
- * KycRiskDisclosureBottomSheet: padding 16 top / bottom, 16 top radius; header (title displayMedium w800 + close), 16, four bullet
- * points (bodyMedium, textBlackWhite02, 12 apart), "Find the source here" link row, 16, [I Understand] green01 (side padding 16).
+ * KycRiskDisclosureBottomSheet, in the US Stocks risk disclosure's design (16 Dec, the user: "match design with US stock
+ * risk disclosure sheet"): an L3 sheet with a small header (title + "For F&O and Commodities"), the four points as a
+ * bullet list, "Find the source here", and one I understand button in the dock. No ✕: a scrim tap or drag down closes it.
  */
 export function RiskSheet({ onUnderstand, onClose, loading }: { onUnderstand?: () => void; onClose?: () => void; loading?: boolean }) {
+  const id = useId()
   return (
-    <LiveSheet bare onDismiss={onClose}>
-      <Stack gap="16" style={{ padding: '16px 0', borderRadius: '16px 16px 0 0' }}>
-        <div style={{ padding: '0 16px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
-          <LiveText variant="displayMedium" weight={800} color="app:text-white" as="h2" style={{ flex: 1 }}>{t('id.sheet.risk.title')}</LiveText>
-          <CloseButton label={t('id.sheet.risk.close')} onClick={onClose} />
-        </div>
-        <div style={{ padding: '0 16px' }}>
-          <Stack gap="12">
-            {(['p1', 'p2', 'p3', 'p4'] as const).map((p) => (
-              <LiveText key={p} variant="bodyMedium" color="app:text-black-white02">{t(`id.sheet.risk.${p}`)}</LiveText>
-            ))}
-            <div style={{ display: 'flex' }}>
-              <LiveText variant="bodyMedium" color="app:text-black-white02" as="span" style={{ whiteSpace: 'pre' }}>{t('id.sheet.risk.source')}</LiveText>
-              <LiveText variant="bodyMedium" color="app:blue" as="span" style={{ textDecoration: 'underline' }}>{t('id.sheet.risk.here')}</LiveText>
-            </div>
-          </Stack>
-        </div>
-        <div style={{ padding: '0 16px' }}>
-          <LiveButton variant="primary" background="app:green01" textColor="app:black" loading={loading} onClick={onUnderstand}>{t('id.sheet.risk.understand')}</LiveButton>
-        </div>
-      </Stack>
-    </LiveSheet>
+    <Sheet
+      labelledBy={id}
+      onClose={onClose}
+      header={<BottomSheetHeader size="sm" headingId={id} heading={t('id.sheet.risk.title')} description={t('id.sheet.risk.description')} />}
+      footer={
+        <ButtonGroup aria-label={t('id.sheet.risk.title')}>
+          <Button size="lg" loading={loading} onClick={onUnderstand}>{t('id.sheet.risk.understand')}</Button>
+        </ButtonGroup>
+      }
+    >
+      <ul className={riskStyles.bullets}>
+        {(['p1', 'p2', 'p3', 'p4'] as const).map((p) => <li key={p}>{t(`id.sheet.risk.${p}`)}</li>)}
+        <li>
+          {t('id.sheet.risk.source')} <button type="button" className={riskStyles.inlineLink}>{t('id.sheet.risk.here')}</button>
+        </li>
+      </ul>
+    </Sheet>
   )
 }
 
@@ -12791,6 +12811,48 @@ export function PickerSheet({ title, options, selected, onSelect, onClose }: { t
       </Stack>
     </LiveSheet>
   )
+}
+```
+
+### `src/flows/kyc-live/sheets/identity/RiskSheet.module.css`
+
+```css
+/* The risk disclosure's bullets, as the US Stocks risk disclosure sheet (flows/stocks/…/RiskDisclosureSheet.module.css). */
+/* FLAG: hand-made bullet list (a dot drawn with a pseudo-element) — L3 has no list component (L3 gap). */
+.bullets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-08);
+  margin: 0;
+  padding: 0 0 0 var(--l3-spacing-16);
+  color: var(--l3-content-primary);
+  font: var(--l3-text-label-12);
+}
+
+.bullets li {
+  position: relative;
+  list-style: none;
+}
+
+.bullets li::before {
+  content: '';
+  position: absolute;
+  top: var(--l3-spacing-08);
+  left: calc(-1 * var(--l3-spacing-12));
+  width: var(--l3-size-04);
+  height: var(--l3-size-04);
+  border-radius: var(--l3-radius-full);
+  background: currentColor;
+}
+
+.inlineLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--l3-content-accent-discover-default);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 ```
 
@@ -13289,7 +13351,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { useFlowOption, usePreview } from '../../../shared/prototype'
 import { LiveText, LivePage } from '../components/Live'
 import { t } from '../copy'
-import { guide, ABOVE_FOOTER, GUIDE_CIRCLE_OPTION, GUIDE_STYLE_OPTION, type GuideStyle } from './data'
+import { guide, ABOVE_FOOTER, GUIDE_CIRCLE_OPTION, GUIDE_STYLE_OPTION, GUIDE_TRANSCRIPT_OPTION, type GuideStyle } from './data'
 import { GuideClip, pauseVoice, resumeVoice, setVoiceMuted, useVoiceTalking, voiceMuted } from './Voice'
 import styles from './Guide.module.css'
 
@@ -13438,6 +13500,7 @@ export function GuideOverlay({
   const drag = useDrag()
   const style = useFlowOption('kyc-live', GUIDE_STYLE_OPTION, 'card') as GuideStyle
   const circle = Number(useFlowOption('kyc-live', GUIDE_CIRCLE_OPTION, '80'))
+  const transcript = useFlowOption('kyc-live', GUIDE_TRANSCRIPT_OPTION, 'show') !== 'hide'
   const isTucked = useTucked() && !ghost
   // Which half of the page he's on decides the side his line hangs from (it reads towards the middle) and the edge he
   // hides to.
@@ -13479,18 +13542,19 @@ export function GuideOverlay({
           {...(ghost ? {} : drag.handlers)}
         >
           {style === 'circle' ? (
-            <GuideCircle size={circle} side={side} mood={mood} say={talking || ghost ? say : undefined} actions={talking ? actions : undefined} dragged={drag.moved} onHide={hide} />
+            <GuideCircle size={circle} side={side} mood={mood} transcript={transcript} say={talking || ghost ? say : undefined} actions={talking ? actions : undefined} dragged={drag.moved} onHide={hide} />
           ) : style === 'rect' ? (
-            <GuideRect side={side} mood={mood} say={talking || ghost ? say : undefined} actions={talking ? actions : undefined} dragged={drag.moved} onHide={hide} />
+            <GuideRect side={side} mood={mood} transcript={transcript} say={talking || ghost ? say : undefined} actions={talking ? actions : undefined} dragged={drag.moved} onHide={hide} />
           ) : talking || ghost ? (
             <div className={styles.card} role="status">
               {/* His name sits on the video as a pill (16 Dec, the user), so the card is only his line. */}
               <GuideVideo mood={mood} named onClick={onTap && (() => !drag.moved() && onTap())} />
               {/* ✕ on the card's top-right corner (16 Dec, the user), not on his video. */}
               <CloseButton onClick={hide} />
-              <div className={styles.cardText}>
+              {/* Transcript hidden: his line stays in the page for his voice and screen readers, out of sight. */}
+              <div className={transcript || actions ? styles.cardText : styles.srOnly}>
                 <span className={styles.srOnly}>{guide.name}</span>
-                <LiveText variant="bodyMedium">{say}</LiveText>
+                {transcript ? <LiveText variant="bodyMedium">{say}</LiveText> : <span className={styles.srOnly}>{say}</span>}
                 {actions && <div className={styles.actions}>{actions}</div>}
               </div>
             </div>
@@ -13508,7 +13572,7 @@ export function GuideOverlay({
  * line attached under it, hanging towards the middle of the page from the circle's side. Drag it anywhere; a tap pauses /
  * plays him (the video and his voice).
  */
-function GuideCircle({ size, side, mood, say, actions, dragged, onHide }: { size: number; side: 'left' | 'right'; mood: GuideMood; say?: ReactNode; actions?: ReactNode; dragged: () => boolean; onHide: () => void }) {
+function GuideCircle({ size, side, mood, transcript, say, actions, dragged, onHide }: { size: number; side: 'left' | 'right'; mood: GuideMood; transcript: boolean; say?: ReactNode; actions?: ReactNode; dragged: () => boolean; onHide: () => void }) {
   const [paused, setPaused] = useState(false)
   // A tap pauses him and, a beat later (the play sign shows), hides him to the side (16 Dec, the user: "if I pause the
   // video, it should hide on the edge of the screen").
@@ -13542,13 +13606,31 @@ function GuideCircle({ size, side, mood, say, actions, dragged, onHide }: { size
         {/* ✕ (16 Dec, the user: in place of the sound / tick badge): hides him to the side. */}
         <CloseButton onClick={onHide} />
       </div>
-      {say && (
-        <div className={styles.circleText} role="status">
-          <LiveText variant="labelSmall" weight={700} color="grey-text">{guide.name}</LiveText>
-          <LiveText variant="bodyMedium">{say}</LiveText>
-          {actions && <div className={styles.actions} data-no-drag="">{actions}</div>}
-        </div>
-      )}
+      <GuideSaid say={say} actions={actions} transcript={transcript} />
+    </div>
+  )
+}
+
+/**
+ * His line under the circle / rectangle: his name and what he says, plus any buttons. With the transcript hidden (flow
+ * setting "Transcript: Hide") the bubble goes and only the buttons stay; the line itself stays in the page, out of sight,
+ * so his voice still plays and screen readers still read it.
+ */
+function GuideSaid({ say, actions, transcript }: { say?: ReactNode; actions?: ReactNode; transcript: boolean }) {
+  if (!say) return null
+  if (!transcript) {
+    return (
+      <>
+        <span className={styles.srOnly} role="status">{guide.name}: {say}</span>
+        {actions && <div className={styles.actions} data-no-drag="">{actions}</div>}
+      </>
+    )
+  }
+  return (
+    <div className={styles.circleText} role="status">
+      <LiveText variant="labelSmall" weight={700} color="grey-text">{guide.name}</LiveText>
+      <LiveText variant="bodyMedium">{say}</LiveText>
+      {actions && <div className={styles.actions} data-no-drag="">{actions}</div>}
     </div>
   )
 }
@@ -13558,7 +13640,7 @@ function GuideCircle({ size, side, mood, say, actions, dragged, onHide }: { size
  * controls on it: ✕ (hide to the side) top right, play / pause and sound (his voice on / off) along the bottom; his
  * name top left. His line hangs under it like the circle's. Drag it anywhere; pausing keeps him in place (✕ hides him).
  */
-function GuideRect({ side, mood, say, actions, dragged, onHide }: { side: 'left' | 'right'; mood: GuideMood; say?: ReactNode; actions?: ReactNode; dragged: () => boolean; onHide: () => void }) {
+function GuideRect({ side, mood, transcript, say, actions, dragged, onHide }: { side: 'left' | 'right'; mood: GuideMood; transcript: boolean; say?: ReactNode; actions?: ReactNode; dragged: () => boolean; onHide: () => void }) {
   // Play / pause follows his voice: once his line ends the button turns to play, and play says it again.
   const paused = !useVoiceTalking()
   const [muted, setMuted] = useState(voiceMuted)
@@ -13584,13 +13666,7 @@ function GuideRect({ side, mood, say, actions, dragged, onHide }: { side: 'left'
           </button>
         </div>
       </div>
-      {say && (
-        <div className={styles.circleText} role="status">
-          <LiveText variant="labelSmall" weight={700} color="grey-text">{guide.name}</LiveText>
-          <LiveText variant="bodyMedium">{say}</LiveText>
-          {actions && <div className={styles.actions} data-no-drag="">{actions}</div>}
-        </div>
-      )}
+      <GuideSaid say={say} actions={actions} transcript={transcript} />
     </div>
   )
 }
@@ -14361,6 +14437,8 @@ export const ABOVE_FOOTER = FOOTER + 12
  */
 export const GUIDE_STYLE_OPTION = 'guideStyle'
 export const GUIDE_CIRCLE_OPTION = 'guideCircle'
+/** Flow setting "Transcript" (16 Dec, the user): Hide drops his line's bubble; his voice, the video and any buttons stay. */
+export const GUIDE_TRANSCRIPT_OPTION = 'guideTranscript'
 export type GuideStyle = 'card' | 'circle' | 'rect'
 export const GUIDE_CIRCLE_SIZES = ['64', '80', '96', '120'] as const
 ```
@@ -25779,6 +25857,156 @@ export function Reveal({ show, appear = false, space = '00', align = 'stretch', 
     >
       <div className={styles.inner}>{show ? children : last.current}</div>
     </div>
+  )
+}
+```
+
+### `src/shared/ui/Sheet.module.css`
+
+```css
+/* Board only: the static sheet sits on the bottom edge of the screen, over the L3 Overlay — shown at rest, no fade-in. */
+.scrim {
+  z-index: var(--app-layer-scrim);
+  transition: none;
+}
+
+.dock {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: var(--app-layer-sheet);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - var(--l3-size-48));
+}
+
+/* A top sheet (placement="top") hangs from the top edge instead. */
+.dock[data-placement='top'] {
+  inset: 0 0 auto;
+}
+```
+
+### `src/shared/ui/Sheet.tsx`
+
+```tsx
+import { createContext, useCallback, useContext, useId, useLayoutEffect, useState, type ReactNode } from 'react'
+import { BottomSheet, BottomSheetSurface } from '@l3/components/BottomSheet'
+import { Overlay } from '@l3/components/Overlay'
+import { usePreview } from '../prototype'
+import styles from './Sheet.module.css'
+
+/** Lets the L3 sheet play its exit before the next screen replaces it (≈ motion/duration-medium). */
+const SHEET_EXIT_MS = 240
+
+type SheetProps = {
+  header?: ReactNode
+  children?: ReactNode
+  /** The button dock — a <ButtonGroup>. */
+  footer?: ReactNode
+  /** Id of the header's heading (BottomSheetHeader `headingId`). */
+  labelledBy?: string
+  /** Accessible name when there's no header (loaders). */
+  label?: string
+  /** Prototype: where a backdrop tap, drag down or Esc goes. Leave out for sheets that can't be dismissed (loaders). */
+  onClose?: () => void
+  /** A screen's own styling hook on the sheet surface (e.g. a sheet that brings its own layout and no padding). */
+  className?: string
+  /** 'top' (L3 isBottom=False): drops from the top of the screen, for menus tied to the top (a market or sort picker). */
+  placement?: 'bottom' | 'top'
+  /** Under the footer, inside the sheet: the app keypad (<KeypadSlide><Keyboard/></KeypadSlide>) for typed prices. */
+  utility?: ReactNode
+}
+
+type Publish = (id: string, sheet: SheetProps | null) => void
+const SheetHostContext = createContext<Publish | null>(null)
+/** Where the host draws its sheet (the phone screen), so a second sheet can stack over it there. */
+const SheetContainerContext = createContext<HTMLElement | null>(null)
+
+/**
+ * An L3 bottom sheet over the screen.
+ * Prototype: the real modal <BottomSheet> (focus trap, drag to close, scrim tap), drawn by the screen's SheetHost —
+ * so when one sheet leads to another over the same page, the scrim stays and only the sheet's content changes.
+ * Board: the same surface drawn statically with the L3 Overlay — dozens of open modals on one page would fight
+ * over focus, so the board shows <BottomSheetSurface>, which is what the modal renders inside.
+ */
+export function Sheet(props: SheetProps) {
+  const { interactive } = usePreview()
+  const publish = useContext(SheetHostContext)
+  const id = useId()
+  const hosted = interactive && publish !== null
+
+  // Hand the latest content to the host on every render; take it back when this sheet goes away.
+  useLayoutEffect(() => { if (hosted) publish(id, props) })
+  useLayoutEffect(() => (hosted ? () => publish(id, null) : undefined), [hosted, publish, id])
+
+  if (hosted) return null
+  const { header, children, footer, labelledBy, label, className, placement = 'bottom' } = props
+  return (
+    <>
+      <Overlay open className={styles.scrim} />
+      <div className={styles.dock} data-placement={placement} role="dialog" aria-labelledby={labelledBy} aria-label={label}>
+        <BottomSheetSurface header={header} footer={footer} className={className} placement={placement}>{children}</BottomSheetSurface>
+      </div>
+    </>
+  )
+}
+
+/**
+ * Prototype: one modal L3 BottomSheet per screen, kept open while the screen's sheet changes (sheet → sheet swaps
+ * the content in place, no scrim flash or slide). It closes with its exit animation when the screen has no sheet.
+ */
+export function SheetHost({ container, children }: { container: HTMLElement | null; children: ReactNode }) {
+  const [shown, setShown] = useState<{ id: string; sheet: SheetProps; open: boolean } | null>(null)
+  const publish = useCallback<Publish>((id, sheet) => {
+    setShown((s) => (sheet ? { id, sheet, open: true } : s && s.id === id ? { ...s, open: false } : s))
+  }, [])
+
+  const close = () => {
+    const onClose = shown?.sheet.onClose
+    if (!onClose) return
+    setShown((s) => s && { ...s, open: false })
+    window.setTimeout(onClose, SHEET_EXIT_MS)
+  }
+
+  return (
+    <SheetHostContext.Provider value={publish}>
+     <SheetContainerContext.Provider value={container}>
+      {children}
+      {container && shown && (
+        <BottomSheet
+          open={shown.open}
+          onClose={close}
+          container={container}
+          header={shown.sheet.header}
+          footer={shown.sheet.footer}
+          aria-labelledby={shown.sheet.labelledBy}
+          aria-label={shown.sheet.label}
+          className={shown.sheet.className}
+          placement={shown.sheet.placement}
+          utility={shown.sheet.utility}
+        >
+          {shown.sheet.children}
+        </BottomSheet>
+      )}
+     </SheetContainerContext.Provider>
+    </SheetHostContext.Provider>
+  )
+}
+
+type StackedSheetProps = Omit<SheetProps, 'placement' | 'utility' | 'onClose'> & { open: boolean; onClose: () => void }
+
+/**
+ * A second L3 sheet stacked over the one already open (L3 allows two; the stacked one's header may show a back button,
+ * BottomSheetHeader `onBack`). Render it inside the first sheet's content. Prototype only: the board's static sheets
+ * show the first sheet alone.
+ */
+export function StackedSheet({ open, onClose, header, children, footer, labelledBy, label, className }: StackedSheetProps) {
+  const { interactive } = usePreview()
+  const container = useContext(SheetContainerContext)
+  if (!interactive || !container) return null
+  return (
+    <BottomSheet open={open} onClose={onClose} container={container} header={header} footer={footer} aria-labelledby={labelledBy} aria-label={label} className={className}>
+      {children}
+    </BottomSheet>
   )
 }
 ```
