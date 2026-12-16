@@ -554,6 +554,7 @@
     "src/flows/stocks/sheets/EventSheets.tsx"
   ],
   "shared": [
+    "src/shared/appMessages.ts",
     "src/shared/assets/kyc/benefit-brokerage.svg",
     "src/shared/assets/kyc/benefit-dash.svg",
     "src/shared/assets/kyc/benefit-mtf.svg",
@@ -592,6 +593,9 @@
     "src/shared/support.ts",
     "src/shared/ui/AmountEntry.module.css",
     "src/shared/ui/AmountEntry.tsx",
+    "src/shared/ui/AppMessages.copy.json",
+    "src/shared/ui/AppMessages.module.css",
+    "src/shared/ui/AppMessages.tsx",
     "src/shared/ui/BrokerageProgress.module.css",
     "src/shared/ui/BrokerageProgress.tsx",
     "src/shared/ui/CenteredTabs.module.css",
@@ -633,6 +637,8 @@
     "src/shared/ui/WaiverCredited.copy.json",
     "src/shared/ui/WaiverCredited.module.css",
     "src/shared/ui/WaiverCredited.tsx",
+    "src/shared/ui/assets/app-update/playstore_dark.png",
+    "src/shared/ui/assets/app-update/playstore_light.png",
     "src/shared/ui/assets/floating-nav/fno-selected.svg",
     "src/shared/ui/assets/floating-nav/fno.svg",
     "src/shared/ui/assets/floating-nav/market-selected.svg",

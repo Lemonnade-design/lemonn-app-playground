@@ -27748,6 +27748,10 @@ export function Reveal({ show, appear = false, space = '00', align = 'stretch', 
   overflow-x: hidden; /* a screen never scrolls sideways — only rails inside it do */
   overflow-y: auto;
   padding-bottom: var(--app-body-end);
+  /* Its own stacking layer: a z-index inside the page (timeline dots, sticky rows, badges) ranks only against the page,
+     so nothing in it rises over the toast, the dock or the navbar (16 Dec, the user: "all the body elements should be
+     below the nav bar"). */
+  isolation: isolate;
 }
 
 /* Bottom navbar V2 (floating, shared/ui/FloatingNav): the body runs on behind the pill; its end clears the pill

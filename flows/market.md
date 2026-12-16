@@ -28110,6 +28110,12 @@ export const Flag = ({ code }: { code: FlagCode }) => (
   pointer-events: none;
 }
 
+/* With the app update bar (shared/ui/AppMessages, data-app-update) the page under the pill is the bar's tint, which
+   runs to the bottom: no page-colour fade over it (16 Dec, the user). */
+*:has([data-app-update]) > .frame .fade {
+  display: none;
+}
+
 .pill {
   position: absolute;
   right: var(--l3-spacing-16);
@@ -28537,6 +28543,10 @@ export const goToTab = (go: (id: string) => void, section: Section) => {
   overflow-x: hidden; /* a screen never scrolls sideways — only rails inside it do */
   overflow-y: auto;
   padding-bottom: var(--app-body-end);
+  /* Its own stacking layer: a z-index inside the page (timeline dots, sticky rows, badges) ranks only against the page,
+     so nothing in it rises over the toast, the dock or the navbar (16 Dec, the user: "all the body elements should be
+     below the nav bar"). */
+  isolation: isolate;
 }
 
 /* Bottom navbar V2 (floating, shared/ui/FloatingNav): the body runs on behind the pill; its end clears the pill

@@ -984,6 +984,11 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-16 · Market note place decided: V3 · a rounded card just below the header, above the shortcuts. V1 (top, edge to edge), V2 (header's bottom) and V4 (below the shortcuts) are archived (Show archived versions).
+- 2026-12-16 · Header tooltips (prod), as L3 Tooltips, set in User status → App messages: Nominee Benefits under the profile picture ("Nominee Benefits ›", tap → nominee help, here the profile; goes after 3 s as prod, or stays for review) · DASH tooltip under the DASH pill, with ✕ ("DASH AI helps you build your rules" / "You can manage all your rules from here"). The two take turns, DASH first (design call: side by side they'd overlap). Differs from prod: L3's ✕ tooltip closes only with its ✕. Market note place V4 · just below the shortcuts.
+- 2026-12-16 · Market note place (User status → App messages → Market note place): V1 · edge to edge on the header's top (full-width Aerobar, L3's own ✕) · V2 · rounded inline Aerobar at the header's bottom, under the Zing strip (default) · V3 · the same, just below the header, above the shortcuts · V4 · the same, just below the shortcuts ( FLAG L3 gap: no ✕ on an inline Aerobar, an L3 ghost icon Button is laid over it).
+- 2026-12-16 · App update bar, restyled: prod's Play Store logo (light / dark PNGs, as they are), Update is L3 Primary, and the tint runs from discover-light at the bar's top to the page colour at the screen's bottom, behind the floating navbar. Page body is its own stacking layer (shared Screen): nothing in the page can rise over the toast, dock or navbar.
+- 2026-12-16 · Market note (prod MarketNoteCard, Firebase `warningSection`): edge to edge on the top of the header card, above the P&L, as a full-width L3 Aerobar — Note (discover, megaphone), Error (danger), Maintenance (warning); ✕ hides it until the message changes. App update bar (prod AppUpdateNudge) above the floating navbar. Both from User status → App messages (shared/appMessages.ts), off by default. Full-width L3 Aerobar, edge to edge on the top of the header card, with L3’s own ✕.
 - 11 Dec: Commodity live — V4 (Live next to Commodity P&L) is final; the setting is archived (Show archived versions brings it back).
 - 11 Dec: Commodity live V4 — the label next to Commodity P&L reads just "Live".
 - 11 Dec: Commodity live V4 · Next to Commodity P&L (the default): a green dot + "Live now" right of the P&L overline; the tab stays plain "Commodity".
@@ -6805,6 +6810,7 @@ import { useEffect, useState } from 'react'
 import { Aerobar } from '@l3/components/Aerobar'
 import { Stack } from '@l3/components/Stack'
 import { Reveal } from '../../../../shared/ui/Reveal'
+import { MarketNote } from '../../../../shared/ui/AppMessages'
 import { useFlowOption } from '../../../../shared/prototype'
 import { LiveDot } from '../../components/CommodityTabIcon'
 import styles from './CommoditiesFeed.module.css'
@@ -6852,6 +6858,8 @@ export function CommoditiesFeed({ instrument, lists, onCommodity, onAsset, onPic
       <LiveCard />
       <CommodityShortcuts onOpen={onCommodity} />
     </div>
+    {/* V4 of the market note's place (16 Dec, the user): just below the shortcuts. */}
+    <MarketNote at="afterShortcuts" className={parts.noteInFeed} />
     <UpcomingEventsSection onAsset={onAsset} onOptionChain={onChain} onScalper={onScalper} onViewAll={onExpiries} />
     <TradingChart instrument={instrument} onInstrument={onPicker} onChoose={onChoose} onDestination={onDestination} onChain={onChain} onScalper={onScalper} />
     {/* Hot picks under the scalper chart (11 Dec, the user). */}
@@ -10020,6 +10028,10 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
 /* Keeps a button's label whole beside a growing heading (Watchlists' "Add watchlist"). */
 .noShrink { flex-shrink: 0; }
 .feed { padding-block: var(--l3-spacing-24) 0; } /* page end: the body's --app-body-end */
+/* The market note, V3 (shared/ui/AppMessages): 24 below the header, in the 16 page gutter; the feed's 24 follows. */
+.noteBelow { margin: var(--l3-spacing-24) var(--l3-spacing-16) 0; }
+/* V4: in the feed under the shortcuts (the feed's 32 gaps around it), in the 16 page gutter. */
+.noteInFeed { margin-inline: var(--l3-spacing-16); }
 .ribbonIcon { display: inline-flex; width: var(--l3-size-16); height: var(--l3-size-16); }
 /* The shortcuts row (shared ShortcutCircles brings its own 16 at the sides): 8 above it, as before. */
 .shortcuts { padding-top: var(--l3-spacing-08); }
@@ -10256,6 +10268,16 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
   position: relative;
 }
 /* In the hero they run edge to edge, out of its 16 padding. */
+/* The market note (shared/ui/AppMessages): edge to edge on the hero's top, flush under the tabs (16 Dec, the user). */
+.heroNote {
+  width: calc(100% + 2 * var(--l3-spacing-16)); /* the bar is width: 100%; widen it past the hero's 16 sides */
+  margin: calc(-1 * var(--l3-spacing-24)) calc(-1 * var(--l3-spacing-16)) 0;
+}
+
+.heroNoteBottom {
+  position: relative; /* above the wash */
+}
+
 .heroBleed {
   margin-inline: calc(-1 * var(--l3-spacing-16));
 }
@@ -10498,6 +10520,7 @@ import commodities from '../assets/commodities-tab.svg'
 import strategies from '../assets/strategies-tab.svg'
 import type { Product } from '../screens/Home'
 import zing from '../assets/zing.svg'
+import { DashTip, MarketNote, NomineeTip } from '../../../shared/ui/AppMessages'
 import styles from './HomeTopV2.module.css'
 
 type TopBarProps = { initials: string; onProfile: () => void; onSearch: () => void; onWallet: () => void; onDash: () => void }
@@ -10506,9 +10529,10 @@ type TopBarProps = { initials: string; onProfile: () => void; onSearch: () => vo
 export function TopBarV2({ initials, onProfile, onSearch, onWallet, onDash }: TopBarProps) {
   return (
     <header className={styles.bar}>
-      <button type="button" className={styles.profile} aria-label={t('top.profile')} onClick={onProfile}>{initials}</button>
+      {/* Server/user-driven header tooltips (shared/ui/AppMessages): Nominee Benefits under the profile, DASH's under DASH. */}
+      <NomineeTip onOpen={onProfile}><button type="button" className={styles.profile} aria-label={t('top.profile')} onClick={onProfile}>{initials}</button></NomineeTip>
       <span className={styles.gap} aria-hidden="true" />
-      <DashEntry iconOnly label={t('top.dash')} ariaLabel={t('top.dash')} onClick={onDash} />
+      <DashTip><DashEntry iconOnly label={t('top.dash')} ariaLabel={t('top.dash')} onClick={onDash} /></DashTip>
       <SearchWalletActions searchLabel={t('top.search')} walletLabel={t('top.wallet')} onSearch={onSearch} onWallet={onWallet} />
     </header>
   )
@@ -10720,6 +10744,8 @@ export function PnlHero({ product, peek = false, onPositions, onTicker, kyc }: H
   return (
     <section className={styles.hero} data-product={product} aria-label={period}>
       <span className={styles.wash} aria-hidden="true" />
+      {/* The server's market note (prod MarketNoteCard; 16 Dec, the user): edge to edge on the header's top, above the P&L. */}
+      <MarketNote at="top" className={styles.heroNote} />
       {kyc ? <div className={styles.value}>{kyc}</div> : <Stack gap="12" align="center" className={styles.value}>
         {liveByPnl ? (
           <Stack direction="horizontal" gap="12" align="center">
@@ -10739,6 +10765,8 @@ export function PnlHero({ product, peek = false, onPositions, onTicker, kyc }: H
           left edge, then the index cards in a sideways rail. V1 (Zing chip + ticker capsule, pinned under the tabs on
           scroll) is archived in fno/archive/HeroTickerV1.tsx. */}
       <HeroIndexCards product={product} peek={peek} onTicker={onTicker} className={styles.heroBleed} />
+      {/* V2 of the market note's place: a rounded card at the header's bottom, under the Zing strip. */}
+      <MarketNote at="bottom" className={styles.heroNoteBottom} />
     </section>
   )
 }
@@ -19476,6 +19504,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
 ```tsx
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Aerobar } from '@l3/components/Aerobar'
+import { AppUpdateBar, MarketNote } from '../../../shared/ui/AppMessages'
 import { Inset } from '@l3/components/Inset'
 import { MaskIcon } from '@l3/components/MaskIcon'
 import { Stack } from '@l3/components/Stack'
@@ -19688,11 +19717,15 @@ export function Home({ equityHint, product = 'equity', segment = 'equity', picke
   }
   const pageFor = (p: Product, peek = false) => <>
     {v2 && p !== 'strategies' && <div data-fno={peek ? undefined : 'top'}><PnlHero product={p} peek={peek} onPositions={onPositions} onTicker={open} kyc={kycCard(p)} /></div>}
+    {/* V3 of the market note's place (16 Dec, the user): just below the header, above the shortcuts (the feed's 24 follows). */}
+    {v2 && p !== 'strategies' && !peek && <MarketNote at="below" className={styles.noteBelow} />}
     {p === 'strategies' && kycCard(p) && <Inset paddingInline="16" paddingBlock="16">{kycCard(p)}</Inset>}
     <div data-fno={peek ? undefined : 'content'}>
       {p === 'equity' && <Stack gap="32" className={styles.feed}>
         {!peek && feedStart}
         <Shortcuts stocksLook={v2} onWatchlist={() => scroll('watchlists')} onDestination={open} />
+        {/* V4 of the market note's place (16 Dec, the user): just below the shortcuts. */}
+        {v2 && !peek && <MarketNote at="afterShortcuts" className={styles.noteInFeed} />}
         <TradingChart onChoose={choose} onDestination={open} onChain={onChain} onScalper={onScalper} />
         <BannerCarousel>
           {onUsStocks && <UsBanner copy={usBannerCopy()} onOpen={onUsStocks} inset={false} />}
@@ -19708,7 +19741,7 @@ export function Home({ equityHint, product = 'equity', segment = 'equity', picke
       {p === 'strategies' && <StrategiesFeed stocksLook={v2} segment={segment} onSegment={(next) => onProduct('strategies', next)} onChoose={choose} onDestination={open} onWatchlist={() => open(t('shortcut.watchlist'))} />}
     </div>
   </>
-  return <Screen className={flat.flatCards} top={top} bottom={<FnoNav onHome={onHome} onPositions={onPositions} onChain={onChain} onScalper={onScalper} />} sheet={sheetOverride ?? sheet} toast={toastOverride ?? (created ? <Aerobar floating type="success" heading={t('watchlists.created')} onDismiss={() => setCreated(false)} /> : undefined)}>
+  return <Screen className={flat.flatCards} top={top} bottom={<FnoNav onHome={onHome} onPositions={onPositions} onChain={onChain} onScalper={onScalper} />} sheet={sheetOverride ?? sheet} toast={toastOverride ?? (created ? <Aerobar floating type="success" heading={t('watchlists.created')} onDismiss={() => setCreated(false)} /> : <AppUpdateBar />)}>
     {v2 && <>
       <div className={hide.header}>
         <div className={hide.bar} data-hidden={barHidden || undefined} inert={barHidden || undefined}><TopBarV2 initials={initials} onSearch={onSearch} onProfile={onProfile} onWallet={onWallet} onDash={onDash} /></div>
@@ -24254,6 +24287,103 @@ export const marketCommodities: MarketCommodity[] = [
 ```
 
 ## Source — shared app parts it uses
+
+### `src/shared/appMessages.ts`
+
+```ts
+// Server-driven app messages (16 Dec, the user: "we missed that case"). Two parts prod shows from Firebase config:
+// - the market note (prod MarketNoteCard, `warningSection`): one line about the market — an expiry, a holiday, an
+//   exchange issue — as a note (blue), an error (red) or maintenance (honey). Dismissable; back on the next load.
+// - the app update bar (prod AppUpdateNudge, `flutter_in_app_update`): shown when the installed version is older than
+//   the version set in Firebase, on the pages it lists (Stocks home by default; F&O and MF home can be added).
+// In the prototype whoever tests picks them in User status → App messages; the text is sample data (the server's).
+import type { FlowOption } from '../flows/types'
+import { useFlowOption } from './prototype'
+import { USER_STATUS } from './userStatus'
+
+export type MarketNoteType = 'off' | 'note' | 'error' | 'maintenance'
+
+/** Sample messages, as the server sends them (prod's text, 15 Dec, the live app). */
+export const MARKET_NOTE_TEXT: Record<Exclude<MarketNoteType, 'off'>, string> = {
+  note: 'CRUDEOILM and CRUDEOIL options expiring today can be traded till 11:30 PM, post which new positions will be blocked',
+  error: 'NSE is facing a technical issue. Orders may take longer than usual to update.',
+  maintenance: 'Scheduled maintenance tonight from 11:45 PM to 1:00 AM. Trading will be unavailable.',
+}
+
+const FNO_HOME = ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'fno-08', 'fno-09', 'fno-126']
+const STOCKS_HOME = ['stocks-01', 'stocks-02', 'stocks-03', 'stocks-04', 'stocks-05', 'stocks-06', 'stocks-07', 'stocks-09', 'stocks-10', 'stocks-11', 'stocks-13', 'stocks-14', 'stocks-15', 'stocks-16', 'stocks-17', 'stocks-18', 'stocks-19', 'stocks-20', 'stocks-21', 'stocks-22']
+
+export const appMessageOptions: FlowOption[] = [
+  {
+    // Prod NomineeBenefitsTooltip (16 Dec, the user: handle every home message): under the profile picture on the
+    // Stocks and F&O homes, for a KYC'd user with no nominee, once a day; it goes after 3 s or a tap outside, and a tap
+    // on it opens the nominee help. "Stays" keeps it up for review.
+    id: 'nomineeTip',
+    group: 'App messages',
+    label: 'Nominee Benefits tooltip',
+    picker: 'dropdown',
+    values: [{ value: 'off', label: 'Off' }, { value: 'auto', label: 'On · goes after 3 s (prod)' }, { value: 'stay', label: 'On · stays' }],
+    default: 'off',
+    floatOn: [...STOCKS_HOME, ...FNO_HOME],
+  },
+  {
+    // Prod DashHeaderButton coach mark (F&O home only): under the DASH pill, once per account, once the launch sheets
+    // are done; ✕ closes it. Its words depend on whether the user has DASH rules yet.
+    id: 'dashTip',
+    group: 'App messages',
+    label: 'DASH tooltip (F&O home)',
+    picker: 'dropdown',
+    values: [{ value: 'off', label: 'Off' }, { value: 'first', label: 'First time · no rules' }, { value: 'manage', label: 'Has rules' }],
+    default: 'off',
+    floatOn: FNO_HOME,
+  },
+  {
+    id: 'marketNote',
+    group: 'App messages',
+    label: 'Market note (F&O home)',
+    picker: 'dropdown',
+    values: [
+      { value: 'off', label: 'None' },
+      { value: 'note', label: 'Note · expiry today' },
+      { value: 'error', label: 'Error · exchange issue' },
+      { value: 'maintenance', label: 'Maintenance' },
+    ],
+    default: 'off',
+    floatOn: FNO_HOME,
+  },
+  {
+    // Where the note sits in the F&O header, an A/B (16 Dec, the user): V1 · edge to edge on the header's top (a
+    // full-width bar under the tabs) · V2 · a rounded card at the header's bottom, under the Zing strip · V3 · the
+    // rounded card just below the header, above the shortcuts · V4 · the rounded card just below the shortcuts.
+    // Decided 16 Dec (the user): V3 is the place; V1, V2, V4 stay in the code, offered only with "Show archived versions".
+    id: 'marketNoteAt',
+    archived: true,
+    group: 'App messages',
+    label: 'Market note place',
+    picker: 'dropdown',
+    values: [{ value: 'top', label: 'V1 · Top, edge to edge' }, { value: 'bottom', label: 'V2 · Bottom, rounded' }, { value: 'below', label: 'V3 · Below the header' }, { value: 'afterShortcuts', label: 'V4 · Below the shortcuts' }],
+    default: 'below',
+    showIf: { marketNote: ['note', 'error', 'maintenance'] },
+    floatOn: FNO_HOME,
+  },
+  {
+    id: 'appUpdate',
+    group: 'App messages',
+    label: 'App update available',
+    picker: 'toggle',
+    values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }],
+    default: 'off',
+    floatOn: [...STOCKS_HOME, ...FNO_HOME],
+  },
+]
+
+const option = (id: string) => appMessageOptions.find((o) => o.id === id)!
+export const useMarketNote = () => useFlowOption(USER_STATUS, 'marketNote', option('marketNote').default) as MarketNoteType
+export const useMarketNoteAt = () => useFlowOption(USER_STATUS, 'marketNoteAt', option('marketNoteAt').default) as 'top' | 'bottom' | 'below' | 'afterShortcuts'
+export const useNomineeTip = () => useFlowOption(USER_STATUS, 'nomineeTip', option('nomineeTip').default) as 'off' | 'auto' | 'stay'
+export const useDashTip = () => useFlowOption(USER_STATUS, 'dashTip', option('dashTip').default) as 'off' | 'first' | 'manage'
+export const useAppUpdate = () => useFlowOption(USER_STATUS, 'appUpdate', option('appUpdate').default) === 'on'
+```
 
 ### `src/shared/assets/kyc/benefit-brokerage.svg`
 
@@ -49699,6 +49829,236 @@ export function emailSupport(subject: string) {
 }
 ```
 
+### `src/shared/ui/AppMessages.copy.json`
+
+```json
+{
+  "update.title": "New update available",
+  "update.subtitle": "Improved performance & stability",
+  "update.action": "Update",
+  "note.close": "Close note",
+  "nominee.tip": "Nominee Benefits",
+  "dash.first": "DASH AI helps you build your rules",
+  "dash.manage": "You can manage all your rules from here"
+}
+```
+
+### `src/shared/ui/AppMessages.module.css`
+
+```css
+/* The app update bar (AppMessages.tsx). */
+.update {
+  position: relative;
+  isolation: isolate; /* the tint below stays behind the bar's content */
+}
+
+/* The tint: discover-light at the bar's top blending to the page's white at the screen's bottom, running on behind the
+   floating navbar (the pill: 14 up + 56 tall) so the bar doesn't look cut off above the nav (16 Dec, the user). */
+.update::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(100% + var(--l3-spacing-14) + var(--l3-size-56));
+  background: linear-gradient(to bottom, var(--l3-surface-accent-discover-light), var(--l3-surface-default));
+}
+
+/* The bar's row (L3 paints it): see-through onto the tint, its 1px line only on top, room on the right for Update. */
+.update > :first-child > :first-child {
+  padding-right: calc(var(--l3-spacing-16) * 2 + var(--l3-size-64));
+  background: transparent;
+  box-shadow: inset 0 1px 0 var(--l3-border-accent-discover-light);
+}
+
+/* Prod's logo box is 40 wide (contain); L3's icon slot is 20. */
+.update > :first-child > :first-child > :first-child {
+  width: var(--l3-size-40);
+  height: auto;
+}
+
+.storeLogo {
+  display: flex;
+}
+
+.storeLogo img {
+  width: 100%;
+  height: auto;
+}
+
+:global(:root[data-mode='dark']) .storeLogo [data-mode-light],
+:global(:root:not([data-mode='dark'])) .storeLogo [data-mode-dark] {
+  display: none;
+}
+
+/* Update: L3 Primary (16 Dec, the user), laid over the bar's right side. */
+.updateButton {
+  position: absolute;
+  top: 50%;
+  right: var(--l3-spacing-16);
+  transform: translateY(-50%);
+}
+
+/* The market note, V2 (rounded): L3's ghost ✕ laid over the bar's right edge (FLAG L3 gap: no ✕ on an inline
+   Aerobar); the bar's row (its first child, where L3 paints the tint) keeps room for it. */
+.note {
+  position: relative;
+}
+
+.note > :first-child > :first-child {
+  padding-right: calc(var(--l3-spacing-16) * 2 + var(--l3-spacing-08)); /* the ✕'s 16 inset + its 16 + 8 before it */
+}
+
+.noteClose {
+  position: absolute;
+  top: 50%;
+  right: var(--l3-spacing-16); /* 16 from the bar's edge (16 Dec, the user: 8 felt too tight) */
+  transform: translateY(-50%);
+}
+
+/* The Nominee Benefits tooltip's text is its tap target (prod: the whole pill opens the nominee help); it keeps the
+   L3 tooltip's type and colour. */
+.tipLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--l3-spacing-02);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+```
+
+### `src/shared/ui/AppMessages.tsx`
+
+```tsx
+// The server-driven messages' look (shared/appMessages.ts says when they show): the market note inside a page's header
+// card, the app update bar above the bottom navbar. Both are L3 Aerobars.
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { Aerobar } from '@l3/components/Aerobar'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { Tooltip } from '@l3/components/Tooltip'
+import { msCampaign, msChevronRight, msClose, msConstruction, msError } from '@l3/icons/material'
+import { MARKET_NOTE_TEXT, useAppUpdate, useDashTip, useMarketNote, useMarketNoteAt, useNomineeTip } from '../appMessages'
+import copy from './AppMessages.copy.json'
+import styles from './AppMessages.module.css'
+// Prod's store logos (assets/images/playstore_{light,dark}.png), as they are.
+import storeLight from './assets/app-update/playstore_light.png'
+import storeDark from './assets/app-update/playstore_dark.png'
+
+const LOOK = {
+  note: { type: 'discover', icon: msCampaign },
+  error: { type: 'danger', icon: msError },
+  maintenance: { type: 'warning', icon: msConstruction },
+} as const
+
+/**
+ * Prod's MarketNoteCard, in L3, at `at` in the page's header — rendered only where the "Market note place" setting
+ * puts it (16 Dec, the user, A/B):
+ * - 'top' (V1): a full-width Aerobar with L3's own ✕, edge to edge on the header's top (the page places it flush).
+ * - 'bottom' (V2): a rounded inline Aerobar (in content = rounded, no shadow) at the header's bottom.
+ * - 'below' (V3): the same rounded bar just below the header, above the shortcuts.
+ * - 'afterShortcuts' (V4): the same rounded bar just below the shortcuts.
+ *   FLAG (L3 gap): an inline Aerobar has no ✕ — an L3 ghost icon Button is laid over its right edge.
+ * ✕ hides it until the message changes (prod: until the page reloads).
+ */
+export function MarketNote({ at, className }: { at: 'top' | 'bottom' | 'below' | 'afterShortcuts'; className?: string }) {
+  const kind = useMarketNote()
+  const place = useMarketNoteAt()
+  const [closed, setClosed] = useState(false)
+  useEffect(() => setClosed(false), [kind])
+  if (kind === 'off' || closed || place !== at) return null
+  const look = LOOK[kind]
+  const icon = <Icon icon={look.icon} size={20} />
+  if (at === 'top') return <Aerobar className={className} type={look.type} icon={icon} paragraph={MARKET_NOTE_TEXT[kind]} onDismiss={() => setClosed(true)} />
+  return (
+    <div className={[styles.note, className].filter(Boolean).join(' ')}>
+      <Aerobar floating placement="inline" type={look.type} icon={icon} paragraph={MARKET_NOTE_TEXT[kind]} />
+      <Button size="sm" variant="ghost" className={styles.noteClose} iconLeft={<Icon icon={msClose} size={16} />} aria-label={copy['note.close']} onClick={() => setClosed(true)} />
+    </div>
+  )
+}
+
+/**
+ * Prod's AppUpdateNudge, in L3: a full-width discover Aerobar just above the floating navbar (passed as the Screen's
+ * toast), prod's Play Store logo on the left (light / dark, as prod), "Update" on the right. No ✕: it stays until the
+ * app is updated. 16 Dec, the user: its tint runs on down behind the navbar to the screen's bottom, blue at the top
+ * blending to white (data-app-update; FloatingNav drops its page-colour fade for it), so it doesn't look cut; the text
+ * stays above the navbar. Update is a Primary button.
+ * FLAG (L3 gap): Aerobar's action is Ghost only and its icon slot is 20 — the Primary button is laid over the bar's
+ * right side and the slot takes prod's 40-wide logo. Prod's Update opens the store; the prototype has none.
+ */
+export function AppUpdateBar() {
+  const on = useAppUpdate()
+  if (!on) return null
+  return (
+    <div className={styles.update} data-app-update="">
+      <Aerobar
+        type="discover"
+        icon={<span className={styles.storeLogo}><img src={storeLight} alt="" data-mode-light="" /><img src={storeDark} alt="" data-mode-dark="" /></span>}
+        heading={copy['update.title']}
+        paragraph={copy['update.subtitle']}
+      />
+      <Button size="sm" variant="primary" className={styles.updateButton} onClick={() => {}}>{copy['update.action']}</Button>
+    </div>
+  )
+}
+
+/** Whether the DASH tooltip is up: the two header tooltips take turns, DASH first (16 Dec, design call — they'd overlap
+ * side by side, and prod doesn't order them). */
+let dashTipUp = false
+const dashTipSubs = new Set<() => void>()
+const setDashTipUp = (up: boolean) => { dashTipUp = up; dashTipSubs.forEach((notify) => notify()) }
+const useDashTipUp = () => useSyncExternalStore((notify) => { dashTipSubs.add(notify); return () => { dashTipSubs.delete(notify) } }, () => dashTipUp)
+
+/**
+ * Prod's NomineeBenefitsTooltip, in L3: a Tooltip under the profile picture (wrap the profile button in it), on the
+ * Stocks and F&O homes. "Nominee Benefits ›"; a tap on it opens the nominee help (here: `onOpen`, the profile). It goes
+ * after 3 s or a tap outside, as prod ("stay" keeps it up for review).
+ */
+export function NomineeTip({ children, onOpen }: { children: ReactNode; onOpen?: () => void }) {
+  const mode = useNomineeTip()
+  const dashUp = useDashTipUp()
+  const [open, setOpen] = useState(false)
+  // Waits while the DASH tooltip is up, then shows (and, as prod, goes after 3 s).
+  useEffect(() => {
+    if (mode === 'off' || dashUp) { setOpen(false); return }
+    setOpen(true)
+    if (mode !== 'auto') return
+    const timer = setTimeout(() => setOpen(false), 3000)
+    return () => clearTimeout(timer)
+  }, [mode, dashUp])
+  if (mode === 'off') return <>{children}</>
+  const label = (
+    <button type="button" className={styles.tipLink} onClick={() => { setOpen(false); onOpen?.() }}>
+      {copy['nominee.tip']}
+      <Icon icon={msChevronRight} size={16} />
+    </button>
+  )
+  return <Tooltip placement="bottom" open={open} onOpenChange={(next) => { if (!next) setOpen(false) }} content={label}>{children}</Tooltip>
+}
+
+/**
+ * Prod's DASH coach mark (DashHeaderButton), in L3: a Tooltip with ✕ under the DASH pill, F&O home only, once per
+ * account. "DASH AI helps you build your rules" (no rules yet) or "You can manage all your rules from here".
+ * The Nominee tooltip waits until this one is closed.
+ * Differs from prod: L3's ✕ tooltip closes only with its ✕ (prod: also a tap on the pill or outside).
+ */
+export function DashTip({ children }: { children: ReactNode }) {
+  const kind = useDashTip()
+  const [closed, setClosed] = useState(false)
+  useEffect(() => setClosed(false), [kind])
+  const up = kind !== 'off' && !closed
+  useEffect(() => { setDashTipUp(up); return () => setDashTipUp(false) }, [up])
+  if (kind === 'off') return <>{children}</>
+  return <Tooltip placement="bottom" open={!closed} onClose={() => setClosed(true)} content={copy[`dash.${kind}`]}>{children}</Tooltip>
+}
+```
+
 ### `src/shared/ui/DepositRewardStory.copy.json`
 
 ```json
@@ -50317,6 +50677,12 @@ export function DepositRewardStory({ onClaim, play = true, animated = true, card
     color-mix(in srgb, var(--l3-surface-default) 0%, transparent) 100%
   );
   pointer-events: none;
+}
+
+/* With the app update bar (shared/ui/AppMessages, data-app-update) the page under the pill is the bar's tint, which
+   runs to the bottom: no page-colour fade over it (16 Dec, the user). */
+*:has([data-app-update]) > .frame .fade {
+  display: none;
 }
 
 .pill {
@@ -51756,6 +52122,10 @@ export function Reveal({ show, appear = false, space = '00', align = 'stretch', 
   overflow-x: hidden; /* a screen never scrolls sideways — only rails inside it do */
   overflow-y: auto;
   padding-bottom: var(--app-body-end);
+  /* Its own stacking layer: a z-index inside the page (timeline dots, sticky rows, badges) ranks only against the page,
+     so nothing in it rises over the toast, the dock or the navbar (16 Dec, the user: "all the body elements should be
+     below the nav bar"). */
+  isolation: isolate;
 }
 
 /* Bottom navbar V2 (floating, shared/ui/FloatingNav): the body runs on behind the pill; its end clears the pill
@@ -52438,6 +52808,182 @@ export function UsBanner({ copy, onOpen, inset = true }: { copy: UsBannerCopy; o
     </button>
   </div>
 }
+```
+
+### `src/shared/ui/assets/app-update/playstore_dark.png`
+
+```tsx
+�PNG
+
+   IHDR   �   �   ��   	pHYs  ,K  ,K�=��  iiCCPDisplay P3  x�u��K�P�O�R�:�2�C��
+vqh+E0T�S�~	m|$)RqW)�X�Yp��TpqpDݜ:)�hxޗT�"����8�s�\�P+�(閑LĤ�Ժ�{���S�f���,
+��������O�YM�v�O\��.�v�S�]՟ɚ���A�����m�	�%1h)���ǂ�.�;��d���X�
+j��I,�;�|��e����ޟ�W���Q�a&�PQ���ӎ?�-rW`P.�,�DI���Сa2qAꐸs�~���mm��mp�/��B8������x n�L5TG���r��	0���(�a��!w{�{��c�v��#�����+�)j�1)O>   tEXtSoftware Figma���c  WDIDATx��	�n�U���zx�-��zЄal��-�@����Ė��2�X��Ja;�8qWB�]I �q��*$qU@�*�&vD&A��IHn3I-��������5|k�������{-������s��������k�s�����Ͼ��ѵ�+.�~��F�ꃀ<��������=��'w���[kO\�r�O��k��mJ�۔^����:�U}�9 �i�'�I�����/�^�q:s�. U}�*^���\MO�P�D<�����'q�̀z�󴑞�A�{?��/{��n��z�{|��o���q���vz�5��[a�[�E_��I������<��c�<v��z�@}���5r?~ډ�t郸���@�=����p�>�҅^��������9��v7��������V�2�POR݁��o�W��Q�������Y��z���=�|����C���'�H�{?��_��8E:5PO
+���~����;�s#���������k��|J��
+��O���P��P������9�s4��y_��7��aO
+�����G�@:��'~�/�|�w�<=����>�oŽ/���e�c~��~�L'�#_�3��������'��v���<y�]���@zj�z�q��8A�M��I�o��s���}��o�g����=����U;W��q 5� -~�s� =OǤy�r���p����ye�@���7��7�K?�޿v��tlz���n<�������C�Ԧ����ͱѫ��8O��$�?��.�4�9Ī������kvH�ֹ��ϔ~���I�ly�������[��;TiG{/���w����t�4���Xu��u�ӿͦs��?��t�N���ӇX��g��{�:��}���7=g��t��CV[IZ���������[�����y��4�\]�Ct{�D��z���M�<��[IW}/ٽj�O������:~��/�o69O��n|bL����_5�T��j��ѥ�<��[M7>�+{�]��v;���=���ρz�n=�)����9����ti��G"k�<5P��y:�4�SO���gx����ޖON~l뜟�2]3��\�y�}�ӆQ[�Z��� ��{�����������2l]�Y��t��iŨ��� )�w���7��1�cJ�)�h���+@?�(w��`Dzƽ�����{��ӂQG�J�9xP�^N�� �bLj��Bm���h)�py�5p�W,�J��}�Uϙv;�1������� ;8�[� ]�hǗ�(y7���|Y����|�݊5����p΃s��n��g98��v .�X��#�"��T��]l|d��th�*�9f�fͬG�G/cC{j�{q=,��uXO����mcT���T�i��Ŀ�ΉB���ڿ�H���/sH�{asI�����A��j�����@PI��X[]��{Y�y"�\���)PGs>
+�����fV�9�e�4�ǟ#�p�g�]g�a�{A���E��%�Yze,������OvN�#U!��yb�\����'	����s��S�����|ڏ�똉w �<���(`m��W���d���H�66˩^\Z͋��b�K�0���
+,������4�x���g�kp&�����g�c��O���>�mf�0�d��*c���ƴ�V�f�=O�o�#���ȴ�˟w�9zq��cD�ۭ�V�e��	*�(0�3��=�4���q00��5(5V���='�z�Ε���� ���{b.���}]�"�|���3iin\)���lu	�l��%��:f�a��.g��*Λ,�*�D��Cg�k���)W�w�wR�K�{�C�z�2(����J�_e-�lZd�iFeAG����8]߿��>Ș\0�H13��k���C1B}٨�:\�-�嶫ێM��� r�$���ԕ���o
+�m�e�LN7T
+����Y�9�4M+PƠ�����>��c�Y9̣��:���o;�EYR���[�vI�)%�/����`�ː�t0M`��lqn
+��@.d{@��E��ڠ1cz����.��)8��D���bT쾟j6?q��Km��ELT6�`���0�@.}\��Z��"
+o{�|��M�/�"��m+�C貿P�hƫ����Al$u��`n�"��������ė>l(�V7���놬d���jBV�x��ٕ��y���ϴtK@M��~�9�,��O&"��U�l"��� �}A� ����T�ޭA�W�|V:)���V���%0E+��"���X��-//�������0��<Pu���A�+2���nm�x���_>�琡!��ܔ��[*OPS�%I��p�����8[a0X�<ُ-��3	��
+O��0�P�|+��킩�d�� ������9R�:��� �`���T+@�|i#�}?�nLҔ'U2ԥ�G�Ra�>5�����l�bǧ[:1�.�P��5AL��q!����x�,v���H	1{����ea4Y�����I��uTh��r-rx�+�GWFB�}�U{�FH�$K�X�V��e�|�O�trFu���Y�a� 릖�*t~`lHaO�#���
+s<6a�t�� P�M��T�uE�Y����j�LX8�K~�}�����l�כ��<yE���t,P�-L:����Mo������&p� Z�Օ��l��&1 B�����0�B���uh����$ �a6�2髙(�3��n9��h#d��ݘ$�"%li�4�-�<�`=����43ji�xش���mZ��Y�L����td��z�m�Z���s��|ZjK,��xj�����Y��&rK��mm�[�D5(�����"D#<$��-��P�$5G��⛈8}:���2��A�M�)��$�5�_;�}t��9�����zD��c6�uHK��K�����7��4�㠕cjyE7�Ѕ���#5;(��j�l�����.�����	L���R��tI'bTA5!�2�{��AOV�)XA=�1'j8%�|ݰ�^4���&4��5�͝=�p�A�f�I��TX�����s+Y�ZjC���/���B���
+�Ŝ�&I���Ų��t"���̡��+���4�ZKv��n[NƼ��>��#�7��VF��yxZ�Nv�M�9�je�"���w�1ż������S�j��W)y�?;L͔���7$�
+�Cϊ�z"�����V$G���$T�����D/Q�<�����l\W>`[�ԏ�-�&X�c�OG��1'j�r����j��5*�%��tBa���`i�ϝY<��	�'gV���9gV��݉t���09*`��a�կ�|n>B�!5�}�v0�b���j"]o�[r�0�a5�P�XfV,�v�@<�\�Q�Wk�X@5G-��g\� [��9�����:;��Վj��_V����_�~��8ز�z������/���j�4�ܮ��Ny�2�V�o�r����(
+ى�Ym}��6�Vn�ȁ��HLX�)k�ې�2��pM^΄�a�,qX���	�^w����Ƶ�u;���IeG:J����KWE����N���5-��Es2Q�R�fgI4=v�{=��Bm!�n���&�̲�gf���ZF�;���B�Y�����-��1/�f `s��7k���*)���n�Y�����㇟���hc������NϵJ�d�O�|.��j`���*�3�$����k&!s��B�Jn�+U���
+�*�=a�K���d+aB�t ��.T S]ʋ#h%�/�B����i���݅&wg�N�29H�l�U�\�ECcR�MYS�s��qЮ��X2'sRn������/VB��%��Y�X�޼�E�޻D���Miw����K�� #����kc0��� z���DK���Q'��4�-c��'Z'O�,�unTax��#3�r桼�6�Ĥ��Eb�$f���P��DaK�+���F5�a-����X��Q0�tZ�e�2���I#@�e\v��"J]X����맹sZ����s���Dk/P�8R<՝�,{�>�(�o��1�LǱ�D�1'hU� �����9�}��q�C�-����\���h�`[I�ݟvS��Y.avEJS��R�=_{�B��0sڒ��ɂI�@��I~iۤŷ\�(90���*�F�>�y1f2(6�ɭ���Jd��.���n��>9�|<�Ź⬛��`HK�e����7��_������W~�i|�_������B%�/-f�<���)	sYjX*`b�Zr�]Y�b��D���}��-����ե�R��G`g�� -c]�;#f��h�k`B�����ud"��l�<��r}\N(�^xļR'hT]��Y��݋W��?�cы�J?�yxٟ�=x�_�<<�_�7>v�LP�D���4�e+U�d�3���������+��\c�(w.������E���8�5@Ջ�ȫ�2��c��v�Z���!���%�(��Q##�;������]M�(���� ������ �t�.��z�u;о�>|����g�=}�H�z?gvm��ﻦZ����� �J��k��̄�]��XNlD�%ZK�Օ��+$Q��k����XU`v�]��ͦ��j��u��	le4� ��p�k*M6ƪVAzɸ*PkD�M��_�; �&��K^����ȏ=�O����i�O�����GpkZ���iw�sS+ֲ�[%-�*�^��et@�� -͎�Am(�e�1S�����u�`�x�ͤcwO� X�<:w���%�o��;�5�8�S�d�� ;p�����}����/}	n&�L�ү������K�����joG0�K�U���`@�2R��ՙ�u�k5:����a�H����'N�ƨ�]��rͧ�t�F'�VV
+3ډ�)��U�S�c�*�1M2[�/��yI1(k�{�5�#�v®B7��t�ho4<�^�[M3`Ƿ})^�'�p�.� �-���e@�݁5�`
+� W�e`�[B!���8_�J*cH�v�Xf3�(�H������e8�%�s+頏j.�>��ّ���;]�C�뙵��
+�-	���¶����V���?��H����s��k��?��^���K 6bx!�i6�դ|���XZb\�wA1�����:]�v4�#��g��Z�4}dŠ\1n&��牔�f���T�;�>*�sc�Xa�d�Kh�}߇�������)�j������|<��G���������2�m��r���t7L_	�<��ӧ�2�|�\޲�;O�!Ĭ�<���*~��R*�^�gi����\�
+E�=#bJv�~ꁷK{�Pn����SɬYTV��(�th��rC#��}���R�L$4��4����uNw� ��7�/~�.~0@lj�׬Mm`�v�>edX�1)̻�s�(,r��cB,��+�6Q�5.k/�}�l�eU���R�(�0>���s��k��Z�*I� ������q�ALH`�CZ2 [�[�q����y����S�ǯ�������f�Z�US�۲U�Dә"�y8W����xЄ�h7����3qk���:���%��PF_��]�h�Rns�}s���K���I�Yqh���z�Q�L`Ӂ
+�,_V���@���E�v�uN�3���Q|bا�l�̞ۀ��c	�	�_������Q�3/�"������z����"W&=�0��<�{�<�b� ���o���z�'�����̼�ɘ�v�?5rs�.��K$l����ɋM6�2���˿g�fw࡯�<����E�Q�>� 7ً�����ɯ/a,R��aD9�ț+����|I>��$��I(x����5#���z�Z����M-/�Y+�wq�U���l�E�&���
+H%}${��(��������W�v�v�����/����%��s�5̿D���î!f�!"�X��s!�@~M�M��S�d4�$�kճ��dt7�4� P5�$~cP�b��e�*��V%�!�]�1W)�-��8)O��X�P��5�������nX���P_��|ѣ�&G������9y�Xk��Y���"���$G!�s�,�[��I/,,�j���H���le��vf�Z��;��O��]e\���\G>��l�K6�DF��`_!0'��}���p+�	�^x�x�� ��W��K��'��g�U�O����	N���-�5\�IR�^��ߍƣ������c
+�A���3a�H�g�^E�7:/S���2�#�4VNꟁ�ʰQ�W|�Rj�]@ʱ'�	�����y��[;w�?�B.PZ�Qq����'`^��$��l)ȇ��9�� ����k�Q��}r��doZ�.�U�O�If�M����>IC�`���df���[��`⑾+��o2����x����>ܷ�c;�D�7o�N0&��7]�e�0Fu�c�-� ����G[���|G%�̺��]�JFR���[�_�mp�Dr\l(���Τ�% ��MB{7�S��ΌT .��B �Ay\r����v�ދ|����_����`D�c��[�{䦿3��6��}�ֶ]���"e[a�QA�����찠0|����k} �x�v����NEsA��� �f?�~K����l&�T
+Ü<�I��鮗>������o�B���}Ğ�  �m��?`�{�-��V�Cu��H��Fqv��ݲ"#�c>/C��������>�z�pC��~B�C5L8���f̘��۹�d?ފ+ �� ���0n<|G�:���y1��߇G���V��}Y&�/�}f�.��7�'����V�rd����x�>���/Fha����T�*�h��Z��؜V��UIQW����}�}nA4Y��o�U��l��=x���.���x�C����/,;�P}YԽ�,X>�`?���`�k$���W��2����,��y X���Ũ�<���]�Z=��s
+��ɾ�����$�&tL�AA�� 6{8��AB��`��?�=��{>���@����'�o��W<�C�-1��/}^�XOS��@��䫊ɺ�*�论|]�>��H�P�Tl2����N9>�Y�J����)�{���dR�	�v�L�p���( �+4����D���Mw
+�3H���_-��ؗ]������_u�����`P����7�\��
+��CZD�i%��$S��?O���!A疗}b���j�Ȗ��['fײ��:�
+����@�?XW
+�������0�¨�n7X�@�if��k/������g_{#�Xd����f��l�������#�����|BD9Y�p��vͨ�IF*�����m�P9��L܀�o5�'Q� �ӡ���}����M�n����@�i�ۿ�2���W���IP��8IJ]'�@P�ٓ#UpK�� �0���$L�����z���4����]̬(�-̸�k%;�J���JJm�!I� \��x�y0��������IA��k^w�۷]·���p{ՈA=n����m%]��M����$��.�dm �n��o�6ke2�	�>@ U����[��� ��`^������q���ƪ�x[�T9(��������tV`�����A����+�������x�-�*B��Z�G#G;�Eښ<m��ǲ��(3&ު��NM�*�l���i��"�B7�8R���}�P�v�h� |d�Mz���#|)��1�:;�.�V�:��-��n5��!ŷ�5|�[���$�:�*�]��ZG1�	ݨ�F��X+�D�>���G����tNP���c��'���}69��7t�$I~e����
+��X�b�ɘ������sr��+Y�IgRN_�c�'��������?�$lN���7BV�� �<�-~{���X20�DD���N>Fc�����fJ���'M����h��­�Xh��$�!�}i=V�4�8M����)�z;@��[�po}�TX��f��sy!ĺ�g0��Sč%�,�'�.�IC�e֯Gx�mX��	!�l�+,���\�����
+<�3��I)�I.B�NCnH=���<Xo7H=�`���(~��V??W����e�x�ʖ�o��ʿ�y�b���$�i5�
+�e�R_�'�C��0��)���:qj��>�b6mm���^�.�8��)�z��7��K��K��AyB�	�&hs��n�-������t>��q��*2��
+:������;���	ocC6�R�@��!p�vN�iX�4H���]��?ط)�+��Q�T�!n�@�����3��p;Ur��(�2aɉ	e5럯�'S<�Z���2���xeI!�2/������fP�ɒG��w&�`}6@��կL���l����� Yֱa�+�ɮ�� /*F��t��GE�0���a+*�4�A��i8�˥����:sR=٠Z��O ���	�h��z������tN/X�3V�nI(V�2��Ȩ ���	�]KY��GµS�
+�,u��ڤ���C�=1-�g�b4#»�Ǟ�#��q
+� �z�O�*��I�M�0J-���{x��y�f
+0��.�#�7��~��<)�����R }07��z�7W������!<�?�&��֍��� �,��:�v�H)���T�l��P�Uē,Ȋk�(`��C�;�����������x��'/��R��o���b+�f�I�k���#0��D�!s0J(K��)�g5���r�D�#�:���)u��|nS#�m�������An�YZq��T���������M���w����wW�[X"6S�<����^�K�Ü%�^JPo�>IZoJ�b
+)]�8�Е@�h̡�NG�F�A)C���"�q�p��RO�X󣂿���*Ň,��`T�'%,[j�a?X<��Q�VVON'��@2���֫n����;>5ܚ����Y���&`4���SfH=�i�~�߼���JȈ�хBN|��u�S	�c�b>6�ק�P�:(t2RY-�r{dԣ���"���ߵ^)Ƣbi�+:�m隹6��f�{�q �t�����?�3�(�8T��d �)�k�R�ҁviW�0�a�=\�GÐ���V�R
+�u�ɱ� :_;�Ă��G%_S��Zg�aV��o?9iz�S�=H=�`��Η�v�O]|�;��_��1��BNt�������������a�A@�	`�uk<�-��N2b�|T_�����PT@��qI��ĩd򭑡�kf��t+�U*β�S�&+��-�UO�
+�����p�t���Y��C�Y�z�]���n��G�ٞe0��p,����AX��<j}���Kx�X�s[�2&uO0�R�$;9+�_�0�Q:		P��S���
+`�2ޘ������'@��'/H�%�>��y���r_�O��������o�7��ͤ���w���u~�}��u*8t�jm�$'|8�3��w�
+�s�?���ƤJin�O�&�b��V�� }��T7�zz��-���w�!�%���Ϛ���:gt�k7�,ӭ��ӭ��S��w�ؽ��'���f�k�l`�;$��U���`p��!�	�'B�¦S��g������?�
+��U7��jԷ*ȐPפx��o���/�m��g%�j��Q�~9�����zV �t3`}�;/�{~�">yi�Elŀ������q�r,�N� ����?������^n_�)s����5N�XV��|�*���[R���k�8��o]�!��g����L�+�J�o-�5H=���}�=���}�y�����f�yx�?�[���2���]����˯�݋urά�`�2�o�ޤ`|���S���v��}�=��72i1�q$-C����Ǡuv�i�n�x,&^����_:�����e�t� �t�O_i��~�y�[���>�֜���A���f�tI+h'���dJADYy�͸�#RZ�"+�Ç�}�r���D�?�;�}���}�Y���_��,�%��ɶ�À�:5�ß���yR?��WoGC_)i�������L�/c������+�_�����[����m���E�Z�.]y�Kpuw��/������|~�����ˠ���>,��Y^�>ժ�{�����n��#R��3�����@��T<�G. ���ۃ�na[+�J(ɜ�w]�q�Ĩypf����0�����.�BX�e��i̼o~���]�`�}w���Bw��Q!E5�(Bc<�h���ϟ�`wYn\}r�)R��Tc��EW����p�#�x1���
+�JK��ke��2�%�'�e���|�O��?�|���u/~�N�*������!�Q�	���2��(��o�>�t6�b?���ȍN����P����v�u�h��©�K	&��4 �c�������%]�����~Է���B
+=�>��a)u֔0�~�=��(�oe�PT@�U�ƒs�r<g_��3��UnO#'�7d��R�ʟ�����2܁t��yQ��X3ʵڷ�K^ϋ�݁��ɋ�壇��ֹ���ϑ&����L5�o������n��'ju�?*P��d�6���r�v�3���e/�C[�QtΥ2�����/7�.gBh_����D�1�CPbK Zf�B�Dr��1�����Ľ�z���C� �Z�t�"��I�Mv�E;p����O����ȯ�����NYq���ęNd�u�Ζ�'����Wpi���~�z��]�s��4cD�
+�n>�"]�/���N�r������Dl�ￍ�sB�kw{�x��:_��J�&�i?PY��}���s`����;�lc�k�(�M� Q�w��!�<s��+�v�(=�&Y�Y�'!�L����8������Y4eb1�����`�50����+;3�?_���iŴ=��)i�|�����9�ߑ���2�ס�LG��`�/���26�l��'��t�D�_Z��#O���i|��ѓ�0��.����:? ��{ۮ���K��L���	64�SV �'6ni �Q�`q<.����kd����!��?G���i�YX�GQ����/��Q����R��|�i<&5� ��:�};���oNS7ٻ�X����>�4)���)�q�Ք.�O0Մ����&X���MSe�i
+���"Y�̾���ꟼB'��Y��ƭpʳE��VCH֒i�&6bT u����!|+J�����;܊�Gz��ة���Ƥ C|p4L��H}��[�+ȣ3��>�2��������
+�.)�jD;M,���AJse��v���s�j�ٔ����8�@&�v;��Hk�RT#�A*Xa�
+��eP�J6�������R��ҙ'Hd�ƱuG���ݚ�=�h��љz �}��ϝ%������({��ڬ�Y�o,�欰�K6��}7����
+M���w_���%�x�<8Cw��9V������[~��;����W�囊��66�y�n������tdu���p�TS�}����-����z;F�2�뇵�j��8�K�/�2�g���Ϊj�.HDp�ּ8��^������{��ג��w�+��}dܔ�9�I,:#e2�K�$�!�o�h���^�9}�eP��dc�?s�����
+�u�,lz��ߗ�}����|L@�s�q��޿;�����\��˓�?����~;;����CN���	���)·� r/��]�h�F�s�{��S�}�����8
+۬2��(�`�ϰ֕t�~�0P��*�P���e��)fܮ9��B�8*HxBy�����PR�����i
+�@�2aB��V�@����/��R8e�� ��Ҿ{���Aޏ=����G��kWw����	����@�Y$G��N��f�X^�;:�y9������>S7��"��'6%J�;\C��{(����+��c#���~_B������2��f�ˏ�|@����q��)��2��?Mv^��%^�B0K�-54܀���wt�'j�\��в�#�xt��>���PAS������5i�6�p�������R<��ե�,�<�n~��g:r�l��*-BI��iʽ�uV��8�{6�
+�)��l��謭S�l�O"|��CS)`��`��*UL�i,;(�g.�]=7�����Q��aJ+lE�y
+����!��wq_'2�w�'wß���&�?O/˝�����\}ԋGW���x���g0�V�z��'�����P�8��w������2X΄���5���]VG5����QH�Й.}�)��(����L���� 1>M
+��x�i��-�>D�ZVP� #��{�)⨚b�5��nEy�1#.��T������T���P�K?y���`	��]9�k�)!o��Rv��{�?��߁��K����dO��[|TM��h�K7�������~�����p�C�fe��Aׁ�B��^'3ӝ	m(��,w �������45���7vf�x�<�G���x	\H�9~�W#���7f�g_�tS��2�J��+S����\��L��Jy|dU���&�/�G��l��M�l5���)�:9k�_r�U/�9c7��:3�x��G.�fߍ���X�J^�����1����w�;�d�z�a{&EY��������ľɈ�&�(`�0ґoTc�`�p8K讀b�h2�L�V�C�"��$�X(��i�Fy����`�`��Y�f���a���5����)�B�����E�&�`w0�� \�|�@�Ny��sv#���L�l��Ό��2�ҽ7.�M�n<|��8�ɛY0/��U�C5IY(�;*�ѝ��4�+��gOpN���X���$<H�j�`)�\-�Z�~��^GS�Ϙ��-�ouBlQF.؎�$�����^�f� '���em�;�h�_����LY��bj�� k�-#6^��?r��/���I�/�{e���M�4@�]H���~_���C�?�|)´�1���`��>>��Ǐ^��k�V�:c�ɔ�Uc��-�ΎȉFL~��{S�T��߈���?l"�D����;����կ��: ��G��D��u~���O���"c�[�=T%s��9���lF�3Z��q�,��o\64sVꝵq�})�]�B���4<C#~�?��., z��48@+��bwi���������n慘y�3���26'�������:�>qΰ'��8C�\�dM%�(A �@�dk�M���`��o�8�Ő�q�^�,�$S���-�-:�p�Kg�rs8�:����Op0�b���6�4�7w� 8�?�˲��&c���
+GoClµ�J�����\9��"�C��������/]���_��S;&�b��GG6���O7�ޏhC�3����o20BI�M��CT�J�D��:)b?��w��L�'�����W�:PrQ�w�Mng�IQ|�d�Δ1q����ઓ�����o�Oז�X\�q�6?�9࿀U'[[7yl����'��+8L�g|���:�JX+�_&�2��5#b�����|�/�x!꒴�0��0�����O\՝?�{4�����O���[�tJl��λ��u|��F��El�ʄi��t�:.��S��Կ7;��T���Ͱ��帢p|5�2w
+- KS=��/9v`}��l����.|H���@��k�/�9�$�\ɯ�d�<P0�4XHP�an������gn�w5���,�FaY(�����k�uE���2؍��-�6�1�O��1X��;P��z�e.�c�QE����l�>�6�"S�-+X�h�:�$_�|�a�O� ʔ�0o��.�l����G�2w��/6Z%�N��]1��<�g�̸��oT^+�H��7;�b�o�؝����7>q_����O��>�3�y���,4�q0w�9�&s� ���F��܁��|�?�Z�<=E�Mp��R[���oW���8����x!�/)����l��$zdʁ�h
+q�x:PC��k>�0�σ`�R� Jy��FEVN*��Y�`Q]�K�����B?��;�ď|�:~������^q7B&�u￮��]L�׮O�K���e�+��N^�FTa��ɸd�PQ bp�Y����eL��M--%�?���o�'�P�b-z}���y�L�W(.��|)�2�w���ߕ��6�e�����A�Z*Eg���,��6��&�fC��6$&`�ŏu3���ExS�Sg,S����;�������u�y���S��w%�@��� �u&�� g�� ;����Fg�i�b&1��}ͼ���V�R��ɞ��ū�OK�(&�40��/1���٢_���ױ�h/.�е�����C����+��J&͜k9��l�H1�������YHU����划	
+�G�.�fRt�{�����jM*�3]㝰OM),��id����Q���8T�3�X��˝ά�jQSj���J�M��B�k���YQ��)`m��b3
+�JV����h~L�0*�QdP�'��2�!�zq��9�st0�k�R.1Z�n��B�K�t��R:�������Y���r�g��63��	<�e�|t���1���=W�T�H(�u����־�a7��㠣M��B��p9�h���Z� V':f\'�r|I:�qz��>n�R,�(O�k;B�G�����lU�q9�B�T ?+��L�F2��w�j'(|C>hp������Pf��p��D������~Ӱ:��T-O�=���כּ_�������J��zY\u���.��e�%�O �8��b1RuKr�A�q#Y6̸�E�i��4LhC
+,�*8�2%���Y�x�+���|�'��_�̩O!,�b��:k�_�ZyK��T3I�&(��Y3���IpS�E�R�ub���`J�prO��n�����|�#�.N�y�`�-�
+T�L�(����L���Kc㇬̯�A��q95�r�$oNV�vc��M}� �VB��g�`�])��X����Ӕ+T]!�3�ܡ`Ez��C��3���Aa[�o�a�9u�������2g%��uo�򪑳��`�fyGQF�4�|���m�`eg���M��W�z��`�d�R�K="��6k�_M��w$�$ƣ���`\�E�̲A:����H(u�NiZ��Q=���c��c�=�j��.��RjG�?f����[+��ڤk�a�`nX@߫# ڪ��Ù� ��6�`�:��Z;�3������0ͼ��m!ά�v�0sπU�֊�����o����1!�I��;LZRu�ޯa��q5�!E��A�[63������y�&�m�SsЙ�����y_�Qó�X.t�Z^�[ /��(&(���`]��4�QO�yg*1��0�Zx�GG9��n"�A���D#�N���6x.~^��T��GQ^�B�`��c:�V��=�U�6H��+��L�ʉ0�����3�f��BN5dxr>pt��^�}�;7S�th�����Ac���<1�``�(�Z�.���V�y���Z�-^w2�k�q������hS��Y1ڣ9Y��y�
+�}���M��%�M)�T�������l�x�bX?-��>���n����՞BL�8fU�J8y��'Y����,QV��/'T8n?��u��=��������gN���t�$</_|�K��X�U5L��^<OSiZ�U/��D�fm̽�Fq��G��~F��-h5b�D,�$�����v?%E��g��;3����J�|��p��m���(�u"����K�ȹ����W/~ؤ�d��<Ɇ6�/��)��X,=�Z�H9 C��6zf�Y/�\SID�9�t���b�;X�IA�@�1�RR9[χ(���=uE�^�JD0��l���~{��.��O�m�q?"ad"NZ�AQ��=��)�j ���s'��X��u3I����'��B@m��2����m��^x���h�
+v��p}�|��ˠ(��4��&f.@��t����@D�/nZ�7�a0ߺQ���2і�۽�[kyQ>R!s��O�L�܇��)��}�w�J0���6I�o7�Gƒ=�38� �d�s]�	%�o�z+�_����,g"��a�{�{4c~��?vr�L�~;k��X�l�~���g:�xr`�>�>�]A�?�6�T�Jt�1N��f���*ɬ���BN+�nm5�SC��A��e(	@gtP�ܖ)qk+9F��4+��%���]�Z<m1]���( �{�\��>ھ�Di���_��O'2�&@�ɣU�f{0�_�s6^���YW�KX�O�� �	@=R[�_�MJ3�Ju�cU��|l�t"�MŌ�$���1[�~L_����!�����$�X.b{VS�N�>'h-}�0�BlJ�"R���z1��,��8�]� d��8.<�ɟb�ç��<�
+�諹#/YZ|�:���dy��b�� ��u!w3C�:L�� [s���G��� �1�&fD���;p&ոd�1H��� ��	�<��f��,��	s�˄��z�5u����upvM��nM�����wLyl�c��i	��vO�i�S0�z��b;�f6�������JL��Y��	�	Nv��J�O�(�B�� h�z�W=�L�#�p*rl�|7�I���@|��#�>�)��:�J���@Q�|[�m.q��Ф]��c�ί�L���ԗp�[���sj�H��ف� ��#��W@5:V��	Q�?���~K��M��8� �՞�0T��d_s�[���^=�U�Ē��M�n��de�'�so����Ȳ��[��Sg[_����?ڧDA��Orq�+�0�S��0>`�X�Q��<��QmS Ybkl`̘�r�H��e���r=o��Ǡ
+�	����\P�R`��]l���%��T��hA �D�68>A��_S�ep�3�4����I���"�A�Mi�]l�H�X��9v8�s �s��#$�"f���������/�L~MoG�E����@?<}��N�	��454@��3�N ���~���h����Dt_������u�eU�`�)4�M�dw�z3�s���U���49��? ��*��d2aއ�`K"����ι?��]����B0µR�G��jƬR]��ڵ["��fz͉����x1
+���6w�G]�ZV+�p�Q�T�I�&q��ƒ��<�T;��k%�=�A�XL�Q }�����Y�pb	H����ΩR^Vd�J��+@	+-E�L"B���d
+5�+���-��We�0�Z��mV��֊
+S���ѥ�P��^I�A�R��Is{on2�@��OM�m�4�<;�47Ò���=�Mb�g�:�GQ�F.���%֛nדt���vF�W3k���,�Ϫv��
+����d�Q���)�p��� ]��7II��Va�-�\@��%_H�U�.~T�c�8��,���N1��aඏ2v�� �	#���:�13YKTk�D*K��Z�%&M!�� X��FZ�f��FF���鷝�z3�@|�߾���M�e,w9�O宲V�$�NJY���G�Ù4>�ZJ~8\I�|ч:���.����=� $S��i��z���w�D�>�!�S��':/��	T"?�*Ctf��4�
+��� fU@� /�
+��`S�ǭ
+�|ø%�-s6h-Y�bN~���[��B�>������rt�Gb��C�V�0�>�ѷ��&p���eb&Ν����z�"@��� ���$��9AlOHA���`@yq6i4hps��Q@o��;��uP���9�Ts�L�1^g��)ϸ��;R}��3Bw�]�DU�'no���%�I>[rW6��x'xCW%3'J��D�F�T�*�@�r#�6� ��n0�z��Yc�<(	��	������G�Ҥ%#y����X�O������s������(/�,�Y�������\�ogCYD!!(?��/ K���!��G�f[�}�w�6?�� �޻��n�hr�L�IޢwxNxr Z����nA�T���^���sx�VI���{���9R�`mL۟7����"&,2�
+�ߝ�am��	�ݕ�CN�s�른Z����&t��/mJ٠���֦BtL����_�~�}]zq��~��N��A�+Y;��d�zۘ��@%^�r�������b�Q`(l�s@?� ce�������*h��%�C}�3���Y/&��M�r.IqmQ&@�r�)W�5�IƋ�������V:�u���LƵ~���ڝv0���B@ps�{�D3�-��|T#�9*����!��:���s��4�L@6�946�!��"A�RW�$*h�g�D��f��B�}��(3��X��Vn�O�!|����T����˲)���o��ռг��?��%�A��h�?,ڴ��G�$�)"
+���G��,@��xrGJ��-Ά��l���<u-~�!! �xsʠ11�U�:���GO��ǭC���>L�$X9���I��?׊��w�˭��Ql���֨~f]	��5�1��.����܇��g��������~R�^H�\1��qqG�4>d�~�R��PV��6_���Ϯ�<!7xstlH�����%�%�����t�Vs����O��Om�ay4r�tF55��J�K�f�2Kw��1�е^�q�(XЖ�4��8�C�<~*��]�Q��ӟ�,�_TA���y.W�tb�Z֌��󉛳t�f��I�K4 �P"k{��p�=�P��K�O}Gi�w� 5("��"�f]��D�����r��t��[+��i�IqX)3/�T�?zS��7���THS����������C�o	u�E�"`1FQ��7,1�мU�"���ۧ�����J�$I�Qu�I�wc�Q�`�iJN�p�]/f0��ULC����Td[d��O+&��bz<hސ�V�e��M�^.Ϯ-\�b�!�g�|�^�<�GA2$�)��7,R�s&ʣe�Z��e:��K0L�xB�m���T�c�h<�|X�6�$!Y
+I)�'-(��嶂�LM�m�5 ɘo�24��g�v$۱�B�U3!BH�[�SFsgNu+�iTZ59���X��Ұߕ�l�L�aج���D������P�R{C��!�E�cЂ�2�9�9["A	�A�Ed 8�ɥYRܣ`Yl�c0��fui*{X�e��20��^&��anH�":����h̉i�PKi���$�锳�QBp.&� ;��������o��>%�D��B�S��-�
+ G�w`�&(m0��$i��-J}�G�c�U(�C��e3��$[]IA�%V���4��Q�_˅j�l9�k6}`�缃�)��	LSdQ�d� !�s�dj<V��b��4�yA�O�3�ϕ	� D;�Ny����
+uh�$p�<�+=��y�=�e`�@P�2����;�a�u��,)+�4����� -D�L�k��`��XvA��i�ST�QS�i��L���@V�0&<.qj��jp�DVu��Q����9b{�D-j$��f��<��V>�&��������@+Y� ,bB�H>'5&�J�z��
+jW(�u��4~3��I@a�d<�<KZ¨S�OP�]�پ��.��t7�Mk��bU�l�p��V�.ɶ �YŞ��"g�������`G�#Z0�̦�\ �66�"H���]Qy3O��`�~1xSƥs�s�� ���GaMB�hf{�],���ȧ�	��{����=�)����VN�5�li��8�.�jܧ�2o� �Bh�)�^�>�a��vո�+�"�&�{2�L-�s��)nFZ�4�~�0&��o��E2z%�M�������X��^}n~� 5 5��PfvNI���ѴK�5�iuS�&���@(��2�2]$2�n����Q �]2oΘ�S~���#��p��*>�,�&İ��Z��×J�F�!���}�,z!b����`�̭�������8
+�P�㰚+e���,1��J]�n����L�����+O��f2]�a�S@*�hc{�tʕ)��'{ 	��/rЮ-o�q֎8��㱟 9n���2�c�IYʄf�ۗ,ꦘ&%�c3��l���ʏ�H��%M0*��Mt��3jq~�:%����3Rar��Ҡ:�����zj����ͻ^���9S;f:��#�%���7�e�ݗ
+�B�; 2���oٌ��J����g`<C?Q7�hioރ�b�����BP�����e�F�Ia#�I����}���׵�l��B2p@wE֐��1\
+�7'�ȖMGům�!��P��RY�{�ۥ�Z'Z��T� �XA�:�r�^:�@#N���5��x`SHYޖ~��&���ү�Y�MJ�Ҷ����1L:��m�9����,eq+@�18W�x%�A��4�����U��(nm?��W��a̟�����M�6�MsD�IB�N-�_����1��F��XIs�AWl��ld.{�B�b�T�V�V��`���eQg��(n�j �+I�m.A.�����r?5��/��)K/��O�&Y��B�Bʴ���D��� ��i�2V�0�s� �ùdL��O�V��?sx��c��2������p]&n����>N���3�;|��?�e��ɤ����(���?�yGy�hQ�c�B����rD�G�Iz�PR�ؾ=�m��p�E����_�z��*�4�����Q����@u�죮L�0@���r�˫K��"eļP�Z�0z=��,O��5�]��x�Ξ~�^hY�0�c����ҟj�ʨ�[��$eУ�Bn|[��eɑ
+��T�l+>m����4N������T�K�.�c"R&3���@)��
+�i
+r��nɮu��9k�!��BO��,���7�<q�0�[-�p�"��K��>��O. S�f��Gx�}D��)�6�a)�*b�80*�i�je��A���#�8���S�MAA��3j�p��`�̋���ؘ/� 5Ζ�|7��9pdK��Rl����t)�$�aegQ�m�u�Bil��n $���Lc��6���� <�mY�9�ʾ^��
+Sb���\0��L�(_I��Z���w�i��s�S>����| ��=Ib� g�V�8[�<��>QܧDy����d ���`��v�]����V�+E2w'���D!�Y
+���g k��B����fW����v�&)��#c�y�TL�Þy.�A�$���4�߯׃�O
+�C�{R���i~i&��v<o��z&D�K~�4K���D�O�	����#�PZ�M������k�c�<[ـX���y�����]�������6�e,��>�{}�4�nl���@{q���S���#���fY�L2|�b$Y��^_��M��-�T3=BOɵc���R�����"GF)̼�GgjW.r�0��Ġ46cZzCVT�N壢�uN6����5K��Ʋ���u�V���ӞC����s}~e=�.[��+w�����] 'H�B��GX�h��+��,�f"u��T��
+�N�@ ^�U�s���浏��7l&=#�,�i�G�']ǃt�7���{�O��o_{9�4հ֖\�k8�˗Q�����u�Iyj��݌������Q����k���Vq���/)�w����{P�m��Ns_?�:X�Rk�C>�i�٭2�X���bO�a�1�!Vފ��e��k����I쒧����OW\���f�Z.�3˼`�ITs����n�"'�9��?�|o���{��bT@j���S��]���gY1���[�`����$`�U7�$nH�<b�[��)�JcĠ��,+#{�k%᫳��DR�\��4�2���ՠ6��)E08U��o��]�Z�����<�ܓ�?�ۖ�rVi�۾��1�V���qn��ӆ�On�G+����5��}U���L�ڡ��?3v���{k�qH�O�:�{W�<��z��4[Lw�αܓZ�}��c+?3薜Gpn���Nk!�:*{S�ƨ�S'���)'S"(�YZ���%�V��|��|�}>�V<����P�����~�Γ�?��}e��ͤC���V�3{�{쬿ϝ���r:�@~�РͿ'z��!��㠶r�ڳ��r�'�PY\�_?�?)@�3�c����L�����ƃ�Ya`���J�d���뱯}[K�';���F��+c�,n��`���5xc_�~쫏�	�fKi�s��C.þs��w��}miă	�
+?�[�7^wH�{۵q��#'I��y�;s3�/m��4��k�P��x�Y�}�N�����$)���t���y:O��<���t���y:O��<���t���(�ZR�J�h    IEND�B`�
+```
+
+### `src/shared/ui/assets/app-update/playstore_light.png`
+
+```tsx
+�PNG
+
+   IHDR   �   �   ��   	pHYs  ,K  ,K�=��  iiCCPDisplay P3  x�u��K�P�O�R�:�2�C��
+vqh+E0T�S�~	m|$)RqW)�X�Yp��TpqpDݜ:)�hxޗT�"����8�s�\�P+�(閑LĤ�Ժ�{���S�f���,
+��������O�YM�v�O\��.�v�S�]՟ɚ���A�����m�	�%1h)���ǂ�.�;��d���X�
+j��I,�;�|��e����ޟ�W���Q�a&�PQ���ӎ?�-rW`P.�,�DI���Сa2qAꐸs�~���mm��mp�/��B8������x n�L5TG���r��	0���(�a��!w{�{��c�v��#�����+�)j�1)O>   tEXtSoftware Figma���c  >IDATx�}y�%�U�9o��,Y�bldd�0�H.��X6�Ba��`UY�1���qlШR1I�����I�(�&!bd
+c��.oPX��F�eɑ���,����{~��{�u��}ߌF�̼���r����s��~��@���q����{Bt#	]�DW�ί��<�d5v��;W�x���q}��^z��I��I~�r��xI߿�cC����ïϳ���e�:P;��Э��ʹ�Ǫ�ف�������w�dk@�t'�s���e���h��g����r��St��_���������{a��A~�]r�
+���@��5rÊY?����҆�1���r#]@��](]v1ѵ�]t���h'�By��c'�|����'L���g�h�l�9 �p�랰�R�=����<x��_ ����Sd��z�jg�h���T�v ��'�>_��cE�{��w�u2������+_����c�:p>��@�r��D�k=î�td��,�����S4ҎE��+��x��1.����!����I_����[�%���~���������n��a��������3"�_m]ݴn�j��Tg�w ��&ҹ��gD�\� �HkdP�_Z�Hw�N:�v�yɊoK��oz�|?���7>uҝ���_Q��v��C4z3`=��֊��F�=ҝ�d�t�n�]���1Vj�i�!����=v�'��sV.�+�q4.͌_������|��bՕ��=�T���#{;���MD�X6��S��%��&P;�O�ET���t'�J�P҈���f�3tc+꺫h';�X�;��Dײ�M�.��'>�v��=�Sڮ�5?�	�����+w���d2����So�aM�ʲ���v��=�P�Jk��Q����Q;ق�lQUe�w�vf'ې�Fp�ZP����徝�dS�wF}4���h��s��g'gG�[C^�\�j<��h'�e��(I�����.��\����	� ��=��;َ�s�Z�b����1�9�K�uI$�ӻ�Z+��;o&T�n�ЬF �aȌ�kNcL�����Q#�l�E��į�!�������^Κ����4�},M-&�!�V����,;AxĭعU�WFE��kd�c�E�8�u�%3����}��x����AMN��[�c̱Ə렓۫����*��*K�ōƹetKPM�s���RA:cp*��&���:idT���)�n�P�c�-غ�Y��b�2\�@/y��f7y �P�4W��$�H�K�?~b��]^Qte�lW���e�sKn����7���<(���-54�-��	'
+ӈ�i
+b{�#�t�!�k_2���R}��i�ƨ���k����� 1��8���A��^HX]x�]��:-��C����FEu{�i��,kw�(��=�4��[[M˕k�����B���%}ֳ�y:ts��-4��-w�2랁ںkS��.��Tҍ�K�%��7�Gd:ܽ������
+R�؊�C[���|�=�m��V�)��1�1k��jL4,5�)����V�L19�zF����#�Ċ+�a�&^�%�pGN���x7�{��=@U�cO'9s�J�
+�f��]y`��a䴽�@��0qQ4(^��
+�r�S��LE&\P��@�t�0�l�Je�vAnև��e��h(��T�� @�,��)+Z�F�k��2�R��n�����/�0�|a��@e��$��БB� ,�Ɔ+eJ�h"�iD��*6Kb���>p%��� i����#j<ä.'#Dוff�|t��۲��w���(H�S;��T�!���k׊'���`�da��u����B@qu^�"���=��YZ�J� w��" u5�("喾n��إw��@[vh`�Y�L�qF��*�7�ot-�`��1+q���J*l[Y�3�V(�n����7Y����}4����W��\*>�^�Tc�b��2��Êݥq:ձ� ޸6��hl?8omp��G'��<�Y��Iʡ��n�ø�PE`}��j����Ė��m;�<��S�H�y�Y�̞՝�0��1t���8��m���	���Og�nyXa���G}μ��Ƈ�T���{Ȝ+.��;�y�@L�Fa�t��0�9�U(�K��-�$[�2��4Ś�-&����H
+O�	���$��O&���fsg�oոs�a�5��jT/BU>�Gv
+���|�lv��	����"���*H�3��P��`Μ�(cYi�1tI\X}=Nc�Tz�+P/���D���?Ӻ�%���
+�`y]^���$���8 myƭ�	��ֵ-��J�L�c8�p5	�5��0�n�#��Tж�k6�"2�U#��[��DS|���>��z� �:V�g��y�n�MBt|X�R8y`��+dIA��)�`$���I�X�ׯ��1��<C�K21��%�TI&8_���2V��i����Z2���6�/�ųg1q"�"�L����'bAO
+7�-�^/3ӊ���7� d7���r��o�+4C�|18N�	@Z,�5h��"�K�.��^&�u��5Ud��2��b�S`/�����J;FY�-֑i�rd9��`�)v�.F��"
+�z�u��� T�ā�o���4o]Rl}r�ծ#%�ͭ�N��w�-:�����2�ծ�K��A�f�'p�1l,���iE�̮:j\i�V�U$G�ӈ񐥪���:�G����2I2S9-�8<P��[P�_A�Ń�� j�)�L���.�-�(P����}���VA��� ��t��aEpEoT�G�u��ҳ�]��E9�)3Sqr� ���)P���t�@ "k�'�+EZ0���"�N
+9�
+LI�A�h ��%L'�(E���#��\�^�HXg�˂��K���B���'����Q�s7$L'�(0H����sÕ8U~������M>���3_Ő�]'����L���~�,�}�A�&��]A�$,�3�s쫂�U<������&S�#�x��o�Ts�SG8�H5��Ϋ�� 8T�v�
+0R`dǜ
+���W���ef�F7+pHH��9�!x9s�+o�������Vh<S�ﭘŽ_˹�Ϲx��-ɬ{���C)>� �'#L�:�|\�T�nqR�9�
+�B�2��-0�l����Ҳ��N�ku��$h8�3� +&⢾6_b��w�ｊmI
+�M%�qa3��(U��X2�HD?&P�Jܐ&�/�Y&���>K��\��K��/9|��@PDq�P*ٛ՜�MjM�����l�vLKބ+�	�#V	ů���f���$�z�2d�;B��,�U���d2PKE?H �RX>Kא�փ����&=���5P��1z˧޺��=�:Gy�_F����J����b���{A+*�K�I�M��֐�|x�nb`}�cd��9�t��a2��T��&��$��e�}܂�� K�%fj��&#]�q6���S�hB�Ƹሀl�Z�XY���ӿ��_�{��O5��>M���_�������?��=��Ħ#2���c-�~`k:ٱ#Y{��ԙב�/�O��6��
+��爷�JEWK��eR�����V-�@�]�q��?|���Ii�;>R�����_C���7�܃�I_�����L��.KIuK�C�Ir#�i�<�oH���Z�Ap$�4��;���^ �cN��%��cg82M�E��e�Q�GD�L��E�;�
+ ��e�i�C�4|Z7� ��kdԎ%����~����|���+^L/��y�^ɦV[�c#�`Irc-L��;"Q�8N�(=�j�%�=CSM�ty�Q��sm�2�@8UZx�%�0�Ln�u�2ʨޏn�(kc�>& �)9W@ّxEI�̼waKw:v�����I�HǮ���_�����=+�/{f-�R\�2�G����q��Y��z��v`U����&+y�u�&{�4;'.�B!ǐ�-�P}�=ʸ�
+nw%� ���9�7���j�E}�AJ&�i\�w����什J����ѯ|���n������-I��7�0�h J8�C��f,�E�}��� �W&���߁��Ò�
+S��4�'��/��RU��0�� пT�m�t����{��wC}��n�O}�N]�ګ���Ny�/����L/~�}��*=�>�e�)�U	n�59�	�-	���v��^a��0X��ۭ�mA�Nr̀E�O�a�[�ɯ�ԉWe���9Kp�	�^�
+��b
+�*�/!���]��o�mHǮ���ߣW���һ�������.����G�	���*���JCg,I�>.��Qr�ȸK�W�>�r�kr,�mf�$�M�#8
+����a��a�j��׊�W!^S۳��	�qP�� 4ԁ5�m=p��m�����?@����7���;@槒�!0���S�/k`\��@�uNr� ��rR� �40 A���I#��E�N,�K��Y��fcna��>a��Lo�����0��ı�P���l�P�������y���?yP�wIعo�H��z��� ��E_����mB�h�1mX�B2oF[�Y�H�����G%A�]��Qg.qxb��W:�?UV�x�.���AJ��X;y�_�!���{�e_~����J�(6����W������u� �h�9O����Np���C>�0��Ĭ����i���̓Y�F�/��:YD,�㓥� ΀*@����9^�����z��Kۖ��Տ��a����缹O�'o^��	���lp��*y�:����stt&�s�u�K�)����N���>��������ĕ�/�T�2/�p�h�A�����L
+�K0�K�f}/��t��i?��G�K?�g?�bٷ�r��Xii��| ��:��/�r�]� X�r��	 &�4py���_�&��%Y��K�to��ZT^���'�(��̄�A��l�Tpk�ڤ�a:|�k�����So��x���>�m�/]}�:��(�	�I}�p�@t�@M�M �3^�aI�"��-2�}��¬Ω�_!�W�T���c\�@��2n^�$fac<H��~ mN� ���7�)�CS��=� ����D����u��ρɯ3�Pyޱ09k2�� 
+�$ @�iH�ck�k���M��ۖtXY4�Z� �b�U%���,ɇZ�����}�1�:�#��9_d?M�]:�*ێ�A�����Ǌ]_O��/�G���Uǖ�r�
+Hp�	�oh�@G�?;�I)�0���a�>�Y�`�8Y:r-w�� jz��,J�qG�)�¤�̬��eL�y�1��r��9(�v��z'����H��c�e��J�A:,��t�M}�&`U�����:����pikK��T5�/,�W�ӊHz�*�W�rI�nb�VT����rq�e"P��&�.N]C�-��܁7|�w��������w�$<����o�RF�'�"�dxJ� n�Љ����m��K�VAp��.���$5<���1�yS��5� ���ND`.�I�V�3�� ��ɧ�x�^�G���]��P�f�4���=�%X�G����S		a��&�[F�eOl�ө‚:����[i<�ؕ8&q�o`�2�:��50�cO�1m�MFdq��k'���>���gz�=^0��XB��>���H�+�8�n��(ʲQ��N��jy����VQ}c,�M\�N(�Xt�#��]��<�lK�Â�:Ӵ���v���?�:������]T�6A僀Ǩ @��b������] ��P���tVϧI��5E���R�ǹ�5���Rf����A�pϪ'�I�tr�`}���\t���]�[芻^� ��{�P � 8�J�Z�]&O�aُ,)k��V��\��]#媿�R46ͭʌ�{� ����A,]fH�t}�B���4�?XH�l*���q�߸�K|]��?@���o�1S?|d�E	�W����\���W�i�>t<�\nn@�& ux��X�!�SK�k�"/�>��1)�c��a����*��HU���.;�z���F=�6 l eh� +�> �%r��[!m��B�,�H���r��d����6���Q1L_�Nhi�i���V��-�g8ۃ���/���ԕ�n���W�e��܁�P�O�j�)�a_Ht�]$��3���_�B��{��Q�i���JT2�U�s�i�U��.5�`5.�w�,=e�$�K�ٳ�%��T��\�r��D����Dɴ;�:ױ�
+ {m�w��IE ��N��׼Lխ�&m�%��#��o	Ҝwt���U��c:��`^�ZzK�M�X���g�T��|�.��?��V�����֬�p�[��}wp�"{V,�D&!��Qe�#�Ƹ=lOQ���z��&���Wg0Y> X�&]���8�������^�ځ���*�p�o�5]��^۟; 8�_/���OO`��t�)�1�#.j�S�X3H��'�9����m�5tz�H|uDH���n�t��F0�(X�;Ysd[ E��7�ew|]t�0���M��R��x�,=FO���i��F__�5�faX�9}K�qy,41)�5�J���?8���e3�� E�zaV
+��u%��*�z�>���p���F�yU�@E�S�$�J�S] �ꗴ�{��r���0f:FY�1�4��˕�^7�����'�u�A�ҁ��{݅��2�OE�-��{��:)��KT���5m���T|f�\�ySfi�WG�f�?�j�`]�}�V�.�d?q��:�HUzV=�����8RR�i	�|Gb^�t�ʢ�e�]�T����Z	f!�*	�E�\���ê�D샐X����Ͻ�bQ¹4��@��~	�t>n%Su�?���L��)�k瀬��O��<$>Dź�aS����I�� i���Q��z�jG��RO��))x9�q̒D7��~N�r��M^4xk�Gmmd�K��٭s\����J'�JnZ��T�˱_%l��t`=|�+�*H;��vUD�K͡�O���=���.Uҗ�FC�M�*j0|�8U��-M"AV'�@@u9Ul��X.���u�yU�X�{��:���������t�%Od`��!����~�>�U�$|��Z�!��'lO�[�7�&���Ø���b�&����[;q�)^8$N_p�������䇯����t�D����$��d�˝{�\{ �~L�o6���,�X��r_1�*3�̊���XQZ�Q���	�N{m��t ����|}6�z��/"�=҉!i.�,��A'��5�l���n�E�n���@r�T&s�mq��&̫�}�R��V���B�2~a��p�	��҅8J9���ڸ��]��cT�u��.���W�E(��`+&n�d��6HU�'��
+�C�#jMt��Cϙ!+Ĕ}�b���[�;}��[��O���D�&�o7_]��ҶT`���j�c����*֓_�
+:��@����,\��x�!/n�C�e&uh_Ǽ�R<�CN����?�C��%���<_��t%�O�~��?0	�*X���i?�[<�x���C�Qْ� wǑB�+�륿PX�r�_�����6M½�~6q-{~�V�l 2P��p�o��E?�����r�O�:XO^�bz�+~�N^�}��}N1�)�/E�w�0��*	C��kAs ْ�"���)����6a���2mk��-_ >�*��t��]�@�3�{]v����t`���o<J{�ӗ>�N\��t沯#^��em��]Q~���_�V�g�3WJ�}��ܐ��R��V��;;���&_�1��;E5�y���
+�:7r�Y�>i�ۖ��*{kg�_��t�	/��Ё'�-�M�B�_f�A�@���2v=b�(Q?H��L3M�v5�8���XH�-pK��˻u_�i@$�&�X�R�M�z��/�cW��j�.�����7�?�o�x�t�f�: c<7��鬏v]��ho:�qě@['#4Υ[���;U{�m�Te*XO^r#=���_�����ʍAm��PY��M���Pw�5(�y׋3�j)���|{#�T�"pFԄ%�7�1� !�Z2��G���=��i� U�G]�t�q��������k�����E�Q�3-c����芬7o����'��e?�#aL�<��:���u1�)]��?��W��r��4�3|rp%��xǓ	[��+�)�w�o���n�N	u�z;�})k�p��6��t����F�@e�EZ�����Tg�H6���n�N�4��(���n�����������|�'��G�[)8D������aԮ����ì����V��]K^�jZ^���X�S�^���#�NDT1��-ʋ+8��{�xD�uTķ�*72����{�w�;����ɸ$�0��@2�Ǹ���V���X5a�*���%� ��~���S�%:t��26��*D-pMg,�����Ghy���F:���`��`~C
+g����5ϧ��"T����T���τ�Oą��7l��.���o.�z���$@��2N� �0��qe�`��Ugy�g�b��`�����խ@@���4]s�+U����=����NR:N��I��R:�ϥ�����|�!
+ cPJ�*ϕ�`�8.�ң/������{�#��
+{�l�RG>�El?V��Zm�K�R��NQg�����y�Mk����u�ϛ�a/�AC)��" 7��[OC�Rth�y����ؙW�@��~�
+��'t34iu�d3�]��/*���"Y��k&�K
+ �W��fǹ�~����M��Kd��r�'���D��b:qs��I��P��靈[W#������-Swm�7P@8�9L)�Ė�����5�3x+�v<��G7F몥_��E�#��N�����j��~y�t�~'�~��1g2&Ϫ������^�,z�uf�����u;�s�wb_t�P&F8Ʈ)L�������E�_`T]?oK�=�_.��>z���PM�;ĂR*i���j�5��8��T�j��o���޸��}��y]�!
+X�z)wЂp��ɩ_D'��l:��o��P���	��D�:�4 Rd��rFo�]�X��<`C�%6���tl�u�0&�� ��5�M�>LFUk�L��qJ�&/J T�!_:}��Չ#)����2���1����t=q��I����է>7,�jg����
+�<�t��o!��bX,�S2���@;`�YӀ�������0��ω��dٚ�׀CJLlH��1v�1FՊ�vq������]Q'Tx�����,�+�Y��_j�Q6LiK��4�$����]?Z䂜\��g�Uw�6�T��j� e�x��;u����o�z:���m;5u
+����q��GǮl�3P���@�pRX�87IR�4�@��Z�*0x�Z��G�ZOX�w[S|+ћߧ�����RX�.&��� 6d(O>R�E;[�|Z��>j'H_yǿ1����հ?'�k���S�Wf���?�N<��z�6 ʆ��E�T�i��qA�Qݵ����:��I�qSx^H	����c_���C��9+c�?������U�p���#]��B�$���Ƴ��r\��G�0�L�{U��������Vi!��00��>F�����U� Y��_@}���uS���'҉g>��=��D�����n)h9���(鑆U�2Vf^ �[@��"�4,���f1�7��6�C~�qq��g~� ҍ��,ټ�����)oWDB˒A�A����O�ΰ��K��1������8�+9|����<]u��꾱��NN=�)t��ҙk��x`h�M(J�Ka�S���Ћ�bA�)1ot��s0������V"@��`��`R|[�k'�j�����vd�Q0S��3��`�!R ��ut	j�0t����i��.ɔ�Ţc�!�%+����_Oם��V�I�T�3�_Aǟ�<:�5_��67 V���X��@r�[p��*�~�p�@'�j��~BZ`׳H�c�k
+`4;����U�\�/l5�Ɓ�Jn[�>��
+;/ٳ
+Z)S�aVh�$2��ś�g3�y�7Oi9l�wM��t�_�/�@��3^;�Ť�?��g=�N�xӪ����6��1�
+NC�F���Efb.�n )2�� �����xk�!�`[+�k�D@f^!�Ü��2�/�.�}1eկ`���"�M W��C� �I!n-�<�҆��������`3Ա���~��ӗ>r�
+����Ԛ�T��4��{
+}�o���!�
+�����2��~�%�����^����*?��nE�f��RE�@Ӌ����ΰ���$�jh�&!������w�t� X��H%�7/#:<�ᾝ.�H�S�=}S��',��|�+&=j>i�MTV�6���E�F�W@�����yx�̚Ιv��������i m�L?Gv�6�D��-�y���ZShmNp�0�8�I��B��0���b뒘5�j�7�����C�����y��R�ы~�@��E���/9��䑣+�-�fo\�q}>u�]L'�q�j�~0�:-���oa�3����ᚸd�r?�(��U?C������3�t����p��F\��G�,�I�Sf�q��P��`��݆?�8i������i�����b�P�]��M�[��c���Y~��7>i�Y��!8v��s���>���������jO��r�tp���{�I��8yAz�h���t���;����i��M��S�z��<���smϔ���g�ȇ�z��Q���~�4��v�ў��� ��Q��cK�7�W{�����~)e+p3� ��4jm-]��)"yZ�F�LT��v�s�$^Y�Z��Mϣ?��V�i��?�t�k���_@��|e3�ݛ����dux��y���^;'���e5/<���0���f�{�1�2�� �L
+2X�n�G4����wL�<7u���A�����)�8���#�O\ ez��9�����0|'m?���d0�����<��o�CG?M��復�L���#�|.=�7���8b>)ki���%�G�.t׊b��Pf�!�>#�jT����l��Æ�DH�sYA�����.KV �?�0˼v5eX���Ynf���B��2k���+z���O�ҵ�ȼG���ӷR� ��\r�N���E�|]�������|����9=X˻&x����ǈM"6`[:[LQ���Τ�F@~���C��Qn�Cڴ�� �#c��4�1�i	a�p�ĩ5��	@ew�vI�U���L$�"[����y3��^v2��f�h\J�V�8uŶ_J����t溧҅+�.��eu[����O��_��t�I����,xH��=��a��*H>���E�r�(�l� �⣵]�Zg���;t�'RX3�#'	Od�2�r�=�\w����.�z��q�H�F ;�
+F��)�#mK
+_�U�'��1l_%���Ǳ��2CG�o�����y����X���,wy�'���b��4�u4�X�#2��c̼�g2`{D$0����2�3�����<��a�<������8����	ȩd�����w�t��֬�6+|�R5j@n�_��t�8��x+U()w�ѿqU�! �[r��i���/�i\l.>轰zX�>�+�5->��.\SXdep���Rƭ)(��^�n�����m`̍���Π�|E���915�:mÿS�Gl�⭸�I��N��^� ���U�R<�͞��Nw}$#351/Q}B!+Z�;p�f
+�_���f`�e�#��.( pZ��qb �ꙝ�7�F0��z�<��ȎP�\�C!�/ja��_�wv*E��Q����v�m�a����14+�5���,�,�듙��@ö����� _��9�y.r�n�Q���>��!�Ͱ��~i5|A��>i~�)�{r:�t��UO�`��A-Ȭ��CuhR:���SH�8GV�G�>�8[,J�/I�(�ȭDo���9�^	&C��rI
+rM�jĘg2�����~�>���P��<���mKå��!�)&H���Z�[SD6i���\.�d�D�]��$)�	��H���
+��M��Z����ŧw,�-j�����x����ͨ�#f]#��X�ns*)�p�'��U�S�1�2�ڪ9Ch��l��y2��E�Β��cI�E�=�X.oq�1cLc[Jx*1,������%_������ٗ(���s��>��I0���Ua'8^�86EV]� U;�#G�ȑ#b/�AK�!EK#�"�HN�U����h��\ m�cv� ��|/�3��ENGl�D���$bZ2�d %Ћ�̥���/�w���p;Ձz��'lh�H5�f� ]���C`�n�r��w�V��>ܙ��V2آbq�_�������ݩ����Cz0%�L���U?^���`�3��Xe��cyb��kV��e�<Ӊ[����9s�0:����+;S����v��9��?�vB?��Jx�#���W���S���U�12?T�2��o��V��g9�.���j�q
+ڴ�jdG�Y��q*K:!b8�>T?_�q�Xa�4�lmG%� ���#`I,����H���k}Zw����	�:��a��;@����7�s�dNJs9�:��%��� c&�a�,Nw�(J��S�,�SoD�T=E�k=^%�K�+��Np�a�<{B[&�C�T��(Vd�î� ZШ��uh7�gK���Q�?���§�I�����SN0r]����_��%�G�L��Ǘ$�s0A��V��2�[���@p�L��J�� `��h����@�[G*aw�صЍK:)�T;��vE��[�X�fZ�<jΐ0�Ӊ3�D�E��ĺW�A�ڀ�~<�@1��\r�����)��W�1W��qqZٹ-��\��b�!=�#h�]��E��8��N�0�H0?��L~5M�ĸ�����\.���k'�V��_�SL�d���/$����P2{���[�0�!օ�\2������z�c\G�h��⚝>��٤�k%C���>Q\�H�έ�j[�<;'m���������4e�=���!c{F��i��N=T�O�,	�ǅ�!Dӓ�+�T�y��[*a�sUa. �P&9P;��9�~5x9��x���@���Vy�}č�5=�YC�|\	�>��;j�	��8[Q+���=$X���r�������F�Z�z�28�-<7��Fr���ܘ���Ux��A��.̿�����1�
+_V�ӪMe�N$G�3�f�ǳ(��)�4 {P�0}�� ;�S�>�7���FL&�Y _��\�.O)t[%#���1��(���a�����g\ �����"gD$p�R�=�38����F�P���5��J5�2G�:M 1�e6��o�nA�5�a}2e2�I$� ���u�͓U.�#��ٝJ��J�cu�-@���>E	hԍÉ�dєA�:�����9�`N�s|Tqʆ�/�$`��$�W�+�`ʕ�=����Y5V�4`�nR<m���R��Bti�w�)�&w�ux� �
+��6cn�tC�6�44V�[Pƶ|N�7v�ĩb�qg��6��K�Q1Q��eT�;�ɫ��{j��m�]�/�i�%Y7UN]<����q]�����8����ʋ�M!�����u�f�f���bep`��mO�@+�-���][w6
+��|~� J{�tg��Ӑ}��
+5f�J����ĵj�4���)ȎDa�0q���&�P�:�B�9�U�u����"?[ LB���LXZ�r
+�ܵ* ["mR0]j��ّ�)r�s�S��>��e��f�[����X#��@�Il7��[V��;���Æ��$���4�D���d_R�b���w�^C~�7�g�t�I��N�U�[�ͼ��\:�A:�Cr�X%j,��겣#�W����t�Ð���Y�H���pe�2�dT̘���T�V���kn87���^���Ba�V� uWb�Ҳ��q��Nj�u�!�v��Uc[��%�u��������u�sFzq>�b=�^T9��@i�κx�m 9�lO 2�Q����'C�1n.Gd�bJ%OQ`O�W�e��|�����`7��ͪ RJ=�R�oy2�G��ge�ٿ^��*�:��8��rEuܰ&�l��hw��r��s�҄��ؐj�JUPV������&YY!{���g�%��!϶�FG�9�SU�"e
+I�6'���j*qq1�K�F�������B���B���ZXcFi��ę�-^i.��D"㒱�#E�|�^�ĨS$����Z317�)Xk_*,^&[����d����P�k��K?�7�F^��lH��:7�oVSf��x�\ ��/�Ui�L5�A��}���Z0�Z,��$���Z�<�����YH%�X���Ǯ
+�E(fOHP���V[s�GUE:���7y��YL�>i;�.�R���LҎwj��5�4.%ˍ��@1�l0j�����T*1>l�5�'�Z�S���X�A�5�V�q��t��ypP��:1�O�NF
+�+���g��5���Ҝ��u68\X���k6��N�esi��m�n2�*S�"53��Nz15��i0�4b����.d@j�yg�׎�����\�t���T'��.e�����.A3O�͹z�q��7Ġ�QG�ȋʧ%�_3�B�+z��D��§3j�Ԝ�#�"4�N���F4�'�S�
+��p.mY��׭Dm�p���e�'� s�8Ǿ����\�H&��*a�@��.4�^~�)������zI�\Lg=����������.|}[�Z�f�12���Eƍʔn�C�q;b��ڢ8^S����d��;k���s9u0�얹٣��A��}�B۪��湤�ك�ʍ6n���,���{�-d2kO(�j���1��)���dɳ��WQx�ݗ�v��)�m�S��{�Du�Q߆�ݟ�T/�.̿����D�N؟�I��?G��K&���[��==U�3mQ�ɪ��LPQg0�ԏ&��5����R��-��+�gZ�sG�v1����i���_�mQ��5�\��|lR}_�� [[�낲:/΢)�+h����{��#<ιV����x.�����P���$��]qOg�5�f�����ڣ�x�����9k��A*���G�>��z��SԾ	ϯ�y����S4g5\;�5/c���Q�-;���<������'����A
+�1~��m��	>�_�l��d'�)���3Me#��n �e�M�1v��ޟ�7�}�;*���W�Q���T2�d+���m�ǽl>eL����g��L�^��7�����{IP�B����T�Na�,Tw���T����}���Q]���@�����b*��G����Y���XLԆ�N���S>h��LUu���ۮ�:}s��k�ؽ6}�}T�}��e���\���T�"��h���3��0mK��eN]7mW��	�A�=����)�l�����v]K3&M��SW'���-s�3VO�u��ɺ�M%�M&�dӿ-��yc�	�Z9s�z`�:���.nj?mЭ�-P���lL,Sd�����;�q��~ ~��M�O��@�B����5���6A5���/�c��깭��m�d����lkq0��1�Ҟ1]gˏ�ɶ'�~�&u��9��Yg��s+l������4�%��M�M�:y{j��Y�1Ys���h�pe�Hkblsl[r.�q�.�����oˍ�f�9�W�� �1%���Ժm���d';��Nv����d';��Nv�����<���`A)C�    IEND�B`�
 ```
 
 ### `src/shared/ui/assets/floating-nav/fno-selected.svg`

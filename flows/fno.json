@@ -1104,6 +1104,7 @@
     "src/flows/fno/strategies/data.ts"
   ],
   "shared": [
+    "src/shared/appMessages.ts",
     "src/shared/assets/kyc/benefit-brokerage.svg",
     "src/shared/assets/kyc/benefit-dash.svg",
     "src/shared/assets/kyc/benefit-mtf.svg",
@@ -1127,6 +1128,9 @@
     "src/shared/productShot.tsx",
     "src/shared/prototype.ts",
     "src/shared/support.ts",
+    "src/shared/ui/AppMessages.copy.json",
+    "src/shared/ui/AppMessages.module.css",
+    "src/shared/ui/AppMessages.tsx",
     "src/shared/ui/DepositRewardStory.copy.json",
     "src/shared/ui/DepositRewardStory.module.css",
     "src/shared/ui/DepositRewardStory.tsx",
@@ -1156,6 +1160,8 @@
     "src/shared/ui/TopBarAction.tsx",
     "src/shared/ui/UsBanner.module.css",
     "src/shared/ui/UsBanner.tsx",
+    "src/shared/ui/assets/app-update/playstore_dark.png",
+    "src/shared/ui/assets/app-update/playstore_light.png",
     "src/shared/ui/assets/floating-nav/fno-selected.svg",
     "src/shared/ui/assets/floating-nav/fno.svg",
     "src/shared/ui/assets/floating-nav/market-selected.svg",

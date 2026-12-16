@@ -80513,6 +80513,12 @@ export const Flag = ({ code }: { code: FlagCode }) => (
   pointer-events: none;
 }
 
+/* With the app update bar (shared/ui/AppMessages, data-app-update) the page under the pill is the bar's tint, which
+   runs to the bottom: no page-colour fade over it (16 Dec, the user). */
+*:has([data-app-update]) > .frame .fade {
+  display: none;
+}
+
 .pill {
   position: absolute;
   right: var(--l3-spacing-16);
