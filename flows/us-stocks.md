@@ -51443,7 +51443,7 @@ export function WalletScreen(props: WalletScreenProps) {
         </div>
       )}
       {/* The server's notice (prod WalletPageWarningSection, in the footer above Add money / Withdraw): INR tab only. */}
-      {notice && <Section paddingBlock="08" paddingInline="16"><PageNoticeCard notice={notice} /></Section>}
+      {notice && <Section paddingBlock="16" paddingInline="16"><PageNoticeCard notice={notice} /></Section>}
       {pending && <PendingBanner {...pending} />}
       {noBank && (
         <Aerobar
