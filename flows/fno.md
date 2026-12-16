@@ -1261,6 +1261,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - FLAG: Modify / Repeat / Retry / Place again open the order pad with its own sample contract; the contract name doesn't open the contract page.
 - 16 Dec: Screen moves fixed: Position details and its Buy More pad now push as new pages (were grouped with Positions); the order-details states and their sheets (fno-67–77) are one page; Scalper (fno-05) is one page with its states. The order pad's "not enough funds" error and net-positions note grow into place (shared Reveal).
 - 16 Dec: Drawn as the welcome's product shot (shared/productShot), the Commodities home shows the live app's numbers (shotHero, shotCommodities): P&L ₹48 XX XX (masked), Zing 17 Signals, Crude Oil Mini first; no KYC card.
+- 16 Dec: Returning user (User status → Returning user, floating on fno-01 / fno-08): back after a break with no F&O positions, Equity and Commodity show the welcome-back offer in the hero, in the P&L's place: the Stocks home's first-deposit banner (now shared: shared/ui/DepositRewardStory, gold, its final look) with its words saying welcome back ("Welcome back · add ₹5,000 to claim"); Claim now → the deposit's brokerage page, deposit-28. It stays until money is added after returning; Strategies doesn't show it. The KYC / activation card still wins the slot when one applies.
 
 
 ## Source — this flow
@@ -11220,6 +11221,22 @@ export const rupees = (v: number) => {
 }
 ```
 
+### `src/flows/fno/components/ReturnOfferCard.tsx`
+
+```tsx
+// Returning user's welcome-back offer on the F&O home (16 Dec, the user): back after a break, no F&O positions, so
+// Equity and Commodities show the offer in the hero, in the P&L's place, until they add money (User status → Returning
+// user; claimed once money lands). Not on the Stocks home: there they may hold stocks, so it keeps the P&L and only the
+// full-screen welcome-back takeover offers it.
+// The Stocks home's first-deposit banner (shared DepositRewardStory, gold, its final look), its words saying welcome
+// back (the user: "use the same banner design as the first one, just update the copy").
+import { DepositRewardStory } from '../../../shared/ui/DepositRewardStory'
+
+export function ReturnOfferCard({ onClaim }: { /** Add money with the offer (the deposit's brokerage page). */ onClaim: () => void }) {
+  return <DepositRewardStory returning cardStyle="gold" animated={false} onClaim={onClaim} />
+}
+```
+
 ### `src/flows/fno/components/TopBarHide.module.css`
 
 ```css
@@ -13421,6 +13438,7 @@ import { SplashScreen } from '../../shared/ui/Splash'
 import { markMove } from '../../shared/prototype'
 import { useNseMarket } from '../../shared/marketStatus'
 import { Fragment, useEffect, useState } from 'react'
+import { pickOfferAmount } from '../../shared/data/brokerageOffer'
 
 /**
  * Each product tab is its own screen, all in group 'home': one page in different states, so a tab switch keeps the
@@ -13456,7 +13474,7 @@ function FnoHome({ go }: { go: Go }) {
 }
 type HomeOptions = {
   equityHint?: boolean; scrollTo?: HomePart; product?: Product; segment?: Segment; picker?: 'equity' | 'commodities' }
-const home = (go: Go, scrollTo?: HomePart, options: HomeOptions = {}) => <Home scrollTo={scrollTo} equityHint={options.equityHint} product={options.product} segment={options.segment} picker={options.picker} onProduct={(product, segment) => go(tabScreen(product, segment))} onCommodity={() => go('fno-12')} onAsset={() => go('fno-21')} onExpiries={() => go('fno-38')} onHome={() => go('stocks-01')} onSearch={() => go('search-25')} onProfile={() => go('profile-01')} onWallet={() => go('deposit-01')} onDash={() => go('dash-02')} onUsStocks={() => go('stocks-09')} onOptions={() => go('search-26')} onFutures={() => go('search-27')} onChain={() => go('fno-17')} onHotPick={() => go('fno-96')} onScalper={() => openScalper(go)} onPositions={() => go('fno-48')} onKyc={() => go('kyc-01')} onActivate={() => go('kyc-17')} onExploreStocks={() => go('market-01')} />
+const home = (go: Go, scrollTo?: HomePart, options: HomeOptions = {}) => <Home scrollTo={scrollTo} equityHint={options.equityHint} product={options.product} segment={options.segment} picker={options.picker} onProduct={(product, segment) => go(tabScreen(product, segment))} onCommodity={() => go('fno-12')} onAsset={() => go('fno-21')} onExpiries={() => go('fno-38')} onHome={() => go('stocks-01')} onSearch={() => go('search-25')} onProfile={() => go('profile-01')} onWallet={() => go('deposit-01')} onDash={() => go('dash-02')} onUsStocks={() => go('stocks-09')} onOptions={() => go('search-26')} onFutures={() => go('search-27')} onChain={() => go('fno-17')} onHotPick={() => go('fno-96')} onScalper={() => openScalper(go)} onPositions={() => go('fno-48')} onKyc={() => go('kyc-01')} onActivate={() => go('kyc-17')} onExploreStocks={() => go('market-01')} onReturnOffer={() => { pickOfferAmount(undefined); go('deposit-28') }} />
 
 /** Market signals exploration (1 Dec): the Equity home with signals as a home rail (V1 / V2) or a Zing-style toast (V3). */
 const signalsHome = (go: Go, placement: SignalsPlacement, open?: string, expired?: boolean) => <SignalsHome placement={placement} open={open} expired={expired} onBuy={() => go('fno-25')} onProduct={(product, segment) => go(tabScreen(product, segment))} onCommodity={() => go('fno-12')} onAsset={() => go('fno-21')} onExpiries={() => go('fno-38')} onHome={() => go('stocks-01')} onSearch={() => go('search-25')} onProfile={() => go('profile-01')} onWallet={() => go('deposit-01')} onDash={() => go('dash-02')} onUsStocks={() => go('stocks-09')} onOptions={() => go('search-26')} onFutures={() => go('search-27')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onPositions={() => go('fno-48')} />
@@ -19476,7 +19494,8 @@ import { PnlHero, ProductTabsV2, ScrollTicker, TopBarV2 } from '../components/Ho
 import { KycCard, kycCardFor } from '../components/KycCard'
 import { useProductShot } from '../../../shared/productShot'
 import { KycBlockedSheet, type BlockedStep } from '../sheets/KycBlockedSheet'
-import { useFnoKyc, useInrJourney, useUserStatus } from '../../../shared/userStatus'
+import { useFnoKyc, useInrJourney, useReturnOffer, useUserStatus } from '../../../shared/userStatus'
+import { ReturnOfferCard } from '../components/ReturnOfferCard'
 import { BannerCarousel, ReferralBanner } from '../components/BannerCarousel'
 import referralBanner from '../assets/banners/referral.webp'
 import { TradingChart } from '../components/TradingChart'
@@ -19524,12 +19543,12 @@ type Props = {
   feedStart?: ReactNode; sheetOverride?: ReactNode; toastOverride?: ReactNode
   scrollTo?: HomePart; onHome: () => void; onSearch: () => void; onProfile: () => void; onWallet: () => void; onDash: () => void; onUsStocks?: () => void; onOptions: () => void; onFutures: () => void; onChain: () => void; onScalper: () => void; onPositions: () => void; /** A hot pick → the option chain with its contract selected. */ onHotPick?: () => void
   /** The KYC card: Start KYC → the KYC flow; Activate / Upload bank statement → F&O activation (share bank statement). */
-  onKyc?: () => void; onActivate?: () => void; /** The "can't activate yet" sheet's Explore stocks (prod: the Market tab). */ onExploreStocks?: () => void }
+  onKyc?: () => void; onActivate?: () => void; /** Returning user: Claim now on the welcome-back offer (Add money with it). */ onReturnOffer?: () => void; /** The "can't activate yet" sheet's Explore stocks (prod: the Market tab). */ onExploreStocks?: () => void }
 type Modal = { kind: 'detail'; title: string; contract?: Contract } | { kind: 'create' } | { kind: 'choice'; title: string; values: string[]; value: string; onPick: (v: string) => void } | { kind: 'picker'; segment: 'equity' | 'commodities' } | { kind: 'trend'; contract: ExpiringContract } | { kind: 'kycBlocked'; step: BlockedStep }
 
 
 /** fno-01 … 04 · one scrollable Equity home, with board frames for the lower sections. */
-export function Home({ equityHint, product = 'equity', segment = 'equity', picker, onProduct, onCommodity, onAsset, onExpiries, scrollTo = 'top', onHome, onSearch, onProfile, onWallet, onDash, onUsStocks, onOptions, onFutures, onChain, onScalper, onPositions, onHotPick, onKyc = () => {}, onActivate = () => {}, onExploreStocks = () => {}, feedStart, sheetOverride, toastOverride }: Props) {
+export function Home({ equityHint, product = 'equity', segment = 'equity', picker, onProduct, onCommodity, onAsset, onExpiries, scrollTo = 'top', onHome, onSearch, onProfile, onWallet, onDash, onUsStocks, onOptions, onFutures, onChain, onScalper, onPositions, onHotPick, onKyc = () => {}, onActivate = () => {}, onExploreStocks = () => {}, onReturnOffer, feedStart, sheetOverride, toastOverride }: Props) {
   const productShot = useProductShot()
   const userStatus = useUserStatus()
   const fnoKyc = useFnoKyc()
@@ -19653,10 +19672,14 @@ export function Home({ equityHint, product = 'equity', segment = 'equity', picke
   // without the data-fno marks (scrolling and measuring find the shown page only).
   // KYC or the tab's segment not done (User status → User account state / F&O & Commodities): a KYC card. Equity and
   // Commodities: in the hero, in the P&L's place (no P&L yet). Strategies (no hero): on top of its feed.
+  const returnOffer = useReturnOffer()
   const kycCard = (p: Product) => {
     const spec = kycCardFor(p, userStatus.kycStep, fnoKyc)
     // Not on the welcome's product shot (shared/productShot): it shows the P&L.
-    if (!spec || productShot) return null
+    if (productShot) return null
+    // Returning user (no F&O positions after the break): the welcome-back offer in the P&L's place, Equity and
+    // Commodities, until money is added (16 Dec, the user).
+    if (!spec) return returnOffer && onReturnOffer && p !== 'strategies' ? <ReturnOfferCard onClaim={onReturnOffer} /> : null
     // Prod (segment activation gate): F&O / Commodities open the activation sheet only once the stocks KYC is trade-ready;
     // before that the button opens the "can't activate yet" sheet, worded by the stocks KYC status.
     const step = userStatus.kycStep
@@ -49676,6 +49699,584 @@ export function emailSupport(subject: string) {
 }
 ```
 
+### `src/shared/ui/DepositRewardStory.copy.json`
+
+```json
+{
+  "story5.label": "Your KYC is complete. Free brokerage unlocked: add money to claim {amount} free brokerage, ₹0 brokerage on {count} orders.",
+  "story5.kyc": "KYC complete",
+  "story5.kycSub": "Your account is ready to trade",
+  "story5.unlocked": "Free brokerage unlocked",
+  "story5.unlockedSub": "Your welcome reward",
+  "story5.eyebrow": "Add {amount} to claim",
+  "claim.noun": "brokerage waiver",
+  "claim.ticketOffValue": "25%",
+  "claim.ticketOffLine1": "brokerage off",
+  "claim.ticketOffLine2": "on every order",
+  "claim.cta": "Claim now",
+  "back.label": "Welcome back. Free brokerage is on us: add {add} to claim a {amount} brokerage waiver, 25% off brokerage on every order.",
+  "back.eyebrow": "Welcome back · add {amount} to claim"
+}
+```
+
+### `src/shared/ui/DepositRewardStory.module.css`
+
+```css
+/*
+ * First-deposit offer V5, the reward story (DepositRewardStory.tsx): three scenes in one slot, as tall as the last one
+ * (the reward, with its button). Same light card as V3 / V4. Scenes 1 and 2 are centred, like title cards in a video.
+ * FLAG: hand-made banner, story bars, badge, gift, burst and ticket (no L3 promo banner). Tokens only; masks are alpha
+ * only (black is not a colour on screen).
+ */
+.card {
+  /* The accent the story is drawn in: success green, or gold (data-style="gold", Home → Reward card style). */
+  --fx: var(--l3-surface-accent-success-default);
+  --fx-light: var(--l3-surface-accent-success-light);
+  --fx-text: var(--l3-content-accent-success-default);
+  position: relative;
+  overflow: hidden;
+  padding: var(--l3-spacing-16);
+  border-radius: var(--l3-radius-16);
+  background:
+    radial-gradient(90% 120% at 100% 0%, var(--fx-light), transparent 70%),
+    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--l3-surface-accent-brand-light) 60%, transparent), transparent 70%),
+    var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light);
+}
+
+/* Story bars, top right; they fade once the story rests on the reward. */
+.bars {
+  position: absolute;
+  z-index: 2;
+  top: var(--l3-spacing-12);
+  right: var(--l3-spacing-16);
+  display: flex;
+  gap: var(--l3-spacing-04);
+  transition: opacity var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+
+.card[data-scene='2'] .bars {
+  opacity: 0;
+}
+
+.bar {
+  position: relative;
+  overflow: hidden;
+  width: var(--l3-spacing-16);
+  height: var(--l3-spacing-04);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-border-light);
+}
+
+.bar::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--fx-text);
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.bar[data-state='done']::after {
+  transform: none;
+}
+
+.bar[data-state='on']::after {
+  animation: barFill 2000ms linear forwards; /* = SCENE_MS */
+}
+
+/* One slot: every scene in the same cell, one shows at a time. */
+.stage {
+  display: grid;
+}
+
+.scene,
+.reward {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(var(--l3-spacing-16));
+  transition:
+    opacity var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    transform var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    visibility 0s linear var(--l3-motion-duration-medium);
+}
+
+.scene[data-past] {
+  transform: translateY(calc(-1 * var(--l3-spacing-16))) scale(0.96);
+}
+
+.scene[data-active],
+.reward[data-active] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate),
+    transform var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate);
+}
+
+/* Scenes 1 and 2: a title card. */
+.scene {
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+  align-items: center;
+  gap: var(--l3-spacing-04);
+  text-align: center;
+  cursor: pointer;
+}
+
+.badge,
+.gift {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--l3-spacing-64);
+  height: var(--l3-spacing-64);
+  margin-bottom: var(--l3-spacing-08);
+  border-radius: var(--l3-radius-full);
+}
+
+.badge {
+  background: var(--fx-text);
+  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
+}
+
+/* L3 icons stop at 24; the art scales the glyph up (FLAG: no larger icon size). */
+.badge > :first-child,
+.gift > :first-child {
+  transform: scale(1.4);
+}
+
+/* A ring that ripples out of the check. */
+.badge::after {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--fx-text);
+  border-radius: inherit;
+  content: '';
+  opacity: 0;
+}
+
+.gift {
+  border-radius: var(--l3-radius-16);
+  background: var(--fx);
+  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */ /* success green throughout the story (7 Dec, the user), like the KYC badge */
+}
+
+.title {
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-24);
+}
+
+.sub {
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-14);
+}
+
+.spark {
+  position: absolute;
+  color: var(--fx-text);
+  font: var(--l3-text-heading-14);
+  opacity: 0;
+}
+
+.spark[data-n='1'] { top: calc(var(--l3-spacing-08) * -1); right: calc(var(--l3-spacing-12) * -1); }
+.spark[data-n='2'] { bottom: 0; left: calc(var(--l3-spacing-16) * -1); font: var(--l3-text-heading-12); }
+.spark[data-n='3'] { top: 0; left: calc(var(--l3-spacing-12) * -1); font: var(--l3-text-description-10); }
+
+/* Scene 3: the reward (the V4 poster). */
+.reward {
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-16); /* 12 + 4 above Claim now (7 Dec, the user) */
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+}
+
+.text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-06);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--fx-text);
+  font: var(--l3-text-heading-12);
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.amount {
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-36);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.noun {
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-18);
+  white-space: nowrap;
+}
+
+.art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-right: var(--l3-spacing-08);
+  /* No block padding: the ticket fits within the text column's height, so it never makes the card taller (7 Dec, the user). */
+}
+
+.burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--l3-spacing-96) * 2);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -1) 0 0 calc(var(--l3-spacing-96) * -1);
+  border-radius: var(--l3-radius-full);
+  background: repeating-conic-gradient(var(--fx-light) 0 9deg, transparent 9deg 18deg);
+  -webkit-mask: radial-gradient(closest-side, black 30%, transparent);
+  mask: radial-gradient(closest-side, black 30%, transparent);
+  /* 8 Dec, the user: rays at half strength */
+  opacity: 0.5;
+}
+
+.ticket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* 6 more below (9 Dec, the user): the 25%'s line height leaves room above its digits, so equal padding looked top-heavy. */
+  padding: var(--l3-spacing-06) var(--l3-spacing-16) var(--l3-spacing-12);
+  border-radius: var(--l3-radius-12);
+  background: var(--fx);
+  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */ /* success green throughout the story (7 Dec, the user), like the KYC badge */
+  transform: rotate(-8deg);
+  -webkit-mask:
+    radial-gradient(circle var(--l3-spacing-06) at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-06) at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--l3-spacing-06) at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-06) at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
+}
+
+.ticketValue {
+  font: var(--l3-text-heading-28); /* a size down from 36, with label 10 under it: smaller ticket (7 Dec, the user) */
+}
+
+.ticketLabel {
+  font: var(--l3-text-label-10);
+  white-space: nowrap;
+}
+
+/* "on every order" 2 closer to the line above (9 Dec, the user). */
+.ticketLabel + .ticketLabel {
+  margin-top: calc(-1 * var(--l3-spacing-02));
+}
+
+/* ── Card style (Home → Reward card style). Green is the base above. ── */
+.card[data-style='gold'] {
+  --fx: var(--app-gold-fx);
+  --fx-light: var(--app-gold-wash);
+  --fx-text: var(--app-gold-text);
+  background:
+    radial-gradient(90% 120% at 100% 0%, var(--app-gold-wash), transparent 70%),
+    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--app-gold-fx) 14%, transparent), transparent 70%),
+    var(--l3-surface-primary);
+}
+
+/* Depth (Green · depth, Gold): the badge, gift and ticket get a bevelled edge (lit top, thick lower edge) and pressed-in
+   text; the badge and gift a soft shadow; the ticket an engraved frame. */
+.card:is([data-style='depth'], [data-style='gold']) :is(.badge, .gift, .ticket) {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent); /* the thick lower edge */
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed in */
+}
+
+.card:is([data-style='depth'], [data-style='gold']) :is(.badge, .gift) {
+  filter: drop-shadow(0 var(--l3-spacing-04) var(--l3-spacing-08) color-mix(in srgb, var(--l3-static-black) 22%, transparent));
+}
+
+.card:is([data-style='depth'], [data-style='gold']) .ticket {
+  outline: 1px solid color-mix(in srgb, var(--l3-static-black) 22%, transparent); /* 1px: the engraved frame */
+  outline-offset: calc(-1 * var(--l3-spacing-04));
+}
+
+/* Gold: metallic badge, gift and ticket with brushed lines and dark engraved ink. */
+.card[data-style='gold'] :is(.badge, .gift, .ticket) {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
+    var(--app-gold-metal);
+  color: var(--app-gold-ink);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 80%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--app-gold-edge) 60%, transparent); /* the thick lower edge */
+}
+
+.card[data-style='gold'] .ticket {
+  outline-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
+}
+
+.card[data-style='gold'] .burst {
+  background: repeating-conic-gradient(color-mix(in srgb, var(--app-gold-fx) 28%, transparent) 0 9deg, transparent 9deg 18deg);
+}
+
+/* ── Motion: each scene's art plays when it comes in. Held while covered; off with reduced motion. ── */
+.scene[data-active] .badge {
+  animation: pop var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) 150ms both;
+}
+
+.scene[data-active] .badge::after {
+  animation: ripple 900ms var(--l3-motion-easing-decelerate) 450ms;
+}
+
+.scene[data-active] .gift {
+  animation:
+    pop var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) 150ms both,
+    wiggle 600ms var(--l3-motion-easing-standard) 700ms 2;
+}
+
+.scene[data-active] .spark {
+  animation: twinkle 1200ms var(--l3-motion-easing-standard) 500ms infinite;
+}
+
+.scene[data-active] .spark[data-n='2'] { animation-delay: 800ms; }
+.scene[data-active] .spark[data-n='3'] { animation-delay: 1100ms; }
+
+.scene[data-active] .title,
+.scene[data-active] .sub {
+  animation: rise var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) 250ms both;
+}
+
+.scene[data-active] .sub { animation-delay: 350ms; }
+
+.reward[data-active] .ticket {
+  animation:
+    ticketIn var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) 300ms both,
+    ticketFloat 3200ms var(--l3-motion-easing-standard) 1100ms infinite alternate;
+}
+
+.reward[data-active] .burst {
+  animation: burstTurn 24s linear infinite;
+}
+
+@keyframes barFill {
+  to { transform: none; }
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.3); }
+}
+
+@keyframes ripple {
+  from { opacity: 0.6; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.8); }
+}
+
+@keyframes wiggle {
+  25% { transform: rotate(-10deg); }
+  75% { transform: rotate(10deg); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.7); }
+  50% { opacity: 1; transform: none; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(var(--l3-spacing-08)); }
+}
+
+@keyframes ticketIn {
+  from { opacity: 0; transform: scale(0.4) rotate(-30deg); }
+}
+
+@keyframes ticketFloat {
+  to { transform: translateY(calc(-1 * var(--l3-spacing-06))) rotate(-4deg); }
+}
+
+@keyframes burstTurn {
+  to { transform: rotate(1turn); }
+}
+
+.card:not([data-play]) *,
+.card:not([data-play]) *::after {
+  animation-play-state: paused;
+}
+
+/* Still (animated={false}: paused on Home, 7 Dec, the user — the takeover already plays the reveal): the final look,
+   as reduced motion shows it. */
+.card[data-still] .scene,
+.card[data-still] .reward,
+.card[data-still] .bars {
+  transition: none;
+}
+
+.card[data-still] *,
+.card[data-still] *::before,
+.card[data-still] *::after {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .reward,
+  .bars {
+    transition: none;
+  }
+
+  .card *,
+  .card *::after {
+    animation: none !important;
+  }
+}
+```
+
+### `src/shared/ui/DepositRewardStory.tsx`
+
+```tsx
+/**
+ * First-deposit offer, V5: the reward story (4 Dec, the user: "like a small animated video banner" that tells it as a
+ * story: KYC is done → you're now eligible for free brokerage → add money and claim ₹5,000 free brokerage). Pick V1–V5
+ * in the prototype settings (Home → First deposit offer).
+ *
+ * Plays once, like a short video, with story bars in the corner; a tap on a playing scene skips to the end:
+ *  1. KYC complete — a green check pops with a ripple: "Your account is ready to trade";
+ *  2. Free brokerage unlocked — a lime gift wiggles, sparkles around it: "Your welcome reward";
+ *  3. rests on the reward (the V4 poster): "Add ₹5,000 to claim" (7 Dec, the user: say how much) · ₹5,000 (counts up) / free brokerage, beside the ticket
+ *     "₹0 on 250 orders" on a turning burst, then Claim now (primary: it opens the claim sheet, no money moves yet).
+ * Each fact is said once, across the three scenes. Screen readers get the whole story once, as the banner's label.
+ * Reduced motion, or animated={false}: straight to scene 3, still.
+ * Paused on Home for now (7 Dec, the user): the full-page reward takeover already plays this reveal, so the banner shows
+ * only its final look (scene 3, no motion). The animation stays in the code: pass animated (the default) to bring it back.
+ * Shared (16 Dec): the Stocks home's first-deposit banner, and with `returning` the F&O home's welcome-back offer (same
+ * banner, its copy says welcome back; the user: "use the same banner design as the first one, just update the copy").
+ * FLAG: hand-made banner, story bars, badge, gift and ticket art — L3 has no promo banner or story progress.
+ */
+import { useEffect, useId, useState } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { msArrowForward, msCheck, msRedeem } from '@l3/icons/material'
+import { formatInr } from '../money'
+import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../data/brokerageOffer'
+import { useCountUp } from './useCountUp'
+import { makeCopy } from '../copy'
+import copy from './DepositRewardStory.copy.json'
+import styles from './DepositRewardStory.module.css'
+
+const t = makeCopy('depositRewardStory', copy)
+/** The reward card's look (Stocks home → Reward card style): flat green, green with depth, or gold. */
+export type RewardCardStyle = 'green' | 'depth' | 'gold'
+
+const inr = (n: number) => formatInr(n, { decimals: 0 })
+/** How long each scene shows (ms); the bars fill over it. */
+const SCENE_MS = 2000
+/** Scenes 1 and 2 play (one story bar each); scene 3 (the reward) is where it rests, and the bars fade. */
+const REWARD = 2
+
+
+export function DepositRewardStory({ onClaim, play = true, animated = true, cardStyle = 'green', returning = false }: {
+  /** Green, green with depth, or gold (Home → Reward card style, shared with the reward takeovers). */
+  cardStyle?: RewardCardStyle
+  /** Claim → the claim sheet over Home. */
+  onClaim: () => void
+  /** False while something covers Home (a sheet): the story waits, then plays once. */
+  play?: boolean
+  /** False: no story, no motion — the final look only (scene 3, the amount in full). */
+  animated?: boolean
+  /** A returning user (back after a break): the same banner, its words say welcome back. */
+  returning?: boolean
+}) {
+  const [started, setStarted] = useState(play)
+  useEffect(() => { if (play) setStarted(true) }, [play])
+  const [scene, setScene] = useState(animated ? 0 : REWARD)
+  useEffect(() => {
+    if (!started || !animated) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setScene(REWARD); return }
+    const timers = Array.from({ length: REWARD }, (_, i) => window.setTimeout(() => setScene((s) => Math.max(s, i + 1)), (i + 1) * SCENE_MS))
+    return () => timers.forEach(window.clearTimeout)
+  }, [started, animated])
+  const titleId = useId()
+  const free = freeBrokerageFor(offerDefault)
+  const orders = freeOrdersFor(offerDefault).toLocaleString('en-IN')
+  const counted = useCountUp(animated && started && scene === REWARD ? free : 0, 250)
+  const shown = animated ? counted : free
+  const skip = () => setScene(REWARD)
+  const frame = (i: number) => ({ 'data-active': scene === i || undefined, 'data-past': scene > i || undefined })
+
+  return (
+    <section className={styles.card} data-style={cardStyle} aria-label={returning ? t('back.label', { add: inr(offerDefault), amount: inr(free) }) : t('story5.label', { amount: inr(free), count: orders })} data-play={started || undefined} data-still={!animated || undefined} data-scene={scene}>
+      <span className={styles.bars} aria-hidden="true">
+        {Array.from({ length: REWARD }, (_, i) => (
+          <span key={i} className={styles.bar} data-state={scene > i ? 'done' : scene === i && started ? 'on' : undefined} />
+        ))}
+      </span>
+      <div className={styles.stage}>
+        {/* 1 · KYC complete */}
+        <div className={styles.scene} {...frame(0)} aria-hidden="true" onClick={skip}>
+          <span className={styles.badge}><Icon icon={msCheck} size={24} /></span>
+          <span className={styles.title}>{t('story5.kyc')}</span>
+          <span className={styles.sub}>{t('story5.kycSub')}</span>
+        </div>
+        {/* 2 · Unlocked */}
+        <div className={styles.scene} {...frame(1)} aria-hidden="true" onClick={skip}>
+          <span className={styles.gift}>
+            <Icon icon={msRedeem} size={24} />
+            <span className={styles.spark} data-n="1">✦</span>
+            <span className={styles.spark} data-n="2">✦</span>
+            <span className={styles.spark} data-n="3">✦</span>
+          </span>
+          <span className={styles.title}>{t('story5.unlocked')}</span>
+          <span className={styles.sub}>{t('story5.unlockedSub')}</span>
+        </div>
+        {/* 3 · The reward, where it rests */}
+        <div className={styles.reward} {...frame(REWARD)}>
+          <div className={styles.row}>
+            <div className={styles.text}>
+              <p className={styles.eyebrow} aria-hidden="true">{t(returning ? 'back.eyebrow' : 'story5.eyebrow', { amount: inr(offerDefault) })}</p>
+              <h2 id={titleId} className={styles.hero} aria-hidden="true">
+                <span className={styles.amount}>{inr(shown)}</span>
+                <span className={styles.noun}>{t('claim.noun')}</span>
+              </h2>
+            </div>
+            <div className={styles.art} aria-hidden="true">
+              <span className={styles.burst} />
+              <span className={styles.ticket}>
+                {/* 25% brokerage off (8 Dec, the user; was "₹0 · brokerage fee · on 250 orders"). */}
+                <span className={styles.ticketValue}>{t('claim.ticketOffValue')}</span>
+                <span className={styles.ticketLabel}>{t('claim.ticketOffLine1')}</span>
+                <span className={styles.ticketLabel}>{t('claim.ticketOffLine2')}</span>
+              </span>
+            </div>
+          </div>
+          <Button variant="primary" size="lg" fullWidth iconRight={<Icon icon={msArrowForward} size={20} />} onClick={onClaim}>
+            {t('claim.cta')}
+          </Button>
+        </div>
+      </div>
+    </section>
+  )
+}
+```
+
 ### `src/shared/ui/FloatingNav.module.css`
 
 ```css
@@ -52359,6 +52960,37 @@ export function useAutoSlide(count: number, { every = 3000, slideMs = 500, still
 }
 ```
 
+### `src/shared/ui/useCountUp.ts`
+
+```ts
+import { useEffect, useRef, useState } from 'react'
+
+/** Counts from where it is to `to` (ease-out, 700 ms), the first time after `delay` ms; jumps there with reduced motion. */
+export function useCountUp(to: number, delay = 0) {
+  const first = useRef(true)
+  const [shown, setShown] = useState(0)
+  const from = useRef(0)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { from.current = to; setShown(to); return }
+    // The delay is for the first real count (not the ₹0 held while the card is covered).
+    const start = performance.now() + (first.current && to > 0 ? delay : 0)
+    if (to > 0) first.current = false
+    const begin = from.current
+    let frame = 0
+    const tick = (now: number) => {
+      const p = Math.max(0, Math.min(1, (now - start) / 700))
+      const value = Math.round(begin + (to - begin) * (1 - (1 - p) ** 3))
+      from.current = value
+      setShown(value)
+      if (p < 1) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [to])
+  return shown
+}
+```
+
 ### `src/shared/ui/useSwipeBetween.ts`
 
 ```ts
@@ -52723,7 +53355,7 @@ export const userStatusOptions: FlowOption[] = [
     picker: 'toggle',
     values: [{ value: 'off', label: 'No' }, { value: 'on', label: 'Back after a week or more' }],
     default: 'off',
-    floatOn: [...DEPOSIT_SCREENS, 'stocks-01', 'stocks-12', 'stocks-53'],
+    floatOn: [...DEPOSIT_SCREENS, 'stocks-01', 'stocks-12', 'stocks-53', 'fno-01', 'fno-08'],
   },
   {
     // F&O and Commodities activation, after the Lemonn KYC (4 Dec, the user: prod's FnoKycStatus / McxKycStatus). F&O home
@@ -52892,11 +53524,11 @@ export const useBrokerageCredits = () => brokerageCreditsFor(useInrJourney(), us
 export const useReturningUser = () => useStatus('returning') === 'on'
 export const setReturningUser = (on: boolean) => { returnClaimed = false; setFlowOption(USER_STATUS, 'returning', option('returning').default, on ? 'on' : 'off') }
 
-/** The welcome-back offer was claimed: money added after returning (the deposit's Money added). The home's gold pill and
- *  the takeover stop. Reset when Returning user goes off (or stocks-53 opens). */
+/** The welcome-back offer was claimed: money added after returning (the deposit's Money added). The Stocks home's
+ *  takeover and the F&O home's offer card stop. Reset when Returning user goes off (or stocks-53 opens). */
 let returnClaimed = false
 export const markReturnClaimed = () => { returnClaimed = true }
-/** A returning user who hasn't added money since coming back: the offer still stands (pill, takeover). */
+/** A returning user who hasn't added money since coming back: the offer still stands (takeover, F&O offer card). */
 export function useReturnOffer() {
   const on = useReturningUser()
   if (!on) returnClaimed = false

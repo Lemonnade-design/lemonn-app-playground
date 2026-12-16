@@ -83239,7 +83239,7 @@ export const userStatusOptions: FlowOption[] = [
     picker: 'toggle',
     values: [{ value: 'off', label: 'No' }, { value: 'on', label: 'Back after a week or more' }],
     default: 'off',
-    floatOn: [...DEPOSIT_SCREENS, 'stocks-01', 'stocks-12', 'stocks-53'],
+    floatOn: [...DEPOSIT_SCREENS, 'stocks-01', 'stocks-12', 'stocks-53', 'fno-01', 'fno-08'],
   },
   {
     // F&O and Commodities activation, after the Lemonn KYC (4 Dec, the user: prod's FnoKycStatus / McxKycStatus). F&O home
@@ -83408,11 +83408,11 @@ export const useBrokerageCredits = () => brokerageCreditsFor(useInrJourney(), us
 export const useReturningUser = () => useStatus('returning') === 'on'
 export const setReturningUser = (on: boolean) => { returnClaimed = false; setFlowOption(USER_STATUS, 'returning', option('returning').default, on ? 'on' : 'off') }
 
-/** The welcome-back offer was claimed: money added after returning (the deposit's Money added). The home's gold pill and
- *  the takeover stop. Reset when Returning user goes off (or stocks-53 opens). */
+/** The welcome-back offer was claimed: money added after returning (the deposit's Money added). The Stocks home's
+ *  takeover and the F&O home's offer card stop. Reset when Returning user goes off (or stocks-53 opens). */
 let returnClaimed = false
 export const markReturnClaimed = () => { returnClaimed = true }
-/** A returning user who hasn't added money since coming back: the offer still stands (pill, takeover). */
+/** A returning user who hasn't added money since coming back: the offer still stands (takeover, F&O offer card). */
 export function useReturnOffer() {
   const on = useReturningUser()
   if (!on) returnClaimed = false

@@ -1019,6 +1019,7 @@
     "src/flows/fno/components/Overview.tsx",
     "src/flows/fno/components/PositionOverlay.module.css",
     "src/flows/fno/components/PositionOverlay.tsx",
+    "src/flows/fno/components/ReturnOfferCard.tsx",
     "src/flows/fno/components/TopBarHide.module.css",
     "src/flows/fno/components/TradingChart.tsx",
     "src/flows/fno/components/TradingPane.module.css",
@@ -1126,6 +1127,9 @@
     "src/shared/productShot.tsx",
     "src/shared/prototype.ts",
     "src/shared/support.ts",
+    "src/shared/ui/DepositRewardStory.copy.json",
+    "src/shared/ui/DepositRewardStory.module.css",
+    "src/shared/ui/DepositRewardStory.tsx",
     "src/shared/ui/FloatingNav.module.css",
     "src/shared/ui/FloatingNav.tsx",
     "src/shared/ui/IlliquidSheet.module.css",
@@ -1170,6 +1174,7 @@
     "src/shared/ui/dash/assets/orb-fill.svg",
     "src/shared/ui/dash/assets/orb-ring.svg",
     "src/shared/ui/useAutoSlide.ts",
+    "src/shared/ui/useCountUp.ts",
     "src/shared/ui/useSwipeBetween.ts",
     "src/shared/userStatus.ts"
   ]

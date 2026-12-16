@@ -1008,6 +1008,8 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 16 Dec: stocks-53 (returning user) only: confetti (components/RewardConfetti) fires from behind the ticket as the stamp lands, simulated with real physics: a fast upward burst that air drag stops within a fraction of a second, then gravity with a slow terminal fall, paper flutter (side-to-side sway, flipping over) and spin that slows down; 56 pieces (rectangles, strips, dots), 2.2–3.2 s. None on stocks-12; none with reduced motion.
 - 16 Dec: User status → Returning user drives the welcome-back copy: stocks-53 turns it on as it opens (stocks-12 off), so the deposit after it ends on "Welcome back reward"; with it on, stocks-01's takeover and waiver celebration use the welcome-back copy too.
 - 16 Dec: Returning user on the home: they count as a trading user (KYC done, money, trades: the P&L and holdings show, never the first-deposit banner, whatever the ₹ wallet pick); the full-screen welcome-back takeover is the offer, and the top bar gets prod's gold "₹0 Brokerage" pill (SubscriptionHeaderPill, zero brokerage: gold edge, warm fill, left of search; "Welcome back" → "Free brokerage" → "Claim now →", all in gold, one sliding into the next, the pill one size) until they add money; a tap opens the takeover again. Money added after returning ends it (pill and takeover gone) until Returning user is switched off and on again or stocks-53 opens.
+- 16 Dec: Returning user: the gold "₹0 Brokerage" pill is gone from the home's top bar (the user: they may hold stocks here, so the home keeps their P&L; the full-screen welcome-back takeover stays). The offer's lasting entry point is now the F&O home's hero (fno README).
+- 16 Dec: The first-deposit banner (V5 · Reward story) moved to shared/ui/DepositRewardStory (with its copy) so the F&O home can show it for a returning user; unchanged here.
 
 
 ## Source — this flow
@@ -28934,556 +28936,6 @@ export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold', retur
 }
 ```
 
-### `src/flows/stocks/components/DepositRewardStory.module.css`
-
-```css
-/*
- * First-deposit offer V5, the reward story (DepositRewardStory.tsx): three scenes in one slot, as tall as the last one
- * (the reward, with its button). Same light card as V3 / V4. Scenes 1 and 2 are centred, like title cards in a video.
- * FLAG: hand-made banner, story bars, badge, gift, burst and ticket (no L3 promo banner). Tokens only; masks are alpha
- * only (black is not a colour on screen).
- */
-.card {
-  /* The accent the story is drawn in: success green, or gold (data-style="gold", Home → Reward card style). */
-  --fx: var(--l3-surface-accent-success-default);
-  --fx-light: var(--l3-surface-accent-success-light);
-  --fx-text: var(--l3-content-accent-success-default);
-  position: relative;
-  overflow: hidden;
-  padding: var(--l3-spacing-16);
-  border-radius: var(--l3-radius-16);
-  background:
-    radial-gradient(90% 120% at 100% 0%, var(--fx-light), transparent 70%),
-    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--l3-surface-accent-brand-light) 60%, transparent), transparent 70%),
-    var(--l3-surface-primary);
-  box-shadow: inset 0 0 0 1px var(--l3-border-light);
-}
-
-/* Story bars, top right; they fade once the story rests on the reward. */
-.bars {
-  position: absolute;
-  z-index: 2;
-  top: var(--l3-spacing-12);
-  right: var(--l3-spacing-16);
-  display: flex;
-  gap: var(--l3-spacing-04);
-  transition: opacity var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
-}
-
-.card[data-scene='2'] .bars {
-  opacity: 0;
-}
-
-.bar {
-  position: relative;
-  overflow: hidden;
-  width: var(--l3-spacing-16);
-  height: var(--l3-spacing-04);
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-border-light);
-}
-
-.bar::after {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--fx-text);
-  content: '';
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-.bar[data-state='done']::after {
-  transform: none;
-}
-
-.bar[data-state='on']::after {
-  animation: barFill 2000ms linear forwards; /* = SCENE_MS */
-}
-
-/* One slot: every scene in the same cell, one shows at a time. */
-.stage {
-  display: grid;
-}
-
-.scene,
-.reward {
-  grid-area: 1 / 1;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(var(--l3-spacing-16));
-  transition:
-    opacity var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
-    transform var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
-    visibility 0s linear var(--l3-motion-duration-medium);
-}
-
-.scene[data-past] {
-  transform: translateY(calc(-1 * var(--l3-spacing-16))) scale(0.96);
-}
-
-.scene[data-active],
-.reward[data-active] {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition:
-    opacity var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate),
-    transform var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate);
-}
-
-/* Scenes 1 and 2: a title card. */
-.scene {
-  display: flex;
-  flex-direction: column;
-  align-self: center;
-  align-items: center;
-  gap: var(--l3-spacing-04);
-  text-align: center;
-  cursor: pointer;
-}
-
-.badge,
-.gift {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: var(--l3-spacing-64);
-  height: var(--l3-spacing-64);
-  margin-bottom: var(--l3-spacing-08);
-  border-radius: var(--l3-radius-full);
-}
-
-.badge {
-  background: var(--fx-text);
-  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
-}
-
-/* L3 icons stop at 24; the art scales the glyph up (FLAG: no larger icon size). */
-.badge > :first-child,
-.gift > :first-child {
-  transform: scale(1.4);
-}
-
-/* A ring that ripples out of the check. */
-.badge::after {
-  position: absolute;
-  inset: 0;
-  border: 2px solid var(--fx-text);
-  border-radius: inherit;
-  content: '';
-  opacity: 0;
-}
-
-.gift {
-  border-radius: var(--l3-radius-16);
-  background: var(--fx);
-  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */ /* success green throughout the story (7 Dec, the user), like the KYC badge */
-}
-
-.title {
-  color: var(--l3-content-primary);
-  font: var(--l3-text-heading-24);
-}
-
-.sub {
-  color: var(--l3-content-secondary);
-  font: var(--l3-text-description-14);
-}
-
-.spark {
-  position: absolute;
-  color: var(--fx-text);
-  font: var(--l3-text-heading-14);
-  opacity: 0;
-}
-
-.spark[data-n='1'] { top: calc(var(--l3-spacing-08) * -1); right: calc(var(--l3-spacing-12) * -1); }
-.spark[data-n='2'] { bottom: 0; left: calc(var(--l3-spacing-16) * -1); font: var(--l3-text-heading-12); }
-.spark[data-n='3'] { top: 0; left: calc(var(--l3-spacing-12) * -1); font: var(--l3-text-description-10); }
-
-/* Scene 3: the reward (the V4 poster). */
-.reward {
-  display: flex;
-  flex-direction: column;
-  gap: var(--l3-spacing-16); /* 12 + 4 above Claim now (7 Dec, the user) */
-}
-
-.row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: var(--l3-spacing-08);
-}
-
-.text {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--l3-spacing-06);
-}
-
-.eyebrow {
-  margin: 0;
-  color: var(--fx-text);
-  font: var(--l3-text-heading-12);
-}
-
-.hero {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-}
-
-.amount {
-  color: var(--l3-content-primary);
-  font: var(--l3-text-heading-36);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.noun {
-  color: var(--l3-content-primary);
-  font: var(--l3-text-heading-18);
-  white-space: nowrap;
-}
-
-.art {
-  position: relative;
-  display: grid;
-  place-items: center;
-  margin-right: var(--l3-spacing-08);
-  /* No block padding: the ticket fits within the text column's height, so it never makes the card taller (7 Dec, the user). */
-}
-
-.burst {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: calc(var(--l3-spacing-96) * 2);
-  aspect-ratio: 1;
-  margin: calc(var(--l3-spacing-96) * -1) 0 0 calc(var(--l3-spacing-96) * -1);
-  border-radius: var(--l3-radius-full);
-  background: repeating-conic-gradient(var(--fx-light) 0 9deg, transparent 9deg 18deg);
-  -webkit-mask: radial-gradient(closest-side, black 30%, transparent);
-  mask: radial-gradient(closest-side, black 30%, transparent);
-  /* 8 Dec, the user: rays at half strength */
-  opacity: 0.5;
-}
-
-.ticket {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  /* 6 more below (9 Dec, the user): the 25%'s line height leaves room above its digits, so equal padding looked top-heavy. */
-  padding: var(--l3-spacing-06) var(--l3-spacing-16) var(--l3-spacing-12);
-  border-radius: var(--l3-radius-12);
-  background: var(--fx);
-  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */ /* success green throughout the story (7 Dec, the user), like the KYC badge */
-  transform: rotate(-8deg);
-  -webkit-mask:
-    radial-gradient(circle var(--l3-spacing-06) at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--l3-spacing-06) at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
-  mask:
-    radial-gradient(circle var(--l3-spacing-06) at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--l3-spacing-06) at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
-}
-
-.ticketValue {
-  font: var(--l3-text-heading-28); /* a size down from 36, with label 10 under it: smaller ticket (7 Dec, the user) */
-}
-
-.ticketLabel {
-  font: var(--l3-text-label-10);
-  white-space: nowrap;
-}
-
-/* "on every order" 2 closer to the line above (9 Dec, the user). */
-.ticketLabel + .ticketLabel {
-  margin-top: calc(-1 * var(--l3-spacing-02));
-}
-
-/* ── Card style (Home → Reward card style). Green is the base above. ── */
-.card[data-style='gold'] {
-  --fx: var(--app-gold-fx);
-  --fx-light: var(--app-gold-wash);
-  --fx-text: var(--app-gold-text);
-  background:
-    radial-gradient(90% 120% at 100% 0%, var(--app-gold-wash), transparent 70%),
-    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--app-gold-fx) 14%, transparent), transparent 70%),
-    var(--l3-surface-primary);
-}
-
-/* Depth (Green · depth, Gold): the badge, gift and ticket get a bevelled edge (lit top, thick lower edge) and pressed-in
-   text; the badge and gift a soft shadow; the ticket an engraved frame. */
-.card:is([data-style='depth'], [data-style='gold']) :is(.badge, .gift, .ticket) {
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
-    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent); /* the thick lower edge */
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed in */
-}
-
-.card:is([data-style='depth'], [data-style='gold']) :is(.badge, .gift) {
-  filter: drop-shadow(0 var(--l3-spacing-04) var(--l3-spacing-08) color-mix(in srgb, var(--l3-static-black) 22%, transparent));
-}
-
-.card:is([data-style='depth'], [data-style='gold']) .ticket {
-  outline: 1px solid color-mix(in srgb, var(--l3-static-black) 22%, transparent); /* 1px: the engraved frame */
-  outline-offset: calc(-1 * var(--l3-spacing-04));
-}
-
-/* Gold: metallic badge, gift and ticket with brushed lines and dark engraved ink. */
-.card[data-style='gold'] :is(.badge, .gift, .ticket) {
-  background:
-    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
-    var(--app-gold-metal);
-  color: var(--app-gold-ink);
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 80%, transparent), /* 1px hairline: the lit top edge */
-    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--app-gold-edge) 60%, transparent); /* the thick lower edge */
-}
-
-.card[data-style='gold'] .ticket {
-  outline-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
-}
-
-.card[data-style='gold'] .burst {
-  background: repeating-conic-gradient(color-mix(in srgb, var(--app-gold-fx) 28%, transparent) 0 9deg, transparent 9deg 18deg);
-}
-
-/* ── Motion: each scene's art plays when it comes in. Held while covered; off with reduced motion. ── */
-.scene[data-active] .badge {
-  animation: pop var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) 150ms both;
-}
-
-.scene[data-active] .badge::after {
-  animation: ripple 900ms var(--l3-motion-easing-decelerate) 450ms;
-}
-
-.scene[data-active] .gift {
-  animation:
-    pop var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) 150ms both,
-    wiggle 600ms var(--l3-motion-easing-standard) 700ms 2;
-}
-
-.scene[data-active] .spark {
-  animation: twinkle 1200ms var(--l3-motion-easing-standard) 500ms infinite;
-}
-
-.scene[data-active] .spark[data-n='2'] { animation-delay: 800ms; }
-.scene[data-active] .spark[data-n='3'] { animation-delay: 1100ms; }
-
-.scene[data-active] .title,
-.scene[data-active] .sub {
-  animation: rise var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) 250ms both;
-}
-
-.scene[data-active] .sub { animation-delay: 350ms; }
-
-.reward[data-active] .ticket {
-  animation:
-    ticketIn var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) 300ms both,
-    ticketFloat 3200ms var(--l3-motion-easing-standard) 1100ms infinite alternate;
-}
-
-.reward[data-active] .burst {
-  animation: burstTurn 24s linear infinite;
-}
-
-@keyframes barFill {
-  to { transform: none; }
-}
-
-@keyframes pop {
-  from { opacity: 0; transform: scale(0.3); }
-}
-
-@keyframes ripple {
-  from { opacity: 0.6; transform: scale(1); }
-  to { opacity: 0; transform: scale(1.8); }
-}
-
-@keyframes wiggle {
-  25% { transform: rotate(-10deg); }
-  75% { transform: rotate(10deg); }
-}
-
-@keyframes twinkle {
-  0%, 100% { opacity: 0.2; transform: scale(0.7); }
-  50% { opacity: 1; transform: none; }
-}
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(var(--l3-spacing-08)); }
-}
-
-@keyframes ticketIn {
-  from { opacity: 0; transform: scale(0.4) rotate(-30deg); }
-}
-
-@keyframes ticketFloat {
-  to { transform: translateY(calc(-1 * var(--l3-spacing-06))) rotate(-4deg); }
-}
-
-@keyframes burstTurn {
-  to { transform: rotate(1turn); }
-}
-
-.card:not([data-play]) *,
-.card:not([data-play]) *::after {
-  animation-play-state: paused;
-}
-
-/* Still (animated={false}: paused on Home, 7 Dec, the user — the takeover already plays the reveal): the final look,
-   as reduced motion shows it. */
-.card[data-still] .scene,
-.card[data-still] .reward,
-.card[data-still] .bars {
-  transition: none;
-}
-
-.card[data-still] *,
-.card[data-still] *::before,
-.card[data-still] *::after {
-  animation: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scene,
-  .reward,
-  .bars {
-    transition: none;
-  }
-
-  .card *,
-  .card *::after {
-    animation: none !important;
-  }
-}
-```
-
-### `src/flows/stocks/components/DepositRewardStory.tsx`
-
-```tsx
-/**
- * First-deposit offer, V5: the reward story (4 Dec, the user: "like a small animated video banner" that tells it as a
- * story: KYC is done → you're now eligible for free brokerage → add money and claim ₹5,000 free brokerage). Pick V1–V5
- * in the prototype settings (Home → First deposit offer).
- *
- * Plays once, like a short video, with story bars in the corner; a tap on a playing scene skips to the end:
- *  1. KYC complete — a green check pops with a ripple: "Your account is ready to trade";
- *  2. Free brokerage unlocked — a lime gift wiggles, sparkles around it: "Your welcome reward";
- *  3. rests on the reward (the V4 poster): "Add ₹5,000 to claim" (7 Dec, the user: say how much) · ₹5,000 (counts up) / free brokerage, beside the ticket
- *     "₹0 on 250 orders" on a turning burst, then Claim now (primary: it opens the claim sheet, no money moves yet).
- * Each fact is said once, across the three scenes. Screen readers get the whole story once, as the banner's label.
- * Reduced motion, or animated={false}: straight to scene 3, still.
- * Paused on Home for now (7 Dec, the user): the full-page reward takeover already plays this reveal, so the banner shows
- * only its final look (scene 3, no motion). The animation stays in the code: pass animated (the default) to bring it back.
- * FLAG: hand-made banner, story bars, badge, gift and ticket art — L3 has no promo banner or story progress.
- */
-import { useEffect, useId, useState } from 'react'
-import { Button } from '@l3/components/Button'
-import { Icon } from '@l3/components/Icon'
-import { msArrowForward, msCheck, msRedeem } from '@l3/icons/material'
-import { formatInr } from '../../../shared/money'
-import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
-import { useCountUp } from './useCountUp'
-import { t } from '../copy'
-import type { RewardCardStyle } from './rewardCardStyle'
-import styles from './DepositRewardStory.module.css'
-
-const inr = (n: number) => formatInr(n, { decimals: 0 })
-/** How long each scene shows (ms); the bars fill over it. */
-const SCENE_MS = 2000
-/** Scenes 1 and 2 play (one story bar each); scene 3 (the reward) is where it rests, and the bars fade. */
-const REWARD = 2
-
-
-export function DepositRewardStory({ onClaim, play = true, animated = true, cardStyle = 'green' }: {
-  /** Green, green with depth, or gold (Home → Reward card style, shared with the reward takeovers). */
-  cardStyle?: RewardCardStyle
-  /** Claim → the claim sheet over Home. */
-  onClaim: () => void
-  /** False while something covers Home (a sheet): the story waits, then plays once. */
-  play?: boolean
-  /** False: no story, no motion — the final look only (scene 3, the amount in full). */
-  animated?: boolean
-}) {
-  const [started, setStarted] = useState(play)
-  useEffect(() => { if (play) setStarted(true) }, [play])
-  const [scene, setScene] = useState(animated ? 0 : REWARD)
-  useEffect(() => {
-    if (!started || !animated) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setScene(REWARD); return }
-    const timers = Array.from({ length: REWARD }, (_, i) => window.setTimeout(() => setScene((s) => Math.max(s, i + 1)), (i + 1) * SCENE_MS))
-    return () => timers.forEach(window.clearTimeout)
-  }, [started, animated])
-  const titleId = useId()
-  const free = freeBrokerageFor(offerDefault)
-  const orders = freeOrdersFor(offerDefault).toLocaleString('en-IN')
-  const counted = useCountUp(animated && started && scene === REWARD ? free : 0, 250)
-  const shown = animated ? counted : free
-  const skip = () => setScene(REWARD)
-  const frame = (i: number) => ({ 'data-active': scene === i || undefined, 'data-past': scene > i || undefined })
-
-  return (
-    <section className={styles.card} data-style={cardStyle} aria-label={t('story5.label', { amount: inr(free), count: orders })} data-play={started || undefined} data-still={!animated || undefined} data-scene={scene}>
-      <span className={styles.bars} aria-hidden="true">
-        {Array.from({ length: REWARD }, (_, i) => (
-          <span key={i} className={styles.bar} data-state={scene > i ? 'done' : scene === i && started ? 'on' : undefined} />
-        ))}
-      </span>
-      <div className={styles.stage}>
-        {/* 1 · KYC complete */}
-        <div className={styles.scene} {...frame(0)} aria-hidden="true" onClick={skip}>
-          <span className={styles.badge}><Icon icon={msCheck} size={24} /></span>
-          <span className={styles.title}>{t('story5.kyc')}</span>
-          <span className={styles.sub}>{t('story5.kycSub')}</span>
-        </div>
-        {/* 2 · Unlocked */}
-        <div className={styles.scene} {...frame(1)} aria-hidden="true" onClick={skip}>
-          <span className={styles.gift}>
-            <Icon icon={msRedeem} size={24} />
-            <span className={styles.spark} data-n="1">✦</span>
-            <span className={styles.spark} data-n="2">✦</span>
-            <span className={styles.spark} data-n="3">✦</span>
-          </span>
-          <span className={styles.title}>{t('story5.unlocked')}</span>
-          <span className={styles.sub}>{t('story5.unlockedSub')}</span>
-        </div>
-        {/* 3 · The reward, where it rests */}
-        <div className={styles.reward} {...frame(REWARD)}>
-          <div className={styles.row}>
-            <div className={styles.text}>
-              <p className={styles.eyebrow} aria-hidden="true">{t('story5.eyebrow', { amount: inr(offerDefault) })}</p>
-              <h2 id={titleId} className={styles.hero} aria-hidden="true">
-                <span className={styles.amount}>{inr(shown)}</span>
-                <span className={styles.noun}>{t('claim.noun')}</span>
-              </h2>
-            </div>
-            <div className={styles.art} aria-hidden="true">
-              <span className={styles.burst} />
-              <span className={styles.ticket}>
-                {/* 25% brokerage off (8 Dec, the user; was "₹0 · brokerage fee · on 250 orders"). */}
-                <span className={styles.ticketValue}>{t('claim.ticketOffValue')}</span>
-                <span className={styles.ticketLabel}>{t('claim.ticketOffLine1')}</span>
-                <span className={styles.ticketLabel}>{t('claim.ticketOffLine2')}</span>
-              </span>
-            </div>
-          </div>
-          <Button variant="primary" size="lg" fullWidth iconRight={<Icon icon={msArrowForward} size={20} />} onClick={onClaim}>
-            {t('claim.cta')}
-          </Button>
-        </div>
-      </div>
-    </section>
-  )
-}
-```
-
 ### `src/flows/stocks/components/Discover.tsx`
 
 ```tsx
@@ -34501,8 +33953,6 @@ type TopBarProps = {
   scrolled?: boolean
   /** After the wallet: the IND / US switch of home versions V5, V12 (components/homeVersions.ts). */
   end?: ReactNode
-  /** Just left of search (the returning user's gold pill, 16 Dec). */
-  beforeSearch?: ReactNode
   /** After the profile: V12's IND / US switch (components/homeVersions.ts). */
   start?: ReactNode
   /**
@@ -34523,7 +33973,7 @@ type TopBarProps = {
  * is entered from the F&O home only — 2026-11-01.)
  * The bar sits on the summary area's grey; the pill and the wallet are on surface/default.
  */
-export function TopBar({ initials, onProfile, onSearch, onWallet, scrolled = false, end, start, beforeSearch, market, placeholder = t('search.placeholder'), compactSearch = false }: TopBarProps) {
+export function TopBar({ initials, onProfile, onSearch, onWallet, scrolled = false, end, start, market, placeholder = t('search.placeholder'), compactSearch = false }: TopBarProps) {
   return (
     <header className={styles.bar} data-scrolled={scrolled || undefined}>
       <button type="button" className={styles.profile} aria-label={t('top.profile')} onClick={onProfile}>
@@ -34545,13 +33995,11 @@ export function TopBar({ initials, onProfile, onSearch, onWallet, scrolled = fal
       {compactSearch ? (
         <>
           <span className={styles.gap} aria-hidden="true" />
-          {beforeSearch}
           {/* The same search and wallet as every navbar tab's top bar (shared/ui/TopBarAction). */}
           <SearchWalletActions searchLabel={placeholder} walletLabel={t('top.wallet')} onSearch={() => onSearch?.()} onWallet={() => onWallet?.()} />
         </>
       ) : (
         <>
-          {beforeSearch}
           <button type="button" className={styles.search} onClick={onSearch}>
             <Icon icon={msSearch} size={20} />
             <span className={styles.placeholder}>{placeholder}</span>
@@ -35097,122 +34545,6 @@ export function UsIntroStory({ onView, onClose }: { onView: () => void; onClose:
       <span className={styles.caption} key={act}>{t(CAPTIONS[act])}</span>
 
       <Button variant="secondary" size="lg" fullWidth onClick={onView}>{t('switchGuide.cta')}</Button>
-    </span>
-  )
-}
-```
-
-### `src/flows/stocks/components/ZeroBrokeragePill.module.css`
-
-```css
-/* ZeroBrokeragePill: prod's zero-brokerage header pill (32 high; a gold edge, darker brown → bright gold; a warm cream
-   fill in light, a near-black gold in dark; gold words, darker brown at the top to bright gold). */
-.slot { flex: none; display: inline-flex; }
-.pill {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: calc(var(--l3-spacing-80) + var(--l3-spacing-08));
-  height: var(--l3-spacing-32);
-  padding: 0 var(--l3-spacing-12);
-  border: 1px solid transparent;
-  border-radius: var(--l3-radius-full);
-  background: var(--app-zero-pill-fill) padding-box, var(--app-zero-pill-edge) border-box;
-  color: var(--l3-content-primary);
-  font: var(--l3-text-label-12);
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
-}
-.pill:active { transform: scale(var(--l3-motion-scale-press-default)); }
-
-/* Both lines in one cell (the pill keeps the width of the longer one). The shown line is in place; the other waits below,
-   faded and a touch blurred; leaving, a line slides up and out (prod's Apple-like curve). */
-.lines { display: grid; overflow: hidden; }
-.line {
-  grid-area: 1 / 1;
-  justify-self: center;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--l3-spacing-02);
-  opacity: 0;
-  filter: blur(2px);
-  transform: translateY(70%) scale(0.96);
-  transition:
-    opacity 450ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 600ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 450ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.line[data-state='on'] { opacity: 1; filter: none; transform: none; transition-delay: 40ms; }
-.line[data-state='out'] { transform: translateY(-70%) scale(0.96); }
-.line[data-state='wait'] { transition: none; }
-
-.gold {
-  font-weight: 800;
-  background: var(--app-zero-pill-ink);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* The arrow can't take the text's gradient (an icon): the gold words' middle tone. */
-.arrow { color: var(--app-gold-text); }
-
-@media (prefers-reduced-motion: reduce) {
-  .line { transition: none; }
-}
-```
-
-### `src/flows/stocks/components/ZeroBrokeragePill.tsx`
-
-```tsx
-/**
- * The gold "₹0 Brokerage" pill in the home's top bar (16 Dec, the user: "check the dev code for the action bar of the home
- * screen: there is a golden pill for the zero-brokerage state"). From prod's SubscriptionHeaderPill (zero-brokerage,
- * not active): a capsule with a gold gradient edge and a warm fill, its words in gold, cycling. Prod: "₹0 Brokerage" →
- * "with" → the plan name. Here, for a returning user until they add money, left of search: "Welcome back" → "Free
- * brokerage" (gold) → "Claim now →" (16 Dec, the user: the returning user's own copy, all in gold); a tap opens the
- * full-screen welcome-back offer again (the entry point if they skipped it).
- * FLAG: hand-made (no L3 pill with a gradient edge); colours from the honey hue ramp.
- */
-import { useEffect, useState } from 'react'
-import { Icon } from '@l3/components/Icon'
-import { msArrowForward } from '@l3/icons/material'
-import { t } from '../copy'
-import styles from './ZeroBrokeragePill.module.css'
-
-/** How long each line stays, ms (prod: ~2.8 s hold, 0.4 s fade). */
-const HOLD = [2000, 2400, 2400]
-
-export function ZeroBrokeragePill({ onOpen }: { /** Opens the full-screen offer. */ onOpen: () => void }) {
-  const [phase, setPhase] = useState(0)
-  // The line that just left: it slides up and out, then waits below again (no motion) for its next turn.
-  const [leaving, setLeaving] = useState<number | null>(null)
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const id = window.setTimeout(() => { setLeaving(phase); setPhase((p) => (p + 1) % HOLD.length) }, HOLD[phase])
-    return () => window.clearTimeout(id)
-  }, [phase])
-  useEffect(() => {
-    if (leaving === null) return
-    const id = window.setTimeout(() => setLeaving(null), 700)
-    return () => window.clearTimeout(id)
-  }, [leaving])
-  const state = (i: number) => (i === phase ? 'on' : i === leaving ? 'out' : 'wait')
-  return (
-    // In a span: the home's hero-top rule greys every top-bar button after the first (Home.module.css).
-    <span className={styles.slot}>
-    <button type="button" className={styles.pill} onClick={onOpen} aria-label={t('zeroPill.label')}>
-      {/* Both lines sit in one grid cell, so the pill is as wide as the longer one and never changes size; the one
-          leaving slides up and fades as the next rises in from below (16 Dec, the user: "animated, not sudden"). */}
-      <span className={styles.lines} aria-hidden="true">
-        <span className={styles.line} data-state={state(0)}><span className={styles.gold}>{t('zeroPill.back')}</span></span>
-        <span className={styles.line} data-state={state(1)}><span className={styles.gold}>{t('zeroPill.free')}</span></span>
-        <span className={styles.line} data-state={state(2)}><span className={styles.gold}>{t('zeroPill.claim')}</span><Icon icon={msArrowForward} size={14} className={styles.arrow} /></span>
-      </span>
-    </button>
     </span>
   )
 }
@@ -40162,10 +39494,6 @@ export { useCountUp } from '../../../shared/ui/useCountUp'
   "takeover.title": "Free brokerage unlocked",
   "takeover.sub": "Add {add} and get a {free} brokerage waiver: 25% off brokerage on every order",
   "takeover.close": "Close",
-  "zeroPill.label": "Welcome back, free brokerage: open your reward",
-  "zeroPill.back": "Welcome back",
-  "zeroPill.free": "Free brokerage",
-  "zeroPill.claim": "Claim now",
   "back.claim.eyebrow": "Welcome back reward",
   "back.reveal.eyebrow": "We missed you",
   "back.takeover.title": "Welcome back, free brokerage is on us",
@@ -41880,9 +41208,8 @@ import { HubSummary } from '../components/HubSummary'
 import { TopBar } from '../components/TopBar'
 import { useDepositsOnTheWay } from '../../../shared/data/usDeposit'
 import { DepositProgressSheet } from '../../../shared/ui/DepositProgressSheet'
-import { DepositRewardStory } from '../components/DepositRewardStory'
+import { DepositRewardStory } from '../../../shared/ui/DepositRewardStory'
 import { DepositRewardStamp } from '../components/DepositRewardStamp'
-import { ZeroBrokeragePill } from '../components/ZeroBrokeragePill'
 import { WaiverCredited, markWaiverCelebrated, waiverCelebrated } from '../../../shared/ui/WaiverCredited'
 import type { RewardCardStyle } from '../components/rewardCardStyle'
 import { offerDefault } from '../../../shared/data/brokerageOffer'
@@ -42724,9 +42051,6 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
             placeholder={twoHomes && tab === 'us' ? t('search.placeholderUs') : undefined}
             market={version.place === 'picker' ? { value: tab, onSwitch: () => switchTo(tab === 'us' ? 'in' : 'us') } : undefined}
             start={version.place === 'header' && twoHomes && <MarketSwitch topBar appearance="pill-group" look={version} value={tab} onChange={switchInPage} />}
-            // A returning user, until they add money (16 Dec, the user): prod's gold pill, left of search, the way back to
-            // the full-screen offer if they skipped it. The first-deposit banner isn't shown to them.
-            beforeSearch={returning && onDepositOffer && tab === 'in' && <ZeroBrokeragePill onOpen={() => setTakeover(true)} />}
             end={version.place === 'header' && !twoHomes && <MarketSwitch compact appearance="pill-group" look={version} value={tab} onChange={switchInPage} />} />
         </div>
       </div>
@@ -70967,6 +70291,584 @@ function DepositCarousel({ deposits, active, setActive }: { deposits: DepositInP
 }
 ```
 
+### `src/shared/ui/DepositRewardStory.copy.json`
+
+```json
+{
+  "story5.label": "Your KYC is complete. Free brokerage unlocked: add money to claim {amount} free brokerage, ₹0 brokerage on {count} orders.",
+  "story5.kyc": "KYC complete",
+  "story5.kycSub": "Your account is ready to trade",
+  "story5.unlocked": "Free brokerage unlocked",
+  "story5.unlockedSub": "Your welcome reward",
+  "story5.eyebrow": "Add {amount} to claim",
+  "claim.noun": "brokerage waiver",
+  "claim.ticketOffValue": "25%",
+  "claim.ticketOffLine1": "brokerage off",
+  "claim.ticketOffLine2": "on every order",
+  "claim.cta": "Claim now",
+  "back.label": "Welcome back. Free brokerage is on us: add {add} to claim a {amount} brokerage waiver, 25% off brokerage on every order.",
+  "back.eyebrow": "Welcome back · add {amount} to claim"
+}
+```
+
+### `src/shared/ui/DepositRewardStory.module.css`
+
+```css
+/*
+ * First-deposit offer V5, the reward story (DepositRewardStory.tsx): three scenes in one slot, as tall as the last one
+ * (the reward, with its button). Same light card as V3 / V4. Scenes 1 and 2 are centred, like title cards in a video.
+ * FLAG: hand-made banner, story bars, badge, gift, burst and ticket (no L3 promo banner). Tokens only; masks are alpha
+ * only (black is not a colour on screen).
+ */
+.card {
+  /* The accent the story is drawn in: success green, or gold (data-style="gold", Home → Reward card style). */
+  --fx: var(--l3-surface-accent-success-default);
+  --fx-light: var(--l3-surface-accent-success-light);
+  --fx-text: var(--l3-content-accent-success-default);
+  position: relative;
+  overflow: hidden;
+  padding: var(--l3-spacing-16);
+  border-radius: var(--l3-radius-16);
+  background:
+    radial-gradient(90% 120% at 100% 0%, var(--fx-light), transparent 70%),
+    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--l3-surface-accent-brand-light) 60%, transparent), transparent 70%),
+    var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light);
+}
+
+/* Story bars, top right; they fade once the story rests on the reward. */
+.bars {
+  position: absolute;
+  z-index: 2;
+  top: var(--l3-spacing-12);
+  right: var(--l3-spacing-16);
+  display: flex;
+  gap: var(--l3-spacing-04);
+  transition: opacity var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+
+.card[data-scene='2'] .bars {
+  opacity: 0;
+}
+
+.bar {
+  position: relative;
+  overflow: hidden;
+  width: var(--l3-spacing-16);
+  height: var(--l3-spacing-04);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-border-light);
+}
+
+.bar::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--fx-text);
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.bar[data-state='done']::after {
+  transform: none;
+}
+
+.bar[data-state='on']::after {
+  animation: barFill 2000ms linear forwards; /* = SCENE_MS */
+}
+
+/* One slot: every scene in the same cell, one shows at a time. */
+.stage {
+  display: grid;
+}
+
+.scene,
+.reward {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(var(--l3-spacing-16));
+  transition:
+    opacity var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    transform var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    visibility 0s linear var(--l3-motion-duration-medium);
+}
+
+.scene[data-past] {
+  transform: translateY(calc(-1 * var(--l3-spacing-16))) scale(0.96);
+}
+
+.scene[data-active],
+.reward[data-active] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate),
+    transform var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate);
+}
+
+/* Scenes 1 and 2: a title card. */
+.scene {
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+  align-items: center;
+  gap: var(--l3-spacing-04);
+  text-align: center;
+  cursor: pointer;
+}
+
+.badge,
+.gift {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--l3-spacing-64);
+  height: var(--l3-spacing-64);
+  margin-bottom: var(--l3-spacing-08);
+  border-radius: var(--l3-radius-full);
+}
+
+.badge {
+  background: var(--fx-text);
+  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */
+}
+
+/* L3 icons stop at 24; the art scales the glyph up (FLAG: no larger icon size). */
+.badge > :first-child,
+.gift > :first-child {
+  transform: scale(1.4);
+}
+
+/* A ring that ripples out of the check. */
+.badge::after {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--fx-text);
+  border-radius: inherit;
+  content: '';
+  opacity: 0;
+}
+
+.gift {
+  border-radius: var(--l3-radius-16);
+  background: var(--fx);
+  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */ /* success green throughout the story (7 Dec, the user), like the KYC badge */
+}
+
+.title {
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-24);
+}
+
+.sub {
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-14);
+}
+
+.spark {
+  position: absolute;
+  color: var(--fx-text);
+  font: var(--l3-text-heading-14);
+  opacity: 0;
+}
+
+.spark[data-n='1'] { top: calc(var(--l3-spacing-08) * -1); right: calc(var(--l3-spacing-12) * -1); }
+.spark[data-n='2'] { bottom: 0; left: calc(var(--l3-spacing-16) * -1); font: var(--l3-text-heading-12); }
+.spark[data-n='3'] { top: 0; left: calc(var(--l3-spacing-12) * -1); font: var(--l3-text-description-10); }
+
+/* Scene 3: the reward (the V4 poster). */
+.reward {
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-16); /* 12 + 4 above Claim now (7 Dec, the user) */
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+}
+
+.text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-06);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--fx-text);
+  font: var(--l3-text-heading-12);
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.amount {
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-36);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.noun {
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-18);
+  white-space: nowrap;
+}
+
+.art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-right: var(--l3-spacing-08);
+  /* No block padding: the ticket fits within the text column's height, so it never makes the card taller (7 Dec, the user). */
+}
+
+.burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--l3-spacing-96) * 2);
+  aspect-ratio: 1;
+  margin: calc(var(--l3-spacing-96) * -1) 0 0 calc(var(--l3-spacing-96) * -1);
+  border-radius: var(--l3-radius-full);
+  background: repeating-conic-gradient(var(--fx-light) 0 9deg, transparent 9deg 18deg);
+  -webkit-mask: radial-gradient(closest-side, black 30%, transparent);
+  mask: radial-gradient(closest-side, black 30%, transparent);
+  /* 8 Dec, the user: rays at half strength */
+  opacity: 0.5;
+}
+
+.ticket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* 6 more below (9 Dec, the user): the 25%'s line height leaves room above its digits, so equal padding looked top-heavy. */
+  padding: var(--l3-spacing-06) var(--l3-spacing-16) var(--l3-spacing-12);
+  border-radius: var(--l3-radius-12);
+  background: var(--fx);
+  color: var(--l3-static-white); /* white on success green in both themes (7 Dec, the user) */ /* success green throughout the story (7 Dec, the user), like the KYC badge */
+  transform: rotate(-8deg);
+  -webkit-mask:
+    radial-gradient(circle var(--l3-spacing-06) at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-06) at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--l3-spacing-06) at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--l3-spacing-06) at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
+}
+
+.ticketValue {
+  font: var(--l3-text-heading-28); /* a size down from 36, with label 10 under it: smaller ticket (7 Dec, the user) */
+}
+
+.ticketLabel {
+  font: var(--l3-text-label-10);
+  white-space: nowrap;
+}
+
+/* "on every order" 2 closer to the line above (9 Dec, the user). */
+.ticketLabel + .ticketLabel {
+  margin-top: calc(-1 * var(--l3-spacing-02));
+}
+
+/* ── Card style (Home → Reward card style). Green is the base above. ── */
+.card[data-style='gold'] {
+  --fx: var(--app-gold-fx);
+  --fx-light: var(--app-gold-wash);
+  --fx-text: var(--app-gold-text);
+  background:
+    radial-gradient(90% 120% at 100% 0%, var(--app-gold-wash), transparent 70%),
+    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--app-gold-fx) 14%, transparent), transparent 70%),
+    var(--l3-surface-primary);
+}
+
+/* Depth (Green · depth, Gold): the badge, gift and ticket get a bevelled edge (lit top, thick lower edge) and pressed-in
+   text; the badge and gift a soft shadow; the ticket an engraved frame. */
+.card:is([data-style='depth'], [data-style='gold']) :is(.badge, .gift, .ticket) {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--l3-static-white) 55%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--l3-static-black) 18%, transparent); /* the thick lower edge */
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--l3-static-black) 28%, transparent); /* 1px: pressed in */
+}
+
+.card:is([data-style='depth'], [data-style='gold']) :is(.badge, .gift) {
+  filter: drop-shadow(0 var(--l3-spacing-04) var(--l3-spacing-08) color-mix(in srgb, var(--l3-static-black) 22%, transparent));
+}
+
+.card:is([data-style='depth'], [data-style='gold']) .ticket {
+  outline: 1px solid color-mix(in srgb, var(--l3-static-black) 22%, transparent); /* 1px: the engraved frame */
+  outline-offset: calc(-1 * var(--l3-spacing-04));
+}
+
+/* Gold: metallic badge, gift and ticket with brushed lines and dark engraved ink. */
+.card[data-style='gold'] :is(.badge, .gift, .ticket) {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 var(--l3-spacing-02), color-mix(in srgb, var(--l3-static-white) 7%, transparent) var(--l3-spacing-02) calc(var(--l3-spacing-02) + 1px)),
+    var(--app-gold-metal);
+  color: var(--app-gold-ink);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 70%, transparent); /* 1px: engraved */
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--app-gold-hi) 80%, transparent), /* 1px hairline: the lit top edge */
+    inset 0 calc(-1 * var(--l3-spacing-04)) 0 color-mix(in srgb, var(--app-gold-edge) 60%, transparent); /* the thick lower edge */
+}
+
+.card[data-style='gold'] .ticket {
+  outline-color: color-mix(in srgb, var(--app-gold-ink) 35%, transparent);
+}
+
+.card[data-style='gold'] .burst {
+  background: repeating-conic-gradient(color-mix(in srgb, var(--app-gold-fx) 28%, transparent) 0 9deg, transparent 9deg 18deg);
+}
+
+/* ── Motion: each scene's art plays when it comes in. Held while covered; off with reduced motion. ── */
+.scene[data-active] .badge {
+  animation: pop var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) 150ms both;
+}
+
+.scene[data-active] .badge::after {
+  animation: ripple 900ms var(--l3-motion-easing-decelerate) 450ms;
+}
+
+.scene[data-active] .gift {
+  animation:
+    pop var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) 150ms both,
+    wiggle 600ms var(--l3-motion-easing-standard) 700ms 2;
+}
+
+.scene[data-active] .spark {
+  animation: twinkle 1200ms var(--l3-motion-easing-standard) 500ms infinite;
+}
+
+.scene[data-active] .spark[data-n='2'] { animation-delay: 800ms; }
+.scene[data-active] .spark[data-n='3'] { animation-delay: 1100ms; }
+
+.scene[data-active] .title,
+.scene[data-active] .sub {
+  animation: rise var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) 250ms both;
+}
+
+.scene[data-active] .sub { animation-delay: 350ms; }
+
+.reward[data-active] .ticket {
+  animation:
+    ticketIn var(--l3-motion-duration-long) var(--l3-motion-easing-ai-pop) 300ms both,
+    ticketFloat 3200ms var(--l3-motion-easing-standard) 1100ms infinite alternate;
+}
+
+.reward[data-active] .burst {
+  animation: burstTurn 24s linear infinite;
+}
+
+@keyframes barFill {
+  to { transform: none; }
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.3); }
+}
+
+@keyframes ripple {
+  from { opacity: 0.6; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.8); }
+}
+
+@keyframes wiggle {
+  25% { transform: rotate(-10deg); }
+  75% { transform: rotate(10deg); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.7); }
+  50% { opacity: 1; transform: none; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(var(--l3-spacing-08)); }
+}
+
+@keyframes ticketIn {
+  from { opacity: 0; transform: scale(0.4) rotate(-30deg); }
+}
+
+@keyframes ticketFloat {
+  to { transform: translateY(calc(-1 * var(--l3-spacing-06))) rotate(-4deg); }
+}
+
+@keyframes burstTurn {
+  to { transform: rotate(1turn); }
+}
+
+.card:not([data-play]) *,
+.card:not([data-play]) *::after {
+  animation-play-state: paused;
+}
+
+/* Still (animated={false}: paused on Home, 7 Dec, the user — the takeover already plays the reveal): the final look,
+   as reduced motion shows it. */
+.card[data-still] .scene,
+.card[data-still] .reward,
+.card[data-still] .bars {
+  transition: none;
+}
+
+.card[data-still] *,
+.card[data-still] *::before,
+.card[data-still] *::after {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .reward,
+  .bars {
+    transition: none;
+  }
+
+  .card *,
+  .card *::after {
+    animation: none !important;
+  }
+}
+```
+
+### `src/shared/ui/DepositRewardStory.tsx`
+
+```tsx
+/**
+ * First-deposit offer, V5: the reward story (4 Dec, the user: "like a small animated video banner" that tells it as a
+ * story: KYC is done → you're now eligible for free brokerage → add money and claim ₹5,000 free brokerage). Pick V1–V5
+ * in the prototype settings (Home → First deposit offer).
+ *
+ * Plays once, like a short video, with story bars in the corner; a tap on a playing scene skips to the end:
+ *  1. KYC complete — a green check pops with a ripple: "Your account is ready to trade";
+ *  2. Free brokerage unlocked — a lime gift wiggles, sparkles around it: "Your welcome reward";
+ *  3. rests on the reward (the V4 poster): "Add ₹5,000 to claim" (7 Dec, the user: say how much) · ₹5,000 (counts up) / free brokerage, beside the ticket
+ *     "₹0 on 250 orders" on a turning burst, then Claim now (primary: it opens the claim sheet, no money moves yet).
+ * Each fact is said once, across the three scenes. Screen readers get the whole story once, as the banner's label.
+ * Reduced motion, or animated={false}: straight to scene 3, still.
+ * Paused on Home for now (7 Dec, the user): the full-page reward takeover already plays this reveal, so the banner shows
+ * only its final look (scene 3, no motion). The animation stays in the code: pass animated (the default) to bring it back.
+ * Shared (16 Dec): the Stocks home's first-deposit banner, and with `returning` the F&O home's welcome-back offer (same
+ * banner, its copy says welcome back; the user: "use the same banner design as the first one, just update the copy").
+ * FLAG: hand-made banner, story bars, badge, gift and ticket art — L3 has no promo banner or story progress.
+ */
+import { useEffect, useId, useState } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { msArrowForward, msCheck, msRedeem } from '@l3/icons/material'
+import { formatInr } from '../money'
+import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../data/brokerageOffer'
+import { useCountUp } from './useCountUp'
+import { makeCopy } from '../copy'
+import copy from './DepositRewardStory.copy.json'
+import styles from './DepositRewardStory.module.css'
+
+const t = makeCopy('depositRewardStory', copy)
+/** The reward card's look (Stocks home → Reward card style): flat green, green with depth, or gold. */
+export type RewardCardStyle = 'green' | 'depth' | 'gold'
+
+const inr = (n: number) => formatInr(n, { decimals: 0 })
+/** How long each scene shows (ms); the bars fill over it. */
+const SCENE_MS = 2000
+/** Scenes 1 and 2 play (one story bar each); scene 3 (the reward) is where it rests, and the bars fade. */
+const REWARD = 2
+
+
+export function DepositRewardStory({ onClaim, play = true, animated = true, cardStyle = 'green', returning = false }: {
+  /** Green, green with depth, or gold (Home → Reward card style, shared with the reward takeovers). */
+  cardStyle?: RewardCardStyle
+  /** Claim → the claim sheet over Home. */
+  onClaim: () => void
+  /** False while something covers Home (a sheet): the story waits, then plays once. */
+  play?: boolean
+  /** False: no story, no motion — the final look only (scene 3, the amount in full). */
+  animated?: boolean
+  /** A returning user (back after a break): the same banner, its words say welcome back. */
+  returning?: boolean
+}) {
+  const [started, setStarted] = useState(play)
+  useEffect(() => { if (play) setStarted(true) }, [play])
+  const [scene, setScene] = useState(animated ? 0 : REWARD)
+  useEffect(() => {
+    if (!started || !animated) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setScene(REWARD); return }
+    const timers = Array.from({ length: REWARD }, (_, i) => window.setTimeout(() => setScene((s) => Math.max(s, i + 1)), (i + 1) * SCENE_MS))
+    return () => timers.forEach(window.clearTimeout)
+  }, [started, animated])
+  const titleId = useId()
+  const free = freeBrokerageFor(offerDefault)
+  const orders = freeOrdersFor(offerDefault).toLocaleString('en-IN')
+  const counted = useCountUp(animated && started && scene === REWARD ? free : 0, 250)
+  const shown = animated ? counted : free
+  const skip = () => setScene(REWARD)
+  const frame = (i: number) => ({ 'data-active': scene === i || undefined, 'data-past': scene > i || undefined })
+
+  return (
+    <section className={styles.card} data-style={cardStyle} aria-label={returning ? t('back.label', { add: inr(offerDefault), amount: inr(free) }) : t('story5.label', { amount: inr(free), count: orders })} data-play={started || undefined} data-still={!animated || undefined} data-scene={scene}>
+      <span className={styles.bars} aria-hidden="true">
+        {Array.from({ length: REWARD }, (_, i) => (
+          <span key={i} className={styles.bar} data-state={scene > i ? 'done' : scene === i && started ? 'on' : undefined} />
+        ))}
+      </span>
+      <div className={styles.stage}>
+        {/* 1 · KYC complete */}
+        <div className={styles.scene} {...frame(0)} aria-hidden="true" onClick={skip}>
+          <span className={styles.badge}><Icon icon={msCheck} size={24} /></span>
+          <span className={styles.title}>{t('story5.kyc')}</span>
+          <span className={styles.sub}>{t('story5.kycSub')}</span>
+        </div>
+        {/* 2 · Unlocked */}
+        <div className={styles.scene} {...frame(1)} aria-hidden="true" onClick={skip}>
+          <span className={styles.gift}>
+            <Icon icon={msRedeem} size={24} />
+            <span className={styles.spark} data-n="1">✦</span>
+            <span className={styles.spark} data-n="2">✦</span>
+            <span className={styles.spark} data-n="3">✦</span>
+          </span>
+          <span className={styles.title}>{t('story5.unlocked')}</span>
+          <span className={styles.sub}>{t('story5.unlockedSub')}</span>
+        </div>
+        {/* 3 · The reward, where it rests */}
+        <div className={styles.reward} {...frame(REWARD)}>
+          <div className={styles.row}>
+            <div className={styles.text}>
+              <p className={styles.eyebrow} aria-hidden="true">{t(returning ? 'back.eyebrow' : 'story5.eyebrow', { amount: inr(offerDefault) })}</p>
+              <h2 id={titleId} className={styles.hero} aria-hidden="true">
+                <span className={styles.amount}>{inr(shown)}</span>
+                <span className={styles.noun}>{t('claim.noun')}</span>
+              </h2>
+            </div>
+            <div className={styles.art} aria-hidden="true">
+              <span className={styles.burst} />
+              <span className={styles.ticket}>
+                {/* 25% brokerage off (8 Dec, the user; was "₹0 · brokerage fee · on 250 orders"). */}
+                <span className={styles.ticketValue}>{t('claim.ticketOffValue')}</span>
+                <span className={styles.ticketLabel}>{t('claim.ticketOffLine1')}</span>
+                <span className={styles.ticketLabel}>{t('claim.ticketOffLine2')}</span>
+              </span>
+            </div>
+          </div>
+          <Button variant="primary" size="lg" fullWidth iconRight={<Icon icon={msArrowForward} size={20} />} onClick={onClaim}>
+            {t('claim.cta')}
+          </Button>
+        </div>
+      </div>
+    </section>
+  )
+}
+```
+
 ### `src/shared/ui/Flag.module.css`
 
 ```css
@@ -73970,7 +73872,7 @@ export const userStatusOptions: FlowOption[] = [
     picker: 'toggle',
     values: [{ value: 'off', label: 'No' }, { value: 'on', label: 'Back after a week or more' }],
     default: 'off',
-    floatOn: [...DEPOSIT_SCREENS, 'stocks-01', 'stocks-12', 'stocks-53'],
+    floatOn: [...DEPOSIT_SCREENS, 'stocks-01', 'stocks-12', 'stocks-53', 'fno-01', 'fno-08'],
   },
   {
     // F&O and Commodities activation, after the Lemonn KYC (4 Dec, the user: prod's FnoKycStatus / McxKycStatus). F&O home
@@ -74139,11 +74041,11 @@ export const useBrokerageCredits = () => brokerageCreditsFor(useInrJourney(), us
 export const useReturningUser = () => useStatus('returning') === 'on'
 export const setReturningUser = (on: boolean) => { returnClaimed = false; setFlowOption(USER_STATUS, 'returning', option('returning').default, on ? 'on' : 'off') }
 
-/** The welcome-back offer was claimed: money added after returning (the deposit's Money added). The home's gold pill and
- *  the takeover stop. Reset when Returning user goes off (or stocks-53 opens). */
+/** The welcome-back offer was claimed: money added after returning (the deposit's Money added). The Stocks home's
+ *  takeover and the F&O home's offer card stop. Reset when Returning user goes off (or stocks-53 opens). */
 let returnClaimed = false
 export const markReturnClaimed = () => { returnClaimed = true }
-/** A returning user who hasn't added money since coming back: the offer still stands (pill, takeover). */
+/** A returning user who hasn't added money since coming back: the offer still stands (takeover, F&O offer card). */
 export function useReturnOffer() {
   const on = useReturningUser()
   if (!on) returnClaimed = false
