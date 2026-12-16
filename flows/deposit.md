@@ -27034,6 +27034,7 @@ import type { PointerEvent, ReactNode } from 'react'
 import { Icon } from '@l3/components/Icon'
 import { Stack } from '@l3/components/Stack'
 import { msBackspace } from '@l3/icons/material'
+import { Reveal } from './Reveal'
 import styles from './AmountEntry.module.css'
 
 /**
@@ -27069,7 +27070,9 @@ export function AmountEntry({ amount, currency, error = false, below, chips, siz
           {empty ? '0' : groupDigits(amount, currency)}
           <span className={styles.caret} aria-hidden="true" />
         </p>
-        {below && <div className={styles.below} data-error={error || undefined}>{below}</div>}
+        {/* The line under the amount (a limit, an error) grows into place rather than pushing the chips down in one jump
+            (16 Dec, the user). */}
+        <Reveal show={!!below} space="08" align="center"><div className={styles.below} data-error={error || undefined}>{below}</div></Reveal>
       </Stack>
       {chips}
     </Stack>
@@ -27548,6 +27551,134 @@ export function KeypadSlide({ open, children }: { open: boolean; children: React
   }, [open])
   if (!mounted) return null
   return <div ref={wrap} className={styles.slide} inert={!open}>{children}</div>
+}
+```
+
+### `src/shared/ui/Reveal.module.css`
+
+```css
+/* Reveal (Reveal.tsx): the space grows with --l3-motion-duration-medium; the content fades and drops 8 into place. */
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  align-self: stretch;
+  min-width: 0;
+  margin-top: calc(-1 * var(--reveal-space));
+  opacity: 0;
+  transform: translateY(calc(-1 * var(--l3-spacing-08)));
+  transition:
+    grid-template-rows var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    margin-top var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    opacity var(--l3-motion-duration-short) var(--l3-motion-easing-standard),
+    transform var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+.reveal[data-open] {
+  grid-template-rows: 1fr;
+  margin-top: 0;
+  opacity: 1;
+  transform: none;
+}
+/* Content first, then the space: on the way in the fade trails the growth a little, on the way out it leads. */
+.reveal[data-open] { transition-delay: 0s, 0s, 60ms, 0s; }
+
+.inner {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.reveal[data-align="center"] .inner { align-items: center; }
+.reveal[data-settled] .inner { overflow: visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { transition: opacity var(--l3-motion-duration-short) linear; transform: none; }
+}
+```
+
+### `src/shared/ui/Reveal.tsx`
+
+```tsx
+// Reveal: something that appears or leaves because of a tap or a value (an error, a note, a card, a field) makes room
+// for itself instead of popping in (27 Nov, user: "it should be animated, like maybe it's sliding down or making space
+// for itself, so that it don't feel random. Same for appearance and disappearance").
+//
+// Opening: the space grows (height 0 → its own height) while the content fades in and drops 8 into place. Closing: the
+// reverse, then it unmounts. What's on screen when the page first draws doesn't animate.
+//
+// Inside a Stack, pass the Stack's gap as `space`: a closed Reveal also takes back the gap in front of it, so the
+// layout moves as one smooth step rather than a jump of the gap and then a slide. L3 has no reveal / collapse
+// component (L3 gap); the motion uses L3's motion tokens.
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import styles from './Reveal.module.css'
+
+type Space = '00' | '04' | '08' | '12' | '16' | '20' | '24'
+
+const CLOSE_MS = 300 // --l3-motion-duration-medium (250) + a frame or two, then unmount
+
+export function Reveal({ show, appear = false, space = '00', align = 'stretch', className, children }: {
+  /** Shown or not. Changing it animates; the first render doesn't. */
+  show: boolean
+  /** Animate in on mount too (something added to a list, e.g. a new order card). */
+  appear?: boolean
+  /** The gap of the Stack it sits in, taken back while closed. */
+  space?: Space
+  /** How the content sits across: like the Stack around it (centred or full width). */
+  align?: 'center' | 'stretch'
+  className?: string
+  children: ReactNode
+}) {
+  const [mounted, setMounted] = useState(show)
+  const [open, setOpen] = useState(show && !appear)
+  const [settled, setSettled] = useState(show) // open and done: no clipping (focus rings, raised shadows)
+  // While closing, keep drawing what was there (the condition is already false, so `children` may be empty).
+  const last = useRef(children)
+  if (show) last.current = children
+
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    setSettled(false)
+    if (show) setMounted(true)
+    else setOpen(false)
+  }, [show])
+  // Opening: the closed state is drawn first (reading the height makes the browser compute it), then it opens, so
+  // the open state transitions from it. No requestAnimationFrame: it doesn't run in a background tab.
+  useLayoutEffect(() => {
+    if (show && mounted && !open && ref.current) {
+      void ref.current.offsetHeight
+      setOpen(true)
+    }
+  }, [show, mounted, open])
+
+  useEffect(() => {
+    if (!mounted) return undefined
+    if (show && open) {
+      const t = window.setTimeout(() => setSettled(true), CLOSE_MS)
+      return () => window.clearTimeout(t)
+    }
+    if (!show) {
+      const t = window.setTimeout(() => setMounted(false), CLOSE_MS)
+      return () => window.clearTimeout(t)
+    }
+    return undefined
+  }, [show, open, mounted])
+
+  if (!mounted) return null
+  return (
+    <div
+      ref={ref}
+      className={[styles.reveal, className].filter(Boolean).join(' ')}
+      data-open={open || undefined}
+      data-settled={settled || undefined}
+      data-align={align}
+      aria-hidden={!show || undefined}
+      inert={!show || undefined}
+      style={{ '--reveal-space': `var(--l3-spacing-${space})` } as CSSProperties}
+    >
+      <div className={styles.inner}>{show ? children : last.current}</div>
+    </div>
+  )
 }
 ```
 

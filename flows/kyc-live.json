@@ -167,6 +167,8 @@
     "src/shared/prototype.ts",
     "src/shared/support.ts",
     "src/shared/ui/AmountEntry.module.css",
-    "src/shared/ui/AmountEntry.tsx"
+    "src/shared/ui/AmountEntry.tsx",
+    "src/shared/ui/Reveal.module.css",
+    "src/shared/ui/Reveal.tsx"
   ]
 }

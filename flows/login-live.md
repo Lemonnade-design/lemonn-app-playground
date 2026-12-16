@@ -171,6 +171,8 @@ Components and layout deliberately aren't L3 (a pixel copy). Colours are all L3 
 - 15 Dec: Mobile number page: the Lemonn logo (BrandLogo, 24 tall) sits top left, on the Help row (Help top right). The number stays headlineLarge 32 (a 40 size was tried and reverted).
 - 15 Dec: Mobile number page: Help is an L3 Tertiary Small button (was a blue text link).
 - 15 Dec: Welcome: flipping the influencer switch (or his feature slides) no longer flickers: each mode starts the carousel fresh (WelcomeScreens keys it by mode) instead of carrying the old slide index, video state and dock height across.
+- 16 Dec: Influencer video: a tap pauses it (his voice, the footage and the progress segment) with a play mark in the middle; a second tap plays on. Swipes still move the carousel.
+- 16 Dec: Confirm PIN: the mismatch error grows into place (shared `Reveal`) and the heading eases up with it, instead of jumping.
 
 
 ## Build checklist (CHECKLIST.md) — tick every line
@@ -11548,6 +11550,7 @@ export function Highlight({ feature }: { feature: ShowcaseFeature }) {
 .fill { display: block; height: 100%; width: 0; background: var(--l3-static-white); }
 .fill[data-state='done'] { width: 100%; }
 .fill[data-state='playing'] { animation: fill var(--line-ms) linear forwards; }
+.reel[data-paused] .fill[data-state='playing'] { animation-play-state: paused; }
 @keyframes fill { to { width: 100%; } }
 
 .sound {
@@ -11590,6 +11593,26 @@ export function Highlight({ feature }: { feature: ShowcaseFeature }) {
   background: color-mix(in srgb, var(--l3-static-black) 30%, transparent);
 }
 @media (prefers-reduced-motion: reduce) { .fill[data-state='playing'] { animation: none; width: 100%; } }
+
+/* Paused (tap on the video): a play mark in the middle; the next tap anywhere plays on. */
+.reel { cursor: pointer; }
+.pausedMark {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--l3-size-64);
+  height: var(--l3-size-64);
+  border-radius: var(--l3-radius-full);
+  background: color-mix(in srgb, var(--l3-static-black) 55%, transparent);
+  color: var(--l3-static-white);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.caption { pointer-events: none; }
 ```
 
 ### `src/flows/login-live/components/Influencer.tsx`
@@ -11655,6 +11678,8 @@ export function InfluencerSays({ feature }: { feature: string }) {
  * His video, slide 1. Plays line by line (one clip each) while `active`; a segment per line fills at the top, the line
  * shows as a caption. When the last line ends it calls `onEnded` (the carousel moves on) and shows "Play again".
  * Sound is on; if the browser blocks it before the first tap, it plays muted and the sound button says so.
+ * A tap on the video pauses it (his voice, the footage and the segment) and a second tap plays on; a swipe still moves the
+ * carousel (16 Dec, the user: "on click it should pause play").
  */
 export function InfluencerVideo({ active, ended, onEnded, onReplay }: { active: boolean; ended: boolean; onEnded: () => void; onReplay: () => void }) {
   const lang = useVoiceLang()
@@ -11663,9 +11688,30 @@ export function InfluencerVideo({ active, ended, onEnded, onReplay }: { active: 
   const [lineMs, setLineMs] = useState(4000)
   const [muted, setMuted] = useState(lang === 'off')
   const audio = useRef<HTMLAudioElement | null>(null)
+  const footage = useRef<HTMLVideoElement | null>(null)
+  const [paused, setPaused] = useState(false)
+  const pausedRef = useRef(false)
+  pausedRef.current = paused
 
   useEffect(() => { setMuted(lang === 'off') }, [lang])
   useEffect(() => { if (audio.current) audio.current.muted = muted }, [muted])
+  // Leaving the slide or reaching the end clears a pause, so it never comes back paused.
+  useEffect(() => { if (!active || ended) setPaused(false) }, [active, ended])
+  useEffect(() => {
+    const a = audio.current
+    const v = footage.current
+    if (paused) { a?.pause(); v?.pause() } else { a?.play().catch(() => {}); v?.play().catch(() => {}) }
+  }, [paused])
+
+  // A tap, not a swipe: the carousel captures the pointer, so the release is read from the window.
+  const onPressVideo = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!interactive || ended || (e.target as HTMLElement).closest('button, a')) return
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    const x = e.clientX
+    const y = e.clientY
+    const up = (u: PointerEvent) => { if (Math.hypot(u.clientX - x, u.clientY - y) < 8) setPaused((p) => !p) }
+    window.addEventListener('pointerup', up, { once: true })
+  }
 
   useEffect(() => {
     if (!interactive || !active || ended) return
@@ -11675,7 +11721,7 @@ export function InfluencerVideo({ active, ended, onEnded, onReplay }: { active: 
     a.muted = muted
     a.onloadedmetadata = () => setLineMs(a.duration * 1000)
     a.onended = () => setLine((l) => l + 1)
-    a.play().catch(() => {
+    if (!pausedRef.current) a.play().catch(() => {
       // Sound blocked until the first tap: play on, muted.
       a.muted = true
       setMuted(true)
@@ -11687,10 +11733,10 @@ export function InfluencerVideo({ active, ended, onEnded, onReplay }: { active: 
 
   const shown = Math.min(line, INFLUENCER_VIDEO_LINES - 1)
   return (
-    <div className={styles.reel} role="img" aria-label={t('influencer.video.label', { name: influencer.name })}>
+    <div className={styles.reel} role="img" aria-label={t('influencer.video.label', { name: influencer.name })} data-paused={paused || undefined} onPointerDown={onPressVideo}>
       {/* Template footage (15 Dec, the user): a CoinSwitch YouTube Short's talking-to-camera parts, silent, looping,
           its own captions blurred. Stands in for the creator's recorded video; his lines are the AI voice + captions. */}
-      <video className={styles.photo} src={video} poster={poster} autoPlay muted loop playsInline aria-hidden />
+      <video ref={footage} className={styles.photo} src={video} poster={poster} autoPlay muted loop playsInline aria-hidden />
       <div className={styles.top}>
         <div className={styles.segments} aria-hidden>
           {Array.from({ length: INFLUENCER_VIDEO_LINES }, (_, i) => (
@@ -11713,7 +11759,14 @@ export function InfluencerVideo({ active, ended, onEnded, onReplay }: { active: 
           <Button variant="secondary" size="md" iconLeft={<Icon icon={msPlayArrow} size={20} />} onClick={() => { setLine(0); onReplay() }}>{t('influencer.video.replay')}</Button>
         </div>
       ) : (
+        <>
+        {paused && (
+          <div className={styles.pausedMark} aria-hidden>
+            <Icon icon={msPlayArrow} size={24} />
+          </div>
+        )}
         <p className={styles.caption} aria-live="polite">{say(lang, `video.${shown + 1}`)}</p>
+        </>
       )}
     </div>
   )
@@ -14067,8 +14120,9 @@ export function PhonePage({
 /* Confirm PIN: the PIN didn't match (15 Dec, the user: short, right under the dots, instead of the live toast). */
 .pinError {
   flex: none;
-  margin: var(--l3-spacing-16) 0 0;
-  padding: 0 var(--l3-spacing-24);
+  margin: 0;
+  /* the 16 above sits inside the Reveal, so it grows with the error */
+  padding: var(--l3-spacing-16) var(--l3-spacing-24) 0;
   font: var(--l3-text-label-14);
   color: var(--l3-content-accent-error-default);
   text-align: center;
@@ -14115,6 +14169,7 @@ import { GridBackground, NumPad } from '../components/NumPad'
 import { LivePage, LiveText, LiveToast } from '../components/Live'
 import { PinDisplay } from '../components/PinDisplay'
 import { PinLogo } from '../components/PinLogo'
+import { Reveal } from '../../../shared/ui/Reveal'
 import styles from './Pin.module.css'
 
 const PIN_LENGTH = 4
@@ -14253,9 +14308,10 @@ export function ConfirmPin({
             <PinHeading title={t('confirm4DigitPin')} subtitle={t('confirmPinSubheading')} pin={pin} pulse={verifying} />
           </div>
         </div>
-        {mismatch && (
+        {/* Grows into place and the heading eases up with it, instead of jumping (16 Dec, the user). */}
+        <Reveal show={mismatch} align="center">
           <p className={styles.pinError} role="alert">{t('pinMismatchInline')}</p>
-        )}
+        </Reveal>
         </div>
         {biometricCard && (
           <Inset paddingInline="16" paddingBlock="00" className={styles.bioCard} data-slide={slide || undefined}>
@@ -40976,6 +41032,7 @@ import type { PointerEvent, ReactNode } from 'react'
 import { Icon } from '@l3/components/Icon'
 import { Stack } from '@l3/components/Stack'
 import { msBackspace } from '@l3/icons/material'
+import { Reveal } from './Reveal'
 import styles from './AmountEntry.module.css'
 
 /**
@@ -41011,7 +41068,9 @@ export function AmountEntry({ amount, currency, error = false, below, chips, siz
           {empty ? '0' : groupDigits(amount, currency)}
           <span className={styles.caret} aria-hidden="true" />
         </p>
-        {below && <div className={styles.below} data-error={error || undefined}>{below}</div>}
+        {/* The line under the amount (a limit, an error) grows into place rather than pushing the chips down in one jump
+            (16 Dec, the user). */}
+        <Reveal show={!!below} space="08" align="center"><div className={styles.below} data-error={error || undefined}>{below}</div></Reveal>
       </Stack>
       {chips}
     </Stack>
@@ -41474,6 +41533,134 @@ export function KycStateCard({ tone, title, subtitle, icon, progress, lockLine, 
         </div>
       )}
     </section>
+  )
+}
+```
+
+### `src/shared/ui/Reveal.module.css`
+
+```css
+/* Reveal (Reveal.tsx): the space grows with --l3-motion-duration-medium; the content fades and drops 8 into place. */
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  align-self: stretch;
+  min-width: 0;
+  margin-top: calc(-1 * var(--reveal-space));
+  opacity: 0;
+  transform: translateY(calc(-1 * var(--l3-spacing-08)));
+  transition:
+    grid-template-rows var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    margin-top var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    opacity var(--l3-motion-duration-short) var(--l3-motion-easing-standard),
+    transform var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+.reveal[data-open] {
+  grid-template-rows: 1fr;
+  margin-top: 0;
+  opacity: 1;
+  transform: none;
+}
+/* Content first, then the space: on the way in the fade trails the growth a little, on the way out it leads. */
+.reveal[data-open] { transition-delay: 0s, 0s, 60ms, 0s; }
+
+.inner {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.reveal[data-align="center"] .inner { align-items: center; }
+.reveal[data-settled] .inner { overflow: visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { transition: opacity var(--l3-motion-duration-short) linear; transform: none; }
+}
+```
+
+### `src/shared/ui/Reveal.tsx`
+
+```tsx
+// Reveal: something that appears or leaves because of a tap or a value (an error, a note, a card, a field) makes room
+// for itself instead of popping in (27 Nov, user: "it should be animated, like maybe it's sliding down or making space
+// for itself, so that it don't feel random. Same for appearance and disappearance").
+//
+// Opening: the space grows (height 0 → its own height) while the content fades in and drops 8 into place. Closing: the
+// reverse, then it unmounts. What's on screen when the page first draws doesn't animate.
+//
+// Inside a Stack, pass the Stack's gap as `space`: a closed Reveal also takes back the gap in front of it, so the
+// layout moves as one smooth step rather than a jump of the gap and then a slide. L3 has no reveal / collapse
+// component (L3 gap); the motion uses L3's motion tokens.
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import styles from './Reveal.module.css'
+
+type Space = '00' | '04' | '08' | '12' | '16' | '20' | '24'
+
+const CLOSE_MS = 300 // --l3-motion-duration-medium (250) + a frame or two, then unmount
+
+export function Reveal({ show, appear = false, space = '00', align = 'stretch', className, children }: {
+  /** Shown or not. Changing it animates; the first render doesn't. */
+  show: boolean
+  /** Animate in on mount too (something added to a list, e.g. a new order card). */
+  appear?: boolean
+  /** The gap of the Stack it sits in, taken back while closed. */
+  space?: Space
+  /** How the content sits across: like the Stack around it (centred or full width). */
+  align?: 'center' | 'stretch'
+  className?: string
+  children: ReactNode
+}) {
+  const [mounted, setMounted] = useState(show)
+  const [open, setOpen] = useState(show && !appear)
+  const [settled, setSettled] = useState(show) // open and done: no clipping (focus rings, raised shadows)
+  // While closing, keep drawing what was there (the condition is already false, so `children` may be empty).
+  const last = useRef(children)
+  if (show) last.current = children
+
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    setSettled(false)
+    if (show) setMounted(true)
+    else setOpen(false)
+  }, [show])
+  // Opening: the closed state is drawn first (reading the height makes the browser compute it), then it opens, so
+  // the open state transitions from it. No requestAnimationFrame: it doesn't run in a background tab.
+  useLayoutEffect(() => {
+    if (show && mounted && !open && ref.current) {
+      void ref.current.offsetHeight
+      setOpen(true)
+    }
+  }, [show, mounted, open])
+
+  useEffect(() => {
+    if (!mounted) return undefined
+    if (show && open) {
+      const t = window.setTimeout(() => setSettled(true), CLOSE_MS)
+      return () => window.clearTimeout(t)
+    }
+    if (!show) {
+      const t = window.setTimeout(() => setMounted(false), CLOSE_MS)
+      return () => window.clearTimeout(t)
+    }
+    return undefined
+  }, [show, open, mounted])
+
+  if (!mounted) return null
+  return (
+    <div
+      ref={ref}
+      className={[styles.reveal, className].filter(Boolean).join(' ')}
+      data-open={open || undefined}
+      data-settled={settled || undefined}
+      data-align={align}
+      aria-hidden={!show || undefined}
+      inert={!show || undefined}
+      style={{ '--reveal-space': `var(--l3-spacing-${space})` } as CSSProperties}
+    >
+      <div className={styles.inner}>{show ? children : last.current}</div>
+    </div>
   )
 }
 ```

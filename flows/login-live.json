@@ -121,6 +121,8 @@
     "src/shared/ui/AmountEntry.tsx",
     "src/shared/ui/KycStateCard.module.css",
     "src/shared/ui/KycStateCard.tsx",
+    "src/shared/ui/Reveal.module.css",
+    "src/shared/ui/Reveal.tsx",
     "src/shared/ui/Screen.module.css",
     "src/shared/ui/Screen.tsx",
     "src/shared/ui/Sheet.module.css",

@@ -103,6 +103,10 @@ Chain: 180 email → 181 Google → 182 pitch (3-2-1, shrinks into the bubble) �
 - 15 Dec: Skip-nominee OTP: the number pad is the app's key-box pad (shared AmountKeypad boxes) instead of the live hairline grid.
 - 15 Dec: Buttons: every live button (LiveButton, the D2 sheet buttons, the older green sheet button) is an L3 Large button. Lime and filled → Primary, outlined → Secondary, blue text links (Modify, Do it later, Skip F&O) → Ghost. The live colour, radius and padding overrides no longer apply.
 - 15 Dec: PAN: the live page's 80 spacer under the field is gone (the page ends 24 above the dock, as everywhere).
+- 16 Dec: Nominee share sheet: the per-nominee and total-share errors grow into place (shared `Reveal`) instead of jumping the sheet.
+- 16 Dec: Continue with Google opens Google's dialog over the email page (same group, scrim fades, dialog rises) instead of a pushed page (kyc-live-01/151, V2 180/181); the email steps 11–16 are one page. Invalid email, UPI and upload errors grow into place (shared Reveal). Influencer guide: new flow settings Guide style (Card / Circle) and Circle size (64–120); the circle is draggable, its line hangs under it towards the middle, a tap pauses / plays him; the pitch video now shrinks straight into the guide's real spot (measured), with no circle on the way to the card.
+- 16 Dec: Layout cleanup (screens, sheets, components): the empty-div spacers of the Dart port (`Gap`, `height` / `width` divs, `.gapN` classes, flex Spacers) are gone. Each body is one L3 `Stack` with a token gap; irregular distances are a margin or padding on the element (non-token values commented). `Gap` is removed. Every page with a top bar now starts its body 16 below the bar (set once in `KycPage` and the page wrappers).
+- 16 Dec: Journey switch: flipping Influencer → Live (or back) no longer flickers between the two journeys; a screen sets the switch only when you arrive on it, not again while it slides out.
 
 
 ## Source — this flow
@@ -1355,6 +1359,7 @@ export function LiveSheet({
 // Copies lib/features/kyc/presentation/widgets/bottomsheets/kyc_display_error_bottomsheet.dart (KycDisplayErrorBottomsheet,
 // the server's `display_error` sheet) with its _ErrorIcon, _BadgeChip and _FooterNote, drawn with LiveSheet (flush: shown
 // with isTop / Left / RightPadding false). Colours are context.appNewColors (appColorsV2.module.css).
+import { Stack } from '@l3/components/Stack'
 import { LiveButton, LiveText } from '../Live'
 import { LiveSheet } from '../LiveSheet'
 import { KycErrorDescription } from './KycFields'
@@ -1428,33 +1433,30 @@ export function DisplayErrorSheet({
   return (
     <LiveSheet flush onDismiss={onClose}>
       <div className={styles.err}>
-        <div className={styles.errTop}>
+        <Stack align="center" style={{ padding: '24px 16px' }}>
           <button type="button" className={styles.close} aria-label={t('kit.error.close')} onClick={onClose}>
             {/* Icons.close, 24, iconPrimary */}
             <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden style={{ display: 'block' }}>
               <path fill="var(--appv2-icon-primary)" d="M19 6.410L17.590 5 12 10.590 6.410 5 5 6.410 10.590 12 5 17.590 6.410 19 12 13.410 17.590 19 19 17.590 13.410 12z" />
             </svg>
           </button>
-          <ErrorIcon />
-          <div className={styles.gap24} />
-          {badge.trim() && (
-            <>
-              <span className={styles.badge}>
-                <LiveText variant="semibold100" color="v2:text-primary" as="span" style={{ lineHeight: 1.33 }}>{badge.trim()}</LiveText>
-              </span>
-              <div className={styles.gap8} />
-            </>
-          )}
-          {title.trim() && <LiveText variant="extrabold500" color="v2:text-primary" align="center">{title.trim()}</LiveText>}
-          {descriptionLines.some((l) => l.trim()) && (
-            <>
-              <div className={styles.gap8} />
-              <KycErrorDescription lines={descriptionLines} variant="semibold200" color="v2:text-tertiary" paragraphAlign="center" />
-            </>
-          )}
-        </div>
+          <Stack gap="24" align="center">
+            <ErrorIcon />
+            <Stack gap="08" align="center">
+              {badge.trim() && (
+                <span className={styles.badge}>
+                  <LiveText variant="semibold100" color="v2:text-primary" as="span" style={{ lineHeight: 1.33 }}>{badge.trim()}</LiveText>
+                </span>
+              )}
+              {title.trim() && <LiveText variant="extrabold500" color="v2:text-primary" align="center">{title.trim()}</LiveText>}
+              {descriptionLines.some((l) => l.trim()) && (
+                <KycErrorDescription lines={descriptionLines} variant="semibold200" color="v2:text-tertiary" paragraphAlign="center" />
+              )}
+            </Stack>
+          </Stack>
+        </Stack>
         <div className={styles.divider} />
-        <div className={styles.errBottom}>
+        <Stack gap="08" style={{ padding: 16 }}>
           <LiveButton
             variant="primary"
             paddingY={12}
@@ -1467,26 +1469,20 @@ export function DisplayErrorSheet({
             {ctaLabel}
           </LiveButton>
           {resumeKycJourney && (
-            <>
-              <div className={styles.gap8} />
-              <LiveButton
-                variant="secondary"
-                paddingY={12}
-                borderColor="v2:button-tertiary-stroke"
-                textColor="v2:button-tertiary-label"
-                onClick={onContinueKyc}
-              >
-                {t('kit.error.continueKyc')}
-              </LiveButton>
-            </>
+            <LiveButton
+              variant="secondary"
+              paddingY={12}
+              borderColor="v2:button-tertiary-stroke"
+              textColor="v2:button-tertiary-label"
+              onClick={onContinueKyc}
+            >
+              {t('kit.error.continueKyc')}
+            </LiveButton>
           )}
           {footerNote.trim() && (
-            <>
-              <div className={styles.gap12} />
-              <FooterNote text={footerNote.trim()} />
-            </>
+            <div style={{ marginTop: 'var(--l3-spacing-04)' /* 8 + 4 = 12 above the note */ }}><FooterNote text={footerNote.trim()} /></div>
           )}
-        </div>
+        </Stack>
       </div>
     </LiveSheet>
   )
@@ -1498,6 +1494,7 @@ export function DisplayErrorSheet({
 ```tsx
 // Copies lib/features/kyc/presentation/widgets/bottomsheets/kyc_back_confirmation_bottomsheet.dart (the "Are You Sure?"
 // sheet KycUtils.kycBackPressHandler opens on back / hardware back of every KYC page), drawn with LiveSheet.
+import { Stack } from '@l3/components/Stack'
 import { LiveButton, LiveText } from '../Live'
 import { LiveSheet } from '../LiveSheet'
 import { t } from '../../copy'
@@ -1540,12 +1537,16 @@ export function ExitSheet({
   return (
     <LiveSheet bare onDismiss={onDismiss}>
       <div className={styles.exit}>
-        <RewardsImage />
-        <div className={styles.gap16} />
-        <LiveText variant="headlineMedium" weight={900} align="center">{t('kit.exit.title')}</LiveText>
-        <div className={styles.gap4} />
-        <LiveText variant="bodyMedium" align="center">{t('kit.exit.subtitle')}</LiveText>
-        <div className={styles.gap24} />
+       <Stack gap="24" style={{ alignSelf: 'stretch' }}>
+        <Stack gap="16">
+          <div style={{ alignSelf: 'center' }}><RewardsImage /></div>
+          <Stack gap="04">
+            <LiveText variant="headlineMedium" weight={900} align="center">{t('kit.exit.title')}</LiveText>
+            <LiveText variant="bodyMedium" align="center">{t('kit.exit.subtitle')}</LiveText>
+          </Stack>
+        </Stack>
+        {/* The Dart keeps 8 under the buttons and 4 under the last text button even when those buttons are not there. */}
+        <Stack style={{ paddingBottom: skipButton ? undefined : showManualBankUpload && showDoItLater ? 'var(--l3-spacing-04)' : 'var(--l3-spacing-12)' }}>
         <div className={styles.row}>
           {showManualBankUpload ? (
             <>
@@ -1559,14 +1560,18 @@ export function ExitSheet({
             </>
           )}
         </div>
-        <div className={styles.gap8} />
         {showManualBankUpload && showDoItLater && (
-          <LiveButton variant="tertiary" radius={12} background="app:transparent" textColor="blue" onClick={onSkipFno}>{t('kit.exit.doItLater')}</LiveButton>
+          <Stack style={{ paddingTop: 'var(--l3-spacing-08)' }}>
+            <LiveButton variant="tertiary" radius={12} background="app:transparent" textColor="blue" onClick={onSkipFno}>{t('kit.exit.doItLater')}</LiveButton>
+          </Stack>
         )}
-        <div className={styles.gap4} />
         {skipButton && (
-          <LiveButton variant="tertiary" radius={12} background="app:transparent" textColor="blue" onClick={onSkipFno}>{t('kit.exit.skipFno')}</LiveButton>
+          <Stack style={{ paddingTop: showManualBankUpload && showDoItLater ? 'var(--l3-spacing-04)' : 'var(--l3-spacing-12)' }}>
+            <LiveButton variant="tertiary" radius={12} background="app:transparent" textColor="blue" onClick={onSkipFno}>{t('kit.exit.skipFno')}</LiveButton>
+          </Stack>
         )}
+        </Stack>
+       </Stack>
       </div>
     </LiveSheet>
   )
@@ -1892,7 +1897,7 @@ export function KycHeader({
 }
 .body[data-flat] { border-radius: 0; }
 /* KycHeader + the step card under it: Padding(horizontal 16, vertical 4) */
-.headerProgress { flex: none; padding: 8px 16px; } /* vertical AppPadding.b4 = 8, horizontal b8 = 16 */
+.headerProgress { flex: none; padding: 16px 16px 8px; } /* 16 under the header (all KYC bodies start 16 under the bar), 8 below, horizontal b8 = 16 */
 /* Expanded(Stack[child, 20-tall shade]) */
 .area { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 /* Expanded(SingleChildScrollView(padding horizontal 16, Column crossAxisAlignment start)) */
@@ -1902,7 +1907,7 @@ export function KycHeader({
   overflow-y: auto;
   overflow-x: hidden;
   box-sizing: border-box;
-  padding: 0 16px;
+  padding: 16px 16px 0; /* the body starts 16 under the header */
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -1910,6 +1915,8 @@ export function KycHeader({
 }
 .scroll::-webkit-scrollbar { display: none; }
 .scroll > * { flex: none; }
+/* The step card as the first thing in the body: AppPadding.b16 = 32 below (the 16 above is the body's top padding). */
+.progressBody { margin-bottom: 32px; }
 .fill { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 /* Positioned(bottom 0, height 20, black 0 → 0.1 alpha) */
 .shade {
@@ -1943,8 +1950,8 @@ type ProgressProps = ComponentProps<typeof KycProgress>
  *            footer={{ buttonTitle: 'Confirm', isButtonEnabled: ok, onPressed: next }} onDoItLater={() => go(IDS.home)}>
  *     …fields…
  *   </KycPage>
- * Children go inside the scrolling body (padding 0 16, a Column). Spacers are the page's own: add them as the Dart page
- * does (e.g. `<div style={{ height: 16 }} />` first on the PAN page).
+ * Children go inside the scrolling body (padding 16 16 0, a Column): the body starts 16 under the header, so a page adds no
+ * top spacer; it puts its content in ONE root Stack and takes the spacing from that Stack's gap.
  */
 export function KycPage({
   title, onBack, backLoading, showRightText, rightText, onHelp,
@@ -2007,11 +2014,7 @@ export function KycPage({
             {scroll ? (
               <div className={styles.scroll}>
                 {progress && progressIn === 'body' && (
-                  <>
-                    <div style={{ height: 16 }} /* AppPadding.b8 = 16 */ />
-                    <KycProgress {...progress} />
-                    <div style={{ height: 32 }} /* AppPadding.b16 = 32 */ />
-                  </>
+                  <div className={styles.progressBody}><KycProgress {...progress} /></div>
                 )}
                 {children}
               </div>
@@ -2216,11 +2219,6 @@ export function CircularProgressWithLabel({
 ### `src/flows/kyc-live/components/kit/Sheets.module.css`
 
 ```css
-.gap4 { height: 4px; flex: none; }
-.gap8 { height: 8px; flex: none; }
-.gap12 { height: 12px; flex: none; }
-.gap16 { height: 16px; flex: none; }
-.gap24 { height: 24px; flex: none; }
 
 /* ExitSheet: Container lightBackground, 24 top radius (LiveSheet bare), padding 20 / 16, Column(min, centred) */
 .exit {
@@ -2237,12 +2235,6 @@ export function CircularProgressWithLabel({
 
 /* DisplayErrorSheet: Padding(16, 24, 16, 24) Column → full-bleed 1px divider → Padding(16) Column */
 .err { display: flex; flex-direction: column; align-items: stretch; }
-.errTop {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 24px 16px;
-}
 .close {
   align-self: flex-start;
   display: block;
@@ -2270,7 +2262,6 @@ export function CircularProgressWithLabel({
   background: var(--appv2-tag-secondary-grey);
 }
 .divider { height: 1px; flex: none; background: var(--appv2-border-subtle); }
-.errBottom { display: flex; flex-direction: column; align-items: stretch; padding: 16px; }
 .footerNote {
   margin: 0;
   text-align: center;
@@ -3455,7 +3446,9 @@ export const t = makeCopy('kyc-live', { ...kit, ...identity, ...bank, ...fno, ..
   "v2.hi.agent.say": "वो आपके साथ इसे ठीक कर देंगी। काम होने पर मैं यहीं मिलूँगा।",
   "v2.hi.statement.say": "आपके पास दो ऑप्शन हैं। एक चुनिए, और हम इसे पूरा कर लेंगे।",
   "v2.hi.say.second": "एक ही दिक्कत दो बार आई। {agent} अभी फ़्री हैं, मैं आपको सीधे उनसे जोड़ रहा हूँ।",
-  "v2.voice.label": "Guide voice"
+  "v2.voice.label": "Guide voice",
+  "v2.circle.pause": "Pause {name}",
+  "v2.circle.play": "Play {name}"
 }
 ```
 
@@ -4058,11 +4051,11 @@ function PanDetails({ status, name = sample.name, onDone, onDoItLater }: { statu
 }
 
 export const identityScreens: FlowScreen[] = [
-  { id: 'kyc-live-01', section: 'basic', name: 'Onboarding email', figma: '', note: 'Only when the server marks the user eligible for the email scrapper. Continue with Google saves the verified email; the 5 s countdown (top right) turns into Skip → Home.', render: (go) => <OnboardingEmail onGoogle={() => go('kyc-live-151')} onSkip={() => go(IDS.home)} /> },
+  { id: 'kyc-live-01', section: 'basic', group: 'onboarding-email', name: 'Onboarding email', figma: '', note: 'Only when the server marks the user eligible for the email scrapper. Continue with Google saves the verified email; the 5 s countdown (top right) turns into Skip → Home.', render: (go) => <OnboardingEmail onGoogle={() => go('kyc-live-151')} onSkip={() => go(IDS.home)} /> },
   { id: 'kyc-live-02', section: 'basic', name: 'Auto-redirect', figma: '', note: '3 → 2 → 1 in a ring, then the next page (PAN, or Fetching details). The server’s own text under it (autoRedirectText) is empty here.', render: (go) => <AutoRedirect onDone={() => go('kyc-live-07')} /> },
   { id: 'kyc-live-03', stateOf: 'kyc-live-02', section: 'basic', name: 'Auto-redirect · subscription', figma: '', note: 'Users with an active or pending plan also see the charge line.', render: (go) => <AutoRedirect subscription onDone={() => go('kyc-live-07')} /> },
   { id: 'kyc-live-150', stateOf: 'kyc-live-02', section: 'basic', name: 'Auto-redirect · email verified', figma: '', note: 'Right after Continue with Google (a Google account sheet, an OS dialog, shows in between): the blue toast “Your email has been verified!” over the countdown.', render: (go) => <AutoRedirect toast={t('id.onboarding.verified')} onDone={() => go('kyc-live-07')} /> },
-  { id: 'kyc-live-151', stateOf: 'kyc-live-01', section: 'basic', name: 'Google · Sign in to lemonn', figma: '', note: 'Third party — Google: the app can\'t draw over this page (no guide bubble, no overlay). Google\'s own account sheet (an OS dialog) over the email page; Continue saves the verified email.', render: (go) => <GoogleConsent onCancel={() => go('kyc-live-01')} onContinue={() => go('kyc-live-150')} /> },
+  { id: 'kyc-live-151', stateOf: 'kyc-live-01', section: 'basic', group: 'onboarding-email', name: 'Google · Sign in to lemonn', figma: '', note: 'Third party — Google: the app can\'t draw over this page (no guide bubble, no overlay). Google\'s own account sheet (an OS dialog) over the email page; Continue saves the verified email.', render: (go) => <GoogleConsent onCancel={() => go('kyc-live-01')} onContinue={() => go('kyc-live-150')} /> },
   { id: 'kyc-live-04', section: 'basic', name: 'PAN', figma: '', note: 'Step 1/3. Upper case, letters and digits only, 10 characters. Submit turns on for five letters, four digits, one letter. Email already verified → saves the profile → Fetching details; not verified → the email page (here).', render: (go) => <Pan onSubmit={() => go('kyc-live-11')} onDoItLater={() => go(IDS.home)} /> },
   { id: 'kyc-live-05', stateOf: 'kyc-live-04', section: 'basic', name: 'PAN · typed', figma: '', render: (go) => <Pan initial={PAN} onSubmit={() => go('kyc-live-11')} onDoItLater={() => go(IDS.home)} /> },
   { id: 'kyc-live-06', stateOf: 'kyc-live-04', section: 'basic', name: 'PAN · invalid', figma: '', note: 'Ten characters that don’t match the pattern: “Invalid PAN format”, Submit off.', render: (go) => <Pan initial="ABCDE12345" onDoItLater={() => go(IDS.home)} /> },
@@ -4070,12 +4063,12 @@ export const identityScreens: FlowScreen[] = [
   { id: 'kyc-live-08', stateOf: 'kyc-live-05', section: 'basic', name: 'PAN · submitting', figma: '', note: 'Email already verified: the profile is being saved; moves on to Fetching details by itself.', render: (go) => <Pan initial={PAN} loading autoNext={() => go('kyc-live-29')} /> },
   { id: 'kyc-live-09', stateOf: 'kyc-live-05', section: 'basic', name: 'PAN · error sheet', figma: '', note: 'Save failed with a server error (duplicate PAN, PAN not matched, government check failed …): the server’s display error sheet when it has one.', render: (go) => <Pan initial={PAN} sheet={<SampleErrorSheet onClose={() => go('kyc-live-05')} onSupport={support} onResume={() => go('kyc-live-05')} />} /> },
   { id: 'kyc-live-10', stateOf: 'kyc-live-05', section: 'basic', name: 'PAN · error toast', figma: '', note: 'Saved but the status isn’t PASS, or no error sheet came back.', render: (go) => <Pan initial={PAN} toast={{ type: 'error', text: t('id.pan.submitFailed') }} onSubmit={() => go('kyc-live-11')} onDoItLater={() => go(IDS.home)} /> },
-  { id: 'kyc-live-11', section: 'basic', name: 'Email', figma: '', note: 'Step 1/3. Continue with Google verifies the email by itself; Use a different mail opens the field.', render: (go) => <Email onGoogle={() => go('kyc-live-29')} onDifferent={() => go('kyc-live-12')} onDoItLater={() => go(IDS.home)} /> },
-  { id: 'kyc-live-12', section: 'basic', name: 'Email · different mail', figma: '', note: 'Type an email; Generate OTP turns on when it has the right shape.', render: (go) => <Email manual onGenerate={() => go('kyc-live-14')} onDoItLater={() => go(IDS.home)} /> },
-  { id: 'kyc-live-13', stateOf: 'kyc-live-12', section: 'basic', name: 'Email · invalid', figma: '', render: (go) => <Email manual email="rohan.mehta@" onDoItLater={() => go(IDS.home)} /> },
-  { id: 'kyc-live-14', section: 'basic', name: 'Email · OTP', figma: '', note: 'Email locked with an Edit link; 6-digit OTP, resend after 60 s. In the prototype 000000 is a wrong code.', render: (go) => <Email manual email={sample.email} otpSent onEdit={() => go('kyc-live-12')} onVerified={() => go('kyc-live-16')} onWrong={() => go('kyc-live-15')} onDoItLater={() => go(IDS.home)} /> },
-  { id: 'kyc-live-15', stateOf: 'kyc-live-14', section: 'basic', name: 'Email · invalid OTP', figma: '', render: (go) => <Email manual email={sample.email} otpSent otp={WRONG_OTP} onEdit={() => go('kyc-live-12')} onVerified={() => go('kyc-live-16')} onWrong={() => go('kyc-live-15')} onDoItLater={() => go(IDS.home)} /> },
-  { id: 'kyc-live-16', section: 'basic', name: 'Email · verified', figma: '', note: 'Toast, then Fetching details.', render: (go) => <Email manual email={sample.email} otpSent otp="482915" toast={{ type: 'positive', text: t('id.email.verified') }} autoNext={() => go('kyc-live-29')} /> },
+  { id: 'kyc-live-11', group: 'email-verify', section: 'basic', name: 'Email', figma: '', note: 'Step 1/3. Continue with Google verifies the email by itself; Use a different mail opens the field.', render: (go) => <Email onGoogle={() => go('kyc-live-29')} onDifferent={() => go('kyc-live-12')} onDoItLater={() => go(IDS.home)} /> },
+  { id: 'kyc-live-12', group: 'email-verify', section: 'basic', name: 'Email · different mail', figma: '', note: 'Type an email; Generate OTP turns on when it has the right shape.', render: (go) => <Email manual onGenerate={() => go('kyc-live-14')} onDoItLater={() => go(IDS.home)} /> },
+  { id: 'kyc-live-13', group: 'email-verify', stateOf: 'kyc-live-12', section: 'basic', name: 'Email · invalid', figma: '', render: (go) => <Email manual email="rohan.mehta@" onDoItLater={() => go(IDS.home)} /> },
+  { id: 'kyc-live-14', group: 'email-verify', section: 'basic', name: 'Email · OTP', figma: '', note: 'Email locked with an Edit link; 6-digit OTP, resend after 60 s. In the prototype 000000 is a wrong code.', render: (go) => <Email manual email={sample.email} otpSent onEdit={() => go('kyc-live-12')} onVerified={() => go('kyc-live-16')} onWrong={() => go('kyc-live-15')} onDoItLater={() => go(IDS.home)} /> },
+  { id: 'kyc-live-15', group: 'email-verify', stateOf: 'kyc-live-14', section: 'basic', name: 'Email · invalid OTP', figma: '', render: (go) => <Email manual email={sample.email} otpSent otp={WRONG_OTP} onEdit={() => go('kyc-live-12')} onVerified={() => go('kyc-live-16')} onWrong={() => go('kyc-live-15')} onDoItLater={() => go(IDS.home)} /> },
+  { id: 'kyc-live-16', group: 'email-verify', section: 'basic', name: 'Email · verified', figma: '', note: 'Toast, then Fetching details.', render: (go) => <Email manual email={sample.email} otpSent otp="482915" toast={{ type: 'positive', text: t('id.email.verified') }} autoNext={() => go('kyc-live-29')} /> },
   { id: 'kyc-live-17', stateOf: 'kyc-live-11', section: 'basic', name: 'Name and date of birth', figma: '', note: 'The government record has no name or date of birth (NAME_DOB_MISSING): the user adds them as printed on the PAN card. Step 1/3.', render: (go) => <Nsdl pan={PAN} onSubmit={() => go('kyc-live-29')} onDoItLater={() => go(IDS.home)} /> },
   { id: 'kyc-live-18', stateOf: 'kyc-live-17', section: 'basic', name: 'Name and date of birth · date picker', figma: '', note: 'DatePickerField opens the wheel date picker: no dates after today, nothing older than 100 years; there is no age check.', render: (go) => <Nsdl pan={PAN} name={user.name} dobSheet onSubmit={() => go('kyc-live-29')} onDoItLater={() => go(IDS.home)} /> },
   { id: 'kyc-live-19', section: 'details', name: 'PAN details', figma: '', note: 'Task pan_details: the NSDL page with the PAN locked and prefilled. Edit the name or date to see the mismatch toasts (NAME_MISMATCH, DOB_MISMATCH, NAME_DOB_MISMATCH, INVALID_DETAILS, SOMETHING_WENT_WRONG); a match goes on.', render: (go) => <PanDetails onDone={() => go('kyc-live-29')} onDoItLater={() => go(IDS.home)} /> },
@@ -4153,7 +4146,7 @@ import { guide } from './v2/data'
 import { GuideLine, GuideOverlay } from './v2/Guide'
 import { AgentReadySheet, EsignStoppedSheet, FindingHelpSheet, NameMismatchSheet, StatementFailedSheet, TicketRaisedSheet, VerifyingSlowSheet } from './v2/HelpSheets'
 import { Pitch, type PitchPhase } from './v2/Pitch'
-import { Say } from './v2/Voice'
+import { Say, useVoiceLang } from './v2/Voice'
 import { Waiting } from './v2/Waiting'
 
 const v = (n: number) => `kyc-live-${n}`
@@ -4194,12 +4187,12 @@ const bankPage = (go: Go, opts: { say?: ReactNode; sheet?: ReactNode; hidden?: b
 
 export const v2Screens: FlowScreen[] = [
   // ── Start and identity ───────────────────────────────────────────────────────────────────────────────────────────
-  screen({ n: 180, section: 'guideKyc', name: 'V2 · Email · Gmail access', note: '2.1 (optional). The live onboarding-email page; he says why once, and Skip is there from the start, an equal choice (live: it shows after a 5 s ring). What Gmail finds (PAN, income proof, other broker) is used quietly, never shown. Google’s own sheet is the next screen: no bubble there.', render: (go) => (
+  screen({ n: 180, section: 'guideKyc', group: 'v2-email', name: 'V2 · Email · Gmail access', note: '2.1 (optional). The live onboarding-email page; he says why once, and Skip is there from the start, an equal choice (live: it shows after a 5 s ring). What Gmail finds (PAN, income proof, other broker) is used quietly, never shown. Google’s own sheet is the next screen: no bubble there.', render: (go) => (
     <GuideOverlay say={<Say k="v2.say.gmail" />} bottom={EMAIL_BOTTOM}>
       <OnboardingEmail skipShown onGoogle={() => go(v(181))} onSkip={() => go(v(182))} />
     </GuideOverlay>
   ) }),
-  screen({ n: 181, section: 'guideKyc', name: 'V2 · Google · Sign in to lemonn', stateOf: v(180), note: 'Third party — Google: the app can\'t draw over this page (no guide bubble, no overlay). The same page as kyc-live-151; Continue goes on to his pitch instead of the live 3-2-1.', render: (go) => <GoogleConsent onCancel={() => go(v(180))} onContinue={() => go(v(182))} /> }),
+  screen({ n: 181, section: 'guideKyc', group: 'v2-email', name: 'V2 · Google · Sign in to lemonn', stateOf: v(180), note: 'Third party — Google: the app can\'t draw over this page (no guide bubble, no overlay). The same page as kyc-live-151; Continue goes on to his pitch instead of the live 3-2-1.', render: (go) => <GoogleConsent onCancel={() => go(v(180))} onContinue={() => go(v(182))} /> }),
   screen({ n: 182, section: 'guideKyc', name: 'V2 · Pitch · KYC starts in 3, 2, 1', note: '1.3 (WOW). Plays over the live app’s own 3-2-1 moment (kyc-live-150): his video full screen (a still photo stands in), “Invited by Rohit · SEBI RA”, then “KYC starts in 3, 2, 1”; on “1” the video shrinks into the corner bubble while the PAN page is already under it. One motion, no cut; the video turns into the guide. The live prefilled-PAN sheet (07) is skipped: the bubble can’t sit on a sheet.', render: (go) => <PitchScreen go={go} /> }),
   screen({ n: 183, section: 'guideKyc', group: 'v2-pan', enter: 'fade', name: 'V2 · PAN', note: '2.2. His one line, then quiet (the card goes away, the bubble stays). The step card reads “Step 1/3 to your first trade with Rohit”. Prefilled when Gmail had the PAN. After 15 s without a submit he offers help (next screen). Tap the bubble: the help flow.', render: (go) => panPage(go, { say: <Say k="v2.say.pan" />, sayMs: 8000, stuckAt: 15000 }) }),
   screen({ n: 184, section: 'guideHelp', group: 'v2-pan', stateOf: v(183), name: 'V2 · PAN · stuck', note: 'Nothing submitted for 15 s (a placeholder until measured): he offers help. Get help starts the help flow with this step attached; I’m fine goes back.', render: (go) => panPage(go, {
@@ -4266,11 +4259,18 @@ export const v2Screens: FlowScreen[] = [
   ) }),
 ]
 
+/** His line as text only (no voice): for the invisible guide that only gives the spot its size. */
+function GhostLine({ k }: { k: string }) {
+  return <>{useVoiceLang() === 'hi' ? t(k.replace(/^v2\./, 'v2.hi.')) : t(k)}</>
+}
+
 /** 182: the PAN page under his video; the page is mounted from the start so it is already there when the video shrinks. */
 function PitchScreen({ go }: { go: Go }) {
   const [, setPhase] = useState<PitchPhase>('pitch')
   return (
-    <GuideOverlay hidden>
+    // The guide is laid out invisibly (ghost) as he'll sit on the next screen (183, his PAN line), so the video shrinks
+    // straight into that spot.
+    <GuideOverlay ghost say={<GhostLine k="v2.say.pan" />}>
       <Pan initial={PAN} stepText={stepText(1)} />
       <Pitch onPhase={setPhase} onDone={() => go(v(183))} />
     </GuideOverlay>
@@ -4317,6 +4317,7 @@ import { fnoScreens } from './flow.fno'
 import { identityScreens } from './flow.identity'
 import { v2Screens } from './flow.v2'
 import { VOICE_OPTION } from './v2/Voice'
+import { GUIDE_CIRCLE_OPTION, GUIDE_CIRCLE_SIZES, GUIDE_STYLE_OPTION } from './v2/data'
 
 /**
  * "Journey" switch: Live = today's KYC; Influencer guide = the V2 journey (kyc-live-180…209). It shows beside the phone
@@ -4354,11 +4355,15 @@ function InJourney({ journey, target, go, children }: { journey: 'live' | 'guide
   const last = useRef<string | null>(null)
   useEffect(() => {
     if (!interactive) return
-    const flipped = last.current !== null && last.current !== picked
+    const arriving = last.current === null
+    const flipped = !arriving && last.current !== picked
     last.current = picked
     if (picked === journey) return
-    if (flipped) go(target)
-    else setFlowOption('kyc-live', JOURNEY, 'live', journey)
+    // Only on arrival does the screen set the switch to its journey. Later (e.g. while it slides out after the switch was
+    // flipped) it must not: setting it back made the incoming screen jump back, and the two flipped each other forever
+    // (16 Dec, the user: "when switching from influencer to live the prototype starts flickering").
+    if (arriving) setFlowOption('kyc-live', JOURNEY, 'live', journey)
+    else if (flipped) go(target)
   }, [interactive, picked, journey, target, go])
   return children
 }
@@ -4405,6 +4410,26 @@ export const kycLive: Flow = {
       // On the first screen only while it plays the guide's version.
       useFloatShown: (id) => useFlowOption('kyc-live', JOURNEY, 'live') === 'guide' || id !== 'kyc-live-01',
     },
+    {
+      // How he sits on the page, to test (16 Dec, the user): the card (his tile + his line beside it) or a draggable circle
+      // with his line attached under it; a tap on the circle pauses / plays him.
+      id: GUIDE_STYLE_OPTION,
+      label: 'Guide style',
+      values: [
+        { value: 'card', label: 'Card' },
+        { value: 'circle', label: 'Circle' },
+      ],
+      default: 'card',
+      floatOn: v2Screens.map((s) => s.id),
+    },
+    {
+      id: GUIDE_CIRCLE_OPTION,
+      label: 'Circle size',
+      showIf: { [GUIDE_STYLE_OPTION]: ['circle'] },
+      values: GUIDE_CIRCLE_SIZES.map((v) => ({ value: v, label: `${v} px` })),
+      default: '80',
+      floatOn: v2Screens.map((s) => s.id),
+    },
   ],
   sections: [
     { id: 'basic', title: 'Basic verification (PAN, email)' },
@@ -4447,10 +4472,12 @@ export const kycLive: Flow = {
   text-align: left;
   cursor: pointer;
 }
-.panelTitle { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; }
+/* leading · title 8 apart (the Dart's 0 box between two 4s), title · badge 12 (4 · 4 box · 4): gap 8 + badge margin 4 */
+.panelTitle { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
 .panelTitle > p { margin: 0; min-width: 0; }
 .badge {
   display: flex;
+  margin-left: 4px;
   flex: none;
   box-sizing: border-box;
   padding: 4px 8px;
@@ -4458,7 +4485,7 @@ export const kycLive: Flow = {
   background: var(--app-tag-secondary-teal);
 }
 .badge > p { margin: 0; }
-.body { display: flex; flex-direction: column; align-items: stretch; }
+.body { display: flex; flex-direction: column; align-items: stretch; padding-top: var(--l3-spacing-16); } /* 16 under the panel header */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
   box-sizing: border-box;
@@ -4473,7 +4500,6 @@ export const kycLive: Flow = {
 .chip > p { margin: 0; }
 .or { display: flex; align-items: center; }
 .or > p { margin: 0; padding: 0 24px; }
-.radios { display: flex; align-items: center; }
 .radioItem { display: flex; align-items: center; gap: 2px; cursor: pointer; }
 .radioItem > p { margin: 0; }
 .note { padding: 0 var(--l3-spacing-04); } /* inside the dock, above Continue */
@@ -4487,12 +4513,14 @@ export const kycLive: Flow = {
 // Copies lib/features/kyc/presentation/views/add_bank_details_v2_page.dart (AddBankDetailsV2Page) and
 // widgets/kyc_bank_details_form.dart (KycBankDetailsForm): header "Add Bank Details", a scrolling form (padding 16: 24, the
 // UPI panel, 16, OR, 16, the manual panel, 24; v1 adds the step card first) and the footer = holder-name note + Continue (enabled once the open panel is valid).
+import { Stack } from '@l3/components/Stack'
 import { useState, type ReactNode } from 'react'
 import { KycInputField, KycPage, KycProgress } from '../../components/kit'
 import { LiveText } from '../../components/Live'
 import { t } from '../../copy'
 import { ACCOUNT_MAX, ACCOUNT_MIN, IFSC_PATTERN, UPI_HANDLES, UPI_PATTERN, user, type AccountType } from '../../data.bank'
 import { DashedRule, ICON_ACCOUNT_BALANCE_OUTLINED, MaterialIcon, RadioDot, UpiLogo } from './parts'
+import { Reveal } from '../../../../shared/ui/Reveal'
 import styles from './AddBank.module.css'
 
 export type BankForm = {
@@ -4520,14 +4548,8 @@ function Panel({
       <div role="button" tabIndex={0} className={styles.panelHeader} onClick={onSelect}>
         <span className={styles.panelTitle}>
           {leading}
-          <span style={{ width: 0 }} />
           <LiveText variant="titleLarge" weight={800} as="p">{title}</LiveText>
-          {badge && (
-            <>
-              <span style={{ width: 4 }} />
-              <span className={styles.badge}><LiveText variant="bodySmall" weight={700} color="app:text-teal">{badge}</LiveText></span>
-            </>
-          )}
+          {badge && <span className={styles.badge}><LiveText variant="bodySmall" weight={700} color="app:text-teal">{badge}</LiveText></span>}
         </span>
         <RadioDot selected={selected} label={title} onSelect={onSelect} />
       </div>
@@ -4595,52 +4617,51 @@ export function AddBankDetails({
       footer={{ note: <BankHolderNameNote holderName={user.name} />, buttonTitle: t('bk.add.continue'), isButtonEnabled: valid, isLoading: loading, onPressed: () => onContinue?.(mode) }}
       sheet={sheet}
     >
+      <Stack gap="16" style={{ paddingBottom: 'var(--l3-spacing-24)' }}>
       {stepCard && !fromBankDetails && (
-        <>
-          {/* the recording puts the card 3 below the header's bottom edge */}
-          <div style={{ height: 3 }} />
+        /* 32 under the card + the 24 above the panels = 56: 16 gap + 40 (the body starts 16 under the header bar) */
+        <div style={{ marginBottom: 'var(--l3-spacing-40)' }}>
           <KycProgress currentStep={2} totalSteps={3} progress={0.5} title={t('bk.add.stepTitle')} stepText={stepText} />
-          <div style={{ height: 32 }} />
-        </>
+        </div>
       )}
-      <div style={{ height: 24 }} />
       {upiAvailable && (
         <>
           <Panel leading={<UpiLogo />} title={t('bk.add.upi.title')} badge={t('bk.add.upi.faster')} selected={mode === 'upi'} onSelect={() => set({ mode: 'upi' })}>
-            <div style={{ height: 16 }} />
-            <Slot><KycInputField
-              height={FIELD}
-              value={form.upi}
-              placeholder={t('bk.add.upi.placeholder')}
-              inputMode="email"
-              borderColor={upiError ? 'app:text-error' : undefined}
-              onChange={(v) => set({ upi: v })}
-            /></Slot>
-            {upiError && (
-              <div style={{ paddingTop: 4 }}><LiveText variant="bodySmall" weight={700} color="app:text-error">{t('bk.add.error.upi')}</LiveText></div>
-            )}
-            <div style={{ height: 8 }} />
-            <div className={styles.chips}>
-              {UPI_HANDLES.map((handle) => (
-                <button
-                  key={handle}
-                  type="button"
-                  className={styles.chip}
-                  data-active={form.upi.endsWith(handle) || undefined}
-                  onClick={() => set({ upi: `${form.upi.split('@')[0]}${handle}` })}
-                >
-                  <LiveText variant="bodySmall" weight={700} color="app:text-blue01" as="p">{handle}</LiveText>
-                </button>
-              ))}
-            </div>
+            <Stack gap="08">
+              <Stack gap="04">
+                <Slot><KycInputField
+                  height={FIELD}
+                  value={form.upi}
+                  placeholder={t('bk.add.upi.placeholder')}
+                  inputMode="email"
+                  borderColor={upiError ? 'app:text-error' : undefined}
+                  onChange={(v) => set({ upi: v })}
+                /></Slot>
+                {/* Grows into place instead of popping in (16 Dec, the user: new elements and errors animate, the layout eases). */}
+                <Reveal show={!!upiError} space="04">
+                  <LiveText variant="bodySmall" weight={700} color="app:text-error">{t('bk.add.error.upi')}</LiveText>
+                </Reveal>
+              </Stack>
+              <div className={styles.chips}>
+                {UPI_HANDLES.map((handle) => (
+                  <button
+                    key={handle}
+                    type="button"
+                    className={styles.chip}
+                    data-active={form.upi.endsWith(handle) || undefined}
+                    onClick={() => set({ upi: `${form.upi.split('@')[0]}${handle}` })}
+                  >
+                    <LiveText variant="bodySmall" weight={700} color="app:text-blue01" as="p">{handle}</LiveText>
+                  </button>
+                ))}
+              </div>
+            </Stack>
           </Panel>
-          <div style={{ height: 16 }} />
           <div className={styles.or}>
             <DashedRule />
             <LiveText variant="bodyMedium" weight={700} as="p">{t('bk.add.or')}</LiveText>
             <DashedRule />
           </div>
-          <div style={{ height: 16 }} />
         </>
       )}
       <Panel
@@ -4649,52 +4670,47 @@ export function AddBankDetails({
         selected={mode === 'manual'}
         onSelect={() => set({ mode: 'manual' })}
       >
-        <div style={{ height: 16 }} />
-        <Slot><KycInputField
-          height={FIELD}
-          value={form.account}
-          label={t('bk.add.accountNumber')}
-          placeholder={t('bk.add.accountNumber.placeholder')}
-          inputMode="numeric"
-          errorText={accountError ? t('bk.add.error.account') : null}
-          onChange={(v) => set({ account: v.replace(/\D/g, '') })}
-        /></Slot>
-        <div style={{ height: 16 }} />
-        <Slot><KycInputField
-          height={FIELD}
-          value={form.confirm}
-          label={t('bk.add.confirmAccountNumber')}
-          placeholder={t('bk.add.confirmAccountNumber.placeholder')}
-          inputMode="numeric"
-          errorText={confirmError ? t('bk.add.error.confirm') : null}
-          onChange={(v) => set({ confirm: v.replace(/\D/g, '') })}
-        /></Slot>
-        <div style={{ height: 16 }} />
-        <Slot><KycInputField
-          height={FIELD}
-          value={form.ifsc}
-          label={t('bk.add.ifsc')}
-          placeholder={t('bk.add.ifsc.placeholder')}
-          errorText={ifscError ? t('bk.add.error.ifsc') : null}
-          maxLength={11}
-          onChange={(v) => set({ ifsc: v.replace(/[^a-zA-Z0-9]/g, '').toUpperCase() })}
-        /></Slot>
-        {ifscFound && (
-          <>
-            <div style={{ height: 8 }} />
-            <LiveText variant="bodyMedium" weight={600} color="app:text-black-white02">{t('bk.add.branch.sample')}</LiveText>
-          </>
-        )}
-        <div style={{ height: 16 }} />
-        <LiveText variant="bodyMedium" weight={700} color="app:text-black-white02">{t('bk.add.accountType')}</LiveText>
-        <div style={{ height: 8 }} />
-        <div className={styles.radios}>
-          {typeRadio('savings', t('bk.add.savings'))}
-          <span style={{ width: 40 }} />
-          {typeRadio('current', t('bk.add.current'))}
-        </div>
+        <Stack gap="16">
+          <Slot><KycInputField
+            height={FIELD}
+            value={form.account}
+            label={t('bk.add.accountNumber')}
+            placeholder={t('bk.add.accountNumber.placeholder')}
+            inputMode="numeric"
+            errorText={accountError ? t('bk.add.error.account') : null}
+            onChange={(v) => set({ account: v.replace(/\D/g, '') })}
+          /></Slot>
+          <Slot><KycInputField
+            height={FIELD}
+            value={form.confirm}
+            label={t('bk.add.confirmAccountNumber')}
+            placeholder={t('bk.add.confirmAccountNumber.placeholder')}
+            inputMode="numeric"
+            errorText={confirmError ? t('bk.add.error.confirm') : null}
+            onChange={(v) => set({ confirm: v.replace(/\D/g, '') })}
+          /></Slot>
+          <Stack gap="08">
+            <Slot><KycInputField
+              height={FIELD}
+              value={form.ifsc}
+              label={t('bk.add.ifsc')}
+              placeholder={t('bk.add.ifsc.placeholder')}
+              errorText={ifscError ? t('bk.add.error.ifsc') : null}
+              maxLength={11}
+              onChange={(v) => set({ ifsc: v.replace(/[^a-zA-Z0-9]/g, '').toUpperCase() })}
+            /></Slot>
+            {ifscFound && <LiveText variant="bodyMedium" weight={600} color="app:text-black-white02">{t('bk.add.branch.sample')}</LiveText>}
+          </Stack>
+          <Stack gap="08">
+            <LiveText variant="bodyMedium" weight={700} color="app:text-black-white02">{t('bk.add.accountType')}</LiveText>
+            <Stack direction="horizontal" gap="40" align="center">
+              {typeRadio('savings', t('bk.add.savings'))}
+              {typeRadio('current', t('bk.add.current'))}
+            </Stack>
+          </Stack>
+        </Stack>
       </Panel>
-      <div style={{ height: 24 }} />
+      </Stack>
     </KycPage>
   )
 }
@@ -4706,8 +4722,6 @@ export function AddBankDetails({
 /* Add nominee page (add_nominee_page.dart): footer with the "same as yours" tick and Skip / Add, fields in the scroll body. */
 .requiredLabel { display: flex; align-items: baseline; gap: 2px; padding: 8px 0; }
 .requiredLabel > p, .requiredLabel > span { margin: 0; }
-.pad8 { padding: 8px 0; }
-.pad16 { padding: 16px 0; }
 .dobWrap { position: relative; }
 .dobCover { position: absolute; inset: 0; cursor: pointer; }
 .tickRow { display: flex; align-items: center; }
@@ -4725,6 +4739,7 @@ export function AddBankDetails({
 // view_models/add_nominee_view_model.dart: header "Add Nominee" (back opens the exit sheet), the step card 2 / 4, "Nominee is Your"
 // pills, name, date of birth (opens the wheel sheet), Aadhaar last 4, the contact block (when "same as yours" is off), the guardian
 // block (a minor son / daughter / spouse), then the server's legal footer. Footer: the tick row and [Skip] [Add].
+import { Stack } from '@l3/components/Stack'
 import { useState, type ReactNode } from 'react'
 import { Button } from '@l3/components/Button'
 import { KycDock, KycInputField, KycPage, KycProgress } from '../../components/kit'
@@ -4760,9 +4775,9 @@ const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/
 const options = RELATIONSHIPS.map((r) => ({ value: r, label: t(`bk.rel.${r}` as 'bk.rel.mother') }))
 
 /** A label with a red * (the page's _requiredLabel): bodyMedium w700 textBlackWhite02. */
-function RequiredLabel({ text, required }: { text: string; required: boolean }) {
+function RequiredLabel({ text, required, flush }: { text: string; required: boolean; /** First thing under the header bar: no top padding, so the text sits 16 under it. */ flush?: boolean }) {
   return (
-    <div className={styles.requiredLabel}>
+    <div className={styles.requiredLabel} style={flush ? { paddingTop: 0 } : undefined}>
       <LiveText variant="bodyMedium" weight={700} color="app:text-black-white02" as="span">{text}</LiveText>
       {required && <LiveText variant="bodyMedium" weight={700} color="app:text-error" as="span">*</LiveText>}
     </div>
@@ -4853,92 +4868,79 @@ export function AddNominee({
 
   return (
     <KycPage title={t('bk.nom.title')} onBack={undefined} removeBottomGradient footerAbove={footer} sheet={sheetNode} onDoItLater={onDoItLater}>
-      {!hideProgress && (
-        <div className={styles.pad16}><KycProgress currentStep={2} totalSteps={4} progress={0.6} title={t('bk.nom.title')} /></div>
-      )}
-      <RequiredLabel text={t('bk.nom.isYour')} required />
-      <div className={styles.pad8}>
-        <div style={{ padding: '8px 0' }}>
-          <GroupPill options={options} selected={form.relationship} onSelect={(v) => set({ relationship: v as Relationship })} />
-        </div>
-      </div>
-      <div className={styles.pad16}>
-        <KycInputField
-          value={form.name}
-          label={t('bk.nom.name')}
-          isRequired
-          placeholder={t('bk.nom.name.placeholder')}
-          errorText={nameError}
-          onChange={(v) => set({ name: v.replace(/[^a-zA-Z ]/g, '') })}
-        />
-      </div>
-      <div className={styles.pad16}>
-        <div className={styles.dobWrap}>
+      {/* One bucket: 16 between the blocks, 32 between the form fields (the Dart wraps every field in vertical padding 16) */}
+      <Stack gap="16">
+        <Stack gap="32">
+          <Stack gap="16">
+            {!hideProgress && <KycProgress currentStep={2} totalSteps={4} progress={0.6} title={t('bk.nom.title')} />}
+            <RequiredLabel text={t('bk.nom.isYour')} required flush={hideProgress} />
+            <GroupPill options={options} selected={form.relationship} onSelect={(v) => set({ relationship: v as Relationship })} />
+          </Stack>
           <KycInputField
-            value={form.dob}
-            label={t('bk.nom.dob')}
+            value={form.name}
+            label={t('bk.nom.name')}
             isRequired
-            placeholder={t('bk.nom.dob.placeholder')}
-            errorText={dobError}
-            onChange={() => {}}
+            placeholder={t('bk.nom.name.placeholder')}
+            errorText={nameError}
+            onChange={(v) => set({ name: v.replace(/[^a-zA-Z ]/g, '') })}
           />
-          <div className={styles.dobCover} role="button" aria-label={t('bk.nom.dob')} onClick={() => setDobOpen(true)} />
-        </div>
-      </div>
-      <div className={styles.pad16}>
-        <KycInputField
-          value={form.aadhaar}
-          label={t('bk.nom.aadhaar')}
-          placeholder={t('bk.nom.aadhaar.placeholder')}
-          inputMode="numeric"
-          maxLength={4}
-          onChange={(v) => set({ aadhaar: v.replace(/\D/g, '') })}
-        />
-      </div>
-      <LiveText variant="bodyMedium">{t('bk.nom.aadhaar.note')}</LiveText>
-      {!form.same && (
-        <>
-          <div className={styles.pad16}>
-            <KycInputField value={form.address} label={t('bk.nom.address')} placeholder={t('bk.nom.address.placeholder')} onChange={(v) => set({ address: v })} />
-          </div>
-          <div className={styles.pad16}>
-            <KycInputField value={form.city} label={t('bk.nom.city')} placeholder={t('bk.nom.city')} onChange={(v) => set({ city: v })} />
-          </div>
-          <div className={styles.pad16}>
-            <KycInputField value={form.pincode} label={t('bk.nom.pincode')} placeholder={t('bk.nom.pincode.placeholder')} inputMode="numeric" maxLength={6} onChange={(v) => set({ pincode: v.replace(/\D/g, '') })} />
-          </div>
-          <div className={styles.pad16}>
-            <KycInputField value={form.email} label={t('bk.nom.email')} placeholder={t('bk.nom.email.placeholder')} inputMode="email" errorText={emailError} onChange={(v) => set({ email: v })} />
-          </div>
-          <div className={styles.pad16}>
-            <KycInputField value={form.phone} label={t('bk.nom.phone')} placeholder={t('bk.nom.phone.placeholder')} inputMode="numeric" maxLength={10} errorText={phoneError} onChange={(v) => set({ phone: v.replace(/\D/g, '') })} />
-          </div>
-        </>
-      )}
-      {minor && (
-        <>
-          <div className={styles.pad16}><LiveText variant="bodyMedium">{t('bk.nom.guardian.note')}</LiveText></div>
-          <div className={styles.pad16}>
+          <div className={styles.dobWrap}>
             <KycInputField
-              value={form.guardianName}
-              label={t('bk.nom.guardian.name')}
-              isRequired={!!form.guardianRelationship}
-              placeholder={t('bk.nom.guardian.name.placeholder')}
-              onChange={(v) => set({ guardianName: v.replace(/[^a-zA-Z ]/g, '') })}
+              value={form.dob}
+              label={t('bk.nom.dob')}
+              isRequired
+              placeholder={t('bk.nom.dob.placeholder')}
+              errorText={dobError}
+              onChange={() => {}}
             />
+            <div className={styles.dobCover} role="button" aria-label={t('bk.nom.dob')} onClick={() => setDobOpen(true)} />
           </div>
-          <RequiredLabel text={t('bk.nom.guardian.isYour')} required={!!form.guardianName} />
-          <div className={styles.pad16}>
-            <GroupPill
-              options={options}
-              selected={form.guardianRelationship}
-              onSelect={(v) => set({ guardianRelationship: form.guardianRelationship === v ? '' : (v as Relationship) })}
-            />
-          </div>
-        </>
-      )}
-      <div style={{ height: 16 }} />
-      <LegalFooter />
+          <KycInputField
+            value={form.aadhaar}
+            label={t('bk.nom.aadhaar')}
+            placeholder={t('bk.nom.aadhaar.placeholder')}
+            inputMode="numeric"
+            maxLength={4}
+            onChange={(v) => set({ aadhaar: v.replace(/\D/g, '') })}
+          />
+        </Stack>
+        <LiveText variant="bodyMedium">{t('bk.nom.aadhaar.note')}</LiveText>
+        {(!form.same || minor) && (
+          <Stack gap="32">
+            {!form.same && (
+              <>
+                <KycInputField value={form.address} label={t('bk.nom.address')} placeholder={t('bk.nom.address.placeholder')} onChange={(v) => set({ address: v })} />
+                <KycInputField value={form.city} label={t('bk.nom.city')} placeholder={t('bk.nom.city')} onChange={(v) => set({ city: v })} />
+                <KycInputField value={form.pincode} label={t('bk.nom.pincode')} placeholder={t('bk.nom.pincode.placeholder')} inputMode="numeric" maxLength={6} onChange={(v) => set({ pincode: v.replace(/\D/g, '') })} />
+                <KycInputField value={form.email} label={t('bk.nom.email')} placeholder={t('bk.nom.email.placeholder')} inputMode="email" errorText={emailError} onChange={(v) => set({ email: v })} />
+                <KycInputField value={form.phone} label={t('bk.nom.phone')} placeholder={t('bk.nom.phone.placeholder')} inputMode="numeric" maxLength={10} errorText={phoneError} onChange={(v) => set({ phone: v.replace(/\D/g, '') })} />
+              </>
+            )}
+            {minor && (
+              <>
+                <LiveText variant="bodyMedium">{t('bk.nom.guardian.note')}</LiveText>
+                <Stack gap="16">
+                  <KycInputField
+                    value={form.guardianName}
+                    label={t('bk.nom.guardian.name')}
+                    isRequired={!!form.guardianRelationship}
+                    placeholder={t('bk.nom.guardian.name.placeholder')}
+                    onChange={(v) => set({ guardianName: v.replace(/[^a-zA-Z ]/g, '') })}
+                  />
+                  <RequiredLabel text={t('bk.nom.guardian.isYour')} required={!!form.guardianName} />
+                  <GroupPill
+                    options={options}
+                    selected={form.guardianRelationship}
+                    onSelect={(v) => set({ guardianRelationship: form.guardianRelationship === v ? '' : (v as Relationship) })}
+                  />
+                </Stack>
+              </>
+            )}
+          </Stack>
+        )}
+        {/* 16 under the note; 32 under the last field (16 more) */}
+        <div style={(!form.same || minor) ? { marginTop: 'var(--l3-spacing-16)' } : undefined}><LegalFooter /></div>
+      </Stack>
     </KycPage>
   )
 }
@@ -4951,7 +4953,7 @@ export function AddNominee({
 .verifiedMid { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; padding: 0 16px; }
 .verifiedMid > p { margin: 0; }
 .verifiedFooter { flex: none; padding: 16px; }
-.radios { display: flex; align-items: center; }
+.radios { display: flex; align-items: center; gap: 20px; } /* 20 between the two radios: not an L3 spacing step */
 .radioItem { display: flex; align-items: center; gap: 2px; cursor: pointer; }
 .radioItem > p { margin: 0; }
 /* the picture's own colours (sampled from the recording): disc, hand, cuff */
@@ -4966,6 +4968,7 @@ export function AddNominee({
 //                     step card 2 / 3, read-only account number, IFSC and UPI ID, Savings / Current, footer "Confirm".
 //   BankVerified      add_bank_details_feedback_page.dart: CustomPageWrapper without header / footer: image, title, message, and a
 //                     Continue button with a 2-second progress line that continues by itself.
+import { Stack } from '@l3/components/Stack'
 import { useState, type ReactNode } from 'react'
 import { KycPage, KycProgress } from '../../components/kit'
 import { LiveText } from '../../components/Live'
@@ -4985,11 +4988,10 @@ export function ConfirmBankPage({ onConfirm, onBack }: { onConfirm?: () => void;
     </span>
   )
   const field = (label: string, value: string) => (
-    <>
+    <div>
       <LiveText variant="titleSmall" weight={700} color="grey-text">{label}</LiveText>
-      <div style={{ height: 2 }} />
-      <LiveText variant="headlineSmall" weight={800} color="app:text-white">{value}</LiveText>
-    </>
+      <LiveText variant="headlineSmall" weight={800} color="app:text-white" style={{ marginTop: 2 /* SizedBox(2): not an L3 spacing step */ }}>{value}</LiveText>
+    </div>
   )
   return (
     <KycPage
@@ -4997,26 +4999,27 @@ export function ConfirmBankPage({ onConfirm, onBack }: { onConfirm?: () => void;
       onBack={onBack ?? (() => {})}
       footer={{ buttonTitle: t('bk.confirm.button'), onPressed: onConfirm }}
     >
-      <div style={{ height: 24 }} />
-      <KycProgress currentStep={2} totalSteps={3} progress={0.5} title={t('bk.confirm.stepTitle')} />
-      <div style={{ height: 24 }} />
-      <LiveText variant="headlineMedium" weight={800}>{t('bk.confirm.title')}</LiveText>
-      <div style={{ height: 8 }} />
-      <LiveText variant="titleMedium" weight={400} color="grey-text">{t('bk.confirm.subtitle')}</LiveText>
-      <div style={{ height: 24 }} />
-      {field(t('bk.confirm.accountNumber'), bankAccount.accountNumber)}
-      <div style={{ height: 16 }} />
-      {field(t('bk.confirm.ifsc'), bankAccount.ifsc)}
-      <div style={{ height: 16 }} />
-      {field(t('bk.confirm.upiId'), sampleUpi)}
-      <div style={{ height: 32 }} />
-      <LiveText variant="bodyMedium" weight={700} color="app:text-black-white02">{t('bk.confirm.selectType')}</LiveText>
-      <div style={{ height: 8 }} />
-      <div className={styles.radios}>
-        {radio('savings', t('bk.confirm.savings'))}
-        <span style={{ width: 20 }} />
-        {radio('current', t('bk.confirm.current'))}
-      </div>
+      <Stack gap="32">
+        <Stack gap="24">
+          <KycProgress currentStep={2} totalSteps={3} progress={0.5} title={t('bk.confirm.stepTitle')} />
+          <Stack gap="08">
+            <LiveText variant="headlineMedium" weight={800}>{t('bk.confirm.title')}</LiveText>
+            <LiveText variant="titleMedium" weight={400} color="grey-text">{t('bk.confirm.subtitle')}</LiveText>
+          </Stack>
+          <Stack gap="16">
+            {field(t('bk.confirm.accountNumber'), bankAccount.accountNumber)}
+            {field(t('bk.confirm.ifsc'), bankAccount.ifsc)}
+            {field(t('bk.confirm.upiId'), sampleUpi)}
+          </Stack>
+        </Stack>
+        <Stack gap="08">
+          <LiveText variant="bodyMedium" weight={700} color="app:text-black-white02">{t('bk.confirm.selectType')}</LiveText>
+          <div className={styles.radios}>
+            {radio('savings', t('bk.confirm.savings'))}
+            {radio('current', t('bk.confirm.current'))}
+          </div>
+        </Stack>
+      </Stack>
     </KycPage>
   )
 }
@@ -5050,13 +5053,13 @@ export function BankVerified({ next, onContinue, sheet }: { next?: string; onCon
   return (
     <WrapperPage sheet={sheet}>
       <div className={styles.verified}>
-        <div className={styles.verifiedMid}>
+        <Stack className={styles.verifiedMid} gap="24" align="center" justify="center" style={{ padding: '0 16px' }}>
           <VerifiedImage />
-          <div style={{ height: 24 }} />
-          <LiveText variant="headlineMedium" weight={800} align="center">{t('bk.done.title')}</LiveText>
-          <div style={{ height: 8 }} />
-          <LiveText variant="labelLarge" weight={700} align="center">{t('bk.done.message')}</LiveText>
-        </div>
+          <Stack gap="08" align="center">
+            <LiveText variant="headlineMedium" weight={800} align="center">{t('bk.done.title')}</LiveText>
+            <LiveText variant="labelLarge" weight={700} align="center">{t('bk.done.message')}</LiveText>
+          </Stack>
+        </Stack>
         <div className={styles.verifiedFooter}>
           <ProgressContinueButton title={t('bk.done.button')} onDone={sheet ? undefined : onContinue} />
         </div>
@@ -5179,6 +5182,7 @@ export function WrapperPage({
 // Copies lib/features/kyc/presentation/views/add_nominee_listing.dart (AddNomineeListing): header (title "Add Nominee", or
 // "Nominee Details" read-only; right text Edit / Save), Padding(16 / 32) list of nominee cards with their % badge, and the footer
 // buttons. Tapping a card opens the % share sheet unless the list is read-only.
+import { Stack } from '@l3/components/Stack'
 import { useState, type ReactNode } from 'react'
 import { Button } from '@l3/components/Button'
 import { KycDock, KycPage } from '../../components/kit'
@@ -5240,34 +5244,32 @@ export function NomineeListing({
       toast={toast}
       sheet={sheet}
     >
-      <div style={{ height: 32 }} />
+      {/* 32 under the cards (the body starts 16 under the header bar) */}
+      <div style={{ paddingBottom: 'var(--l3-spacing-32)' }}>
       {nominees.length === 0 && <LiveText variant="displayMedium">{t('bk.list.none')}</LiveText>}
       <div className={styles.list}>
         {nominees.map((n, i) => (
           <div key={n.name + i} className={styles.item}>
             <div className={styles.card} data-static={readOnly || undefined} role="button" onClick={readOnly ? undefined : onShare}>
               <div className={styles.cardTop}>
-                <div>
+                <Stack gap="08">
                   <LiveText variant="displayMedium">{n.name}</LiveText>
-                  <div style={{ height: 8 }} />
                   <LiveText variant="bodySmall">{relation(n.relationship)}</LiveText>
-                </div>
+                </Stack>
                 <div className={styles.badge}><LiveText variant="bodySmall" color="app:pending">{n.share ? `${n.share}%` : '-'}</LiveText></div>
               </div>
               {n.guardianName && (
                 <>
                   <div className={styles.divider} />
                   <div className={styles.guardian}>
-                    <div>
+                    <Stack gap="08">
                       <LiveText variant="displayMedium">{t('bk.list.guardian')}</LiveText>
-                      <div style={{ height: 8 }} />
                       <LiveText variant="bodySmall">{t('bk.list.relationship')}</LiveText>
-                    </div>
-                    <div>
+                    </Stack>
+                    <Stack gap="08">
                       <LiveText variant="displayMedium">{n.guardianName}</LiveText>
-                      <div style={{ height: 8 }} />
                       <LiveText variant="bodySmall">{relation(n.guardianRelationship)}</LiveText>
-                    </div>
+                    </Stack>
                   </div>
                 </>
               )}
@@ -5280,7 +5282,7 @@ export function NomineeListing({
           </div>
         ))}
       </div>
-      <div style={{ height: 32 }} />
+      </div>
     </KycPage>
   )
 }
@@ -5290,9 +5292,6 @@ export function NomineeListing({
 
 ```css
 .column { position: relative; display: flex; flex: 1; flex-direction: column; min-height: 0; }
-.top { display: flex; flex-direction: column; align-items: flex-start; padding: 0 16px; }
-.top > p, .top > h1 { margin: 0; }
-.spacer { flex: 1; }
 .button { position: relative; margin: 0 16px; border-radius: 12px; overflow: hidden; }
 .button > button { width: 100%; }
 /* the button's top progress line while verifying: primaryText 50 % track, primaryText fill, 2 tall */
@@ -5307,6 +5306,7 @@ export function NomineeListing({
 // Copies lib/features/kyc/presentation/views/kyc_otp_verification_page.dart (KycOtpVerificationPage, "Verify Skip Nominee"):
 // Scaffold(statusBar) + GridBackground, 100, title, subtitle, the 6-digit NumberDisplay, ResendOtpWidget, the Verify OTP button
 // (padding 16, radius 12, a 2-tall progress line while processing) and the NumPad (Android). The page sends the code on entry.
+import { Stack } from '@l3/components/Stack'
 import { useState } from 'react'
 import { LiveText, LivePage, LiveToast } from '../../components/Live'
 import { Button } from '@l3/components/Button'
@@ -5337,32 +5337,34 @@ export function SkipNomineeOtp({
   return (
     <LivePage>
       <GridBackground />
-      <div className={styles.column}>
-        <div className={styles.top}>
-          <div style={{ height: 100 }} />
-          <LiveText variant="headlineMedium" weight={800} color="app:text-grey01" as="h1">{t('bk.otp.title')}</LiveText>
-          <div style={{ height: 2 }} />
-          <LiveText variant="bodyMedium" weight={400} color="disabled">{t('bk.otp.subtitle')}</LiveText>
-          <div style={{ height: 16 }} />
-          <NumberDisplay number={otp} numberLength={OTP_LENGTH} />
-        </div>
-        <div style={{ height: 16 }} />
-        <ResendOtp initial={state === 'sending' ? 'sending' : 'timer'} />
-        <div className={styles.spacer} />
-        <div className={styles.button}>
-          <Button
-            size="lg"
-            fullWidth
-            disabled={!enabled && !verifying}
-            onClick={() => (otp === WRONG_OTP ? onWrong?.() : onVerified?.())}
-          >
-            {verifying ? t('bk.otp.processing') : t('bk.otp.verify')}
-          </Button>
-          {verifying && <div className={styles.line} aria-hidden />}
-        </div>
-        <div style={{ height: 16 }} />
-        <NumPad onKey={onKey} loading={verifying} />
-      </div>
+      <Stack className={styles.column} justify="between">
+        <Stack gap="16">
+          <Stack align="start" style={{ padding: '100px 16px 0' /* 100 above the title: not an L3 spacing step */ }}>
+            <Stack gap="16" align="start">
+              <Stack align="start">
+                <LiveText variant="headlineMedium" weight={800} color="app:text-grey01" as="h1">{t('bk.otp.title')}</LiveText>
+                <LiveText variant="bodyMedium" weight={400} color="disabled" style={{ marginTop: 2 /* SizedBox(2): not an L3 spacing step */ }}>{t('bk.otp.subtitle')}</LiveText>
+              </Stack>
+              <NumberDisplay number={otp} numberLength={OTP_LENGTH} />
+            </Stack>
+          </Stack>
+          <ResendOtp initial={state === 'sending' ? 'sending' : 'timer'} />
+        </Stack>
+        <Stack gap="16">
+          <div className={styles.button}>
+            <Button
+              size="lg"
+              fullWidth
+              disabled={!enabled && !verifying}
+              onClick={() => (otp === WRONG_OTP ? onWrong?.() : onVerified?.())}
+            >
+              {verifying ? t('bk.otp.processing') : t('bk.otp.verify')}
+            </Button>
+            {verifying && <div className={styles.line} aria-hidden />}
+          </div>
+          <NumPad onKey={onKey} loading={verifying} />
+        </Stack>
+      </Stack>
       {toast && <LiveToast type={toast.type}>{toast.text}</LiveToast>}
       {exitOpen && <ExitSheet onContinue={() => setExitOpen(false)} onDismiss={() => setExitOpen(false)} onDoItLater={() => { setExitOpen(false); onBack?.() }} />}
     </LivePage>
@@ -5525,6 +5527,7 @@ export function ResendOtp({ initial = 'timer', seconds = 60, onResend }: { initi
 //   PennyDropUpiPage   kyc_penny_drop_upi_page.dart (Scaffold black01: KycHeader, step card 1 / 3, app picker, Proceed footer)
 //   PennyDropLoading   kyc_penny_drop_loading_page.dart (Scaffold: a faint green glow, "Verifying Payment Status")
 //   PennyDropError     kyc_error_screen_page.dart (KycErrorScreenPage: image, title, message, one button)
+import { Stack } from '@l3/components/Stack'
 import { useState } from 'react'
 import { Button } from '@l3/components/Button'
 import { KycDock, KycFooter, KycProgress } from '../../components/kit'
@@ -5556,35 +5559,35 @@ export function PennyDropUpiPage({ noApps, onProceed, onManual }: { noApps?: boo
         {noApps ? (
           <div style={{ paddingTop: 8 }}>
             <div className={styles.empty}>
+              <Stack gap="16" align="center">
               <span style={{ color: 'var(--live-grey-text)', display: 'flex' }}><MaterialIcon d={ICON_PAYMENT} size={48} /></span>
-              <div style={{ height: 16 }} />
               <LiveText variant="bodyMedium" color="grey-text" align="center">{t('bk.upi.none')}</LiveText>
+              </Stack>
             </div>
           </div>
         ) : (
-          <>
-            <div style={{ height: 24 }} />
-            <LiveText variant="headlineMedium" weight={800}>{t('bk.upi.title')}</LiveText>
-            <div style={{ height: 12 }} />
-            <LiveText variant="bodyMedium" color="grey-text">{t('bk.upi.subtitle')}</LiveText>
-            <div style={{ height: 32 }} />
+          // 24 above the title, 32 under the "or" rule (before the manual button)
+          <Stack gap="32" style={{ padding: 'var(--l3-spacing-24) 0 var(--l3-spacing-32)' }}>
+            <Stack gap="12">
+              <LiveText variant="headlineMedium" weight={800}>{t('bk.upi.title')}</LiveText>
+              <LiveText variant="bodyMedium" color="grey-text">{t('bk.upi.subtitle')}</LiveText>
+            </Stack>
             <div className={styles.apps}>
               {upiApps.map((app) => (
                 <button key={app.id} type="button" className={styles.app} data-selected={picked === app.id || undefined} onClick={() => setPicked(app.id)}>
-                  <UpiAppIcon glyph={app.glyph} hue={app.hue} size={36} />
-                  <div style={{ height: 16 }} />
-                  <LiveText variant="bodyMedium" weight={700}>{t(app.titleKey)}</LiveText>
+                  <Stack gap="16" align="center">
+                    <UpiAppIcon glyph={app.glyph} hue={app.hue} size={36} />
+                    <LiveText variant="bodyMedium" weight={700}>{t(app.titleKey)}</LiveText>
+                  </Stack>
                 </button>
               ))}
             </div>
-            <div style={{ height: 32 }} />
             <div className={styles.or}>
               <DashedRule />
               <LiveText variant="bodyMedium" weight={700}>{t('bk.add.or')}</LiveText>
               <DashedRule />
             </div>
-            <div style={{ height: 32 }} />
-          </>
+          </Stack>
         )}
         <button type="button" className={styles.manual} onClick={onManual}>
           <LiveText variant="bodyLarge" weight={700} color="app:text-blue01" as="p">{t('bk.upi.manual')}</LiveText>
@@ -5607,16 +5610,14 @@ export function PennyDropLoading({ next }: { next?: string }) {
   useAutoAdvance(next, LOADING_MS)
   return (
     <ScaffoldPage header={false} background="scaffold">
-      <div className={styles.statusPage}>
+      {/* padding 16, plus the 32 the Dart keeps above the title (the glow is absolute, out of the flow) */}
+      <Stack className={styles.statusPage} gap="32" align="center" justify="center" style={{ padding: 'var(--l3-spacing-48) 16px 16px' }}>
         <span className={styles.glow} aria-hidden />
-        <div style={{ height: 32 }} />
         <LiveText variant="headlineMedium" align="center">{t('bk.loading.title')}</LiveText>
-        <div style={{ height: 32 }} />
         <LiveText variant="bodyMedium" align="center">{t('bk.loading.message', { amount: t('bk.loading.amount'), seconds: t('bk.loading.seconds') })}</LiveText>
-        <div style={{ height: 32 }} />
         {/* LottieLoading (remote json, 16 × 16): the kit loader stands in */}
         <LiveLoader color="primary-text" size={16} />
-      </div>
+      </Stack>
     </ScaffoldPage>
   )
 }
@@ -5639,13 +5640,13 @@ export function PennyDropError({ code, onNext }: { code: PennyDropErrorCode; onN
   return (
     <ScaffoldPage header={false} background="scaffold">
       <div className={styles.errorPage}>
-        <div className={styles.errorMid}>
+        <Stack className={styles.errorMid} gap="16" align="center" justify="center">
           <ErrorImage />
-          <div style={{ height: 16 }} />
-          <LiveText variant="headlineMedium" color="app:text-white" align="center">{t(`bk.penny.${code}.title` as 'bk.penny.default.title')}</LiveText>
-          <div style={{ height: 8 }} />
-          <LiveText variant="bodyMedium" color="app:text-grey01" align="center">{t(`bk.penny.${code}.message` as 'bk.penny.default.message')}</LiveText>
-        </div>
+          <Stack gap="08" align="center">
+            <LiveText variant="headlineMedium" color="app:text-white" align="center">{t(`bk.penny.${code}.title` as 'bk.penny.default.title')}</LiveText>
+            <LiveText variant="bodyMedium" color="app:text-grey01" align="center">{t(`bk.penny.${code}.message` as 'bk.penny.default.message')}</LiveText>
+          </Stack>
+        </Stack>
       </div>
       <KycDock><Button size="lg" fullWidth onClick={onNext}>{t(`bk.penny.${code}.button` as 'bk.penny.default.button')}</Button></KycDock>
     </ScaffoldPage>
@@ -5976,6 +5977,7 @@ export function ProgressContinueButton({ title, onDone, ms = 2000 }: { title: st
 ```tsx
 // Copies lib/features/kyc/presentation/views/aa_loading_screen.dart (AaLoadingScreen), aa_sdk_page.dart (AaSdkPage: the
 // CAMSfinserv / OneMoney webview inside WebViewPage's CustomAppBar) and kyc_aa_retry_screen.dart (KycAARetryScreen).
+import { Stack } from '@l3/components/Stack'
 import { useEffect, useState, type ReactNode } from 'react'
 import { LivePage, LiveText } from '../../components/Live'
 import { Button } from '@l3/components/Button'
@@ -6015,21 +6017,21 @@ export function AaLoading({ next }: { next?: string }) {
     <LivePage>
       <div className={styles.aaLoading}>
         <div className={styles.aaDots} aria-hidden />
-        <div className={styles.aaSpacer} />
         <div className={styles.aaContent}>
-          <LiveText variant="headlineMedium" weight={800} color="app:text-white" align="center">{t('fno.aa.title')}</LiveText>
-          <div style={{ height: 12 }} />
-          <LiveText variant="bodyLarge" color="app:text-black-white02" align="center">{t('fno.aa.description')}</LiveText>
-          <div style={{ height: 40 }} />
-          <div className={styles.aaBar} role="progressbar" aria-valuenow={Math.round(progress * 100)}>
-            <div className={styles.aaBarFill} style={{ width: `${progress * 100}%` }} />
-          </div>
-          {progress > 0.1 && (
-            <>
-              <div style={{ height: 16 }} />
-              <LiveText variant="bodySmall" weight={600} color="app:text-black-white02">{`${Math.round(progress * 100)}%`}</LiveText>
-            </>
-          )}
+          <Stack gap="40">
+            <Stack gap="12">
+              <LiveText variant="headlineMedium" weight={800} color="app:text-white" align="center">{t('fno.aa.title')}</LiveText>
+              <LiveText variant="bodyLarge" color="app:text-black-white02" align="center">{t('fno.aa.description')}</LiveText>
+            </Stack>
+            <Stack gap="16">
+              <div className={styles.aaBar} role="progressbar" aria-valuenow={Math.round(progress * 100)}>
+                <div className={styles.aaBarFill} style={{ width: `${progress * 100}%` }} />
+              </div>
+              {progress > 0.1 && (
+                <LiveText variant="bodySmall" weight={600} color="app:text-black-white02" style={{ alignSelf: 'center' }}>{`${Math.round(progress * 100)}%`}</LiveText>
+              )}
+            </Stack>
+          </Stack>
         </div>
         <div className={styles.aaFooter}>
           <LiveText variant="bodySmall" color="app:text-black-white02" align="center">{t('fno.aa.cams')}</LiveText>
@@ -6130,15 +6132,15 @@ export function AaRetry({
         {!retry && <AppBar title="" background="app:light-background" rounded={false} shadow={false} onBack={onBack} />}
         <V2>
           <div className={styles.retryBody}>
-            <div style={{ flex: 1 }} />
-            <WarningImage />
-            <div style={{ height: 32 }} />
-            <LiveText variant="headlineMedium" weight={800} color="app:text-white" align="center">{t('fno.retry.title')}</LiveText>
-            <div style={{ height: 8 }} />
-            <div style={{ padding: '0 16px' }}>
-              <LiveText variant="bodyMedium" color="grey-text" align="center">{t('fno.retry.subtitle')}</LiveText>
-            </div>
-            <div style={{ flex: 1 }} />
+            <Stack gap="32" align="center" style={{ alignSelf: 'stretch' }}>
+              <WarningImage />
+              <Stack gap="08" style={{ alignSelf: 'stretch' }}>
+                <LiveText variant="headlineMedium" weight={800} color="app:text-white" align="center">{t('fno.retry.title')}</LiveText>
+                <div style={{ padding: '0 16px' }}>
+                  <LiveText variant="bodyMedium" color="grey-text" align="center">{t('fno.retry.subtitle')}</LiveText>
+                </div>
+              </Stack>
+            </Stack>
           </div>
         </V2>
         {/* L3 dock: the strong button on top (live: Do It Later above it) */}
@@ -6160,6 +6162,7 @@ export function AaRetry({
 // Copies lib/features/kyc/broker_statement/views: the broker's login page (BrokerWebViewPage), the working overlay it shows
 // while Lemonn drives the report pages, BrokerStatementProgressPage ("Getting your statement") and
 // BrokerStatementSubmittedPage ("Statement submitted"). All on surfacePrimary (appNewColors).
+import { Stack } from '@l3/components/Stack'
 import { useState, type ReactNode } from 'react'
 import { LivePage } from '../../components/Live'
 import { t } from '../../copy'
@@ -6212,11 +6215,13 @@ export function BrokerLogin({
           </div>
           {working && (
             <div className={styles.workingScrim} onClick={onDismissWorking}>
-              <div className={styles.workingSpinner} />
-              <div style={{ height: 24 }} />
-              <D2Text size={18} weight={800} line={26} color="app:white" align="center">{t('fno.broker.working.title')}</D2Text>
-              <div style={{ height: 8 }} />
-              <D2Text size={16} weight={600} line={22} color="app:white" align="center" style={{ opacity: 0.8 }}>{t('fno.broker.working.subtitle')}</D2Text>
+              <Stack gap="24" align="center">
+                <div className={styles.workingSpinner} />
+                <Stack gap="08" align="center">
+                  <D2Text size={18} weight={800} line={26} color="app:white" align="center">{t('fno.broker.working.title')}</D2Text>
+                  <D2Text size={16} weight={600} line={22} color="app:white" align="center" style={{ opacity: 0.8 }}>{t('fno.broker.working.subtitle')}</D2Text>
+                </Stack>
+              </Stack>
             </div>
           )}
         </div>
@@ -6238,22 +6243,25 @@ export function BrokerProgress({
     <LivePage>
       <V2>
         <div className={styles.brokerPage}>
-          <div style={{ height: 16 }} />
-          <button type="button" className={styles.brokerClose} aria-label={t('fno.rddSheet.close')} onClick={onClose}><Glyph d={CLOSE} /></button>
+          <button type="button" className={styles.brokerClose} style={{ paddingTop: 'var(--l3-spacing-16)' /* 16 above the close icon */ }} aria-label={t('fno.rddSheet.close')} onClick={onClose}><Glyph d={CLOSE} /></button>
           <div className={styles.brokerCentre}>
-            <StatusImage done={false} />
-            <div style={{ height: 32 }} />
-            <D2Text size={20} weight={800} line={26} color="v2:text-primary" align="center" as="h2">
-              {t(phase === 'fetching' ? 'fno.broker.progress.fetchTitle' : 'fno.broker.progress.uploadTitle')}
-            </D2Text>
-            <div style={{ height: 8 }} />
-            <D2Text size={14} weight={600} line={20} color="v2:text-quarternary" align="center">{t('fno.broker.progress.subtitle')}</D2Text>
-            <div style={{ height: 16 }} />
-            <div className={styles.brokerBar}><div className={styles.brokerBarFill} /></div>
-            <div style={{ height: 32 }} />
-            <div className={styles.brokerCard}>
-              <D2FileCard title={broker.name} caption={t('fno.broker.progress.fileCaption')} trailing={formatBytes(statementBytes)} />
-            </div>
+            <Stack gap="32" style={{ alignSelf: 'stretch' }}>
+              <Stack gap="16" align="center">
+                <Stack gap="32" align="center" style={{ alignSelf: 'stretch' }}>
+                  <StatusImage done={false} />
+                  <Stack gap="08" style={{ alignSelf: 'stretch' }}>
+                    <D2Text size={20} weight={800} line={26} color="v2:text-primary" align="center" as="h2">
+                      {t(phase === 'fetching' ? 'fno.broker.progress.fetchTitle' : 'fno.broker.progress.uploadTitle')}
+                    </D2Text>
+                    <D2Text size={14} weight={600} line={20} color="v2:text-quarternary" align="center">{t('fno.broker.progress.subtitle')}</D2Text>
+                  </Stack>
+                </Stack>
+                <div className={styles.brokerBar}><div className={styles.brokerBarFill} /></div>
+              </Stack>
+              <div className={styles.brokerCard}>
+                <D2FileCard title={broker.name} caption={t('fno.broker.progress.fileCaption')} trailing={formatBytes(statementBytes)} />
+              </div>
+            </Stack>
           </div>
         </div>
       </V2>
@@ -6279,20 +6287,19 @@ export function BrokerSubmitted({ broker, onNext }: { broker: Broker; onNext?: (
       <V2>
         <div className={styles.brokerPage}>
           <div className={styles.brokerCentre}>
+            <Stack gap="32" align="center" style={{ alignSelf: 'stretch' }}>
             <StatusImage done />
-            <div style={{ height: 32 }} />
-            <D2Text size={20} weight={800} line={26} color="v2:text-primary" align="center" as="h2">{t('fno.broker.submitted.title')}</D2Text>
-            <div style={{ height: 32 }} />
+            <D2Text size={20} weight={800} line={26} color="v2:text-primary" align="center" as="h2" style={{ alignSelf: 'stretch' }}>{t('fno.broker.submitted.title')}</D2Text>
             <div className={styles.brokerCard}>
               <D2FileCard title={broker.name} caption={t('fno.broker.progress.fileCaption')} trailing={formatBytes(statementBytes)} />
             </div>
-            <div style={{ height: 32 }} />
             <button
               type="button" onClick={onNext}
               style={{ alignSelf: 'stretch', height: 48, margin: 0, padding: 12, borderRadius: 12, cursor: 'pointer', background: 'var(--appv2-button-tertiary-background)', border: '1px solid var(--appv2-button-tertiary-stroke)' }}
             >
               <D2Text size={16} weight={700} line={22} color="v2:button-tertiary-label" align="center" as="span">{t('fno.broker.submitted.cta', { seconds: Math.max(0, remaining) })}</D2Text>
             </button>
+            </Stack>
           </div>
         </div>
       </V2>
@@ -6340,37 +6347,32 @@ export function BrokerSubmitted({ broker, onNext }: { broker: Broker; onNext?: (
 .errorCentre { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 
 /* ── AA loading (aa_loading_screen.dart) ──────────────────────────────────────────────────────────────────────────────── */
-.aaLoading { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--app-shimmer-background); }
+.aaLoading { position: relative; flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; background: var(--app-shimmer-background); } /* Spacer(2) · Expanded(2) · footer: two equal rows, the content in the second */
 /* DottedPattern: dotRadius 1.2, spacing 24, gridColor at 0.18 */
 .aaDots {
   position: absolute; inset: 0;
   background-image: radial-gradient(circle at 1.2px 1.2px, color-mix(in srgb, var(--app-grid-color) 18%, transparent) 1.2px, transparent 1.4px);
   background-size: 24px 24px;
 }
-.aaSpacer { flex: 2; min-height: 0; }
-.aaContent { position: relative; flex: 2; min-height: 0; padding: 0 32px; display: flex; flex-direction: column; align-items: stretch; justify-content: center; }
-.aaContent > p { align-self: stretch; }
+.aaContent { position: relative; grid-row: 2; min-height: 0; padding: 0 32px; display: flex; flex-direction: column; align-items: stretch; justify-content: center; }
 .aaBar { align-self: stretch; height: 8px; border-radius: 8px; overflow: hidden; background: var(--app-black04); }
 .aaBarFill { height: 100%; background: var(--app-text-white); }
-.aaFooter { position: relative; padding: 20px 32px; }
-.aaContent > p:last-child { align-self: center; }
+.aaFooter { position: relative; grid-row: 3; padding: 20px 32px; }
 
 /* ── AA SDK webview placeholder ───────────────────────────────────────────────────────────────────────────────────────── */
 .webview { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; background: var(--app-black1); }
 
 /* ── AA retry (kyc_aa_retry_screen.dart) ──────────────────────────────────────────────────────────────────────────────── */
-.retryBody { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 0 16px; }
-.retryBody > p { align-self: stretch; }
+.retryBody { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 16px; } /* centred (was Spacer · content · Spacer) */
 
 /* ── Manual upload (kyc_manual_bank_upload_page.dart) ─────────────────────────────────────────────────────────────────── */
-.uploadBody { padding: 28px 16px 32px; display: flex; flex-direction: column; align-items: stretch; }
 .uploadCard {
   box-sizing: border-box; width: 100%; height: 160px; border-radius: 8px; background: var(--app-blue19);
   display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer;
 }
-.uploadTitleRow { display: flex; align-items: center; justify-content: center; }
-.uploadedChip { width: 128px; border-radius: 16px; background: var(--app-white); display: flex; align-items: center; justify-content: center; }
-.uploadedRow { align-self: stretch; padding: 0 16px; display: flex; align-items: center; justify-content: center; min-width: 0; }
+.uploadTitleRow { display: flex; align-items: center; justify-content: center; gap: 6px; } /* 6 between the icon and the text: not an L3 spacing step */
+.uploadedChip { width: 128px; border-radius: 16px; background: var(--app-white); display: flex; align-items: center; justify-content: center; gap: 6px; } /* 6 between the tick and the text */
+.uploadedRow { align-self: stretch; padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
 .uploadedRow > p { flex: 1; min-width: 0; }
 .ellipsis { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* CircularProgressIndicator: 36, stroke 4 */
@@ -6388,11 +6390,12 @@ export function BrokerSubmitted({ broker, onNext }: { broker: Broker; onNext?: (
 .passwordInput::placeholder { color: var(--app-text-grey-light-blue); opacity: 1; }
 .bulletRow { display: flex; align-items: flex-start; padding: 2px 0; }
 .bulletDot { flex: none; width: 12px; margin-right: 4px; text-align: center; }
-.successBody { padding: 28px 16px 32px; display: flex; flex-direction: column; align-items: center; }
-.successBody > p { align-self: stretch; }
+.successBody { padding: 16px 16px 32px; display: flex; flex-direction: column; align-items: center; } /* the body starts 16 under the header bar (was 28 + a 96 spacer) */
+/* The art keeps its place from the live app (28 + 96 under the bar): 16 of body padding + 108 above the art. */
+.successBody > * { margin-top: 108px; }
 
 /* ── RDD page (kyc_rdd_page.dart) ─────────────────────────────────────────────────────────────────────────────────────── */
-.rddBody { padding: 0 16px; display: flex; flex-direction: column; align-items: stretch; }
+.rddBody { padding: 16px 16px 0; } /* the body starts 16 under the header bar (was 24) */
 /* Card: lightBackground, radius 16, padding 24, Material elevation 1 */
 .rddCard {
   background: var(--app-light-background); border-radius: 16px; padding: 24px; display: flex; flex-direction: column;
@@ -6412,7 +6415,7 @@ export function BrokerSubmitted({ broker, onNext }: { broker: Broker; onNext?: (
 .reviewCard {
   --fno-review-line: var(--l3-border-light); /* live: #e6e6e6 */ /* Color(0xffe6e6e6): the header's bottom border, a literal in the Dart */
   --fno-review-arrow: var(--l3-content-disabled); /* live: #d4d4d4 */ /* Color(0xffd4d4d4): the header's arrow, a literal in the Dart */
-  margin-bottom: 24px; border-radius: 16px; background: var(--app-surface-secondary); box-shadow: 0 2px 4px rgb(0 0 0 / 0.1);
+  border-radius: 16px; background: var(--app-surface-secondary); box-shadow: 0 2px 4px rgb(0 0 0 / 0.1);
 }
 .reviewHeader {
   box-sizing: border-box; width: 100%; margin: 0; padding: 10px 5px; border: 0; border-bottom: 1px solid var(--fno-review-line);
@@ -6427,7 +6430,6 @@ export function BrokerSubmitted({ broker, onNext }: { broker: Broker; onNext?: (
 .confirmRow { display: flex; align-items: flex-start; }
 .confirmTarget { flex: none; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .confirmBox { box-sizing: border-box; width: 18px; height: 18px; border: 2px solid var(--app-primary-text); border-radius: 2px; display: flex; align-items: center; justify-content: center; }
-.reviewButtons { display: flex; align-items: stretch; }
 .reviewSupport {
   flex: 1; height: 48px; margin: 0; padding: 0 12px; border: 1px solid var(--app-error); border-radius: 16px;
   background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer;
@@ -6854,6 +6856,7 @@ export function OmApproved({ seconds = 3 }: { seconds?: number }) {
 ```tsx
 // Copies lib/features/kyc/presentation/views/kyc_rdd_page.dart (KycRddPage) and kyc_fno_success_screen_page.dart
 // (KycFnoSuccessScreenPage, with lib/features/kyc/utils/segment_activation_status_lines.dart).
+import { Stack } from '@l3/components/Stack'
 import { useState, type ReactNode } from 'react'
 import { LivePage, LiveText } from '../../components/Live'
 import { Button } from '@l3/components/Button'
@@ -6899,33 +6902,30 @@ export function RddPage({
     >
       <V2>
         <div className={styles.scroll}>
-          <div className={styles.rddBody}>
-            <div style={{ height: 24 }} />
-            <div className={styles.rddCard}>
-              <LiveText variant="titleLarge" weight={700} color="app:text-white">{t('fno.rdd.title')}</LiveText>
-              <div style={{ height: 8 }} />
-              <LiveText variant="bodyMedium" color="app:text-grey01">{title}</LiveText>
-            </div>
-            <div style={{ height: 24 }} />
-            <LiveText variant="headlineSmall" weight={700} color="app:text-white">{t('fno.rdd.riskTitle')}</LiveText>
-            <div style={{ height: 12 }} />
-            {points.map((point) => (
-              <div key={point}>
-                <LiveText variant="bodyMedium" color="app:text-black-white02">{point}</LiveText>
-                <div style={{ height: 12 }} />
+          <Stack gap="64" className={styles.rddBody}>
+            <Stack gap="24">
+              <div className={styles.rddCard}>
+                <Stack gap="08">
+                  <LiveText variant="titleLarge" weight={700} color="app:text-white">{t('fno.rdd.title')}</LiveText>
+                  <LiveText variant="bodyMedium" color="app:text-grey01">{title}</LiveText>
+                </Stack>
               </div>
-            ))}
-            <div style={{ height: 12 }} />
-            <div style={{ display: 'flex' }}>
-              <LiveText variant="bodyMedium" color="app:text-black-white02" as="span" style={{ whiteSpace: 'pre' }}>{t('fno.rdd.source')}</LiveText>
-              <LiveText variant="bodyMedium" color="blue" as="span" style={{ textDecoration: 'underline' }}>{t('fno.rdd.here')}</LiveText>
-            </div>
-            <div style={{ height: 64 }} />
+              <Stack gap="12">
+                <LiveText variant="headlineSmall" weight={700} color="app:text-white">{t('fno.rdd.riskTitle')}</LiveText>
+                {points.map((point) => (
+                  <LiveText key={point} variant="bodyMedium" color="app:text-black-white02">{point}</LiveText>
+                ))}
+              </Stack>
+              <div style={{ display: 'flex' }}>
+                <LiveText variant="bodyMedium" color="app:text-black-white02" as="span" style={{ whiteSpace: 'pre' }}>{t('fno.rdd.source')}</LiveText>
+                <LiveText variant="bodyMedium" color="blue" as="span" style={{ textDecoration: 'underline' }}>{t('fno.rdd.here')}</LiveText>
+              </div>
+            </Stack>
             {/* AccessibleFooterSection: 10 / 14 (tag), textGrey01, padding 0 8, on appNewColors.backgroundPrimary */}
             <div className={styles.accessibleFooter}>
               <D2Text size={10} weight={400} line={14} color="app:text-grey01" style={{ whiteSpace: 'pre-wrap' }}>{footer}</D2Text>
             </div>
-          </div>
+          </Stack>
         </div>
       </V2>
     </KycPage>
@@ -6973,20 +6973,24 @@ export function FnoSuccess({
       <div className={styles.wrapperOuter}>
         <div className={styles.wrapperBody} style={{ borderRadius: 0 }}>
           <div className={styles.successCentre}>
-            <ResultImage source={source} />
-            <div style={{ height: 32 }} />
-            <LiveText variant="headlineMedium" color="app:text-white" align="center">{title}</LiveText>
-            <div style={{ height: 16 }} />
-            <LiveText variant="bodyLarge" color="grey-text" align="center">{subtitle}</LiveText>
-            <div style={{ height: 64 }} />
-            {segmentLines.length > 0 ? segmentLines.map((line) => (
-              <div key={line.text}>
-                <LiveText variant="bodyMedium" color={line.isError ? 'error' : 'grey-text'} align="center">{line.text}</LiveText>
-                <div style={{ height: 8 }} />
-              </div>
-            )) : (
-              <LiveText variant="bodyMedium" color="grey-text" align="center">{t('fno.success.note')}</LiveText>
-            )}
+            <Stack gap="64" style={{ alignSelf: 'stretch' }}>
+              <Stack gap="32" align="center">
+                <ResultImage source={source} />
+                <Stack gap="16" style={{ alignSelf: 'stretch' }}>
+                  <LiveText variant="headlineMedium" color="app:text-white" align="center">{title}</LiveText>
+                  <LiveText variant="bodyLarge" color="grey-text" align="center">{subtitle}</LiveText>
+                </Stack>
+              </Stack>
+              {segmentLines.length > 0 ? (
+                <Stack gap="08" style={{ paddingBottom: 'var(--l3-spacing-08)' /* each line has 8 under it */ }}>
+                  {segmentLines.map((line) => (
+                    <LiveText key={line.text} variant="bodyMedium" color={line.isError ? 'error' : 'grey-text'} align="center">{line.text}</LiveText>
+                  ))}
+                </Stack>
+              ) : (
+                <LiveText variant="bodyMedium" color="grey-text" align="center">{t('fno.success.note')}</LiveText>
+              )}
+            </Stack>
           </div>
         </div>
         <KycDock><Button size="lg" fullWidth onClick={onDone}>{cta}</Button></KycDock>
@@ -7001,6 +7005,7 @@ export function FnoSuccess({
 ```tsx
 // Copies lib/features/kyc/presentation/views/review_detail_page.dart (ReviewDetailPage) with the accordion of
 // lib/shared/widgets/review_details_card/widgets (SimpleAccordion, ReviewDetailCardHeaderItem, ReviewDetailCardItem).
+import { Stack } from '@l3/components/Stack'
 import { useState, type ReactNode } from 'react'
 import { LiveLoader, LivePage, LiveText } from '../../components/Live'
 import { ExitSheet } from '../../components/kit'
@@ -7159,24 +7164,26 @@ export function ReviewPage({
         ) : (
           <div className={styles.reviewScroll}>
             <div className={styles.reviewBody}>
-              {sections(data).map((section) => <AccordionSection key={section.title} section={section} />)}
-              <div style={{ height: 32 }} />
-              <div className={styles.confirmRow}>
-                <ConfirmCheckbox checked={agreed} onChange={() => setAgreed(!agreed)} />
-                <div style={{ flex: 1, minWidth: 0, cursor: 'pointer' }} onClick={() => setAgreed(!agreed)}>
-                  <LiveText variant="bodyMedium" color="app:text-black-white02">{t('fno.review.agree')}</LiveText>
+              <Stack gap="32">
+                {/* the cards are 24 apart and the last keeps its 24 under it: 24 + 32 above the agree row */}
+                <Stack gap="24" style={{ marginBottom: 'var(--l3-spacing-24)' }}>
+                  {sections(data).map((section) => <AccordionSection key={section.title} section={section} />)}
+                </Stack>
+                <div className={styles.confirmRow}>
+                  <ConfirmCheckbox checked={agreed} onChange={() => setAgreed(!agreed)} />
+                  <div style={{ flex: 1, minWidth: 0, cursor: 'pointer' }} onClick={() => setAgreed(!agreed)}>
+                    <LiveText variant="bodyMedium" color="app:text-black-white02">{t('fno.review.agree')}</LiveText>
+                  </div>
                 </div>
-              </div>
-              <div style={{ height: 32 }} />
-              <div className={styles.reviewButtons}>
-                <button type="button" className={styles.reviewSupport} onClick={onContactSupport}>
-                  <LiveText variant="bodyMedium" weight={600} color="error" as="span">{t('fno.review.contactSupport')}</LiveText>
-                </button>
-                <div style={{ width: 24, flex: 'none' }} />
-                <button type="button" className={styles.reviewProceed} disabled={!agreed} onClick={onProceed}>
-                  <LiveText variant="bodyMedium" weight={600} color="white" as="span">{t('fno.review.proceed')}</LiveText>
-                </button>
-              </div>
+                <Stack direction="horizontal" gap="24" align="stretch">
+                  <button type="button" className={styles.reviewSupport} onClick={onContactSupport}>
+                    <LiveText variant="bodyMedium" weight={600} color="error" as="span">{t('fno.review.contactSupport')}</LiveText>
+                  </button>
+                  <button type="button" className={styles.reviewProceed} disabled={!agreed} onClick={onProceed}>
+                    <LiveText variant="bodyMedium" weight={600} color="white" as="span">{t('fno.review.proceed')}</LiveText>
+                  </button>
+                </Stack>
+              </Stack>
             </div>
           </div>
         )}
@@ -7195,6 +7202,7 @@ export function ReviewPage({
 ```tsx
 // Copies lib/features/kyc/presentation/views/kyc_manual_bank_upload_page.dart (KycManualBankUploadPage) and
 // kyc_manual_bank_upload_success_page.dart (KycManualBankUploadSuccessPage), both in a CustomPageWrapper with a KycHeader.
+import { Stack } from '@l3/components/Stack'
 import { useState } from 'react'
 import { LiveText, liveColor } from '../../components/Live'
 import { Button } from '@l3/components/Button'
@@ -7202,6 +7210,7 @@ import { KycDock, KycPage } from '../../components/kit'
 import { t } from '../../copy'
 import { usePreview } from '../../../../shared/prototype'
 import { ScrollBody, V2 } from './parts'
+import { Reveal } from '../../../../shared/ui/Reveal'
 import styles from './Fno.module.css'
 
 export type UploadState = 'empty' | 'uploading' | 'uploaded' | 'password' | 'tooLarge' | 'serverError'
@@ -7276,76 +7285,74 @@ export function ManualUpload({ state = 'empty', onSubmit, onLater }: { state?: U
     >
       <V2>
         <ScrollBody>
-          <div className={styles.uploadBody}>
-            <LiveText variant="headlineMedium" color="app:text-white" align="left">{t('fno.upload.title')}</LiveText>
-            <div style={{ height: 4 }} />
-            <LiveText variant="bodyMedium" color="app:text-grey01" align="left">{t('fno.upload.subtitle')}</LiveText>
-            <div style={{ height: 24 }} />
-            <LiveText variant="bodyMedium" color="app:text-white" align="left">{t('fno.upload.label')}</LiveText>
-            <div style={{ height: 8 }} />
-            <div className={styles.uploadCard} onClick={pick} role="button" tabIndex={0}>
-              {s === 'uploading' ? (
-                <>
-                  {/* CircularProgressIndicator (36, stroke 4) */}
-                  <span className={styles.bigLoader} aria-label={t('fno.upload.uploaded')} />
-                  <div style={{ height: 12 }} />
-                </>
-              ) : uploaded ? (
-                <>
-                  <div className={styles.uploadedChip}>
-                    <TickGreen />
-                    <div style={{ width: 6 }} />
-                    <LiveText variant="bodyLarge" color="market-up" as="span">{t('fno.upload.uploaded')}</LiveText>
+          <Stack gap="24" style={{ padding: 'var(--l3-spacing-16) var(--l3-spacing-16) var(--l3-spacing-32)' /* 16 under the header bar */ }}>
+            <Stack gap="04">
+              <LiveText variant="headlineMedium" color="app:text-white" align="left">{t('fno.upload.title')}</LiveText>
+              <LiveText variant="bodyMedium" color="app:text-grey01" align="left">{t('fno.upload.subtitle')}</LiveText>
+            </Stack>
+            <Stack gap="12">
+              <Stack>
+                <Stack gap="08" style={{ marginBottom: 6 /* 6 under the card: not an L3 spacing step */ }}>
+                  <LiveText variant="bodyMedium" color="app:text-white" align="left">{t('fno.upload.label')}</LiveText>
+                  <div className={styles.uploadCard} onClick={pick} role="button" tabIndex={0}>
+                    {s === 'uploading' ? (
+                      <div style={{ display: 'flex', paddingBottom: 'var(--l3-spacing-12)' }}>
+                        {/* CircularProgressIndicator (36, stroke 4) */}
+                        <span className={styles.bigLoader} aria-label={t('fno.upload.uploaded')} />
+                      </div>
+                    ) : uploaded ? (
+                      <Stack gap="08" align="center" style={{ alignSelf: 'stretch' }}>
+                        <div className={styles.uploadedChip}>
+                          <TickGreen />
+                          <LiveText variant="bodyLarge" color="market-up" as="span">{t('fno.upload.uploaded')}</LiveText>
+                        </div>
+                        <div className={styles.uploadedRow}>
+                          <LiveText variant="bodyMedium" color="app:text-grey01" className={styles.ellipsis}>{t('fno.upload.fileName.sample')}</LiveText>
+                          <LiveText variant="bodyMedium" color="app:text-blue01" as="span">{t('fno.upload.edit')}</LiveText>
+                        </div>
+                      </Stack>
+                    ) : (
+                      <Stack gap="08" align="center">
+                        <div className={styles.uploadTitleRow}>
+                          <UploadIcon />
+                          <LiveText variant="bodyLarge" color="app:text-blue01" as="span">{t('fno.upload.document')}</LiveText>
+                        </div>
+                        <LiveText variant="bodyMedium" color="app:text-grey01">{t('fno.upload.maxSize')}</LiveText>
+                      </Stack>
+                    )}
                   </div>
-                  <div style={{ height: 8 }} />
-                  <div className={styles.uploadedRow}>
-                    <LiveText variant="bodyMedium" color="app:text-grey01" className={styles.ellipsis}>{t('fno.upload.fileName.sample')}</LiveText>
-                    <div style={{ width: 8, flex: 'none' }} />
-                    <LiveText variant="bodyMedium" color="app:text-blue01" as="span">{t('fno.upload.edit')}</LiveText>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className={styles.uploadTitleRow}>
-                    <UploadIcon />
-                    <div style={{ width: 6 }} />
-                    <LiveText variant="bodyLarge" color="app:text-blue01" as="span">{t('fno.upload.document')}</LiveText>
-                  </div>
-                  <div style={{ height: 8 }} />
-                  <LiveText variant="bodyMedium" color="app:text-grey01">{t('fno.upload.maxSize')}</LiveText>
-                </>
-              )}
-            </div>
-            <div style={{ height: 6 }} />
-            {fileError && <LiveText variant="bodyMedium" color="app:text-error">{fileError}</LiveText>}
-            {showManualControls ? (
-              <>
-                <div style={{ height: 12 }} />
-                <LiveText variant="bodyMedium" color="app:text-white">{t('fno.upload.password')}</LiveText>
-                <div style={{ height: 4 }} />
-                <div className={styles.passwordBox}>
-                  <input
-                    className={styles.passwordInput}
-                    type="text"
-                    value={password}
-                    placeholder={t('fno.upload.passwordHint')}
-                    aria-label={t('fno.upload.password')}
-                    onChange={(e) => { setPassword(e.target.value); setPasswordEdited(true) }}
-                  />
-                </div>
-                {(inputError || showPasswordError) && <div style={{ height: 4 }} />}
-                {(inputError || showPasswordError) && (
-                  <LiveText variant="bodyMedium" color="app:market-down">{inputError || t('fno.upload.passwordError')}</LiveText>
+                </Stack>
+                {/* Grows into place instead of popping in (16 Dec, the user: new elements and errors animate, the layout eases). */}
+                <Reveal show={!!fileError}><LiveText variant="bodyMedium" color="app:text-error">{fileError}</LiveText></Reveal>
+              </Stack>
+              <Stack>
+                {showManualControls && (
+                  <>
+                    <Stack gap="04">
+                      <LiveText variant="bodyMedium" color="app:text-white">{t('fno.upload.password')}</LiveText>
+                      <div className={styles.passwordBox}>
+                        <input
+                          className={styles.passwordInput}
+                          type="text"
+                          value={password}
+                          placeholder={t('fno.upload.passwordHint')}
+                          aria-label={t('fno.upload.password')}
+                          onChange={(e) => { setPassword(e.target.value); setPasswordEdited(true) }}
+                        />
+                      </div>
+                    </Stack>
+                    {(inputError || showPasswordError) && (
+                      <div style={{ padding: 'var(--l3-spacing-04) 0' }}>
+                        <LiveText variant="bodyMedium" color="app:market-down">{inputError || t('fno.upload.passwordError')}</LiveText>
+                      </div>
+                    )}
+                  </>
                 )}
-                {(inputError || showPasswordError) && <div style={{ height: 4 }} />}
-              </>
-            ) : (
-              <div style={{ height: 12 }} />
-            )}
-            <LiveText variant="bodyMedium" weight={700} color="v2:text-primary">{t('fno.upload.validDocuments')}</LiveText>
-            <div style={{ height: 2 }} />
-            <ValidDocuments />
-          </div>
+                <LiveText variant="bodyMedium" weight={700} color="v2:text-primary">{t('fno.upload.validDocuments')}</LiveText>
+                <div style={{ marginTop: 2 /* not an L3 spacing step */ }}><ValidDocuments /></div>
+              </Stack>
+            </Stack>
+          </Stack>
         </ScrollBody>
       </V2>
     </KycPage>
@@ -7367,7 +7374,7 @@ export function UploadSuccess({ onNext, onLater }: { onNext?: () => void; onLate
     >
       <ScrollBody>
         <div className={styles.successBody}>
-          <div style={{ height: 96 }} />
+          <Stack gap="24" align="center" style={{ alignSelf: 'stretch' }}>
           {/* ImageWidget documentUploadedSuccess (remote, 110 × 160): drawn stand-in */}
           <svg width="110" height="160" viewBox="0 0 110 160" role="img" aria-label="label" style={{ display: 'block' }}>
             <rect x="10" y="10" width="90" height="120" rx="10" fill="var(--app-text-grey03)" />
@@ -7376,10 +7383,11 @@ export function UploadSuccess({ onNext, onLater }: { onNext?: () => void; onLate
             <circle cx="55" cy="100" r="22" fill="var(--app-market-up)" />
             <path d="M44 100l8 8 15-17" fill="none" stroke={liveColor('white')} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <div style={{ height: 24 }} />
-          <LiveText variant="headlineMedium" color="app:text-white" align="center">{t('fno.uploadDone.title')}</LiveText>
-          <div style={{ height: 8 }} />
-          <LiveText variant="bodyMedium" color="grey-text" align="center">{t('fno.uploadDone.subtitle')}</LiveText>
+          <Stack gap="08" style={{ alignSelf: 'stretch' }}>
+            <LiveText variant="headlineMedium" color="app:text-white" align="center">{t('fno.uploadDone.title')}</LiveText>
+            <LiveText variant="bodyMedium" color="grey-text" align="center">{t('fno.uploadDone.subtitle')}</LiveText>
+          </Stack>
+          </Stack>
         </div>
       </ScrollBody>
     </KycPage>
@@ -8044,6 +8052,7 @@ export function UploadSuccess({ onNext, onLater }: { onNext?: () => void; onLate
 // Small shared pieces of the F&O screens and sheets of KYC · live app, each copied from the live app's widget it names.
 // Built here (not in the kit) because the kit has no equivalent: CustomAppBar, GenericErrorPage, BasicCheckbox, the V2 text
 // (TextVariant.semibold100 … with a lineHeight) and the AppColorsV2 palette that the F&O sheets use.
+import { Stack } from '@l3/components/Stack'
 import { Actionbar } from '@l3/components/Actionbar'
 import { Button } from '@l3/components/Button'
 import type { CSSProperties, ReactNode } from 'react'
@@ -8133,22 +8142,21 @@ export function GenericErrorPage({ onRefresh }: { onRefresh?: () => void }) {
   return (
     <div className={styles.wrapperOuter}>
       <div className={styles.wrapperBody}>
-        <div className={styles.errorCentre}>
+        <Stack gap="24" align="center" justify="center" className={styles.errorCentre}>
           {/* ImageWidget somethingWentWrongWhite (remote, 150 × 150): drawn stand-in */}
           <svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label={t('fno.generic.image')} style={{ display: 'block' }}>
             <circle cx="75" cy="75" r="62" fill="var(--app-text-grey03)" />
             <path d="M75 42v42" stroke="var(--app-black1)" strokeWidth="8" strokeLinecap="round" />
             <circle cx="75" cy="104" r="5" fill="var(--app-black1)" />
           </svg>
-          <div style={{ height: 24 }} />
-          <LiveText variant="headlineSmall" weight={800} align="center">{t('fno.generic.title')}</LiveText>
-          <div style={{ height: 8 }} />
-          <LiveText variant="bodyMedium" weight={700} align="center" color="app:text-grey01">{t('fno.generic.subtitle')}</LiveText>
-          <div style={{ height: 24 }} />
+          <Stack gap="08" style={{ alignSelf: 'stretch' }}>
+            <LiveText variant="headlineSmall" weight={800} align="center">{t('fno.generic.title')}</LiveText>
+            <LiveText variant="bodyMedium" weight={700} align="center" color="app:text-grey01">{t('fno.generic.subtitle')}</LiveText>
+          </Stack>
           <div style={{ padding: '16px 32px', alignSelf: 'stretch' }}>
             <LiveButton variant="primary" onClick={onRefresh}>{t('fno.generic.tryAgain')}</LiveButton>
           </div>
-        </div>
+        </Stack>
       </div>
     </div>
   )
@@ -8204,6 +8212,7 @@ export function BasicCheckbox({
 // Details"; Padding(0 / 16): 16, step card (2/3), 32, "Let's Get Started" (headlineSmall w800), 4, subheading (bodyMedium),
 // 32, then _buildFormField blocks [label (titleSmall w700), 4, field, 32]: mother's name, father's name, marital status
 // (GroupPill), experience (GroupPill), income (GroupPill), occupation and source of wealth (DropdownTile → option sheet).
+import { Stack } from '@l3/components/Stack'
 import { useState, type ReactNode } from 'react'
 import { KycInputField, KycPage, KycProgress } from '../../components/kit'
 import { LiveText } from '../../components/Live'
@@ -8211,7 +8220,6 @@ import { user } from '../../../../shared/data/user'
 import { t } from '../../copy'
 import { NAME_MIN, PROGRESS, TOTAL_STEPS, sample } from '../../data.identity'
 import { PickerSheet } from '../../sheets/identity/PickerSheet'
-import { Gap } from './common'
 import { DropdownTile, GroupPill, optionLabel, optionList } from './Fields'
 
 /** FilteringTextInputFormatter.deny(non letters / spaces) and duplicate spaces collapsed. */
@@ -8233,12 +8241,11 @@ type Props = {
 
 function Field({ label, children }: { label?: string; children: ReactNode }) {
   return (
-    <>
+    // No label: the 4 above the field stays (it was a SizedBox(4) either way).
+    <Stack gap="04" style={label ? undefined : { marginTop: 'var(--l3-spacing-04)' }}>
       {label && <LiveText variant="titleSmall" weight={600} color="app:text-black-white02">{label}</LiveText>}
-      <Gap h={4} />
       {children}
-      <Gap h={32} />
-    </>
+    </Stack>
   )
 }
 
@@ -8275,13 +8282,12 @@ export function Additional({ mother: motherIn = sample.mother, father: fatherIn 
       sheet={sheet ?? pickerSheet ?? undefined}
       onDoItLater={onDoItLater}
     >
-      <Gap h={16} />
+      <Stack gap="32" style={{ paddingBottom: 'var(--l3-spacing-32)' }}>
       <KycProgress currentStep={2} totalSteps={TOTAL_STEPS} progress={PROGRESS.step4} title={t('id.add.title')} />
-      <Gap h={32} />
-      <LiveText variant="headlineSmall" weight={800}>{t('id.add.heading')}</LiveText>
-      <Gap h={4} />
-      <LiveText variant="bodyMedium" weight={500} color="app:text-black-white02">{t('id.add.sub')}</LiveText>
-      <Gap h={32} />
+      <Stack gap="04">
+        <LiveText variant="headlineSmall" weight={800}>{t('id.add.heading')}</LiveText>
+        <LiveText variant="bodyMedium" weight={500} color="app:text-black-white02">{t('id.add.sub')}</LiveText>
+      </Stack>
       <Field>
         <KycInputField label={t('id.add.mother')} value={mother} onChange={(v) => setMother(cleanName(v))} placeholder={t('id.add.motherPlaceholder')} errorText={motherError} />
       </Field>
@@ -8303,6 +8309,7 @@ export function Additional({ mother: motherIn = sample.mother, father: fatherIn 
       <Field label={t('id.add.wealth')}>
         <DropdownTile label={optionLabel('wealth', wealth)} onOpen={() => setPicker('wealth')} />
       </Field>
+      </Stack>
     </KycPage>
   )
 }
@@ -8314,13 +8321,14 @@ export function Additional({ mother: motherIn = sample.mother, father: fatherIn 
 // Copies lib/features/kyc/presentation/views/kyc_kra_v2_details_page.dart (KycKraV2DetailsPage, task kra_details_v2):
 // KycHeader "Confirm Details", Column[Expanded(SingleChildScrollView(padding 16 / 16: personal details card, 24, declarations card,
 // 24, nominee card, 40)), confirm button (padding 16, green01, radius 12)]. Cards are lightBackground, radius 16, padding 16.
+import { Stack } from '@l3/components/Stack'
 import { useState, type ReactNode } from 'react'
 import { KycPage } from '../../components/kit'
 import { LiveText } from '../../components/Live'
 import { t } from '../../copy'
 import { sample } from '../../data.identity'
 import { DeclarationRows, initialConsentForm, isProceedEnabled, type ConsentForm } from './Declarations'
-import { Gap, TalkToAgent } from './common'
+import { TalkToAgent } from './common'
 import { MaterialIcon } from './icons'
 import { optionLabel } from './Fields'
 import { DdpiSheet, NomineeViewSheet, RiskSheet } from '../../sheets/identity/DeclarationSheets'
@@ -8368,20 +8376,22 @@ export function CardIcon({ label, blank }: { label: string; blank?: boolean }) {
   )
 }
 
+/** A grey caption with its value 2 under it (SizedBox(2); 2 is not an L3 spacing step). */
+function Pair({ caption, value, weight = 600, align }: { caption: string; value: string; weight?: number; align?: 'right' }) {
+  return (
+    <div>
+      <LiveText variant="bodySmall" color="app:text-black-white02" align={align}>{caption}</LiveText>
+      <LiveText variant="bodyMedium" weight={weight} align={align} style={{ marginTop: 2 }}>{value}</LiveText>
+    </div>
+  )
+}
+
 function DetailRow({ left, right }: { left: [string, string]; right: [string, string] }) {
   return (
-    <div style={{ display: 'flex', gap: 24 }}>
-      <div style={{ flex: 1 }}>
-        <LiveText variant="bodySmall" color="app:text-black-white02">{left[0]}</LiveText>
-        <Gap h={2} />
-        <LiveText variant="bodyMedium" weight={600}>{left[1]}</LiveText>
-      </div>
-      <div style={{ flex: 1, textAlign: 'right' }}>
-        <LiveText variant="bodySmall" color="app:text-black-white02" align="right">{right[0]}</LiveText>
-        <Gap h={2} />
-        <LiveText variant="bodyMedium" weight={600} align="right">{right[1]}</LiveText>
-      </div>
-    </div>
+    <Stack direction="horizontal" gap="24" align="stretch">
+      <div style={{ flex: 1 }}><Pair caption={left[0]} value={left[1]} /></div>
+      <div style={{ flex: 1, textAlign: 'right' }}><Pair caption={right[0]} value={right[1]} align="right" /></div>
+    </Stack>
   )
 }
 
@@ -8423,6 +8433,7 @@ export function ConfirmDetails({
     <KycPage title={t('id.confirm.title')} sheet={sheet ?? localSheet} toast={toast} scroll={false} onDoItLater={onDoItLater} footer={{ buttonTitle: submitting ? t('id.confirm.processing') : t('id.confirm.confirm'), isButtonEnabled: ok, isLoading: submitting, onPressed: confirm }}>
       <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 16 }} onScroll={(e) => setTip(e.currentTarget.scrollTop > 120)}>
+        <Stack gap="24" style={{ paddingBottom: 'var(--l3-spacing-40)' }}>
         {/* Personal details card */}
         <div style={card}>
           <button type="button" aria-expanded={personalOpen} onClick={() => setPersonalOpen((v) => !v)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 4, padding: 16, border: 0, background: 'transparent', cursor: 'pointer', textAlign: 'left' }}>
@@ -8430,25 +8441,15 @@ export function ConfirmDetails({
             <LiveText variant="titleLarge" weight={800} style={{ flex: 1 }}>{t('id.confirm.personal')}</LiveText>
             <MaterialIcon name={personalOpen ? 'expand_less' : 'expand_more'} color="var(--app-action)" />
           </button>
-          <div style={{ padding: '0 16px' }}>
+          <Stack gap="16" style={{ padding: '0 16px 16px' }}>
             <DottedLine />
-            <Gap h={16} />
             <DetailRow left={[t('id.confirm.fullName'), sample.name]} right={[t('id.confirm.occupation'), optionLabel('occupation', 'PRIVATE_SECTOR')]} />
-            <Gap h={16} />
             <DetailRow left={[t('id.confirm.marital'), optionLabel('marital', 'SINGLE')]} right={[t('id.confirm.father'), sample.father]} />
             {personalOpen && (
               <>
-                <Gap h={16} />
                 <DetailRow left={[t('id.confirm.income'), optionLabel('income', 'BELOW_ONE_LAKH')]} right={[t('id.confirm.experience'), optionLabel('experience', 'LESS_THAN_1_YEAR')]} />
-                <Gap h={16} />
-                <LiveText variant="bodySmall" color="app:text-black-white02">{t('id.confirm.wealth')}</LiveText>
-                <Gap h={2} />
-                <LiveText variant="bodyMedium" weight={700}>{optionLabel('wealth', 'SALARY')}</LiveText>
-                <Gap h={16} />
-                <LiveText variant="bodySmall" color="app:text-black-white02">{t('id.confirm.address')}</LiveText>
-                <Gap h={2} />
-                <LiveText variant="bodyMedium" weight={700}>{sample.address}</LiveText>
-                <Gap h={16} />
+                <Pair caption={t('id.confirm.wealth')} value={optionLabel('wealth', 'SALARY')} weight={700} />
+                <Pair caption={t('id.confirm.address')} value={sample.address} weight={700} />
                 <div style={{ textAlign: 'center' }}>
                   <button type="button" onClick={onEditDetails} style={{ border: 0, background: 'transparent', cursor: 'pointer', padding: 0 }}>
                     <LiveText variant="bodyMedium" color="blue" weight={600} as="span" style={{ textDecoration: 'underline' }}>{t('id.confirm.editDetails')}</LiveText>
@@ -8456,26 +8457,26 @@ export function ConfirmDetails({
                 </div>
               </>
             )}
-            <Gap h={16} />
-          </div>
+          </Stack>
         </div>
-        <Gap h={24} />
 
         {/* Declarations card */}
         <div style={{ ...card, padding: 16 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <CardIcon blank label={t('id.confirm.declarationIcon')} />
-            <LiveText variant="titleLarge" weight={800}>{t('id.confirm.declarations')}</LiveText>
-          </div>
-          <Gap h={16} />
-          <DottedLine />
-          <Gap h={24} />
-          <DeclarationRows form={form} setForm={setForm} mcxEnabled={mcx} onDdpiUntick={onDdpiUntick ?? (() => setLocal('ddpi'))} />
+          <Stack gap="24">
+            <Stack gap="16">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <CardIcon blank label={t('id.confirm.declarationIcon')} />
+                <LiveText variant="titleLarge" weight={800}>{t('id.confirm.declarations')}</LiveText>
+              </div>
+              <DottedLine />
+            </Stack>
+            <DeclarationRows form={form} setForm={setForm} mcxEnabled={mcx} onDdpiUntick={onDdpiUntick ?? (() => setLocal('ddpi'))} />
+          </Stack>
         </div>
-        <Gap h={24} />
 
         {/* Nominee card */}
         <div style={{ ...card, padding: 16 }}>
+          <Stack gap="16">
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <span role="img" aria-label={t('id.confirm.nomineeIcon')} style={{ width: 36, height: 36, borderRadius: '50%', flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'var(--app-white)', boxShadow: '0 0 0 1px color-mix(in srgb, var(--app-black01) 8%, transparent)' }}>
               <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden fill="none" stroke="var(--app-text-black-white02)" strokeWidth="2" strokeLinecap="round"><circle cx="9" cy="8" r="3.500" /><path d="M2.500 20c0-3.500 3-5.500 6.500-5.500s6.500 2 6.500 5.500" /><path d="M16 4.500a3.500 3.500 0 0 1 0 7M18 15c2.200.7 3.500 2.500 3.500 5" /></svg>
@@ -8493,21 +8494,19 @@ export function ConfirmDetails({
           </div>
           {nominee && nomineeOpen && (
             <>
-              <Gap h={16} />
               <DottedLine />
-              <Gap h={16} />
               <button type="button" onClick={onNomineeOpen ?? (() => setLocal('nominee'))} style={{ width: '100%', display: 'flex', alignItems: 'center', padding: 4, border: 0, borderRadius: 12, background: 'var(--app-light-background)', cursor: 'pointer', textAlign: 'left' }}>
-                <div style={{ flex: 1 }}>
+                <Stack gap="08" style={{ flex: 1 }}>
                   <LiveText variant="bodyMedium" weight={500} color="app:text-black-white02">{t('id.confirm.nomineeLine', { number: 1, relationship: t('id.confirm.nominee1.relationship.sample') })}</LiveText>
-                  <Gap h={8} />
                   <LiveText variant="titleMedium" weight={700}>{t('id.confirm.nominee1.name.sample')}</LiveText>
-                </div>
+                </Stack>
                 <MaterialIcon name="arrow_forward_ios" size={16} color="var(--app-text-black-white02)" />
               </button>
             </>
           )}
+          </Stack>
         </div>
-        <Gap h={40} />
+        </Stack>
       </div>
       {!hideTalkToAgent && <TalkToAgent tip={tip} />}
       </div>
@@ -8523,6 +8522,7 @@ export function ConfirmDetails({
 // KycHeader "Declarations", Column[Expanded(SingleChildScrollView(padding 16 / 16: step card, 16, "You're almost done!" + intro, 24,
 // "Your Trading Segment" + card, 24, declarations (extra 16 side padding), 40, server footer)), Proceed button (padding 16)].
 // Note: the running-account / commodity toggles sit beside the checkbox text in the Dart; here they reuse the Confirm page's rows.
+import { Stack } from '@l3/components/Stack'
 import { useState, type ReactNode } from 'react'
 import { KycPage, KycProgress } from '../../components/kit'
 import { LiveText } from '../../components/Live'
@@ -8530,7 +8530,6 @@ import { LiveCheckbox } from '../../components/LiveCheckbox'
 import { t } from '../../copy'
 import { PROGRESS, TOTAL_STEPS } from '../../data.identity'
 import { DeclarationRows, initialConsentForm, isProceedEnabled, type ConsentForm } from './Declarations'
-import { Gap } from './common'
 import { ServerFooter } from './Nsdl'
 import { DdpiSheet, EnableFnoSheet, RiskSheet } from '../../sheets/identity/DeclarationSheets'
 
@@ -8562,16 +8561,18 @@ function SegmentCard({ form, setForm, mcx }: { form: ConsentForm; setForm: (f: C
   )
   return (
     <div style={{ position: 'relative', background: 'var(--app-light-background)', borderRadius: 16, padding: 16 }}>
-      <LiveText variant="titleLarge" weight={800}>{t('id.consent.activateTitle')}</LiveText>
-      <Gap h={4} />
-      <LiveText variant="bodySmall" color="app:text-black-white02">{t('id.consent.freeMaintenance')}</LiveText>
-      <Gap h={16} />
-      {/* recording b032: Equity F&O, Commodities, Cash/MF, 8 apart (commodities is on there) */}
-      {row('fno', mcx ? t('id.confirm.fno') : t('id.confirm.fnoLegacy'))}
-      {mcx && (<><Gap h={8} />{row('mcx', t('id.confirm.mcx'))}</>)}
-      <Gap h={8} />
-      {row('cash', t('id.confirm.cashMf'))}
-      <Gap h={16} />
+      <Stack gap="16" style={{ paddingBottom: 'var(--l3-spacing-16)' }}>
+        <Stack gap="04">
+          <LiveText variant="titleLarge" weight={800}>{t('id.consent.activateTitle')}</LiveText>
+          <LiveText variant="bodySmall" color="app:text-black-white02">{t('id.consent.freeMaintenance')}</LiveText>
+        </Stack>
+        {/* recording b032: Equity F&O, Commodities, Cash/MF, 8 apart (commodities is on there) */}
+        <Stack gap="08">
+          {row('fno', mcx ? t('id.confirm.fno') : t('id.confirm.fnoLegacy'))}
+          {mcx && row('mcx', t('id.confirm.mcx'))}
+          {row('cash', t('id.confirm.cashMf'))}
+        </Stack>
+      </Stack>
       {/* activateFnoConsent is a remote image (72 × 72): drawn stand-in */}
       <svg width="76" height="76" viewBox="0 0 76 76" role="img" aria-label={t('id.consent.activateFnoLabel')} style={{ position: 'absolute', right: 4, bottom: 4 }}>
         <path d="M22 30l22-10 20 8v26l-22 12-20-10z" fill="#6D63D6" /><path d="M22 30l20 8 22-10-20-8z" fill="#9C93EE" /><path d="M42 38v28l22-12V28z" fill="#3A3590" /><path d="M36 36l8-12 6 8-4 4 6 2-12 6z" fill="#B6E300" />
@@ -8601,23 +8602,28 @@ export function Consent({ mcx = false, sheet, toast, submitting, onDdpiUntick, o
   return (
     <KycPage title={t('id.consent.title')} sheet={sheet ?? localSheet} toast={toast} scroll={false} onDoItLater={onDoItLater} footer={{ buttonTitle: submitting || busy ? t('id.confirm.processing') : t('id.consent.proceed'), isButtonEnabled: ok && !submitting && !busy, onPressed: proceed }}>
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 16 }}>
-        <KycProgress currentStep={3} totalSteps={TOTAL_STEPS} progress={PROGRESS.step7} title={t('id.consent.title')} />
-        <Gap h={16} />
-        <LiveText variant="headlineMedium" weight={800} as="h1">{t('id.consent.almost')}</LiveText>
-        <Gap h={4} />
-        <LiveText variant="bodyMedium" color="app:text-black-white02">{t('id.consent.intro')}</LiveText>
-        <Gap h={24} />
-        <LiveText variant="titleLarge" weight={800} as="h2">{t('id.consent.segment')}</LiveText>
-        <Gap h={4} />
-        <LiveText variant="bodyMedium" color="app:text-black-white02">{t('id.consent.mode')}</LiveText>
-        <Gap h={16} />
-        <SegmentCard form={form} setForm={setForm} mcx={mcx} />
-        <Gap h={24} />
-        <div style={{ padding: '0 16px' }}>
-          <DeclarationRows hideSegments form={form} setForm={setForm} mcxEnabled={mcx} onDdpiUntick={onDdpiUntick ?? (() => setLocal('ddpi'))} />
-        </div>
-        <Gap h={40} />
-        <ServerFooter text={t('id.nsdl.footer.sample')} />
+        <Stack gap="24">
+          <Stack gap="16">
+            <KycProgress currentStep={3} totalSteps={TOTAL_STEPS} progress={PROGRESS.step7} title={t('id.consent.title')} />
+            <Stack gap="04">
+              <LiveText variant="headlineMedium" weight={800} as="h1">{t('id.consent.almost')}</LiveText>
+              <LiveText variant="bodyMedium" color="app:text-black-white02">{t('id.consent.intro')}</LiveText>
+            </Stack>
+          </Stack>
+          <Stack gap="16">
+            <Stack gap="04">
+              <LiveText variant="titleLarge" weight={800} as="h2">{t('id.consent.segment')}</LiveText>
+              <LiveText variant="bodyMedium" color="app:text-black-white02">{t('id.consent.mode')}</LiveText>
+            </Stack>
+            <SegmentCard form={form} setForm={setForm} mcx={mcx} />
+          </Stack>
+          <div style={{ padding: '0 16px' }}>
+            <DeclarationRows hideSegments form={form} setForm={setForm} mcxEnabled={mcx} onDdpiUntick={onDdpiUntick ?? (() => setLocal('ddpi'))} />
+          </div>
+          <div style={{ paddingTop: 'var(--l3-spacing-16)' /* 24 + 16 = 40 above the footer text */ }}>
+            <ServerFooter text={t('id.nsdl.footer.sample')} />
+          </div>
+        </Stack>
       </div>
     </KycPage>
   )
@@ -8630,12 +8636,12 @@ export function Consent({ mcx = false, sheet, toast, submitting, onDdpiUntick, o
 // Copies the declaration widgets of lib/features/kyc/presentation/views/kyc_kra_v2_details_page.dart (_buildDeclarationsCard,
 // _CheckboxRow, the DDPI / running account / periodic statement / commodity capacity sections) and the form state in
 // lib/features/kyc/data/models/kyc_consent_form_state.dart. Shared with the legacy Consent details page.
+import { Stack } from '@l3/components/Stack'
 import { type ReactNode } from 'react'
 import { KycInputField } from '../../components/kit'
 import { LiveText } from '../../components/Live'
 import { LiveCheckbox } from '../../components/LiveCheckbox'
 import { t } from '../../copy'
-import { Gap } from './common'
 import { MaterialIcon } from './icons'
 
 export type CapacityKey = 'OTHERS_RETAIL' | 'PROPRIETARY_TRADER' | 'FOREIGN_PARTICIPANTS' | 'VALUE_CHAIN_PARTICIPANT' | 'FARMER_FPO'
@@ -8734,18 +8740,16 @@ export function DeclarationRows({ form, setForm, mcxEnabled, onDdpiUntick, onTnc
   }
   const pastErr = !form.noPastActions && form.pastActions.length > 0 && form.pastActions.trim().length < 4
   return (
-    <>
+    <Stack gap="24">
       {!hideSegments && (
-        <>
+        <Stack gap="16">
           <LiveText variant="titleSmall" weight={700}>{t('id.confirm.segments')}</LiveText>
-          <Gap h={16} />
           <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 32, rowGap: 4 }}>
             <CheckboxRow checked={form.cash} onChange={segment('cash')}>{t('id.confirm.cashMf')}</CheckboxRow>
             <CheckboxRow checked={form.fno} onChange={segment('fno')}>{mcxEnabled ? t('id.confirm.fno') : t('id.confirm.fnoLegacy')}</CheckboxRow>
             {mcxEnabled && <CheckboxRow checked={form.mcx} onChange={segment('mcx')}>{t('id.confirm.mcx')}</CheckboxRow>}
           </div>
-          <Gap h={24} />
-        </>
+        </Stack>
       )}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <CheckboxLine checked={form.pep} onChange={(v) => set({ pep: v })}>{t('id.confirm.pep')}</CheckboxLine>
@@ -8792,11 +8796,10 @@ export function DeclarationRows({ form, setForm, mcxEnabled, onDdpiUntick, onTnc
         <CheckboxLine checked={form.ecn} onChange={(v) => set({ ecn: v })}>{t('id.confirm.ecn')}</CheckboxLine>
         <CheckboxLine checked={form.capable} onChange={(v) => set({ capable: v })}>{t('id.confirm.capable')}</CheckboxLine>
 
-        <div>
+        <Stack gap="16">
           <CheckboxLine checked={form.noPastActions} onChange={(v) => set({ noPastActions: v })}>{t('id.confirm.noPastActions')}</CheckboxLine>
           {!form.noPastActions && (
             <>
-              <Gap h={16} />
               <KycInputField
                 label={t('id.confirm.pastLabel')}
                 value={form.pastActions}
@@ -8808,7 +8811,7 @@ export function DeclarationRows({ form, setForm, mcxEnabled, onDdpiUntick, onTnc
               />
             </>
           )}
-        </div>
+        </Stack>
 
         <div>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
@@ -8844,7 +8847,7 @@ export function DeclarationRows({ form, setForm, mcxEnabled, onDdpiUntick, onTnc
           </div>
         )}
       </div>
-    </>
+    </Stack>
   )
 }
 
@@ -8867,15 +8870,17 @@ function CheckboxLine({ checked, onChange, bold, children }: { checked: boolean;
 // Copies lib/features/kyc/presentation/views/kyc_basic_details_email_page.dart (KycBasicDetailsEmailPage): header "Basic Details",
 // the step card, then SingleChildScrollView(padding 0 / 16): 32, "Enter your Email" + Google button, an OR divider, "Use a
 // different mail" (or the email field), 24, the OTP section; the footer shows only once the email field or OTP is up.
+import { Stack } from '@l3/components/Stack'
 import { useState, type ReactNode } from 'react'
 import { KycInputField, KycLabelRow, KycPage } from '../../components/kit'
 import { LiveText } from '../../components/Live'
 import { t } from '../../copy'
 import { EMAIL_PATTERN, OTP_LENGTH, PROGRESS, RESEND_AFTER_S, WRONG_OTP } from '../../data.identity'
-import { Gap, ScrollBody, StepCard } from './common'
+import { ScrollBody, StepCard } from './common'
 import { useCountdown, useLater } from './hooks'
 import { MaterialIcon } from './icons'
 import { GoogleButton } from './Onboarding'
+import { Reveal } from '../../../../shared/ui/Reveal'
 import styles from './identity.module.css'
 
 type Props = {
@@ -8930,20 +8935,19 @@ export function Email({ stepText, manual, email: emailIn = '', otpSent, otp: otp
       onDoItLater={onDoItLater}
     >
       <StepCard progress={PROGRESS.step1} title={t('id.title.basicVerification')} stepText={stepText} />
-      <ScrollBody>
-      <Gap h={32} />
+      <ScrollBody paddingTop="32">
+      {/* 24 between the sign-in block and the OTP section; with no OTP section the 24 stays below the block */}
+      <Stack gap="24" style={{ paddingBottom: otpSent ? undefined : 'var(--l3-spacing-24)' }}>
+      <Stack gap="12">
       {/* _buildGoogleSignInSection */}
       <KycLabelRow label={t('id.email.enterYour')} highlightedLabel={t('id.email.email')} highlightedColor="app:blue" highlightedWeight={700} />
-      <Gap h={12} />
       <GoogleButton variant="email" onClick={onGoogle} />
       {/* _buildDivider: 12, Row[Divider, "OR" (bodyMedium textBlue04, padding 0 / 4), Divider], 12 */}
-      <Gap h={12} />
       <div className={styles.row}>
         <div className={styles.divider} />
         <div style={{ padding: '0 8px' }}><LiveText variant="bodyMedium" color="app:text-blue04">{t('id.email.or')}</LiveText></div>
         <div className={styles.divider} />
       </div>
-      <Gap h={12} />
       {!showEmailInput && (
         // _buildUseDifferentMailButton: Row centred [bodyLarge blue w600, 4, add_circle_outline blue]
         <button type="button" className={styles.link} onClick={onDifferent} style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 4 }}>
@@ -8954,11 +8958,12 @@ export function Email({ stepText, manual, email: emailIn = '', otpSent, otp: otp
       {showEmailInput && (
         // _buildEmailInput: the red error above (left 2, bottom 4), then Row[KycInputField (height 60), Edit]
         <div className={styles.col}>
-          {showEmailError && (
+          {/* Grows into place instead of popping in (16 Dec, the user: new elements and errors animate, the layout eases). */}
+          <Reveal show={!!showEmailError}>
             <div style={{ padding: '0 0 8px 4px' }}>
               <LiveText variant="bodyMedium" weight={600} style={{ color: 'red' }}>{t('id.email.invalid')}</LiveText>
             </div>
-          )}
+          </Reveal>
           <div className={styles.row}>
             <div style={{ flex: 1, minWidth: 0 }}>
               <KycInputField value={email} onChange={setEmail} placeholder={t('id.email.email')} ariaLabel={t('id.email.fieldLabel')} isDisabled={!!otpSent} type="email" inputMode="email" />
@@ -8971,12 +8976,11 @@ export function Email({ stepText, manual, email: emailIn = '', otpSent, otp: otp
           </div>
         </div>
       )}
-      <Gap h={24} />
+      </Stack>
       {otpSent && (
-        // _buildOtpSection
-        <div className={styles.col}>
+        // _buildOtpSection (80 below it: not an L3 spacing step)
+        <Stack gap="12" style={{ paddingBottom: 80 }}>
           <KycLabelRow label={t('id.email.otpLabel')} fontSize={14} highlightedLabel="" />
-          <Gap h={12} />
           <KycInputField
             value={otp}
             onChange={(v) => { const d = v.replace(/\D/g, '').slice(0, OTP_LENGTH); setOtp(d); setOtpTouched(d.length !== OTP_LENGTH) }}
@@ -8986,17 +8990,15 @@ export function Email({ stepText, manual, email: emailIn = '', otpSent, otp: otp
             fontSize={18}
             inputMode="numeric"
           />
-          <Gap h={12} />
-          <div className={styles.row}>
+          <Stack direction="horizontal" gap="04" align="center">
             <LiveText variant="bodyMedium">{t('id.email.noOtp')}</LiveText>
-            <span style={{ width: 4, flex: 'none' }} />
             <LiveText variant="bodyMedium" weight={600} color={resend > 0 ? 'app:text-blue04' : 'blue'}>
               {resend > 0 ? t('id.email.resendIn', { seconds: resend }) : t('id.email.resend')}
             </LiveText>
-          </div>
-          <Gap h={80} />
-        </div>
+          </Stack>
+        </Stack>
       )}
+      </Stack>
       </ScrollBody>
     </KycPage>
   )
@@ -9011,11 +9013,11 @@ export function Email({ stepText, manual, email: emailIn = '', otpSent, otp: otp
 // (headlineMedium, textWhite, w700 / w800), 12, a progress bar (padding 0 / 78, 6 tall, radius 2), 14, the steps card
 // (padding 0 / 16, inner padding 16, white_grey02, radius 16): a 32 wide timeline column (20 dot, 22 line) and the step title.
 // The live page runs 15 s (steps tick at 33 % / 66 % / 100 %); the prototype runs it faster (FETCH_MS).
+import { Stack } from '@l3/components/Stack'
 import { useEffect, useState } from 'react'
 import { LivePage, LiveText } from '../../components/Live'
 import { usePreview } from '../../../../shared/prototype'
 import { t } from '../../copy'
-import { Gap } from './common'
 import { MaterialIcon } from './icons'
 import { SearchingLemon } from './Mascot'
 import styles from './identity.module.css'
@@ -9048,19 +9050,19 @@ export function Fetching({ onDone, frozen = 0.4 }: { onDone?: () => void; frozen
     <LivePage style={{ background: 'var(--app-scaffold-background-color)' }}>
       <div className={styles.scaffold}>
         <div style={{ flex: 1, minHeight: 0, padding: '0 16px', display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'center' }}>
-          <Gap h={64} />
-          <div style={{ alignSelf: 'center' }}><SearchingLemon /></div>
-          <Gap h={2} />
+          {/* 64 above the lemon (shifts the centred block), 12 under the title, 12 + 2 above the card */}
+          <Stack gap="12" style={{ paddingTop: 'var(--l3-spacing-64)' }}>
+          <Stack>
+          <div style={{ alignSelf: 'center', paddingBottom: 2 /* SizedBox(2) under the lemon */ }}><SearchingLemon /></div>
           <LiveText variant="headlineMedium" weight={700} color="app:text-white" align="center" style={{ fontSize: 20, lineHeight: 1.4 }}>{t('id.fetching.title1')}</LiveText>
           <LiveText variant="headlineMedium" weight={800} color="app:text-white" align="center" style={{ fontSize: 20, lineHeight: 1.4 }}>{t('id.fetching.title2')}</LiveText>
-          <Gap h={12} />
+          </Stack>
           <div style={{ padding: '0 78px' }}>
             <div style={{ height: 6, borderRadius: 2, background: 'var(--app-white-grey02)', overflow: 'hidden' }}>
               <div style={{ height: '100%', width: `${progress * 100}%`, borderRadius: 2, background: 'var(--app-action)' }} />
             </div>
           </div>
-          <Gap h={14} />
-          <div style={{ padding: '0 16px' }}>
+          <div style={{ padding: '0 16px', marginTop: 2 /* 12 + 2 = 14 above the card */ }}>
             <div style={{ padding: 16, borderRadius: 16, background: 'var(--app-white-grey02)', border: '0 solid transparent', display: 'flex', flexDirection: 'column' }}>
               {STEPS.map((key, i) => {
                 const done = i < step
@@ -9101,6 +9103,7 @@ export function Fetching({ onDone, frozen = 0.4 }: { onDone?: () => void; frozen
               })}
             </div>
           </div>
+          </Stack>
         </div>
       </div>
     </LivePage>
@@ -9173,6 +9176,7 @@ export function DropdownTile({ label, vertical = 16, radius = 16, onOpen }: { la
 // Copies lib/features/kyc/presentation/views/kyc_kra_details_page.dart (KycKraDetailsPage, the legacy confirm for task kra_details):
 // KycHeader "Verify Details", the step card (padding 16 / 4), the scrolling details (padding 0 / 16), the consent row (padding 16),
 // and the page's own footer: Padding(0 / 16) with [Continue Without Modifying] + [Modify Details] (or a single [Next] when CKYC is not done).
+import { Stack } from '@l3/components/Stack'
 import { useState, type ReactNode } from 'react'
 import { Button } from '@l3/components/Button'
 import { KycDock, KycPage } from '../../components/kit'
@@ -9180,7 +9184,7 @@ import { LiveText } from '../../components/Live'
 import { LiveCheckbox } from '../../components/LiveCheckbox'
 import { t } from '../../copy'
 import { PROGRESS } from '../../data.identity'
-import { Gap, StepCard } from './common'
+import { ScrollBody, StepCard } from './common'
 import styles from './identity.module.css'
 
 type Props = {
@@ -9216,21 +9220,25 @@ export function KraDetails({ ckycDone = true, sheet, loading, onContinue, onModi
     >
       <StepCard progress={PROGRESS.step2} title={t('id.kra.title')} />
       {/* Column[Expanded(SingleChildScrollView(padding 0 / 16, _buildDetailsSection)), _buildConsentRow] */}
-      <div className={`${styles.scroll} ${styles.col}`} style={{ padding: '0 16px' }}>
-      <Gap h={24} />
-      <LiveText variant="headlineSmall" weight={800}>{t('id.kra.heading')}</LiveText>
-      <Gap h={4} />
-      <LiveText variant="bodyMedium" color="app:text-black-white02">{t('id.kra.fetched')}</LiveText>
-      <Gap h={20} />
-      <LiveText variant="titleSmall" weight={700} color="app:text-black-white02">{t('id.kra.address')}</LiveText>
-      <Gap h={4} />
-      <LiveText variant="bodyLarge" weight={800}>{t('id.kra.address.sample')}</LiveText>
-      <Gap h={12} />
-      <LiveText variant="titleSmall" weight={700} color="app:text-black-white02">{t('id.kra.father')}</LiveText>
-      <Gap h={4} />
-      <LiveText variant="bodyLarge" weight={800}>{t('id.kra.father.sample')}</LiveText>
-      <Gap h={40} />
-      </div>
+      <ScrollBody paddingTop="24">
+      <Stack gap="16" style={{ paddingBottom: 'var(--l3-spacing-40)' }}>
+        <Stack gap="04">
+          <LiveText variant="headlineSmall" weight={800}>{t('id.kra.heading')}</LiveText>
+          <LiveText variant="bodyMedium" color="app:text-black-white02">{t('id.kra.fetched')}</LiveText>
+        </Stack>
+        {/* 20 under the intro: 16 gap + 4 (20 is not an L3 spacing step) */}
+        <Stack gap="12" style={{ marginTop: 'var(--l3-spacing-04)' }}>
+          <Stack gap="04">
+            <LiveText variant="titleSmall" weight={700} color="app:text-black-white02">{t('id.kra.address')}</LiveText>
+            <LiveText variant="bodyLarge" weight={800}>{t('id.kra.address.sample')}</LiveText>
+          </Stack>
+          <Stack gap="04">
+            <LiveText variant="titleSmall" weight={700} color="app:text-black-white02">{t('id.kra.father')}</LiveText>
+            <LiveText variant="bodyLarge" weight={800}>{t('id.kra.father.sample')}</LiveText>
+          </Stack>
+        </Stack>
+      </Stack>
+      </ScrollBody>
       <div className={styles.row} style={{ alignItems: 'flex-start', padding: 16, gap: 8, flex: 'none' }}>
         <LiveCheckbox checked={consent} onChange={() => setConsent((v) => !v)} />
         <LiveText variant="bodySmall" color="app:text-black-white02" style={{ flex: 1, whiteSpace: 'pre-line' }}>{t('id.kra.consent')}</LiveText>
@@ -9300,7 +9308,7 @@ import { LiveText } from '../../components/Live'
 import { t } from '../../copy'
 import { PAN_PATTERN, PROGRESS, TOTAL_STEPS, sample } from '../../data.identity'
 import { DobSheet } from '../../sheets/identity/DobSheet'
-import { Gap } from './common'
+import { Stack } from '@l3/components/Stack'
 import styles from './identity.module.css'
 
 export const PAN_STATUSES = ['NAME_MISMATCH', 'DOB_MISMATCH', 'NAME_DOB_MISMATCH', 'INVALID_DETAILS', 'SOMETHING_WENT_WRONG'] as const
@@ -9345,11 +9353,10 @@ export function Nsdl({ details, pan: panIn = '', name: nameIn = '', dob: dobIn =
       sheet={sheet ?? (pickerOpen ? <DobSheet initial={dob} onClose={() => setPickerOpen(false)} onConfirm={(d) => { setDob(d); setPickerOpen(false) }} /> : undefined)}
       onDoItLater={onDoItLater}
     >
-      <Gap h={24} />
+      <Stack gap="32">
+      <Stack gap="24">
       <KycProgress currentStep={1} totalSteps={TOTAL_STEPS} progress={PROGRESS.step1} title={t('id.title.basicVerification')} />
-      <Gap h={24} />
       <LiveText variant="headlineMedium" weight={800}>{t('id.nsdl.heading')}</LiveText>
-      <Gap h={24} />
       <KycInputField
         label={t('id.nsdl.pan')}
         value={pan}
@@ -9358,19 +9365,18 @@ export function Nsdl({ details, pan: panIn = '', name: nameIn = '', dob: dobIn =
         errorText={showPanError ? t('id.pan.invalid') : null}
         onChange={(v) => setPan(v.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
       />
-      <Gap h={32} />
+      </Stack>
+      <Stack gap="04">
       <KycInputField label={t('id.nsdl.name')} value={name} onChange={setName} placeholder={t('id.nsdl.namePlaceholder')} />
-      <Gap h={4} />
       <LiveText variant="labelSmall" weight={700} color="app:text-grey01">{t('id.nsdl.nameHint')}</LiveText>
-      <Gap h={32} />
+      </Stack>
       {/* DatePickerField: a KycInputField with no keyboard whose focus opens the picker */}
       <KycInputField label={t('id.nsdl.dob')} value={dob} placeholder={t('id.nsdl.dobPlaceholder')} onFocus={() => setPickerOpen(true)} />
-      <Gap h={32} />
       <KycInputField label={t('id.nsdl.email')} value={email} placeholder={t('id.nsdl.emailPlaceholder')} isDisabled inputMode="email" />
-      <Gap h={48} />
-      <ServerFooter text={t('id.nsdl.footer.sample')} />
-      <Gap h={24} />
-      <Gap h={24} />
+      <div style={{ padding: 'var(--l3-spacing-16) 0 var(--l3-spacing-48)' }}>{/* 32 + 16 = 48 above, 48 (24 + 24) below */}
+        <ServerFooter text={t('id.nsdl.footer.sample')} />
+      </div>
+      </Stack>
     </KycPage>
   )
 }
@@ -9381,10 +9387,11 @@ export function Nsdl({ details, pan: panIn = '', name: nameIn = '', dob: dobIn =
 ```tsx
 // Copies lib/features/kyc/presentation/views/kyc_onboarding_email_page.dart (OnboardingEmailPage),
 // kyc_auto_redirect_page.dart (KycAutoRedirectPage) and widgets/onboarding_background_decorations.dart.
+import { Stack } from '@l3/components/Stack'
 import { Button } from '@l3/components/Button'
 import { LivePage, LiveText, LiveToast } from '../../components/Live'
 import { t } from '../../copy'
-import { Gap, GoogleLogo, ChevronDisc, Ring } from './common'
+import { GoogleLogo, ChevronDisc, Ring } from './common'
 import { useCountdown, useLater } from './hooks'
 import styles from './identity.module.css'
 
@@ -9460,22 +9467,18 @@ export function OnboardingEmail({ onGoogle, onSkip, loading, skipShown }: { onGo
             <Ring size={27} stroke={3} color="var(--app-white)" track="rgb(255 255 255 / 0.3)" value={(5 - left) / 5} slow />
           </span>
         </button>
-        <div className={styles.fill} style={{ padding: '0 var(--l3-spacing-16)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'flex-start' }}>
-          <Gap h={120} />
+        {/* padding: 120 above (the content never rises past it), 16 sides, 20 below (120 / 20 are not L3 spacing steps) */}
+        <Stack className={styles.fill} gap="16" justify="end" align="start" style={{ padding: '120px var(--l3-spacing-16) 20px' }}>
           <LiveText variant="displayLarge" weight={800} color="app:text-black-white02">{t('id.onboarding.hi')}</LiveText>
-          <Gap h={16} />
           <LiveText variant="displayMedium" color="app:text-black-white02" style={{ lineHeight: 1.2 }}>
             {t('id.onboarding.helpUs')} <span style={{ color: 'var(--app-blue)' }}>{t('id.onboarding.email')}</span>
           </LiveText>
-          <Gap h={16} />
           <LiveText variant="bodyLarge" color="grey-text" style={{ whiteSpace: 'pre-line' }}>{t('id.onboarding.description')}</LiveText>
-          <Gap h={16} />
           {/* 15 Dec, the user: L3 Primary Large button, 56 tall (live: GoogleSignInButton, grey with a blue chevron disc). */}
           <Button className={styles.googleCta} variant="primary" size="lg" fullWidth iconLeft={<GoogleLogo />} loading={loading} onClick={onGoogle}>
             {t('id.onboarding.google')}
           </Button>
-          <Gap h={20} />
-        </div>
+        </Stack>
       </div>
     </LivePage>
   )
@@ -9494,9 +9497,9 @@ export function AutoRedirect({ subscription, toast, onDone }: { subscription?: b
       {toast && <LiveToast type="action">{toast}</LiveToast>}
       <div className={styles.stack}>
         <Decorations />
-        <div className={styles.fill} style={{ padding: '0 28px', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'stretch' }}>
-          <div style={{ flex: 1 }} />
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        {/* 28 sides, 20 below; content packed at the bottom */}
+        <Stack className={styles.fill} justify="end" style={{ padding: '0 28px 20px' }}>
+          <Stack gap="24" align="center">
             <div style={{ position: 'relative', width: 72, height: 72, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               {/* Recording a010: the ring is 36 across, 4 thick, an arc of about 130 degrees, the count 26 (the Dart's 60 / 6 is not what ships) */}
               <svg className={styles.spin} width="36" height="36" viewBox="0 0 36 36" aria-hidden style={{ position: 'absolute' }}>
@@ -9504,18 +9507,13 @@ export function AutoRedirect({ subscription, toast, onDone }: { subscription?: b
               </svg>
               <LiveText variant="displayLarge" weight={800} color="app:text-black-white02" style={{ fontSize: 26 }}>{Math.max(left, 1)}</LiveText>
             </div>
-            <Gap h={24} />
             {/* state.autoRedirectText: sent by the server */}
-            <LiveText variant="displayLarge" weight={800} color="app:text-black-white02" align="center">{t('id.redirect.text.sample')}</LiveText>
-            {subscription && (
-              <>
-                <Gap h={12} />
-                <LiveText variant="semibold200" weight={600} color="v2:text-tertiary" align="center">{t('id.redirect.subscription')}</LiveText>
-              </>
-            )}
-          </div>
-          <Gap h={20} />
-        </div>
+            <Stack gap="12" align="center">
+              <LiveText variant="displayLarge" weight={800} color="app:text-black-white02" align="center">{t('id.redirect.text.sample')}</LiveText>
+              {subscription && <LiveText variant="semibold200" weight={600} color="v2:text-tertiary" align="center">{t('id.redirect.subscription')}</LiveText>}
+            </Stack>
+          </Stack>
+        </Stack>
       </div>
     </LivePage>
   )
@@ -9528,11 +9526,12 @@ export function AutoRedirect({ subscription, toast, onDone }: { subscription?: b
 // Copies lib/features/kyc/presentation/views/kyc_basic_details_pan_page.dart (KycBasicDetailsPanPage): KycHeader, the step
 // card under it (Padding 16 / 4), then SingleChildScrollView(padding 0 / 16): 32, "Enter your PAN Number" (KycLabelRow, PAN in
 // blue), 12, KycInputField, 80; KycFooter "Submit".
+import { Stack } from '@l3/components/Stack'
 import { useState, type ReactNode } from 'react'
 import { KycInputField, KycLabelRow, KycPage } from '../../components/kit'
 import { t } from '../../copy'
 import { PAN_PATTERN, PROGRESS } from '../../data.identity'
-import { Gap, ScrollBody, StepCard } from './common'
+import { ScrollBody, StepCard } from './common'
 import { useLater } from './hooks'
 
 type Props = {
@@ -9563,10 +9562,9 @@ export function Pan({ initial = '', loading, toast, sheet, onSubmit, autoNext, o
       onDoItLater={onDoItLater}
     >
       <StepCard progress={PROGRESS.step1} title={t('id.title.basicVerification')} stepText={stepText} />
-      <ScrollBody>
-      <Gap h={32} />
+      <ScrollBody paddingTop="32">
+      <Stack gap="12">
       <KycLabelRow label={t('id.pan.enterYour')} highlightedLabel={t('id.pan.panNumber')} highlightedColor="app:blue" />
-      <Gap h={12} />
       <KycInputField
         value={pan}
         placeholder={t('id.pan.placeholder')}
@@ -9574,6 +9572,7 @@ export function Pan({ initial = '', loading, toast, sheet, onSubmit, autoNext, o
         ariaLabel={`${t('id.pan.enterYour')} ${t('id.pan.panNumber')}`}
         onChange={(v) => setPan(v.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
       />
+      </Stack>
       </ScrollBody>
     </KycPage>
   )
@@ -9587,6 +9586,7 @@ export function Pan({ initial = '', loading, toast, sheet, onSubmit, autoNext, o
 // "Personal Details" whose back pops (no exit sheet), a scroll (padding 16) of titled sections spaced 24 apart — marital status
 // pills, father's name and address (read-only boxes), occupation / income / experience / source of wealth dropdowns — and a
 // sticky footer: info row + [Modify Details (secondary)] [Confirm (green01)].
+import { Stack } from '@l3/components/Stack'
 import { useState, type ReactNode } from 'react'
 import { Button } from '@l3/components/Button'
 import { KycDock, KycPage } from '../../components/kit'
@@ -9594,7 +9594,6 @@ import { LiveText } from '../../components/Live'
 import { t } from '../../copy'
 import { sample } from '../../data.identity'
 import { PickerSheet } from '../../sheets/identity/PickerSheet'
-import { Gap } from './common'
 import { DropdownTile, optionLabel, optionList } from './Fields'
 import { MaterialIcon } from './icons'
 import styles from './identity.module.css'
@@ -9641,58 +9640,61 @@ export function PersonalEdit({ sheet, loading, onBack, onModify, onConfirm }: Pr
   return (
     <KycPage title={t('id.edit.title')} onBack={onBack} removeBottomGradient scroll={false} sheet={sheet ?? pickerSheet ?? undefined}>
       <div className={`${styles.scroll} ${styles.col}`} style={{ padding: 16 }}>
-        <SectionTitle>{t('id.edit.marital')}</SectionTitle>
-        <Gap h={8} />
-        {/* _buildMaritalStatusPills: Row of two Expanded Pills (Married, Single), 8 apart, padding 10 / 16, radius 12, buttonSmall */}
-        <div style={{ display: 'flex', gap: 8 }}>
-          {(['MARRIED', 'SINGLE'] as const).map((v) => {
-            const on = marital === v
-            return (
-              <button
-                key={v} type="button" className={styles.link} aria-label={`${optionLabel('marital', v)}, ${on ? 'selected' : 'not selected'}`} onClick={() => setMarital(v)}
-                style={{ flex: 1, minWidth: 0, boxSizing: 'border-box', padding: '10px 16px', borderRadius: 12, background: 'var(--app-light-background)', border: `1px solid ${on ? 'var(--app-blue)' : 'transparent'}`, display: 'flex', justifyContent: 'center' }}
-              >
-                <LiveText variant="buttonSmall" color={on ? 'blue' : 'primary-text'} as="span">{optionLabel('marital', v)}</LiveText>
-              </button>
-            )
-          })}
-        </div>
-        <Gap h={24} />
-        <SectionTitle>{t('id.edit.father')}</SectionTitle>
-        <Gap h={12} />
-        <ReadOnlyBox text={sample.father} vertical={12} radius={12} />
-        <Gap h={24} />
-        <SectionTitle>{t('id.edit.occupation')}</SectionTitle>
-        <Gap h={8} />
-        {dropdown('occupation')}
-        <Gap h={24} />
-        <SectionTitle>{t('id.edit.income')}</SectionTitle>
-        <Gap h={8} />
-        {dropdown('income')}
-        <Gap h={24} />
-        <SectionTitle>{t('id.edit.experience')}</SectionTitle>
-        <Gap h={8} />
-        {dropdown('experience')}
-        <Gap h={24} />
-        <SectionTitle>{t('id.edit.wealth')}</SectionTitle>
-        <Gap h={8} />
-        {dropdown('wealth')}
-        <Gap h={24} />
-        <SectionTitle>{t('id.edit.address')}</SectionTitle>
-        <Gap h={8} />
-        <ReadOnlyBox text={sample.address} vertical={16} radius={16} />
-        <Gap h={16} />
-        {/* AccessibleFooterSection: the server's legal disclaimer */}
-        <div className={styles.bgPrimary} style={{ padding: '0 4px' }}>
-          <LiveText variant="tag" weight={400} color="app:text-grey01" style={{ lineHeight: 1.4 }}>{t('id.edit.footer.sample')}</LiveText>
-        </div>
+        <Stack gap="24">
+          <Stack gap="08">
+            <SectionTitle>{t('id.edit.marital')}</SectionTitle>
+            {/* _buildMaritalStatusPills: Row of two Expanded Pills (Married, Single), 8 apart, padding 10 / 16, radius 12, buttonSmall */}
+            <Stack direction="horizontal" gap="08" align="stretch">
+              {(['MARRIED', 'SINGLE'] as const).map((v) => {
+                const on = marital === v
+                return (
+                  <button
+                    key={v} type="button" className={styles.link} aria-label={`${optionLabel('marital', v)}, ${on ? 'selected' : 'not selected'}`} onClick={() => setMarital(v)}
+                    style={{ flex: 1, minWidth: 0, boxSizing: 'border-box', padding: '10px 16px', borderRadius: 12, background: 'var(--app-light-background)', border: `1px solid ${on ? 'var(--app-blue)' : 'transparent'}`, display: 'flex', justifyContent: 'center' }}
+                  >
+                    <LiveText variant="buttonSmall" color={on ? 'blue' : 'primary-text'} as="span">{optionLabel('marital', v)}</LiveText>
+                  </button>
+                )
+              })}
+            </Stack>
+          </Stack>
+          <Stack gap="12">
+            <SectionTitle>{t('id.edit.father')}</SectionTitle>
+            <ReadOnlyBox text={sample.father} vertical={12} radius={12} />
+          </Stack>
+          <Stack gap="08">
+            <SectionTitle>{t('id.edit.occupation')}</SectionTitle>
+            {dropdown('occupation')}
+          </Stack>
+          <Stack gap="08">
+            <SectionTitle>{t('id.edit.income')}</SectionTitle>
+            {dropdown('income')}
+          </Stack>
+          <Stack gap="08">
+            <SectionTitle>{t('id.edit.experience')}</SectionTitle>
+            {dropdown('experience')}
+          </Stack>
+          <Stack gap="08">
+            <SectionTitle>{t('id.edit.wealth')}</SectionTitle>
+            {dropdown('wealth')}
+          </Stack>
+          <Stack gap="16">
+            <Stack gap="08">
+              <SectionTitle>{t('id.edit.address')}</SectionTitle>
+              <ReadOnlyBox text={sample.address} vertical={16} radius={16} />
+            </Stack>
+            {/* AccessibleFooterSection: the server's legal disclaimer */}
+            <div className={styles.bgPrimary} style={{ padding: '0 4px' }}>
+              <LiveText variant="tag" weight={400} color="app:text-grey01" style={{ lineHeight: 1.4 }}>{t('id.edit.footer.sample')}</LiveText>
+            </div>
+          </Stack>
+        </Stack>
       </div>
       {/* sticky footer (live: info row + Modify / Confirm): the L3 dock, the info row on its own line above the buttons */}
       <KycDock direction="horizontal">
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: 4 }}>
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <div style={{ paddingBottom: 'var(--l3-spacing-16)' /* the icon sits at the top of a 40-tall column */ }}>
             <MaterialIcon name="info_outline" size={24} color="var(--app-primary-text)" />
-            <Gap h={16} />
           </div>
           <LiveText variant="bodyMedium" style={{ flex: 1 }}>{t('id.edit.info')}</LiveText>
         </div>
@@ -9711,13 +9713,14 @@ export function PersonalEdit({ sheet, loading, onBack, onModify, onConfirm }: Pr
 // processing_kyc_page.dart (ProcessingKycPage), express_processing_kyc_page.dart, express_kyc_failed_page.dart,
 // pan_aadhar_not_link_page.dart, kyc_wait_screen_page.dart, kyc_on_hold_verification_page.dart, kyc_error_screen_page.dart,
 // contact_support_kyc.dart and the loader of digio_sdk_page.dart (DigioSdkPage). Remote images / Lottie are drawn stand-ins.
+import { Stack } from '@l3/components/Stack'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Button } from '@l3/components/Button'
 import { KycDock, KycHeader } from '../../components/kit'
 import { LivePage, LiveText, LiveToast } from '../../components/Live'
 import { t } from '../../copy'
 import { usePreview } from '../../../../shared/prototype'
-import { Gap, Ring } from './common'
+import { Ring } from './common'
 import { MaterialIcon } from './icons'
 import { useLater } from './hooks'
 import { CheeringLemon } from './Mascot'
@@ -9786,6 +9789,7 @@ export function Rewards({ kind, next, onContinue }: { kind: 'amc' | 'zero'; next
     <LivePage style={{ background: 'var(--app-shimmer-background)' }}>
       <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', padding: '32px 16px 0' }}>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+          <Stack gap="32" align="center">
           <div style={{ position: 'relative', width: 300, height: 300, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             {/* Lottie.asset(lottiePath) 300 × 300: a ring that keeps turning */}
             <svg className={styles.spin} width="300" height="300" viewBox="0 0 300 300" role="img" aria-label={t('id.reward.lottie')} style={{ position: 'absolute', animationDuration: '6s' }}>
@@ -9793,12 +9797,13 @@ export function Rewards({ kind, next, onContinue }: { kind: 'amc' | 'zero'; next
             </svg>
             <Art w={200} h={200} label={t('id.reward.image')} shape="check" />
           </div>
-          <Gap h={32} />
-          <LiveText variant="headlineMedium" weight={800} align="center">{t(kind === 'amc' ? 'id.reward.amcTitle.sample' : 'id.reward.zeroTitle.sample')}</LiveText>
-          <Gap h={16} />
-          <div style={{ padding: '0 24px' }}>
-            <LiveText variant="bodyLarge" color="app:text-black-white02" align="center">{t(kind === 'amc' ? 'id.reward.amcDescription.sample' : 'id.reward.zeroDescription.sample')}</LiveText>
-          </div>
+          <Stack gap="16" align="center">
+            <LiveText variant="headlineMedium" weight={800} align="center">{t(kind === 'amc' ? 'id.reward.amcTitle.sample' : 'id.reward.zeroTitle.sample')}</LiveText>
+            <div style={{ padding: '0 24px' }}>
+              <LiveText variant="bodyLarge" color="app:text-black-white02" align="center">{t(kind === 'amc' ? 'id.reward.amcDescription.sample' : 'id.reward.zeroDescription.sample')}</LiveText>
+            </div>
+          </Stack>
+          </Stack>
         </div>
       </div>
       <KycDock>
@@ -9820,9 +9825,10 @@ export function DigioHandoff({ next, toast, onDone }: { next?: string; toast?: {
   return (
     <LivePage style={{ background: 'var(--app-scaffold-background-color)' }}>
       <div role="status" aria-label={t('id.digio.label')} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        <Spinner />
-        <Gap h={16} />
-        <LiveText variant="bodyMedium">{t('id.digio.initializing')}</LiveText>
+        <Stack gap="16" align="center">
+          <Spinner />
+          <LiveText variant="bodyMedium">{t('id.digio.initializing')}</LiveText>
+        </Stack>
       </div>
       {toast && <LiveToast type={toast.type}>{toast.text}</LiveToast>}
     </LivePage>
@@ -9846,11 +9852,13 @@ export function ProcessingKyc({ stage, onDone }: { stage: 'spinner' | 'congrats'
     <LivePage style={{ background: 'var(--app-scaffold-background-color)' }}>
       <LiveToast type="action">{t('id.processing.success')}</LiveToast>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 20px' }}>
-        <CheeringLemon />
-        <Gap h={16} />
-        <LiveText variant="headlineMedium" weight={800} color="app:text-purple01" align="center">{t('id.processing.congrats', { name: t('id.processing.name.sample') })}</LiveText>
-        <Gap h={8} />
-        <LiveText variant="bodyMedium" color="app:text-white" align="center">{t('id.processing.subtitle')}</LiveText>
+        <Stack gap="16" align="center">
+          <CheeringLemon />
+          <Stack gap="08" align="center">
+            <LiveText variant="headlineMedium" weight={800} color="app:text-purple01" align="center">{t('id.processing.congrats', { name: t('id.processing.name.sample') })}</LiveText>
+            <LiveText variant="bodyMedium" color="app:text-white" align="center">{t('id.processing.subtitle')}</LiveText>
+          </Stack>
+        </Stack>
       </div>
     </LivePage>
   )
@@ -9860,16 +9868,17 @@ export function ProcessingKyc({ stage, onDone }: { stage: 'spinner' | 'congrats'
 export function ExpressProcessing({ onOkay }: { onOkay?: () => void }) {
   return (
     <WrapperFrame footer={<Footer><Button size="lg" fullWidth onClick={onOkay}>{t('id.express.okay')}</Button></Footer>}>
-      <div style={{ ...bodyPadding, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <Gap h={150} />
+      {/* top: 28 body padding + the 150 spacer of the Dart page (not an L3 spacing step) */}
+      <Stack gap="24" align="center" style={{ ...bodyPadding, paddingTop: 'calc(28px + 150px)' }}>
         <Art w={140} h={140} label={t('id.express.image')} shape="check" />
-        <Gap h={24} />
-        <LiveText variant="headlineMedium" color="app:text-white" align="center">{t('id.express.processingTitle')}</LiveText>
-        <Gap h={16} />
-        <LiveText variant="bodyMedium" color="grey-text" align="center">{t('id.express.processingSub1')}</LiveText>
-        <Gap h={4} />
-        <div style={{ padding: '0 8px' }}><LiveText variant="bodyMedium" color="grey-text" align="center">{t('id.express.processingSub2')}</LiveText></div>
-      </div>
+        <Stack gap="16" align="center">
+          <LiveText variant="headlineMedium" color="app:text-white" align="center">{t('id.express.processingTitle')}</LiveText>
+          <Stack gap="04" align="center">
+            <LiveText variant="bodyMedium" color="grey-text" align="center">{t('id.express.processingSub1')}</LiveText>
+            <div style={{ padding: '0 8px' }}><LiveText variant="bodyMedium" color="grey-text" align="center">{t('id.express.processingSub2')}</LiveText></div>
+          </Stack>
+        </Stack>
+      </Stack>
     </WrapperFrame>
   )
 }
@@ -9890,15 +9899,14 @@ export function ExpressFailed({ reason, retries, onRetry, onSupport, onClose }: 
         </Footer>
       }
     >
-      <div style={{ ...bodyPadding, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <Gap h={150} />
+      {/* top: 28 body padding + the 150 spacer; bottom: 32 body padding + the 4 under the subtitle (not L3 spacing steps) */}
+      <Stack gap="24" align="center" style={{ ...bodyPadding, paddingTop: 'calc(28px + 150px)', paddingBottom: 'calc(32px + 4px)' }}>
         <Art w={pan ? 120 : 160} h={pan ? 150 : 160} label={t('id.express.image')} shape={pan ? 'doc' : 'face'} />
-        <Gap h={24} />
-        <LiveText variant="headlineMedium" color="app:text-white" align="center">{t(pan ? 'id.express.panTitle' : 'id.express.selfieTitle')}</LiveText>
-        <Gap h={8} />
-        <div style={{ padding: '0 12px' }}><LiveText variant="bodyMedium" color="app:text-grey01" align="center">{t(pan ? 'id.express.panSub' : 'id.express.selfieSub')}</LiveText></div>
-        <Gap h={4} />
-      </div>
+        <Stack gap="08" align="center">
+          <LiveText variant="headlineMedium" color="app:text-white" align="center">{t(pan ? 'id.express.panTitle' : 'id.express.selfieTitle')}</LiveText>
+          <div style={{ padding: '0 12px' }}><LiveText variant="bodyMedium" color="app:text-grey01" align="center">{t(pan ? 'id.express.panSub' : 'id.express.selfieSub')}</LiveText></div>
+        </Stack>
+      </Stack>
     </WrapperFrame>
   )
 }
@@ -9907,19 +9915,20 @@ export function ExpressFailed({ reason, retries, onRetry, onSupport, onClose }: 
 export function PanAadhaarNotLinked({ onOkay, onBack }: { onOkay?: () => void; onBack?: () => void }) {
   return (
     <WrapperFrame header={t('id.panAadhaar.header')} onBack={onBack} footer={<Footer><Button size="lg" fullWidth onClick={onOkay}>{t('id.panAadhaar.okay')}</Button></Footer>}>
-      <div style={{ ...bodyPadding, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-        <Gap h={24} />
+      {/* the body starts 16 under the header bar */}
+      <Stack gap="24" align="start" style={{ padding: 'var(--l3-spacing-16) 16px 32px' }}>
         <Art w={360} h={70} label={t('id.panAadhaar.image')} shape="wide" />
-        <Gap h={24} />
-        <LiveText variant="headlineMedium" color="app:text-white">{t('id.panAadhaar.title')}</LiveText>
-        <Gap h={16} />
-        <LiveText variant="bodyMedium" color="grey-text">{t('id.panAadhaar.sub')}</LiveText>
-        <Gap h={8} />
-        <LiveText variant="bodyMedium" color="app:text-grey01">
-          {t('id.panAadhaar.sub2')}
-          <span style={{ color: 'var(--app-blue)', textDecoration: 'underline', whiteSpace: 'pre' }}>{t('id.panAadhaar.link')}</span>
-        </LiveText>
-      </div>
+        <Stack gap="16" align="start">
+          <LiveText variant="headlineMedium" color="app:text-white">{t('id.panAadhaar.title')}</LiveText>
+          <Stack gap="08" align="start">
+            <LiveText variant="bodyMedium" color="grey-text">{t('id.panAadhaar.sub')}</LiveText>
+            <LiveText variant="bodyMedium" color="app:text-grey01">
+              {t('id.panAadhaar.sub2')}
+              <span style={{ color: 'var(--app-blue)', textDecoration: 'underline', whiteSpace: 'pre' }}>{t('id.panAadhaar.link')}</span>
+            </LiveText>
+          </Stack>
+        </Stack>
+      </Stack>
     </WrapperFrame>
   )
 }
@@ -9930,22 +9939,26 @@ export function WaitScreen({ onDone }: { onDone?: () => void }) {
   return (
     <WrapperFrame>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+        <Stack gap="16" align="center" style={{ alignSelf: 'stretch' }}>
+        <Stack gap="04" align="center">
         <svg className={styles.spin} width="200" height="200" viewBox="0 0 200 200" role="img" aria-label={t('id.wait.lottie')} style={{ display: 'block', animationDuration: '4s' }}>
           <ellipse cx="100" cy="100" rx="62" ry="48" fill="var(--app-green01)" />
           <ellipse cx="100" cy="100" rx="62" ry="48" fill="none" stroke="var(--app-blue)" strokeWidth="3" strokeDasharray="8 10" />
         </svg>
-        <Gap h={4} />
-        <LiveText variant="headlineMedium" weight={800} color="app:text-white" align="center">{t('id.wait.title')}</LiveText>
-        <Gap h={8} />
-        <LiveText variant="bodyMedium" weight={700} color="app:text-black-white02">{t('id.wait.subtitle')}</LiveText>
-        <Gap h={20} />
-        <div style={{ alignSelf: 'stretch', padding: '0 16px' }}>
+        <Stack gap="08" align="center">
+          <LiveText variant="headlineMedium" weight={800} color="app:text-white" align="center">{t('id.wait.title')}</LiveText>
+          <LiveText variant="bodyMedium" weight={700} color="app:text-black-white02">{t('id.wait.subtitle')}</LiveText>
+        </Stack>
+        </Stack>
+        <div style={{ alignSelf: 'stretch', padding: '0 16px', marginTop: 4 /* 16 + 4 = 20 under the subtitle (not an L3 spacing step) */ }}>
           <div style={{ background: 'var(--app-grey01)', borderRadius: 20, padding: '24px 8px', textAlign: 'center' }}>
-            <LiveText variant="headlineSmall" weight={800} color="app:text-white" align="center">{t('id.wait.didYouKnow')}</LiveText>
-            <Gap h={4} />
-            <LiveText variant="bodySmall" weight={700} color="app:text-grey01" align="center">{t('id.wait.fact')}</LiveText>
+            <Stack gap="04">
+              <LiveText variant="headlineSmall" weight={800} color="app:text-white" align="center">{t('id.wait.didYouKnow')}</LiveText>
+              <LiveText variant="bodySmall" weight={700} color="app:text-grey01" align="center">{t('id.wait.fact')}</LiveText>
+            </Stack>
           </div>
         </div>
+        </Stack>
       </div>
     </WrapperFrame>
   )
@@ -9963,22 +9976,30 @@ export function OnHold({ onBack }: { onBack?: () => void }) {
   return (
     <LivePage style={{ background: 'var(--app-black01)' }}>
       <KycHeader title={t('id.hold.header')} onBack={onBack ?? (() => undefined)} />
-      <div className={styles.scroll} style={{ flex: 1, minHeight: 0, padding: 32 }}>
+      <div className={styles.scroll} style={{ flex: 1, minHeight: 0, padding: '16px 32px 32px' /* 16 under the header bar */ }}>
+        <Stack gap="32">
         <LiveText variant="headlineMedium" weight={800} color="app:text-white-black04">{t('id.hold.title')}</LiveText>
-        <Gap h={32} />
+        <Stack gap="24">
+        <div>
         <LiveText variant="titleLarge" weight={700} color="app:text-white-black04">{t('id.hold.step1')}</LiveText>
         <p style={{ margin: 0, fontSize: 16, fontWeight: 400, color: 'var(--app-text-white-black04)' }}>
           {t('id.hold.step1a')}<span style={{ color: 'var(--app-blue01)', textDecoration: 'underline', fontSize: 14 }}>{t('id.hold.cvlUrl')}</span>{t('id.hold.step1b')}
         </p>
-        <Gap h={24} />
+        </div>
+        <div>
         <LiveText variant="titleLarge" weight={700} color="app:text-white-black04">{t('id.hold.step2')}</LiveText>
         <LiveText variant="bodyMedium" color="app:text-white-black04">{t('id.hold.step2Desc')}</LiveText>
-        <Gap h={32} />
+        </div>
+        </Stack>
+        <Stack gap="16">
         <LiveText variant="titleLarge" weight={700} color="app:text-white-black04">{t('id.hold.links')}</LiveText>
-        <Gap h={16} />
+        <div>
         {(['cvl', 'ndml', 'karvy', 'cams'] as const).map((k) => (
           <div key={k} style={{ paddingBottom: 16 }}><LiveText variant="bodyMedium" as="span">{blueLink(t(`id.hold.${k}`))}</LiveText></div>
         ))}
+        </div>
+        </Stack>
+        </Stack>
       </div>
     </LivePage>
   )
@@ -9991,15 +10012,14 @@ export function OnHold({ onBack }: { onBack?: () => void }) {
 export function ErrorScreen({ server, onButton }: { server?: boolean; onButton?: () => void }) {
   return (
     <LivePage style={{ background: 'var(--app-scaffold-background-color)' }}>
-      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'stretch', padding: '0 16px' }}>
-        <div style={{ flex: 1 }} />
+      {/* Spacer, content, Spacer = content centred in the page */}
+      <Stack gap="16" justify="center" style={{ flex: 1, minHeight: 0, padding: '0 16px' }}>
         <div style={{ alignSelf: 'center', width: 200, height: 200 }}>{server && <Art w={200} h={200} label={t('id.error.image')} shape="doc" />}</div>
-        <Gap h={16} />
-        <LiveText variant="headlineMedium" color="app:text-white" align="center">{server ? t('id.error.server.title.sample') : t('id.error.title')}</LiveText>
-        <Gap h={8} />
-        <LiveText variant="bodyMedium" color="app:text-grey01" align="center">{server ? t('id.error.server.message.sample') : ''}</LiveText>
-        <div style={{ flex: 1 }} />
-      </div>
+        <Stack gap="08">
+          <LiveText variant="headlineMedium" color="app:text-white" align="center">{server ? t('id.error.server.title.sample') : t('id.error.title')}</LiveText>
+          <LiveText variant="bodyMedium" color="app:text-grey01" align="center">{server ? t('id.error.server.message.sample') : ''}</LiveText>
+        </Stack>
+      </Stack>
       <KycDock><Button size="lg" fullWidth onClick={onButton}>{server ? t('id.error.server.button.sample') : t('id.error.close')}</Button></KycDock>
     </LivePage>
   )
@@ -10010,8 +10030,7 @@ export function ContactSupportPage({ onBack }: { onBack?: () => void }) {
   return (
     <LivePage style={{ background: 'var(--app-black1)' }}>
       <KycHeader title={t('id.support.header')} onBack={onBack ?? (() => undefined)} />
-      <Gap h={40} />
-      <div style={{ padding: '0 16px' }}>
+      <div style={{ padding: 'var(--l3-spacing-16) 16px 0' /* the body starts 16 under the header bar */ }}>
         <LiveText variant="bodyLarge" color="app:text-grey01" align="center" style={{ whiteSpace: 'pre-line' }}>{t('id.support.text')}</LiveText>
       </div>
     </LivePage>
@@ -10029,11 +10048,11 @@ export function PlainPage({ sheet, children }: { sheet?: ReactNode; children?: R
 ```tsx
 // Prototype index (no Dart twin) of the Home KYC card's states: one row per KycStatus (and the F&O / commodities variants);
 // tapping a row opens that state's sheet (shared/widgets/organisms/non_kyc_bottomsheet.dart) over a plain page.
+import { Stack } from '@l3/components/Stack'
 import { useState } from 'react'
 import { LiveText } from '../../components/Live'
 import { t } from '../../copy'
 import { StatusSheet, statusKeys, type StatusKey, type StatusTarget } from '../../sheets/identity/StatusSheets'
-import { Gap } from './common'
 import { MaterialIcon } from './icons'
 import { PlainPage } from './Status'
 
@@ -10048,16 +10067,20 @@ export function StatusList({ onTarget, onOnHold }: { onTarget: (to: StatusTarget
   return (
     <PlainPage sheet={open ? <StatusSheet status={open} onClose={() => setOpen(null)} onTarget={(to) => { if (to === 'close') setOpen(null); else onTarget(to) }} /> : undefined}>
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 16 }}>
-        <LiveText variant="headlineMedium" weight={800}>{t('id.status.pageTitle')}</LiveText>
-        <Gap h={4} />
-        <LiveText variant="bodyMedium" color="app:text-black-white02">{t('id.status.pageDescription')}</LiveText>
-        <Gap h={24} />
+        <Stack gap="24">
+        <Stack gap="04">
+          <LiveText variant="headlineMedium" weight={800}>{t('id.status.pageTitle')}</LiveText>
+          <LiveText variant="bodyMedium" color="app:text-black-white02">{t('id.status.pageDescription')}</LiveText>
+        </Stack>
+        <div>
         {statusKeys.map((k) => (
           <button key={k} type="button" onClick={() => (k === 'onHold' ? onOnHold() : setOpen(k))} style={{ width: '100%', display: 'flex', alignItems: 'center', padding: 16, marginBottom: 8, border: 0, borderRadius: 16, background: 'var(--app-light-background)', cursor: 'pointer', textAlign: 'left' }}>
             <LiveText variant="bodyMedium" weight={600} style={{ flex: 1 }}>{label[k]}</LiveText>
             <MaterialIcon name="arrow_forward_ios" size={16} color="var(--app-text-black-white02)" />
           </button>
         ))}
+        </div>
+        </Stack>
       </div>
     </PlainPage>
   )
@@ -10077,6 +10100,7 @@ import { sample } from '../../data.identity'
 import { user } from '../../../../shared/data/user'
 import { OnboardingEmail } from './Onboarding'
 import { useLater } from './hooks'
+import styles from './identity.module.css'
 
 const BLUE = '#0A58BE' // Digio buttons and links
 const BLUE_SOFT = '#B0CBEA' // Digio disabled button
@@ -10315,9 +10339,11 @@ export function GoogleConsent({ onCancel, onContinue }: { onCancel?: () => void;
   return (
     <LivePage>
       <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column' }}><OnboardingEmail /></div>
-      <div style={{ position: 'absolute', inset: 0, background: 'rgb(0 0 0 / 0.55)' }} />
+      {/* An overlay over the email page, not a new page (16 Dec, the user): the page stays (same group, no push), the
+          scrim fades in and the dialog rises into place. */}
+      <div className={styles.googleScrim} style={{ position: 'absolute', inset: 0, background: 'rgb(0 0 0 / 0.55)' }} />
       {/* Centred on the screen (15 Dec, the user). */}
-      <div style={{ position: 'absolute', left: 16, right: 16, top: '50%', transform: 'translateY(-50%)', background: '#fff', borderRadius: 4, fontFamily: FONT, color: INK, boxShadow: '0 4px 24px rgb(0 0 0 / 0.3)' }}>
+      <div className={styles.googleDialog} style={{ position: 'absolute', left: 16, right: 16, top: '50%', background: '#fff', borderRadius: 4, fontFamily: FONT, color: INK, boxShadow: '0 4px 24px rgb(0 0 0 / 0.3)' }}>
         <div style={{ padding: '12px 14px', borderBottom: '1px solid #E5E5E5', fontSize: 13 }}>{t('id.tp.google.signIn')}</div>
         <div style={{ padding: '14px 16px 16px' }}>
           <div style={{ fontSize: 22, margin: '14px 0 10px' }}>{t('id.tp.google.title')}</div>
@@ -10347,9 +10373,6 @@ import { KycProgress } from '../../components/kit'
 import { t } from '../../copy'
 import { TOTAL_STEPS } from '../../data.identity'
 import styles from './identity.module.css'
-
-/** SizedBox(height). */
-export const Gap = ({ h }: { h: number }) => <div style={{ height: h, flex: 'none' }} />
 
 /** ImageWidget: google logo (AssetEndpoints.googleLogo, 24 × 24, an asset): drawn as the four-colour G. */
 export function GoogleLogo() {
@@ -10396,18 +10419,18 @@ export function Note({ children, color = 'app:text-grey01' }: { children: ReactN
   return <LiveText variant="labelSmall" weight={700} color={color}>{children}</LiveText>
 }
 
-/** Padding(horizontal AppPadding.b8 = 16, vertical AppPadding.b4 = 8) around the step card, under the KycHeader. */
+/** Padding(horizontal AppPadding.b8 = 16, vertical AppPadding.b4 = 8) around the step card, under the KycHeader — 16 on top (every KYC body starts 16 under the bar). */
 export function StepCard({ currentStep = 1, progress, title, stepText }: { currentStep?: number; progress: number; title: string; stepText?: string }) {
   return (
-    <div style={{ padding: '8px 16px', flex: 'none' }}>
+    <div style={{ padding: '16px 16px 8px', flex: 'none' }}>
       <KycProgress currentStep={currentStep} totalSteps={TOTAL_STEPS} progress={progress} title={title} stepText={stepText} />
     </div>
   )
 }
 
 /** Expanded(SingleChildScrollView(padding horizontal 16, Column start)): the scrolling body of a page. */
-export function ScrollBody({ children }: { children: ReactNode }) {
-  return <div className={`${styles.scroll} ${styles.col}`} style={{ padding: '0 16px' }}>{children}</div>
+export function ScrollBody({ children, paddingTop = '00' }: { children: ReactNode; paddingTop?: '00' | '16' | '24' | '32' }) {
+  return <div className={`${styles.scroll} ${styles.col}`} style={{ padding: `var(--l3-spacing-${paddingTop}) var(--l3-spacing-16) 0` }}>{children}</div>
 }
 
 /**
@@ -10537,6 +10560,17 @@ button.googleCta[data-size] { --btn-height: var(--l3-size-56); }
 
 /* context.appNewColors.backgroundPrimary (LightColorsV2.baseWhite / DarkColorsV2.baseBlack): not in the kit's v2 sheet. */
 .bgPrimary { background: var(--app-white-black01); } /* appNewColors.backgroundPrimary = baseWhite / baseBlack, same as appColors.whiteBlack01 */
+
+/* Google's account dialog over the onboarding email page (ThirdParty GoogleConsent, 16 Dec): an overlay on the same
+   page — the scrim fades in, the dialog rises 16 and fades into the centre. */
+.googleScrim { animation: googleScrimIn var(--l3-motion-duration-medium) var(--l3-motion-easing-standard) both; }
+.googleDialog {
+  transform: translateY(-50%);
+  animation: googleDialogIn var(--l3-motion-duration-medium) var(--l3-motion-easing-standard) both;
+}
+@keyframes googleScrimIn { from { opacity: 0; } }
+@keyframes googleDialogIn { from { opacity: 0; transform: translateY(calc(-50% + var(--l3-spacing-16))); } }
+@media (prefers-reduced-motion: reduce) { .googleScrim, .googleDialog { animation-duration: 1ms; } }
 ```
 
 ### `src/flows/kyc-live/sheets/bank/BankSheets.tsx`
@@ -10552,6 +10586,7 @@ button.googleCta[data-size] { --btn-height: var(--l3-size-56); }
 //   AaAutoFetchSheet        kyc_aa_auto_fetch_bottomsheet.dart
 //   EsignRedirectSheet      kyc_esign_verification_bottomsheet.dart
 // All are showModalBottomSheet(backgroundColor transparent) with their own container: LiveSheet `bare`.
+import { Stack } from '@l3/components/Stack'
 import { useEffect, useState, type ReactNode } from 'react'
 import { LiveButton, LiveText } from '../../components/Live'
 import { LiveSheet } from '../../components/LiveSheet'
@@ -10603,30 +10638,33 @@ export function BankConfirmSheet({ seconds, onUse, onOther }: { seconds?: number
   ]
   return (
     <LiveSheet bare>
-      <div className={styles.col} style={{ padding: '32px 20px 24px' }}>
-        <LiveText variant="headlineMedium" weight={800} color="app:text-white">{t('bk.confirm.title')}</LiveText>
-        <div className={styles.gap12} />
-        <LiveText variant="bodyMedium" color="app:text-black-white02">{t('bk.confirm.sheetMessage')}</LiveText>
-        <div className={styles.gap24} />
-        {rows.map((r, i) => (
-          <div key={r.label} className={styles.col}>
-            <LiveText variant="titleSmall" weight={700} color="app:text-black-white02">{r.label}</LiveText>
-            <div className={styles.gap2} />
-            <LiveText variant="headlineSmall" weight={800} color="app:text-white">{r.value}</LiveText>
-            {i < rows.length - 1 && <div className={styles.gap16} />}
+      <Stack gap="32" style={{ padding: '32px 20px 24px' }}>
+        <Stack gap="24">
+          <Stack gap="12">
+            <LiveText variant="headlineMedium" weight={800} color="app:text-white">{t('bk.confirm.title')}</LiveText>
+            <LiveText variant="bodyMedium" color="app:text-black-white02">{t('bk.confirm.sheetMessage')}</LiveText>
+          </Stack>
+          <Stack gap="16">
+            {rows.map((r) => (
+              <div key={r.label}>
+                <LiveText variant="titleSmall" weight={700} color="app:text-black-white02">{r.label}</LiveText>
+                <LiveText variant="headlineSmall" weight={800} color="app:text-white" style={{ marginTop: 2 /* SizedBox(2): not an L3 spacing step */ }}>{r.value}</LiveText>
+              </div>
+            ))}
+          </Stack>
+        </Stack>
+        <div>
+          {/* Padding(vertical AppPadding.b4 = 8) around the outline button, vertical b2 = 4 around the lime one */}
+          <div className={styles.pad8}>
+            <LiveButton variant="secondary" radius={10} background="app:transparent" onClick={onOther}>{t('bk.confirm.selectAnother')}</LiveButton>
           </div>
-        ))}
-        <div className={styles.gap32} />
-        {/* Padding(vertical AppPadding.b4 = 8) around the outline button, vertical b2 = 4 around the lime one */}
-        <div className={styles.pad8}>
-          <LiveButton variant="secondary" radius={10} background="app:transparent" onClick={onOther}>{t('bk.confirm.selectAnother')}</LiveButton>
+          <div className={styles.pad4}>
+            <LiveButton variant="primary" radius={10} background="green01" textColor="black" onClick={onUse}>
+              {seconds !== undefined ? t('bk.confirm.useThisIn', { seconds: left }) : t('bk.confirm.useThis')}
+            </LiveButton>
+          </div>
         </div>
-        <div className={styles.pad4}>
-          <LiveButton variant="primary" radius={10} background="green01" textColor="black" onClick={onUse}>
-            {seconds !== undefined ? t('bk.confirm.useThisIn', { seconds: left }) : t('bk.confirm.useThis')}
-          </LiveButton>
-        </div>
-      </div>
+      </Stack>
     </LiveSheet>
   )
 }
@@ -10638,23 +10676,22 @@ export function BankErrorSheet({
 }: { kind: 'mismatch' | 'duplicate'; retries?: boolean; onEdit?: () => void; onSupport?: () => void; onDismiss?: () => void }) {
   return (
     <LiveSheet bare onDismiss={onDismiss}>
-      <div className={cx(styles.col, styles.center)} style={{ padding: '32px 16px' }}>
-        <BankErrorImage height={150} />
-        <div className={styles.gap12} />
-        <LiveText variant="headlineMedium" weight={800} color="app:text-white" align="center">
-          {kind === 'mismatch' ? t('bk.err.mismatchTitle') : t('bk.err.duplicateTitle')}
-        </LiveText>
-        <div className={styles.gap12} />
-        <LiveText variant="bodyMedium" color="app:text-grey01" align="center">
-          {kind === 'mismatch' ? t('bk.err.mismatchMessage') : t('bk.err.duplicateMessage')}
-        </LiveText>
-        <div className={styles.gap24} />
-        <div className={styles.col} style={{ alignSelf: 'stretch' }}>
+      <Stack gap="24" align="center" style={{ padding: '32px 16px' }}>
+        <Stack gap="12" align="center">
+          <BankErrorImage height={150} />
+          <LiveText variant="headlineMedium" weight={800} color="app:text-white" align="center">
+            {kind === 'mismatch' ? t('bk.err.mismatchTitle') : t('bk.err.duplicateTitle')}
+          </LiveText>
+          <LiveText variant="bodyMedium" color="app:text-grey01" align="center">
+            {kind === 'mismatch' ? t('bk.err.mismatchMessage') : t('bk.err.duplicateMessage')}
+          </LiveText>
+        </Stack>
+        {/* the Dart keeps the 12 above Contact Support even without the Edit button */}
+        <Stack gap="12" style={{ alignSelf: 'stretch', paddingTop: retries ? undefined : 'var(--l3-spacing-12)' }}>
           {retries && <LiveButton variant="primary" radius={12} background="green01" textColor="black" onClick={onEdit}>{t('bk.err.edit')}</LiveButton>}
-          <div className={styles.gap12} />
           <LiveButton variant="secondary" radius={12} onClick={onSupport}>{t('bk.err.support')}</LiveButton>
-        </div>
-      </div>
+        </Stack>
+      </Stack>
     </LiveSheet>
   )
 }
@@ -10665,14 +10702,15 @@ export function BankErrorSheet({
 export function VerifyingV1Sheet({ upi }: { upi?: boolean }) {
   return (
     <LiveSheet bare background="var(--app-light-background)">
-      <div className={cx(styles.v2x, styles.col, styles.center)} style={{ padding: '32px 16px' }}>
+      <Stack align="center" className={styles.v2x} style={{ padding: '32px 16px' }}>
         <LottieStandIn width={Math.round(0.8 * 392)} height={250} />
-        <LiveText variant="extrabold500" color="v2:text-default" align="center">{t('bk.verifying.title')}</LiveText>
-        <div className={styles.gap8} />
-        <LiveText variant="semibold100" color="v2:text-quarternary" align="center">
-          {upi ? t('bk.verifying.upiMessage') : t('bk.verifying.message')}
-        </LiveText>
-      </div>
+        <Stack gap="08" align="center">
+          <LiveText variant="extrabold500" color="v2:text-default" align="center">{t('bk.verifying.title')}</LiveText>
+          <LiveText variant="semibold100" color="v2:text-quarternary" align="center">
+            {upi ? t('bk.verifying.upiMessage') : t('bk.verifying.message')}
+          </LiveText>
+        </Stack>
+      </Stack>
     </LiveSheet>
   )
 }
@@ -10689,31 +10727,29 @@ export function VerifyingV2Sheet({ slow, onManual }: { slow?: boolean; onManual?
   const takingLonger = slow || late
   return (
     <V2Sheet surface="primary">
-      <div className={cx(styles.col, styles.center)} style={{ padding: '16px 16px' }}>
-        <div className={styles.gap16} />
-        <div className={styles.limeCircle}><LottieStandIn width={150} height={150} centered /></div>
-        <div className={styles.gap32} />
-        <LiveText variant="extrabold500" color="v2:text-default" align="center">
-          {takingLonger ? t('bk.verifying.slowTitle') : t('bk.verifying.title')}
-        </LiveText>
-        <div className={styles.gap8} />
-        <div style={{ padding: '0 32px' }}>
-          <LiveText variant="semibold100" color="v2:text-quarternary" align="center">
-            {takingLonger ? t('bk.verifying.slowMessage') : t('bk.verifying.v2Message')}
-          </LiveText>
-        </div>
-        {takingLonger && (
-          <>
-            <div className={styles.gap24} />
-            <div className={styles.col} style={{ alignSelf: 'stretch', padding: '0 16px' }}>
-              <LiveButton variant="primary" radius={12} background="v2:button-secondary-background" textColor="v2:button-secondary-label" onClick={onManual}>
-                {t('bk.verifying.manual')}
-              </LiveButton>
+      {/* 16 padding + the 16 spacers above and below = 32 */}
+      <Stack gap="24" align="center" style={{ padding: '32px 16px' }}>
+        <Stack gap="32" align="center">
+          <div className={styles.limeCircle}><LottieStandIn width={150} height={150} centered /></div>
+          <Stack gap="08" align="center">
+            <LiveText variant="extrabold500" color="v2:text-default" align="center">
+              {takingLonger ? t('bk.verifying.slowTitle') : t('bk.verifying.title')}
+            </LiveText>
+            <div style={{ padding: '0 32px' }}>
+              <LiveText variant="semibold100" color="v2:text-quarternary" align="center">
+                {takingLonger ? t('bk.verifying.slowMessage') : t('bk.verifying.v2Message')}
+              </LiveText>
             </div>
-          </>
+          </Stack>
+        </Stack>
+        {takingLonger && (
+          <div className={styles.col} style={{ alignSelf: 'stretch', padding: '0 16px' }}>
+            <LiveButton variant="primary" radius={12} background="v2:button-secondary-background" textColor="v2:button-secondary-label" onClick={onManual}>
+              {t('bk.verifying.manual')}
+            </LiveButton>
+          </div>
         )}
-        <div className={styles.gap16} />
-      </div>
+      </Stack>
     </V2Sheet>
   )
 }
@@ -10725,31 +10761,27 @@ export function LinkUpiSheet({ appCount = 3, onSend, onManual }: { appCount?: nu
   const [picked, setPicked] = useState<string>(apps[0]?.id ?? '')
   return (
     <V2Sheet surface="default">
-      <div className={styles.col} style={{ padding: '16px 0' }}>
-        <div className={styles.padH16}><LiveText variant="extrabold500" color="v2:text-default" style={{ fontSize: 18, fontWeight: 800 }}>{t('bk.link.title')}</LiveText></div>
-        <div className={styles.gap4} />
-        <div className={styles.padH16}><LiveText variant="semibold100" color="v2:text-quarternary">{t('bk.link.subtitle')}</LiveText></div>
-        <div className={styles.gap16} />
-        {apps.map((app) => (
-          <div key={app.id} style={{ padding: '0 16px 12px' }}>
-            <div className={styles.tile} data-selected={picked === app.id || undefined} onClick={() => setPicked(app.id)}>
+      <Stack gap="16" style={{ padding: '16px 0' }}>
+        <Stack gap="04" style={{ padding: '0 16px' }}>
+          <LiveText variant="extrabold500" color="v2:text-default" style={{ fontSize: 18, fontWeight: 800 }}>{t('bk.link.title')}</LiveText>
+          <LiveText variant="semibold100" color="v2:text-quarternary">{t('bk.link.subtitle')}</LiveText>
+        </Stack>
+        {/* the last tile keeps its 12 under it: 12 + 12 above the divider (16 gap + 8) */}
+        <Stack gap="12" style={{ padding: '0 16px', marginBottom: 'var(--l3-spacing-08)' }}>
+          {apps.map((app) => (
+            <div key={app.id} className={styles.tile} data-selected={picked === app.id || undefined} onClick={() => setPicked(app.id)}>
               <UpiAppIcon glyph={app.glyph} hue={app.hue} size={24} />
               <LiveText variant="semibold200" color="v2:text-default" style={{ fontSize: 16, fontWeight: 600 }}>{t(app.titleKey)}</LiveText>
               <RadioDot selected={picked === app.id} active="var(--appv2-surface-dark)" label={t(app.titleKey)} onSelect={() => setPicked(app.id)} />
             </div>
-          </div>
-        ))}
-        <div className={styles.gap12} />
+          ))}
+        </Stack>
         <div className={styles.divider} />
-        <div className={styles.gap16} />
-        <div className={styles.padH16}>
+        <Stack gap="12" style={{ padding: '0 16px' }}>
           <LiveButton variant="primary" radius={10} background="green01" textColor="black" onClick={onSend}>{t('bk.link.send')}</LiveButton>
-        </div>
-        <div className={styles.gap12} />
-        <div className={styles.padH16}>
           <LiveButton variant="secondary" radius={10} background="app:transparent" onClick={onManual}>{t('bk.link.manual')}</LiveButton>
-        </div>
-      </div>
+        </Stack>
+      </Stack>
     </V2Sheet>
   )
 }
@@ -10770,31 +10802,32 @@ function PennyDropV2Image() {
 export function PennyDropErrorV2Sheet({ fuzzy, onManual, onSupport }: { fuzzy?: boolean; onManual?: () => void; onSupport?: () => void }) {
   return (
     <V2Sheet surface="primary">
-      <div className={cx(styles.col, styles.center)} style={{ padding: '32px 0 16px' }}>
-        <PennyDropV2Image />
-        <div className={styles.gap24} />
-        <div className={styles.padH16}>
-          <LiveText variant="extrabold500" color="v2:text-primary" align="center">{fuzzy ? t('bk.pennyErr.fuzzyTitle') : t('bk.pennyErr.wrongTitle')}</LiveText>
-        </div>
-        <div className={styles.gap8} />
-        <LiveText variant="semibold200" color="v2:text-quarternary" align="center">{fuzzy ? t('bk.pennyErr.fuzzyMessage') : t('bk.pennyErr.wrongMessage')}</LiveText>
-        <div className={styles.gap24} />
-        <div className={styles.divider} style={{ alignSelf: 'stretch' }} />
-        <div className={styles.gap12} />
-        <div className={styles.col} style={{ alignSelf: 'stretch', padding: '0 16px' }}>
-          <LiveButton variant="primary" radius={12} background="v2:button-secondary-background" textColor="v2:button-secondary-label" onClick={onManual}>
-            {t('bk.pennyErr.manual')}
-          </LiveButton>
-        </div>
-        <div className={styles.gap16} /><div className={styles.gap4} />
-        <button type="button" className={styles.support} style={{ background: 'transparent', border: 0, cursor: 'pointer', padding: 0 }} onClick={onSupport}>
+      <Stack gap="16" align="center" style={{ padding: '32px 0 16px' }}>
+        <Stack gap="24" align="center" style={{ alignSelf: 'stretch' }}>
+          <Stack gap="24" align="center">
+            <PennyDropV2Image />
+            <Stack gap="08" align="center">
+              <div style={{ padding: '0 16px' }}>
+                <LiveText variant="extrabold500" color="v2:text-primary" align="center">{fuzzy ? t('bk.pennyErr.fuzzyTitle') : t('bk.pennyErr.wrongTitle')}</LiveText>
+              </div>
+              <LiveText variant="semibold200" color="v2:text-quarternary" align="center">{fuzzy ? t('bk.pennyErr.fuzzyMessage') : t('bk.pennyErr.wrongMessage')}</LiveText>
+            </Stack>
+          </Stack>
+          <Stack gap="12" style={{ alignSelf: 'stretch' }}>
+            <div className={styles.divider} />
+            <div className={styles.col} style={{ padding: '0 16px' }}>
+              <LiveButton variant="primary" radius={12} background="v2:button-secondary-background" textColor="v2:button-secondary-label" onClick={onManual}>
+                {t('bk.pennyErr.manual')}
+              </LiveButton>
+            </div>
+          </Stack>
+        </Stack>
+        <button type="button" className={styles.support} style={{ background: 'transparent', border: 0, cursor: 'pointer', padding: 0, marginTop: 4 /* 16 + 4 = 20 above it: not an L3 spacing step */ }} onClick={onSupport}>
           <LiveText variant="semibold100" color="v2:text-tertiary" as="span">{t('bk.pennyErr.facing')}</LiveText>
-          <span style={{ width: 4 }} />
-          <LiveText variant="semibold100" color="v2:text-primary" as="span" className={styles.underline} style={{ fontWeight: 700, fontSize: 12 }}>{t('bk.pennyErr.support')}</LiveText>
-          <span style={{ width: 2 }} />
-          <span style={{ color: 'var(--appv2-icon-default)', display: 'flex' }}><MaterialIcon d={ICON_ARROW_FORWARD} size={16} /></span>
+          <LiveText variant="semibold100" color="v2:text-primary" as="span" className={styles.underline} style={{ fontWeight: 700, fontSize: 12, marginLeft: 4 }}>{t('bk.pennyErr.support')}</LiveText>
+          <span style={{ color: 'var(--appv2-icon-default)', display: 'flex', marginLeft: 2 }}><MaterialIcon d={ICON_ARROW_FORWARD} size={16} /></span>
         </button>
-      </div>
+      </Stack>
     </V2Sheet>
   )
 }
@@ -10804,7 +10837,7 @@ export function PennyDropErrorV2Sheet({ fuzzy, onManual, onSupport }: { fuzzy?: 
 export function AaAutoFetchSheet({ onContinue }: { onContinue?: () => void }) {
   return (
     <LiveSheet bare>
-      <div className={cx(styles.v2x, styles.col)} style={{ padding: '32px 20px 24px 24px' }}>
+      <Stack gap="48" className={styles.v2x} style={{ padding: '32px 20px 24px 24px' }}>
         <div className={styles.aaRow}>
           <div className={styles.timeline}>
             <span className={styles.dot} data-done><span style={{ color: 'var(--app-text-white-white)', display: 'flex' }}><MaterialIcon d={ICON_CHECK} size={16} /></span></span>
@@ -10815,24 +10848,21 @@ export function AaAutoFetchSheet({ onContinue }: { onContinue?: () => void }) {
           </div>
           <div className={styles.aaText}>
             <LiveText variant="titleMedium" weight={600} color="app:text-white">{t('bk.aa.step1')}</LiveText>
-            <div style={{ height: 28 }} />
-            <LiveText variant="titleLarge" weight={800} color="app:text-white">{t('bk.aa.step2')}</LiveText>
-            <div className={styles.gap8} />
-            <LiveText variant="bodyMedium" color="app:text-black-white02">{t('bk.aa.step2Description')}</LiveText>
-            <div className={styles.gap8} />
-            {/* the live app loads a remote image here (140 tall, radius 12); its errorBuilder tint is the stand-in */}
-            <div className={styles.aaImage}>
-              <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden><rect x="10" y="6" width="28" height="36" rx="3" fill="none" stroke="var(--app-text-black-white02)" strokeWidth="3" /><path d="M16 16h16M16 24h16M16 32h10" stroke="var(--app-text-black-white02)" strokeWidth="3" strokeLinecap="round" /></svg>
-            </div>
-            <div style={{ height: 28 }} />
+            <Stack gap="08">
+              <LiveText variant="titleLarge" weight={800} color="app:text-white">{t('bk.aa.step2')}</LiveText>
+              <LiveText variant="bodyMedium" color="app:text-black-white02">{t('bk.aa.step2Description')}</LiveText>
+              {/* the live app loads a remote image here (140 tall, radius 12); its errorBuilder tint is the stand-in */}
+              <div className={styles.aaImage}>
+                <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden><rect x="10" y="6" width="28" height="36" rx="3" fill="none" stroke="var(--app-text-black-white02)" strokeWidth="3" /><path d="M16 16h16M16 24h16M16 32h10" stroke="var(--app-text-black-white02)" strokeWidth="3" strokeLinecap="round" /></svg>
+              </div>
+            </Stack>
             <LiveText variant="titleMedium" weight={600} color="app:text-white">{t('bk.aa.step3')}</LiveText>
           </div>
         </div>
-        <div style={{ height: 48 }} />
         <div className={styles.pad4}>
           <ProgressContinueButton title={t('bk.aa.continue')} onDone={onContinue} />
         </div>
-      </div>
+      </Stack>
     </LiveSheet>
   )
 }
@@ -10878,27 +10908,31 @@ export function EsignRedirectSheet({ onContinue, prep, ms }: { onContinue?: () =
   return (
     <LiveSheet bare>
       <div className={cx(styles.v2x, styles.col)} style={{ padding: '32px 20px 24px 24px' }}>
-        <div className={styles.aaRow}>
-          <div className={styles.timeline}>
-            <span className={styles.dot} data-done><span style={{ color: 'var(--app-text-white-white)', display: 'flex' }}><MaterialIcon d={ICON_CHECK} size={16} /></span></span>
-            <span className={styles.line} style={{ height: 32 }}><span className={styles.lineFill} /></span>
-            <span className={styles.dot} />
+        <Stack gap="24">
+          <Stack gap="16">
+            <div className={styles.aaRow}>
+              <div className={styles.timeline}>
+                <span className={styles.dot} data-done><span style={{ color: 'var(--app-text-white-white)', display: 'flex' }}><MaterialIcon d={ICON_CHECK} size={16} /></span></span>
+                <span className={styles.line} style={{ height: 32 }}><span className={styles.lineFill} /></span>
+                <span className={styles.dot} />
+              </div>
+              <div className={styles.aaText}>
+                <LiveText variant="titleMedium" weight={600} color="app:text-white">{t('bk.esign.done')}</LiveText>
+                <div>
+                  <Stack gap="08">
+                    <LiveText variant="titleLarge" weight={800} color="app:text-white">{t('bk.esign.title')}</LiveText>
+                    <LiveText variant="bodyMedium" color="app:text-black-white02">{t('bk.esign.message')}</LiveText>
+                  </Stack>
+                  {prep}
+                </div>
+              </div>
+            </div>
+            <div style={{ margin: '0 16px' }}><EsignIllustration /></div>
+          </Stack>
+          <div className={styles.pad8}>
+            <ProgressContinueButton title={t('bk.esign.continue')} onDone={onContinue} ms={ms} />
           </div>
-          <div className={styles.aaText}>
-            <LiveText variant="titleMedium" weight={600} color="app:text-white">{t('bk.esign.done')}</LiveText>
-            <div style={{ height: 28 }} />
-            <LiveText variant="titleLarge" weight={800} color="app:text-white">{t('bk.esign.title')}</LiveText>
-            <div style={{ height: 8 }} />
-            <LiveText variant="bodyMedium" color="app:text-black-white02">{t('bk.esign.message')}</LiveText>
-            {prep}
-          </div>
-        </div>
-        <div style={{ height: 16 }} />
-        <div style={{ margin: '0 16px' }}><EsignIllustration /></div>
-        <div style={{ height: 24 }} />
-        <div className={styles.pad8}>
-          <ProgressContinueButton title={t('bk.esign.continue')} onDone={onContinue} ms={ms} />
-        </div>
+        </Stack>
       </div>
     </LiveSheet>
   )
@@ -10914,6 +10948,7 @@ export function EsignRedirectSheet({ onContinue, prep, ms }: { onContinue?: () =
 //   NomineeViewSheet                           widgets/bottomsheets/kyc_nominee_view_bottomsheet.dart
 //   DobSheet                                   widgets/bottomsheets/kyc_date_picker_bottomsheet.dart (CupertinoDatePicker, custom)
 //   ShareSheet                                 widgets/bottomsheets/add_nominee_share_bottomsheet.dart (BottomSheetActions.show → default LiveSheet)
+import { Stack } from '@l3/components/Stack'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { KycInputField } from '../../components/kit'
 import { LiveButton, LiveText } from '../../components/Live'
@@ -10921,6 +10956,7 @@ import { LiveSheet } from '../../components/LiveSheet'
 import { t } from '../../copy'
 import { NOMINEE_MAX, type Nominee } from '../../data.bank'
 import { ICON_CLOSE, MaterialIcon } from '../../screens/bank/parts'
+import { Reveal } from '../../../../shared/ui/Reveal'
 import styles from './Sheets.module.css'
 
 const PARAGRAPHS = ['bk.nom.declaration.p0', 'bk.nom.declaration.p1', 'bk.nom.declaration.p2', 'bk.nom.declaration.p3', 'bk.nom.declaration.p4', 'bk.nom.declaration.p5'] as const
@@ -10932,22 +10968,24 @@ const PARAGRAPHS = ['bk.nom.declaration.p0', 'bk.nom.declaration.p1', 'bk.nom.de
 function DeclarationBox({ title, trailing, onContinue }: { title: string; trailing: ReactNode; onContinue?: () => void }) {
   return (
     <div className={styles.col} style={{ padding: '16px 0', background: 'var(--app-light-background)', borderRadius: '16px 16px 0 0', maxHeight: 'min(400px, 80cqh)' }}>
-      <div className={styles.titleRow}>
-        <LiveText variant="displayMedium" color="app:text-white">{title}</LiveText>
-        {trailing}
-      </div>
-      <div className={styles.gap16} />
-      <div className={styles.hairline} />
+      <Stack gap="16">
+        <div className={styles.titleRow}>
+          <LiveText variant="displayMedium" color="app:text-white">{title}</LiveText>
+          {trailing}
+        </div>
+        <div className={styles.hairline} />
+      </Stack>
       <div className={styles.scrollBox}>
         <div className={styles.paragraphs}>
           {PARAGRAPHS.map((k) => <LiveText key={k} variant="bodyMedium" color="app:text-black-white02">{t(k)}</LiveText>)}
         </div>
       </div>
-      <div className={styles.hairline} />
-      <div className={styles.gap16} />
-      <div className={styles.col} style={{ padding: '0 16px' }}>
-        <LiveButton variant="primary" background="green01" textColor="black" onClick={onContinue}>{t('bk.nom.declaration.continue')}</LiveButton>
-      </div>
+      <Stack gap="16">
+        <div className={styles.hairline} />
+        <div className={styles.col} style={{ padding: '0 16px' }}>
+          <LiveButton variant="primary" background="green01" textColor="black" onClick={onContinue}>{t('bk.nom.declaration.continue')}</LiveButton>
+        </div>
+      </Stack>
     </div>
   )
 }
@@ -11013,30 +11051,28 @@ export function NomineeViewSheet({
   rows.push([t('bk.view.share'), `${nominee.share}%`])
   return (
     <LiveSheet bare background="transparent" onDismiss={onClose}>
-      <div className={styles.col} style={{ padding: '32px 24px', background: 'var(--app-white-black01)', borderRadius: '24px 24px 0 0' }}>
-        <LiveText variant="headlineMedium" weight={700} color="primary-text">{t('bk.view.title')}</LiveText>
-        <div className={styles.gap4} />
-        <LiveText variant="bodyMedium" color="app:text-black-white02">{t('bk.view.subtitle')}</LiveText>
-        <div className={styles.gap16} />
-        <div className={styles.detailsCard}>
-          {rows.map(([label, value]) => (
-            <div key={label} className={styles.detailRow}>
-              <LiveText variant="bodyMedium" weight={400} color="app:text-black-white02">{label}</LiveText>
-              <LiveText variant="bodyMedium" weight={600} color="primary-text" align="right">{value}</LiveText>
-            </div>
-          ))}
-        </div>
-        <div className={styles.gap24} />
+      <Stack gap="24" style={{ padding: '32px 24px', background: 'var(--app-white-black01)', borderRadius: '24px 24px 0 0' }}>
+        <Stack gap="16">
+          <Stack gap="04">
+            <LiveText variant="headlineMedium" weight={700} color="primary-text">{t('bk.view.title')}</LiveText>
+            <LiveText variant="bodyMedium" color="app:text-black-white02">{t('bk.view.subtitle')}</LiveText>
+          </Stack>
+          <div className={styles.detailsCard}>
+            {rows.map(([label, value]) => (
+              <div key={label} className={styles.detailRow}>
+                <LiveText variant="bodyMedium" weight={400} color="app:text-black-white02">{label}</LiveText>
+                <LiveText variant="bodyMedium" weight={600} color="primary-text" align="right">{value}</LiveText>
+              </div>
+            ))}
+          </div>
+        </Stack>
         <LiveButton variant="primary" radius={12} background="green01" textColor="black" onClick={onClose}>{t('bk.view.okay')}</LiveButton>
         {count < NOMINEE_MAX && (
-          <>
-            <div className={styles.gap24} />
-            <button type="button" className={styles.addText} style={{ alignSelf: 'center' }} onClick={onAdd}>
-              <LiveText variant="bodyMedium" weight={600} color="blue" as="span">{t('bk.view.add')}</LiveText>
-            </button>
-          </>
+          <button type="button" className={styles.addText} style={{ alignSelf: 'center' }} onClick={onAdd}>
+            <LiveText variant="bodyMedium" weight={600} color="blue" as="span">{t('bk.view.add')}</LiveText>
+          </button>
         )}
-      </div>
+      </Stack>
     </LiveSheet>
   )
 }
@@ -11086,19 +11122,17 @@ export function DobSheet({ initial, onConfirm, onDismiss }: { initial?: Date; on
   const dayShown = Math.min(day, daysInMonth - 1)
   return (
     <LiveSheet bare background="transparent" onDismiss={onDismiss}>
-      <div className={styles.col} style={{ background: 'var(--app-shimmer-background)', borderRadius: '32px 32px 0 0', paddingTop: 0 }}>
-        <div className={styles.wheels} style={{ marginTop: 24 }}>
+      <Stack gap="24" style={{ background: 'var(--app-shimmer-background)', borderRadius: '32px 32px 0 0', padding: 'var(--l3-spacing-24) 0' }}>
+        <div className={styles.wheels}>
           <Wheel key={`d${daysInMonth}`} items={days} index={dayShown} onIndex={setDay} />
           <Wheel items={MONTHS} index={month} onIndex={setMonth} />
           <Wheel items={years} index={yearIndex} onIndex={setYearIndex} />
           <div className={styles.wheelBand} />
         </div>
-        <div className={styles.gap24} />
         <div className={styles.col} style={{ padding: '0 32px' }}>
           <LiveButton variant="primary" radius={12} background="green01" textColor="black" onClick={() => onConfirm?.(new Date(year, month, dayShown + 1))}>{t('bk.dob.confirm')}</LiveButton>
         </div>
-        <div className={styles.gap24} />
-      </div>
+      </Stack>
     </LiveSheet>
   )
 }
@@ -11141,17 +11175,18 @@ export function ShareSheet({
                 maxLength={3}
                 onChange={(v) => setShares((s) => s.map((x, j) => (j === i ? v.replace(/\D/g, '') : x)))}
               />
-              {err && <div style={{ paddingTop: 4 }}><LiveText variant="bodySmall" color="error">{err}</LiveText></div>}
+              {/* Errors grow into place instead of pushing the sheet in one jump (16 Dec, the user). */}
+              <Reveal show={!!err}><div style={{ paddingTop: 4 }}><LiveText variant="bodySmall" color="error">{err}</LiveText></div></Reveal>
             </div>
           )
         })}
-        {total !== 100 && (
+        <Reveal show={total !== 100}>
           <div style={{ padding: '8px 16px' }}>
             <LiveText variant="bodySmall" color="error">
               {total > 100 ? t('bk.share.errorTotalHigh', { excess: total - 100 }) : t('bk.share.errorTotalLow', { totalPercentage: total })}
             </LiveText>
           </div>
-        )}
+        </Reveal>
         <div style={{ padding: '0 16px 32px' }}>
           <LiveButton variant="primary" background="green01" textColor="black" disabled={!ok} onClick={() => onContinue?.(shares.map(Number))}>{t('bk.share.continue')}</LiveButton>
         </div>
@@ -11198,13 +11233,6 @@ export function ShareSheet({
 
 .col { display: flex; flex-direction: column; align-items: stretch; box-sizing: border-box; }
 .center { align-items: center; }
-.gap2 { height: 2px; flex: none; }
-.gap4 { height: 4px; flex: none; }
-.gap8 { height: 8px; flex: none; }
-.gap12 { height: 12px; flex: none; }
-.gap16 { height: 16px; flex: none; }
-.gap24 { height: 24px; flex: none; }
-.gap32 { height: 32px; flex: none; }
 .pad4 { padding: 4px 0; }
 .pad8 { padding: 8px 0; }
 .padH16 { padding: 0 16px; }
@@ -11241,7 +11269,7 @@ export function ShareSheet({
 .line { position: relative; width: 2px; background: var(--app-grey-text); flex: none; overflow: hidden; }
 .lineFill { position: absolute; left: 0; right: 0; top: 0; background: var(--bk-peacock); height: 100%; animation: bkLineFill 0.8s 1s both; transform-origin: top; }
 @keyframes bkLineFill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-.aaText { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; }
+.aaText { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 28px; } /* 28 between the steps: not an L3 spacing step */
 .aaImage {
   display: flex; align-items: center; justify-content: center; box-sizing: border-box;
   width: 100%; height: 140px; border-radius: 12px; overflow: hidden;
@@ -11333,6 +11361,7 @@ export function ShareSheet({
 // Copies lib/features/kyc/broker_statement/widgets/broker_sheets.dart: BrokerFallbackBottomsheet, BrokerRedirectBottomsheet,
 // BrokerStatementReadySheet, BrokerFetchFailedSheet, BrokerUploadFailedSheet, BrokerEmailFoundSheet, BrokerEmailForwardSheet,
 // BrokerEmailConfirmSheet, BrokerNoIncomeProofSheet. Strings: broker_statement_copy.dart (BrokerCopy), word for word.
+import { Stack } from '@l3/components/Stack'
 import { useEffect, useState } from 'react'
 import { D2Text } from '../../screens/fno/parts'
 import { BasicCheckbox } from '../../screens/fno/parts'
@@ -11395,24 +11424,21 @@ export function BrokerFallbackSheet({
         icon={<SheetIcon size={64} />}
         heading={<D2SheetHeading title={t('fno.broker.fallback.title')} subtitle={<D2SheetSubtitle>{t('fno.broker.fallback.subtitle')}</D2SheetSubtitle>} />}
         content={(
-          <div>
+          <Stack gap="16">
             <div className={styles.automaticCard}>
+              <Stack gap="16">
               <D2Text size={14} weight={700} line={20} color="v2:text-primary">{t('fno.broker.fallback.section')}</D2Text>
-              <div style={{ height: 16 }} />
               {brokers.length === 1 ? (
                 <button type="button" className={`${styles.tile} ${styles.tileWide}`} onClick={() => onBroker?.(brokers[0])}>
                   <BrokerInitialBadge broker={brokers[0]} size={40} />
-                  <div style={{ width: 12, flex: 'none' }} />
                   <D2Text size={14} weight={800} line={20} color="v2:text-primary" className={styles.ellipsis} style={{ flex: 1 }}>{brokers[0].name}</D2Text>
-                  <div style={{ width: 12, flex: 'none' }} />
                   <Chevron size={24} />
                 </button>
               ) : (
                 <div className={styles.tiles}>
-                  {brokers.map((broker, i) => (
-                    <button key={broker.id} type="button" className={`${styles.tile} ${styles.tileSquare}`} style={{ marginLeft: i > 0 ? 12 : 0 }} onClick={() => onBroker?.(broker)}>
+                  {brokers.map((broker) => (
+                    <button key={broker.id} type="button" className={`${styles.tile} ${styles.tileSquare}`} onClick={() => onBroker?.(broker)}>
                       <BrokerInitialBadge broker={broker} size={40} />
-                      <div style={{ height: 12 }} />
                       <div className={styles.tileNameRow}>
                         <D2Text size={12} weight={700} line={16} color="v2:text-primary" align="center" className={styles.ellipsis}>{broker.name}</D2Text>
                         <Chevron size={16} />
@@ -11421,28 +11447,23 @@ export function BrokerFallbackSheet({
                   ))}
                 </div>
               )}
-              <div style={{ height: 16 }} />
               <D2Text size={10} weight={600} line={12} color="v2:text-quarternary">{t('fno.broker.fallback.footnote')}</D2Text>
+              </Stack>
             </div>
-            <div style={{ height: 16 }} />
             <div className={styles.orRow}>
               <div className={styles.ruleLeft} />
               <D2Text size={12} weight={600} line={16} color="v2:text-quarternary" style={{ padding: '0 12px' }}>{t('fno.broker.fallback.or')}</D2Text>
               <div className={styles.ruleRight} />
             </div>
-            <div style={{ height: 16 }} />
             <DashedCard onClick={onUpload}>
               <div className={styles.uploadDisc}><MaterialIcon path={PATHS.uploadFile} size={20} color="var(--appv2-icon-primary)" /></div>
-              <div style={{ width: 12, flex: 'none' }} />
-              <div style={{ flex: 1, minWidth: 0 }}>
+              <Stack gap="04" style={{ flex: 1, minWidth: 0 }}>
                 <D2Text size={14} weight={800} line={20} color="v2:text-primary">{t('fno.broker.fallback.uploadTitle')}</D2Text>
-                <div style={{ height: 4 }} />
                 <D2Text size={12} weight={600} line={16} color="v2:text-quarternary">{t('fno.broker.fallback.uploadSubtitle')}</D2Text>
-              </div>
-              <div style={{ width: 12, flex: 'none' }} />
+              </Stack>
               <Chevron size={24} />
             </DashedCard>
-          </div>
+          </Stack>
         )}
       />
     </D2Modal>
@@ -11472,10 +11493,9 @@ export function BrokerRedirectSheet({ broker, onOpen, onClose }: { broker: Broke
         heading={<D2SheetHeading title={t('fno.broker.redirect.title', { broker: name })} subtitle={<D2SheetSubtitle>{t('fno.broker.redirect.subtitle', { broker: name })}</D2SheetSubtitle>} />}
         content={(
           <div className={styles.promises}>
-            {promises.map((text, i) => (
-              <div key={text} className={styles.promise} style={{ marginTop: i > 0 ? 16 : 0 }}>
+            {promises.map((text) => (
+              <div key={text} className={styles.promise}>
                 <div className={styles.promiseChip}><TickGreen /></div>
-                <div style={{ width: 12, flex: 'none' }} />
                 <D2Text size={12} weight={600} line={16} color="v2:text-primary" style={{ flex: 1 }}>{text}</D2Text>
               </div>
             ))}
@@ -11522,13 +11542,16 @@ export function BrokerReadySheet({ broker, onDownload, onClose }: { broker: Brok
               check="var(--appv2-button-secondary-label)"
               label={t('fno.broker.ready.consentShort', { broker: name })}
             />
-            <div style={{ width: 12, flex: 'none' }} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              {expanded ? bullets.map((text, i) => (
-                <p key={text} style={{ ...small, marginBottom: i === bullets.length - 1 ? 0 : 12 }}>
-                  {text}{i === bullets.length - 1 && <> {toggle(t('fno.broker.ready.viewLess'))}</>}
-                </p>
-              )) : (
+              {expanded ? (
+                <Stack gap="12">
+                  {bullets.map((text, i) => (
+                    <p key={text} style={small}>
+                      {text}{i === bullets.length - 1 && <> {toggle(t('fno.broker.ready.viewLess'))}</>}
+                    </p>
+                  ))}
+                </Stack>
+              ) : (
                 <p style={small}>{t('fno.broker.ready.consentShort', { broker: name })} {toggle(t('fno.broker.ready.readMore'))}</p>
               )}
             </div>
@@ -11613,7 +11636,6 @@ export function EmailForwardSheet({ onContinue }: { onContinue?: () => void }) {
             </div>
             <button type="button" className={styles.copyChip} onClick={() => { void navigator.clipboard?.writeText(forwardEmail) }}>
               <MaterialIcon path={PATHS.copy} size={16} color="var(--appv2-icon-primary)" />
-              <div style={{ width: 4 }} />
               <D2Text size={12} weight={600} line={16} color="v2:text-primary" as="span">{t('fno.broker.forward.copy')}</D2Text>
             </button>
           </div>
@@ -11679,6 +11701,7 @@ export function NoIncomeProofSheet({ onNext, onClose }: { onNext?: () => void; o
 // Copies lib/features/kyc/broker_statement/widgets/broker_sheet_scaffold.dart (D2BottomSheet, D2SheetHeading, D2SheetSubtitle,
 // D2Tag, D2SheetButton, D2HandshakeIcon, D2FileCard) and BrokerInitialBadge from broker_sheets.dart: the design system's
 // "D2: Bottom top sheet" every broker-statement sheet is built on. Colours are AppColorsV2 (`--appv2-*`, light and dark).
+import { Stack } from '@l3/components/Stack'
 import type { CSSProperties, ReactNode } from 'react'
 import { Button } from '@l3/components/Button'
 import { LiveSheet } from '../../components/LiveSheet'
@@ -11727,9 +11750,13 @@ export function Chevron({ size }: { size: number }) {
 export function D2SheetHeading({ title, subtitle, tag }: { title: string; subtitle?: ReactNode; tag?: ReactNode }) {
   return (
     <div className={styles.heading}>
-      {tag && <>{tag}<div style={{ height: 12 }} /></>}
-      <D2Text size={20} weight={800} line={26} color="v2:text-default" align="center" as="h2" style={{ whiteSpace: 'pre-line' }}>{title}</D2Text>
-      {subtitle && <><div style={{ height: 8 }} />{subtitle}</>}
+      <Stack gap="12" align="center" style={{ alignSelf: 'stretch' }}>
+        {tag}
+        <Stack gap="08" style={{ alignSelf: 'stretch' }}>
+          <D2Text size={20} weight={800} line={26} color="v2:text-default" align="center" as="h2" style={{ whiteSpace: 'pre-line' }}>{title}</D2Text>
+          {subtitle}
+        </Stack>
+      </Stack>
     </div>
   )
 }
@@ -11743,7 +11770,7 @@ export function D2SheetSubtitle({ children }: { children: ReactNode }) {
 export function D2Tag({ label, icon }: { label: string; icon?: ReactNode }) {
   return (
     <div className={styles.tag}>
-      {icon && <>{icon}<div style={{ width: 2 }} /></>}
+      {icon}
       <D2Text size={12} weight={600} line={16} color="v2:text-success" style={{ padding: '0 2px' }}>{label}</D2Text>
     </div>
   )
@@ -11767,22 +11794,18 @@ export function D2BottomSheet({
 }: { icon: ReactNode; heading: ReactNode; content?: ReactNode; note?: ReactNode; footer?: ReactNode; buttons?: ReactNode[] }) {
   return (
     <div className={styles.sheet} data-surface>
-      <div className={styles.sheetHeader}>
+      <Stack gap="24" align="center" className={styles.sheetHeader}>
         {icon}
-        <div style={{ height: 24 }} />
         {heading}
-      </div>
-      {content && (
-        <>
-          <div style={{ padding: '0 16px' }}>{content}</div>
-          <div style={{ height: 24 }} />
-        </>
-      )}
+      </Stack>
+      {content && <div style={{ padding: '0 16px 24px' /* 24 under the content */ }}>{content}</div>}
       {buttons.length > 0 && (
         <div className={styles.buttons}>
-          {note && <>{note}<div style={{ height: 12 }} /></>}
-          {buttons.map((b, i) => <div key={i} style={{ display: 'flex', flexDirection: 'column', marginTop: i > 0 ? 12 : 0 }}>{b}</div>)}
-          {footer && <><div style={{ height: 12 }} />{footer}</>}
+          <Stack gap="12">
+            {note}
+            {buttons.map((b, i) => <div key={i} style={{ display: 'flex', flexDirection: 'column' }}>{b}</div>)}
+            {footer}
+          </Stack>
         </div>
       )}
     </div>
@@ -11855,12 +11878,11 @@ export function D2FileCard({
 }: { title: string; caption: string; leading?: ReactNode; trailing?: string }) {
   return (
     <div className={styles.fileCard}>
-      {leading && <><div className={styles.fileLeading}>{leading}</div><div style={{ width: 12 }} /></>}
-      <div style={{ flex: 1, minWidth: 0 }}>
+      {leading && <div className={styles.fileLeading}>{leading}</div>}
+      <Stack gap="04" style={{ flex: 1, minWidth: 0 }}>
         <D2Text size={14} weight={800} line={20} color="v2:text-primary">{title}</D2Text>
-        <div style={{ height: 4 }} />
         <D2Text size={12} weight={600} line={16} color="v2:text-quarternary">{caption}</D2Text>
-      </div>
+      </Stack>
       {trailing && <D2Text size={12} weight={600} line={16} color="v2:text-quarternary">{trailing}</D2Text>}
     </div>
   )
@@ -11873,6 +11895,7 @@ export function D2FileCard({
 // Copies the segment activation sheets: lib/features/kyc/presentation/widgets/segment_intro_bottom_sheet.dart (the three
 // intro sheets and their marquee carousel), kyc_risk_disclosure_bottom_sheet.dart (the consent sheet with the segment ticks and the
 // default Risk Disclosure sheet), kyc_enable_fno_bottom_sheet.dart and kyc_ddpi_bottomsheet.dart.
+import { Stack } from '@l3/components/Stack'
 import { useState, type ReactNode } from 'react'
 import { Button } from '@l3/components/Button'
 import { LiveText } from '../../components/Live'
@@ -11910,12 +11933,15 @@ const tilesFor = (kind: SegmentCase, preLaunch: boolean): Tile[] => {
 function MarqueeTile({ tile }: { tile: Tile }) {
   return (
     <div className={styles.marqueeTile}>
-      <div className={styles.marqueeImage}>
-        <D2Text size={20} weight={800} color="v2:text-primary" as="span">{tile.label.charAt(0)}</D2Text>
-      </div>
-      <div style={{ height: 8 }} />
-      <D2Text size={12} weight={800} color="v2:text-primary" align="center">{tile.label}</D2Text>
-      {tile.caption && <><div style={{ height: 4 }} /><D2Text size={10} weight={600} color="v2:text-quarternary" align="center">{tile.caption}</D2Text></>}
+      <Stack gap="08" align="center">
+        <div className={styles.marqueeImage}>
+          <D2Text size={20} weight={800} color="v2:text-primary" as="span">{tile.label.charAt(0)}</D2Text>
+        </div>
+        <Stack gap="04" align="center">
+          <D2Text size={12} weight={800} color="v2:text-primary" align="center">{tile.label}</D2Text>
+          {tile.caption && <D2Text size={10} weight={600} color="v2:text-quarternary" align="center">{tile.caption}</D2Text>}
+        </Stack>
+      </Stack>
     </div>
   )
 }
@@ -11941,7 +11967,6 @@ function TermsRow({ ticked, onToggle }: { ticked: boolean; onToggle?: () => void
         border="var(--appv2-text-primary)" check="var(--appv2-surface-primary)"
         label={t('fno.rddSheet.termsLink')}
       />
-      <div style={{ width: 6 }} />
       <D2Text size={12} weight={600} line={16} color="v2:text-primary">
         {t('fno.rddSheet.termsPrefix')}
         <span style={{ color: 'var(--appv2-text-discover)', textDecoration: 'underline' }}>{t('fno.rddSheet.termsLink')}</span>
@@ -11970,17 +11995,15 @@ export function SegmentIntroSheet({
       <V2>
         <div className={styles.segIntro} data-surface>
           <div className={styles.segIntroHead}>
-            {badge && (
-              <>
+            <Stack gap="12" align="center">
+              {badge && (
                 <div className={styles.promoBadge}>
                   <D2Text size={10} weight={800} color="v2:text-primary" style={{ letterSpacing: 1 }}>{badge}</D2Text>
                 </div>
-                <div style={{ height: 12 }} />
-              </>
-            )}
-            <D2Text size={24} weight={800} color="v2:text-primary" align="center" as="h2" style={{ whiteSpace: 'pre-line' }}>{title}</D2Text>
-            <div style={{ height: 12 }} />
-            <D2Text size={14} weight={600} line={20} color="v2:text-quarternary" align="center" style={{ whiteSpace: 'pre-line' }}>{subtitle}</D2Text>
+              )}
+              <D2Text size={24} weight={800} color="v2:text-primary" align="center" as="h2" style={{ whiteSpace: 'pre-line' }}>{title}</D2Text>
+              <D2Text size={14} weight={600} line={20} color="v2:text-quarternary" align="center" style={{ whiteSpace: 'pre-line' }}>{subtitle}</D2Text>
+            </Stack>
           </div>
           <Marquee tiles={tilesFor(kind, preLaunch)} />
           <div className={styles.divider} />
@@ -11998,14 +12021,14 @@ export function SegmentIntroSheet({
 function RiskPoints({ confirmation }: { confirmation?: string }) {
   const points = [t('fno.rdd.point1'), t('fno.rdd.point2'), t('fno.rdd.point3'), t('fno.rdd.point4')]
   return (
-    <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column' }}>
-      {points.map((p) => <div key={p}><LiveText variant="bodyMedium" color="app:text-black-white02">{p}</LiveText><div style={{ height: 12 }} /></div>)}
-      {confirmation && <div><LiveText variant="bodyMedium" color="app:text-black-white02">{confirmation}</LiveText><div style={{ height: 12 }} /></div>}
+    <Stack gap="12" style={{ padding: '0 16px' }}>
+      {points.map((p) => <LiveText key={p} variant="bodyMedium" color="app:text-black-white02">{p}</LiveText>)}
+      {confirmation && <LiveText variant="bodyMedium" color="app:text-black-white02">{confirmation}</LiveText>}
       <div style={{ display: 'flex' }}>
         <LiveText variant="bodyMedium" color="app:text-black-white02" as="span" style={{ whiteSpace: 'pre' }}>{t('fno.rdd.source')}</LiveText>
         <LiveText variant="bodyMedium" color="blue" as="span" style={{ textDecoration: 'underline' }}>{t('fno.rdd.here')}</LiveText>
       </div>
-    </div>
+    </Stack>
   )
 }
 
@@ -12028,7 +12051,6 @@ export function ConsentSheet({ onAccept }: { onAccept?: () => void }) {
         value={on} size={18} checkSize={14} radius={4}
         background={on ? 'var(--appv2-text-primary)' : 'transparent'} border="var(--appv2-text-primary)" check="var(--appv2-surface-primary)" label={label}
       />
-      <div style={{ width: 6 }} />
       <D2Text size={12} weight={600} line={16} color="v2:text-primary" as="span">{label}</D2Text>
     </div>
   )
@@ -12036,32 +12058,25 @@ export function ConsentSheet({ onAccept }: { onAccept?: () => void }) {
   return (
     <LiveSheet bare background="transparent" scrim={0.5}>
       <V2>
-        <div className={styles.rdd} style={{ background: 'var(--appv2-surface-primary)', borderTop: '1px solid var(--appv2-border-subtle)', borderRadius: '24px 24px 0 0', padding: '16px 0' }} data-surface>
+        <Stack gap="16" className={styles.rdd} style={{ background: 'var(--appv2-surface-primary)', borderTop: '1px solid var(--appv2-border-subtle)', borderRadius: '24px 24px 0 0', padding: '16px 0' }} data-surface>
           <div style={{ padding: '0 16px' }}>
             <D2Text size={18} weight={800} line={24} color="app:text-white">{t('fno.rdd.riskTitle')}</D2Text>
           </div>
-          <div style={{ height: 16 }} />
           <div className={styles.divider} />
-          <div style={{ height: 16 }} />
           <RiskPoints confirmation={t('fno.rddSheet.fnoConfirmation')} />
-          <div style={{ height: 16 }} />
           <div className={styles.divider} />
-          <div style={{ height: 16 }} />
-          <div style={{ padding: '0 16px' }}>
-            <div className={styles.segSelector}>
+          <Stack gap="12" style={{ padding: '0 16px' }}>
+            <Stack direction="horizontal" gap="12" align="center">
               <D2Text size={12} weight={600} line={16} color="v2:text-quarternary" as="span">{t('fno.rddSheet.activate')}</D2Text>
-              <div style={{ width: 12 }} />
               {check(t('fno.rddSheet.equity'), equity, lastOn(equity, commodity), 'equity')}
-              <div style={{ width: 12 }} />
               {check(t('fno.rddSheet.commodity'), commodity, lastOn(commodity, equity), 'commodity')}
-            </div>
-            {commodity && <><div style={{ height: 12 }} /><TermsRow ticked={terms} onToggle={() => setTerms(!terms)} /></>}
-          </div>
-          <div style={{ height: 16 }} />
+            </Stack>
+            {commodity && <TermsRow ticked={terms} onToggle={() => setTerms(!terms)} />}
+          </Stack>
           <div style={{ padding: '0 16px' }}>
             <D2SheetButton label={t('fno.rdd.cta')} disabled={disabled} onClick={onAccept} />
           </div>
-        </div>
+        </Stack>
       </V2>
     </LiveSheet>
   )
@@ -12097,17 +12112,20 @@ function StandInImage({ width, height }: { width: number; height: number }) {
 export function EnableFnoSheet({ onActivate, onLater, onClose }: { onActivate?: () => void; onLater?: () => void; onClose?: () => void }) {
   return (
     <PlainSheet radius={24} padding="24px" onDismiss={onClose}>
-      <StandInImage width={120} height={140} />
-      <div style={{ height: 10 }} />
-      <LiveText variant="headlineMedium" weight={800} color="app:text-white" align="center">{t('fno.enable.title')}</LiveText>
-      <div style={{ height: 8 }} />
-      <LiveText variant="bodyMedium" color="app:text-black-white02" align="center">{t('fno.enable.subtitle')}</LiveText>
-      <div style={{ height: 24 }} />
-      <GreenButton label={t('fno.enable.cta')} onClick={onActivate} />
-      <div style={{ height: 12 }} />
-      <span style={{ cursor: 'pointer' }} onClick={onLater}>
-        <LiveText variant="bodyLarge" weight={600} color="blue" align="center" as="span">{t('fno.enable.later')}</LiveText>
-      </span>
+      <Stack gap="24" align="center" style={{ alignSelf: 'stretch' }}>
+        <Stack gap="08" align="center">
+          {/* 10 under the image = 8 gap + 2 */}
+          <div style={{ marginBottom: 2 }}><StandInImage width={120} height={140} /></div>
+          <LiveText variant="headlineMedium" weight={800} color="app:text-white" align="center">{t('fno.enable.title')}</LiveText>
+          <LiveText variant="bodyMedium" color="app:text-black-white02" align="center">{t('fno.enable.subtitle')}</LiveText>
+        </Stack>
+        <Stack gap="12" align="center" style={{ alignSelf: 'stretch' }}>
+          <div style={{ alignSelf: 'stretch' }}><GreenButton label={t('fno.enable.cta')} onClick={onActivate} /></div>
+          <span style={{ cursor: 'pointer' }} onClick={onLater}>
+            <LiveText variant="bodyLarge" weight={600} color="blue" align="center" as="span">{t('fno.enable.later')}</LiveText>
+          </span>
+        </Stack>
+      </Stack>
     </PlainSheet>
   )
 }
@@ -12115,29 +12133,29 @@ export function EnableFnoSheet({ onActivate, onLater, onClose }: { onActivate?: 
 /** kyc-live-148 · KycDdpiBottomsheet: padding 32, lightBackground, radius 16; image, title, two benefits, green button, "Cancel DDPI". */
 export function DdpiSheet({ onContinue, onCancel, onClose }: { onContinue?: () => void; onCancel?: () => void; onClose?: () => void }) {
   const benefit = (path: string, color: string, text: string) => (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <Stack direction="horizontal" gap="08" align="center" justify="center">
       <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden style={{ display: 'block', flex: 'none' }}><path fill={color} d={path} /></svg>
-      <div style={{ width: 8 }} />
       <LiveText variant="bodyLarge" weight={600} color="app:text-white" as="span">{text}</LiveText>
-    </div>
+    </Stack>
   )
   return (
     <PlainSheet radius={16} padding="32px" onDismiss={onClose}>
+      <Stack gap="16" align="center" style={{ alignSelf: 'stretch' }}>
       <StandInImage width={120} height={120} />
-      <div style={{ height: 16 }} />
       <LiveText variant="headlineMedium" weight={800} color="app:text-white" align="center">{t('fno.ddpi.title')}</LiveText>
-      <div style={{ height: 16 }} />
+      <Stack gap="12" align="stretch" style={{ alignSelf: 'stretch' }}>
       {/* Icons.monetization_on */}
       {benefit('M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z', 'var(--app-green01)', t('fno.ddpi.sell'))}
-      <div style={{ height: 12 }} />
       {/* Icons.flash_on */}
       {benefit('M7 2v11h3v9l7-12h-4l4-8z', 'var(--app-yellow01)', t('fno.ddpi.aftermarket'))}
-      <div style={{ height: 16 }} />
-      <GreenButton label={t('fno.ddpi.cta')} onClick={onContinue} />
-      <div style={{ height: 8 }} />
-      <span style={{ cursor: 'pointer' }} onClick={onCancel}>
-        <LiveText variant="bodyLarge" weight={600} color="blue" align="center" as="span">{t('fno.ddpi.cancel')}</LiveText>
-      </span>
+      </Stack>
+      <Stack gap="08" align="center" style={{ alignSelf: 'stretch' }}>
+        <div style={{ alignSelf: 'stretch' }}><GreenButton label={t('fno.ddpi.cta')} onClick={onContinue} /></div>
+        <span style={{ cursor: 'pointer' }} onClick={onCancel}>
+          <LiveText variant="bodyLarge" weight={600} color="blue" align="center" as="span">{t('fno.ddpi.cancel')}</LiveText>
+        </span>
+      </Stack>
+      </Stack>
     </PlainSheet>
   )
 }
@@ -12146,18 +12164,18 @@ export function DdpiSheet({ onContinue, onCancel, onClose }: { onContinue?: () =
 export function RiskDisclosureSheet({ onUnderstand, onClose }: { onUnderstand?: () => void; onClose?: () => void }) {
   return (
     <PlainSheet radius={16} padding="16px 0" onDismiss={onClose}>
-      <div className={styles.rddHeaderRow} style={{ padding: '0 16px', alignSelf: 'stretch' }}>
-        <D2Text size={18} weight={800} line={24} color="app:text-white">{t('fno.rdd.riskTitle')}</D2Text>
-        <button type="button" className={styles.rddClose} aria-label={t('fno.rddSheet.close')} onClick={onClose}>
-          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden style={{ display: 'block' }}>
-            <path fill="var(--app-text-white)" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
-          </svg>
-        </button>
-      </div>
-      <div style={{ height: 16 }} />
-      <div style={{ alignSelf: 'stretch' }}><RiskPoints /></div>
-      <div style={{ height: 16 }} />
-      <div style={{ padding: '0 16px', alignSelf: 'stretch' }}><GreenButton label={t('fno.rddSheet.iUnderstand')} onClick={onUnderstand} /></div>
+      <Stack gap="16" style={{ alignSelf: 'stretch' }}>
+        <div className={styles.rddHeaderRow} style={{ padding: '0 16px' }}>
+          <D2Text size={18} weight={800} line={24} color="app:text-white">{t('fno.rdd.riskTitle')}</D2Text>
+          <button type="button" className={styles.rddClose} aria-label={t('fno.rddSheet.close')} onClick={onClose}>
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden style={{ display: 'block' }}>
+              <path fill="var(--app-text-white)" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+            </svg>
+          </button>
+        </div>
+        <RiskPoints />
+        <div style={{ padding: '0 16px' }}><GreenButton label={t('fno.rddSheet.iUnderstand')} onClick={onUnderstand} /></div>
+      </Stack>
     </PlainSheet>
   )
 }
@@ -12177,13 +12195,13 @@ export function RiskDisclosureSheet({ onUnderstand, onClose }: { onUnderstand?: 
   box-sizing: border-box; width: 100%; padding-bottom: 20px; background: var(--appv2-surface-primary);
   border-top: 1px solid var(--appv2-border-subtle); border-radius: 24px 24px 0 0; box-shadow: 0 0 8px rgb(0 0 0 / 0.18);
 }
-.sheetHeader { padding: 24px 16px; display: flex; flex-direction: column; align-items: center; }
+.sheet > .sheetHeader { padding: 24px 16px; } /* a Stack (padding 0) with the header's padding; the two classes outrank the Stack's */
 .heading { display: flex; flex-direction: column; align-items: center; align-self: stretch; }
 .heading > h2, .heading > p { align-self: stretch; }
 .buttons { box-sizing: border-box; width: 100%; padding: 16px; border-top: 1px solid var(--appv2-border-subtle); display: flex; flex-direction: column; }
 
 /* D2: Tags */
-.tag { box-sizing: border-box; min-height: 20px; padding: 0 6px; border-radius: 4px; background: var(--appv2-surface-accent-green); display: flex; align-items: center; justify-content: center; }
+.tag { box-sizing: border-box; min-height: 20px; padding: 0 6px; gap: 2px; /* icon · label */ border-radius: 4px; background: var(--appv2-surface-accent-green); display: flex; align-items: center; justify-content: center; }
 
 /* D2SheetButton */
 .button {
@@ -12208,23 +12226,23 @@ export function RiskDisclosureSheet({ onUnderstand, onClose }: { onUnderstand?: 
 
 /* D2FileCard */
 .fileCard { box-sizing: border-box; padding: 12px; border-radius: 12px; border: 1px solid var(--appv2-border-subtle); background: var(--appv2-surface-primary); display: flex; align-items: center; }
-.fileLeading { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--appv2-surface-secondary); display: flex; align-items: center; justify-content: center; }
+.fileLeading { flex: none; margin-right: 12px; width: 32px; height: 32px; border-radius: 50%; background: var(--appv2-surface-secondary); display: flex; align-items: center; justify-content: center; }
 
 /* Fallback sheet cards */
 .automaticCard { box-sizing: border-box; padding: 12px; border-radius: 12px; border: 1px solid var(--appv2-border-subtle); background: var(--appv2-surface-primary); display: flex; flex-direction: column; align-items: stretch; }
-.tiles { display: flex; align-items: flex-start; }
+.tiles { display: flex; align-items: flex-start; gap: 12px; }
 .tile {
   box-sizing: border-box; margin: 0; padding: 16px 12px; border: 0; border-radius: 8px; background: var(--appv2-surface-secondary);
   display: flex; cursor: pointer; text-align: left;
 }
-.tileWide { flex: 1; align-items: center; }
-.tileSquare { flex: 1; min-width: 0; flex-direction: column; align-items: center; justify-content: center; }
+.tileWide { flex: 1; align-items: center; gap: 12px; }
+.tileSquare { flex: 1; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .tileNameRow { display: flex; align-items: center; justify-content: center; min-width: 0; }
 .ellipsis { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
 /* The dashed "Upload it myself" card: 1px dashed (4 / 4), radius 12, borderModerate */
 .uploadCard {
   box-sizing: border-box; width: 100%; margin: 0; padding: 12px; border: 1px dashed var(--appv2-border-moderate); border-radius: 12px;
-  background: transparent; display: flex; align-items: center; text-align: left; cursor: pointer;
+  background: transparent; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer;
 }
 .uploadDisc { flex: none; width: 32px; height: 32px; border-radius: 100px; background: var(--appv2-surface-tertiary); display: flex; align-items: center; justify-content: center; }
 /* rule · OR · rule */
@@ -12233,19 +12251,19 @@ export function RiskDisclosureSheet({ onUnderstand, onClose }: { onUnderstand?: 
 .ruleRight { flex: 1; height: 1px; background: linear-gradient(to right, var(--appv2-border-subtle), transparent); }
 
 /* Redirect sheet promises */
-.promises { box-sizing: border-box; padding: 12px; border-radius: 12px; border: 1px solid var(--appv2-border-subtle); background: var(--appv2-surface-primary); display: flex; flex-direction: column; }
-.promise { display: flex; align-items: center; }
+.promises { box-sizing: border-box; padding: 12px; border-radius: 12px; border: 1px solid var(--appv2-border-subtle); background: var(--appv2-surface-primary); display: flex; flex-direction: column; gap: 16px; }
+.promise { display: flex; align-items: center; gap: 12px; }
 .promiseChip { flex: none; width: 20px; height: 20px; border-radius: 10px; background: var(--appv2-surface-accent-green); display: flex; align-items: center; justify-content: center; }
 
 /* Consent line under the CTA */
-.consent { display: flex; align-items: flex-start; }
+.consent { display: flex; align-items: flex-start; gap: 12px; }
 .consentLink { cursor: pointer; text-decoration: underline; color: var(--appv2-text-discover); }
 
 /* Forward address row */
 .addressRow { display: flex; align-items: center; border-radius: 12px; border: 1px solid var(--appv2-border-subtle); background: var(--appv2-surface-primary); }
 .copyChip {
   margin: 4px; padding: 8px; border-radius: 8px; border: 1px solid var(--appv2-border-subtle); background: var(--appv2-surface-secondary);
-  display: flex; align-items: center; cursor: pointer;
+  display: flex; align-items: center; gap: 4px; cursor: pointer;
 }
 
 /* ── Segment activation sheets ─────────────────────────────────────────────────────────────────────────────────────────── */
@@ -12266,9 +12284,9 @@ export function RiskDisclosureSheet({ onUnderstand, onClose }: { onUnderstand?: 
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .marqueeTile { flex: none; margin-right: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .marqueeImage { width: 56px; height: 56px; border-radius: 50%; background: var(--appv2-surface-accent-brand); display: flex; align-items: center; justify-content: center; }
-.termsRow { display: flex; align-items: center; cursor: pointer; }
+.termsRow { display: flex; align-items: center; gap: 6px; cursor: pointer; } /* 6 between the box and the text: not an L3 spacing step */
 .segSelector { display: flex; align-items: center; }
-.segCheck { display: flex; align-items: center; cursor: pointer; }
+.segCheck { display: flex; align-items: center; gap: 6px; cursor: pointer; } /* 6 between the box and the label */
 
 /* Consent / disclosure containers */
 .rdd { box-sizing: border-box; width: 100%; display: flex; flex-direction: column; align-items: stretch; }
@@ -12355,10 +12373,10 @@ export function SmsConsentSheet({ onAllow, onDeny }: { onAllow?: () => void; onD
 // Copies lib/features/kyc/presentation/widgets/bottomsheets/: kyc_enable_fno_bottomsheet.dart (KycEnableFnoBottomSheet),
 // kyc_no_nominee_declaration_bottomsheet.dart, kyc_risk_disclosure_bottomsheet.dart, kyc_ddpi_bottomsheet.dart,
 // kyc_nominee_view_bottomsheet.dart. All are showModalBottomSheet content over the 0.54 barrier.
+import { Stack } from '@l3/components/Stack'
 import { LiveButton, LiveText } from '../../components/Live'
 import { LiveSheet } from '../../components/LiveSheet'
 import { t } from '../../copy'
-import { Gap } from '../../screens/identity/common'
 import { MaterialIcon } from '../../screens/identity/icons'
 
 const divider = <div style={{ height: 1, background: 'var(--appv2-border-subtle)', flex: 'none' }} />
@@ -12375,25 +12393,25 @@ function CloseButton({ label, onClick }: { label: string; onClick?: () => void }
 export function EnableFnoSheet({ onActivate, onLater, onClose }: { onActivate?: () => void; onLater?: () => void; onClose?: () => void }) {
   return (
     <LiveSheet bare onDismiss={onClose}>
-      <div style={{ padding: 24, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        {/* kycZeroFees is a remote image: drawn stand-in */}
-        <svg width="120" height="140" viewBox="0 0 120 140" role="img" aria-label={t('id.sheet.fno.image')}>
-          <circle cx="60" cy="70" r="52" fill="color-mix(in srgb, var(--app-green01) 25%, transparent)" />
-          <text x="60" y="84" textAnchor="middle" fontSize="40" fontWeight="800" fill="var(--app-text-green11)">0</text>
-        </svg>
-        <Gap h={10} />
-        <LiveText variant="headlineMedium" weight={800} align="center">{t('id.sheet.fno.title')}</LiveText>
-        <Gap h={8} />
-        <LiveText variant="bodyMedium" color="app:text-black-white02" align="center">{t('id.sheet.fno.subtitle')}</LiveText>
-        <Gap h={24} />
-        <div style={{ alignSelf: 'stretch' }}>
-          <LiveButton variant="primary" radius={12} background="app:green01" textColor="app:black" onClick={onActivate}>{t('id.sheet.fno.activate')}</LiveButton>
-        </div>
-        <Gap h={12} />
-        <button type="button" onClick={onLater} style={{ border: 0, background: 'transparent', padding: 0, cursor: 'pointer' }}>
-          <LiveText variant="bodyLarge" color="app:blue" weight={600} align="center" as="span">{t('id.sheet.fno.later')}</LiveText>
-        </button>
-      </div>
+      <Stack gap="24" align="center" style={{ padding: 24 }}>
+        <Stack gap="08" align="center">
+          {/* kycZeroFees is a remote image: drawn stand-in (10 under it = 8 gap + 2) */}
+          <svg width="120" height="140" viewBox="0 0 120 140" role="img" aria-label={t('id.sheet.fno.image')} style={{ marginBottom: 2 }}>
+            <circle cx="60" cy="70" r="52" fill="color-mix(in srgb, var(--app-green01) 25%, transparent)" />
+            <text x="60" y="84" textAnchor="middle" fontSize="40" fontWeight="800" fill="var(--app-text-green11)">0</text>
+          </svg>
+          <LiveText variant="headlineMedium" weight={800} align="center">{t('id.sheet.fno.title')}</LiveText>
+          <LiveText variant="bodyMedium" color="app:text-black-white02" align="center">{t('id.sheet.fno.subtitle')}</LiveText>
+        </Stack>
+        <Stack gap="12" align="center" style={{ alignSelf: 'stretch' }}>
+          <div style={{ alignSelf: 'stretch' }}>
+            <LiveButton variant="primary" radius={12} background="app:green01" textColor="app:black" onClick={onActivate}>{t('id.sheet.fno.activate')}</LiveButton>
+          </div>
+          <button type="button" onClick={onLater} style={{ border: 0, background: 'transparent', padding: 0, cursor: 'pointer' }}>
+            <LiveText variant="bodyLarge" color="app:blue" weight={600} align="center" as="span">{t('id.sheet.fno.later')}</LiveText>
+          </button>
+        </Stack>
+      </Stack>
     </LiveSheet>
   )
 }
@@ -12407,25 +12425,26 @@ export function NoNomineeSheet({ onContinue, onClose }: { onContinue?: () => voi
   return (
     <LiveSheet bare onDismiss={onClose}>
       <div style={{ maxHeight: 400, display: 'flex', flexDirection: 'column', padding: '16px 0', borderRadius: '16px 16px 0 0' }}>
-        <div style={{ padding: '0 16px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
-          <LiveText variant="displayMedium" color="app:text-white" as="h2" style={{ flex: 1 }}>{t('id.sheet.nonominee.title')}</LiveText>
-          <CloseButton label={t('id.sheet.nonominee.close')} onClick={onClose} />
-        </div>
-        <Gap h={16} />
-        {divider}
+        <Stack gap="16">
+          <div style={{ padding: '0 16px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
+            <LiveText variant="displayMedium" color="app:text-white" as="h2" style={{ flex: 1 }}>{t('id.sheet.nonominee.title')}</LiveText>
+            <CloseButton label={t('id.sheet.nonominee.close')} onClick={onClose} />
+          </div>
+          {divider}
+        </Stack>
         <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 16 }}>
-          {paragraphs.map((p, i) => (
-            <div key={p}>
-              <LiveText variant="bodyMedium" color="app:text-black-white02">{t(`id.sheet.nonominee.${p}`)}</LiveText>
-              {i < paragraphs.length - 1 && <Gap h={12} />}
-            </div>
-          ))}
+          <Stack gap="12">
+            {paragraphs.map((p) => (
+              <LiveText key={p} variant="bodyMedium" color="app:text-black-white02">{t(`id.sheet.nonominee.${p}`)}</LiveText>
+            ))}
+          </Stack>
         </div>
-        {divider}
-        <Gap h={16} />
-        <div style={{ padding: '0 16px' }}>
-          <LiveButton variant="primary" background="app:green01" textColor="app:black" onClick={onContinue}>{t('id.sheet.nonominee.continue')}</LiveButton>
-        </div>
+        <Stack gap="16">
+          {divider}
+          <div style={{ padding: '0 16px' }}>
+            <LiveButton variant="primary" background="app:green01" textColor="app:black" onClick={onContinue}>{t('id.sheet.nonominee.continue')}</LiveButton>
+          </div>
+        </Stack>
       </div>
     </LiveSheet>
   )
@@ -12438,29 +12457,26 @@ export function NoNomineeSheet({ onContinue, onClose }: { onContinue?: () => voi
 export function RiskSheet({ onUnderstand, onClose, loading }: { onUnderstand?: () => void; onClose?: () => void; loading?: boolean }) {
   return (
     <LiveSheet bare onDismiss={onClose}>
-      <div style={{ padding: '16px 0', borderRadius: '16px 16px 0 0' }}>
+      <Stack gap="16" style={{ padding: '16px 0', borderRadius: '16px 16px 0 0' }}>
         <div style={{ padding: '0 16px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
           <LiveText variant="displayMedium" weight={800} color="app:text-white" as="h2" style={{ flex: 1 }}>{t('id.sheet.risk.title')}</LiveText>
           <CloseButton label={t('id.sheet.risk.close')} onClick={onClose} />
         </div>
-        <Gap h={16} />
         <div style={{ padding: '0 16px' }}>
-          {(['p1', 'p2', 'p3', 'p4'] as const).map((p) => (
-            <div key={p}>
-              <LiveText variant="bodyMedium" color="app:text-black-white02">{t(`id.sheet.risk.${p}`)}</LiveText>
-              <Gap h={12} />
+          <Stack gap="12">
+            {(['p1', 'p2', 'p3', 'p4'] as const).map((p) => (
+              <LiveText key={p} variant="bodyMedium" color="app:text-black-white02">{t(`id.sheet.risk.${p}`)}</LiveText>
+            ))}
+            <div style={{ display: 'flex' }}>
+              <LiveText variant="bodyMedium" color="app:text-black-white02" as="span" style={{ whiteSpace: 'pre' }}>{t('id.sheet.risk.source')}</LiveText>
+              <LiveText variant="bodyMedium" color="app:blue" as="span" style={{ textDecoration: 'underline' }}>{t('id.sheet.risk.here')}</LiveText>
             </div>
-          ))}
-          <div style={{ display: 'flex' }}>
-            <LiveText variant="bodyMedium" color="app:text-black-white02" as="span" style={{ whiteSpace: 'pre' }}>{t('id.sheet.risk.source')}</LiveText>
-            <LiveText variant="bodyMedium" color="app:blue" as="span" style={{ textDecoration: 'underline' }}>{t('id.sheet.risk.here')}</LiveText>
-          </div>
+          </Stack>
         </div>
-        <Gap h={16} />
         <div style={{ padding: '0 16px' }}>
           <LiveButton variant="primary" background="app:green01" textColor="app:black" loading={loading} onClick={onUnderstand}>{t('id.sheet.risk.understand')}</LiveButton>
         </div>
-      </div>
+      </Stack>
     </LiveSheet>
   )
 }
@@ -12469,32 +12485,31 @@ export function RiskSheet({ onUnderstand, onClose, loading }: { onUnderstand?: (
 export function DdpiSheet({ onContinue, onCancel, onClose }: { onContinue?: () => void; onCancel?: () => void; onClose?: () => void }) {
   return (
     <LiveSheet bare onDismiss={onClose}>
-      <div style={{ padding: 32, borderRadius: '16px 16px 0 0', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <Stack gap="16" align="center" style={{ padding: 32, borderRadius: '16px 16px 0 0' }}>
         <svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label={t('id.sheet.ddpi.image')}>
           <rect x="12" y="12" width="96" height="96" rx="24" fill="color-mix(in srgb, var(--app-green01) 25%, transparent)" />
           <path d="M60 28l24 10v18c0 16-10 28-24 34-14-6-24-18-24-34V38z" fill="var(--app-green01)" />
         </svg>
-        <Gap h={16} />
         <LiveText variant="headlineMedium" weight={800} color="app:text-white" align="center">{t('id.sheet.ddpi.title')}</LiveText>
-        <Gap h={16} />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <MaterialIcon name="monetization_on" color="var(--app-green01)" />
-          <LiveText variant="bodyLarge" weight={600} color="app:text-white">{t('id.sheet.ddpi.sell')}</LiveText>
-        </div>
-        <Gap h={12} />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <MaterialIcon name="flash_on" color="var(--app-yellow01)" />
-          <LiveText variant="bodyLarge" weight={600} color="app:text-white">{t('id.sheet.ddpi.amo')}</LiveText>
-        </div>
-        <Gap h={16} />
-        <div style={{ alignSelf: 'stretch' }}>
-          <LiveButton variant="primary" radius={12} background="app:green01" textColor="app:black" onClick={onContinue}>{t('id.sheet.ddpi.continue')}</LiveButton>
-        </div>
-        <Gap h={8} />
-        <button type="button" onClick={onCancel} style={{ border: 0, background: 'transparent', padding: 0, cursor: 'pointer' }}>
-          <LiveText variant="bodyLarge" color="app:blue" weight={600} align="center" as="span">{t('id.sheet.ddpi.cancel')}</LiveText>
-        </button>
-      </div>
+        <Stack gap="12" align="center">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <MaterialIcon name="monetization_on" color="var(--app-green01)" />
+            <LiveText variant="bodyLarge" weight={600} color="app:text-white">{t('id.sheet.ddpi.sell')}</LiveText>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <MaterialIcon name="flash_on" color="var(--app-yellow01)" />
+            <LiveText variant="bodyLarge" weight={600} color="app:text-white">{t('id.sheet.ddpi.amo')}</LiveText>
+          </div>
+        </Stack>
+        <Stack gap="08" align="center" style={{ alignSelf: 'stretch' }}>
+          <div style={{ alignSelf: 'stretch' }}>
+            <LiveButton variant="primary" radius={12} background="app:green01" textColor="app:black" onClick={onContinue}>{t('id.sheet.ddpi.continue')}</LiveButton>
+          </div>
+          <button type="button" onClick={onCancel} style={{ border: 0, background: 'transparent', padding: 0, cursor: 'pointer' }}>
+            <LiveText variant="bodyLarge" color="app:blue" weight={600} align="center" as="span">{t('id.sheet.ddpi.cancel')}</LiveText>
+          </button>
+        </Stack>
+      </Stack>
     </LiveSheet>
   )
 }
@@ -12510,28 +12525,28 @@ export function NomineeViewSheet({ onOkay, onAdd, onClose }: { onOkay?: () => vo
   ]
   return (
     <LiveSheet bare background="var(--app-white-black01)" onDismiss={onClose}>
-      <div style={{ padding: '32px 24px', borderRadius: '24px 24px 0 0' }}>
-        <LiveText variant="headlineMedium" weight={700}>{t('id.sheet.nominee.title')}</LiveText>
-        <Gap h={4} />
-        <LiveText variant="bodyMedium" color="app:text-black-white02">{t('id.sheet.nominee.subtitle')}</LiveText>
-        <Gap h={16} />
-        <div style={{ background: 'var(--app-light-background)', borderRadius: 16, padding: '24px 16px' }}>
-          {rows.map(([label, value], i) => (
-            <div key={label} style={{ display: 'flex', alignItems: 'flex-start', paddingBottom: i === rows.length - 1 ? 0 : 12 }}>
-              <LiveText variant="bodyMedium" color="app:text-black-white02" weight={400} style={{ flex: 1 }}>{label}</LiveText>
-              <LiveText variant="bodyMedium" weight={600} align="right" style={{ flex: 1 }}>{value}</LiveText>
-            </div>
-          ))}
-        </div>
-        <Gap h={24} />
+      <Stack gap="24" style={{ padding: '32px 24px', borderRadius: '24px 24px 0 0' }}>
+        <Stack gap="16">
+          <Stack gap="04">
+            <LiveText variant="headlineMedium" weight={700}>{t('id.sheet.nominee.title')}</LiveText>
+            <LiveText variant="bodyMedium" color="app:text-black-white02">{t('id.sheet.nominee.subtitle')}</LiveText>
+          </Stack>
+          <Stack gap="12" style={{ background: 'var(--app-light-background)', borderRadius: 16, padding: '24px 16px' }}>
+            {rows.map(([label, value]) => (
+              <div key={label} style={{ display: 'flex', alignItems: 'flex-start' }}>
+                <LiveText variant="bodyMedium" color="app:text-black-white02" weight={400} style={{ flex: 1 }}>{label}</LiveText>
+                <LiveText variant="bodyMedium" weight={600} align="right" style={{ flex: 1 }}>{value}</LiveText>
+              </div>
+            ))}
+          </Stack>
+        </Stack>
         <LiveButton variant="primary" radius={12} background="app:green01" textColor="app:black" onClick={onOkay}>{t('id.sheet.nominee.okay')}</LiveButton>
-        <Gap h={24} />
         <div style={{ textAlign: 'center' }}>
           <button type="button" onClick={onAdd} style={{ border: 0, background: 'transparent', padding: 0, cursor: 'pointer' }}>
             <LiveText variant="bodyMedium" color="app:blue" weight={600} as="span">{t('id.sheet.nominee.add')}</LiveText>
           </button>
         </div>
-      </div>
+      </Stack>
     </LiveSheet>
   )
 }
@@ -12613,13 +12628,11 @@ export function DobSheet({ initial, onConfirm, onClose }: { initial?: string; on
             }}
           />
         </div>
-        <div style={{ height: 24 }} />
-        <div style={{ padding: '0 32px' }}>
+        <div style={{ padding: '24px 32px' }}>{/* 24 above and below the button */}
           <LiveButton variant="primary" radius={12} background="green01" onClick={() => onConfirm?.(`${pad(Math.min(day, days - 1) + 1)}-${pad(month + 1)}-${minYear + year}`)}>
             {t('id.nsdl.confirm')}
           </LiveButton>
         </div>
-        <div style={{ height: 24 }} />
       </div>
     </LiveSheet>
   )
@@ -12655,11 +12668,11 @@ export function SampleErrorSheet({ onClose, onSupport, onResume }: { onClose?: (
 // Copies lib/features/kyc/presentation/widgets/bottomsheets/kyc_delay_bottomsheet.dart (KycDelayBottomsheet) and
 // kyc_aadhar_verification_bottomsheet.dart (KycAadharVerificationBottomsheet): showModalBottomSheet (0.54 barrier),
 // a lightBackground Container with a 12 / 24 top radius.
+import { Stack } from '@l3/components/Stack'
 import type { ReactNode } from 'react'
 import { LiveButton, LiveText } from '../../components/Live'
 import { LiveSheet } from '../../components/LiveSheet'
 import { t } from '../../copy'
-import { Gap } from '../../screens/identity/common'
 
 /**
  * KycDelayBottomsheet: padding 32 / 20 / 0 / 20 (top / sides), 12 top radius, Column start: title (headlineMedium w800), 12,
@@ -12669,17 +12682,19 @@ import { Gap } from '../../screens/identity/common'
 export function DelaySheet({ onContinue, onModify, onClose, loading }: { onContinue?: () => void; onModify?: () => void; onClose?: () => void; loading?: 'continue' | 'modify' }) {
   return (
     <LiveSheet bare onDismiss={onClose} background="transparent">
-      <div style={{ background: 'var(--app-light-background)', borderRadius: '12px 12px 0 0', padding: '32px 20px 0', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}>
-        <LiveText variant="headlineMedium" weight={800}>{t('id.delay.title')}</LiveText>
-        <Gap h={12} />
-        <LiveText variant="bodyMedium" color="app:text-black-white02">{t('id.delay.subtitle')}</LiveText>
-        <Gap h={16} />
-        <LiveText variant="bodyMedium" color="app:text-black-white02">{t('id.delay.later')}</LiveText>
-        <Gap h={32} />
-        <LiveButton variant="primary" loading={loading === 'continue'} onClick={onContinue}>{t('id.kra.continue')}</LiveButton>
-        <Gap h={4} />
-        <LiveButton variant="primary" loading={loading === 'modify'} background="app:transparent" textColor="blue" onClick={onModify}>{t('id.kra.modify')}</LiveButton>
-      </div>
+      <Stack gap="32" style={{ background: 'var(--app-light-background)', borderRadius: '12px 12px 0 0', padding: '32px 20px 0' }}>
+        <Stack gap="16">
+          <Stack gap="12">
+            <LiveText variant="headlineMedium" weight={800}>{t('id.delay.title')}</LiveText>
+            <LiveText variant="bodyMedium" color="app:text-black-white02">{t('id.delay.subtitle')}</LiveText>
+          </Stack>
+          <LiveText variant="bodyMedium" color="app:text-black-white02">{t('id.delay.later')}</LiveText>
+        </Stack>
+        <Stack gap="04">
+          <LiveButton variant="primary" loading={loading === 'continue'} onClick={onContinue}>{t('id.kra.continue')}</LiveButton>
+          <LiveButton variant="primary" loading={loading === 'modify'} background="app:transparent" textColor="blue" onClick={onModify}>{t('id.kra.modify')}</LiveButton>
+        </Stack>
+      </Stack>
     </LiveSheet>
   )
 }
@@ -12688,15 +12703,15 @@ export function DelaySheet({ onContinue, onModify, onClose, loading }: { onConti
 export function AadhaarSheet({ onContinue, onClose, children }: { onContinue?: () => void; onClose?: () => void; children?: ReactNode }) {
   return (
     <LiveSheet bare onDismiss={onClose}>
-      <div style={{ padding: '32px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <Gap h={16} />
-        <LiveText variant="headlineMedium" weight={900}>{t('id.aadhaar.title')}</LiveText>
-        <Gap h={4} />
-        <LiveText variant="bodyMedium" color="grey-text">{t('id.aadhaar.subtitle')}</LiveText>
-        <Gap h={24} />
+      {/* top: 32 + the 16 spacer = 48 */}
+      <Stack align="center" style={{ padding: 'var(--l3-spacing-48) 20px var(--l3-spacing-32)' }}>
+        <Stack gap="04" align="center" style={{ marginBottom: 'var(--l3-spacing-24)' }}>
+          <LiveText variant="headlineMedium" weight={900}>{t('id.aadhaar.title')}</LiveText>
+          <LiveText variant="bodyMedium" color="grey-text">{t('id.aadhaar.subtitle')}</LiveText>
+        </Stack>
         <div style={{ alignSelf: 'stretch' }}><LiveButton variant="primary" onClick={onContinue}>{t('id.aadhaar.continue')}</LiveButton></div>
         {children}
-      </div>
+      </Stack>
     </LiveSheet>
   )
 }
@@ -12707,10 +12722,10 @@ export function AadhaarSheet({ onContinue, onClose, children }: { onContinue?: (
 ```tsx
 // Copies lib/features/kyc/presentation/widgets/bottomsheets/kyc_pan_confirmation_bottomsheet.dart (KycPanConfirmationBottomsheet):
 // showModalBottomSheet (0.54 barrier) of a lightBackground Container, 24 top radius, padding 20 / 32.
+import { Stack } from '@l3/components/Stack'
 import { LiveButton, LiveText } from '../../components/Live'
 import { LiveSheet } from '../../components/LiveSheet'
 import { t } from '../../copy'
-import { Gap } from '../../screens/identity/common'
 
 /** _maskPan: ABCDE1234F → ABCDE****F. */
 export const maskPan = (pan: string) => (pan.length === 10 ? `${pan.slice(0, 5)}****${pan.slice(9)}` : pan)
@@ -12718,23 +12733,20 @@ export const maskPan = (pan: string) => (pan.length === 10 ? `${pan.slice(0, 5)}
 export function PanConfirmSheet({ pan, name, onUse, onManual, onClose }: { pan: string; name: string; onUse?: () => void; onManual?: () => void; onClose?: () => void }) {
   return (
     <LiveSheet bare onDismiss={onClose}>
-      <div style={{ padding: '32px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        {/* ImageWidget panConfirmationImage is remote: the recording shows it blank (not loaded), so only its box is kept (120 high) */}
-        <div aria-label={t('id.pan.confirmImage')} style={{ width: 120, height: 120 }} />
-        <LiveText variant="titleLarge" weight={700} align="center" style={{ fontSize: 16 }}>{t('id.pan.confirmTitle', { name })}</LiveText>
-        <Gap h={6} />
-        <div style={{ padding: '6px 10px', background: 'var(--app-white-black01)', borderRadius: 8 }}>
-          <LiveText variant="headlineMedium" weight={800} align="center" style={{ fontSize: 22 }}>{maskPan(pan)}</LiveText>
-        </div>
-        <Gap h={16} />
-        <div style={{ alignSelf: 'stretch' }}>
+      <Stack gap="16" align="center" style={{ padding: '32px 20px' }}>
+        <Stack align="center">
+          {/* ImageWidget panConfirmationImage is remote: the recording shows it blank (not loaded), so only its box is kept (120 high) */}
+          <div aria-label={t('id.pan.confirmImage')} style={{ width: 120, height: 120 }} />
+          <LiveText variant="titleLarge" weight={700} align="center" style={{ fontSize: 16 }}>{t('id.pan.confirmTitle', { name })}</LiveText>
+          <div style={{ marginTop: 6 /* not an L3 spacing step */, padding: '6px 10px', background: 'var(--app-white-black01)', borderRadius: 8 }}>
+            <LiveText variant="headlineMedium" weight={800} align="center" style={{ fontSize: 22 }}>{maskPan(pan)}</LiveText>
+          </div>
+        </Stack>
+        <Stack gap="12" style={{ alignSelf: 'stretch' }}>
           <LiveButton variant="primary" radius={12} background="green01" textColor="black" onClick={onUse}>{t('id.pan.confirmUse')}</LiveButton>
-        </div>
-        <Gap h={12} />
-        <div style={{ alignSelf: 'stretch' }}>
           <LiveButton variant="secondary" radius={12} background="app:transparent" onClick={onManual}>{t('id.pan.confirmManual')}</LiveButton>
-        </div>
-      </div>
+        </Stack>
+      </Stack>
     </LiveSheet>
   )
 }
@@ -12746,6 +12758,7 @@ export function PanConfirmSheet({ pan, name, onUse, onManual, onClose }: { pan: 
 // Copies lib/shared/widgets/molecules/dropdown_bottom_sheet.dart (DropdownBottomSheet, opened by DropdownTile): a modal
 // bottom sheet filled with lightBackground, padding 16, 24 top radius: title (headlineMedium w600) with a close IconButton,
 // 4, then one row per option: Radio (48 tap box, textBlue01 when picked) + the label (bodyMedium, textBlue01 when picked).
+import { Stack } from '@l3/components/Stack'
 import { LiveText } from '../../components/Live'
 import { LiveSheet } from '../../components/LiveSheet'
 import { t } from '../../copy'
@@ -12767,14 +12780,13 @@ function Radio({ selected }: { selected: boolean }) {
 export function PickerSheet({ title, options, selected, onSelect, onClose }: { title: string; options: { value: string; label: string }[]; selected: string; onSelect?: (value: string) => void; onClose?: () => void }) {
   return (
     <LiveSheet bare radius={0} onDismiss={onClose}>
-      <div style={{ padding: 16, display: 'flex', flexDirection: 'column', maxHeight: '80cqh' }}>
+      <Stack gap="04" style={{ padding: 16, maxHeight: '80cqh' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <LiveText variant="headlineMedium" weight={600}>{title}</LiveText>
           <button type="button" aria-label={`${title} ${t('id.picker.close')}`} onClick={onClose} style={{ width: 48, height: 48, padding: 0, border: 0, background: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
             <MaterialIcon name="close" color="var(--live-primary-text)" />
           </button>
         </div>
-        <div style={{ height: 4, flex: 'none' }} />
         <div style={{ overflowY: 'auto', scrollbarWidth: 'none' }}>
           {options.map((o) => (
             <button key={o.value} type="button" onClick={() => onSelect?.(o.value)} style={{ display: 'flex', alignItems: 'center', width: '100%', padding: '0 4px', border: 0, background: 'none', textAlign: 'left', cursor: 'pointer', font: 'inherit' }}>
@@ -12783,7 +12795,7 @@ export function PickerSheet({ title, options, selected, onSelect, onClose }: { t
             </button>
           ))}
         </div>
-      </div>
+      </Stack>
     </LiveSheet>
   )
 }
@@ -12796,10 +12808,10 @@ export function PickerSheet({ title, options, selected, onSelect, onClose }: { t
 // KycStatusBottomSheetContent in lib/features/kyc/data/models/shared/user_kyc_details_validation.dart (the server config wins in the live app).
 // BottomSheetContainer (padding 16, black1, 24 top radius) > CardWidget(marginTop 32): image 110 × 68, 16, title headlineMedium w800, 4,
 // subtitle (max width 300, textGrey06), 32, the CTA, 32.
+import { Stack } from '@l3/components/Stack'
 import { LiveButton, LiveText } from '../../components/Live'
 import { LiveSheet } from '../../components/LiveSheet'
 import { t } from '../../copy'
-import { Gap } from '../../screens/identity/common'
 
 export type StatusKey =
   | 'notStarted' | 'notStartedFno' | 'inProgress' | 'inProgressFno' | 'processing' | 'onHold' | 'rejected'
@@ -12831,22 +12843,22 @@ export function StatusSheet({ status, loading, onTarget, onClose }: { status: St
   const l = looks[status]
   return (
     <LiveSheet onDismiss={onClose}>
-      <div style={{ marginTop: 32, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        {/* kycNotStartedStatus / kycResumeStatus / kycProgressStatus / kycFailedStatus … (remote images, 110 × 68): drawn stand-in */}
-        <svg width="110" height="68" viewBox="0 0 110 68" role="img" aria-label={t('id.sheet.status.image')}>
-          <rect width="110" height="68" rx="12" fill="color-mix(in srgb, var(--app-blue) 14%, transparent)" />
-          <circle cx="55" cy="34" r="16" fill="none" stroke={l.error ? 'var(--app-error)' : 'var(--app-blue)'} strokeWidth="3" />
-        </svg>
-        <Gap h={16} />
-        <LiveText variant="headlineMedium" weight={800} align="center">{l.title}</LiveText>
-        <Gap h={4} />
-        <div style={{ maxWidth: 300 }}><LiveText variant="bodyMedium" color="app:text-grey06" align="center">{l.body}</LiveText></div>
-        <Gap h={32} />
+      <Stack gap="32" align="center" style={{ marginTop: 32, paddingBottom: 'var(--l3-spacing-32)' }}>
+        <Stack gap="16" align="center">
+          {/* kycNotStartedStatus / kycResumeStatus / kycProgressStatus / kycFailedStatus … (remote images, 110 × 68): drawn stand-in */}
+          <svg width="110" height="68" viewBox="0 0 110 68" role="img" aria-label={t('id.sheet.status.image')}>
+            <rect width="110" height="68" rx="12" fill="color-mix(in srgb, var(--app-blue) 14%, transparent)" />
+            <circle cx="55" cy="34" r="16" fill="none" stroke={l.error ? 'var(--app-error)' : 'var(--app-blue)'} strokeWidth="3" />
+          </svg>
+          <Stack gap="04" align="center">
+            <LiveText variant="headlineMedium" weight={800} align="center">{l.title}</LiveText>
+            <div style={{ maxWidth: 300 }}><LiveText variant="bodyMedium" color="app:text-grey06" align="center">{l.body}</LiveText></div>
+          </Stack>
+        </Stack>
         <div style={{ alignSelf: 'stretch' }}>
           <LiveButton variant="primary" loading={loading} background={l.error ? 'app:error' : undefined} textColor={l.error ? 'app:white' : undefined} onClick={() => onTarget?.(l.to)}>{l.cta}</LiveButton>
         </div>
-        <Gap h={32} />
-      </div>
+      </Stack>
     </LiveSheet>
   )
 }
@@ -13037,6 +13049,76 @@ button.video { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .bubble[data-mood='speaking']::after, .say, .card { animation: none; }
 }
+
+/* Laid out but not shown: the spot the pitch video shrinks into (Pitch). */
+.dock[data-ghost] { visibility: hidden; pointer-events: none; }
+.dock[data-ghost] > * { pointer-events: none; }
+
+/* Version 2 · circle (16 Dec): the column is as wide as the circle; his line is wider and hangs from the circle's side
+   towards the middle of the page (right side: it runs left; left side: it runs right). */
+.circleWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  width: var(--circle);
+}
+.circleWrap[data-side='left'] { align-items: flex-start; }
+.circle {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--circle);
+  height: var(--circle);
+  padding: 0;
+  border: 3px solid var(--app-white);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--app-brand0526);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+  cursor: pointer;
+}
+/* Speaking: a lime ring. */
+.circle[data-mood='speaking'] { border-color: var(--app-green01); }
+/* The circle, its name pill (half over the bottom edge) and its sound badge (top right, outside the clip). */
+.circleHolder { position: relative; flex: none; width: var(--circle); height: var(--circle); margin-bottom: 10px; }
+.circleName {
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  transform: translateX(-50%);
+  max-width: calc(var(--circle) + 24px);
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--app-green15);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.circleBadge { left: auto; right: 0; top: 0; bottom: auto; }
+.circleBadge[data-mood='speaking'] { background: var(--app-green01); color: var(--app-black); }
+.circlePlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.35);
+  color: var(--app-white);
+}
+.circleText {
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 240px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--app-light-background);
+  border: 1px solid var(--app-grey11);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  animation: guideSayIn 200ms ease-out both;
+}
+.circleText .actions { margin-top: 8px; }
 ```
 
 ### `src/flows/kyc-live/v2/Guide.tsx`
@@ -13047,11 +13129,12 @@ button.video { cursor: pointer; }
 // caption felt like a chatbot, and a video needs room); quiet, only the tile stays, smaller, in the corner. It takes the place of the live app's floating "Talk to Agent" button, speaks only when the user waits, gets stuck,
 // comes back or something fails, and otherwise sits small and silent (a tick when a step is done). Drawn with the live kit
 // (LiveText, LiveButton) and live colours (--app-*), like the Talk to Agent button it replaces.
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import { usePreview } from '../../../shared/prototype'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { useFlowOption, usePreview } from '../../../shared/prototype'
 import { LiveText, LivePage } from '../components/Live'
 import { t } from '../copy'
-import { guide, ABOVE_FOOTER } from './data'
+import { guide, ABOVE_FOOTER, GUIDE_CIRCLE_OPTION, GUIDE_STYLE_OPTION, type GuideStyle } from './data'
+import { pauseVoice, resumeVoice } from './Voice'
 import styles from './Guide.module.css'
 
 /** speaking: his line plays, with captions; quiet: small, muted; done: a tick (the step was completed). */
@@ -13091,6 +13174,7 @@ export function GuideVideo({ mood = 'quiet', size = 'md', onClick }: { mood?: Gu
   const Tag = onClick ? 'button' : 'span'
   return (
     <Tag
+      data-guide-target=""
       className={styles.video}
       data-mood={mood}
       data-size={size}
@@ -13123,7 +13207,7 @@ export function GuideLine({ children }: { children: ReactNode }) {
  * of the screen's footer + 12 (default: the KYC footer). A sheet over the page hides it (the scrim covers the page).
  */
 export function GuideOverlay({
-  children, say, mood: moodIn, actions, bottom = ABOVE_FOOTER, onTap, hidden, sayMs,
+  children, say, mood: moodIn, actions, bottom = ABOVE_FOOTER, onTap, hidden, sayMs, ghost,
 }: {
   children: ReactNode
   say?: ReactNode
@@ -13135,6 +13219,8 @@ export function GuideOverlay({
   hidden?: boolean
   /** "His one line, then quiet": in the prototype the card goes away after this many ms and the bubble stays, muted. */
   sayMs?: number
+  /** Laid out but invisible: where he will sit, so the pitch video can shrink straight into that spot (Pitch). */
+  ghost?: boolean
 }) {
   const { interactive } = usePreview()
   const [spoken, setSpoken] = useState(false)
@@ -13146,12 +13232,33 @@ export function GuideOverlay({
   const talking = say && !spoken
   const mood = moodIn ?? (talking ? 'speaking' : 'quiet')
   const drag = useDrag()
+  const style = useFlowOption('kyc-live', GUIDE_STYLE_OPTION, 'card') as GuideStyle
+  const circle = Number(useFlowOption('kyc-live', GUIDE_CIRCLE_OPTION, '80'))
+  // Circle: which half of the page it's on decides the side his line hangs from (it reads towards the middle).
+  const dock = useRef<HTMLDivElement>(null)
+  const [side, setSide] = useState<'left' | 'right'>('right')
+  useLayoutEffect(() => {
+    const d = dock.current
+    const page = d?.offsetParent as HTMLElement | null
+    if (!d || !page || style !== 'circle') return
+    const centre = d.offsetLeft + d.offsetWidth - circle / 2 + drag.at.x
+    setSide(centre < page.clientWidth / 2 ? 'left' : 'right')
+  }, [drag.at.x, circle, style])
   return (
     <LivePage>
       {children}
-      {!hidden && (
-        <div className={styles.dock} style={{ bottom, transform: `translate(${drag.at.x}px, ${drag.at.y}px)` }} {...drag.handlers}>
-          {talking ? (
+      {(!hidden || ghost) && (
+        <div
+          ref={dock}
+          className={styles.dock}
+          data-ghost={ghost || undefined}
+          aria-hidden={ghost || undefined}
+          style={{ bottom, transform: `translate(${drag.at.x}px, ${drag.at.y}px)` }}
+          {...(ghost ? {} : drag.handlers)}
+        >
+          {style === 'circle' ? (
+            <GuideCircle size={circle} side={side} mood={mood} say={talking || ghost ? say : undefined} actions={talking ? actions : undefined} dragged={drag.moved} />
+          ) : talking || ghost ? (
             <div className={styles.card} role="status">
               <GuideVideo mood={mood} onClick={onTap && (() => !drag.moved() && onTap())} />
               <div className={styles.cardText}>
@@ -13170,6 +13277,56 @@ export function GuideOverlay({
 }
 
 /**
+ * Version 2 (flow setting "Guide style: Circle", 16 Dec, the user): his video in a circle (size from "Circle size"), his
+ * line attached under it, hanging towards the middle of the page from the circle's side. Drag it anywhere; a tap pauses /
+ * plays him (the video and his voice).
+ */
+function GuideCircle({ size, side, mood, say, actions, dragged }: { size: number; side: 'left' | 'right'; mood: GuideMood; say?: ReactNode; actions?: ReactNode; dragged: () => boolean }) {
+  const video = useRef<HTMLVideoElement>(null)
+  const [paused, setPaused] = useState(false)
+  const toggle = () => {
+    if (dragged()) return
+    const next = !paused
+    setPaused(next)
+    if (next) { video.current?.pause(); pauseVoice() } else { video.current?.play().catch(() => {}); resumeVoice() }
+  }
+  return (
+    <div className={styles.circleWrap} data-side={side} style={{ '--circle': `${size}px` } as CSSProperties}>
+      <div className={styles.circleHolder}>
+      <button
+        type="button"
+        data-guide-target=""
+        className={styles.circle}
+        data-mood={mood}
+        aria-pressed={paused}
+        aria-label={paused ? t('v2.circle.play', { name: guide.name }) : t('v2.circle.pause', { name: guide.name })}
+        onClick={toggle}
+      >
+        <video ref={video} className={styles.photo} src={guide.video} poster={guide.poster} autoPlay muted loop playsInline aria-hidden />
+        {paused && (
+          <span className={styles.circlePlay} aria-hidden="true">
+            <svg width={24} height={24} viewBox="0 0 24 24"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z" fill="currentColor" /></svg>
+          </span>
+        )}
+      </button>
+        {/* His name on the circle's bottom edge (16 Dec, the user). */}
+        <span className={styles.circleName} aria-hidden="true"><LiveText variant="labelSmall" weight={700} color="app:white" as="span">{guide.first}</LiveText></span>
+        <span className={[styles.videoBadge, styles.circleBadge].join(' ')} data-mood={mood} aria-hidden="true">
+          <svg width={12} height={12} viewBox="0 0 24 24"><path d={BADGE_ICON[mood]} fill="currentColor" /></svg>
+        </span>
+      </div>
+      {say && (
+        <div className={styles.circleText} role="status">
+          <LiveText variant="labelSmall" weight={700} color="grey-text">{guide.name}</LiveText>
+          <LiveText variant="bodyMedium">{say}</LiveText>
+          {actions && <div className={styles.actions} data-no-drag="">{actions}</div>}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/**
  * Drag the guide anywhere on the page (15 Dec, the user), like a picture-in-picture video. Kept inside the screen; the
  * place is remembered for the next screens. A press that moves under 6 px is still a tap.
  */
@@ -13182,8 +13339,11 @@ function useDrag() {
     if ((e.target as HTMLElement).closest('a, [data-no-drag]')) return
     start.current = { px: e.clientX, py: e.clientY, x: at.x, y: at.y, moved: false }
     movedLast.current = false
-    // Hold the pointer on the card from the press, so a fast drag that leaves it keeps moving it.
-    ;(e.currentTarget.firstElementChild as HTMLElement | null)?.setPointerCapture(e.pointerId)
+    // Hold the pointer from the press, so a fast drag that leaves it keeps moving it. On the button pressed (his circle or
+    // tile) when there is one: held on the wrapper, the release made the click land on the wrapper and a tap never reached
+    // the button (16 Dec, the user: "on click it should play/pause").
+    const held = (e.target as HTMLElement).closest('button') ?? (e.currentTarget.firstElementChild as HTMLElement | null)
+    held?.setPointerCapture(e.pointerId)
   }
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const s = start.current
@@ -13488,14 +13648,14 @@ export function EsignStoppedSheet({ onPick, onRetry }: { onPick?: () => void; on
 ### `src/flows/kyc-live/v2/Pitch.module.css`
 
 ```css
-/* V2 · 1.3 the pitch video: full screen, then on "1" it shrinks into the bubble (50, white ring) 16 from the right, just
-   above the page's footer. One motion, no cut. Live palette only. */
+/* V2 · 1.3 the pitch video: full screen, then on "1" it shrinks straight into the guide's spot on the PAN page — the box
+   Pitch measured (--to-*): the card's video tile or the circle. One motion, no cut. Live palette only. */
 .pitch { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .pitch > * { pointer-events: auto; }
 .video {
   position: absolute;
-  right: 0;
-  bottom: 0;
+  left: 0;
+  top: 0;
   width: 100%;
   height: 100%;
   box-sizing: border-box;
@@ -13506,16 +13666,17 @@ export function EsignStoppedSheet({ onPick, onRetry }: { onPick?: () => void; on
   border: 0 solid var(--app-white);
   border-radius: 0;
   overflow: hidden;
-  transition: width 700ms ease, height 700ms ease, right 700ms ease, bottom 700ms ease, border-radius 700ms ease, border-width 700ms ease, box-shadow 700ms ease;
+  transition: width 700ms ease, height 700ms ease, left 700ms ease, top 700ms ease, border-radius 700ms ease, border-width 700ms ease, box-shadow 700ms ease;
 }
 .videoPhoto { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
 .pitch[data-phase='shrink'] .video {
-  width: 50px;
-  height: 50px;
-  right: 16px;
-  bottom: var(--guide-bottom);
-  border-width: 4px;
-  border-radius: 50%;
+  /* Fallback (nothing measured): the card's tile, 72 × 96, 25 from the left, just above the footer. */
+  left: var(--to-x, 25px);
+  top: var(--to-y, calc(100% - var(--guide-bottom) - 105px));
+  width: var(--to-w, 72px);
+  height: var(--to-h, 96px);
+  border-width: var(--to-border, 0px);
+  border-radius: var(--to-r, 12px);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
 }
 .top, .bottom { position: absolute; left: 0; right: 0; display: flex; padding: 16px; transition: opacity 300ms ease; }
@@ -13540,9 +13701,11 @@ export function EsignStoppedSheet({ onPick, onRetry }: { onPick?: () => void; on
 
 ```tsx
 // V2 · 1.3 "KYC starts in 3, 2, 1": the end of the influencer's pitch video, played over the live app's own 3-2-1 moment.
-// On "1" his video shrinks into the corner bubble while the PAN page is already under it: one motion, no cut. The video never
-// ends; it turns into the guide. Live kit only.
-import { useEffect, useState, type CSSProperties } from 'react'
+// On "1" his video shrinks straight into the spot where the guide will sit on the PAN page (the card's video tile, or the
+// circle — flow setting "Guide style"), with the PAN page already under it: one motion, no cut, no stop in a shape it
+// won't keep (16 Dec, the user: it went to a circle first, then the card). The video never ends; it turns into the guide.
+// Live kit only.
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { usePreview } from '../../../shared/prototype'
 import { LiveText } from '../components/Live'
 import { t } from '../copy'
@@ -13559,16 +13722,36 @@ export function Pitch({ onDone, onPhase, bottom = ABOVE_FOOTER }: { onDone?: () 
   const { interactive } = usePreview()
   const lead = useVoiceLang() === 'hi' ? 6500 : 5500 // his line (Microsoft neural voice, deeper): ≈ 6.2 s Hindi, 5.2 s English
   const [phase, setPhase] = useState<PitchPhase>(interactive ? 'pitch' : 3)
+  const root = useRef<HTMLDivElement>(null)
+  const [target, setTarget] = useState<CSSProperties>({})
+  /** Where the guide will sit: the invisible guide laid out on the page under the video (GuideOverlay ghost). */
+  const measure = () => {
+    const el = root.current
+    const spot = el?.parentElement?.querySelector<HTMLElement>('[data-guide-target]')
+    if (!el || !spot) return
+    const box = el.getBoundingClientRect()
+    const r = spot.getBoundingClientRect()
+    const scale = box.width / (el.offsetWidth || 1) || 1 // the preview may zoom the phone
+    const cs = getComputedStyle(spot)
+    setTarget({
+      '--to-x': `${(r.left - box.left) / scale}px`,
+      '--to-y': `${(r.top - box.top) / scale}px`,
+      '--to-w': `${r.width / scale}px`,
+      '--to-h': `${r.height / scale}px`,
+      '--to-r': cs.borderRadius,
+      '--to-border': cs.borderTopWidth,
+    } as CSSProperties)
+  }
   useEffect(() => {
     if (!interactive) return
-    const timers = timeline(lead).map(([p, ms]) => window.setTimeout(() => { setPhase(p); onPhase?.(p) }, ms))
+    const timers = timeline(lead).map(([p, ms]) => window.setTimeout(() => { if (p === 'shrink') measure(); setPhase(p); onPhase?.(p) }, ms))
     timers.push(window.setTimeout(() => onDone?.(), doneMs(lead)))
     return () => timers.forEach(window.clearTimeout)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [interactive])
   const count = typeof phase === 'number' ? phase : null
   return (
-    <div className={styles.pitch} data-phase={phase} style={{ '--guide-bottom': `${bottom}px` } as CSSProperties} role="img" aria-label={t('v2.pitch.label', { name: guide.name })}>
+    <div ref={root} className={styles.pitch} data-phase={phase} style={{ '--guide-bottom': `${bottom}px`, ...target } as CSSProperties} role="img" aria-label={t('v2.pitch.label', { name: guide.name })}>
       {/* His video. Placeholder: his still photo. */}
       <div className={styles.video}>
         <video className={styles.videoPhoto} src={guide.video} poster={guide.poster} autoPlay muted loop playsInline aria-hidden />
@@ -13638,6 +13821,10 @@ export function Say({ k, vars }: { k: string; vars?: Record<string, string | num
   }, [interactive, lang, name])
   return <>{lang === 'hi' ? t(`v2.hi.${name}`, vars) : t(k, vars)}</>
 }
+
+/** Pause / play the line that's playing (tapping his circle pauses him, 16 Dec). */
+export function pauseVoice() { playing?.pause() }
+export function resumeVoice() { playing?.play().catch(() => {}) }
 ```
 
 ### `src/flows/kyc-live/v2/Waiting.module.css`
@@ -13751,6 +13938,16 @@ export const esignStops = ['otp', 'selfie', 'other'] as const
 /** Height of the KYC footer bar (14 + 54 button + 16): the bubble sits this far + 12 above the bottom of the screen. */
 export const FOOTER = 84
 export const ABOVE_FOOTER = FOOTER + 12
+
+/**
+ * How he sits on the page (flow settings "Guide style" and "Circle size", 16 Dec, the user, to test both):
+ * card — his video tile in a card with his line beside it (15 Dec); circle — his video in a circle you can drag, his line
+ * attached under it on the circle's side, a tap pauses / plays him.
+ */
+export const GUIDE_STYLE_OPTION = 'guideStyle'
+export const GUIDE_CIRCLE_OPTION = 'guideCircle'
+export type GuideStyle = 'card' | 'circle'
+export const GUIDE_CIRCLE_SIZES = ['64', '80', '96', '120'] as const
 ```
 
 ### `src/flows/kyc-live/v2/guide-face.jpg`
@@ -24929,6 +25126,7 @@ import type { PointerEvent, ReactNode } from 'react'
 import { Icon } from '@l3/components/Icon'
 import { Stack } from '@l3/components/Stack'
 import { msBackspace } from '@l3/icons/material'
+import { Reveal } from './Reveal'
 import styles from './AmountEntry.module.css'
 
 /**
@@ -24964,7 +25162,9 @@ export function AmountEntry({ amount, currency, error = false, below, chips, siz
           {empty ? '0' : groupDigits(amount, currency)}
           <span className={styles.caret} aria-hidden="true" />
         </p>
-        {below && <div className={styles.below} data-error={error || undefined}>{below}</div>}
+        {/* The line under the amount (a limit, an error) grows into place rather than pushing the chips down in one jump
+            (16 Dec, the user). */}
+        <Reveal show={!!below} space="08" align="center"><div className={styles.below} data-error={error || undefined}>{below}</div></Reveal>
       </Stack>
       {chips}
     </Stack>
@@ -25033,5 +25233,133 @@ function groupDigits(value: string, currency: '₹' | '$') {
   const [whole, fraction] = value.split('.')
   const grouped = Number(whole || 0).toLocaleString(currency === '₹' ? 'en-IN' : 'en-US')
   return fraction === undefined ? grouped : `${grouped}.${fraction}`
+}
+```
+
+### `src/shared/ui/Reveal.module.css`
+
+```css
+/* Reveal (Reveal.tsx): the space grows with --l3-motion-duration-medium; the content fades and drops 8 into place. */
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  align-self: stretch;
+  min-width: 0;
+  margin-top: calc(-1 * var(--reveal-space));
+  opacity: 0;
+  transform: translateY(calc(-1 * var(--l3-spacing-08)));
+  transition:
+    grid-template-rows var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    margin-top var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    opacity var(--l3-motion-duration-short) var(--l3-motion-easing-standard),
+    transform var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+.reveal[data-open] {
+  grid-template-rows: 1fr;
+  margin-top: 0;
+  opacity: 1;
+  transform: none;
+}
+/* Content first, then the space: on the way in the fade trails the growth a little, on the way out it leads. */
+.reveal[data-open] { transition-delay: 0s, 0s, 60ms, 0s; }
+
+.inner {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.reveal[data-align="center"] .inner { align-items: center; }
+.reveal[data-settled] .inner { overflow: visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { transition: opacity var(--l3-motion-duration-short) linear; transform: none; }
+}
+```
+
+### `src/shared/ui/Reveal.tsx`
+
+```tsx
+// Reveal: something that appears or leaves because of a tap or a value (an error, a note, a card, a field) makes room
+// for itself instead of popping in (27 Nov, user: "it should be animated, like maybe it's sliding down or making space
+// for itself, so that it don't feel random. Same for appearance and disappearance").
+//
+// Opening: the space grows (height 0 → its own height) while the content fades in and drops 8 into place. Closing: the
+// reverse, then it unmounts. What's on screen when the page first draws doesn't animate.
+//
+// Inside a Stack, pass the Stack's gap as `space`: a closed Reveal also takes back the gap in front of it, so the
+// layout moves as one smooth step rather than a jump of the gap and then a slide. L3 has no reveal / collapse
+// component (L3 gap); the motion uses L3's motion tokens.
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import styles from './Reveal.module.css'
+
+type Space = '00' | '04' | '08' | '12' | '16' | '20' | '24'
+
+const CLOSE_MS = 300 // --l3-motion-duration-medium (250) + a frame or two, then unmount
+
+export function Reveal({ show, appear = false, space = '00', align = 'stretch', className, children }: {
+  /** Shown or not. Changing it animates; the first render doesn't. */
+  show: boolean
+  /** Animate in on mount too (something added to a list, e.g. a new order card). */
+  appear?: boolean
+  /** The gap of the Stack it sits in, taken back while closed. */
+  space?: Space
+  /** How the content sits across: like the Stack around it (centred or full width). */
+  align?: 'center' | 'stretch'
+  className?: string
+  children: ReactNode
+}) {
+  const [mounted, setMounted] = useState(show)
+  const [open, setOpen] = useState(show && !appear)
+  const [settled, setSettled] = useState(show) // open and done: no clipping (focus rings, raised shadows)
+  // While closing, keep drawing what was there (the condition is already false, so `children` may be empty).
+  const last = useRef(children)
+  if (show) last.current = children
+
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    setSettled(false)
+    if (show) setMounted(true)
+    else setOpen(false)
+  }, [show])
+  // Opening: the closed state is drawn first (reading the height makes the browser compute it), then it opens, so
+  // the open state transitions from it. No requestAnimationFrame: it doesn't run in a background tab.
+  useLayoutEffect(() => {
+    if (show && mounted && !open && ref.current) {
+      void ref.current.offsetHeight
+      setOpen(true)
+    }
+  }, [show, mounted, open])
+
+  useEffect(() => {
+    if (!mounted) return undefined
+    if (show && open) {
+      const t = window.setTimeout(() => setSettled(true), CLOSE_MS)
+      return () => window.clearTimeout(t)
+    }
+    if (!show) {
+      const t = window.setTimeout(() => setMounted(false), CLOSE_MS)
+      return () => window.clearTimeout(t)
+    }
+    return undefined
+  }, [show, open, mounted])
+
+  if (!mounted) return null
+  return (
+    <div
+      ref={ref}
+      className={[styles.reveal, className].filter(Boolean).join(' ')}
+      data-open={open || undefined}
+      data-settled={settled || undefined}
+      data-align={align}
+      aria-hidden={!show || undefined}
+      inert={!show || undefined}
+      style={{ '--reveal-space': `var(--l3-spacing-${space})` } as CSSProperties}
+    >
+      <div className={styles.inner}>{show ? children : last.current}</div>
+    </div>
+  )
 }
 ```

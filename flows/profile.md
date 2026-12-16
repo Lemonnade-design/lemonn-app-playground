@@ -144,6 +144,7 @@ platform's string table (Flutter ARB, iOS Localizable.strings).
 - 2026-10-23 — A/B: version B of the theme control — an Appearance card that opens a sheet (radio rows + Save preference).
 - 2026-10-23 — the Theme card is called Appearance (both A/B versions).
 - 2026-10-23 — version A: tapping anywhere on the Appearance card moves the toggle to the next option (Light → Dark → Auto).
+- 16 Dec: Settings B: opening the Appearance sheet no longer slides a new page in (profile-05/06 grouped as one page).
 
 
 ## Source — this flow
@@ -424,12 +425,12 @@ export const profile: Flow = {
       render: (go) => <Settings saveFailed onBack={() => go('profile-01')} />,
     },
     {
-      id: 'profile-05', section: 'settings-b', name: 'Settings B · Appearance row', figma: '',
+      id: 'profile-05', group: 'settings-b-appearance', section: 'settings-b', name: 'Settings B · Appearance row', figma: '',
       note: 'A/B version B (Zomato-style): Appearance shows the current theme; tapping it opens the Appearance sheet.',
       render: (go) => <Settings themeUI="sheet" onAppearance={() => go('profile-06')} onBack={() => go('profile-01')} />,
     },
     {
-      id: 'profile-06', section: 'settings-b', name: 'Settings B · Appearance sheet', figma: '',
+      id: 'profile-06', group: 'settings-b-appearance', section: 'settings-b', name: 'Settings B · Appearance sheet', figma: '',
       note: 'Light theme / Dark theme / Use device theme as radio rows; Save preference applies it.',
       render: (go) => <Settings themeUI="sheet" appearanceOpen onAppearanceClose={() => go('profile-05')} onBack={() => go('profile-01')} />,
     },
