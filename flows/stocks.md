@@ -1005,6 +1005,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-11-19 — V19 US tab: the one shortcuts card (as IND): Boosted ETFs · Themes · Fractional over ETFs · Analyst picks · Watchlist · Referral, icons in the US blue-to-black gradient.
 - 16 Dec: Holdings hero on the welcome's product shot (shared/productShot): the amount masked (₹24 XX XX), no return pill.
 - 16 Dec: stocks-53 Home · reward takeover · returning user: the stamp takeover for a user back after a week or two, same offer, its own copy (Welcome back reward · We missed you · Welcome back, free brokerage is on us).
+- 16 Dec: stocks-53 (returning user) only: confetti (components/RewardConfetti) fires from behind the ticket as the stamp lands, simulated with real physics: a fast upward burst that air drag stops within a fraction of a second, then gravity with a slow terminal fall, paper flutter (side-to-side sway, flipping over) and spin that slows down; 56 pieces (rectangles, strips, dots), 2.2–3.2 s. None on stocks-12; none with reduced motion.
 
 
 ## Source — this flow
@@ -28847,6 +28848,7 @@ import { msClose, msPercentDiscountFill } from '@l3/icons/material'
 import { formatInr } from '../../../shared/money'
 import { freeBrokerageFor, freeOrdersFor, offerDefault } from '../../../shared/data/brokerageOffer'
 import { useCountUp } from './useCountUp'
+import { RewardConfetti } from './RewardConfetti'
 import { t } from '../copy'
 import type { RewardCardStyle } from './rewardCardStyle'
 import styles from './DepositRewardStamp.module.css'
@@ -28856,6 +28858,7 @@ const CLOSE_MS = 260
 /** When the stamp hits (ms after opening): the shake, the burst, the count-up. Keep in step with --reveal in the CSS. */
 const REVEAL_MS = 560
 const TITLE_ID = 'deposit-reward-stamp-title'
+
 
 export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold', returning = false }: {
   /** Green, green with depth, or gold (Home → Reward card style), as V5. */
@@ -28892,6 +28895,8 @@ export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold', retur
           <span className={styles.flash} aria-hidden="true" />
           <span className={styles.ring} aria-hidden="true" />
           <span className={styles.ring} data-late aria-hidden="true" />
+          {/* Returning user only (16 Dec, the user): confetti bursts out from behind the ticket as it lands. */}
+          {returning && <RewardConfetti delay={REVEAL_MS} />}
           <div className={styles.float}>
             <div className={styles.cardWrap}>
               <div className={styles.card} data-replay /* tap: play again (Home) */>
@@ -33499,6 +33504,140 @@ export function ProductRowF1({ items, fill = false, onProduct }: { items: Produc
           )}
         </div>
       ))}
+    </div>
+  )
+}
+```
+
+### `src/flows/stocks/components/RewardConfetti.module.css`
+
+```css
+/* RewardConfetti: the pieces sit on the ticket's centre; RewardConfetti.tsx moves them (Web Animations). */
+.confetti {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  perspective: 600px; /* the paper turning over (rotateX) reads as 3D */
+}
+
+.piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--l3-spacing-08);
+  height: var(--l3-spacing-12);
+  margin: calc(-1 * var(--l3-spacing-06)) 0 0 calc(-1 * var(--l3-spacing-04));
+  border-radius: var(--l3-radius-02);
+  background: var(--app-gold-fx);
+  opacity: 0;
+  will-change: transform, opacity;
+  backface-visibility: visible;
+}
+.piece[data-shape='strip'] { width: var(--l3-spacing-04); height: var(--l3-spacing-16); margin: calc(-1 * var(--l3-spacing-08)) 0 0 calc(-1 * var(--l3-spacing-02)); }
+.piece[data-shape='dot'] { width: var(--l3-spacing-06); height: var(--l3-spacing-06); margin: calc(var(--l3-spacing-06) / -2) 0 0 calc(var(--l3-spacing-06) / -2); border-radius: var(--l3-radius-full); }
+.piece[data-colour='green'] { background: var(--l3-surface-accent-success-default); }
+.piece[data-colour='light'] { background: var(--app-gold-edge); }
+```
+
+### `src/flows/stocks/components/RewardConfetti.tsx`
+
+```tsx
+/**
+ * Confetti for the returning user's reward stamp (16 Dec, the user: "improve the physics, feels unreal").
+ *
+ * Each piece is a small paper shape fired from behind the ticket. Its path is simulated, then played with the Web
+ * Animations API (no React re-renders while it plays):
+ *  - launch: a fast burst out and up, in a wide cone, from anywhere across the ticket;
+ *  - air drag: paper slows down hard, so the burst stops within a fraction of a second;
+ *  - gravity: then it falls, and drag holds it at a slow terminal speed (paper doesn't drop like a stone);
+ *  - flutter: falling paper sways side to side and flips over (rotateX), each piece at its own rhythm;
+ *  - spin: it spins fast on the burst and slows with the drag.
+ * It fades out over the last part. Reduced motion: none.
+ * FLAG: hand-made (no L3 celebration).
+ */
+import { useEffect, useRef } from 'react'
+import styles from './RewardConfetti.module.css'
+
+const COUNT = 56
+const STEP = 1 / 60 // simulation step, s
+const SAMPLE = 3 // a keyframe every 3 steps (20 a second)
+const GRAVITY = 1400 // px/s²
+const DRAG = 3.2 // 1/s: terminal fall ≈ GRAVITY / DRAG ≈ 440 px/s, lighter pieces float more
+
+type Shape = 'rect' | 'strip' | 'dot'
+type Colour = 'gold' | 'green' | 'light'
+type Piece = { shape: Shape; colour: Colour; size: number }
+
+const rand = (min: number, max: number) => min + Math.random() * (max - min)
+
+/** One piece's path as keyframes, plus how long it plays. */
+function simulate(): { frames: Keyframe[]; duration: number } {
+  // From anywhere across the ticket (it hides them until they clear its edges).
+  let x = rand(-110, 110)
+  let y = rand(-50, 50)
+  // A wide upward cone: mostly up and out, some sideways.
+  const angle = rand(-165, -15) * (Math.PI / 180)
+  const speed = rand(700, 1500)
+  let vx = Math.cos(angle) * speed + x * 2 // the ones from the sides go further out
+  let vy = Math.sin(angle) * speed
+  let spin = rand(-900, 900) // deg/s
+  let rot = rand(0, 360)
+  const flipRate = rand(300, 700) * (Math.random() < 0.5 ? -1 : 1) // deg/s, the paper turning over
+  const swayRate = rand(4, 8) // rad/s
+  const swayAmp = rand(40, 110) // px/s
+  const phase = rand(0, Math.PI * 2)
+  const drag = DRAG * rand(0.8, 1.35) // some pieces catch more air
+  const life = rand(2.2, 3.2) // s
+
+  const frames: Keyframe[] = []
+  const steps = Math.round(life / STEP)
+  for (let i = 0; i <= steps; i++) {
+    const t = i * STEP
+    if (i % SAMPLE === 0 || i === steps) {
+      const fade = t / life
+      frames.push({
+        offset: i / steps,
+        transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(0)}deg) rotateX(${(t * flipRate).toFixed(0)}deg)`,
+        opacity: fade < 0.04 ? fade / 0.04 : fade > 0.7 ? Math.max(0, 1 - (fade - 0.7) / 0.3) : 1,
+      })
+    }
+    // Drag slows both ways; gravity pulls down; the sway only shows once the burst has slowed (it scales with how
+    // slowly the piece is moving, as falling paper catches the air).
+    const slow = Math.max(0, 1 - Math.hypot(vx, vy) / 600)
+    vx += (-drag * vx + Math.sin(t * swayRate + phase) * swayAmp * swayRate * slow) * STEP
+    vy += (GRAVITY - drag * vy) * STEP
+    x += vx * STEP
+    y += vy * STEP
+    spin *= 1 - 1.5 * STEP
+    rot += spin * STEP
+  }
+  return { frames, duration: life * 1000 }
+}
+
+const PIECES: Piece[] = Array.from({ length: COUNT }, (_, i) => ({
+  shape: (['rect', 'rect', 'strip', 'dot'] as const)[i % 4],
+  colour: (['gold', 'green', 'light', 'gold', 'green'] as const)[i % 5],
+  size: [0.8, 1, 1.2, 1][i % 4 === 3 ? 1 : i % 3],
+}))
+
+export function RewardConfetti({ delay }: { /** ms before it fires (the stamp's hit). */ delay: number }) {
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = box.current
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const running = [...el.children].map((child, i) => {
+      const { frames, duration } = simulate()
+      // A ragged start: a few pieces go a beat after the rest, as from a real burst.
+      return (child as HTMLElement).animate(frames, { duration, delay: delay + (i % 7) * 14 + rand(0, 40), easing: 'linear', fill: 'both' })
+    })
+    return () => running.forEach((a) => a.cancel())
+  }, [delay])
+  return (
+    <div ref={box} className={styles.confetti} aria-hidden="true">
+      {PIECES.map((p, i) => <span key={i} className={styles.piece} data-shape={p.shape} data-colour={p.colour} style={{ scale: p.size }} />)}
     </div>
   )
 }

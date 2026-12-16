@@ -501,6 +501,8 @@
     "src/flows/stocks/components/Overview.tsx",
     "src/flows/stocks/components/ProductRowF1.module.css",
     "src/flows/stocks/components/ProductRowF1.tsx",
+    "src/flows/stocks/components/RewardConfetti.module.css",
+    "src/flows/stocks/components/RewardConfetti.tsx",
     "src/flows/stocks/components/ShortcutArt.tsx",
     "src/flows/stocks/components/StartInvestingCard.module.css",
     "src/flows/stocks/components/StartInvestingCard.tsx",
