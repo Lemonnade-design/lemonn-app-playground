@@ -1055,6 +1055,10 @@ export const otherBank: LinkedBank = { id: 'sbi', bank: 'State Bank of India', a
 
 /** The instant-balance offer (₹, for intraday, MTF and F&O): Profile's row and the Indian wallet's card show it. */
 export const INSTANT_BALANCE = 149
+/** All pledged (User status → Stock pledge): the collateral the pledged holdings give (prod collateralBalance, sample). */
+export const PLEDGED_BALANCE = 18_450.6
+/** Open MTF positions (User status → Open MTF positions): what Lemonn funds (prod totalLeverage, sample). */
+export const MTF_FUNDED = 1_24_500
 ```
 
 ### `src/shared/data/wallet.ts`
@@ -1711,6 +1715,8 @@ const INR_SCREENS = ['stocks-01', 'stocks-12', 'fno-01', 'fno-08', 'fno-15', 'fn
 const DEPOSIT_SCREENS = Array.from({ length: 40 }, (_, i) => `deposit-${String(i + 1).padStart(2, '0')}`)
 
 /** The app-level user status settings. */
+const STOCK_PAGE_SCREENS = ['stocks-32', 'stocks-33', 'stocks-34', 'stocks-50', 'stocks-51']
+
 export const userStatusOptions: FlowOption[] = [
   {
     // Where the Lemonn KYC is, under "Not active · KYC pending" (4 Dec, the user: every KYC case on the home). Prod's
@@ -1815,6 +1821,41 @@ export const userStatusOptions: FlowOption[] = [
     ],
     default: 'active',
     floatOn: FNO_HOME_SCREENS,
+  },
+  {
+    // MTF (Margin Trading) activation, after the Lemonn KYC (16 Dec, the user: missed cases; prod MtfKycStatus). Not
+    // active: the stock page shows prod's MTF card (AssetPageMtfActivationCard) — Not started asks to activate, In
+    // progress says it takes a working day. On hold reads as Active there (prod hides the card for both).
+    id: 'mtf',
+    group: 'Indian stocks',
+    label: 'MTF',
+    picker: 'dropdown',
+    values: [{ value: 'active', label: 'Active' }, { value: 'notStarted', label: 'Not started' }, { value: 'inProgress', label: 'In progress' }],
+    default: 'active',
+    floatOn: [...STOCK_PAGE_SCREENS, 'us-stocks-53'],
+  },
+  {
+    // Open MTF positions (prod MtfSummaryCardWidget, totalLeverage > 0): the INR wallet shows "MTF Summary · ₹X funded
+    // by Lemonn" under the instant-balance card.
+    id: 'mtfFunded',
+    group: 'Indian stocks',
+    label: 'Open MTF positions',
+    picker: 'toggle',
+    values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }],
+    default: 'off',
+    showIf: { mtf: ['active'] },
+    floatOn: ['us-stocks-53'],
+  },
+  {
+    // Stock pledge (prod PledgeEntryPoint on the wallet): stocks that can be pledged → "Get ₹X instant balance"; all
+    // pledged → "Pledge Balance : ₹X · Manage your pledged holdings"; none that can be (or no holdings) → no card.
+    id: 'pledge',
+    group: 'Indian stocks',
+    label: 'Stock pledge',
+    picker: 'dropdown',
+    values: [{ value: 'some', label: 'Stocks to pledge' }, { value: 'pledged', label: 'All pledged' }, { value: 'none', label: 'Nothing to pledge' }],
+    default: 'some',
+    floatOn: ['us-stocks-53'],
   },
   {
     // Bank accounts linked to Lemonn (KYC adds the first). None = the add-money screens ask for one first.
@@ -1974,6 +2015,14 @@ export function useReturnOffer() {
 
 /** Marks the first deposit as landed (Money added, from the claim): the home then celebrates the credited waiver. */
 export const creditFirstDeposit = () => setFlowOption(USER_STATUS, 'inrMoney', option('inrMoney').default, 'credited')
+
+export type Mtf = 'active' | 'notStarted' | 'inProgress'
+/** MTF activation ("User status → MTF"); a user who hasn't finished the Lemonn KYC can't have it yet. */
+export const useMtf = () => useStatus('mtf') as Mtf
+/** Open MTF positions: the wallet's MTF Summary card. */
+export const useMtfFunded = () => { const mtf = useStatus('mtf'); const funded = useStatus('mtfFunded'); return mtf === 'active' && funded === 'on' }
+/** Stock pledge on the wallet: with no Indian holdings there is nothing to pledge. */
+export const usePledge = () => { const p = useStatus('pledge') as 'some' | 'pledged' | 'none'; const empty = useInPortfolioEmpty(); return empty ? 'none' : p }
 
 export type FnoKyc = 'active' | 'notStarted' | 'processing' | 'proofReceived' | 'failed' | 'reset'
 /** Where the user is with F&O / Commodities activation ("User status → F&O & Commodities"). */

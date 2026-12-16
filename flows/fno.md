@@ -24475,6 +24475,9 @@ export const marketCommodities: MarketCommodity[] = [
 //   exchange issue — as a note (blue), an error (red) or maintenance (honey). Dismissable; back on the next load.
 // - the app update bar (prod AppUpdateNudge, `flutter_in_app_update`): shown when the installed version is older than
 //   the version set in Firebase, on the pages it lists (Stocks home by default; F&O and MF home can be added).
+// - page notices (prod WarningWidget, the lemon card, `warnings` / `warningBannerSection` from each page's API): a
+//   title + message at the top of Add money, Withdraw, the INR wallet and the stock page (16 Dec, the user: missed in
+//   the redesign — "Payments delayed", "Withdrawals delayed", the stock page's "Market update").
 // In the prototype whoever tests picks them in User status → App messages; the text is sample data (the server's).
 import type { FlowOption } from '../flows/types'
 import { useFlowOption } from './prototype'
@@ -24488,6 +24491,22 @@ export const MARKET_NOTE_TEXT: Record<Exclude<MarketNoteType, 'off'>, string> = 
   error: 'NSE is facing a technical issue. Orders may take longer than usual to update.',
   maintenance: 'Scheduled maintenance tonight from 11:45 PM to 1:00 AM. Trading will be unavailable.',
 }
+
+/** A page notice: prod's WarningBannerState (title, message, type NOTE / ERROR / MAINTENANCE; the stock page forces
+ *  ASSET). The type picks the L3 tint: note = discover (blue), error = danger (red), maintenance = warning (honey). */
+export type PageNotice = { kind: Exclude<MarketNoteType, 'off'>; title: string; message: string }
+
+/** Sample notices, as the server sends them (prod's text, the live app, 16 Dec). */
+export const PAGE_NOTICES = {
+  payments: { kind: 'maintenance', title: 'Payments delayed', message: 'Deposits may take longer than usual today.' },
+  withdrawals: { kind: 'maintenance', title: 'Withdrawals delayed', message: 'Withdrawals may take longer than usual today.' },
+  marketUpdate: { kind: 'note', title: 'Market update', message: 'CRUDEOILM and CRUDEOIL options expiring today can be traded till 11:30 PM, post which new positions will be blocked' },
+  // Prod's own banner (not the API's): a stock listed today, before 10 AM (showNewlyListedStockMessage). Prod's title is "Note:"; the message is prod's.
+  newlyListed: { kind: 'note', title: 'Listed today', message: 'This stock has listed today. Trading will begin at 10:00 AM' },
+} satisfies Record<string, PageNotice>
+
+const WALLET_PAGES = ['deposit-01', 'deposit-09', 'us-stocks-53', 'us-stocks-112']
+const STOCK_PAGE = ['stocks-32', 'stocks-33', 'stocks-34', 'stocks-50', 'stocks-51']
 
 const FNO_HOME = ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'fno-08', 'fno-09', 'fno-126']
 const STOCKS_HOME = ['stocks-01', 'stocks-02', 'stocks-03', 'stocks-04', 'stocks-05', 'stocks-06', 'stocks-07', 'stocks-09', 'stocks-10', 'stocks-11', 'stocks-13', 'stocks-14', 'stocks-15', 'stocks-16', 'stocks-17', 'stocks-18', 'stocks-19', 'stocks-20', 'stocks-21', 'stocks-22']
@@ -24546,6 +24565,27 @@ export const appMessageOptions: FlowOption[] = [
     floatOn: FNO_HOME,
   },
   {
+    // Prod: the deposit, withdraw and wallet APIs each send their own `warnings`; the wallet shows whichever it gets,
+    // above Add money / Withdraw. Payments → Add money + the wallet; Withdrawals → Withdraw + the wallet.
+    id: 'walletNotice',
+    group: 'App messages',
+    label: 'Wallet notice (Add money, Withdraw, wallet)',
+    picker: 'dropdown',
+    values: [{ value: 'off', label: 'None' }, { value: 'payments', label: 'Payments delayed' }, { value: 'withdrawals', label: 'Withdrawals delayed' }],
+    default: 'off',
+    floatOn: WALLET_PAGES,
+  },
+  {
+    // Prod stock page, top of Overview: the API's warningBannerSection ("Market update") or prod's own newly-listed note.
+    id: 'stockNotice',
+    group: 'App messages',
+    label: 'Stock page notice',
+    picker: 'dropdown',
+    values: [{ value: 'off', label: 'None' }, { value: 'marketUpdate', label: 'Market update' }, { value: 'newlyListed', label: 'Listed today' }],
+    default: 'off',
+    floatOn: STOCK_PAGE,
+  },
+  {
     id: 'appUpdate',
     group: 'App messages',
     label: 'App update available',
@@ -24562,6 +24602,19 @@ export const useMarketNoteAt = () => useFlowOption(USER_STATUS, 'marketNoteAt', 
 export const useNomineeTip = () => useFlowOption(USER_STATUS, 'nomineeTip', option('nomineeTip').default) as 'off' | 'auto' | 'stay'
 export const useDashTip = () => useFlowOption(USER_STATUS, 'dashTip', option('dashTip').default) as 'off' | 'first' | 'manage'
 export const useAppUpdate = () => useFlowOption(USER_STATUS, 'appUpdate', option('appUpdate').default) === 'on'
+
+/** The wallet notice for a page: Add money shows only "payments", Withdraw only "withdrawals", the wallet either. */
+export function useWalletNotice(page: 'wallet' | 'deposit' | 'withdraw'): PageNotice | null {
+  const kind = useFlowOption(USER_STATUS, 'walletNotice', option('walletNotice').default) as 'off' | 'payments' | 'withdrawals'
+  if (kind === 'off') return null
+  if (page === 'deposit' && kind !== 'payments') return null
+  if (page === 'withdraw' && kind !== 'withdrawals') return null
+  return PAGE_NOTICES[kind]
+}
+export function useStockNotice(): PageNotice | null {
+  const kind = useFlowOption(USER_STATUS, 'stockNotice', option('stockNotice').default) as 'off' | 'marketUpdate' | 'newlyListed'
+  return kind === 'off' ? null : PAGE_NOTICES[kind]
+}
 ```
 
 ### `src/shared/assets/kyc/benefit-brokerage.svg`
@@ -49394,6 +49447,10 @@ export const otherBank: LinkedBank = { id: 'sbi', bank: 'State Bank of India', a
 
 /** The instant-balance offer (₹, for intraday, MTF and F&O): Profile's row and the Indian wallet's card show it. */
 export const INSTANT_BALANCE = 149
+/** All pledged (User status → Stock pledge): the collateral the pledged holdings give (prod collateralBalance, sample). */
+export const PLEDGED_BALANCE = 18_450.6
+/** Open MTF positions (User status → Open MTF positions): what Lemonn funds (prod totalLeverage, sample). */
+export const MTF_FUNDED = 1_24_500
 ```
 
 ### `src/shared/data/wallet.ts`
@@ -51804,6 +51861,12 @@ export function emailSupport(subject: string) {
   font: inherit;
   cursor: pointer;
 }
+
+/* The market note's message in primary text, not L3's secondary (16 Dec, the user: "primary color"): it is the whole
+   message, with no heading above it. L3's own variable for the paragraph colour; doubled class to outrank .aerobar. */
+.noteText.noteText {
+  --ab-paragraph: var(--l3-content-primary);
+}
 ```
 
 ### `src/shared/ui/AppMessages.tsx`
@@ -51817,7 +51880,7 @@ import { Button } from '@l3/components/Button'
 import { Icon } from '@l3/components/Icon'
 import { Tooltip } from '@l3/components/Tooltip'
 import { msCampaign, msChevronRight, msClose, msConstruction, msError } from '@l3/icons/material'
-import { MARKET_NOTE_TEXT, useAppUpdate, useDashTip, useMarketNote, useMarketNoteAt, useNomineeTip } from '../appMessages'
+import { MARKET_NOTE_TEXT, type PageNotice, useAppUpdate, useDashTip, useMarketNote, useMarketNoteAt, useNomineeTip } from '../appMessages'
 import copy from './AppMessages.copy.json'
 import styles from './AppMessages.module.css'
 // Prod's store logos (assets/images/playstore_{light,dark}.png), as they are.
@@ -51848,12 +51911,26 @@ export function MarketNote({ at, className }: { at: 'top' | 'bottom' | 'below' |
   if (kind === 'off' || closed || place !== at) return null
   const look = LOOK[kind]
   const icon = <Icon icon={look.icon} size={20} />
-  if (at === 'top') return <Aerobar className={className} type={look.type} icon={icon} paragraph={MARKET_NOTE_TEXT[kind]} onDismiss={() => setClosed(true)} />
+  if (at === 'top') return <Aerobar className={[styles.noteText, className].filter(Boolean).join(' ')} type={look.type} icon={icon} paragraph={MARKET_NOTE_TEXT[kind]} onDismiss={() => setClosed(true)} />
   return (
     <div className={[styles.note, className].filter(Boolean).join(' ')}>
-      <Aerobar floating placement="inline" type={look.type} icon={icon} paragraph={MARKET_NOTE_TEXT[kind]} />
+      <Aerobar className={styles.noteText} floating placement="inline" type={look.type} icon={icon} paragraph={MARKET_NOTE_TEXT[kind]} />
       <Button size="sm" variant="ghost" className={styles.noteClose} iconLeft={<Icon icon={msClose} size={16} />} aria-label={copy['note.close']} onClick={() => setClosed(true)} />
     </div>
+  )
+}
+
+/**
+ * Prod's WarningWidget (the lemon card) in L3: a page notice from the server — heading + message — as the rounded inline
+ * Aerobar the market note uses (in content = rounded, no shadow), tinted by its type. No ✕ (prod has none): it stays
+ * while the server sends it. The lemon mascot goes: L3's icon slot carries the type's icon instead.
+ */
+export function PageNoticeCard({ notice, className }: { notice: PageNotice | null; className?: string }) {
+  if (!notice) return null
+  const look = LOOK[notice.kind]
+  return (
+    <Aerobar className={className} floating placement="inline" type={look.type} icon={<Icon icon={look.icon} size={20} />}
+      heading={notice.title} paragraph={notice.message} />
   )
 }
 
@@ -55694,6 +55771,8 @@ const INR_SCREENS = ['stocks-01', 'stocks-12', 'fno-01', 'fno-08', 'fno-15', 'fn
 const DEPOSIT_SCREENS = Array.from({ length: 40 }, (_, i) => `deposit-${String(i + 1).padStart(2, '0')}`)
 
 /** The app-level user status settings. */
+const STOCK_PAGE_SCREENS = ['stocks-32', 'stocks-33', 'stocks-34', 'stocks-50', 'stocks-51']
+
 export const userStatusOptions: FlowOption[] = [
   {
     // Where the Lemonn KYC is, under "Not active · KYC pending" (4 Dec, the user: every KYC case on the home). Prod's
@@ -55798,6 +55877,41 @@ export const userStatusOptions: FlowOption[] = [
     ],
     default: 'active',
     floatOn: FNO_HOME_SCREENS,
+  },
+  {
+    // MTF (Margin Trading) activation, after the Lemonn KYC (16 Dec, the user: missed cases; prod MtfKycStatus). Not
+    // active: the stock page shows prod's MTF card (AssetPageMtfActivationCard) — Not started asks to activate, In
+    // progress says it takes a working day. On hold reads as Active there (prod hides the card for both).
+    id: 'mtf',
+    group: 'Indian stocks',
+    label: 'MTF',
+    picker: 'dropdown',
+    values: [{ value: 'active', label: 'Active' }, { value: 'notStarted', label: 'Not started' }, { value: 'inProgress', label: 'In progress' }],
+    default: 'active',
+    floatOn: [...STOCK_PAGE_SCREENS, 'us-stocks-53'],
+  },
+  {
+    // Open MTF positions (prod MtfSummaryCardWidget, totalLeverage > 0): the INR wallet shows "MTF Summary · ₹X funded
+    // by Lemonn" under the instant-balance card.
+    id: 'mtfFunded',
+    group: 'Indian stocks',
+    label: 'Open MTF positions',
+    picker: 'toggle',
+    values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }],
+    default: 'off',
+    showIf: { mtf: ['active'] },
+    floatOn: ['us-stocks-53'],
+  },
+  {
+    // Stock pledge (prod PledgeEntryPoint on the wallet): stocks that can be pledged → "Get ₹X instant balance"; all
+    // pledged → "Pledge Balance : ₹X · Manage your pledged holdings"; none that can be (or no holdings) → no card.
+    id: 'pledge',
+    group: 'Indian stocks',
+    label: 'Stock pledge',
+    picker: 'dropdown',
+    values: [{ value: 'some', label: 'Stocks to pledge' }, { value: 'pledged', label: 'All pledged' }, { value: 'none', label: 'Nothing to pledge' }],
+    default: 'some',
+    floatOn: ['us-stocks-53'],
   },
   {
     // Bank accounts linked to Lemonn (KYC adds the first). None = the add-money screens ask for one first.
@@ -55957,6 +56071,14 @@ export function useReturnOffer() {
 
 /** Marks the first deposit as landed (Money added, from the claim): the home then celebrates the credited waiver. */
 export const creditFirstDeposit = () => setFlowOption(USER_STATUS, 'inrMoney', option('inrMoney').default, 'credited')
+
+export type Mtf = 'active' | 'notStarted' | 'inProgress'
+/** MTF activation ("User status → MTF"); a user who hasn't finished the Lemonn KYC can't have it yet. */
+export const useMtf = () => useStatus('mtf') as Mtf
+/** Open MTF positions: the wallet's MTF Summary card. */
+export const useMtfFunded = () => { const mtf = useStatus('mtf'); const funded = useStatus('mtfFunded'); return mtf === 'active' && funded === 'on' }
+/** Stock pledge on the wallet: with no Indian holdings there is nothing to pledge. */
+export const usePledge = () => { const p = useStatus('pledge') as 'some' | 'pledged' | 'none'; const empty = useInPortfolioEmpty(); return empty ? 'none' : p }
 
 export type FnoKyc = 'active' | 'notStarted' | 'processing' | 'proofReceived' | 'failed' | 'reset'
 /** Where the user is with F&O / Commodities activation ("User status → F&O & Commodities"). */

@@ -350,6 +350,7 @@
     "src/flows/us-stocks/screens/wallet/transactions.ts"
   ],
   "shared": [
+    "src/shared/appMessages.ts",
     "src/shared/assets/us-banner/us-flag.png",
     "src/shared/assets/us-banner/us-glow-2.svg",
     "src/shared/assets/us-banner/us-glow.svg",
@@ -379,6 +380,9 @@
     "src/shared/support.ts",
     "src/shared/ui/AmountEntry.module.css",
     "src/shared/ui/AmountEntry.tsx",
+    "src/shared/ui/AppMessages.copy.json",
+    "src/shared/ui/AppMessages.module.css",
+    "src/shared/ui/AppMessages.tsx",
     "src/shared/ui/BankPicker.tsx",
     "src/shared/ui/BrokerageProgress.module.css",
     "src/shared/ui/BrokerageProgress.tsx",
@@ -423,6 +427,8 @@
     "src/shared/ui/TransactionListCard.tsx",
     "src/shared/ui/UsBanner.module.css",
     "src/shared/ui/UsBanner.tsx",
+    "src/shared/ui/assets/app-update/playstore_dark.png",
+    "src/shared/ui/assets/app-update/playstore_light.png",
     "src/shared/ui/assets/floating-nav/fno-selected.svg",
     "src/shared/ui/assets/floating-nav/fno.svg",
     "src/shared/ui/assets/floating-nav/market-selected.svg",

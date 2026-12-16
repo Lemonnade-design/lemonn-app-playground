@@ -463,6 +463,8 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
   16 / 24 icon or an Avatar only — event rows are plain buttons laid out with Stack.
 
 ### Changelog
+- 2026-12-16 · Stock page, missed cases from prod: View Order History whenever the stock has orders, held or not (setting Has order history); the MTF card while MTF isn't active (User status → MTF: "Multiply your returns" or "MTF activation in progress"); the SIP card's third state, SIPs running ("Stock SIP" + "2 Active" tag); "Lemonn Top Picks" for a stock that is a pick (Suggested BUY, by, target + potential profit, stop loss + 7-day return). Order: holdings, order history, MTF, SIP, then Top Picks before Daily Performance.
+- 2026-12-16 · Page notices (missed in the redesign): prod's server notice card (WarningWidget, the lemon card: title + message, type note / error / maintenance) is now an L3 rounded inline Aerobar with heading + message, no ✕ — first on the stock page's Overview (stocks-32…51): the API's "Market update" or prod's own "listed today" note. Set it in User status → App messages (Stock page notice).
 - 2026-12-16 · Header tooltips (prod), as L3 Tooltips, set in User status → App messages: Nominee Benefits under the profile picture ("Nominee Benefits ›", tap → nominee help, here the profile; goes after 3 s as prod, or stays for review).
 - 2026-12-16 · App update bar, restyled: prod's Play Store logo (light / dark PNGs, as they are), Update is L3 Primary, and the tint runs from discover-light at the bar's top to the page colour at the screen's bottom, behind the floating navbar. Page body is its own stacking layer (shared Screen): nothing in the page can rise over the toast, dock or navbar.
 - 2026-12-16 · App update bar (prod AppUpdateNudge, Firebase `flutter_in_app_update`): "New update available · Improved performance & stability" with Update, a full-width L3 Aerobar (discover) just above the floating navbar, in the toast slot (a toast replaces it while it shows). No ✕. User status → App messages → App update available.
@@ -33393,13 +33395,17 @@ import { Select } from '@l3/components/Select'
 import { Stack } from '@l3/components/Stack'
 import { Inset } from '@l3/components/Inset'
 import { Tabs } from '@l3/components/Tabs'
-import { msBoltFill, msCheckCircleFill, msChevronLeft, msChevronRight, msEventRepeat, msHistory } from '@l3/icons/material'
+import { msBoltFill, msCheckCircleFill, msChevronLeft, msChevronRight, msEventRepeat, msHistory, msHourglassTop, msTrendingUp } from '@l3/icons/material'
 import { Button } from '@l3/components/Button'
 import { PriceChange } from '@l3/components/PriceChange'
 import { inr } from '../../../shared/data/format'
 import { t } from '../copy'
-import { stockHolding, type FinancialMetric, type FinancialPeriod, type StockPageData } from '../data'
+import { ACTIVE_SIPS, stockHolding, topPick, type FinancialMetric, type FinancialPeriod, type StockPageData } from '../data'
 import styles from '../screens/StockPage.module.css'
+import { PageNoticeCard } from '../../../shared/ui/AppMessages'
+import { useStockNotice } from '../../../shared/appMessages'
+import { useMtf } from '../../../shared/userStatus'
+import { Tag } from '@l3/components/Tag'
 
 const num = (n: number, decimals = 2) => n.toLocaleString('en-IN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
 
@@ -33417,8 +33423,13 @@ type Props = {
   onSetTpsl?: () => void
   /** The holding has a TP/SL: the strip turns green with its prices. */
   tpslSet?: boolean
-  /** The SIP card: no SIP yet → "Automate investment with SIP"; one running → "Boost your SIP by 2.5x" (30 Nov, user). */
-  hasSip?: boolean
+  /** The SIP card: 'off' → "Automate investment with SIP"; 'on' → "Boost your SIP by 2.5x" (30 Nov, user); 'active' →
+   *  prod's ActiveSipCardWidget, "Stock SIP · 2 Active" (16 Dec). */
+  sip?: 'off' | 'on' | 'active'
+  /** The stock has orders (prod hasOrderHistory): View Order History, held or not. */
+  hasOrders?: boolean
+  /** The stock is a Lemonn Top Pick (prod analystData): the pick card before Daily Performance. */
+  isPick?: boolean
 }
 
 /**
@@ -33426,29 +33437,57 @@ type Props = {
  * over value), top to bottom: Boost SIP, Daily Performance, Fundamentals, Market Depth, About Company, Key Holders,
  * Company financials, then the data source line. Boost SIP and Market Depth are Indian-only.
  */
-export function StockOverview({ page, price, aboutOpen = false, onGlossary, holding = false, tpslSet = false, hasSip = false, onSetTpsl }: Props) {
+export function StockOverview({ page, price, aboutOpen = false, onGlossary, holding = false, tpslSet = false, sip = 'off', hasOrders = false, isPick = false, onSetTpsl }: Props) {
   // No SIP flow in the prototype yet: the card doesn't go anywhere.
   const boostSip = (
     <ListCell
       variant="card"
       as="button"
       iconLeft={<span className={styles.boostIcon}><Icon icon={msEventRepeat} size={24} /></span>}
-      label={t(hasSip ? 'stock.boostTitle' : 'stock.sipStart')}
+      label={t(sip === 'active' ? 'stock.sipActive' : sip === 'on' ? 'stock.boostTitle' : 'stock.sipStart')}
+      // SIPs running (prod ActiveSipCardWidget): the count beside the label; in prod a tap lists them.
+      trailing={sip === 'active' ? <Tag variant="tertiary" color="success">{t('stock.sipActiveCount', { count: ACTIVE_SIPS })}</Tag> : undefined}
       labelSize="14" // L3 Label/14 (30 Nov, user: "use label text")
       // No description (30 Nov, user: "hide description"); stock.boostBody stays in copy.json.
       iconRight={<Icon icon={msChevronRight} size={24} />}
       onClick={() => {}}
     />
   )
+  const notice = useStockNotice()
+  const mtf = useMtf()
+  // Prod's MTF card (AssetPageMtfActivationCard, small): only while MTF isn't active. Not started asks to activate (in
+  // prod it opens MTF activation; no screen here); in progress only says how long it takes, no tap.
+  const mtfCard = mtf === 'active' ? null : (
+    <ListCell
+      variant="card"
+      as={mtf === 'notStarted' ? 'button' : 'div'}
+      iconLeft={<span className={styles.boostIcon}><Icon icon={mtf === 'notStarted' ? msTrendingUp : msHourglassTop} size={24} /></span>}
+      label={t(mtf === 'notStarted' ? 'stock.mtfTitle' : 'stock.mtfWaitTitle')}
+      labelSize="14"
+      description={t(mtf === 'notStarted' ? 'stock.mtfBody' : 'stock.mtfWaitBody')}
+      iconRight={mtf === 'notStarted' ? <Icon icon={msChevronRight} size={24} /> : undefined}
+      onClick={mtf === 'notStarted' ? () => {} : undefined}
+    />
+  )
+  // No Indian order history screen in the prototype yet: the row doesn't go anywhere.
+  const orderHistory = (
+    <ListCell variant="card" as="button" iconLeft={<Icon icon={msHistory} size={24} />} label={t('stock.orderHistory')} labelSize="14"
+      iconRight={<Icon icon={msChevronRight} size={24} />} onClick={() => {}} />
+  )
   return (
     <Stack gap="32">
+      {/* The server's notice ("Market update", prod warningBannerSection) or prod's "listed today" note: first. */}
+      <PageNoticeCard notice={notice} />
       {/* Holding: the holdings card, View Order History and Boost SIP are one run of cards, 16 apart (28 Nov, user). */}
-      {holding ? (
-        <Stack gap="16">
-          <YourHoldings page={page} price={price} tpslSet={tpslSet} onSetTpsl={onSetTpsl} />
-          {boostSip}
-        </Stack>
-      ) : boostSip}
+      {/* Prod's order: holdings, View Order History (whenever the stock has orders), the MTF card, the SIP card — one
+          run of cards, 16 apart. */}
+      <Stack gap="16">
+        {holding && <YourHoldings page={page} price={price} tpslSet={tpslSet} onSetTpsl={onSetTpsl} />}
+        {(holding || hasOrders) && orderHistory}
+        {mtfCard}
+        {boostSip}
+      </Stack>
+      {isPick && <TopPick page={page} price={price} />}
       <DailyPerformance page={page} price={price} onInfo={() => onGlossary('performance')} />
       <Fundamentals page={page} onInfo={() => onGlossary('fundamentals')} />
       <div data-part="depth"><MarketDepth page={page} /></div>
@@ -33457,6 +33496,40 @@ export function StockOverview({ page, price, aboutOpen = false, onGlossary, hold
       <Financials page={page} />
       <p className={styles.source}>{t('stock.source')}</p>
     </Stack>
+  )
+}
+
+/** Prod's "Lemonn Top Picks" (AnalystCardSection / AnalystCard, the API's analystData), in L3: Suggested BUY by the
+ *  research desk, the target with its potential profit, and the stop loss. ⓘ (prod: what top picks are) and the
+ *  disclaimer link have no screen in the prototype. */
+function TopPick({ page, price }: { page: StockPageData; price: number }) {
+  const pick = topPick(page)
+  return (
+    <Section title={t('stock.pickTitle')} onInfo={() => {}} infoLabel={t('stock.pickInfo')}>
+      <Card>
+        <Stack gap="16">
+          <Stack direction="horizontal" align="center" justify="between" gap="08">
+            <Stack gap="04">
+              <span className={styles.pickLabel}>{t('stock.pickSuggested')}</span>
+              <Tag variant="tertiary" color="success">{pick.recommendation}</Tag>
+            </Stack>
+            <span className={styles.pickLabel}>{t('stock.pickBy', { name: pick.by })}</span>
+          </Stack>
+          <dl className={styles.statGrid}>
+            <Stat label={t('stock.pickTarget')} value={inr(pick.target)} />
+            <div className={styles.stat} data-end>
+              <dt>{pick.profitTitle}</dt>
+              <dd><PriceChange value={((pick.target - price) / price) * 100} size="sm" /></dd>
+            </div>
+            <Stat label={t('stock.pickStopLoss')} value={inr(pick.stopLoss)} />
+            <div className={styles.stat} data-end>
+              <dt>{pick.sinceTitle}</dt>
+              <dd><PriceChange value={((price - pick.weekAgo) / pick.weekAgo) * 100} size="sm" /></dd>
+            </div>
+          </dl>
+        </Stack>
+      </Card>
+    </Section>
   )
 }
 
@@ -33537,9 +33610,6 @@ function YourHoldings({ page, price, tpslSet, onSetTpsl }: { page: StockPageData
             )}
           </Inset>
         </Card>
-        {/* No Indian order history screen in the prototype yet: the row doesn't go anywhere. */}
-        <ListCell variant="card" as="button" iconLeft={<Icon icon={msHistory} size={24} />} label={t('stock.orderHistory')} labelSize="14"
-          iconRight={<Icon icon={msChevronRight} size={24} />} onClick={() => {}} />
     </Stack>
   )
 }
@@ -39539,7 +39609,20 @@ export { useCountUp } from '../../../shared/ui/useCountUp'
   "claimSlider.tierOrders": "{count} orders",
   "claimSlider.next": "Add {more} more for {orders} more free orders",
   "claimSlider.max": "That's the most free brokerage on offer",
-  "claimSheet.chipLabel": "{amount}, get {free} free brokerage"
+  "claimSheet.chipLabel": "{amount}, get {free} free brokerage",
+  "stock.mtfTitle": "Multiply your returns",
+  "stock.mtfBody": "Get up to 5X leverage on 1800+ stocks.",
+  "stock.mtfWaitTitle": "MTF activation in progress",
+  "stock.mtfWaitBody": "This usually takes 1 working day.",
+  "stock.sipActive": "Stock SIP",
+  "stock.sipActiveCount": "{count} Active",
+  "stock.pickTitle": "Lemonn Top Picks",
+  "stock.pickInfo": "What Lemonn Top Picks are",
+  "stock.pickSuggested": "Suggested",
+  "stock.pickBy": "By {name}",
+  "stock.pickTarget": "Target",
+  "stock.pickStopLoss": "Stop Loss",
+  "stock.pickDisclaimer": "Disclaimer"
 }
 ```
 
@@ -39987,6 +40070,25 @@ export const tradeIdeas: TradeIdea[] = [
   { symbol: 'TATASTEEL', potentialPct: 9.8, moved7dPct: 2.04 },
   { symbol: 'TITAN', potentialPct: 7.2, moved7dPct: 0.36 },
 ]
+
+/** SIPs running on this stock (prod ActiveSipCardWidget's count; "SIP card" setting → SIPs running). */
+export const ACTIVE_SIPS = 2
+
+/** A Lemonn Top Pick on the stock page (prod analystData, sample): BUY, the target and stop loss set from the snapshot
+ *  price, the price a week ago for the 7-day return. The two titles are the API's (potentialProfitPercentageTitle,
+ *  sevenDaysPriorReturnPercentageTitle). */
+export function topPick(page: StockPageData) {
+  const base = page.prevClose
+  return {
+    recommendation: 'BUY',
+    by: 'Lemonn Research',
+    target: Math.round(base * 1.14),
+    stopLoss: Math.round(base * 0.92),
+    weekAgo: base * 0.95,
+    profitTitle: 'Potential profit',
+    sinceTitle: '7-day return',
+  }
+}
 ```
 
 ### `src/flows/stocks/index.tsx`
@@ -40114,7 +40216,13 @@ export const stocks: Flow = {
     { id: 'stockHolding', group: 'Stock page', label: 'Holds this stock', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'on', floatOn: ['stocks-32', 'stocks-33', 'stocks-34'] },
     // The holding's TP/SL: off = the grey "Protect your order" strip, on = the green applied strip (28 Nov, user).
     { id: 'stockTpsl', group: 'Stock page', label: 'TP/SL set on holding', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off', floatOn: ['stocks-32', 'stocks-33', 'stocks-34'] },
-    { id: 'stockSip', group: 'Stock page', label: 'Has a SIP', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off', floatOn: ['stocks-32', 'stocks-33', 'stocks-34'] },
+    // The SIP card (16 Dec: + prod's ActiveSipCardWidget): no SIP → start one; Boost → "Boost your SIP by 2.5x" (30 Nov,
+    // user); SIPs running → "Stock SIP · 2 Active", which opens the list of them in prod.
+    { id: 'stockSip', group: 'Stock page', label: 'SIP card', picker: 'dropdown', values: [{ value: 'off', label: 'Start a SIP' }, { value: 'on', label: 'Boost your SIP' }, { value: 'active', label: 'SIPs running · 2 active' }], default: 'off', floatOn: ['stocks-32', 'stocks-33', 'stocks-34'] },
+    // Prod shows View Order History whenever the stock has orders (hasOrderHistory), held or not (16 Dec, missed case).
+    { id: 'stockOrders', group: 'Stock page', label: 'Has order history', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'on', showIf: { stockHolding: ['off'] }, floatOn: ['stocks-32', 'stocks-33', 'stocks-34'] },
+    // Prod's "Lemonn Top Picks" (AnalystCardSection, the API's analystData): only for a stock that is a pick (16 Dec).
+    { id: 'stockPick', group: 'Stock page', label: 'Is a Lemonn Top Pick', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off', floatOn: ['stocks-32', 'stocks-33', 'stocks-34'] },
     // Jojo's homepage versions (designs/lemonn-us-stocks-design.html "Homepage version"): applies to every Home screen.
     {
       id: 'homeVersion',
@@ -42405,6 +42513,7 @@ export function IdeaPage({ basket: id, onStock, onIdea }: IdeaPageProps) {
 .stat { display: flex; flex-direction: column; gap: var(--l3-spacing-04); min-width: 0; }
 .stat[data-end] { align-items: flex-end; text-align: right; }
 .stat dt { font: var(--l3-text-description-12); color: var(--l3-content-secondary); white-space: nowrap; }
+.pickLabel { font: var(--l3-text-description-12); color: var(--l3-content-secondary); }
 .stat dd { margin: 0; font: var(--l3-text-heading-12); color: var(--l3-content-primary); white-space: nowrap; }
 .statGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--l3-spacing-16); margin: 0; }
 .statGrid[data-columns='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -42602,7 +42711,10 @@ export function StockPage({ tab: initialTab = 'overview', scrollTo = 'top', rang
   // Indian journey; anyone with no trades yet holds nothing).
   const holds = useFlowOption('stocks', 'stockHolding', 'on') === 'on' && !useInPortfolioEmpty()
   const tpslSet = useFlowOption('stocks', 'stockTpsl', 'off') === 'on'
-  const hasSip = useFlowOption('stocks', 'stockSip', 'off') === 'on' // the SIP card: start one, or boost yours
+  const sip = useFlowOption('stocks', 'stockSip', 'off') as 'off' | 'on' | 'active' // the SIP card: start, boost, or running
+  const ordersOption = useFlowOption('stocks', 'stockOrders', 'on')
+  const hasOrders = holds || ordersOption === 'on' // a holding always has orders
+  const isPick = useFlowOption('stocks', 'stockPick', 'off') === 'on'
   const fno = stockFno(page.symbol, page.price.NSE)
   // A stock opened on F&O that has none (another stock tapped since) falls back to Overview.
   const shownTab: StockTab = tab === 'fno' && !fno ? 'overview' : tab
@@ -42735,7 +42847,7 @@ export function StockPage({ tab: initialTab = 'overview', scrollTo = 'top', rang
             {shownTab === 'fno' && fno
               ? <StockFno symbol={page.symbol} fno={fno} onOption={() => onOptionChain?.()} onFuture={() => onOptionChain?.()} />
               : shownTab === 'overview'
-              ? <StockOverview page={page} price={price} aboutOpen={aboutOpen} onGlossary={onGlossary} holding={holds} tpslSet={tpslSet} hasSip={hasSip} onSetTpsl={onSell} />
+              ? <StockOverview page={page} price={price} aboutOpen={aboutOpen} onGlossary={onGlossary} holding={holds} tpslSet={tpslSet} sip={sip} hasOrders={hasOrders} isPick={isPick} onSetTpsl={onSell} />
               : <StockEvents events={page.events} shown={shown} expanded={eventsExpanded} onFilters={() => setSheet({ kind: 'filter' })} onEvent={(event) => setSheet({ kind: 'event', event })} />}
           </Inset>
         </Stack>
@@ -43080,6 +43192,9 @@ export function EventFilterSheet({ initial, onApply, onClose }: { initial: Event
 //   exchange issue — as a note (blue), an error (red) or maintenance (honey). Dismissable; back on the next load.
 // - the app update bar (prod AppUpdateNudge, `flutter_in_app_update`): shown when the installed version is older than
 //   the version set in Firebase, on the pages it lists (Stocks home by default; F&O and MF home can be added).
+// - page notices (prod WarningWidget, the lemon card, `warnings` / `warningBannerSection` from each page's API): a
+//   title + message at the top of Add money, Withdraw, the INR wallet and the stock page (16 Dec, the user: missed in
+//   the redesign — "Payments delayed", "Withdrawals delayed", the stock page's "Market update").
 // In the prototype whoever tests picks them in User status → App messages; the text is sample data (the server's).
 import type { FlowOption } from '../flows/types'
 import { useFlowOption } from './prototype'
@@ -43093,6 +43208,22 @@ export const MARKET_NOTE_TEXT: Record<Exclude<MarketNoteType, 'off'>, string> = 
   error: 'NSE is facing a technical issue. Orders may take longer than usual to update.',
   maintenance: 'Scheduled maintenance tonight from 11:45 PM to 1:00 AM. Trading will be unavailable.',
 }
+
+/** A page notice: prod's WarningBannerState (title, message, type NOTE / ERROR / MAINTENANCE; the stock page forces
+ *  ASSET). The type picks the L3 tint: note = discover (blue), error = danger (red), maintenance = warning (honey). */
+export type PageNotice = { kind: Exclude<MarketNoteType, 'off'>; title: string; message: string }
+
+/** Sample notices, as the server sends them (prod's text, the live app, 16 Dec). */
+export const PAGE_NOTICES = {
+  payments: { kind: 'maintenance', title: 'Payments delayed', message: 'Deposits may take longer than usual today.' },
+  withdrawals: { kind: 'maintenance', title: 'Withdrawals delayed', message: 'Withdrawals may take longer than usual today.' },
+  marketUpdate: { kind: 'note', title: 'Market update', message: 'CRUDEOILM and CRUDEOIL options expiring today can be traded till 11:30 PM, post which new positions will be blocked' },
+  // Prod's own banner (not the API's): a stock listed today, before 10 AM (showNewlyListedStockMessage). Prod's title is "Note:"; the message is prod's.
+  newlyListed: { kind: 'note', title: 'Listed today', message: 'This stock has listed today. Trading will begin at 10:00 AM' },
+} satisfies Record<string, PageNotice>
+
+const WALLET_PAGES = ['deposit-01', 'deposit-09', 'us-stocks-53', 'us-stocks-112']
+const STOCK_PAGE = ['stocks-32', 'stocks-33', 'stocks-34', 'stocks-50', 'stocks-51']
 
 const FNO_HOME = ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'fno-08', 'fno-09', 'fno-126']
 const STOCKS_HOME = ['stocks-01', 'stocks-02', 'stocks-03', 'stocks-04', 'stocks-05', 'stocks-06', 'stocks-07', 'stocks-09', 'stocks-10', 'stocks-11', 'stocks-13', 'stocks-14', 'stocks-15', 'stocks-16', 'stocks-17', 'stocks-18', 'stocks-19', 'stocks-20', 'stocks-21', 'stocks-22']
@@ -43151,6 +43282,27 @@ export const appMessageOptions: FlowOption[] = [
     floatOn: FNO_HOME,
   },
   {
+    // Prod: the deposit, withdraw and wallet APIs each send their own `warnings`; the wallet shows whichever it gets,
+    // above Add money / Withdraw. Payments → Add money + the wallet; Withdrawals → Withdraw + the wallet.
+    id: 'walletNotice',
+    group: 'App messages',
+    label: 'Wallet notice (Add money, Withdraw, wallet)',
+    picker: 'dropdown',
+    values: [{ value: 'off', label: 'None' }, { value: 'payments', label: 'Payments delayed' }, { value: 'withdrawals', label: 'Withdrawals delayed' }],
+    default: 'off',
+    floatOn: WALLET_PAGES,
+  },
+  {
+    // Prod stock page, top of Overview: the API's warningBannerSection ("Market update") or prod's own newly-listed note.
+    id: 'stockNotice',
+    group: 'App messages',
+    label: 'Stock page notice',
+    picker: 'dropdown',
+    values: [{ value: 'off', label: 'None' }, { value: 'marketUpdate', label: 'Market update' }, { value: 'newlyListed', label: 'Listed today' }],
+    default: 'off',
+    floatOn: STOCK_PAGE,
+  },
+  {
     id: 'appUpdate',
     group: 'App messages',
     label: 'App update available',
@@ -43167,6 +43319,19 @@ export const useMarketNoteAt = () => useFlowOption(USER_STATUS, 'marketNoteAt', 
 export const useNomineeTip = () => useFlowOption(USER_STATUS, 'nomineeTip', option('nomineeTip').default) as 'off' | 'auto' | 'stay'
 export const useDashTip = () => useFlowOption(USER_STATUS, 'dashTip', option('dashTip').default) as 'off' | 'first' | 'manage'
 export const useAppUpdate = () => useFlowOption(USER_STATUS, 'appUpdate', option('appUpdate').default) === 'on'
+
+/** The wallet notice for a page: Add money shows only "payments", Withdraw only "withdrawals", the wallet either. */
+export function useWalletNotice(page: 'wallet' | 'deposit' | 'withdraw'): PageNotice | null {
+  const kind = useFlowOption(USER_STATUS, 'walletNotice', option('walletNotice').default) as 'off' | 'payments' | 'withdrawals'
+  if (kind === 'off') return null
+  if (page === 'deposit' && kind !== 'payments') return null
+  if (page === 'withdraw' && kind !== 'withdrawals') return null
+  return PAGE_NOTICES[kind]
+}
+export function useStockNotice(): PageNotice | null {
+  const kind = useFlowOption(USER_STATUS, 'stockNotice', option('stockNotice').default) as 'off' | 'marketUpdate' | 'newlyListed'
+  return kind === 'off' ? null : PAGE_NOTICES[kind]
+}
 ```
 
 ### `src/shared/assets/kyc/benefit-brokerage.svg`
@@ -68555,6 +68720,10 @@ export const otherBank: LinkedBank = { id: 'sbi', bank: 'State Bank of India', a
 
 /** The instant-balance offer (₹, for intraday, MTF and F&O): Profile's row and the Indian wallet's card show it. */
 export const INSTANT_BALANCE = 149
+/** All pledged (User status → Stock pledge): the collateral the pledged holdings give (prod collateralBalance, sample). */
+export const PLEDGED_BALANCE = 18_450.6
+/** Open MTF positions (User status → Open MTF positions): what Lemonn funds (prod totalLeverage, sample). */
+export const MTF_FUNDED = 1_24_500
 ```
 
 ### `src/shared/data/wallet.ts`
@@ -69467,6 +69636,12 @@ function groupDigits(value: string, currency: '₹' | '$') {
   font: inherit;
   cursor: pointer;
 }
+
+/* The market note's message in primary text, not L3's secondary (16 Dec, the user: "primary color"): it is the whole
+   message, with no heading above it. L3's own variable for the paragraph colour; doubled class to outrank .aerobar. */
+.noteText.noteText {
+  --ab-paragraph: var(--l3-content-primary);
+}
 ```
 
 ### `src/shared/ui/AppMessages.tsx`
@@ -69480,7 +69655,7 @@ import { Button } from '@l3/components/Button'
 import { Icon } from '@l3/components/Icon'
 import { Tooltip } from '@l3/components/Tooltip'
 import { msCampaign, msChevronRight, msClose, msConstruction, msError } from '@l3/icons/material'
-import { MARKET_NOTE_TEXT, useAppUpdate, useDashTip, useMarketNote, useMarketNoteAt, useNomineeTip } from '../appMessages'
+import { MARKET_NOTE_TEXT, type PageNotice, useAppUpdate, useDashTip, useMarketNote, useMarketNoteAt, useNomineeTip } from '../appMessages'
 import copy from './AppMessages.copy.json'
 import styles from './AppMessages.module.css'
 // Prod's store logos (assets/images/playstore_{light,dark}.png), as they are.
@@ -69511,12 +69686,26 @@ export function MarketNote({ at, className }: { at: 'top' | 'bottom' | 'below' |
   if (kind === 'off' || closed || place !== at) return null
   const look = LOOK[kind]
   const icon = <Icon icon={look.icon} size={20} />
-  if (at === 'top') return <Aerobar className={className} type={look.type} icon={icon} paragraph={MARKET_NOTE_TEXT[kind]} onDismiss={() => setClosed(true)} />
+  if (at === 'top') return <Aerobar className={[styles.noteText, className].filter(Boolean).join(' ')} type={look.type} icon={icon} paragraph={MARKET_NOTE_TEXT[kind]} onDismiss={() => setClosed(true)} />
   return (
     <div className={[styles.note, className].filter(Boolean).join(' ')}>
-      <Aerobar floating placement="inline" type={look.type} icon={icon} paragraph={MARKET_NOTE_TEXT[kind]} />
+      <Aerobar className={styles.noteText} floating placement="inline" type={look.type} icon={icon} paragraph={MARKET_NOTE_TEXT[kind]} />
       <Button size="sm" variant="ghost" className={styles.noteClose} iconLeft={<Icon icon={msClose} size={16} />} aria-label={copy['note.close']} onClick={() => setClosed(true)} />
     </div>
+  )
+}
+
+/**
+ * Prod's WarningWidget (the lemon card) in L3: a page notice from the server — heading + message — as the rounded inline
+ * Aerobar the market note uses (in content = rounded, no shadow), tinted by its type. No ✕ (prod has none): it stays
+ * while the server sends it. The lemon mascot goes: L3's icon slot carries the type's icon instead.
+ */
+export function PageNoticeCard({ notice, className }: { notice: PageNotice | null; className?: string }) {
+  if (!notice) return null
+  const look = LOOK[notice.kind]
+  return (
+    <Aerobar className={className} floating placement="inline" type={look.type} icon={<Icon icon={look.icon} size={20} />}
+      heading={notice.title} paragraph={notice.message} />
   )
 }
 
@@ -74322,6 +74511,8 @@ const INR_SCREENS = ['stocks-01', 'stocks-12', 'fno-01', 'fno-08', 'fno-15', 'fn
 const DEPOSIT_SCREENS = Array.from({ length: 40 }, (_, i) => `deposit-${String(i + 1).padStart(2, '0')}`)
 
 /** The app-level user status settings. */
+const STOCK_PAGE_SCREENS = ['stocks-32', 'stocks-33', 'stocks-34', 'stocks-50', 'stocks-51']
+
 export const userStatusOptions: FlowOption[] = [
   {
     // Where the Lemonn KYC is, under "Not active · KYC pending" (4 Dec, the user: every KYC case on the home). Prod's
@@ -74426,6 +74617,41 @@ export const userStatusOptions: FlowOption[] = [
     ],
     default: 'active',
     floatOn: FNO_HOME_SCREENS,
+  },
+  {
+    // MTF (Margin Trading) activation, after the Lemonn KYC (16 Dec, the user: missed cases; prod MtfKycStatus). Not
+    // active: the stock page shows prod's MTF card (AssetPageMtfActivationCard) — Not started asks to activate, In
+    // progress says it takes a working day. On hold reads as Active there (prod hides the card for both).
+    id: 'mtf',
+    group: 'Indian stocks',
+    label: 'MTF',
+    picker: 'dropdown',
+    values: [{ value: 'active', label: 'Active' }, { value: 'notStarted', label: 'Not started' }, { value: 'inProgress', label: 'In progress' }],
+    default: 'active',
+    floatOn: [...STOCK_PAGE_SCREENS, 'us-stocks-53'],
+  },
+  {
+    // Open MTF positions (prod MtfSummaryCardWidget, totalLeverage > 0): the INR wallet shows "MTF Summary · ₹X funded
+    // by Lemonn" under the instant-balance card.
+    id: 'mtfFunded',
+    group: 'Indian stocks',
+    label: 'Open MTF positions',
+    picker: 'toggle',
+    values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }],
+    default: 'off',
+    showIf: { mtf: ['active'] },
+    floatOn: ['us-stocks-53'],
+  },
+  {
+    // Stock pledge (prod PledgeEntryPoint on the wallet): stocks that can be pledged → "Get ₹X instant balance"; all
+    // pledged → "Pledge Balance : ₹X · Manage your pledged holdings"; none that can be (or no holdings) → no card.
+    id: 'pledge',
+    group: 'Indian stocks',
+    label: 'Stock pledge',
+    picker: 'dropdown',
+    values: [{ value: 'some', label: 'Stocks to pledge' }, { value: 'pledged', label: 'All pledged' }, { value: 'none', label: 'Nothing to pledge' }],
+    default: 'some',
+    floatOn: ['us-stocks-53'],
   },
   {
     // Bank accounts linked to Lemonn (KYC adds the first). None = the add-money screens ask for one first.
@@ -74585,6 +74811,14 @@ export function useReturnOffer() {
 
 /** Marks the first deposit as landed (Money added, from the claim): the home then celebrates the credited waiver. */
 export const creditFirstDeposit = () => setFlowOption(USER_STATUS, 'inrMoney', option('inrMoney').default, 'credited')
+
+export type Mtf = 'active' | 'notStarted' | 'inProgress'
+/** MTF activation ("User status → MTF"); a user who hasn't finished the Lemonn KYC can't have it yet. */
+export const useMtf = () => useStatus('mtf') as Mtf
+/** Open MTF positions: the wallet's MTF Summary card. */
+export const useMtfFunded = () => { const mtf = useStatus('mtf'); const funded = useStatus('mtfFunded'); return mtf === 'active' && funded === 'on' }
+/** Stock pledge on the wallet: with no Indian holdings there is nothing to pledge. */
+export const usePledge = () => { const p = useStatus('pledge') as 'some' | 'pledged' | 'none'; const empty = useInPortfolioEmpty(); return empty ? 'none' : p }
 
 export type FnoKyc = 'active' | 'notStarted' | 'processing' | 'proofReceived' | 'failed' | 'reset'
 /** Where the user is with F&O / Commodities activation ("User status → F&O & Commodities"). */

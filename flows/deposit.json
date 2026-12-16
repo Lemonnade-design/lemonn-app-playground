@@ -300,6 +300,7 @@
     "src/flows/deposit/screens/PaymentOptions.tsx"
   ],
   "shared": [
+    "src/shared/appMessages.ts",
     "src/shared/copy.ts",
     "src/shared/data/assets/idfcfirstb.png",
     "src/shared/data/brokerageOffer.ts",
@@ -318,6 +319,9 @@
     "src/shared/prototype.ts",
     "src/shared/ui/AmountEntry.module.css",
     "src/shared/ui/AmountEntry.tsx",
+    "src/shared/ui/AppMessages.copy.json",
+    "src/shared/ui/AppMessages.module.css",
+    "src/shared/ui/AppMessages.tsx",
     "src/shared/ui/BankPicker.tsx",
     "src/shared/ui/External.module.css",
     "src/shared/ui/External.tsx",
@@ -340,6 +344,8 @@
     "src/shared/ui/WaiverCredited.copy.json",
     "src/shared/ui/WaiverCredited.module.css",
     "src/shared/ui/WaiverCredited.tsx",
+    "src/shared/ui/assets/app-update/playstore_dark.png",
+    "src/shared/ui/assets/app-update/playstore_light.png",
     "src/shared/ui/useCountUp.ts",
     "src/shared/userStatus.ts"
   ]
