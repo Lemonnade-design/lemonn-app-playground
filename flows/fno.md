@@ -984,6 +984,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-16 · Positions (fno-48): long press to share the P&L. A quiet tip above the cards ("Long press a position to share its P&L" — it shares the P&L, not the position; secondary text, touch icon, ✕ hides it). Holding a position (500 ms, a haptic tick; right-click on desktop; a move cancels) opens its **P&L share card** (shared/pnl-card — the card from peepal-design branch LMTV, pnl-share-card/, imported as is; `sharePnl.ts` maps a position to its data: "NIFTY 2 DEC 25600 PE", Buy, ₹ and return, avg. premium / LTP / as of, the referral offer + QR) over a black 75% overlay (both system bars dim with it). The card rises from the bottom while it flips up into place (400 ms), then a white Share button (L3 primary in dark mode) comes in below it; card + Share are centred on the screen. Share opens the phone's own share sheet with the card as a 1080 × 1920 PNG (made while the card flies in; desktop without file sharing downloads it). Tap outside, ✕ or Esc closes.
 - 2026-12-16 · Market note place decided: V3 · a rounded card just below the header, above the shortcuts. V1 (top, edge to edge), V2 (header's bottom) and V4 (below the shortcuts) are archived (Show archived versions).
 - 2026-12-16 · Header tooltips (prod), as L3 Tooltips, set in User status → App messages: Nominee Benefits under the profile picture ("Nominee Benefits ›", tap → nominee help, here the profile; goes after 3 s as prod, or stays for review) · DASH tooltip under the DASH pill, with ✕ ("DASH AI helps you build your rules" / "You can manage all your rules from here"). The two take turns, DASH first (design call: side by side they'd overlap). Differs from prod: L3's ✕ tooltip closes only with its ✕. Market note place V4 · just below the shortcuts.
 - 2026-12-16 · Market note place (User status → App messages → Market note place): V1 · edge to edge on the header's top (full-width Aerobar, L3's own ✕) · V2 · rounded inline Aerobar at the header's bottom, under the Zing strip (default) · V3 · the same, just below the header, above the shortcuts · V4 · the same, just below the shortcuts ( FLAG L3 gap: no ✕ on an inline Aerobar, an L3 ghost icon Button is laid over it).
@@ -13086,7 +13087,9 @@ function addMinutes(start: string, add: number) {
   "dashWatch.open": "DASH is checking your rules",
   "dashWatch.close": "Hide",
   "dashWatch.signals": "{count} Active signals",
-  "dashWatch.viewAll": "View all"
+  "dashWatch.viewAll": "View all",
+  "share.hint": "Long press a position to share its P&L",
+  "share.hintClose": "Hide tip"
 }
 ```
 
@@ -15471,6 +15474,12 @@ export function TpslSheet({ position: p, onApply, onClose }: { position: TpslPos
    (design ask, 3 Dec). */
 .positionCard.positionCard {
   box-shadow: var(--card-border), var(--l3-shadow-elevation-low);
+}
+
+/* A position card that can be held down to share it: no text selection or the phone's own callout while held. */
+.pressable {
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 ```
 
@@ -17877,6 +17886,98 @@ export function SellLotsSheet({ position: p, onClose, onSell }: Props) {
 }
 ```
 
+### `src/flows/fno/positions/components/ShareHint.module.css`
+
+```css
+/* The long-press hint: one quiet line, secondary text, no fill (16 Dec, the user: "very subtle"). */
+.hint {
+  color: var(--l3-content-secondary);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  font: var(--l3-text-description-12);
+}
+
+/* The ✕ sits on the line; the ghost button's own box mustn't add height to it. */
+.close {
+  margin-block: calc(-1 * var(--l3-spacing-08));
+}
+```
+
+### `src/flows/fno/positions/components/ShareHint.tsx`
+
+```tsx
+// Long press to share (16 Dec, the user): a position held down opens its P&L card (shared/pnl-card, PnlShareOverlay) with
+// a Share button, which opens the phone's own share sheet with the card as an image.
+// - ShareHint: one quiet line above the position cards ("Long press a position to share it") with a ✕. Very subtle on
+//   purpose: secondary text, a small icon, no fill. Closed, it stays closed (this visit).
+// - useLongPress: the hold (500 ms) or a right-click; a move cancels it, and the click that ends a long press doesn't
+//   also open the position.
+import { useRef, type PointerEvent } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { Stack } from '@l3/components/Stack'
+import { msClose, msTouchApp } from '@l3/icons/material'
+import { t } from '../../copy'
+import styles from './ShareHint.module.css'
+
+export function ShareHint({ onClose }: { onClose: () => void }) {
+  return (
+    <Stack direction="horizontal" align="center" gap="08" className={styles.hint}>
+      <Icon icon={msTouchApp} size={16} />
+      <span className={styles.text}>{t('share.hint')}</span>
+      <Button size="sm" variant="ghost" iconLeft={<Icon icon={msClose} size={16} />} aria-label={t('share.hintClose')} onClick={onClose} className={styles.close} />
+    </Stack>
+  )
+}
+
+const HOLD_MS = 500
+
+/** Handlers for an element that opens `onLongPress` when held (touch / mouse, 500 ms, with a haptic tick) or
+ *  right-clicked. A move cancels it (a scroll); the click that ends a long press doesn't also open the position. */
+export function useLongPress(onLongPress: () => void) {
+  const timer = useRef<number | null>(null)
+  const fired = useRef(false)
+  const firedAt = useRef(0)
+  const start = useRef<{ x: number; y: number } | null>(null)
+  const cancel = () => { if (timer.current !== null) { clearTimeout(timer.current); timer.current = null } }
+  return {
+    onPointerDown: (e: PointerEvent) => {
+      if (e.button !== 0) return
+      fired.current = false
+      start.current = { x: e.clientX, y: e.clientY }
+      cancel()
+      timer.current = window.setTimeout(() => {
+        timer.current = null
+        fired.current = true
+        firedAt.current = Date.now()
+        navigator.vibrate?.(10)
+        onLongPress()
+      }, HOLD_MS)
+    },
+    onPointerMove: (e: PointerEvent) => {
+      const s = start.current
+      if (s && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 8) cancel() // a scroll, not a hold
+    },
+    onPointerUp: cancel,
+    onPointerLeave: cancel,
+    onPointerCancel: cancel,
+    onClickCapture: (e: { preventDefault: () => void; stopPropagation: () => void }) => {
+      if (fired.current) { e.preventDefault(); e.stopPropagation(); fired.current = false }
+    },
+    onContextMenu: (e: { preventDefault: () => void }) => {
+      e.preventDefault()
+      // A phone's own long-press menu right after our hold fired: already open. Otherwise (a right-click): open it.
+      if (Date.now() - firedAt.current < 1000) return
+      cancel()
+      onLongPress()
+    },
+  }
+}
+```
+
 ### `src/flows/fno/positions/components/TotalReturns.tsx`
 
 ```tsx
@@ -19095,7 +19196,7 @@ export function PositionDetails({ position: p, onBack, onBuyMore, onExit }: Prop
 //   scrolled under the top bar, its one-line form stays in the Actionbar's bottom slot.
 // - Orders: Open · History pills and All Orders · Filter (sticky, in the Actionbar's bottom slot), orders by day.
 // Destinations not built yet (P&L Analysis, settings, Filter, a position's or order's details) open the explanatory sheet.
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Actionbar } from '@l3/components/Actionbar'
 import { Aerobar } from '@l3/components/Aerobar'
 import { Badge } from '@l3/components/Badge'
@@ -19129,6 +19230,9 @@ import { OrderCard, PositionCard } from '../components/Cards'
 import { AvgPositionCard } from '../components/AvgPositionCard'
 import { journeyPosition, takeBanner } from '../journey'
 import { CollapsedTotal, TotalReturnsCard, type Unit } from '../components/TotalReturns'
+import { PnlShareOverlay } from '../../../../shared/pnl-card'
+import { ShareHint, useLongPress } from '../components/ShareHint'
+import { pnlFileName, positionLogo, positionShare } from '../sharePnl'
 import styles from '../Positions.module.css'
 
 export type PositionsTab = 'positions' | 'orders'
@@ -19205,6 +19309,9 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
   const [daysHidden, setDaysHidden] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   const [detail, setDetail] = useState<string | null>(null)
+  // Long press to share (16 Dec, the user): the position whose P&L card is open, and the quiet tip above the cards.
+  const [sharing, setSharing] = useState<FnoPosition | null>(null)
+  const [shareTip, setShareTip] = useState(true)
   // Exit option on an order: the Exit options sheet over this page (Figma 7130:18935), not the order pad.
   const [refreshed, setRefreshed] = useState(false)
   const [atTop, setAtTop] = useState(true)
@@ -19407,12 +19514,14 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
         ? <ExitOptionsSheet position={exitOpt.position} order={exitOpt.order} onClose={() => setExitOpt(null)} onSet={() => { setExitOpt(null); setBanner(t('exitOpt.toast')) }} />
         : detail
         ? <DetailSheet title={detail} onClose={() => setDetail(null)} />
+        : sharing
+        ? <PnlShareOverlay share={positionShare(sharing)} logo={positionLogo(sharing)} fileName={pnlFileName(sharing)} onClose={() => setSharing(null)} />
         : undefined}
     >
       <div ref={root}>
         {/* The pill: always on the Positions page and the residue screens (hidden only while a sheet is open). With no
             leftover lot on the page yet, the design it shows is the one the next leftover will be drawn in. */}
-        {(plainPage || residue) && tab === 'positions' && !exitOpt && !detail && !sellSheet && (
+        {(plainPage || residue) && tab === 'positions' && !exitOpt && !detail && !sellSheet && !sharing && (
           <ProtoControls on={list.some((p) => p.residue && !isExited(p))} onToggle={(on) => (on ? pickDesign('b1') : clearResidue())} />
         )}
         {coach && coachTarget && (
@@ -19454,10 +19563,11 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
                     </Badge>
                   </Stack>
                 </Stack>
+                {shown.length > 0 && shareTip && <ShareHint onClose={() => setShareTip(false)} />}
                 {shown.length ? (
                   <Stack as="ul" gap="12" className={styles.list}>
                     {shown.map((p) => (
-                      <li key={p.id}>
+                      <LongPressItem key={p.id} onLongPress={() => setSharing(p)}>
                         {(avg || residue || sellLots || p.residue || p.id === 'journey' || boughtMore(p.id)) && p.orders
                           ? <AvgPositionCard
                               position={p}
@@ -19475,7 +19585,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
                               onSold={selling?.id === p.id ? () => sold(p, selling.lots) : undefined}
                             />
                           : <PositionCard position={p} onTpsl={() => onTpsl(p)} onExit={() => setDetail(t('positions.exit'))} onOpen={onOpenPosition && !isExited(p) ? () => onOpenPosition(p) : undefined} />}
-                      </li>
+                      </LongPressItem>
                     ))}
                   </Stack>
                 ) : (
@@ -19497,6 +19607,78 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
     </Screen>
   )
 }
+
+/** A position row that opens its P&L card when held down (or right-clicked). */
+function LongPressItem({ onLongPress, children }: { onLongPress: () => void; children: ReactNode }) {
+  const press = useLongPress(onLongPress)
+  return <li {...press} className={styles.pressable}>{children}</li>
+}
+```
+
+### `src/flows/fno/positions/sharePnl.ts`
+
+```ts
+// A position → the P&L share card's data (shared/pnl-card, its `Position` type is the card's contract). 16 Dec.
+// - Title as the app names the contract: "NIFTY 2 DEC 25600 PE", "GOLDM 5 FEB FUT"; a stock keeps its symbol.
+// - Every position here is a buy (long). Averaged positions with exited orders are partly exited: the booked part at
+//   the exits' average price, the rest at LTP. A sold position is closed.
+// - The time is "now" (the card freezes it at share time; a closed one reads "Closed on" today).
+import { getCompany } from '../../../shared/data/companies'
+import { user } from '../../../shared/data/user'
+import { SAMPLE_REFERRAL, type Position, type PositionShare } from '../../../shared/pnl-card'
+import type { FnoPosition } from './data'
+
+const RIGHT: Record<string, string> = { Put: 'PE', Call: 'CE' }
+
+/** "NIFTY 25600" + "Put | 02 Dec 26" → "NIFTY 2 DEC 25600 PE"; "GOLDM FEB FUT" + "Fut | 05 Feb 27" → "GOLDM 5 FEB FUT". */
+function contractTitle(p: FnoPosition): string {
+  if (!p.contract) return p.name
+  const [kind, expiry = ''] = p.contract.split('|').map((s) => s.trim())
+  const [day = '', month = ''] = expiry.split(' ')
+  const date = `${Number(day) || day} ${month.toUpperCase()}`.trim()
+  const [underlying, strike] = p.name.split(' ')
+  if (kind === 'Fut') return `${underlying} ${date} FUT`
+  return [underlying, date, strike, RIGHT[kind]].filter(Boolean).join(' ')
+}
+
+export function toCardPosition(p: FnoPosition): Position {
+  const type = !p.contract ? 'stock' : p.contract.startsWith('Fut') ? 'future' : 'option'
+  const closed = p.sellPrice !== undefined
+  const exitedOrders = p.exited ?? []
+  const exitedQty = closed ? p.qty : exitedOrders.reduce((n, o) => n + o.qty, 0)
+  const exitPrice = closed
+    ? p.sellPrice
+    : exitedQty > 0 ? exitedOrders.reduce((sum, o) => sum + o.sellPrice * o.qty, 0) / exitedQty : undefined
+  return {
+    title: contractTitle(p),
+    symbol: p.name.split(' ')[0],
+    type,
+    exchange: p.exchange,
+    product: type === 'stock' ? (p.product === 'Intraday' ? 'intraday' : 'delivery') : undefined,
+    side: 'long',
+    quantity: p.qty,
+    entryPrice: p.buyPrice,
+    exitedQuantity: exitedQty,
+    exitPrice,
+    ltp: p.ltp,
+    at: new Date(),
+  }
+}
+
+/** The card's options: ₹ and return (the source card's sample default), the user's first name, the referral offer. */
+export function positionShare(p: FnoPosition): PositionShare {
+  return {
+    kind: 'position',
+    position: toCardPosition(p),
+    options: { show: 'both', name: user.name.split(' ')[0], referral: SAMPLE_REFERRAL },
+  }
+}
+
+/** The card's round badge: the company logo, else the commodity picture, else none (a monogram). */
+export const positionLogo = (p: FnoPosition) => (p.symbol ? getCompany(p.symbol)?.logoUrl : undefined) ?? p.image
+
+/** "NIFTY-25600-PnL.png" */
+export const pnlFileName = (p: FnoPosition) => `${p.name.replace(/\s+/g, '-')}-PnL.png`
 ```
 
 ### `src/flows/fno/screens/Home.tsx`
@@ -49570,6 +49752,1956 @@ export const hiddenOnPads = (screenId: string) => !ORDER_PAD_SCREENS.has(screenI
 /** Call just before opening the order pad: it opens in this market. */
 export function setPadMarket(market: PadMarket) {
   setFlowOption(PAD_MARKET_OPTION.flow, PAD_MARKET_OPTION.id, PAD_MARKET_OPTION.default, market)
+}
+```
+
+### `src/shared/pnl-card/PnlShareOverlay.copy.json`
+
+```json
+{
+  "title": "Share your P&L",
+  "share": "Share",
+  "close": "Close",
+  "fileTitle": "My P&L on Lemonn"
+}
+```
+
+### `src/shared/pnl-card/PnlShareOverlay.module.css`
+
+```css
+/* Share P&L overlay (PnlShareOverlay.tsx): black 75% over the screen, the card in the middle, Share right below. */
+.layer {
+  /* The flip's run: motion/duration-long, 400 ms (16 Dec, the user: "make the animation quicker" — it was 800). */
+  --flip-run: var(--l3-motion-duration-long);
+  position: absolute;
+  z-index: var(--app-layer-sheet);
+  inset: 0;
+  overflow: hidden;
+  perspective: calc(var(--l3-spacing-96) * 12);
+}
+
+/* Black 75% in both themes; both system bars dim with it (data-scrim="0.75" on the layer — keep the two in step). */
+.dim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--l3-static-black) 75%, transparent);
+  animation: fade var(--l3-motion-duration-medium) var(--l3-motion-easing-standard) both;
+}
+
+.close {
+  position: absolute;
+  z-index: 1;
+  top: var(--l3-spacing-16);
+  right: var(--l3-spacing-16);
+  animation: fade var(--l3-motion-duration-medium) var(--l3-motion-easing-standard) var(--flip-run) both;
+}
+
+.content {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Card + Share, one group in the middle of the screen (16 Dec, the user: "center to screen"). The same 64 top and
+     bottom keeps it truly centred and clear of the ✕. */
+  justify-content: center;
+  gap: var(--l3-spacing-24);
+  padding: var(--l3-spacing-64) var(--l3-spacing-32);
+}
+
+/* The card rises from below the screen while it flips up into place. */
+.card {
+  flex: none;
+  transform-origin: 50% 100%;
+  animation: flipUp var(--flip-run) var(--l3-motion-easing-decelerate) both;
+}
+
+.scaled {
+  transform-origin: 0 0;
+}
+
+.blocked {
+  margin: 0;
+  font: var(--l3-text-description-12);
+  color: var(--l3-static-white);
+  text-align: center;
+}
+
+/* Share: L3 primary in dark mode (data-mode="dark") = the white button, in either theme. As wide as the card. It comes
+   in only once the card has fully landed (16 Dec, the user): delayed by the whole flip. */
+.action {
+  flex: none;
+  animation: rise var(--l3-motion-duration-medium) var(--l3-motion-easing-decelerate) var(--flip-run) both;
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+@keyframes flipUp {
+  0% { transform: translateY(100vh) rotateX(70deg); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: none; }
+}
+
+@keyframes rise {
+  from { transform: translateY(var(--l3-spacing-24)); opacity: 0; }
+}
+
+/* Closing: everything plays back down and out. */
+.layer[data-closing] .dim,
+.layer[data-closing] .close,
+.layer[data-closing] .action {
+  animation: out var(--l3-motion-duration-medium) var(--l3-motion-easing-accelerate) both;
+}
+
+.layer[data-closing] .card {
+  animation: dropOut var(--l3-motion-duration-medium) var(--l3-motion-easing-accelerate) both;
+}
+
+@keyframes out {
+  to { opacity: 0; }
+}
+
+@keyframes dropOut {
+  to { transform: translateY(var(--l3-spacing-96)) rotateX(-20deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dim, .close, .card, .action,
+  .layer[data-closing] .dim, .layer[data-closing] .close, .layer[data-closing] .action, .layer[data-closing] .card {
+    animation-name: fade;
+    animation-duration: var(--l3-motion-duration-medium);
+    animation-delay: 0s;
+  }
+  .layer[data-closing] .dim, .layer[data-closing] .close, .layer[data-closing] .action, .layer[data-closing] .card {
+    animation-name: out;
+  }
+}
+```
+
+### `src/shared/pnl-card/PnlShareOverlay.tsx`
+
+```tsx
+// Share P&L (16 Dec, the user): a long press on a position shows its P&L card — the image that gets shared, with all
+// the position's details — over a dark overlay, with a white Share button right below it. Share opens the phone's own
+// share sheet with the card as a PNG.
+// - Motion (the user: "appears as flipping … or from bottom … above an overlay"): the overlay fades in, the card rises
+//   from the bottom while it flips up into place (rotateX, in perspective, 400 ms); the Share button comes in once the
+//   card has fully landed (the user). Card + Share are one group, centred on the screen. Closing plays it back down. Reduced motion: no movement.
+// - The overlay is black 75% in both themes, and both system bars dim with it (preview `data-scrim`), as the reward
+//   envelope does; the Share button and ✕ take L3 dark (`data-mode="dark"`), so Share is the white primary button in
+//   either theme. Tap outside, ✕ or Esc closes.
+// - The card is drawn at full size (the exact pixels that become the image) and scaled to the space left above the
+//   button. The PNG is made while the card flies in, so a tap on Share opens the share sheet at once (phones only allow
+//   it straight from a tap); Share shows L3's loading state until then.
+// - A position the card can't share yet (no live price, missing exit price…) shows the card's own reason; Share is off.
+// - No file sharing (most desktop browsers): Share downloads the PNG.
+// FLAG (L3 gap): no L3 full-screen image preview / takeover; the layer, scrim and motion are hand-made with tokens.
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { msClose, msShare } from '@l3/icons/material'
+import { makeCopy } from '../copy'
+import { ExportFrame, FRAME_SIZE } from './card/ExportFrame'
+import { cardModel } from './lib/cardModel'
+import type { PositionShare } from './lib/types'
+import { cardPng } from './cardPng'
+import copy from './PnlShareOverlay.copy.json'
+import styles from './PnlShareOverlay.module.css'
+
+const t = makeCopy('pnl-card', copy)
+
+/** What's shown and shared: the card alone, no black frame (16 Dec, the user: "show card without container") — a
+ *  1080 × 1920 PNG, transparent outside its rounded corners. */
+const KIND = 'card' as const
+const SIZE = FRAME_SIZE[KIND]
+/** The closing animation (PnlShareOverlay.module.css, .layer[data-closing]) before it goes. */
+const EXIT_MS = 250
+
+type Props = {
+  share: PositionShare
+  /** The instrument's picture for the card's round badge. */
+  logo?: string
+  /** "NIFTY-25600-PnL.png" */
+  fileName: string
+  onClose: () => void
+}
+
+export function PnlShareOverlay({ share, logo, fileName, onClose }: Props) {
+  const model = cardModel(share)
+  const frameRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLElement>(null)
+  const actionRef = useRef<HTMLDivElement>(null)
+  const shareRef = useRef<HTMLButtonElement>(null)
+  const scale = useFitScale(contentRef, actionRef)
+  const [png, setPng] = useState<File | null>(null)
+  const [closing, setClosing] = useState(false)
+
+  const leave = () => {
+    if (closing) return
+    setClosing(true)
+    window.setTimeout(onClose, EXIT_MS)
+  }
+
+  useEffect(() => { shareRef.current?.focus({ preventScroll: true }) }, [])
+
+  // Draw the PNG while the card flies in (and again if the card changes).
+  const key = JSON.stringify(model)
+  useEffect(() => {
+    if (model.blocked) return
+    let alive = true
+    setPng(null)
+    const id = window.setTimeout(() => {
+      const node = frameRef.current
+      if (!node) return
+      cardPng(node)
+        .then((blob) => { if (alive) setPng(new File([blob], fileName, { type: 'image/png' })) })
+        .catch(() => {})
+    }, 450) // just after the card lands, so drawing the image doesn't stutter the flip
+    return () => { alive = false; clearTimeout(id) }
+  }, [key, fileName, model.blocked])
+
+  const onShare = async () => {
+    if (!png) return
+    if (navigator.canShare?.({ files: [png] })) {
+      try {
+        await navigator.share({ files: [png], title: t('fileTitle') })
+        leave()
+      } catch { /* cancelled: stay on the card */ }
+      return
+    }
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(png)
+    link.download = fileName
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+  }
+
+  return (
+    <div className={styles.layer} data-closing={closing || undefined} data-scrim="0.75"
+      onKeyDown={(e) => e.key === 'Escape' && leave()}>
+      <div className={styles.dim} onClick={leave} aria-hidden="true" />
+      <div className={styles.close} data-product="lm" data-mode="dark">
+        <Button variant="tertiary" size="sm" iconLeft={<Icon icon={msClose} />} aria-label={t('close')} onClick={leave} />
+      </div>
+      <section ref={contentRef} className={styles.content} role="dialog" aria-modal="true" aria-label={t('title')}
+        onClick={(e) => e.target === e.currentTarget && leave()}>
+        <div className={styles.card} style={{ width: SIZE.width * scale, height: SIZE.height * scale }}>
+          <div className={styles.scaled} style={{ width: SIZE.width, height: SIZE.height, transform: `scale(${scale})` }}>
+            <ExportFrame ref={frameRef} model={model} kind={KIND} logo={logo} />
+          </div>
+        </div>
+        {model.blocked && <p className={styles.blocked}>{model.blocked}</p>}
+        <div ref={actionRef} className={styles.action} data-product="lm" data-mode="dark" style={{ width: SIZE.width * scale }}>
+          <Button ref={shareRef} variant="primary" size="lg" fullWidth iconLeft={<Icon icon={msShare} />}
+            loading={!model.blocked && !png} disabled={Boolean(model.blocked)} onClick={onShare}>{t('share')}</Button>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+/** The card's scale: as big as the screen allows once the Share button and the gap above it are set aside (the
+ *  content's padding and gap come from its CSS), never above 1:1. Card + button are then centred as one group. */
+function useFitScale(contentRef: React.RefObject<HTMLElement | null>, actionRef: React.RefObject<HTMLDivElement | null>) {
+  const [scale, setScale] = useState(0.2)
+  useLayoutEffect(() => {
+    const content = contentRef.current
+    const action = actionRef.current
+    if (!content || !action) return
+    const fit = () => {
+      const css = getComputedStyle(content)
+      const px = (v: string) => parseFloat(v) || 0
+      const width = content.clientWidth - px(css.paddingLeft) - px(css.paddingRight)
+      const height = content.clientHeight - px(css.paddingTop) - px(css.paddingBottom) - action.offsetHeight - px(css.rowGap)
+      setScale(Math.max(0.05, Math.min(width / SIZE.width, height / SIZE.height, 1)))
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(content)
+    return () => observer.disconnect()
+  }, [contentRef, actionRef])
+  return scale
+}
+```
+
+### `src/shared/pnl-card/assets/fonts/manrope-latin-ext.woff2`
+
+```tsx
+wOF2     ;l     �l  :�                       >�6�?HVAR�=`?STAT� �J/j
+��0�8�` 0�6$�< �:�7S�%�m"p T��Q�����`� B�Wf��=A��^��Y�c8F��M4F�DAC�LVk���]���Ju��?5�}_��JD��P���0�NJF���_/��u�J��E�;=�r��n����7��M0$1�a���%��1���W��mG[��n�E�������m�X8b2<�����涹����-tC��I���nWD��x��G$��h�E��"'�������:��ӳ�82�,D���8�s����NK�����[-(u뷟eٖ	Z�4@���x�����6OPv,#1
+��F#�CZJ�����l��lC2ih������6��UA傴���n8İ��
+Ċ)��%�\�K�*�=����:xo=f�&���Ѕf�w������
+�! 
+ �j�ӵ�.����)w��Tu �T����B�-�:��LJ���6t���h�WT�_U�w¥�r�� �KQ�m�m?� A��H|
+��@��T�
+O�+�2XZ�K� I尸P-��խ�)�[2R�4r����e̜9�v/c��c�5�-��f�Awr���Jk�4yA�B�ph��Z0�n��[���s��*p�墬낦Y}������8_� �n�"��O4�.ЖD�����gl~����<R&!Fnwp�L ��U���%Vh>4���&8@�~(l��]Ĭ�U�VV��bVkj��Y`  /��^����(�L�%����|�$BX������A�O,�	$᳡#T6��`���`��r�1z�
+�����ZzS��\v'�u�>�0�S��Ϭ�[\��'���>�m���,A��`n�42�*�}U��MBBHՉ�;
+y�O�q-�f��1t&�6cT�	���>*��R�QÀe�11�:�7ג�^�%��靘+?���'�SSK-� �T,]�Q]C��<���3f�C��$�73����e�%@"!��*��6k��G�<��N�
+��cĬ[�jlJ��C\*���)4�&��e7�,�x9N�&��RBk���C�:�&u
+�d���<�s�:�*@J'_[��l�H]���w�!�J��"�7�k��1�P��0��E��?����*M��e��a�h�%l�੺��*��y*}:�߄��s~���ZK��� 4W��uXZh+�f㛏����U2F�<f�Q��|C5ͧ�j�EMcpȾQ,�7}��Կ���B?����E���OT����Eo��_���}�k�h�U��̲�P?����U�C�&���+C�>` �G�0cP,,i�ֆ��F�n�>�@� �=��+���KK3��3ke��Μ�]�#��K���F@�A���$k�ғ�gdKی$x�@DI$6�h����������ETi�9Щ��5V�D����&��'�c5�Fp�f<NV";�"�7,(�S\l%��1�����I#�IFn�4�ީmpjdor�dn�|e�Z�+C�>"�%�flff�`�-,����O.�\�����P!T���X;1�<�l�yj�:�T/��%̳�d��)�̴u.�����s�Xq�Qu:v��a7�7O`J8��%��.� �2��'��Ƽ�nv�7 ��7!���h��m�#�3q',��Ғ
+�;����M���_ ���F':�D��`�( ��;�X,;�fBAVFka��ZX�Y۝zd6��)�,x�AT�T��R7J� ڍ,�<%~�_�
+TdL#,�7�]�C��K:��e̡���'5#�	  Z�L`@.�&6�@�8���T�|Z�J��j7Bt�aL@�oL�Ԇ"��G��l^-�����S��겁� �� �����06��6�c-����P��zU:��@�.5�� �� 3D v�m��* �`C!��8�
+ ���  �� PPr =�<]$���P�ٵe�U˹������x:f4 
+b-\CFYE֓md9�gN34�G��M/���;λ�4��u=�z����i׋��]�f� C�X�Z��� d�s�9w�#�:��OZ��p��z����C��ə�CH�K�G5���7�O�Ҙp�J�phd���G���c�! ��2WhsA�Z�&M[*����TK[W&���%�a�O�(9�lZ5�0�.4-2.0)42+f�,J��,K��m*�l+�����\$n���M^-�R���v���!}A�a�����C1#�I�)��S���x�;�wEF����F�'��	
+%B� @A`���Qܰ���{��ۡ ���:��D�gmD"*vi#j"��2�!Z�[|�3� < d! �Ț0� �� hA�],q�JhG
+ �҈X(KdWH>%�ܤ8�:ܲ6S������\	7�|�f�P2�PW�Y���l|��E^&�3gO����.w�����	������]�2x��G��4�I�W$��	�pm�����j0f��Ea$�ω���l�2�5�=�%\�}̈�R?�8�{�.���p�m�p"�3��~/������U�Y�e��2g�1Hæ���o�@��~����@2�	P�@��%$�3%HQ�d�c\L��$�A�n���p���m��z�T�t.�(�B����2Y�n���!D�pYr��,Cj5�&6Q���\�J�z�0I�F��ܹ_� �	*��y^��Z�������Qַ�~�R=���?��K�W��DĶ��Y(T�f������A!��ZBD�� ߌ��|
+}*xM�+��5��s�뙚{R���H�<���v���a�cD&9�5�m�F}�t�;����H�<������6�~̨ZD���i����ϳ�\�����:F^nWc��Ȑ���qXC�����hDȊ�NVH�	�ƹ7�
+*?f�~Q$]\�� ��Q�;�Ate!�R�5���%��:�dI;�������τb.r�,����/OnG?�27˸׮K�C�P�N: W�Wܥv���F!���*q�+�&���]P��Vq�u��mM3�5�4V=B�����e ��!̀/㕶�5��j���� '�Iu����S[��
+[�u(�I�bH|����ÍPI�kQ2�}݁w������h;R����������!���E�"���b'^,��l�B��K&�tHt�E��]�$N�	�Ycs�ǻ���4��H�\���r�-{\p�I!� x��'�7��T�p�x	�A;6[)Dg (��R���K1�/]�3
+����%%?.8rH�z`S���v_�z���:��q�/���md *�)$F���tkXt�������3W�q梖���GT�kH�|ăNK+�"V|!<�q/,!���I��z@c�� A3��bE��㽗[�Hu������v��y�j$���ZhDܫ���~C����L㹯*�����zh�_Ř[p��	��sZ$�/{�QT5��r�gm ⁤Vi�|��3T\�����A�{����=G#����D�B����T�7[κ#u�X�uܝ֥��G�a����a����x���S�T�n�%[p�= ײ��%�E�׆Җ�]%��j=�����?}�yk��OD호��������A�f<|Ԛ�cT(-}L�z�W���� �X����XnNUˑYqk���q꥗�l�J/?y���(�J��P<�0���������nw�Z�!x�DhŪ�*yHV�TSٚ�Y��Ȭ?!�|1�Y�H��v��ߣg�B RSת�@��I;�X<��qHP{=�#l�����*���x`d���)H�l�����_a�$��O�g'CxM-���7�Ex��tE뺋+1�J��
+���Qs��2C���^��<���h��VV�U,�"d��,���n��^��Gr�H��5B{N�v:�<��O$���-�����}��>��j��VQV��k��e2f���9'B�,=��	T!���1fUy �X�-.B&h��v�Ts,���\���>����"j:�
+GA@X������t���p|걵wJ�C'
+霜��ΕY.h��!+��֌oq4u��F
+ŕ,Í:f]t�X3��I��I��8f�I3j�fs�0��F/�ׄ:7�[��%��1�J��V�M����ZW\���-߶�X��T6dlg���������A��š!��P>?4����t�8c=�مcp�(�����7���^�^!���m���%��*ow����o�?ud��7T���Y̠
+Lh,.�fnm)3�J�P��깆5j��Ien��Q�������5�d{����qE�{i���ﲁ���e�i��:k�^�`%-� ��_V �P��"�w>X/�:}F��-�q�hOd�x	1��F�W�����<�c������Y��#�h5��Z��,t���(�������C�s}K.�qi�z'^G���V�pQh���tb���62(+[��,�4�ȗ��2�}��R`g~��\Mx��y=A��jWTw���(ȽŎ�$܅�\b��DR����Ja�ҿH������T�(��E5�9Y� ���3#����Nn +�T��d�t�����I��V�2:&1��#�I&�cR��N��F����,"�!n3[�����ٹm��`��4�+�!vA�{����@��ē{��9@�x`�6�zx����6�K�����*)�C��o.����S���J<�%���-��甬�ݘ=`0���w�Ǯ��ڣ$q�(��2�Ǭ�����32���,�+���Ha ���gw��8�R#V��j��g~�d�W���~�{�!���x�Ґ�<h������rL"�PG���D�t�����u��e1q��u�����G�����%��vL��_׳�5K�F23��� �������l������+�������ė�sL�D��y��\�x,?�?����Y\�jX϶)�j\},�!9Ong	��}z��X������f�����w*]���sb�{JO1��75�ݶ��uԷ���%R����+�.��wa�Gv1��	�B���kf]Q�ǫ�F1�V_]��O��p�&��C�L��������ܜ���!��pgCǩ[�f����(���X}�mVcK�B*�+~����?��ʑ���K�>� %��<p&��+�n�t�E�2:<�P�4�c�"���qv�n�/!A��Y"}�pq1y$�p@qa��C��Q����3"7�'�`��2��^D#���ۛݪ���|�x�j����|y�L�ٟ����{D��-�+o�,�G�F�ɺₑ�^6/�~s��~� ��E���~����¶v��0���y�3�~nMɅ�����_�w?_��_)AXg:�ƒ�߻����"YB�3(�E�1>�(�Jj�c���ީw$'!�7�G���-��}����E�u�Eg�}�OX�{��+6~�nQ,��gS�x�y��N���]��S������Y�
+/s�Z��S�9&5�u�������;���Z��l�_|�~fCj+֠���4�Z����
+v�Qvէ>�:GbΒi��ʸ�$?�Җx`y�	nC��8�iU.�'�ǹu�!��&�U;�,<�t���濧02�����n⳵-;���!�ZU7�7�NUz�f�Fu=�c�v3��tm{�ίGX��T-������Nq��O�
+�f<�?+En�D�ޛp=�+�ژgw�vp��a�g��ڻ��g>
+�l�y��36-x��<����=�/y�c~k���S����}�\N�?/``~����K��}ߤ7�%NI[pC�c��o8ְ��~b��� ׽���"���ڤX�'���8"��/)���5,�YB#��Im�H���uOW��br������V�G���>H�&�n����{� ��5�q���Qp�1x�T7�b�'�C%^�Do����E��jQﷴ���y��e{ϱv}a��t�k�!��{V���ς�������G������j�d�9L�x�ɪ����C1�&Ǐx����&�N�2nb��B��xE����S	��p���'&d�dD�Yvb���=�Ŀ>T_o���1�q9�����]#����Q�9x�?�a��Lw{�٠�X��ޔ�ז8R�޾N
+,�OV�Q�c�����k8��991Ӷ��x6]x�U�(M�[��qw�F��hrJ��*_᢫j�%����G�1����!{V���
+{��|����k�7�	�;O?���=�*�=����P��c��2Y~|
+�~��"bb� ��0��)Z�覉g�ݤ�o3��)�����(؃h�9h��=@;�`^\��L��>�C��C4]z�ilr[E�o�L���jZLA���Xbc�Z�d���D��Kݑ�V���0�a��t��P͞|��\6�fc��S�g&������M�o�zHL߳���|;^l"��,b-�T�����iq
+l�?�j��NA%Y'�z�H�fӦ��s���9Kk�?Ц%��aH����|���lv�	��t��D?g�i��_O6{mD�]jj �1V!H+Hz�'�m�V��жZ��i��� �k�Ob�O~��a�ʦh�ύ���/�7���� �kv����(ǿc�a�4��������}�˻�M{�#��lE���P�:�;h�=c��~U_�d�S Quöe�(�K}�{����F�T�˟��W�l�mz��x~6uX���]Zj��/���a[KpV����GŇ�m�0�EW_���I�p}�����ve'�6%���������;����5��z�ZV�O�;%�XaOn.nJ ��u/�?5��ռ:�v|Ry L����W�$�0�gwJ7FB
+n�WͰ;V�9+��ܥU~�t/�� ��Z^���߂�������44��nCP��4�e�l��n����y����Wļ���b�,Լ��4ʜ���[IEiU�\�����~,I�6ʼ
+�A0��a��V�B��2�;?d�Ŏm�,�����m5��*�aM�D����-��zQ5��#�ɬ@���Ӻ��N�q��-7 ޯ�'��#>����2�<�d��Γ�2'�3���;��+��5(�����M6�P�Xf���<FRI�|���g6������܅}��.�4�)?�Y���'�Q�$%C��4iN�:Z]�~t����t��+�M0h9�?%�1ۋ��R~b�u^��o�
+\�����G��0��y�>�����@ZW0e���+FG���������O[[�Fan�n�����ζ��*t�N�^q���X ƭZ��	
+�G9�$&�5E�?Ej��):>>�D�2>� �P�8���U��{���4���e����H������	@ 8 P �P<�
+�F�� �ٻ�\��ܝ��䤘��k8H��X��~<x��e��+�u�2�z>���s@d�9L-D�Z��eIZ��+}I���e/�#qٳ���Y�z~��A��D�
+0@yO.`? 3���  ��4H#߸��4q'�G �F�/����4�04Y�&k4P+�G�|�̙�� ����ύ��pI/ء��e�p?�ָ��?8  �� ��  rP�4iL� g�%��N�ѓ:-��ܴ�\2W��3=�f�;�XKc��'��W�E��]w����Sp
+Wv��bP|-�E{UU�j���3�|��U�j�U�
+�.���Me ��>�~A��*y�\#��l����j�5
+|j�'�8���u��$}L�H�N
+$��~ �ȭ�S�u�/%��O)��Q(��o���R�>��F���hM���m�=��~�o�m�l���n�-#B�(�&�cF獾6�1�00�c|�����I�I�I�ɲ����&�Ijjq��-5]5��L�{������Q�8�x����6ss/s�y��xH� $�p�n�����
+�>(�do��{���,*:��3O�Ȳ���i_	��2��T�?�=U"HbZYE������Xb������6�;����#x)��[V��:��]}4��`�݁g�MƁ�d��p�ej7�t��R��e,7�
+�"�(;
+��k�
+Z�eB�=n9������z��*M�q3+��R{��n?��9��4��wGOa�����ao��!0���c�I!^�l�gX�I!��W.�w�%�2͌�خw��N�ع�~\����BMӟ�����7����d�,+���`$o5�����o��Z{wԷi_`Q����8'�S��΃+��z��p:a�`�繢��5Wx*��F���v���f��{2ɯLW�&	;w��jE"(�7��M�����٘�Xkg���� w/�6Y��C�����-�!LqH�XTb6+6���f-n�'�i>��8��z�!�� )�|$6�[Av��I�B�u�t`��ȱ�J��t�w�����������դ�v�ypz�:��CǎU�R(��Vj�vjd뼘�����!T"�-����d`�Е�d��)9��3^��<�]mOq�Ǹ/c!�뺯��&.K�%�Cl_h7B
+�^U���Khm�b����;���B�7�E�$�e�����BN;�����������+bz�����"5H�2Z<7�]R�1u�4�E _Z���ĕ��}E�_�]�}峣\EL��>��p���	��=u�D��� ���'��p�Ed��1 �x�S�C�Ë����	<�~r����*����j�z�g���m���m��7�ێeS�;Ոؕ�;�2��7E,���(�`��$���?!�VQ��a�2�/_��Ñ���7"�m��ө��i
+e���o�m@c�h��H-E���C�����߂y��/���LP�+J�=F�e��@�;�Z�� 3���J'뛨���i�qn�Ix^���\�Ia�7�픬F�X&��.�e*<&_�D�������?u�}�z
+�H���x Ҭ�86�3�Z�zC�F El,_CPgw�\�h���c\�J���*����]��q�K�L+�E&9�J"Z�,�ر���\�>���W(�|��M�A���REo�>pb۵P�3�8�<e9rK����N�o�̻5!_[� ��?ZH�S�O2����7"q!���]��E��ޏ�@�ӝ'k=��<�A�����X��c�Nw���y�}��t!���Q��g�"�*�������`���v�K��-��	���'���-�dΨ��Uak �~��P�����|{�IVuC���{}H����]�MA�'&��Pj7��G�`6�E���qC��k�Q+�4w�s`�e����;&>�!�?u���3_�{'��L����#����{�~T"a�;��E�x�;Sŏ�)��&�e��,�	,�q�-��D�KE���1>4Ε��;�%�E�З�����	~�Ȩ�`���7Q��s_k�}���K���,�L�7Bz����"� �w��|l���	�2�o�B�<��T7��0�kf��M��'�"�dc
+�����������6�l��c��LѰ�^4��p���J>a?=��.��Ș�q\r;�S���癹���B�O�AN�6+�CaD�څ6��8863^�=�qx��l���|��:)?'#/�x�}��sa ��cI�d/����]>D�Ѐ����K��4`��tqȲ�̎�vc�!L��r�J��fhU��rBZ O�2�Za�RґJZ�X2eH�a�q��}��j��׻
+�
+�w�,WɰC_m=������Q99�iT���Yسp�إ�ҭ<�@Yr+
+}M�Fnlo��}5 �>˰q�l�}='�
+�<�6\�	&F�w5.�4ik��<#5���~�r4}|)xY-��MtD�A��>�
+ή��;�N�:�|t���w0;ӀEx�"�� {w2�,-�S�l|��s4�48���<'T��C��r�E���ЏB'u
+K�=��oڱ���bjv&�.^Lj҆m�{p�4� 0�Lt�'�����e ].�ӗ}��C_v_xI�]b��}���z�V,g��H��1N��#H��%��$�&GwEʨ���K	~�ٿf��8�
+;��2�̜Pi���X�ڡ����.��I5�L��nA�E��>L����(,}�[ՠ�A�r��Fu�'5�������ɿ�M�k}�YjY��k��a���j��榠8�"�RR0�FE��bh��ǫ�t7�������6��ؒ��兑Wɛ����k����ǵT��`J|>�i�h���O�"�ԥǏ�����X�gq���G�EArhk=�jꍎʺzK�5���%AW�9�*��#xM�3"g3�H�"GQ�T��))@AY��|��#�a�K4P���X�T��~=;�ʙJ�� ̫E�PڿZ��Vk|nm� ���v�.}��[����&D�t�#szk�"�A>~&�X׫="�t����������(VZ�w��٥�� ��1��X���?��ſ;�JvTLL>D��ƈ�s�;���3�����9N�QX^g9"
+߱����N�EN��@����dL��{=�����1������q�[�E P���I5ι�"x%2̔i;α[v6{� ܤ/Ǭ̹�̈́46��`�O��so�v��ݥ�J��熽Q3Z����v��p�v2���sRD�ӠN	�R�R��l��F���`�֬�8��?P�-U���p���a"(N��f0�2�@>�h�	����a:kH�a�!>>�����2��,��1
+�`*ml�W-ܴ«q��B6��~�5Q��n4���R��P�Ra	�s��L�#�#��a�t� a�x7p�^�L����i�����	�꣓3��r@A�V�ht";��Z��{����)kT�w|�2�_y�AY���������7���N�<��͟���uճ�o*q�c�^�3S������a`�H��c��eb��O���o1"�O^Fm)x�	G���ti��`�D:���j�q�fE��*+�)؂��?1+�^�y��k�,8�7��֡�_�Q��,b�zM�_���E4T_�e(��u��#�I�8��k"#~5YY ��o�{��sW��C�$����Q��6W�|^��7~�E��W6���c��9��H��c�/q}���^|�����0j���?H��U��r�ca���>[�ƭW�E8'�`����MP�R��D=Hͬ}��/f���Е:y5;�x�ₐ_g2���RË\UW�Si���?4~E ֧4�?gY_d�_�@�(���ar�l�,6z�5�Dƚ��"����/���gj��H�2��q�C�<_�;My�ZT��bZ�cx5���+�q}#v�z�~я&G�x����[ħ8K�n�gph�<�����{�άiyKe��[�;����`t$�����)�����"�~��E 1Eߗ�� .܌=���4���Sڼ��7��+[`4.��O���]o-������S�cpy�o?&ڜr�6����0RC�R�fsE3�#@�6���q�S$�?�V.t�"d�+����*������J���u�z�����=Xg��l��(��ֿ��	YJ������Z}����-g�0C��V��;�L�v�4����p�.�ge�[�T���&g����1�<�����)*n��&��̭���:���C��ڱX����`	\v}6��*�g�0%0t�_��U�+��O�ޛhRفʓ����ӌ�l�Δ�r$��n�K�Z_s��.���)Ĉ��>��BOYWS��Lq}HC��ծ�s���"��So8�$0א�NElw��Gd�"ּ��D�\*���XN14�G1����p$GI�}^@�sD+�T2���rj~�Y�dq{�*kx{U���yr!6O���U� "���9V'	W]�߳���/�,xV���c�å�{!��0��ꄹ�S�/�Xҍ����Y���$��
+dy�]��G�C�`��Ev,���slo������_M�m6�8�EW\��_/"�Z:���*���k���~���}4�6	���*����������|-|�^	�,���K�c�|��n��,qxQ�)�4ɜ�
+8	&���{B�B��(6��$CAd��7a��T�2����Q���s��.�hNFp55u-,�p�v9JR�`Jpn ]�a�<l�M�+F'̠�W+��^{��s�|S}-�Z	�]���?�i ���C?����n�������;`Ӑ���tc�{�5_b�D�=�/�$�ie�FH&w�dFQI<{Z�vt���Un�u�mkF�e3���3���r-N�e��5�A*��+�6X�Q=�^7�u!v���A��9��T��8=��	=�ꦯQ�@���iL]��׭������q�mօ��[P8���aK�K�-46����� ��>qJ,I�%�;m�[�~��l�-FM���O&e-��LE����[:�o�S�A��s��X��A������k{���gH/:�QJ�31+�������U���wR\�1�J���cFk�E�-{Ji��E�
+��1"aꭞӟ4%(����	F`%^�˔�-���d���}�8��M/�9D�*��n�=�F�]An�#���P��4�Aa&r>�8�~����΀|EC��oɮ�r�����^(KL�Q�]�v�ۢ��U���D��װ��j�>>{�4��1W�W�V��Ʈ$���'n�@�W<��=QP=z��&�]F���r����]*��|��8�@5"�^�$�ͺ{3���eߐ�6[��O*��N7�5�χ�`ɵGtE��ӂ���J�'雓��̇(t�M߫�ȓ�>g��XS�@�tl:?����b��%�u[�h�)����p�g��i0��tp�ߤ�SQ�������g	E%��&w�/&^�Z�z{�NYī<	-�{�!l���?��T	\��UD<3���d�[�ѳo?�"&�!dN�70��ߟ�������3��p�|o/��$��k����(���}E�ne3�ot�vh�.�&Qċ�C�7�n{��I"��>J�p�5��ϛ%�i� �nlw��^{�Z�g�H��E&2?v��@E5�P3�x��%͛����}����J�|O����������3��se�K���]h��3���h�<��|�R��V�qE�w/�L(�S�����,��=��n�y�`T�x�&��$0QS�<c�x�p��r~����?�#�!���Fk(���_�N��������R���{e����	ӟ��_�%j��+����R�J���#&9"ܠG@J+��ZeT��^���N���s�F��4M�*l	=ϑ2��%�Rt1Y>go1璂��_ �{��?�+Χo��A~V�4� B��_U}�>綃�n�	��
+Y2���N? � ��.�(���|�H0VX�|9��a9�4XR���D�F�l�[+��&w���v�_dH��L��������S�\�K�~����X��s���ĉ�ÖV��y��}�9��{K�X�Z͔���޽����1�?���:�j'�R����K%Ѻ�ěT��q�m���n�n�>#���s�\�ԩ�w�Yj�U�l��W̘���靉�(�l�*���v9��2����m��}�1��#��z���ڡ�B��;�ބ�}�aw_�M�����;Hwx�7�3|�%��bš�ҭ���=FJ��P9�	*�p����Q�D?䊀
+�V��u[������{�J���Ύ7�����b�e�x��b$�9~skZ�-X�>鿖^�X��r�P ��	%x����Ukg������f��� �Y���0ފ�rAM�ZY��Ž�p���,�~n�g�  X����'�8B:�ȉ _�=� ��'u��x�7R ( � _�[��g�!��ǖb�7�2}[�1H�x��س\�ݒ�]n�$��!���#��TB�%�>} �|�Yd��n�j�y36H�1-�R!2թD�N�w��6�w��ݸ�	M�ڊ�E��rq���Kg-��9�:�5w�Z�gM�9.���W\�?��7{�SZ`�ߧ�M�37�5.�N��x�6�g��\�l
+I}��H �6{\|0�r	Hl����n�ȯl�
+xi��&�&�H��$�<�aD]>�.&�x2p>� x�]�0�=F���e�jL�Pt\�	�I��BG�9�fm��� �,��:	�EF�184���&��8���8ng��]�k� '���`�]�;�*�ٮ�q�	��� `��������6�|��g<F��\}W^�^)��&߮��Ǜ;��
+��n� �[�h>��r���:�{{
+�z�E�l�*7e����v���)�q|��E�	AX����VUR��o�NrQ �RT�����Gc�C�;��N{Փ/�{=ӟ�?Zx*�G9FuJ�R$�M[�w�Ű LԷ2�/������<����/o��+<��L�a*q��+@1�������� �㝠�#����D�k�k���4��z�@C(����p"#S�f��r� K��0{��mr�R�v�F���&��j+/�;�.w&�^�����#\|(4��"�L���3��^�r��X|�P$�H{ۈ|y<�R��������l��ʶ;��խ��#�T��{zy�tN���?&v����5TQm�`@��~�hR�>vD�p�n�įGGZ�����fj?� d�վ�:jc�5�|K��AJ0�)�"�y�����Y����-p�Z�y{o�����u��#������H�C��ǽˮ�vu۪,T�Z�!��P�3nd���Z7߶����`>,U�{ǂ:O-Nm�2ª�d�2s�J� 'K�S���?mR9(6����(��Tx��a��w��J0�Y}3c&Q�T�,*V�U~=�i�����keˎ:{���j�~�jNi�̢.�՞��cg�4�d�.���  7y�o��e5�ٞ�����x�	}�e�����8�K:+X���3   
+```
+
+### `src/shared/pnl-card/assets/fonts/manrope-latin.woff2`
+
+```tsx
+wOF2     _t     �  _                       P�@�`?HVAR�d`?STAT� �f/j
+��(��A�6 0��
+6$�h �:�p���6��ݪ*� �����"�v�_e?�'�z�C"j?��������j�ĂI��P%r��̒��O:RQzq��p����>��)l����1��e��0��-�r�l�q����NA��f
+n�V@��Kׇ�4�f_S�xj�}����{E�#&�K3;���"1��z���I�����ofWh��(�cP�,���+!�J>���~���IB�!�B!� ��I1`�,^\B�"R������M]�ww-��Z�����R{QA��e<J)�`fMk����=>����~3���KaA"|w��Ug\
+<����;�9���f�5�R�Q���/��X4�_�텹]��s�$hw��u��R*�!�����1`��[0F��cd8*^�t���������k��ŷA9�q� ��!r��Z�1��8��*�C>Ց��j+�V��{�/ |�5=��?`1�5s�+�-X�4ϙ�Z����ov!HA���W$�[�ĵ�pH-QDD{Vb���/�w,\��b�@��3^||�l�C��)~�;�h�MK*�<(�y� 3�l�L
+�Y���y�3����޿O�$X�y)�6\p�������A��P�R�������U�� 2��[�m�$��$����$J恑-��n����nB���c����j�� �t������
+�k¾*������,v��� 8��("-�J��YP��q��S����@9�B�@R�!�b�.�T�ʵ�+]�(]^ym���ݕ�e�w�l�ҷ&x�AN3�bQ�}����ޅZ,���)d�����T3�'ќ����B�b	Ѷ��I0]V.pA���j��jR��zy����;��5��A������ǃ9�`��F�s��S������s�y�y-_������N
+3�����=32��9��MpØ���m�7�>ڷK��ě�a:��Z��r���sy��c�&Z<ѥ'�����/t�yӷL#� \�������C և��xŀ1��'[<M�֍DkI7����t����m�K��������`~�O)F\ ���_}(dAP �$P(�T���ʞ�ε
+tLEU�mow���Tn��ڮJ]�l�hZ#�Ĺ�Ay��r�>�qs��N��F�����{���RTS��J��r(�^cK���I�z�4lҌy-q@a:�$��ø�
+�.]Pz�@��a� �!CF�@�4�ȌD�E`���X��̢E�,����
+��N"�	�Q#���W���Ф���׀��T(�|~s$B`��S^sZ�K��3�@s;�U���T�X�ld�&�f�8��K��g#4�y��K�aikM$��h��X[D�A N�x;P 	ߕ�
+��p=���u�⊋λ���(Wdϭ�� �[��N8��W��3l옟M�Ťi�\:|F����Ab�A�d��1'^>�r�H\B#.���Oz�G���$67�Q�A�d�t)�Ƅ&(�J�(f�t���.�K拨IW=	�[�9��d�i��60O�!�G}��[mM�g���}���!��_
+=�[�����<_6��.��8��;�5l��w�"�h��B�Rb�u�5�çu[��x��u��g۹0�f��ĝ]J�)�Vj3-}p{� ���J\D���I6N�3���;��:HY��+���3�uW��]��yn윮ʍ��%d��z3�<����B��։�|g3�\t�ֵ��v���u�6o=�5u��Ų�t�w� �6}�8�[�+���K������;b�h�]
+ke����)1�,������ry{��F��]T���E�W��o_�y^�'��_^G��՝��,Y�Bk}��ctۧ}5�T]Q��Z�nMD��n%��V��T�C�w��x��}�I���u����� �d��&�qԙ�H�i��<�}/��lx���������o��t!֥��и��G�i�����j��w&�vWEѠ�-�֐�-�[{�������I����O��P}�RN���X_6���d���}�X�NI���M�d<�4iRbD������)ʠ����4��xmK��j���8<���T��S����C�i���Zs�A�a_)˜8w��b�����1��ۉ�hjh���0|�p��g�3Ԟ��?���kȺxR��U�w��0@���ፃ���χP(\�t��e���⤓�t�ߤI5f̰����W�  p �� j���8 � �@�!P�pÍ t������A��G$P w�B��Ƞ�ɱE����
+�HQ<E��@-�X$6ی�Q"�-�db����d���H���v\�(촓�.����=��!�LV��y)P@�P�pE��(V��T)e*8����J5:5j���稣��t��%�]v�@�.ݺ�z��ի�O_����5hn�_Æ�F��5iR�3B<2+Ȝ9A�͓X� ԢERK��qp�C��*T�РA�:^�a�oD|�������?o||BB(�B	FDF%\�`rr\"0�`��
+�ߥ�aύx���@B'�ϖ.�w���HH�P��R,%r��,4����	$vRr��鑿^���_�x�o��x�jC)a��K
+BF@]֦U�jt���Ej�LY���'W�|� h큎� B���-���&���/� ��&�h���vN�"qĳ	z�F��@"&2�"���KV�:L���{�i@��./��=�=���}ʩ��¹��6�5��[٢��@�&�)SG��wZ]��iي�Ѥ;h����h�����Q��ݐ��D�ǝH1�J��d;~%����Ȕ/�bSY���3�m��h�/ct��q��iKn���N�I��I�LY���'W�B�M>�JP"2
+���Lڎ���8�A��$�V�x��B�WͿ_J��>$D$�X�P�:��HQ���kT�'*���� CDBFA����
+���y� վ�[(��{P�  �9�o�T��@� CDBFQ���*�E�*yvΉTy��D;��d�v䙌iicX�al��;Y���%)����$kΐZ�w(WZ�w����J�Z6aA :.I��"�	�%w�,lp��8y�.H�Q�t�π!#a��2��/�tj�`HĐ*@� CDBFA�c�hŉ�����6���L���lc��udQ����c����d�z�r��%>2֦�)�<L���L�?� �j[�i��3���@��c����]�&��OXQ+����n�Bx�
+�@<9�O�a�y�<����7���W�N�o���S��Ө����Q5RN�w2�\���ͧ����$�@�� 2�[7�Ù��Skl��jW��@-����"�����AC�������Gw�3i} ��e���z���o��qߙrی߭�	`�5����>Ӷ�jCK�nޮ�����F�VQ�����-��d:c��9�Ɣ'5Q����6�MW-O��z��X��$���I�%�@A@u����̲�6,#B���-@{BR�+`M,@��ѷ��+އA1.Z[���;��-�芟�ҕ��t�n����f�eR��,��$s��8QIF���4��U�LkB� ӦY�H3����_%������0!v�SP|Rb9O�I�p�_�XƓ�c��p^��{2�p�*q]P��Q�a�����
+6��GM��H���k=���v��uO�����o9�m�_za���jp�KN{f�CA̚W��l[�T�=,4�������O���\��(��O���dy�ۧ���P�7:���b n�R��������n��Y�`z,��MY���a=����g��M6h���}F�I�ؙzA�ة���YAA�8{7
+7�׀D�TZR<LZ1�`,�1��+Nx���A�ALEa@�I9��a#I��A)E*�'Gaݭv�6(Ɏ���0�}��6���k5�!U]��u�ې$�|@��ц@����\�J��"��K�|<��[��6ii�A�G�n9먟�K�Lni��K�>�l�SS�$�����sI��gjS,?)������=9O��MM��x��kA�6r��mG�qS5򳌴4�L&'͝ñu򥩇�Խ�����M���M��ƌS�qTU��Kr��.�ŀ]-���g�o��"դ�
+VV�a�\��#<�9U�Bz}��M1��ɰ$3t�_�tv�I��~�ɯ�y��Q�&D� �D(��p���SNk�w��}�,�V����n��(��b�Ʉ;�[�Lbi+S��M4[� ��GT&���+I�2�Z��בX.��EMΤ���/Œ�j��������@�w;��fE��xI�����y�}��H7�w�)i/ ���# ��`>�����3��O���&\bQR� @� �
+���j�=y³"��]�z�Z��0�=�TU�*jb�E�u���L�D�Qo}���+�ϭLm�v��+���@#0V]\ |{����g�4@ 4��M����>ǈS�/��J�ہ�g�/�^�� �< �z��T�G����:����d��`m��� @vǾ��-����}e�+$f6���i�K:�T�+�	�$d��X|�q�vb&  $���K�}ɿ���i��� ��ak3�D&�Rlg��.���W�|��+U�J�T��w�����X�CbiI�US^�_h2.�?�]k�Y����S�/\��K$P0(!C��7O^���|q1$DD"�!T6P�(F��h�ы�c��l�$ۤK��4[d�'K�<9~���~�8�@�PV�L�Ʉ_�Ƞ ���շ�dpU`���_ *f�)@���	H(�8��X���$�p���48�<^��_@� ������� �_t
+ �\���z `��ʅK��B�[gJsPB2k��~�҄<�ˡ0��>-'��b3�D�j�r����{ZE���E��(,S�4���R�-C�p�e�H����^A� ��Y�%�#�߽��R��@1U������2ٞ��m�28�-۔�
+kD��{dg����̋�֓��ǆRA�ƭX��y߫dZ�UB|AX�!�a(��U,�D)�"KK��=x�F$0�$S4�)ܟ��S���k� [X�r��K�ƪ���6�x)�j񈧬	!'��qGj��\�*��y��;�RN'M��A20�C�9!��fI4��tp�8�����6Պ۽����񚐮����%�O[s��BG��1!���H$��XB`h�!�܏�����A%=���$k�"���#�kć��,IǱ�6�j)'?��S;ޚ�X����mH]v�5��H��Qe3?��>��H	���>DJ����B	o6�H�֯N�����*����)��~�*�So=�����mիt�/#9����LN�+m�U;�O�fG��:q�B�&�T�T��n�2C�'�[6RW�߲o����ϛD�t��Y;��j��z x�^0�7��	���c|(Wa\<�+������_vp:��q>��S���F��9�+�L�Ì��4֒c�5��S-E+��r��ؔ5=��q>9jP����#1������H{h�=�\!��+����۵c׀�k=�^�Ǻ��D���F����a�S�{�WQ=R�̿�>��R�0M �`(�h�J�Va
+ꐽ��*���|�;�~��;�	�'��?*6���P9�(&�҄���3�J��Cy�,���6Mxp#t`���(�G%r*�m�=��tJ5*�S����=Sv�ڼ�I��	/�H�#R�~��AD��LY�ߩ�vw$��t��ہ&��@v;DX�r�LQf�h�TBϩj%��=.�!ӹLıU�Y�2e���VV���ȧOO5S;^e��j����ZU�N�`T�t�T�%�ퟪ�;g�L��EW"LQ��Z�*��@�մhz�H��[wy��� ����XA�R������(����	�����9�Ax��X"2� ���*�_W��l\2�m�w	r��BS3i�<Ӣd�h
+��LD�����'I5LЫ�?� yB�1�P���_U�I�h ����q��[�dݘ&�H�ʿ���ëc���@�y���I��]��B�j�פ�����93����N��kIX�V�JS"z�<�����T��2
+��{8�$3���h��*�;�T������B5��<���!�tXk8�mB:�����J�!��#E*�1��%�;��|�nD>(��Ԁ�D�����z��+����;"��Bގ����a��+oP}t�3T"S�(J\Ҿ�XS��'�+��0��ޅ�\�y*4� q�g��	x�gLfŸ�Zo�ɻ�"���4M�A>�����9Z�Tb4s~z����a	��{��-�ߟ���O���')���.V/*>䑨lZtD%�M"�=E'Ӽ��&"�"T	�R�6�X�׸+�xC�������V��ާ�|(3����Ay2bYl��vF{O�X�q(��^ɛ�X�-OF���I�[MRU���k��h`R!��bc_��c�8��L?댉��3��10 u���fb�}o�J%�������ρ�����Gq���@�s���!�O8�э�N�K.`�X��I@�"��C��O�~�9��'q"�Ⱥ���!u՝Fmu$L�K�7���b�jr��O��쭨d&yb�&�Q23�|�]��^t*�,]z������Ps�Δ����ZȖQm�-�M��mK��Ͽy9��%T}�a�Ra+����^�%PN��nm�Aπ�b#LF� �00��%y"��/Clȵ3�B'���+�.S����Y4�1)�O�o�E7G��e���s�˰�E���$�iX�i��s�g��RZ��fJ�=���A�j��L��\[��ZH5�~5Bŉ�Ǫ1 ��pr%�Z�{�L-�}���=�Uc"83�6�&���$nL�Ԕ�ʩ���.���-�B�PF��Eä��Bw�b �ò�0�pIm�I
+��Ah?�| ���Ip�s���q.�l��!�����}�ӯd��!�͈���Pd2�AF,f�ӭ�?�����ާ�қ�����\����1t���.�!P7�?�]�4Û�?�_��l�iO��6�:�р뗞�8�~�a�	�u}�-�>���ֿ�ܿ�I�;v�A{�G�>�X�Fq�<��u �N~�zEF��w�\{����+�X�T͛I�����νi��>�;%�����a��ǃ�|�N���Iݿ5�]�in!={�J4��d�}�|G���������U%�"y�Lڌy��0�I@kmK������P{`��[	p֨��M��/����JՏ�7/.
+�j��h+���2�\PD"�,��@���V�E�*(p'��]	�+�=�>lM�n�kI�����/��o*�_��)f<g�P2�'����R/e;ڇ��3ChA|~P2-d�WKw���b_�k����}��-�����ٮ2���1�]�*�[��ÿ�l�p.��E�8��J}��<�7�o6�7�G��"^��l�`�ǎ�==�!;�Ή���C��R����r��P�c�#��,�����3��-#DL�]��>S"�丒�Q�vİ��4A���|ɘ��~5�1d����ay��j|��u�lDr}b"�O �Ⱥ�l��׳�T݊�,v�괒�䉒iuz��:���sU�����}rw�9�9�ۦjyC���)��N�mszed�e�c�n�^�~��ᱡQZ����Y�|��^�[3��Y6�օ��c�<�㕌Bu�-�h����	�?*��g ~�	�I邒L0.�a.���Yd�Z��%���R�g!#b��:��1�b'��L�1g�(V�7��1mpM?���?����1��1j��w۪{R�m(
+�G�-`�d-�N`k���>�,H�?���#����vY%Z�鞁"{�A2�u�
+�����BZ�1��Cۄ���DC^�'{����9�v���/�wE^u��K�ׯZ`|O���&~
+�ک�O����j�\�(ܠm=��[X��9}6Ƿ����}��g����y���}ː+^�����j|v�з����Pwk4��|.w�o!'�Uv��õ{<«�c�_���쮏��
+a%����Ho��u4;�p�9��#&�ľU�W�,=Y��n&����E/V�����*:�K�xB O��T�PUt�ʺHEm%m�b ٧V���;T�㘜��Ь��0�>�F�Wn�ב�����KM�D���!qhɢ��������U'袮�(|
++0��E�k*�dۦ�喨�$�w>�>iP�����=�+�W�&ճ���F�Y�8A���N�KK�诗' {�2��"��r��ǿ4v�15	��V:&�)�	o�s��	NN�~i�%ܺ��o����F�v�b����;�j>�zMUX���ʱ2��\3M3�&����Ձ�.��]�M��<Ҫ���{�w��W��s�g'c���@B,Ik0��c�j坱���z;��X�[5�c*a��12F/��>�k��w�V�VN�L�YWƛ��7�0�Vn'�ؚ�3Ms�w��$�.>��ݫ�[Z�9��Ӓm�U�#'P�q��Hl�K�[��1�лx7��["rF;��a(g�o� �lE�p�R+#�!�{P#�"���R��E}=!�Q����iD��[=R�ܾ��ò��k}ڇ����[N֨*࣮�g�W+Δ�N�	��s���p��=yި$k�&zVj9�$r�:ه����E9�J�� D�:���+�'E۫yh�TEՑ ���.��Y�W�R��!�)�bH�`7V�6(FNLK�X�`��	bl2yk PvHSgU��՜'�m�GsU�U*9�Qg;牪�a'*� z�(���t|��^�tw�J~Eˡ
+�#�����Z��/	ӎT��l�A�e��Q]6��,��qu�{�F��~&F��fW����>R�}|����5�����i5��A�Qģ����	�T���0����h0�x{�~@[�y@1��Hu���z~��'�AΥko�n�_E�G��|#r�7]oF(�$%���OZK�':K�O�GF�i�`P?��<u��������"�8�)��}?�� �(��Y��<X���f-��H�t��8P8[�M>�V��ͭ#�.1!.WeP�r!���ǭM�%�ډ�=/L���?n��ퟝ[�zu�}'X��vۂ6mю���:<Lk�:��b��//�JY-Rn��a<9��4�:Ј�5�aM�0>�5SZ�����ᑽ�Է�1�rհ��ݑ=ㆇ$� ���&+��� 5i5zQ�2�F݊�J��Ԩ��q]�� 5�)"���[˨j%�s��×N�#~�$5퉺p�a�Ȕ�jt�+j�8arZ�?�:Q����0���Xwi��%��;;��;1�*�?q|���.�������r/����ç�կ����~r}+p,�f7i��h�k��[��.�F�Ub}������WS�SS�������=��~N؉���}:_�-�\Z+�?��u��R�TnҺ�Pzt{`�ٔ��%��E?�\Rg� 	j�{+.�y�̽\�7I�ߐа�U��dL���a�8z�i�J�z�8�@P�Ӱ���J�f��*)]�uh�s�eg꺚�|!Ώ���>�|�M�c�>�h��!�7v��T��'�@�f=�U��<8Д�-��4��Bg�n�ktxbR���`;a��P��nq��++�ܑt��/`�b�GSN�
++Be��������Qk��kZ�� ܬ����W����u!$ �E�X{k 5Bݦ�F-��t�E�[ot��K*�A���7y�jr~U�)������YTn���*R��q�%q�F�8�|9��Wկ�ǳoq�9�t�в��hv�\`�il�m��_9;]�RQk��������'��Z� ��kH��]�X�~�ka~����&�#c�Vm>bC?cg�۷�܈�ǈ��q��Rk���o��*��]�:V�Zr��掶ƀ�.o�������m���}o�̼�xV6�C�M��з�tK0t�z2�T��%Lw𫨽qVi�h����86$��d�O,(?��+l�زK%%��de%���4ޡ��SƓ��Sd)O,R:p
+P�z�����KG�'2�Y�!Az��TJ�h*-q:�ˮ^)�W]�(�ZƲm�)�K�gB���.D�7`��h����R�9���-��ʄ[�Y�ΰ��=�A+�������{9Ցs�B>��Z���,�vOJ<�-��] �-8%��D��&��=����٢#Y���G�҂�,|g�۫M���ڿD�������u�j=l Y؆�����k��fE������?�#:"��\���݃����ֳs�H$Grs����T0e�H=���^�±u2rO�u��;ൣֲ�RY�x���D������B��|Ы�nW]މ����.Mά��� �Lf����]�0�f����U<�\�j��sr^��}���\ߜR@�������cIYO�Ձ��fҹ���\NE)W�� �h�}��	������I6</^q7 ����̘��(�6&���k����+�������+�b��"�d�B��s
+��#c�"�45'/2��H�E�UGw��*�g�г����-��~4��{�,Sc����|JRU� 80=�?���#������$�#��J(�F:���b��������l���v&���'�,�/04#�_��'j� �f�Y!���ɦ'��%k�L�{��3��=���a���#��D)c%$�$c��)��)�.,�.��
+��A�uRs�RVCb��S㓲������T�:#�A��Π	t��9�ic2;��Z�M��^�=��_S�_O#G�g�G��q��b�i[����#E��w5��-��l����/��נ�L���$�o��ޞ��K�SdL�{G�u&�\[��f��$��ȭ&6½�719%V��q����j���Nz��ٙ�앜홾L�Ó3>\�O��{ML�G�SW;2%F9�I6r��`����?��O�l���%�x�����p����8|�Ĥݠa;'�na[�Qj�<�t�p���Q���������X��f�`�׹��-�n��M��8.0GY��/Y��O��9�i�(�;�"D�|C�p��N~���0Ǟ�˫�	�F��3y~�������l`�	^Eg���/EK�a����ˆ��Q�b��a�~�,�;���]�
+n���Ax�ؾ]a�Ϲx�94�1p��M�Ol�_���&���H9V���:�[Gܺz��߯M&�+;J��.���e�%��3O��B�i��P^Qx6��e�ksŃzM���f���V����ԽP��"F%�Tr�s6�%/^i��P�F�$���O�!af{�ܐ�bdgg%O.�3W��O��^͵��M�rF��VۣykҺ��Qȶ'>b����QA���SLe�TN��Je��s w)����EZ�݉ӧO�M�=�����W�΀��e%k��/��ZI���⵵����ZZ=���P���95��$�{ɼ��g��~a����޼ں=�	��e2�Zr}�=Q�I�*���8��L2A6pk��ܰ��]=�����@d��]��=l�;j�{���]��G�z�t ��U���\��if�YE����������E Ѝuȏ�����NE����"��W��v��o�~��O0�Ԇ�o�t�܊#�����-���Kx��v�Ђ���
+9"'-(����Y����x��?0�l�o�~3�.܏�����1Shƪ��@�1e�W��-tv²�d�%��PB��4og�^��Cv	x�d?~l�������Npӗ/6�M%'O����S)�i��)YH7�4��hE4�2!�����){Ž�e��cZ���F�*EJg�99�_E�!����P��@h��'vBPr.���?����������!��%N�V����n�=>s@�Vo��aC�C���pR�W���->vdN�6�.M���-Tcj�1����5��K�������wG���ْq���.,9�~`�	�H$����abf؁-��kGF�D��M7��{��I2Sy�.�&>���/�4�ntp)��r"لW2#\�e��
+��\�nځS�,L�8��3]��lj�a�۠:ς�xuk�V�}�X�� �}\�#S"��֑�lK;T"ҟ>l��׋�1l�� ���T��3aȒ�]Cb�LQ�A��Y�)��������%���R�\H���{	L��'H9ER��}�l�i\���囨v�(���uh	8z��lI�{U�+:>�!���q���?�'OJ�ܭ�n&�1��~hS�{��s�6�2�;j3����[�+��O2������~����ۆN�\�����敳��
+s��p��m	�ܹ����rC8=-|��n$�R��4af�̔���������9``x�|�\rJ�<&-�-Y��X�J2(K�`d.H������訷���g�"7�_������{���u�(���sW��Ij�r�\�d}���Hх�p��Zl"��&�_}�=�ȓ�� *쇱84ݩ��ϋk���<WW�Az9�[ :�5(�H^V?o��>���itЅ�#r�)�NQڿ|i��Zi���)�T���+��)���N��3���3����u��@� Xl BL��ӣ�abB�H�a\.�-`���X$)\�#I�X�@^@�|�ʩ>zޢ!4N�M�������Jء���M|���b�4M��M3�YӜi޴Ϩ�d�����kX	�Q͛�>�gL��V�%e��K���`�k���B�))*�8@�&�D'$:��ݴ�c����/�%Wץ��qdi��Sځ0\a�䐨j'Y�ۅ���f\ɟ�	�)��t/��蘗�x�@���_'q��d	R����W�S@^DX���Y��M�U,��`W`����/cژc�Ӆ��ұ�?r�3c73CB廭�[l��Kp�p�
+������z��zg�x�����}iG���xfF�%�fz�4��@�KW��z�?W3V��ևX:� �k�t�V�#�B��h#\��f������^gN���j6�Hi5v`^�d���6�K`)�&����A8K;?}[�Q8 +nMo�x�@����w�l]7��>M�8\e�w
+M�Vr�q.L~iQ{_ &�*��id&�A(y������_�ͬ_�H��r��@�ƾ%j��O��˶.����J�{  �~R. �i �-W��u[M�i���+�f_��n������Ɗ��e��:U�k�~��l������P�ͧn��e�guE,��r������]�?ݗ��~�W�Cء�0t�{O��δZ�\~�|~p^�.-���7t�tt
+uft�����y���']u]]�.I�]wUOW�OO��W���`�f}��%���A��^�_�����'D�@D:����ډ�3�O��"��SL�{"��Oj�kR&<M����9wD��`�68��ТftÅ�;L`�i<�'�x�<%�\D "�4K�t�Uz�Lj�~�I1��:tՈF���C=�~����`�0��`C�p1���a�Lեi�(1��+�ט߰�Xk�����ұ<�S"63�v�
+aŶ�:i����g����47o��]�^��G��*��+��_�_�mO��}5�;�:��\�|s�ww�z��]�d�M�=T��"|
+�8L�̢ԟ�a	�VG$	0�r���e�U]��CP�w����7��u7����~kI����*C��	�e��i�v��ezd
+��*���uӗ!��J.Bz�I�$��m�ݗ�w�T�v�`�5���,e~���-n\Z���Ӷ���䕇wG�<��զ�N�.�	��zW��u��FDM@j7`�j2�Y ��6$H
+7�
+ұ��`y�� -��Z�z�x��)h0�����L"M���-ME��<G	�3�%Um��]��$���k�˓���U�����@��!��7�c],$R����e�R.(���%"U��|���<��[��yC�h���ذ����{���	qw���W��lӁ7�m�38?��!y�-�>�uLH]�(���tD�%W��/�I�]���CU}Sߍ*E�r��K]V��]	<�v=7��Qd�!g �dyq��Զ0���xj�=�
+��Z�x����<��f����³�htǤ�Ws ����A=6��8$�y��/�h}S䇇��Ԇqn�L�R�a�T�'�Ln���?�v+j���<���7���!4q0�K)�H}	�?�B<u����4{*У�!�7��*,�p�~D�P~�wp���'B�̈$����'������6����h��d���:���bR�SB���{���3V�Z>�=���Kc�3q��mt�Ŋ���<�]��kfH���+?��){�d�ۜQ��0��h^�	��0P��c#�$��ʽ�g�N�h_֖-蚅������s�/�z���ɢq�	:��5xd�	c��K��AiL�̗��>�O,���Gi�](�F�6�T7��<F�L%d?��?Y�ส��8����7聱�Y�8���n��aQ����ǐ\�K��t�}���؎�m����=���mv͏��W&uņ�\%5R$3�]4[�����^��ԟ�;��AB>��$���n�Cv!Ve�][̣��y��D�|K 8͑�ۑ����G��7ռ�gO#F^�K���ue�7w�rhaE҈q�!+OD����[��Vg��7�"����?���[����⣔
+�4��pH���@�'��#��p�ue��fh��d)��"�k��Va�#`���V�V�
+ly{���9ߗ<	D���������?�C[�隈���~�r���B6��TW�[|�/0r��D�<>��(z!	���f�X[��J��I@�WA�X�掺r�OH�z4c̽ϪnK��c��fE<AW ����m�v���?�4�f�&�?�� ��(EjJ΍��K�4\�s�V�ʊw���U�:��D��M�*zO�����2&H�*鸯J��\F�1��B6tG�5ZNH�BA
+u}O�[n6�5���f�8bL�ѽ2PU�tz�j�N�E?��J��Q�>I)棑���p�����T\O렡
+�s�`!�R��/Py5���O�#�j8�3Z�1n��_s��.�'ˀ��ҎN�w&�ibk�ۥdz�@b;l�4G�%.{���B��y0,sx�:z���ѩ:!��
+ㄪE�Vǵ���|��u:�b�a{	�����[[o��xا�']GA�X�ƞ�/4���M0��6*b��b3SPe����]bEo�v�)_@��. 8� !��@"�7 L�w�����e���(��=^��H��������>���P��ߵ'�&=���#	I=	�ܻs���?���.���¬K�Cሶ�4���T�U,?���Q�? l#h�� BT5�^!��sL()x�Ic�ԯ	(׋����|k�NRQF����7�	p3���{����[�B]]b'�=�4!�H@¥R!�_r`��W�"f�޼V�gy��5���[m�lCPPƠՄ����	�	zy�<�$)HN��N�v��l�k��@��!�j*�;�����(���z�ܠy"��@��O��D�5�p��Y�Bߨ��66��	f`:�E�ɯ�(�؎�s��B?�g��ɢ'H��� �YR��{�����u�[��;��'K8�/��s(�yh���62��(��m�b@����	��-g�)���$�U�p����J.�w�J?l�������X�R.3@���%=�y	&b�����q^�9�}�>��jf��V7��;�S+�����������0�za���6mok-�k�)%4�h~P��Ǹ�ԣΝ�#"Ŗظ |��\_��A`�#�ڪcy�1x���M�.�Ax낱fP��Y��ҍ���=�s_���mI|��m�����Lu��:�ϯ�����	߉����2�2wk�B�2AbŶ��QR�7'x5Z�)��y0�t�2��PhevS녜<��t9�-�ծ���( W3vo�=���g�����
+�fE�cx�;�}l�B�;s3�]����CK>/�@R���7�<���)���eL_�"�(�`��?0Γk���A�v17�Q���v��(�^�Y=��jMV�>G�@6Uy���&NG�ᓛ����<�j�0�!<޿�^��%��C�4�J�Z޵満�V4�"҉�k�j"�(D8�s��A���=���</���oV�]�A�¼B
+����q(��n/�6���˩�j��q>�=�@�AF�T�SC�>�,3�n���f�R��8"5�r�>r��	��nwe�\�'E�w��+�)�P̳,��!"_W����`��\%7(����0:M�
+ΈZ���z.^�YU'e~�~>��u�3��2�w$�״�O'�v��P���:�X*�1hs�:��Nʞ5_�
+]p����'�y�K&»9Z��'�鑤$�k�À�䍯��Sr�÷�����cy}��a)�Ŀ���#�eԺ��5Y�u阧8�j�]��m*�j�����!�l�c��#�K~�;p8�?�,2T�+�������;Os�y�Kw��$�٫���w.��D~[	�O��>	���iD
+��T�Q�T1o�9�/4��٠gV�=�$��"��=<fڊ�l�f���U5܇��0T���e4x�5���LOϭsQh&�h�46k  7E���ZJn�C�;?J,�Ō��7�����=����̚3CDұA^U3qWQ�mi�"�q������P��~53l�S����K'��"�P��p컱�;��� �UG�B���-&�
+�t������il�TQ;�j�U��kͫ�~��+]���J�:��j��4��-]��r絭�h��	���V�{��o���{A���-.=�QJy���t��`���{�l������%P�ܪh�bR�8_�~_,��kt�]W�t��F�Y[�����D��<8w֡�8��*� �qi����T���[#Ժ�r��=�ܾ�Ǘ©���EnPn��}-�Eƨ2��H�ʯ�6@>=8ڃY��QHxA˳p �.��� c�+9�����˳�8�1�Qza.@�F�z#�H�9b���G9�9�G][n��g�?��daT+�GV�!��V��2������
+��)Ś�+� �m;
+�Qq����ܻd�N.P(��mm���?���]���k�E�?��̑&�N?�%��P�����������ԔT3!�C)<�;[�#��L9�5�3.;��%��P���P$�E���/����Ȇ��3ͬp��l��,�J����"l���+�R�g#���5s�T�M,p�hM&�������lk��ȡ�_�����m�Vt�B�ER��R:L�4S��q���m:K��Ř�O%R�a�o�W��j�^@����#z\���9�]\w���[�_|(t�ڛ��o�s9��H�U�|�m ���F=��O~���7y-������Q���M�����u|��)s��Q��a��EaQ��"�\0��j�)R�J4�z>E7w�ʦ�!�p2L�iԙ_oA�e�o8�Ӂ?փ���9�!���N�R0������{>�{n���� ?/
+?H`!��ե�ڳ�Pd5"��qg����73�M�f�NP؁�z�a����L�)�6�A��I��5W��=���U�h�Q�6sl]�ly��{}	�$��y�zN#H�M߁�
+�m��b��ﭱx��э���(xݙ��2��@e�V�Ή���i*���d�,��AX2�ICH��g\��%YC-%R�##Ks׸�ʝ���f��f��6?D~%z��fԘ����qso����6l�6p�ܲ��]Z�[-�4����̝JB���N���){xfݼe�*�@�H!�g�?�q+��'����2�X����S&�tϬ��|Arؿ^���0=6�	BL'dȾeq��siC��R 8�a\� Fz����r��2|��~���Ȥ0��{+�'���d{�)�ŸE���:�Mѽ5��\U����%.Ǒ:�)�L��Ŋ��,��W�EI9�H������0~L4��Mv�XQ��%�S+��~�ui���&��*8�����.��Ѝ��%�Ps�P�l���1������PY��Q���}�vAp�cqҡ>>�j�E'~���w-{2�.�za����Sj�E�B{P������@.�G�fW��/8<�ŒXѳa�G{#�ԁ�@Y�f��@�OO�T��������X�P�l
+�sNY��g���ڊ}�y�?D�T�Y.w,�I����7������m#LF�9w�i������k�tժ�/c����G�R3��Xԯ�M����!;�Ie��/\`L��X|c(r��	���RQ�e� 5*,Z��\K�D�(=�6c�M�b��z�`ЁÁ�O.�Kk�[]��9��.����u����S$��4|�J��d�I�E
+/��:Ⲃ���E��|�v/�����
+�cٲ�l,�p��.B}����X\��3�E�KLv�t`����]�Go'����8����,�uz[�T����V����8��3E�jh`JN,�J��]^n ��W�˪(�+��V���M�8UXHR�������e���˭���kL�{��u�K�<������0��TԹ(Y�d��9a�Lb�p���lru�އK{B���V���w~��e��_o�]�-gs��k��6j���)�v���VK���<�g����c����o�����Ι�5D���ɂ
+��5U�.X�Z�	�u'0����Z��O��=����c�gd����?u~��E绝���6��Z��M�D��� ��􈛒Py��[;d��.M|���2_q��ܘ_�L�_J輾�7vӂ��~=h��/>�1���8Q��M���(�����?9�;O�pJ0�D�d��PAa����������d2�m�*�	�:�h���ŷq�Sȑ�-�ԝ�<a(�0"�2\.a~��s��6��-��~7�Aώ3&���&ֳa�C5�����������!2��1#u=x��Ls�0&��ZJڦ9]x�ڤM��e���� ���tT7����̳",�^��#b���o�b�Do��k��2rQz(������9w��-��0ճC�?�����+<O�(�,y���cw�s�۠�5�u���J੆��~=Ucp�`s�Mg�4�=x�v�o(E p��|6�y��GŖ��4�f1�����#�|$eE�� n���� ������@���̵r�����j~e=��Ի��e5W����L�����I�����dv!��xx��t�$<�+S.�FCq�H*�V��i� ��7c}u�NO4�k�Pa!s8�a0�P�`�(m�����������B������W1�џ��v|���Ζ�ڱ�0#�\��^����>7:�����	hC�����؏qE���jMO���P�K�:;���d��(���b����Uh���x�z��܋�����,Ds1���K�NSi��PS�&ӏ�
+��X�եYqq�!�n�89E�L9�P�P���|Z�����D����՝�3��H�SP�`
+�CͽN�w3��HD�),��R�&���6a;ٽ���m�>�i�G�pq�y#��/�xx{���4�;ؾ��25rT)�?�/g 	&�#�#���䲔��O���W���rR"��*�?L�m��Ex�4��@��ǔ$��Q#R��d~9��oo'F�θΩ��g�
+H(��1����Pp`�;������ |���E<��<�V���\jCE��ه�|Z~,���fo,��D�&�4�G_�i�M��� ԹU檄(�}�x���ͫ6�1z��T�ق2�G?Y6q���<,E5ܸo�e+l���KȬ|��x-l��s�R��,�WgYV�nW@dʊ�c�b�8R�ho�[	�������`�:ϹIz�(|{$���n��?��F/���ˤX{9���(��M��=�-�/�l�����í��A���9:�]�8S�e5���S�H�8S���1��I��>+E�FJ	P0z^t�R�H\rdy{D�uF�����t&%�RIK�4��Ǎ����Ɣ�Ɗ����#"?ErIh��$���2�ո��`:�^`RO]w�*b"'x��k�A�����ݴ	���#yu��t�1�ש��u�PU��`]i�bA�[��aLvԉ��v^DG�u��#/¹�ƥP#�� �@��dă�҅˹�R�Ӈw u|��FΖ�+�s���[r� \Upk�r9�Te�Y�=Kn9��'��1v�^)�� �"Z�u:Ό�	|��,I�Fh��3P� ��/��8�fý>���e�[�CY�%>��G]�=��eZ^�Q��X���o�>��	4RO�
+����
+�yc�����"�|Ķ�콧M�2����O�������e:Q��?�<i�G��w��<mj�2Ә�[�~I��Z)Zac��L�,q?���H��6�jQ��	0��2;%�cյ�l
+|��*�b��и��f����6Am�{��g29oVfzJ���;F�9P��N�khĈr��Mmx���Z�-l�ӽa����r)���[MW�0.�z_�]'$��Af�W�L�òg=��{�Q��#��{B���յ��a~B�Yv�Զ��aO���	�A�+l)�0㗻kU�T�_=$ ��-�]�~�,!,VL���4G�ʫ��K1�z��B���b���K�3�F���	�4*�\én8�E۶0N7�B �e�.ǂ H� ]��Jt�M�%Ր��~�{�cH�XJ�8!�8��hA�Z�À	�TĄ��:*�AZ��X:�Z�&7��LR�ޣ$�΋�c����7ý��x�ơK���̏Q�b��h	��������h#
+6�7�=TJO=�le��R�����#2��x[{O.R^.�
+��?�'�A$��h<�w7������cx��TG"��oo�+��!�S���K��WQY�};iB�K��j��&�ٞ�g�l
+1D|V0
+�೭Jb��x�}p5�/ U~���=0^�]�#6=���V��خ9��ϧTŏIY悃�7����oB~�qRoZf�g�i���od�;S����{���l���J<l�,��5u����X1z ��P��s��ak{��V��2�K���KR���䠖���t��(����l���P�r�2��vS8 e���<ѓ���W���&/�������T��<̆��%x8�U.Ĩ'u���fPVl�!`+A������(|&����Õ?�{�L�\���1)�����^��z���y���p�L��;8��i�ְlg
+�3("����	��O���)��EAr� ��qu"�W�mq+��7��$�"�չz#��V`���|�$(��p/�{9M[pivi�n+6���T�=y��$Tr�p;����9�oA8���/p�7j������WN]�)4$�e�f� �u��;m6�[x8NH�7�G��Ֆ?N�Γ#��&������0�F��(�߈m��Cm�l���Q��;�Z�oXFCM�eN�x�|3�p�|36g G��P�6.$?#힛��H��$�Z�7��#]�Ƿ���(D4��A$%�$�r�LSխ����R4{4o��>\<��������z���l�-�,syj���DK^�!\���1zw�����frp��6��Ǔ"u���O���T�'����p�H�̑q7�3���z���oCT% �1ya��
+>��!�؄V�z�J~ocy�r����Ss3��&sR=�H��w��A�/>5�K�E&Ϗ>V�߀�ҋ�,N�Q�L1~؆ѭ�mN,��r_/]UDg���ՆF������Q���j±�S�z��Z����ҩ���rk�|�Fq�y�z,X	*�A kA�k���x��*��{�	ǐ�.t���1���I�dX����!Y���	AX�P$UJ�8���H��2�P{�ٚ�B,���)��D�����j��:������gh7Eh�LeMef��^���)�	�J��@O��8�#A��P���O-Ϯ�3��6���W��HﲪD���N��;�I7�BN�g	��qݹl{�b��/_��TS����(�6@�����.��[������R.	0!��ct�E��c"��1��ۍ҈9� �:�zP��Y;���Ճ�[ ��^[��[8�~��9���Se������Q��B�D&��`��s�����d)7��3�x��=�����b}Z�A#g��!�)[�^dB�Ó�6�Tdy���V'O�����F
+c��	�OcϾ(s*��Wk^�`0�M}w��4?�R2��v�о�0�/|�Ktd��%�
+�-F���lUK9��w�oD@ ��ű���zگBt' ��Ņ ����:@��� BP ��C��ˍ��
+���~K{�n$�ycвlhE<�PX���E������HR�3�!���S��r�~�%~����'×Ռh��A�N#PՆ��/~�bga-+��Т6���U����3��b�oV�h�(��9�����<�5͑�p}�t��� �2H���가�Բ�4�!l�
+`����eX�Ԇ�ىd��m�/���>�v7�W��iʪ�5`�pd�H.D�����7�2F�U*֒a��$� LH��V��k�ٲm8vߙ0Z
+r�nϠeX���X�
+�)�:y�J╹"�6�Ba��_Ex׿�L[�%�3M��15�]��>T8�2XyKo��eD�	ۤa���x�T�K{f@� ���jH1aCs��;���9Me��))�V0�Ol�6��[�X*TFRS�^�e�.^0��3�dIBj2>��
+ ��Za ���)ْy�E�nNBl_+�yh�K���,ot������Fl��Q��jad�	L{���-l�9�N��B�)u�|�<�kj4�,�E����a8�9�C ic��n$�d|e"�k� ��Ɂ ʰ�!�:h���;�pS$�J&��AT��²:_�:2H��i.ph�ǲN�����:vGO�#�S�#E �Q���Q�r4`������O�JT�.�M�ʛhK)c=5K�C�����e�﷎
+�`]��S�H�XV�2b5+�Z��Z�S��8'O�l`V8D#�͓X���"�ݤ��x�\�X�P�eV1b�M*f�
+��ERX�봱^a�lk��Z��A���Ȭ#*g�J
+�PL�7�"Y&(��LD�p���,Y@R2�Pq�m��ˋ�� N�0�L>j��J�'5+�pޣRz����PP��B�6o	&f�1�|���%FfԷ���a_��A�q�)���]�n�E�&��?*�����1��D���$:`�9&t�lN׺�~V�ZMn&؍��M�#��S�3���K��I���K����9abFU��&7|�i�K")�s7��q?��I]Ҕ!�����,}d��W�~���o���`ņ(���Y��|���wB��8�L���0e�A'K�x��+7B�T♍\�o���4�^}���k����忈�d#�ƨ1�ln��4�Y������x�>���C�i7k4�D���)'��i-�d��ɭ�a��M����Ƀ>��������t������Awn|e=�/bA��xըG���Q����*ߘ*��=���j<��'X�nNg�x�O��t���}C�C�`K&2��La*ӘΌ�٠��j2IDUԱ�T�1�Ϙ��ߛ�r3;��q?�}i6��>�[�~;���o��DZ��P /��'~�;�viۓ�]?��Ff�6]�h�"?�"�^D��|�>��,[�U�F���'�? ��P|�;4O��6�0���	;�ӗ�s���y ЍK�tH�.IT�Ӥ.c@<\6�y��ݴ�}�-1������0���/)�ǪI)�F]s��� 
+```
+
+### `src/shared/pnl-card/card/BrandLogo.tsx`
+
+```tsx
+// Lemonn full logo (mark + wordmark), Lemonnade L3 "Brand logo" Figma 4735:1466, artwork unchanged.
+// The wordmark follows currentColor (theme); the leaf stays on the Lemonn brand ramp in every theme.
+import { BRAND } from '../styles/theme'
+
+type Props = { height: number; className?: string; title?: string }
+
+export function BrandLogo({ height, className, title = 'Lemonn' }: Props) {
+  return (
+    <svg className={className} viewBox="0 0 92 24" height={height} width={(height * 92) / 24} role="img" aria-label={title}>
+      <path fill="currentColor" d="M1.46154 5.29463H4.36739V23.43H1.46154V5.29463Z" />
+      <path fill="currentColor" d="M10.3546 22.9398C9.30428 22.3796 8.49903 21.5919 7.93886 20.5766C7.3612 19.5613 7.08114 18.3709 7.08114 17.0231C7.08114 15.7102 7.3612 14.5548 7.90388 13.557C8.46405 12.5592 9.23426 11.7715 10.2321 11.2114C11.2299 10.6512 12.3852 10.3711 13.6981 10.3711C15.7637 10.3711 17.3917 10.9663 18.5645 12.1566C19.7374 13.347 20.3325 14.9924 20.3325 17.1106C20.3325 17.3382 20.315 17.6707 20.28 18.1259H10.0395C10.162 19.0536 10.5821 19.8064 11.3174 20.349C12.0351 20.9092 12.9628 21.1718 14.0832 21.1718C14.8009 21.1718 15.5011 21.0492 16.1838 20.8042C16.849 20.5591 17.3917 20.244 17.7593 19.8414L19.5273 21.5569C18.8796 22.2396 18.0743 22.7998 17.1116 23.1849C16.1313 23.5875 15.0985 23.78 14.0132 23.78C12.6303 23.7976 11.4049 23.5 10.3546 22.9398ZM17.5142 15.8677C17.4092 14.9574 17.0241 14.2222 16.3588 13.6971C15.6937 13.1544 14.8359 12.8918 13.7856 12.8918C12.7878 12.8918 11.965 13.1544 11.3174 13.6621C10.6697 14.1872 10.267 14.9224 10.0745 15.8677H17.5142Z" />
+      <path fill="currentColor" d="M25.5315 10.6337L25.549 12.1391C26.4593 10.9663 27.7197 10.3711 29.3301 10.3711C30.2229 10.3711 31.0456 10.5636 31.7808 10.9663C32.5161 11.3689 33.0762 11.9116 33.4788 12.6293C34.4941 11.1238 36.0171 10.3711 38.0302 10.3711C39.6932 10.3711 40.9885 10.8612 41.9338 11.859C42.8791 12.8568 43.3517 14.2047 43.3517 15.9378V23.43H40.4459V16.1828C40.4459 15.1675 40.2183 14.3798 39.7632 13.8196C39.3081 13.2594 38.6428 12.9969 37.7851 12.9969C36.8398 12.9969 36.0696 13.312 35.4744 13.9247C34.8792 14.5373 34.5992 15.3426 34.5992 16.3404V23.43H31.6933V16.1828C31.6933 15.1675 31.4657 14.3798 30.9931 13.8196C30.5205 13.2594 29.8552 12.9969 28.9975 12.9969C28.0522 12.9969 27.282 13.312 26.6868 13.9247C26.0917 14.5373 25.8116 15.3426 25.8116 16.3404V23.43H22.9057V10.6337H25.5315Z" />
+      <path fill="currentColor" d="M64.81 10.6332L64.8275 12.3137C65.9126 11.0184 67.3831 10.3706 69.256 10.3706C70.3415 10.3706 71.3043 10.6157 72.1272 11.1059C72.9497 11.596 73.5977 12.2962 74.0528 13.189C74.5078 14.0817 74.7178 15.132 74.7178 16.3574V23.4295H71.812V16.5324C71.812 15.4121 71.5318 14.5369 70.9891 13.9242C70.4292 13.294 69.6765 12.9964 68.7137 12.9964C67.6632 12.9964 66.7882 13.3465 66.1226 14.0467C65.4575 14.7469 65.1077 15.6397 65.1077 16.7075V23.447H62.2018V10.6332H64.81Z" />
+      <path fill="currentColor" d="M78.04 10.6332H80.6306L80.6481 12.3137C81.7337 11.0184 83.2042 10.3706 85.0771 10.3706C86.1622 10.3706 87.1249 10.6157 87.9478 11.1059C88.7708 11.596 89.4183 12.2962 89.8734 13.189C90.3285 14.0817 90.5385 15.132 90.5385 16.3574V23.4295H87.6326V16.5324C87.6326 15.4121 87.3529 14.5369 86.8101 13.9242C86.2498 13.294 85.4971 12.9964 84.5343 12.9964C83.4838 12.9964 82.6088 13.3465 81.9437 14.0467C81.2786 14.7469 80.9283 15.6397 80.9283 16.7075V23.447H78.04V10.6332Z" />
+      <g transform="translate(42.55941 -0.17742)">
+        <path fill={BRAND.leafDark} d="M4.74479 10.9856C4.74479 10.9856 6.14524 13.3487 9.12124 14.8717C12.0968 16.3771 13.2525 14.084 13.2525 14.084C13.2525 14.084 9.82139 13.3838 7.80816 10.4254C7.80816 10.4254 6.56524 8.97249 4.74479 10.9856Z" />
+        <path fill={BRAND.leafDark} d="M2.87159 16.3074C2.87159 16.3074 4.69213 18.5831 7.07293 19.3533C10.2589 20.3686 11.5715 18.8107 11.5715 18.8107C11.5715 18.8107 8.33339 18.2155 6.19739 15.4672C6.19739 15.4497 4.69213 14.2943 2.87159 16.3074Z" />
+        <path fill={BRAND.leafDark} d="M4.58773 20.7351C5.48062 21.7854 6.33816 22.3981 7.80862 22.9757C9.52416 23.6585 11.4672 23.3959 12.3599 23.1508C11.7123 23.0108 9.10416 22.4156 7.17862 20.1924C7.16108 20.1924 5.69062 19.8073 4.58773 20.7351Z" />
+        <path fill={BRAND.leafLight} d="M4.58695 20.7355C4.9896 20.6305 6.59986 20.3503 9.69863 20.858C11.9565 21.2256 13.6023 21.8908 14.1622 22.1709C14.1972 22.1884 14.2323 22.2059 14.2674 22.2059C14.3376 22.2059 14.3897 22.1884 14.4423 22.1534C15.1074 21.7158 15.8076 21.0505 16.1403 20.5954C16.1579 20.5604 16.1579 20.5254 16.1579 20.5079C16.1579 20.4904 16.1403 20.4729 16.1052 20.4554C15.3525 20.0353 12.6396 18.7749 9.66355 18.4073C6.32017 18.0047 4.30689 18.2847 3.39664 18.5123C3.3791 18.5123 3.36161 18.5298 3.34412 18.5473C3.32658 18.5648 3.32658 18.5998 3.32658 18.6349C3.50164 19.055 3.97431 20.0353 4.58695 20.7355Z" />
+        <path fill={BRAND.leafLight} d="M2.87132 16.3076C3.72909 16.115 7.37017 15.3973 10.5912 15.975C13.6545 16.5177 16.4029 17.9356 17.2605 18.3907C17.278 18.3907 17.278 18.4082 17.2956 18.4082C17.3306 18.4082 17.3657 18.3907 17.3832 18.3382C17.6283 17.5855 17.7682 16.6577 17.7857 16.045C17.7857 16.0275 17.7857 16.01 17.7682 15.9925C17.7682 15.975 17.7506 15.9575 17.7331 15.9575C17.1732 15.5899 14.4599 14.0845 10.5562 13.4543C7.16017 12.9116 3.88661 13.6643 3.20395 13.8744C3.18641 13.8744 3.16892 13.8919 3.15143 13.9094C3.13394 13.9269 3.1164 13.9444 3.1164 13.9795C2.95888 14.5571 2.80131 15.4849 2.87132 16.3076Z" />
+        <path fill={BRAND.leafLight} d="M4.74457 10.9855C4.74457 10.9855 6.79278 10.3903 9.99632 10.8279C14.2849 11.4231 14.8102 10.0227 14.8102 10.0227C14.8102 10.0227 12.832 8.23718 9.57586 8.53473C7.56309 8.70979 5.86509 9.76011 4.74457 10.9855Z" />
+        <path fill={BRAND.leafLight} d="M12.5865 0.587982L12.394 0.955585C11.7816 2.11093 11.554 3.38881 11.6763 4.59666C11.8863 6.62724 13.0766 8.51784 15.0022 9.55062L15.1951 9.18301C15.9825 7.73008 16.1228 6.1021 15.7549 4.61417C15.3174 2.96868 14.2323 1.46324 12.5865 0.587982Z" />
+        <path fill={BRAND.leafLight} d="M21.1457 7.71236C20.5683 8.78018 19.6406 9.5329 18.5726 9.88297C17.4349 10.2681 16.1394 10.1806 15.0017 9.58542C15.5791 8.51761 16.5248 7.76488 17.5923 7.41476C18.7129 7.02965 20.008 7.09967 21.1457 7.71236Z" />
+      </g>
+    </svg>
+  )
+}
+
+/** The leaf alone (from the same artwork), for round badges. */
+export function BrandMark({ size, className }: { size: number; className?: string }) {
+  return (
+    <svg className={className} viewBox="2 0 20 24" width={(size * 20) / 24} height={size} aria-hidden="true">
+    <path fill={BRAND.leafDark} d="M4.74479 10.9856C4.74479 10.9856 6.14524 13.3487 9.12124 14.8717C12.0968 16.3771 13.2525 14.084 13.2525 14.084C13.2525 14.084 9.82139 13.3838 7.80816 10.4254C7.80816 10.4254 6.56524 8.97249 4.74479 10.9856Z" />
+    <path fill={BRAND.leafDark} d="M2.87159 16.3074C2.87159 16.3074 4.69213 18.5831 7.07293 19.3533C10.2589 20.3686 11.5715 18.8107 11.5715 18.8107C11.5715 18.8107 8.33339 18.2155 6.19739 15.4672C6.19739 15.4497 4.69213 14.2943 2.87159 16.3074Z" />
+    <path fill={BRAND.leafDark} d="M4.58773 20.7351C5.48062 21.7854 6.33816 22.3981 7.80862 22.9757C9.52416 23.6585 11.4672 23.3959 12.3599 23.1508C11.7123 23.0108 9.10416 22.4156 7.17862 20.1924C7.16108 20.1924 5.69062 19.8073 4.58773 20.7351Z" />
+    <path fill={BRAND.leafLight} d="M4.58695 20.7355C4.9896 20.6305 6.59986 20.3503 9.69863 20.858C11.9565 21.2256 13.6023 21.8908 14.1622 22.1709C14.1972 22.1884 14.2323 22.2059 14.2674 22.2059C14.3376 22.2059 14.3897 22.1884 14.4423 22.1534C15.1074 21.7158 15.8076 21.0505 16.1403 20.5954C16.1579 20.5604 16.1579 20.5254 16.1579 20.5079C16.1579 20.4904 16.1403 20.4729 16.1052 20.4554C15.3525 20.0353 12.6396 18.7749 9.66355 18.4073C6.32017 18.0047 4.30689 18.2847 3.39664 18.5123C3.3791 18.5123 3.36161 18.5298 3.34412 18.5473C3.32658 18.5648 3.32658 18.5998 3.32658 18.6349C3.50164 19.055 3.97431 20.0353 4.58695 20.7355Z" />
+    <path fill={BRAND.leafLight} d="M2.87132 16.3076C3.72909 16.115 7.37017 15.3973 10.5912 15.975C13.6545 16.5177 16.4029 17.9356 17.2605 18.3907C17.278 18.3907 17.278 18.4082 17.2956 18.4082C17.3306 18.4082 17.3657 18.3907 17.3832 18.3382C17.6283 17.5855 17.7682 16.6577 17.7857 16.045C17.7857 16.0275 17.7857 16.01 17.7682 15.9925C17.7682 15.975 17.7506 15.9575 17.7331 15.9575C17.1732 15.5899 14.4599 14.0845 10.5562 13.4543C7.16017 12.9116 3.88661 13.6643 3.20395 13.8744C3.18641 13.8744 3.16892 13.8919 3.15143 13.9094C3.13394 13.9269 3.1164 13.9444 3.1164 13.9795C2.95888 14.5571 2.80131 15.4849 2.87132 16.3076Z" />
+    <path fill={BRAND.leafLight} d="M4.74457 10.9855C4.74457 10.9855 6.79278 10.3903 9.99632 10.8279C14.2849 11.4231 14.8102 10.0227 14.8102 10.0227C14.8102 10.0227 12.832 8.23718 9.57586 8.53473C7.56309 8.70979 5.86509 9.76011 4.74457 10.9855Z" />
+    <path fill={BRAND.leafLight} d="M12.5865 0.587982L12.394 0.955585C11.7816 2.11093 11.554 3.38881 11.6763 4.59666C11.8863 6.62724 13.0766 8.51784 15.0022 9.55062L15.1951 9.18301C15.9825 7.73008 16.1228 6.1021 15.7549 4.61417C15.3174 2.96868 14.2323 1.46324 12.5865 0.587982Z" />
+    <path fill={BRAND.leafLight} d="M21.1457 7.71236C20.5683 8.78018 19.6406 9.5329 18.5726 9.88297C17.4349 10.2681 16.1394 10.1806 15.0017 9.58542C15.5791 8.51761 16.5248 7.76488 17.5923 7.41476C18.7129 7.02965 20.008 7.09967 21.1457 7.71236Z" />
+    </svg>
+  )
+}
+```
+
+### `src/shared/pnl-card/card/CardBackground.tsx`
+
+```tsx
+/**
+ * The card's background art: surface, two blurred glows, diagonal light streaks, the dark wave behind the referral
+ * strip, the crescent behind the instrument logo, the gradient border and the inner edge glow.
+ *
+ * Geometry is Figma's, number for number: "PnL Positive" (1840:58461) and "PnL Negative" (1840:58540). The exported
+ * SVG is 1088 × 1928: the 1080 × 1920 card sits at x = 4 inside room for its drop shadow, so the <svg> is placed
+ * 4px left of the card (see PnlCard.module.css, .bg). The two variants differ only in where the streaks fall, the
+ * crescent's height and the glow colour/strength.
+ */
+import { useId } from 'react'
+import { CARD, type Tone } from '../styles/theme'
+
+type Line = { x1: number; y1: number; x2: number; y2: number; opacity: number }
+
+const UP: Line[] = [
+  { x1: 907.707, y1: 265.707, x2: 771.707, y2: 401.707, opacity: 1 }, // Line 429
+  { x1: 372.707, y1: 258.707, x2: 39.7071, y2: 591.707, opacity: 0.3 }, // Line 432
+  { x1: 1125.71, y1: 686.707, x2: 907.707, y2: 904.707, opacity: 0.3 }, // Line 433
+  { x1: 989.707, y1: 1146.71, x2: 771.707, y2: 1364.71, opacity: 0.3 }, // Line 434
+  { x1: 759.707, y1: -70.2929, x2: 541.707, y2: 147.707, opacity: 0.3 }, // Line 431
+  { x1: 414.707, y1: 1306.71, x2: 248.707, y2: 1472.71, opacity: 0.6 }, // Line 430
+]
+
+/** Zero P&L has no Figma variant: it takes the profit geometry with a neutral glow. */
+const STREAKS: Record<Tone, Line[]> = {
+  up: UP,
+  flat: UP,
+  down: [
+    { x1: 940.707, y1: 253.707, x2: 804.707, y2: 389.707, opacity: 1 },
+    { x1: 257.707, y1: 280.707, x2: 39.7071, y2: 498.707, opacity: 0.3 },
+    { x1: 1049.71, y1: 675.707, x2: 831.707, y2: 893.707, opacity: 0.3 },
+    { x1: 989.707, y1: 1146.71, x2: 771.707, y2: 1364.71, opacity: 0.3 },
+    { x1: 789.707, y1: -70.2929, x2: 571.707, y2: 147.707, opacity: 0.3 },
+    { x1: 414.707, y1: 1306.71, x2: -23.2929, y2: 1744.71, opacity: 0.6 },
+  ],
+}
+
+/** Top of the crescent's mask group, per variant (Figma 1840:58473 / 1840:58605). */
+const CRESCENT_TOP: Record<Tone, number> = { up: 1014, flat: 1014, down: 1022 }
+/** Bottom-right glow strength, per variant (Ellipse 2519 / 2520). */
+const GLOW_OPACITY: Record<Tone, number> = { up: 0.4, flat: 0.5, down: 0.5 }
+
+/** Figma's streak gradients start 1.06px up-left of the line (the stroke's half-width along the diagonal). */
+const GRADIENT_SHIFT = 1.0607
+
+const WAVE =
+  'M493.193 1465.2H-175V2147H1263V1311H826.901C781.741 1311 737.91 1326.28 702.542 1354.36L617.552 1421.84C582.184 1449.92 538.353 1465.2 493.193 1465.2Z'
+/** Crescent path, drawn for a mask group whose top is at y = 1022. */
+const CRESCENT =
+  'M110.84 1090.95C102.433 1103.26 97.5157 1118.15 97.5156 1134.18C97.5156 1176.57 131.877 1210.93 174.264 1210.93C189.77 1210.93 204.201 1206.33 216.27 1198.42L5.69434 1409L-100.756 1302.55L110.84 1090.95Z'
+
+/** "rgb(r g b / a%)" → feColorMatrix row values. */
+function colorMatrix(css: string): string {
+  const [r, g, b, a] = css.match(/[\d.]+/g)!.map(Number)
+  return `0 0 0 0 ${r / 255} 0 0 0 0 ${g / 255} 0 0 0 0 ${b / 255} 0 0 0 ${a / 100} 0`
+}
+
+export function CardBackground({ tone, className }: { tone: Tone; className?: string }) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const ref = (name: string) => `${name}-${id}`
+  const url = (name: string) => `url(#${ref(name)})`
+  const top = CRESCENT_TOP[tone]
+
+  return (
+    <svg className={className} width="1088" height="1928" viewBox="0 0 1088 1928" fill="none" aria-hidden="true">
+      <defs>
+        {/* Drop shadow (0 4 4 black 25%) + inner edge glow (0 0 100 innerGlow) */}
+        <filter id={ref('frame')} x="0" y="0" width="1088" height="1928" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+          <feFlood floodOpacity="0" result="bg" />
+          <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
+          <feOffset dy="4" />
+          <feGaussianBlur stdDeviation="2" />
+          <feComposite in2="hardAlpha" operator="out" />
+          <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0" />
+          <feBlend in2="bg" result="dropShadow" />
+          <feBlend in="SourceGraphic" in2="dropShadow" result="shape" />
+          <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha2" />
+          <feOffset />
+          <feGaussianBlur stdDeviation="50" />
+          <feComposite in2="hardAlpha2" operator="arithmetic" k2="-1" k3="1" />
+          <feColorMatrix values={colorMatrix(CARD.innerGlow)} />
+          <feBlend in2="shape" />
+        </filter>
+        <filter id={ref('blurTL')} x="-1055.14" y="-1069.55" width="2132.29" height="2149.1" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+          <feGaussianBlur stdDeviation="310.275" />
+        </filter>
+        <filter id={ref('blurBR')} x="-52.67" y="338.33" width="2047.34" height="2066.34" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+          <feGaussianBlur stdDeviation="258.335" />
+        </filter>
+        <clipPath id={ref('clip')}>
+          <rect x="4" width="1080" height="1920" rx="72" />
+        </clipPath>
+
+        {STREAKS[tone].map((l, i) => (
+          <linearGradient
+            key={i}
+            id={ref(`streak${i}`)}
+            gradientUnits="userSpaceOnUse"
+            x1={l.x1 - GRADIENT_SHIFT}
+            y1={l.y1 - GRADIENT_SHIFT}
+            x2={l.x2 - GRADIENT_SHIFT}
+            y2={l.y2 - GRADIENT_SHIFT}
+          >
+            <stop offset="0.5" stopColor={CARD.streak} />
+            <stop offset="1" stopColor={CARD.streak} stopOpacity="0" />
+          </linearGradient>
+        ))}
+
+        <linearGradient id={ref('crescentMask')} gradientUnits="userSpaceOnUse" x1="296.808" y1={top + 81.9633} x2="183.317" y2={top + 217.374}>
+          {/* alpha mask: only the opacity ramp matters */}
+          <stop stopColor="white" />
+          <stop offset="1" stopColor="white" stopOpacity="0" />
+        </linearGradient>
+        {/* In the crescent path's own space (drawn at top = 1022, then translated), so these stay fixed. */}
+        <linearGradient id={ref('crescentFill')} gradientUnits="userSpaceOnUse" x1="182.832" y1="1242" x2="63.8321" y2="1123">
+          <stop stopColor={CARD.crescent} stopOpacity="0.5" />
+          <stop offset="0.4" stopColor={CARD.crescent} />
+          <stop offset="0.6" stopColor={CARD.crescent} />
+          <stop offset="1" stopColor={CARD.crescent} stopOpacity="0.5" />
+        </linearGradient>
+        <mask id={ref('crescent')} style={{ maskType: 'alpha' }} maskUnits="userSpaceOnUse" x="-211" y={top} width="483" height="483">
+          <rect x="104.414" y={top} width="235.925" height="446.062" transform={`rotate(45 104.414 ${top})`} fill={url('crescentMask')} />
+        </mask>
+
+        <linearGradient id={ref('border')} gradientUnits="userSpaceOnUse" x1="16.5" y1="5" x2="1084" y2="1920">
+          {CARD.border.map(([offset, color]) => (
+            <stop key={offset} offset={offset} stopColor={color} />
+          ))}
+        </linearGradient>
+      </defs>
+
+      <g filter={url('frame')}>
+        <g clipPath={url('clip')}>
+          <rect x="4" width="1080" height="1920" rx="72" fill={CARD.surface} />
+          <g opacity="0.4" filter={url('blurTL')}>
+            <ellipse cx="11" cy="5" rx="445.593" ry="454" fill={CARD.glowTopLeft} />
+          </g>
+          <g opacity={GLOW_OPACITY[tone]} filter={url('blurBR')}>
+            <ellipse cx="971" cy="1371.5" rx="507" ry="516.5" fill={CARD.glow[tone]} />
+          </g>
+          {STREAKS[tone].map((l, i) => (
+            <line key={i} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} opacity={l.opacity} strokeWidth="2" stroke={url(`streak${i}`)} />
+          ))}
+          <path d={WAVE} opacity="0.7" fill="black" />
+          <g mask={url('crescent')}>
+            <path d={CRESCENT} transform={`translate(0 ${top - 1022})`} opacity="0.6" fill={url('crescentFill')} />
+          </g>
+        </g>
+        <rect x="6" y="2" width="1076" height="1916" rx="70" stroke={url('border')} strokeOpacity="0.6" strokeWidth="4" />
+      </g>
+    </svg>
+  )
+}
+```
+
+### `src/shared/pnl-card/card/ExportFrame.module.css`
+
+```css
+.container {
+  padding: 64px;
+  background: var(--l3-black);
+}
+
+.bare {
+  background: transparent;
+}
+```
+
+### `src/shared/pnl-card/card/ExportFrame.tsx`
+
+```tsx
+import type { Ref } from 'react'
+import { PnlCard } from './PnlCard'
+import type { CardModel } from '../lib/cardModel'
+import styles from './ExportFrame.module.css'
+
+export type FrameKind = 'container' | 'card'
+
+export const FRAME_SIZE: Record<FrameKind, { width: number; height: number }> = {
+  /** Figma "Final Image Export (With Container)" 1840:58962: black, 64 padding. */
+  container: { width: 1208, height: 2048 },
+  /** The card alone, transparent outside its rounded corners. */
+  card: { width: 1080, height: 1920 },
+}
+
+type Props = { model: CardModel; kind: FrameKind; logo?: string; ref?: Ref<HTMLDivElement> }
+
+/** The exact pixels that become the PNG. Always rendered at full size; scale a wrapper to preview it. */
+export function ExportFrame({ model, kind, logo, ref }: Props) {
+  return (
+    <div ref={ref} data-pnl-export className={kind === 'container' ? styles.container : styles.bare} style={FRAME_SIZE[kind]}>
+      <PnlCard model={model} logo={logo} />
+    </div>
+  )
+}
+```
+
+### `src/shared/pnl-card/card/InstrumentBadge.tsx`
+
+```tsx
+import { BrandMark } from './BrandLogo'
+import styles from './PnlCard.module.css'
+
+/**
+ * The round badge left of the price rows (Figma "logos", 142 × 142, where the design shows the coin).
+ * A company logo or commodity picture when the app has one (`logo`); a monogram for indices and unknown symbols; the
+ * Lemonn leaf for summary cards (no symbol).
+ * App change from the source card: the logo comes in as a prop (from shared/data/companies or the position's own
+ * picture) instead of the card's own instrument list.
+ */
+export function InstrumentBadge({ symbol, logo }: { symbol?: string; logo?: string }) {
+  if (!symbol) {
+    return (
+      <div className={styles.badge}>
+        <BrandMark size={84} className={styles.mark} />
+      </div>
+    )
+  }
+  return (
+    <div className={styles.badge}>
+      {logo ? (
+        <img src={logo} alt={symbol} />
+      ) : (
+        <span className={styles.monogram} aria-label={symbol}>
+          {symbol.trim().charAt(0).toUpperCase() || '?'}
+        </span>
+      )}
+    </div>
+  )
+}
+```
+
+### `src/shared/pnl-card/card/PnlCard.module.css`
+
+```css
+/*
+ * Lemonn P&L card, 1080 × 1920. Values are Figma's (card px); positions are the Figma frame x / y.
+ * Type: Lemonnade L3 Manrope in place of the design's Roboto. Figma's tracking (3%, tuned for Roboto) is reset for
+ * Manrope, which is wider: copied as-is it spread the digits apart.
+ * Lines that can grow (name, instrument, amounts, offer) size as calc(<Figma size> * var(--fit, 1)) with their
+ * insides in em; useFitWidth sets --fit below 1 only when the line would overflow its Figma width.
+ */
+
+.card {
+  position: relative;
+  width: 1080px;
+  height: 1920px;
+  border-radius: 72px;
+  color: var(--l3-white);
+  font-family: Manrope, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
+}
+
+.card > * {
+  position: absolute;
+}
+
+/* The art is 1088 × 1928 with the card at x = 4 (room for the drop shadow). */
+.bg {
+  left: -4px;
+  top: 0;
+  pointer-events: none;
+}
+
+/* ── Header 1840:58426 ─────────────────────────────────────────── */
+.header {
+  left: 106px;
+  top: 116px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 35.415px;
+}
+
+.logo {
+  display: block;
+  color: var(--l3-white); /* wordmark; the leaf keeps its brand colours */
+}
+
+.divider {
+  width: 2.213px;
+  height: 57.549px;
+  background: rgb(255 255 255 / 50%);
+}
+
+.segment {
+  font-size: 52.493px;
+  line-height: 62px;
+  font-weight: 600;
+  letter-spacing: 4.2px; /* Figma 8%: kept, a short uppercase label */
+}
+
+/* ── Trader 1840:58448 ─────────────────────────────────────────── */
+.name {
+  left: 91px;
+  top: 295px;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  gap: 0.4286em; /* 24 */
+  width: max-content;
+  font-size: calc(56px * var(--fit, 1));
+  line-height: 66px;
+  font-weight: 400;
+  letter-spacing: 0.007em;
+  color: var(--card-name);
+  white-space: nowrap;
+}
+
+.nameIcon {
+  width: 0.857em; /* 48 */
+  height: 0.857em;
+  flex: none;
+}
+
+/* ── Trade 1840:58389 ──────────────────────────────────────────── */
+.trade {
+  left: 110px;
+  top: 551px;
+  width: 860px;
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+
+/* Title on its own line (+75 line, +16 gap): moved up by that much so the result stays where Figma has it. */
+.tradeTwoLines {
+  top: 460px;
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Off-screen copy of the one-line row, measured at full size */
+.probe {
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.instrument {
+  display: flex;
+  align-items: center;
+  gap: 0.5625em; /* 36 */
+  width: max-content;
+  height: 75px;
+  font-size: calc(64px * var(--fit, 1));
+  line-height: 75px;
+  font-weight: 600;
+  letter-spacing: 0.00625em;
+  white-space: nowrap;
+}
+
+/* Side pill 1840:58392: 52px bold, padding 4 16, radius 12 */
+.side {
+  padding: 0.0769em 0.3077em;
+  border-radius: 0.2308em;
+  font-size: 0.8125em;
+  line-height: 1.173;
+  font-weight: 700;
+}
+
+.buy {
+  background: var(--card-buy);
+}
+
+.sell {
+  background: var(--card-sell);
+}
+
+/* Summary period: same pill, no outcome colour */
+.neutral {
+  background: rgb(255 255 255 / 16%);
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  color: var(--card-pnl);
+}
+
+/* 1840:58397: 116 black → Manrope 800 (its heaviest). A unit, when the headline is the return, sits at 60. */
+.headline {
+  display: flex;
+  align-items: baseline;
+  gap: 0.2069em; /* 24 */
+  width: max-content;
+  height: 136px;
+  font-size: calc(116px * var(--fit, 1));
+  line-height: 136px;
+  white-space: nowrap;
+}
+
+.headline .value {
+  font-weight: 800;
+  letter-spacing: -0.0043em;
+}
+
+.headline .unit {
+  font-size: 0.5172em; /* 60 */
+  font-weight: 400;
+  letter-spacing: 0.0067em;
+}
+
+/* 1840:58400: "+3.25%" 80 extra bold, then "ROI" 60 regular, bottom-aligned */
+.returns {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.3em; /* 24 */
+  width: max-content;
+  height: 94px;
+  font-size: calc(80px * var(--fit, 1));
+  white-space: nowrap;
+}
+
+.returns .value {
+  line-height: 94px;
+  font-weight: 800;
+  letter-spacing: -0.00375em;
+}
+
+.returns .unit {
+  font-size: 0.75em; /* 60 */
+  line-height: 70px;
+  padding-bottom: 8px;
+  font-weight: 400;
+  letter-spacing: 0.0067em;
+}
+
+/* Added: what the number is. 36 / 44, quiet, 20 below the last result line */
+.basis {
+  width: max-content;
+  margin-top: -4px;
+  font-size: calc(36px * var(--fit, 1));
+  line-height: 44px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--card-quiet);
+  white-space: nowrap;
+}
+
+/* ── Instrument logo 1840:58425 ────────────────────────────────── */
+.badge {
+  left: 100.33px;
+  top: 1054px;
+  width: 142px;
+  height: 142px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--l3-white);
+  display: grid;
+  place-items: center;
+}
+
+.badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mark {
+  display: block;
+}
+
+.monogram {
+  font-size: 72px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--l3-neutral-charcoal-900);
+}
+
+/* ── Prices 1840:58404 ─────────────────────────────────────────── */
+.prices {
+  left: 318px;
+  top: 1048px;
+  width: 652px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px; /* Figma 40 for two rows; 28 fits the third (As of / Closed on) above the wave */
+  font-size: 48px;
+  line-height: 56px;
+  font-weight: 400;
+  letter-spacing: 0.4px;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+.prices div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.prices dt,
+.prices dd {
+  margin: 0;
+}
+
+/* ── Referral 1840:58412 ───────────────────────────────────────── */
+.offer {
+  left: 87px;
+  top: 1598px;
+  width: 588px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
+}
+
+/* 1840:58413: 36 semibold, padding 10 24, radius 8 */
+.chip {
+  padding: 10px 24px;
+  border-radius: 8px;
+  background: var(--card-chip);
+  font-size: 36px;
+  line-height: 42px;
+  font-weight: 600;
+  letter-spacing: 1.08px;
+}
+
+/* 1840:58415: 42 / 64, white 60%, highlight bold */
+.offerText {
+  margin: 0;
+  color: var(--card-quiet);
+}
+
+.offerLine {
+  display: block;
+  width: max-content;
+  font-size: calc(42px * var(--fit, 1));
+  line-height: 64px;
+  font-weight: 400;
+  white-space: pre;
+}
+
+.offerLine b {
+  font-weight: 700;
+  color: var(--card-highlight);
+}
+
+/* ── QR 1840:58416 ─────────────────────────────────────────────── */
+.qr {
+  left: 692px;
+  top: 1524px;
+  width: 340px;
+  height: 340px;
+  display: grid;
+  place-items: center;
+  color: var(--card-qr);
+}
+
+.qr svg {
+  display: block;
+}
+```
+
+### `src/shared/pnl-card/card/PnlCard.tsx`
+
+```tsx
+/**
+ * Lemonn P&L share card, 1080 × 1920 px.
+ *
+ * Port of Figma "Project Headway" › Asset › "Futures/Trade/Book" (1840:58377). Every position and size below is
+ * the Figma value in card px; the comments name the Figma node each part comes from. The card is drawn at its
+ * export size; scale it with CSS transform to preview it smaller (see editor/Preview.tsx).
+ *
+ * The card makes no decisions: everything it shows comes from `cardModel()` (lib/cardModel.ts), which holds every
+ * case rule. What the card adds to Figma, to fit those cases:
+ *  - a quiet basis line under the result ("Unrealised · Gross P&L");
+ *  - a third price row ("As of" / "Closed on"), rows 28px apart instead of 40 to make room;
+ *  - a two-line title (title, then badges) when one line would shrink below 75%, moved up into the free space so the
+ *    result keeps its Figma position;
+ *  - no offer and no QR when there's no referral link.
+ */
+import { useLayoutEffect, useRef, useState } from 'react'
+import { CardBackground } from './CardBackground'
+import { InstrumentBadge } from './InstrumentBadge'
+import { BrandLogo } from './BrandLogo'
+import { QrCode } from './QrCode'
+import { UserIcon } from './UserIcon'
+import styles from './PnlCard.module.css'
+import { scaleOf, useFitWidth } from './useFitWidth'
+import type { CardModel, Headline } from '../lib/cardModel'
+import { cardCssVars } from '../styles/theme'
+
+/** Widest each fitted line may get, in card px (Figma frame widths). */
+const FIT = {
+  name: 883, // name row 1840:58448 may run to the content edge (x 91 → 974)
+  trade: 860, // trade block 1840:58389
+  basis: 860,
+  offerLine: 572, // offer text 1840:58415
+} as const
+
+/** Below this, a one-line instrument row reads too small: the title gets its own line. */
+const MIN_ONE_LINE_SCALE = 0.75
+
+const OFFER_CHIP = 'REFERRAL OFFER'
+
+/** `logo`: the instrument's picture for the round badge (a company logo or a commodity image); none = a monogram. */
+export function PnlCard({ model: m, logo }: { model: CardModel; logo?: string }) {
+  const badges = (
+    <>
+      {m.side && <span className={`${styles.side} ${styles[m.side.tone]}`}>{m.side.label}</span>}
+      {m.extras.length > 0 && <span>{m.extras.join(' · ')}</span>}
+    </>
+  )
+  const hasBadges = Boolean(m.side) || m.extras.length > 0
+  const rowKey = `${m.title}|${m.side?.label}|${m.extras.join()}`
+  const { probeRef, stacked } = useStacked(rowKey)
+
+  const nameRef = useFitWidth<HTMLDivElement>(FIT.name, m.who)
+  const rowRef = useFitWidth<HTMLDivElement>(FIT.trade, `${rowKey}|${stacked}`)
+  const titleRef = useFitWidth<HTMLDivElement>(FIT.trade, `${m.title}|${stacked}`)
+  const headRef = useFitWidth<HTMLDivElement>(FIT.trade, m.headline.value + m.headline.unit)
+  const secondRef = useFitWidth<HTMLDivElement>(FIT.trade, `${m.secondary?.value}${m.secondary?.unit}`)
+  const basisRef = useFitWidth<HTMLDivElement>(FIT.basis, m.basis)
+  const offerLeadRef = useFitWidth<HTMLSpanElement>(FIT.offerLine, `${m.referral?.lead}${m.referral?.highlight}`)
+  const offerRestRef = useFitWidth<HTMLSpanElement>(FIT.offerLine, m.referral?.rest)
+
+  const twoLines = stacked && hasBadges
+
+  return (
+    <div className={styles.card} style={cardCssVars(m.tone)} data-card data-tone={m.tone}>
+      <CardBackground tone={m.tone} className={styles.bg} />
+
+      {/* Header 1840:58426: logo | tag */}
+      <div className={styles.header}>
+        <BrandLogo height={62} className={styles.logo} />
+        <span className={styles.divider} />
+        <span className={styles.segment}>{m.tag}</span>
+      </div>
+
+      {/* Trader 1840:58448 */}
+      <div className={styles.name} ref={nameRef}>
+        <UserIcon className={styles.nameIcon} />
+        <span>{m.who}</span>
+      </div>
+
+      {/* Hidden one-line copy of the instrument row, measured to choose one or two lines */}
+      <div className={`${styles.instrument} ${styles.probe}`} ref={probeRef} aria-hidden="true">
+        <span>{m.title}</span>
+        {badges}
+      </div>
+
+      {/* Trade 1840:58389: instrument row, then the result */}
+      <div className={`${styles.trade} ${twoLines ? styles.tradeTwoLines : ''}`}>
+        {twoLines ? (
+          <div className={styles.titleBlock}>
+            <div className={styles.instrument} ref={titleRef}>
+              <span>{m.title}</span>
+            </div>
+            <div className={styles.instrument} ref={rowRef}>
+              {badges}
+            </div>
+          </div>
+        ) : (
+          <div className={styles.instrument} ref={rowRef}>
+            <span>{m.title}</span>
+            {badges}
+          </div>
+        )}
+        <div className={styles.result}>
+          <Line className={styles.headline} lineRef={headRef} line={m.headline} />
+          {m.secondary && <Line className={styles.returns} lineRef={secondRef} line={m.secondary} />}
+          <div className={styles.basis} ref={basisRef}>
+            {m.basis}
+          </div>
+        </div>
+      </div>
+
+      {/* Instrument logo 1840:58425 */}
+      <InstrumentBadge symbol={m.logoSymbol} logo={logo} />
+
+      {/* Prices 1840:58404 */}
+      <dl className={styles.prices}>
+        {m.rows.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {m.referral && (
+        <>
+          {/* Referral 1840:58412 */}
+          <div className={styles.offer}>
+            <span className={styles.chip}>{OFFER_CHIP}</span>
+            <p className={styles.offerText}>
+              <span className={styles.offerLine} ref={offerLeadRef}>
+                {m.referral.lead}
+                <b>{m.referral.highlight}</b>
+              </span>
+              <span className={styles.offerLine} ref={offerRestRef}>
+                {m.referral.rest}
+              </span>
+            </p>
+          </div>
+
+          {/* QR 1840:58416: 340 box, modules 258 (Figma's image keeps a 12% quiet zone) */}
+          <div className={styles.qr}>
+            <QrCode value={m.referral.link} size={258} />
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+/** A result line: the value, then a quieter unit on the same baseline ("+10.12%  Returns"). */
+function Line({ line, className, lineRef }: { line: Headline; className: string; lineRef: React.Ref<HTMLDivElement> }) {
+  return (
+    <div className={className} ref={lineRef}>
+      <span className={styles.value}>{line.value}</span>
+      {line.unit && <span className={styles.unit}>{line.unit}</span>}
+    </div>
+  )
+}
+
+/** Measures the one-line instrument row at full size; true when it would need to shrink below MIN_ONE_LINE_SCALE. */
+function useStacked(content: string) {
+  const probeRef = useRef<HTMLDivElement>(null)
+  const [stacked, setStacked] = useState(false)
+
+  useLayoutEffect(() => {
+    const el = probeRef.current
+    if (!el) return
+    let alive = true
+    const measure = () => {
+      if (!alive) return
+      const natural = el.getBoundingClientRect().width / scaleOf(el)
+      setStacked(natural * MIN_ONE_LINE_SCALE > FIT.trade)
+    }
+    measure()
+    document.fonts.ready.then(measure)
+    return () => {
+      alive = false
+    }
+  }, [content])
+
+  return { probeRef, stacked }
+}
+```
+
+### `src/shared/pnl-card/card/QrCode.tsx`
+
+```tsx
+import qrcode from 'qrcode-generator'
+import { useMemo } from 'react'
+
+type Props = {
+  /** What the code opens: the trader's referral link. */
+  value: string
+  /** Drawn size in px (modules only; the quiet zone is the space around it). */
+  size: number
+  className?: string
+}
+
+/**
+ * Light modules on the dark card, like the Figma design. Phone cameras read inverted codes; the rendered PNG is
+ * checked to decode (see README, "Checks"). Error correction M survives the card's glow behind it.
+ */
+export function QrCode({ value, size, className }: Props) {
+  const { count, path } = useMemo(() => {
+    const qr = qrcode(0, 'M')
+    qr.addData(value || ' ')
+    qr.make()
+    const n = qr.getModuleCount()
+    let d = ''
+    for (let row = 0; row < n; row++) {
+      for (let col = 0; col < n; col++) {
+        if (qr.isDark(row, col)) d += `M${col} ${row}h1v1h-1z`
+      }
+    }
+    return { count: n, path: d }
+  }, [value])
+
+  return (
+    <svg
+      className={className}
+      width={size}
+      height={size}
+      viewBox={`0 0 ${count} ${count}`}
+      shapeRendering="crispEdges"
+      role="img"
+      aria-label={`QR code for ${value}`}
+    >
+      <path fill="currentColor" d={path} />
+    </svg>
+  )
+}
+```
+
+### `src/shared/pnl-card/card/UserIcon.tsx`
+
+```tsx
+/** Figma "User Streamline Font Awesome Solid" (1840:58449), 48 × 48, filled with currentColor. */
+export function UserIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 48 48" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M24.0004 24.0005C33.0533 24.0005 38.7113 14.2005 34.1849 6.36047C32.0841 2.72191 28.2019 0.480469 24.0004 0.480469C14.9476 0.480469 9.28952 10.2805 13.816 18.1205C15.9167 21.759 19.799 24.0005 24.0004 24.0005ZM19.8017 28.4105C10.752 28.4105 3.42041 35.7421 3.42041 44.7918C3.42041 46.2985 4.64234 47.5205 6.14909 47.5205H41.8517C43.3585 47.5205 44.5804 46.2985 44.5804 44.7918C44.5804 35.7421 37.2488 28.4105 28.1991 28.4105H19.8017Z"
+      />
+    </svg>
+  )
+}
+```
+
+### `src/shared/pnl-card/card/useFitWidth.ts`
+
+```ts
+import { useLayoutEffect, useRef } from 'react'
+
+/**
+ * Keeps one line of text within `maxWidth` px by scaling its font size down, never up.
+ *
+ * The element's CSS sizes itself as `calc(<design size> * var(--fit, 1))` with everything inside in `em`, so one
+ * number shrinks the whole line evenly while its line box (set in px) keeps the design's vertical rhythm.
+ * Measured after web fonts load, so the first paint with a fallback font doesn't pick the wrong scale.
+ */
+export function useFitWidth<T extends HTMLElement>(maxWidth: number, content: unknown) {
+  const ref = useRef<T>(null)
+
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    let alive = true
+    const measure = () => {
+      if (!alive) return
+      el.style.setProperty('--fit', '1')
+      const natural = el.getBoundingClientRect().width / scaleOf(el)
+      el.style.setProperty('--fit', natural > maxWidth ? String(maxWidth / natural) : '1')
+    }
+    measure()
+    document.fonts.ready.then(measure)
+    return () => {
+      alive = false
+    }
+  }, [maxWidth, content])
+
+  return ref
+}
+
+/** The card is shown scaled in the editor; measure in the card's own px, not screen px. */
+export function scaleOf(el: HTMLElement): number {
+  const card = el.closest<HTMLElement>('[data-card]')
+  if (!card) return 1
+  return card.getBoundingClientRect().width / card.offsetWidth || 1
+}
+```
+
+### `src/shared/pnl-card/cardPng.ts`
+
+```ts
+import { toBlob } from 'html-to-image'
+import latin from './assets/fonts/manrope-latin.woff2'
+import latinExt from './assets/fonts/manrope-latin-ext.woff2'
+
+/**
+ * Renders the export frame to a PNG at its own size (1 CSS px = 1 image px). Source: lib/exportPng.ts, which downloads;
+ * here it returns the image, for the phone's share sheet.
+ *
+ * Fonts: the card's own Manrope files are embedded (fetched once, as data URLs), so the image never falls back to a
+ * system font and html-to-image doesn't have to read the page's other (cross-origin) font sheets.
+ */
+export async function cardPng(node: HTMLElement): Promise<Blob> {
+  await document.fonts.ready
+  const blob = await toBlob(node, {
+    pixelRatio: 1,
+    width: node.offsetWidth,
+    height: node.offsetHeight,
+    fontEmbedCSS: await fontCss(),
+  })
+  if (!blob) throw new Error('The P&L card could not be drawn.')
+  return blob
+}
+
+let fontCssOnce: Promise<string> | undefined
+function fontCss() {
+  fontCssOnce ??= Promise.all([dataUrl(latin), dataUrl(latinExt)]).then(([a, b]) => `
+@font-face { font-family: Manrope; font-weight: 400 800; src: url(${a}) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: Manrope; font-weight: 400 800; src: url(${b}) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }`)
+  return fontCssOnce
+}
+
+async function dataUrl(url: string): Promise<string> {
+  const blob = await (await fetch(url)).blob()
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(blob)
+  })
+}
+```
+
+### `src/shared/pnl-card/index.ts`
+
+```ts
+// The P&L share card (16 Dec, the user: "import the code of P&L card, it's in the LMTV branch of peepal-design").
+// Source: peepal-design branch LMTV, pnl-share-card/ (commit 3a3a803) — taken from its unscrubbed twin
+// ~/Downloads/lemonn-pnl-card-react, which matches it apart from the Lemonn → LM scrub. card/, lib/ and styles/ are that
+// code as it is (README.md here is its spec: fields, the 28 cases, open decisions). App changes, all marked in the files:
+//  - LemonnLogo.tsx → BrandLogo.tsx (file names stay brand-neutral for the design-repo export);
+//  - InstrumentBadge takes the logo as a prop (the app's company logos / commodity pictures) instead of its own list;
+//  - its colour values (styles/card-tokens.css) are scoped to the card, not :root;
+//  - the card's tests, editor and cases page stay in the source repo.
+// The card is an image: 1080 × 1920 (shared without the source's black frame), fixed colours and px from the Figma asset
+// "Project Headway" — it doesn't follow light / dark, and it isn't laid out with L3 components.
+import './styles/fonts.css'
+import './styles/card-tokens.css'
+
+export { PnlCard } from './card/PnlCard'
+export { ExportFrame, FRAME_SIZE, type FrameKind } from './card/ExportFrame'
+export { cardModel, positionPnl, type CardModel } from './lib/cardModel'
+export type { Position, PositionShare, Referral, ShareOptions, Show } from './lib/types'
+export { cardPng } from './cardPng'
+export { PnlShareOverlay } from './PnlShareOverlay'
+
+import type { Referral } from './lib/types'
+
+/** PLACEHOLDER (source README, "Open decisions"): the real referral offer and the trader's own link come from the app;
+ *  whether P&L and an offer can share one card needs compliance sign-off. Same text as the source card's samples. */
+export const SAMPLE_REFERRAL: Referral = {
+  link: 'https://lemonn.co.in',
+  lead: 'Join & ',
+  highlight: 'get zero brokerage',
+  rest: 'on ₹1 lakh trading volume',
+}
+```
+
+### `src/shared/pnl-card/lib/cardModel.ts`
+
+```ts
+/**
+ * Every case rule in one place: turns a share (position or summary) into exactly what the card draws.
+ * The card component only lays this out; it makes no decisions of its own.
+ *
+ * Rules, from the dev's case spec:
+ *  Instrument  → header tag (Stocks / F&O / Commodities / Zing), badges, and how return is measured:
+ *                percent for stocks and option buys; points per unit for futures and option sells, because their
+ *                real base is margin, which the card doesn't know.
+ *  State       → second price row: LTP while anything is open, exit price once closed; plus "As of" / "Closed on".
+ *  Result      → profit green with +, loss red with −, zero white with no sign.
+ *  Privacy     → return only (suggested default) / ₹ and return / ₹ only; name shown or "My P&L";
+ *                no referral link → no offer and no QR.
+ *  Quantity never appears on the card.
+ *  Edge cases  → see `blocker()` and the comments on each calculation.
+ */
+import { formatDay, formatDayTime, formatPrice, signedPercent, signedPoints, signedRupees } from './format.ts'
+import type { MtfReturnBase, Position, PositionShare, Referral, Share, SummaryShare } from './types.ts'
+
+export type Tone = 'up' | 'down' | 'flat'
+export type State = 'open' | 'partial' | 'closed'
+
+export interface Headline {
+  value: string
+  /** Quieter suffix on the same line: "Returns", "pts per unit". */
+  unit?: string
+}
+
+export interface CardModel {
+  tone: Tone
+  /** Header tag after the logo. */
+  tag: string
+  /** "Rohit’s P&L" or "My P&L". */
+  who: string
+  title: string
+  /**
+   * Pill after the title: Buy / Sell (options) or Long / Short (everything else), green or red; a summary's period
+   * in a neutral pill. Absent when the side is unknown.
+   */
+  side?: { label: string; tone: 'buy' | 'sell' | 'neutral' }
+  /** Plain-text badges after the pill: product, leverage, MCX, strategy, summary period. */
+  extras: string[]
+  /** The big line. */
+  headline: Headline
+  /** The line under it, when both ₹ and return are shown. */
+  secondary?: Headline
+  /** What the number is: "Unrealised · Gross P&L". */
+  basis: string
+  rows: [string, string][]
+  /** Underlying for the round logo; undefined = Lemonn mark (summary cards). */
+  logoSymbol?: string
+  referral?: Referral
+  /** When set, this card must not be shared yet; the reason is user-facing. */
+  blocked?: string
+}
+
+export const COPY = {
+  who: (name?: string) => (name?.trim() ? `${name.trim()}’s P&L` : 'My P&L'),
+  tag: { stock: 'Stocks', fno: 'F&O', mcx: 'Commodities', zing: 'Zing' },
+  side: { buy: 'Buy', sell: 'Sell', long: 'Long', short: 'Short' },
+  product: { intraday: 'Intraday', delivery: 'Delivery', mtf: 'MTF' },
+  missing: '—',
+  returns: 'Returns',
+  onMargin: 'on margin',
+  points: 'pts per unit',
+  basis: {
+    open: 'Unrealised · Gross P&L',
+    partial: 'Realised + unrealised · Gross P&L',
+    closed: 'Realised · Gross P&L',
+  },
+  rows: {
+    entry: 'Avg. price',
+    entryPremium: 'Avg. premium',
+    ltp: 'LTP',
+    exit: 'Exit price',
+    exitPremium: 'Exit premium',
+    asOf: 'As of',
+    closedOn: 'Closed on',
+  },
+  blocked: {
+    noPrice: 'Waiting for a live price. Share opens once LTP arrives.',
+    noExit: 'Exit price is missing.',
+    unknownPnl: 'Side is unknown, so P&L needs to come from the app.',
+    longOnly: 'Delivery and MTF are long only.',
+    noQuantity: 'Quantity is 0.',
+  },
+} as const
+
+/** Open, partly exited or closed, from how much is exited. */
+export function stateOf(p: Position): State {
+  if (p.exitedQuantity <= 0) return 'open'
+  if (p.exitedQuantity >= p.quantity) return 'closed'
+  return 'partial'
+}
+
+/** Why this position can't be shared yet, or undefined. */
+export function blocker(p: Position): string | undefined {
+  const state = stateOf(p)
+  if (p.quantity <= 0) return COPY.blocked.noQuantity
+  if (p.type === 'stock' && (p.product === 'delivery' || p.product === 'mtf') && p.side === 'short') return COPY.blocked.longOnly
+  if (p.side === 'unknown') return p.knownPnl === undefined ? COPY.blocked.unknownPnl : undefined
+  // Edge case: LTP 0 or missing. The app falls back to the last calculated P&L; the card refuses instead.
+  if (state !== 'closed' && !(p.ltp && p.ltp > 0)) return COPY.blocked.noPrice
+  if (state !== 'open' && !(p.exitPrice && p.exitPrice > 0)) return COPY.blocked.noExit
+  return undefined
+}
+
+/**
+ * Gross P&L in ₹: booked part at the exit price plus the open part at LTP, signed by side.
+ * Short: entry is the sell average, exit the buy average, so the sign flips.
+ */
+export function positionPnl(p: Position): number {
+  if (p.side === 'unknown') return p.knownPnl ?? 0
+  const dir = p.side === 'long' ? 1 : -1
+  const exited = Math.min(Math.max(p.exitedQuantity, 0), p.quantity)
+  const open = p.quantity - exited
+  const booked = exited > 0 ? ((p.exitPrice ?? p.entryPrice) - p.entryPrice) * exited : 0
+  const live = open > 0 ? ((p.ltp ?? p.entryPrice) - p.entryPrice) * open : 0
+  return round2(dir * (booked + live))
+}
+
+/** Futures and option sells: their return is only meaningful on margin. */
+export function marginBased(p: Position): boolean {
+  return p.type === 'future' || (p.type === 'option' && p.side === 'short')
+}
+
+/** Margin-based with no margin given: there's no safe percent, so the card shows points per unit. */
+export function measuresInPoints(p: Position): boolean {
+  return marginBased(p) && !(p.margin && p.margin > 0)
+}
+
+/**
+ * Return in %, on the original entry value (never the app's `invested`, which is 0 once closed and negative for
+ * shorts). MTF can be on trade value or on the user's own money.
+ */
+export function returnPct(p: Position, mtfBase: MtfReturnBase = 'tradeValue'): number {
+  let base = marginBased(p) && p.margin && p.margin > 0 ? p.margin : Math.abs(p.entryPrice * p.quantity)
+  if (p.product === 'mtf' && mtfBase === 'ownFunds' && p.leverage && p.leverage > 0) base /= p.leverage
+  return base > 0 ? round2((positionPnl(p) / base) * 100) : 0
+}
+
+/** Points per unit: P&L ÷ quantity. */
+export function pointsPerUnit(p: Position): number {
+  return p.quantity > 0 ? round2(positionPnl(p) / p.quantity) : 0
+}
+
+export function toneOf(value: number): Tone {
+  if (value > 0) return 'up'
+  if (value < 0) return 'down'
+  return 'flat'
+}
+
+function tagOf(p: Position): string {
+  if (p.strategy) return COPY.tag.zing
+  if (p.exchange === 'MCX') return COPY.tag.mcx
+  return p.type === 'stock' ? COPY.tag.stock : COPY.tag.fno
+}
+
+function positionModel({ position: p, options: o }: PositionShare): CardModel {
+  const state = stateOf(p)
+  const amount = positionPnl(p)
+  const points = measuresInPoints(p)
+  const ret: Headline = points
+    ? { value: signedPoints(pointsPerUnit(p)), unit: COPY.points }
+    : { value: signedPercent(returnPct(p, o.mtfReturnBase)), unit: marginBased(p) ? COPY.onMargin : COPY.returns }
+  const rupees: Headline = { value: signedRupees(amount) }
+
+  const isOption = p.type === 'option'
+  const side =
+    p.side === 'unknown'
+      ? undefined
+      : {
+          label: isOption ? (p.side === 'long' ? COPY.side.buy : COPY.side.sell) : p.side === 'long' ? COPY.side.long : COPY.side.short,
+          tone: p.side === 'long' ? ('buy' as const) : ('sell' as const),
+        }
+
+  const extras: string[] = []
+  if (p.type === 'stock' && p.product) extras.push(COPY.product[p.product])
+  if (p.product === 'mtf' && p.leverage) extras.push(`${p.leverage}x`)
+  if (p.exchange === 'MCX' && !p.strategy) extras.push('MCX')
+  if (p.strategy) extras.push(p.strategy)
+
+  const closed = state === 'closed'
+  const blocked = blocker(p)
+  /** A missing price shows as a dash, never as 0.00. */
+  const price = (n: number | undefined) => (n && n > 0 ? formatPrice(n) : COPY.missing)
+  const rows: [string, string][] = [
+    [isOption ? COPY.rows.entryPremium : COPY.rows.entry, formatPrice(p.entryPrice)],
+    closed
+      ? [isOption ? COPY.rows.exitPremium : COPY.rows.exit, price(p.exitPrice)]
+      : [COPY.rows.ltp, price(p.ltp)],
+    closed ? [COPY.rows.closedOn, formatDay(p.at)] : [COPY.rows.asOf, formatDayTime(p.at)],
+  ]
+
+  // Blocked: the P&L can't be trusted, so the card shows a dash rather than a wrong number (sharing is off anyway).
+  return {
+    tone: blocked ? 'flat' : toneOf(amount),
+    tag: tagOf(p),
+    who: COPY.who(o.name),
+    title: p.title.trim().toUpperCase(),
+    side,
+    extras,
+    headline: blocked ? { value: COPY.missing } : o.show === 'return' ? ret : rupees,
+    secondary: blocked ? undefined : o.show === 'both' ? ret : undefined,
+    basis: COPY.basis[state],
+    rows,
+    logoSymbol: p.symbol,
+    referral: o.referral,
+    blocked,
+  }
+}
+
+/** Summaries have no entry value to measure return on, so they always show ₹. */
+function summaryModel(s: SummaryShare): CardModel {
+  return {
+    tone: toneOf(s.pnl),
+    tag: s.tag,
+    who: COPY.who(s.options.name),
+    title: s.title,
+    side: { label: s.period, tone: 'neutral' },
+    extras: [],
+    headline: { value: signedRupees(s.pnl) },
+    basis: s.basis,
+    rows: [...s.rows, ['Period', s.range]],
+    referral: s.options.referral,
+  }
+}
+
+export function cardModel(share: Share): CardModel {
+  return share.kind === 'position' ? positionModel(share) : summaryModel(share)
+}
+
+function round2(n: number): number {
+  return Math.round(n * 100) / 100
+}
+```
+
+### `src/shared/pnl-card/lib/format.ts`
+
+```ts
+/** Number and date formatting for the card: Indian grouping, a real minus sign, IST. */
+
+const MINUS = '−' // a real minus sign, as the Lemonn app uses for P&L
+
+const whole = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 })
+const two = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+/** "+" / "−" / "" (zero carries no sign). */
+export function sign(n: number): string {
+  if (n > 0) return '+'
+  if (n < 0) return MINUS
+  return ''
+}
+
+/**
+ * "+₹13,150" / "−₹14,800" / "₹0". Whole rupees up front; below ₹100 the paise matter ("+₹0.28"), so they stay.
+ */
+export function signedRupees(n: number): string {
+  const abs = Math.abs(n)
+  const body = abs < 100 && abs !== Math.round(abs) ? two.format(abs) : whole.format(Math.round(abs))
+  return `${sign(roundTo(n, abs < 100 ? 2 : 0))}₹${body}`
+}
+
+/** "+10.12%" / "−11.38%" / "0.00%". */
+export function signedPercent(n: number): string {
+  return `${sign(roundTo(n, 2))}${two.format(Math.abs(n))}%`
+}
+
+/** "+108.00" (points per unit, shown with a "pts per unit" label). */
+export function signedPoints(n: number): string {
+  return `${sign(roundTo(n, 2))}${two.format(Math.abs(n))}`
+}
+
+/** "1,412.60". Prices keep paise. */
+export function formatPrice(n: number): string {
+  return two.format(n)
+}
+
+const IST = 'Asia/Kolkata'
+const dayMonth = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: IST })
+const time = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: IST })
+
+/** "16 Dec". */
+export function formatDay(d: Date): string {
+  return dayMonth.format(d)
+}
+
+/** "16 Dec, 2:15 pm". */
+export function formatDayTime(d: Date): string {
+  return `${dayMonth.format(d)}, ${time.format(d).replace(/\s?([AP])M$/i, (_, m: string) => ` ${m.toLowerCase()}m`)}`
+}
+
+function roundTo(n: number, dp: number): number {
+  const f = 10 ** dp
+  return Math.round(n * f) / f
+}
+```
+
+### `src/shared/pnl-card/lib/types.ts`
+
+```ts
+/**
+ * The data a P&L card is drawn from: the contract with whatever produces the card (app, API, editor).
+ *
+ * Two kinds of card:
+ *  - `PositionShare`: one position, any instrument, open / partly exited / closed. This is v1.
+ *  - `SummaryShare`: a day, week, Zing or holdings recap with counts instead of prices. Phase 2.
+ *
+ * The cases these types cover come from the dev's case spec ("P&L share card cases"): instrument decides the
+ * header tag, badges and how return is measured; position state decides the second price; result and privacy
+ * decide the headline.
+ */
+
+/** What is traded. Options and futures can be on NSE/BSE (F&O) or MCX (commodities). */
+export type InstrumentType = 'stock' | 'option' | 'future'
+export type Exchange = 'NSE' | 'BSE' | 'MCX'
+/** Stock products. Delivery and MTF are long only. */
+export type StockProduct = 'intraday' | 'delivery' | 'mtf'
+
+/**
+ * `unknown`: a closed trade whose side the app can no longer tell (net quantity is 0). The card then hides the
+ * side badge and needs the P&L from the app (`knownPnl`), because it can't be worked out from prices.
+ */
+export type Side = 'long' | 'short' | 'unknown'
+
+export interface Position {
+  /** As the app names the contract: "RELIANCE", "NIFTY 29 DEC 24500 CE", "GOLDM 5 JAN FUT". */
+  title: string
+  /** Underlying, for the logo: "RELIANCE", "NIFTY", "GOLDM". */
+  symbol: string
+  type: InstrumentType
+  exchange: Exchange
+  /** Stocks only. */
+  product?: StockProduct
+  /** MTF only: 4 → "4x". */
+  leverage?: number
+  /** Zing or strategy trades: the strategy's name. Same contract traded by hand is a separate card. */
+  strategy?: string
+  side: Side
+  /** Units bought or sold in total (lots × lot size for F&O). Never shown on the card. */
+  quantity: number
+  /** Buy average for a long, sell average for a short. Not the app's `averagePrice`, which turns into the exit average once closed. */
+  entryPrice: number
+  /** Units already exited: 0 = open, less than `quantity` = partly exited, `quantity` = closed. */
+  exitedQuantity: number
+  /** Average price of the exits. Needed once anything is exited. */
+  exitPrice?: number
+  /** Last traded price. Needed while anything is still open. 0 or missing blocks sharing. */
+  ltp?: number
+  /** Open or partly exited: when the price was taken (frozen at share time). Closed: when it closed. */
+  at: Date
+  /** Only for `side: 'unknown'`: the P&L as the app reports it, ₹. */
+  knownPnl?: number
+  /**
+   * Futures and option sells: margin blocked, ₹. Their return is only meaningful on margin, so with it the card shows
+   * % of margin; without it, points per unit (the spec's suggested v1).
+   */
+  margin?: number
+}
+
+/** What the card puts up front. "return" is the suggested default (no rupee amount). */
+export type Show = 'return' | 'both' | 'amount'
+
+/** MTF return: on the full trade value, or on the user's own money (trade value ÷ leverage). Match Holdings. */
+export type MtfReturnBase = 'tradeValue' | 'ownFunds'
+
+export interface Referral {
+  /** Where the QR code points: the trader's referral link. */
+  link: string
+  /** Offer text, first line: `lead` in quiet text, then `highlight` in lime. */
+  lead: string
+  highlight: string
+  /** Offer text, second line. */
+  rest: string
+}
+
+export interface ShareOptions {
+  show: Show
+  /** First name, or undefined to hide it ("My P&L"). */
+  name?: string
+  /** No referral link → the offer and the QR drop out together. */
+  referral?: Referral
+  mtfReturnBase?: MtfReturnBase
+}
+
+export interface PositionShare {
+  kind: 'position'
+  position: Position
+  options: ShareOptions
+}
+
+export interface SummaryShare {
+  kind: 'summary'
+  /** Header tag: "P&L", "Zing", "Stocks". */
+  tag: string
+  /** "All positions", "All trades", "Zing trades", "My portfolio". */
+  title: string
+  /** Period badge: "Today", "Week", "Yesterday", "Total returns". */
+  period: string
+  /** "16 Dec 2026", "14 to 16 Dec 2026", "All stocks". */
+  range: string
+  pnl: number
+  /** "Gross P&L", "Unrealised · Gross P&L". */
+  basis: string
+  /** Counts in place of prices: [["Positions", "6"], ["In profit", "4"]]. */
+  rows: [string, string][]
+  options: Pick<ShareOptions, 'name' | 'referral'>
+}
+
+export type Share = PositionShare | SummaryShare
+```
+
+### `src/shared/pnl-card/styles/theme.ts`
+
+```ts
+/**
+ * Every colour the card uses, in one place.
+ *
+ * The card is a port of Figma "Project Headway" › Asset (node 11486:13792), a CoinSwitch PRO Futures P&L card,
+ * rethemed to Lemonn:
+ *  - named Figma styles map to Lemonnade L3 base tokens by role (Pro Gold 600 → brand-lemonn-500, and so on);
+ *  - unnamed decorative colours (border-gradient stops, glows, the crescent) keep Figma's lightness and saturation,
+ *    hue-shifted from gold (42°) to the Lemonn lime (75°). They have no L3 token, so they're marked "local".
+ *
+ * SVG art reads these values directly (SVG attributes can't take var()); HTML parts read them as CSS variables
+ * set on the card root by `cardCssVars()`.
+ */
+
+/** Lemonnade L3 base tokens used here (tokens/generated/base.css). */
+export const L3 = {
+  lemonn200: '#d4ed83',
+  lemonn300: '#c9ee55',
+  lemonn500: '#b1e50e',
+  lemonn700: '#779a0a',
+  green500: '#0f9958',
+  green600: '#0c7a46',
+  red500: '#e5505f',
+  red600: '#b94040',
+  sage600: '#454947',
+  sage900: '#101110',
+  white: '#ffffff',
+} as const
+
+/** Brand logo colours (L3 Brand logo: the leaf stays on the Lemonn ramp in every theme). */
+export const BRAND = {
+  leafLight: L3.lemonn500,
+  leafDark: L3.lemonn700,
+} as const
+
+import type { Tone } from '../lib/cardModel'
+
+export type { Tone }
+
+export const CARD = {
+  /** Card surface. Figma #121319 → L3 sage-900. */
+  surface: L3.sage900,
+  /** Diagonal light streaks. Figma Pro Gold 600 #CDA954 → L3 brand-lemonn-500. */
+  streak: L3.lemonn500,
+  /** Top-left glow. Figma #A48743 (local, hue-shifted). */
+  glowTopLeft: '#8ca443',
+  /** Bottom-right glow, by outcome. Figma #087A4D (profit) / #AA384F (loss). */
+  glow: { up: L3.green600, down: L3.red600, flat: L3.sage600 } satisfies Record<Tone, string>,
+  /** Crescent behind the instrument logo. Figma #675631 (local, hue-shifted). */
+  crescent: '#5a6731',
+  /** Card border gradient stops (offset, colour). Figma #958662 → #57482C → #46371F → #362713 → #776844 (local). */
+  border: [
+    [0, '#889562'],
+    [0.1, '#4c572c'],
+    [0.5, '#3c461f'],
+    [0.89, '#2d3613'],
+    [1, '#6a7744'],
+  ] as const,
+  /** Inner glow along the edge. Figma #BA9844 at 25% (local, hue-shifted). */
+  innerGlow: 'rgb(156 186 68 / 25%)',
+
+  /** Trader name + icon. Figma Pro Gold 300 #DCC387 → L3 brand-lemonn-200. */
+  name: L3.lemonn200,
+  /** Highlighted words in the offer. Figma #D2B265 → L3 brand-lemonn-300. */
+  highlight: L3.lemonn300,
+  /** "REFERRAL OFFER" chip. Figma #745200 (local, hue-shifted). */
+  chip: '#577400',
+  /** QR modules. Figma's QR is grey modules screen-blended with #977C3B; this is that result, in lime (local). */
+  qr: '#a4c43c',
+  /** Offer body text. Figma #FFFFFF99. */
+  quietText: 'rgb(255 255 255 / 60%)',
+  /** Side pill. Figma Pro Green 1000 #087A4D (Long) → L3 green-600 (Buy); red-600 for Sell. */
+  side: { buy: L3.green600, sell: L3.red600 },
+  /** P&L and returns. Figma #0ECB81 / #EA5A76 → L3 content-accent success / error (500). */
+  /** Zero P&L is white with no sign. */
+  pnl: { up: L3.green500, down: L3.red500, flat: L3.white } satisfies Record<Tone, string>,
+} as const
+
+/** CSS variables for the HTML parts of the card. */
+export function cardCssVars(tone: Tone): Record<`--${string}`, string> {
+  return {
+    '--card-name': CARD.name,
+    '--card-highlight': CARD.highlight,
+    '--card-chip': CARD.chip,
+    '--card-qr': CARD.qr,
+    '--card-quiet': CARD.quietText,
+    '--card-buy': CARD.side.buy,
+    '--card-sell': CARD.side.sell,
+    '--card-pnl': CARD.pnl[tone],
+  }
 }
 ```
 
