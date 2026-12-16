@@ -21,6 +21,7 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks · m
 | `stocks-09` | Home · US Stocks tab | [5756:74756]() | — | The US Stocks tab for a user who has not activated US Stocks: US indices, the Activate US Stocks card (→ the activation pages, us-stocks-94), shortcuts, Top Movers (a swipeable row of cards), Brands, Heatmap, themes. A US stock opens its page (not activated). Designed in the US Stocks flow (Figma Home · US tab · Activate US Stocks card); here it is the tab on the app\ |
 | `stocks-10` | Home · US Stocks tab · scrolled | — | — | Same tab, scrolled past the tabs: the compact IND / US tabs are pinned under the top bar. |
 | `stocks-12` | Home · reward takeover | — | — | Lands after KYC (User status: KYC completed): Home dims, a green light rises from the bottom, a ₹5,000 free brokerage ticket drops in and counts up, "Free brokerage unlocked", Claim now. Claim now → the claim sheet; ✕ → Home with the banner. Every time the app opens, on stocks-01 (setting: Reward bottom sheet). |
+| `stocks-53` | Home · reward takeover · returning user | — | — | The same takeover (stamp, ₹5,000 brokerage waiver ticket, Claim now) for a returning user, away a week or two: only the copy changes — "Welcome back reward" on the ticket, "We missed you", "Welcome back, free brokerage is on us", "It’s been a while. Add ₹5,000 and get a ₹5,000 brokerage waiver: 25% off brokerage on every order". Shown whatever their money. Claim now → the claim sheet; ✕ → Home. |
 | `stocks-52` | Home · claim sheet | — | — | The claim sheet over Home (Claim now on the offer banner or the reward sheet), at ₹5,000. Setting Claim sheet: V3 · Keypad panel (the amount, the gold ticket, the amount cards) or V4 · Progress bar — under the amount a light-green "Free brokerage unlocked ₹5,000" card: a bar with milestones ₹5K · ₹10K · ⫽ · ₹50K · ₹1L that fills as the amount is typed (dots turn green as they are passed), "Add ₹5,000 more to unlock ₹10,000" under it (food apps\ |
 | `stocks-11` | Home · US Stocks intro (FTUX) sheet | [5756:68986]() | `us-stocks-94`, `stocks-01` | First launch after release: the IND tab with the US Stocks intro (FTUX) sheet — animated flag, five company logos, three benefits. Activate US Stocks → the activation pages (us-stocks-94); ✕ → Home (stocks-01). |
 | `stocks-13` | Home · US tab · activation under review | [5756:75539]() | — | US tab, activation under review (honey card, up to 1 working day). In the prototype it moves on to "activated" (stocks-15) by itself after 2 s; the wallet opens the wallet with the review banner. |
@@ -1003,6 +1004,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-11-18 — Archived the Home setting "US shortcuts": the round US shortcuts under the hero are always on.
 - 2026-11-19 — V19 US tab: the one shortcuts card (as IND): Boosted ETFs · Themes · Fractional over ETFs · Analyst picks · Watchlist · Referral, icons in the US blue-to-black gradient.
 - 16 Dec: Holdings hero on the welcome's product shot (shared/productShot): the amount masked (₹24 XX XX), no return pill.
+- 16 Dec: stocks-53 Home · reward takeover · returning user: the stamp takeover for a user back after a week or two, same offer, its own copy (Welcome back reward · We missed you · Welcome back, free brokerage is on us).
 
 
 ## Source — this flow
@@ -28834,6 +28836,8 @@ h��ha�E�  @����=O������S��m���㡦8�
  * Claim now (primary: it opens the claim sheet, no money moves yet) → the claim sheet; ✕ or Esc → Home. Both play
  * the closing animation first. The nav bar takes the page colour (data-nav-surface="primary").
  * Reduced motion: the card and the text in place, no shake.
+ * `returning` (16 Dec, the user): the same takeover for a user back after a week or two away, with its own copy
+ * ("Welcome back reward", "Welcome back, free brokerage is on us"); the offer is the same.
  * FLAG: hand-made overlay, card, rays and rings (no L3 celebration / reward card).
  */
 import { useEffect, useRef, useState } from 'react'
@@ -28853,14 +28857,17 @@ const CLOSE_MS = 260
 const REVEAL_MS = 560
 const TITLE_ID = 'deposit-reward-stamp-title'
 
-export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold' }: {
+export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold', returning = false }: {
   /** Green, green with depth, or gold (Home → Reward card style), as V5. */
   cardStyle?: RewardCardStyle
   /** Claim now → the claim sheet over Home. */
   onClaim: () => void
   /** ✕ / Esc → Home. */
   onClose: () => void
+  /** A returning user (away a week or two): the welcome-back copy. */
+  returning?: boolean
 }) {
+  const copy = returning ? 'back.' : ''
   const [closing, setClosing] = useState(false)
   const leave = (then: () => void) => {
     if (closing) return
@@ -28892,7 +28899,7 @@ export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold' }: {
                 <span className={styles.frame} aria-hidden="true" />
                 <span className={styles.shine} aria-hidden="true" />
                 <span className={styles.seal} aria-hidden="true"><Icon icon={msPercentDiscountFill} size={20} /></span>
-                <p className={styles.cardLabel}>{t('claim.eyebrow')}</p>
+                <p className={styles.cardLabel}>{t(`${copy}claim.eyebrow` as 'claim.eyebrow')}</p>
                 <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
                 <p className={styles.noun}>{t('claim.noun')}</p>
                 <span className={styles.tear} aria-hidden="true" />
@@ -28907,9 +28914,9 @@ export function DepositRewardStamp({ onClaim, onClose, cardStyle = 'gold' }: {
           </div>
         </div>
         <div className={styles.text}>
-          <p className={styles.eyebrow}>{t('reveal.eyebrow')}</p>
-          <h2 id={TITLE_ID} className={styles.title}>{t('takeover.title')}</h2>
-          <p className={styles.sub}>{t('takeover.sub', { add: inr(offerDefault), free: inr(free) })}</p>
+          <p className={styles.eyebrow}>{t(`${copy}reveal.eyebrow` as 'reveal.eyebrow')}</p>
+          <h2 id={TITLE_ID} className={styles.title}>{t(`${copy}takeover.title` as 'takeover.title')}</h2>
+          <p className={styles.sub}>{t(`${copy}takeover.sub` as 'takeover.sub', { add: inr(offerDefault), free: inr(free) })}</p>
         </div>
       </section>
       <div className={styles.dock}>
@@ -39894,8 +39901,12 @@ export { useCountUp } from '../../../shared/ui/useCountUp'
   "takeover.title": "Free brokerage unlocked",
   "takeover.sub": "Add {add} and get a {free} brokerage waiver: 25% off brokerage on every order",
   "takeover.close": "Close",
+  "back.claim.eyebrow": "Welcome back reward",
+  "back.reveal.eyebrow": "We missed you",
+  "back.takeover.title": "Welcome back, free brokerage is on us",
+  "back.takeover.sub": "It’s been a while. Add {add} and get a {free} brokerage waiver: 25% off brokerage on every order",
   "reveal.eyebrow": "Reward unlocked",
-    "credited.cta": "Start trading",
+  "credited.cta": "Start trading",
   "reveal.orders": "Orders at ₹0",
   "reveal.deposit": "Deposit {amount} to claim",
   "reveal.add": "Add {amount}",
@@ -40469,13 +40480,13 @@ const stateTaps = (go: Go, usState: UsState): Partial<ComponentProps<typeof Home
  * activation, USD wallet, holdings). Opens on the IND tab; the US tab shows the picked status. A US stock opens the stock page and the wallet
  * the wallet's US tab, which follow the same status (the wallet opens on the Indian tab until US Stocks is activated).
  */
-function HomeInState({ go, takeover, claim }: { go: Go; /** stocks-12: the reward takeover open, whatever the session saw. */ takeover?: boolean; /** stocks-52: the claim sheet open. */ claim?: boolean }) {
+function HomeInState({ go, takeover, returning, claim }: { go: Go; /** stocks-12: the reward takeover open, whatever the session saw. */ takeover?: boolean; /** stocks-53: the takeover for a returning user. */ returning?: boolean; /** stocks-52: the claim sheet open. */ claim?: boolean }) {
   const usState: UsState = useUsJourney()
   // 9 Dec: a user with KYC done and ₹0 gets the first-deposit offer whatever their US state (the Add money handler it needs).
   const noMoney = useInrJourney() === 'noMoney'
-  const offerTap = noMoney || claim ? { onDepositOffer: (amount?: number) => { pickOfferAmount(amount); go(amount ? 'deposit-31' : 'deposit-28') } } : {}
+  const offerTap = noMoney || claim || returning ? { onDepositOffer: (amount?: number) => { pickOfferAmount(amount); go(amount ? 'deposit-31' : 'deposit-28') } } : {}
   // Lands on the Indian stocks tab (1 Dec, user); the US tab is one tap away and shows the picked status.
-  return <Home showTakeover={takeover} showClaim={claim} market="in" usState={usState} {...chrome(go)} {...usNav(go)} {...stateTaps(go, usState)} {...offerTap} onUsStock={() => go('us-stocks-13')} onWallet={(m) => go(m === 'in' ? INR_WALLET : walletFor[usState])} introOnOpen />
+  return <Home showTakeover={takeover || returning} returning={returning} showClaim={claim} market="in" usState={usState} {...chrome(go)} {...usNav(go)} {...stateTaps(go, usState)} {...offerTap} onUsStock={() => go('us-stocks-13')} onWallet={(m) => go(m === 'in' ? INR_WALLET : walletFor[usState])} introOnOpen />
 }
 
 /**
@@ -40563,6 +40574,7 @@ export const stocks: Flow = {
     { id: 'stocks-09', hidden: true, name: 'Home · US Stocks tab', figma: '5756:74756', group: 'us-activate', note: 'The US Stocks tab for a user who has not activated US Stocks: US indices, the Activate US Stocks card (→ the activation pages, us-stocks-94), shortcuts, Top Movers (a swipeable row of cards), Brands, Heatmap, themes. A US stock opens its page (not activated). Designed in the US Stocks flow (Figma Home · US tab · Activate US Stocks card); here it is the tab on the app\'s own Stocks home.', tab: true, render: (go) => usHome(go, 'activate') },
     { id: 'stocks-10', hidden: true, name: 'Home · US Stocks tab · scrolled', figma: '', note: 'Same tab, scrolled past the tabs: the compact IND / US tabs are pinned under the top bar.', tab: true, render: (go) => usHome(go, 'activate', { scrollTo: 'movers' }) },
     { id: 'stocks-12', name: 'Home · reward takeover', figma: '', badge: 'new', badgeNote: 'Not in Figma: the first-deposit offer raised from the bottom on landing after KYC (7 Dec, the user).', group: 'ftux', note: 'Lands after KYC (User status: KYC completed): Home dims, a green light rises from the bottom, a ₹5,000 free brokerage ticket drops in and counts up, "Free brokerage unlocked", Claim now. Claim now → the claim sheet; ✕ → Home with the banner. Every time the app opens, on stocks-01 (setting: Reward bottom sheet).', render: (go) => <HomeInState go={go} takeover /> },
+    { id: 'stocks-53', stateOf: 'stocks-12', name: 'Home · reward takeover · returning user', figma: '', badge: 'new', badgeNote: 'Not in Figma: stocks-12 for a user back after a week or two (16 Dec, the user).', group: 'ftux', note: 'The same takeover (stamp, ₹5,000 brokerage waiver ticket, Claim now) for a returning user, away a week or two: only the copy changes — "Welcome back reward" on the ticket, "We missed you", "Welcome back, free brokerage is on us", "It’s been a while. Add ₹5,000 and get a ₹5,000 brokerage waiver: 25% off brokerage on every order". Shown whatever their money. Claim now → the claim sheet; ✕ → Home.', render: (go) => <HomeInState go={go} returning /> },
     { id: 'stocks-52', name: 'Home · claim sheet', figma: '', badge: 'new', badgeNote: 'Not in Figma: V4 progress bar (13 Dec, the user)', group: 'ftux', note: 'The claim sheet over Home (Claim now on the offer banner or the reward sheet), at ₹5,000. Setting Claim sheet: V3 · Keypad panel (the amount, the gold ticket, the amount cards) or V4 · Progress bar — under the amount a light-green "Free brokerage unlocked ₹5,000" card: a bar with milestones ₹5K · ₹10K · ⫽ · ₹50K · ₹1L that fills as the amount is typed (dots turn green as they are passed), "Add ₹5,000 more to unlock ₹10,000" under it (food apps\' "add ₹30 more for free delivery"). Past ₹1L the scale switches to ₹1L · ₹2L · ⫽ · ₹5L · ₹10L; past ₹10L the bar is full, "No limit. Add more, get more". A milestone tapped types that amount in. Add & claim → Add money at that amount (deposit-31).', render: (go) => <HomeInState go={go} claim /> },
     { id: 'stocks-11', name: 'Home · US Stocks intro (FTUX) sheet', figma: '5756:68986', group: 'ftux', note: 'First launch after release: the IND tab with the US Stocks intro (FTUX) sheet — animated flag, five company logos, three benefits. Activate US Stocks → the activation pages (us-stocks-94); ✕ → Home (stocks-01).', tab: true, render: (go) => <Home {...chrome(go)} {...usNav(go)} sheet={<UsFtuxSheet onActivate={() => { markUsIntroSeen(); go('us-stocks-94') }} onClose={() => { markUsIntroSeen(); go('stocks-01') }} />} /> },
       { id: 'stocks-13', hidden: true, name: 'Home · US tab · activation under review', figma: '5756:75539', group: 'us-review', note: 'US tab, activation under review (honey card, up to 1 working day). In the prototype it moves on to "activated" (stocks-15) by itself after 2 s; the wallet opens the wallet with the review banner.', tab: true, render: (go) => usHome(go, 'review', { autoNext: 'stocks-22' }) },
@@ -41732,6 +41744,8 @@ type Props = {
   introOnOpen?: boolean
   /** stocks-12: the reward takeover open, whatever this session has seen. */
   showTakeover?: boolean
+  /** stocks-53: the takeover for a returning user (back after a week or two): welcome-back copy, whatever their money. */
+  returning?: boolean
   /** stocks-52: the claim sheet open on arrival. */
   showClaim?: boolean
 }
@@ -41801,7 +41815,7 @@ function withFallbacks(items: Instrument[], removed: number, fallbacks: Instrume
   return [...kept, ...fill]
 }
 
-export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, onSearch, onWatchlist, onProfile, onWallet, onCommodities, onZing, onScalpPro, onAddMoney, usState = 'activate', onActivateUs, onExploreStocks = () => {}, onDepositOffer, onUsAddMoney, onUsHoldings, onInHoldings, onUsStock, onUsMarket, onUsTheme, onUsEtfs, onUsFractional, onUsEtf, onUsPicks, onUsBrands, onIdea, autoNext, sheet, introOnOpen = false, showTakeover = false, showClaim = false }: Props) {
+export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, onSearch, onWatchlist, onProfile, onWallet, onCommodities, onZing, onScalpPro, onAddMoney, usState = 'activate', onActivateUs, onExploreStocks = () => {}, onDepositOffer, onUsAddMoney, onUsHoldings, onInHoldings, onUsStock, onUsMarket, onUsTheme, onUsEtfs, onUsFractional, onUsEtf, onUsPicks, onUsBrands, onIdea, autoNext, sheet, introOnOpen = false, showTakeover = false, returning = false, showClaim = false }: Props) {
   // Money on the way: its card opens the deposit explainer over Home (the timed move to "money ready" waits while it's open).
   const [explaining, setExplaining] = useState(false)
   // V4 first-deposit offer: Claim on the card opens the claim sheet over Home.
@@ -42197,7 +42211,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
   // KYC done: the first-deposit offer takes the card's place (4 Dec, the user: "once KYC is done, the top card asks to add
   // money and sells the free brokerage"). Without a handler (a screen that doesn't take money) "You're all set" stays.
   // Its motion waits until nothing covers Home (the US intro sheet opens over it on the first visit).
-  const takeoverOpen = takeover && offerUser && !!onDepositOffer && market === 'in'
+  const takeoverOpen = takeover && (offerUser || returning) && !!onDepositOffer && market === 'in'
   // The first deposit has landed (9 Dec, the user: "once the money is added and the waiver credited, show it, gamified,
   // like the card"): a celebration of its own (WaiverCredited: coin, confetti, the waiver balance), once per credit. Picking another
   // step and coming back to "First deposit · waiver credited" plays it again.
@@ -42428,7 +42442,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
 
   return (
     <Screen
-      sheet={sheet ?? (risk ? <RiskDisclosureSheet onAgree={agreeRisk} onClose={() => { setRisk(false); switchTo('in') }} /> : explaining ? <DepositProgressSheet deposits={depositsOnTheWay} onClose={() => setExplaining(false)} onRetry={onUsAddMoney} /> : claiming && onDepositOffer ? <DepositClaimSheet key={claimAt} look={claimLook} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} /> : creditedOpen ? <WaiverCredited onStart={endCredited} onClose={endCredited} />: takeoverOpen ? <DepositRewardStamp key={`stamp-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : intro && f1 ? introSheet : guiding && <MarketSwitchGuide key={version.id} onView={() => switchInPage('us')} onClose={() => setGuideDoneFor(version.id)} />)}
+      sheet={sheet ?? (risk ? <RiskDisclosureSheet onAgree={agreeRisk} onClose={() => { setRisk(false); switchTo('in') }} /> : explaining ? <DepositProgressSheet deposits={depositsOnTheWay} onClose={() => setExplaining(false)} onRetry={onUsAddMoney} /> : claiming && onDepositOffer ? <DepositClaimSheet key={claimAt} look={claimLook} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} /> : creditedOpen ? <WaiverCredited onStart={endCredited} onClose={endCredited} />: takeoverOpen ? <DepositRewardStamp key={`stamp-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} returning={returning} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : intro && f1 ? introSheet : guiding && <MarketSwitchGuide key={version.id} onView={() => switchInPage('us')} onClose={() => setGuideDoneFor(version.id)} />)}
       toast={showToast && <Aerobar type="success" floating icon={<Icon icon={msCheckCircle} />} heading={t('us.ready.title')} paragraph={t('us.ready.subtitle')} duration={3000} action={{ label: t('us.ready.ok'), onClick: () => setToastGone(true) }} onDismiss={() => setToastGone(true)} />}
       bottom={<MainNav value="stocks" onChange={onTab} />}
     >

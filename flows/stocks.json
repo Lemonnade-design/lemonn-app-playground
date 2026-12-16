@@ -116,6 +116,14 @@
       "figmaUrl": ""
     },
     {
+      "id": "stocks-53",
+      "name": "Home · reward takeover · returning user",
+      "figma": "",
+      "note": "The same takeover (stamp, ₹5,000 brokerage waiver ticket, Claim now) for a returning user, away a week or two: only the copy changes — \"Welcome back reward\" on the ticket, \"We missed you\", \"Welcome back, free brokerage is on us\", \"It’s been a while. Add ₹5,000 and get a ₹5,000 brokerage waiver: 25% off brokerage on every order\". Shown whatever their money. Claim now → the claim sheet; ✕ → Home.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
       "id": "stocks-52",
       "name": "Home · claim sheet",
       "figma": "",

@@ -107,6 +107,7 @@ Chain: 180 email → 181 Google → 182 pitch (3-2-1, shrinks into the bubble) �
 - 16 Dec: Continue with Google opens Google's dialog over the email page (same group, scrim fades, dialog rises) instead of a pushed page (kyc-live-01/151, V2 180/181); the email steps 11–16 are one page. Invalid email, UPI and upload errors grow into place (shared Reveal). Influencer guide: new flow settings Guide style (Card / Circle) and Circle size (64–120); the circle is draggable, its line hangs under it towards the middle, a tap pauses / plays him; the pitch video now shrinks straight into the guide's real spot (measured), with no circle on the way to the card.
 - 16 Dec: Layout cleanup (screens, sheets, components): the empty-div spacers of the Dart port (`Gap`, `height` / `width` divs, `.gapN` classes, flex Spacers) are gone. Each body is one L3 `Stack` with a token gap; irregular distances are a margin or padding on the element (non-token values commented). `Gap` is removed. Every page with a top bar now starts its body 16 below the bar (set once in `KycPage` and the page wrappers).
 - 16 Dec: Journey switch: flipping Influencer → Live (or back) no longer flickers between the two journeys; a screen sets the switch only when you arrive on it, not again while it slides out.
+- 16 Dec: Confirm details (kyc-live-20…, V2 189) in L3, like the L3 KYC Details: Personal details / Declarations / Nominee details are L3 section headers (heading 16) over their cards; details an L3 key-value list (View all ⇄ Show less in the header, Edit details below); declarations an L3 card with L3 checkboxes and radios (labelled rows), L3 Select for 90 days and the commodity capacity, an icon button for the DDPI and statement options, which grow in (Reveal); nominee an L3 list row (Add nominee, or the nominee › its sheet). Same order, copy and rules. The Consent page shares the declaration rows.
 
 
 ## Source — this flow
@@ -3033,6 +3034,11 @@ export { KycPage } from './KycPage'
   "id.confirm.commodityCapacity": "I trade in commodities in the capacity of",
   "id.confirm.nominee": "Nominee Details",
   "id.confirm.add": "Add",
+  "id.confirm.addNominee": "Add nominee",
+  "id.confirm.viewAll": "View all",
+  "id.confirm.showLess": "Show less",
+  "id.confirm.ddpiOptions": "DDPI options",
+  "id.confirm.periodicOptions": "Statement options",
   "id.confirm.confirm": "Confirm",
   "id.confirm.processing": "PROCESSING",
   "id.confirm.period.30": "30 days",
@@ -8315,22 +8321,48 @@ export function Additional({ mother: motherIn = sample.mother, father: fatherIn 
 }
 ```
 
+### `src/flows/kyc-live/screens/identity/Confirm.module.css`
+
+```css
+/* Confirm details (L3 pass, 16 Dec). */
+.frame { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+/* The body starts 16 under the header bar; its end comes from the page (--app-body-end). */
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--l3-spacing-16) var(--l3-spacing-16) var(--app-body-end);
+}
+/* Section headings at 16 (the user's rule, 23 Nov; L3 gap: SectionHeader has no size). */
+.heading h2 { font: var(--l3-text-heading-16); }
+```
+
 ### `src/flows/kyc-live/screens/identity/Confirm.tsx`
 
 ```tsx
 // Copies lib/features/kyc/presentation/views/kyc_kra_v2_details_page.dart (KycKraV2DetailsPage, task kra_details_v2):
-// KycHeader "Confirm Details", Column[Expanded(SingleChildScrollView(padding 16 / 16: personal details card, 24, declarations card,
-// 24, nominee card, 40)), confirm button (padding 16, green01, radius 12)]. Cards are lightBackground, radius 16, padding 16.
+// KycHeader "Confirm Details", then personal details, declarations and nominee, 24 apart, and the Confirm dock.
+// L3 pass (16 Dec, the user: "update the ui to L3"), as the L3 KYC flow's Details (flows/kyc): each block is an L3
+// SectionHeader (heading 16) over its card — the details an L3 Key-value list (card), the declarations an L3 Card with
+// L3 checkboxes (Declarations.tsx), the nominee an L3 ListCell (card). The live app's icons-in-cards (remote images that
+// never loaded), dotted lines and blue chevrons are gone; "Show more" is the header's View all / Show less.
+import { Button } from '@l3/components/Button'
+import { Card } from '@l3/components/Card'
+import { Icon } from '@l3/components/Icon'
+import { KeyValueList, KeyValueRow } from '@l3/components/KeyValueList'
+import { ListCell } from '@l3/components/ListCell'
+import { SectionHeader } from '@l3/components/SectionHeader'
 import { Stack } from '@l3/components/Stack'
+import { msChevronRight, msPersonAdd } from '@l3/icons/material'
 import { useState, type ReactNode } from 'react'
 import { KycPage } from '../../components/kit'
-import { LiveText } from '../../components/Live'
+import { Reveal } from '../../../../shared/ui/Reveal'
 import { t } from '../../copy'
 import { sample } from '../../data.identity'
 import { DeclarationRows, initialConsentForm, isProceedEnabled, type ConsentForm } from './Declarations'
 import { TalkToAgent } from './common'
-import { MaterialIcon } from './icons'
 import { optionLabel } from './Fields'
+import styles from './Confirm.module.css'
 import { DdpiSheet, NomineeViewSheet, RiskSheet } from '../../sheets/identity/DeclarationSheets'
 
 type Props = {
@@ -8360,49 +8392,11 @@ type Props = {
   hideTalkToAgent?: boolean
 }
 
-/** Dotted separator: 1px, dash 4 / gap 4, textBlackWhite02 at 0.3. */
-export function DottedLine() {
-  return <div aria-hidden style={{ height: 1, flex: 'none', backgroundImage: 'repeating-linear-gradient(90deg, color-mix(in srgb, var(--app-text-black-white02) 30%, transparent) 0 4px, transparent 4px 8px)' }} />
-}
-
-/** The 40 × 40 card icon (personLogoKycLight etc. are remote images): drawn stand-in. */
-export function CardIcon({ label, blank }: { label: string; blank?: boolean }) {
-  // Recording a015: the personal / declarations icons are remote images that didn't load: only their 40 box shows.
-  if (blank) return <span role="img" aria-label={label} style={{ width: 40, height: 40, flex: 'none' }} />
-  return (
-    <span role="img" aria-label={label} style={{ width: 40, height: 40, borderRadius: 12, flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'color-mix(in srgb, var(--app-blue) 14%, transparent)' }}>
-      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" fill="var(--app-blue)" /></svg>
-    </span>
-  )
-}
-
-/** A grey caption with its value 2 under it (SizedBox(2); 2 is not an L3 spacing step). */
-function Pair({ caption, value, weight = 600, align }: { caption: string; value: string; weight?: number; align?: 'right' }) {
-  return (
-    <div>
-      <LiveText variant="bodySmall" color="app:text-black-white02" align={align}>{caption}</LiveText>
-      <LiveText variant="bodyMedium" weight={weight} align={align} style={{ marginTop: 2 }}>{value}</LiveText>
-    </div>
-  )
-}
-
-function DetailRow({ left, right }: { left: [string, string]; right: [string, string] }) {
-  return (
-    <Stack direction="horizontal" gap="24" align="stretch">
-      <div style={{ flex: 1 }}><Pair caption={left[0]} value={left[1]} /></div>
-      <div style={{ flex: 1, textAlign: 'right' }}><Pair caption={right[0]} value={right[1]} align="right" /></div>
-    </Stack>
-  )
-}
-
-const card = { background: 'var(--app-light-background)', borderRadius: 16 } as const
-
 export function ConfirmDetails({
   expanded = false, declOpen = false, mcx = false, nominee = false, fnoOff = false, sheet, toast, submitting,
   onEditDetails, onAddNominee, onNomineeOpen, onDdpiUntick, onFnoOff, onNoNominee, onRisk, onSubmit, onDoItLater, hideTalkToAgent,
 }: Props) {
   const [personalOpen, setPersonalOpen] = useState(expanded)
-  const [nomineeOpen, setNomineeOpen] = useState(false)
   const [tip, setTip] = useState(false)
   const [form, setForm] = useState<ConsentForm>(() => ({
     ...initialConsentForm(mcx),
@@ -8431,84 +8425,55 @@ export function ConfirmDetails({
     : undefined
   return (
     <KycPage title={t('id.confirm.title')} sheet={sheet ?? localSheet} toast={toast} scroll={false} onDoItLater={onDoItLater} footer={{ buttonTitle: submitting ? t('id.confirm.processing') : t('id.confirm.confirm'), isButtonEnabled: ok, isLoading: submitting, onPressed: confirm }}>
-      <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 16 }} onScroll={(e) => setTip(e.currentTarget.scrollTop > 120)}>
-        <Stack gap="24" style={{ paddingBottom: 'var(--l3-spacing-40)' }}>
-        {/* Personal details card */}
-        <div style={card}>
-          <button type="button" aria-expanded={personalOpen} onClick={() => setPersonalOpen((v) => !v)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 4, padding: 16, border: 0, background: 'transparent', cursor: 'pointer', textAlign: 'left' }}>
-            <CardIcon blank label={t('id.confirm.personIcon')} />
-            <LiveText variant="titleLarge" weight={800} style={{ flex: 1 }}>{t('id.confirm.personal')}</LiveText>
-            <MaterialIcon name={personalOpen ? 'expand_less' : 'expand_more'} color="var(--app-action)" />
-          </button>
-          <Stack gap="16" style={{ padding: '0 16px 16px' }}>
-            <DottedLine />
-            <DetailRow left={[t('id.confirm.fullName'), sample.name]} right={[t('id.confirm.occupation'), optionLabel('occupation', 'PRIVATE_SECTOR')]} />
-            <DetailRow left={[t('id.confirm.marital'), optionLabel('marital', 'SINGLE')]} right={[t('id.confirm.father'), sample.father]} />
-            {personalOpen && (
-              <>
-                <DetailRow left={[t('id.confirm.income'), optionLabel('income', 'BELOW_ONE_LAKH')]} right={[t('id.confirm.experience'), optionLabel('experience', 'LESS_THAN_1_YEAR')]} />
-                <Pair caption={t('id.confirm.wealth')} value={optionLabel('wealth', 'SALARY')} weight={700} />
-                <Pair caption={t('id.confirm.address')} value={sample.address} weight={700} />
-                <div style={{ textAlign: 'center' }}>
-                  <button type="button" onClick={onEditDetails} style={{ border: 0, background: 'transparent', cursor: 'pointer', padding: 0 }}>
-                    <LiveText variant="bodyMedium" color="blue" weight={600} as="span" style={{ textDecoration: 'underline' }}>{t('id.confirm.editDetails')}</LiveText>
-                  </button>
-                </div>
-              </>
-            )}
-          </Stack>
-        </div>
-
-        {/* Declarations card */}
-        <div style={{ ...card, padding: 16 }}>
+      <div className={styles.frame}>
+        <div className={styles.scroll} onScroll={(e) => setTip(e.currentTarget.scrollTop > 120)}>
           <Stack gap="24">
-            <Stack gap="16">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <CardIcon blank label={t('id.confirm.declarationIcon')} />
-                <LiveText variant="titleLarge" weight={800}>{t('id.confirm.declarations')}</LiveText>
-              </div>
-              <DottedLine />
+            <Stack as="section" gap="16">
+              <SectionHeader
+                className={styles.heading}
+                title={t('id.confirm.personal')}
+                action={{ type: 'view-all', label: personalOpen ? t('id.confirm.showLess') : t('id.confirm.viewAll'), onClick: () => setPersonalOpen((v) => !v) }}
+              />
+              <KeyValueList variant="card" aria-label={t('id.confirm.personal')}>
+                <KeyValueRow label={t('id.confirm.fullName')} value={sample.name} />
+                <KeyValueRow label={t('id.confirm.occupation')} value={optionLabel('occupation', 'PRIVATE_SECTOR')} />
+                <KeyValueRow label={t('id.confirm.marital')} value={optionLabel('marital', 'SINGLE')} />
+                <KeyValueRow label={t('id.confirm.father')} value={sample.father} />
+                {personalOpen && <KeyValueRow label={t('id.confirm.income')} value={optionLabel('income', 'BELOW_ONE_LAKH')} />}
+                {personalOpen && <KeyValueRow label={t('id.confirm.experience')} value={optionLabel('experience', 'LESS_THAN_1_YEAR')} />}
+                {personalOpen && <KeyValueRow label={t('id.confirm.wealth')} value={optionLabel('wealth', 'SALARY')} />}
+                {personalOpen && <KeyValueRow layout="stacked" label={t('id.confirm.address')} value={sample.address} />}
+              </KeyValueList>
+              <Reveal show={personalOpen} space="16" align="center">
+                <Button variant="tertiary" onClick={onEditDetails}>{t('id.confirm.editDetails')}</Button>
+              </Reveal>
             </Stack>
-            <DeclarationRows form={form} setForm={setForm} mcxEnabled={mcx} onDdpiUntick={onDdpiUntick ?? (() => setLocal('ddpi'))} />
-          </Stack>
-        </div>
 
-        {/* Nominee card */}
-        <div style={{ ...card, padding: 16 }}>
-          <Stack gap="16">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <span role="img" aria-label={t('id.confirm.nomineeIcon')} style={{ width: 36, height: 36, borderRadius: '50%', flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'var(--app-white)', boxShadow: '0 0 0 1px color-mix(in srgb, var(--app-black01) 8%, transparent)' }}>
-              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden fill="none" stroke="var(--app-text-black-white02)" strokeWidth="2" strokeLinecap="round"><circle cx="9" cy="8" r="3.500" /><path d="M2.500 20c0-3.500 3-5.500 6.500-5.500s6.500 2 6.500 5.500" /><path d="M16 4.500a3.500 3.500 0 0 1 0 7M18 15c2.200.7 3.500 2.500 3.500 5" /></svg>
-            </span>
-            <LiveText variant="titleMedium" weight={700} style={{ flex: 1 }}>{t('id.confirm.nominee')}</LiveText>
-            {nominee ? (
-              <button type="button" aria-expanded={nomineeOpen} onClick={() => setNomineeOpen((v) => !v)} style={{ border: 0, background: 'transparent', cursor: 'pointer', padding: 0, display: 'flex' }}>
-                <MaterialIcon name={nomineeOpen ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} size={28} color="var(--app-blue)" />
-              </button>
-            ) : (
-              <button type="button" onClick={onAddNominee} style={{ border: 0, background: 'transparent', cursor: 'pointer', padding: 0 }}>
-                <LiveText variant="bodyMedium" color="blue" weight={600} as="span">{t('id.confirm.add')}</LiveText>
-              </button>
-            )}
-          </div>
-          {nominee && nomineeOpen && (
-            <>
-              <DottedLine />
-              <button type="button" onClick={onNomineeOpen ?? (() => setLocal('nominee'))} style={{ width: '100%', display: 'flex', alignItems: 'center', padding: 4, border: 0, borderRadius: 12, background: 'var(--app-light-background)', cursor: 'pointer', textAlign: 'left' }}>
-                <Stack gap="08" style={{ flex: 1 }}>
-                  <LiveText variant="bodyMedium" weight={500} color="app:text-black-white02">{t('id.confirm.nomineeLine', { number: 1, relationship: t('id.confirm.nominee1.relationship.sample') })}</LiveText>
-                  <LiveText variant="titleMedium" weight={700}>{t('id.confirm.nominee1.name.sample')}</LiveText>
-                </Stack>
-                <MaterialIcon name="arrow_forward_ios" size={16} color="var(--app-text-black-white02)" />
-              </button>
-            </>
-          )}
+            <Stack as="section" gap="16">
+              <SectionHeader className={styles.heading} title={t('id.confirm.declarations')} />
+              <Card>
+                <DeclarationRows form={form} setForm={setForm} mcxEnabled={mcx} onDdpiUntick={onDdpiUntick ?? (() => setLocal('ddpi'))} />
+              </Card>
+            </Stack>
+
+            <Stack as="section" gap="16">
+              <SectionHeader className={styles.heading} title={t('id.confirm.nominee')} />
+              {nominee ? (
+                <ListCell
+                  variant="card"
+                  as="button"
+                  label={t('id.confirm.nominee1.name.sample')}
+                  description={t('id.confirm.nomineeLine', { number: 1, relationship: t('id.confirm.nominee1.relationship.sample') })}
+                  iconRight={<Icon icon={msChevronRight} />}
+                  onClick={onNomineeOpen ?? (() => setLocal('nominee'))}
+                />
+              ) : (
+                <ListCell variant="card" as="button" iconLeft={<Icon icon={msPersonAdd} />} label={t('id.confirm.addNominee')} iconRight={<Icon icon={msChevronRight} />} onClick={onAddNominee} />
+              )}
+            </Stack>
           </Stack>
         </div>
-        </Stack>
-      </div>
-      {!hideTalkToAgent && <TalkToAgent tip={tip} />}
+        {!hideTalkToAgent && <TalkToAgent tip={tip} />}
       </div>
     </KycPage>
   )
@@ -8630,19 +8595,64 @@ export function Consent({ mcx = false, sheet, toast, submitting, onDdpiUntick, o
 }
 ```
 
+### `src/flows/kyc-live/screens/identity/Declarations.module.css`
+
+```css
+/* Declarations in L3 (16 Dec): a checkbox / radio and its text, the whole row one tap target. */
+.check {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--l3-spacing-12);
+  align-items: start;
+  cursor: pointer;
+}
+/* The 20 box sits on the first line of 20-high text. */
+.checkText {
+  font: var(--l3-text-description-14);
+  color: var(--l3-content-secondary);
+}
+.check[data-strong] .checkText { font: var(--l3-text-label-14); color: var(--l3-content-primary); }
+.subhead { margin: 0; font: var(--l3-text-label-14); color: var(--l3-content-primary); }
+.segments { display: flex; flex-wrap: wrap; gap: var(--l3-spacing-12) var(--l3-spacing-24); }
+.segments .checkText { font: var(--l3-text-label-14); color: var(--l3-content-primary); }
+/* Under its checkbox's text: 20 box + 12. */
+.indent { padding-left: calc(var(--l3-size-20) + var(--l3-spacing-12)); }
+.expandRow { display: flex; align-items: flex-start; gap: var(--l3-spacing-08); }
+.grow { flex: 1; min-width: 0; }
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-12);
+  padding-left: calc(var(--l3-size-20) + var(--l3-spacing-12));
+}
+.link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: var(--l3-text-label-14);
+  color: var(--l3-content-accent-discover-default);
+  text-decoration: underline;
+  cursor: pointer;
+}
+```
+
 ### `src/flows/kyc-live/screens/identity/Declarations.tsx`
 
 ```tsx
 // Copies the declaration widgets of lib/features/kyc/presentation/views/kyc_kra_v2_details_page.dart (_buildDeclarationsCard,
 // _CheckboxRow, the DDPI / running account / periodic statement / commodity capacity sections) and the form state in
 // lib/features/kyc/data/models/kyc_consent_form_state.dart. Shared with the legacy Consent details page.
+import { Button } from '@l3/components/Button'
+import { Checkbox, Radio } from '@l3/components/Checkbox'
+import { Icon } from '@l3/components/Icon'
+import { Select } from '@l3/components/Select'
 import { Stack } from '@l3/components/Stack'
+import { msKeyboardArrowDown, msKeyboardArrowUp } from '@l3/icons/material'
 import { type ReactNode } from 'react'
 import { KycInputField } from '../../components/kit'
-import { LiveText } from '../../components/Live'
-import { LiveCheckbox } from '../../components/LiveCheckbox'
+import { Reveal } from '../../../../shared/ui/Reveal'
 import { t } from '../../copy'
-import { MaterialIcon } from './icons'
+import styles from './Declarations.module.css'
 
 export type CapacityKey = 'OTHERS_RETAIL' | 'PROPRIETARY_TRADER' | 'FOREIGN_PARTICIPANTS' | 'VALUE_CHAIN_PARTICIPANT' | 'FARMER_FPO'
 /** CommodityTraderCapacity.displayOrder */
@@ -8682,36 +8692,30 @@ export function isProceedEnabled(f: ConsentForm, mcxEnabled: boolean): boolean {
   return true
 }
 
-/** _CheckboxRow: the box, 8, the label (TextWidget default variant, w600). */
-function CheckboxRow({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: ReactNode }) {
+/* L3 pass (16 Dec, the user: "update the ui to L3"): L3 Checkbox / Radio in labelled rows (the whole row is the tap
+ * target), L3 Select for the cycling choices (90 days ⇅, the commodity capacity), an L3 icon button for the DDPI and
+ * periodic-statement expanders, and their options growing in with Reveal. The order, copy and rules are the live app's. */
+
+/** A declaration: the L3 checkbox and its text, one tap target. `strong` = the row's own heading (I Accept DDPI). */
+function CheckLine({ checked, onChange, strong, children }: { checked: boolean; onChange: (v: boolean) => void; strong?: boolean; children: ReactNode }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <LiveCheckbox checked={checked} onChange={() => onChange(!checked)} />
-      <LiveText variant="bodyMedium" weight={600} style={{ fontSize: 14 }}>{children}</LiveText>
-    </div>
+    <label className={styles.check} data-strong={strong || undefined}>
+      <Checkbox checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span className={styles.checkText}>{children}</span>
+    </label>
   )
 }
 
-/** Toggle (shared/widgets/atoms/toggle.dart): blue bodyMedium text + 2 + sort icon (SizeVariant.b8 = 16), cycles through the options. */
-function Toggle({ label, onTap }: { label: string; onTap: () => void }) {
+/** A row with its own expander on the right (DDPI, periodic statement). */
+function Expandable({ open, onToggle, label, row, children }: { open: boolean; onToggle: () => void; label: string; row: ReactNode; children: ReactNode }) {
   return (
-    <button type="button" onClick={onTap} style={{ display: 'inline-flex', alignItems: 'center', gap: 2, padding: '4px 0', border: 0, background: 'transparent', cursor: 'pointer' }}>
-      <LiveText variant="bodyMedium" weight={600} color="blue" as="span" style={{ fontSize: 14 }}>{label}</LiveText>
-      {/* AssetEndpoints.sortGrey (remote image): drawn as two arrows */}
-      <svg width="16" height="16" viewBox="0 0 24 24" role="img" aria-label={t('id.confirm.sortIcon')} style={{ display: 'block' }}>
-        <path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z" fill="var(--app-grey-text)" />
-      </svg>
-    </button>
-  )
-}
-
-function Radio({ selected }: { selected: boolean }) {
-  return (
-    <span aria-hidden style={{ width: 24, height: 24, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
-      <span style={{ width: 18, height: 18, boxSizing: 'border-box', borderRadius: '50%', border: `2px solid ${selected ? 'var(--app-blue)' : 'var(--app-text-black-white02)'}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-        {selected && <span style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--app-blue)' }} />}
-      </span>
-    </span>
+    <Stack gap="12">
+      <div className={styles.expandRow}>
+        <div className={styles.grow}>{row}</div>
+        <Button variant="ghost" size="sm" aria-label={label} aria-expanded={open} iconLeft={<Icon icon={open ? msKeyboardArrowUp : msKeyboardArrowDown} />} onClick={onToggle} />
+      </div>
+      <Reveal show={open} space="12"><div className={styles.options}>{children}</div></Reveal>
+    </Stack>
   )
 }
 
@@ -8742,124 +8746,96 @@ export function DeclarationRows({ form, setForm, mcxEnabled, onDdpiUntick, onTnc
   return (
     <Stack gap="24">
       {!hideSegments && (
-        <Stack gap="16">
-          <LiveText variant="titleSmall" weight={700}>{t('id.confirm.segments')}</LiveText>
-          <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 32, rowGap: 4 }}>
-            <CheckboxRow checked={form.cash} onChange={segment('cash')}>{t('id.confirm.cashMf')}</CheckboxRow>
-            <CheckboxRow checked={form.fno} onChange={segment('fno')}>{mcxEnabled ? t('id.confirm.fno') : t('id.confirm.fnoLegacy')}</CheckboxRow>
-            {mcxEnabled && <CheckboxRow checked={form.mcx} onChange={segment('mcx')}>{t('id.confirm.mcx')}</CheckboxRow>}
+        <Stack gap="12">
+          <p className={styles.subhead}>{t('id.confirm.segments')}</p>
+          <div className={styles.segments}>
+            <CheckLine checked={form.cash} onChange={segment('cash')}>{t('id.confirm.cashMf')}</CheckLine>
+            <CheckLine checked={form.fno} onChange={segment('fno')}>{mcxEnabled ? t('id.confirm.fno') : t('id.confirm.fnoLegacy')}</CheckLine>
+            {mcxEnabled && <CheckLine checked={form.mcx} onChange={segment('mcx')}>{t('id.confirm.mcx')}</CheckLine>}
           </div>
         </Stack>
       )}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <CheckboxLine checked={form.pep} onChange={(v) => set({ pep: v })}>{t('id.confirm.pep')}</CheckboxLine>
+      <Stack gap="16">
+        <CheckLine checked={form.pep} onChange={(v) => set({ pep: v })}>{t('id.confirm.pep')}</CheckLine>
 
-        <div>
-          <CheckboxLine checked={form.runningAccount} onChange={(v) => set({ runningAccount: v })}>{t('id.confirm.runningAccount')}</CheckboxLine>
-          <div style={{ paddingLeft: 28 }}>
-            <Toggle label={t(`id.confirm.period.${form.runningAccountDays}` as Parameters<typeof t>[0])} onTap={() => set({ runningAccountDays: form.runningAccountDays === 90 ? 30 : 90 })} />
+        <Stack gap="08">
+          <CheckLine checked={form.runningAccount} onChange={(v) => set({ runningAccount: v })}>{t('id.confirm.runningAccount')}</CheckLine>
+          <div className={styles.indent}>
+            <Select size="sm" icon="swap" onClick={() => set({ runningAccountDays: form.runningAccountDays === 90 ? 30 : 90 })}>{t(`id.confirm.period.${form.runningAccountDays}` as Parameters<typeof t>[0])}</Select>
           </div>
-        </div>
-
-        <CheckboxLine checked={form.resident} onChange={(v) => set({ resident: v })}>{t('id.confirm.resident')}</CheckboxLine>
-
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center' }}>
-            <div style={{ flex: 1 }}>
-              <CheckboxLine checked={form.acceptDdpi} bold onChange={(v) => {
-                if (!v) { onDdpiUntick(); return }
-                set({ acceptDdpi: true, ddpiTransfer: true, ddpiPledging: true, ddpiMf: true, ddpiTendering: true })
-              }}>{t('id.confirm.acceptDdpi')}</CheckboxLine>
-            </div>
-            <button type="button" aria-expanded={form.ddpiOpen} onClick={() => set({ ddpiOpen: !form.ddpiOpen })} style={{ padding: 8, border: 0, background: 'transparent', cursor: 'pointer' }}>
-              <MaterialIcon name={form.ddpiOpen ? 'expand_less' : 'expand_more'} color="var(--app-text-black-white02)" />
-            </button>
-          </div>
-          {form.ddpiOpen && (
-            <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <CheckboxLine checked={form.ddpiTransfer} onChange={ddpiOption('ddpiTransfer')}>{t('id.confirm.ddpiTransfer')}</CheckboxLine>
-              <CheckboxLine checked={form.ddpiPledging} onChange={ddpiOption('ddpiPledging')}>{t('id.confirm.ddpiPledging')}</CheckboxLine>
-              <CheckboxLine checked={form.ddpiMf} onChange={ddpiOption('ddpiMf')}>{t('id.confirm.ddpiMf')}</CheckboxLine>
-              <CheckboxLine checked={form.ddpiTendering} onChange={ddpiOption('ddpiTendering')}>{t('id.confirm.ddpiTendering')}</CheckboxLine>
-            </div>
-          )}
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16 }}>
-          <LiveCheckbox checked={form.bse} onChange={() => set({ bse: !form.bse })} />
-          <LiveText variant="bodyMedium" weight={600} color="app:text-black-white02" style={{ flex: 1, fontSize: 14 }}>
-            {t('id.confirm.bse')}
-            <button type="button" onClick={onTnc} style={{ border: 0, background: 'transparent', padding: 0, cursor: 'pointer', font: 'inherit', fontWeight: 700, color: 'var(--app-blue)', textDecoration: 'underline' }}>{t('id.confirm.tnc')}</button>
-          </LiveText>
-        </div>
-
-        <CheckboxLine checked={form.ecn} onChange={(v) => set({ ecn: v })}>{t('id.confirm.ecn')}</CheckboxLine>
-        <CheckboxLine checked={form.capable} onChange={(v) => set({ capable: v })}>{t('id.confirm.capable')}</CheckboxLine>
-
-        <Stack gap="16">
-          <CheckboxLine checked={form.noPastActions} onChange={(v) => set({ noPastActions: v })}>{t('id.confirm.noPastActions')}</CheckboxLine>
-          {!form.noPastActions && (
-            <>
-              <KycInputField
-                label={t('id.confirm.pastLabel')}
-                value={form.pastActions}
-                placeholder={t('id.confirm.pastPlaceholder')}
-                errorText={pastErr ? t('id.confirm.pastError') : null}
-                backgroundColor="app:white-black01"
-                ariaLabel={t('id.confirm.pastLabel')}
-                onChange={(v) => set({ pastActions: v })}
-              />
-            </>
-          )}
         </Stack>
 
-        <div>
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-            <LiveCheckbox checked={form.periodic} onChange={() => set({ periodic: !form.periodic })} />
-            <button type="button" onClick={() => set({ periodicOpen: !form.periodicOpen })} style={{ flex: 1, display: 'flex', alignItems: 'flex-start', gap: 8, border: 0, background: 'transparent', padding: 0, cursor: 'pointer', textAlign: 'left' }}>
-              <LiveText variant="bodyMedium" weight={600} color="app:text-black-white02" style={{ flex: 1, fontSize: 14 }}>{t('id.confirm.periodic')}</LiveText>
-              <MaterialIcon name={form.periodicOpen ? 'expand_less' : 'expand_more'} color="var(--app-text-black-white02)" />
-            </button>
-          </div>
-          {form.periodicOpen && (
-            <div style={{ padding: '8px 16px 0', display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <button type="button" onClick={() => set({ periodicNomineeName: true, periodicNomineeStatus: false })} style={radioRow}>
-                <Radio selected={form.periodicNomineeName} />
-                <LiveText variant="bodyMedium" color="app:text-black-white02">{t('id.confirm.nomineeWithName')}</LiveText>
-              </button>
-              <button type="button" onClick={() => set({ periodicNomineeName: false, periodicNomineeStatus: true })} style={radioRow}>
-                <Radio selected={form.periodicNomineeStatus} />
-                <LiveText variant="bodyMedium" color="app:text-black-white02">{t('id.confirm.nomineeWithStatus')}</LiveText>
-              </button>
-            </div>
-          )}
+        <CheckLine checked={form.resident} onChange={(v) => set({ resident: v })}>{t('id.confirm.resident')}</CheckLine>
+
+        <Expandable
+          open={form.ddpiOpen}
+          onToggle={() => set({ ddpiOpen: !form.ddpiOpen })}
+          label={t('id.confirm.ddpiOptions')}
+          row={<CheckLine checked={form.acceptDdpi} strong onChange={(v) => {
+            if (!v) { onDdpiUntick(); return }
+            set({ acceptDdpi: true, ddpiTransfer: true, ddpiPledging: true, ddpiMf: true, ddpiTendering: true })
+          }}>{t('id.confirm.acceptDdpi')}</CheckLine>}
+        >
+          <CheckLine checked={form.ddpiTransfer} onChange={ddpiOption('ddpiTransfer')}>{t('id.confirm.ddpiTransfer')}</CheckLine>
+          <CheckLine checked={form.ddpiPledging} onChange={ddpiOption('ddpiPledging')}>{t('id.confirm.ddpiPledging')}</CheckLine>
+          <CheckLine checked={form.ddpiMf} onChange={ddpiOption('ddpiMf')}>{t('id.confirm.ddpiMf')}</CheckLine>
+          <CheckLine checked={form.ddpiTendering} onChange={ddpiOption('ddpiTendering')}>{t('id.confirm.ddpiTendering')}</CheckLine>
+        </Expandable>
+
+        <div className={styles.check}>
+          <Checkbox checked={form.bse} onChange={(e) => set({ bse: e.target.checked })} aria-label={`${t('id.confirm.bse')}${t('id.confirm.tnc')}`} />
+          <span className={styles.checkText}>
+            {t('id.confirm.bse')}
+            <button type="button" className={styles.link} onClick={onTnc}>{t('id.confirm.tnc')}</button>
+          </span>
         </div>
 
+        <CheckLine checked={form.ecn} onChange={(v) => set({ ecn: v })}>{t('id.confirm.ecn')}</CheckLine>
+        <CheckLine checked={form.capable} onChange={(v) => set({ capable: v })}>{t('id.confirm.capable')}</CheckLine>
+
+        <Stack gap="16">
+          <CheckLine checked={form.noPastActions} onChange={(v) => set({ noPastActions: v })}>{t('id.confirm.noPastActions')}</CheckLine>
+          <Reveal show={!form.noPastActions} space="16">
+            <KycInputField
+              label={t('id.confirm.pastLabel')}
+              value={form.pastActions}
+              placeholder={t('id.confirm.pastPlaceholder')}
+              errorText={pastErr ? t('id.confirm.pastError') : null}
+              backgroundColor="app:white-black01"
+              ariaLabel={t('id.confirm.pastLabel')}
+              onChange={(v) => set({ pastActions: v })}
+            />
+          </Reveal>
+        </Stack>
+
+        <Expandable
+          open={form.periodicOpen}
+          onToggle={() => set({ periodicOpen: !form.periodicOpen })}
+          label={t('id.confirm.periodicOptions')}
+          row={<CheckLine checked={form.periodic} onChange={(v) => set({ periodic: v })}>{t('id.confirm.periodic')}</CheckLine>}
+        >
+          <label className={styles.check}>
+            <Radio name="periodic-nominee" checked={form.periodicNomineeName} onChange={() => set({ periodicNomineeName: true, periodicNomineeStatus: false })} />
+            <span className={styles.checkText}>{t('id.confirm.nomineeWithName')}</span>
+          </label>
+          <label className={styles.check}>
+            <Radio name="periodic-nominee" checked={form.periodicNomineeStatus} onChange={() => set({ periodicNomineeName: false, periodicNomineeStatus: true })} />
+            <span className={styles.checkText}>{t('id.confirm.nomineeWithStatus')}</span>
+          </label>
+        </Expandable>
+
         {mcxEnabled && form.mcx && (
-          <div>
-            <CheckboxLine checked={form.commodityChecked} onChange={(v) => set({ commodityChecked: v })}>{t('id.confirm.commodityCapacity')}</CheckboxLine>
-            <div style={{ paddingLeft: 28 }}>
-              <Toggle
-                label={t(`id.confirm.capacity.${form.capacity}` as Parameters<typeof t>[0])}
-                onTap={() => set({ capacity: CAPACITY_ORDER[(CAPACITY_ORDER.indexOf(form.capacity) + 1) % CAPACITY_ORDER.length] })}
-              />
+          <Stack gap="08">
+            <CheckLine checked={form.commodityChecked} onChange={(v) => set({ commodityChecked: v })}>{t('id.confirm.commodityCapacity')}</CheckLine>
+            <div className={styles.indent}>
+              <Select size="sm" icon="swap" onClick={() => set({ capacity: CAPACITY_ORDER[(CAPACITY_ORDER.indexOf(form.capacity) + 1) % CAPACITY_ORDER.length] })}>
+                {t(`id.confirm.capacity.${form.capacity}` as Parameters<typeof t>[0])}
+              </Select>
             </div>
-          </div>
+          </Stack>
         )}
-      </div>
+      </Stack>
     </Stack>
-  )
-}
-
-const radioRow = { display: 'flex', alignItems: 'center', gap: 16, border: 0, background: 'transparent', padding: 0, cursor: 'pointer', textAlign: 'left' as const }
-
-/** Checkbox + 8 + bodyMedium textBlackWhite02 (the declaration text rows). */
-function CheckboxLine({ checked, onChange, bold, children }: { checked: boolean; onChange: (v: boolean) => void; bold?: boolean; children: ReactNode }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-      <LiveCheckbox checked={checked} onChange={() => onChange(!checked)} />
-      <LiveText variant="bodyMedium" weight={600} color="app:text-black-white02" style={{ flex: 1, fontSize: 14 }}>{children}</LiveText>
-    </div>
   )
 }
 ```

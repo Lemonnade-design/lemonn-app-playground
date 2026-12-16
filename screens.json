@@ -83,7 +83,7 @@
    "title": "Stocks",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks",
-   "screens": 44
+   "screens": 45
   },
   {
    "id": "nudges",
@@ -6108,10 +6108,20 @@
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-12",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md"
   },
+  "stocks-53": {
+   "flow": "stocks",
+   "name": "Home · reward takeover · returning user",
+   "defined": "src/flows/stocks/index.tsx:186",
+   "component": "HomeInState",
+   "file": "src/flows/stocks/index.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-53",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
+   "stateOf": "stocks-12"
+  },
   "stocks-52": {
    "flow": "stocks",
    "name": "Home · claim sheet",
-   "defined": "src/flows/stocks/index.tsx:186",
+   "defined": "src/flows/stocks/index.tsx:187",
    "component": "HomeInState",
    "file": "src/flows/stocks/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-52",
@@ -6120,7 +6130,7 @@
   "stocks-11": {
    "flow": "stocks",
    "name": "Home · US Stocks intro (FTUX) sheet",
-   "defined": "src/flows/stocks/index.tsx:187",
+   "defined": "src/flows/stocks/index.tsx:188",
    "component": "Home",
    "file": "src/flows/stocks/screens/Home.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-11",
@@ -6133,7 +6143,7 @@
   "stocks-13": {
    "flow": "stocks",
    "name": "Home · US tab · activation under review",
-   "defined": "src/flows/stocks/index.tsx:188",
+   "defined": "src/flows/stocks/index.tsx:189",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-13",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
    "goesTo": [
@@ -6143,7 +6153,7 @@
   "stocks-22": {
    "flow": "stocks",
    "name": "Home · US tab · activation approved sheet",
-   "defined": "src/flows/stocks/index.tsx:189",
+   "defined": "src/flows/stocks/index.tsx:190",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-22",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
    "goesTo": [
@@ -6154,14 +6164,14 @@
   "stocks-14": {
    "flow": "stocks",
    "name": "Home · US tab · activation failed",
-   "defined": "src/flows/stocks/index.tsx:190",
+   "defined": "src/flows/stocks/index.tsx:191",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-14",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md"
   },
   "stocks-15": {
    "flow": "stocks",
    "name": "Home · US tab · activated · add money",
-   "defined": "src/flows/stocks/index.tsx:191",
+   "defined": "src/flows/stocks/index.tsx:192",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-15",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
    "goesTo": [
@@ -6171,7 +6181,7 @@
   "stocks-16": {
    "flow": "stocks",
    "name": "Home · US tab · money ready",
-   "defined": "src/flows/stocks/index.tsx:192",
+   "defined": "src/flows/stocks/index.tsx:193",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-16",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
    "goesTo": [
@@ -6181,7 +6191,7 @@
   "stocks-17": {
    "flow": "stocks",
    "name": "Home · US tab · activated · holding",
-   "defined": "src/flows/stocks/index.tsx:193",
+   "defined": "src/flows/stocks/index.tsx:194",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-17",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
    "goesTo": [
@@ -6192,14 +6202,14 @@
   "stocks-19": {
    "flow": "stocks",
    "name": "Home · US tab · under review · Contact Support",
-   "defined": "src/flows/stocks/index.tsx:194",
+   "defined": "src/flows/stocks/index.tsx:195",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-19",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md"
   },
   "stocks-20": {
    "flow": "stocks",
    "name": "Home · US tab · money on the way",
-   "defined": "src/flows/stocks/index.tsx:195",
+   "defined": "src/flows/stocks/index.tsx:196",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-20",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
    "goesTo": [
@@ -6210,7 +6220,7 @@
   "stocks-18": {
    "flow": "stocks",
    "name": "Home · activation submitted sheet",
-   "defined": "src/flows/stocks/index.tsx:196",
+   "defined": "src/flows/stocks/index.tsx:197",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-18",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/stocks.md",
    "goesTo": [
@@ -6220,7 +6230,7 @@
   "stocks-29": {
    "flow": "stocks",
    "name": "Top analyst picks · Stocks",
-   "defined": "src/flows/stocks/index.tsx:197",
+   "defined": "src/flows/stocks/index.tsx:198",
    "component": "AnalystPicksPage",
    "file": "src/flows/stocks/screens/AnalystPicksPage.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-29",
@@ -6232,7 +6242,7 @@
   "stocks-30": {
    "flow": "stocks",
    "name": "Top analyst picks · History",
-   "defined": "src/flows/stocks/index.tsx:198",
+   "defined": "src/flows/stocks/index.tsx:199",
    "component": "AnalystPicksPage",
    "file": "src/flows/stocks/screens/AnalystPicksPage.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-30",
@@ -6244,7 +6254,7 @@
   "stocks-31": {
    "flow": "stocks",
    "name": "Brands You Know · View all",
-   "defined": "src/flows/stocks/index.tsx:199",
+   "defined": "src/flows/stocks/index.tsx:200",
    "component": "BrandsPage",
    "file": "src/flows/stocks/screens/BrandsPage.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-31",
@@ -6298,7 +6308,7 @@
   "stocks-32": {
    "flow": "stocks",
    "name": "Stock · Overview",
-   "defined": "src/flows/stocks/index.tsx:214",
+   "defined": "src/flows/stocks/index.tsx:215",
    "component": "StockPageFromAnywhere",
    "file": "src/flows/stocks/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-32",
@@ -6312,7 +6322,7 @@
   "stocks-33": {
    "flow": "stocks",
    "name": "Stock · depth & about",
-   "defined": "src/flows/stocks/index.tsx:215",
+   "defined": "src/flows/stocks/index.tsx:216",
    "component": "StockPage",
    "file": "src/flows/stocks/screens/StockPage.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-33",
@@ -6326,7 +6336,7 @@
   "stocks-34": {
    "flow": "stocks",
    "name": "Stock · shareholding & financials",
-   "defined": "src/flows/stocks/index.tsx:216",
+   "defined": "src/flows/stocks/index.tsx:217",
    "component": "StockPage",
    "file": "src/flows/stocks/screens/StockPage.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-34",
@@ -6340,7 +6350,7 @@
   "stocks-35": {
    "flow": "stocks",
    "name": "Stock · Events",
-   "defined": "src/flows/stocks/index.tsx:217",
+   "defined": "src/flows/stocks/index.tsx:218",
    "component": "StockPage",
    "file": "src/flows/stocks/screens/StockPage.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-35",
@@ -6355,7 +6365,7 @@
   "stocks-36": {
    "flow": "stocks",
    "name": "Stock · event details",
-   "defined": "src/flows/stocks/index.tsx:218",
+   "defined": "src/flows/stocks/index.tsx:219",
    "component": "StockPage",
    "file": "src/flows/stocks/screens/StockPage.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-36",
@@ -6370,7 +6380,7 @@
   "stocks-37": {
    "flow": "stocks",
    "name": "Stock · event filters",
-   "defined": "src/flows/stocks/index.tsx:219",
+   "defined": "src/flows/stocks/index.tsx:220",
    "component": "StockPage",
    "file": "src/flows/stocks/screens/StockPage.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-37",
@@ -6385,7 +6395,7 @@
   "stocks-50": {
    "flow": "stocks",
    "name": "Stock · F&O",
-   "defined": "src/flows/stocks/index.tsx:220",
+   "defined": "src/flows/stocks/index.tsx:221",
    "component": "StockPage",
    "file": "src/flows/stocks/screens/StockPage.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-50",
@@ -6400,7 +6410,7 @@
   "stocks-51": {
    "flow": "stocks",
    "name": "Stock · no F&O",
-   "defined": "src/flows/stocks/index.tsx:221",
+   "defined": "src/flows/stocks/index.tsx:222",
    "component": "StockPage",
    "file": "src/flows/stocks/screens/StockPage.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-51",
@@ -6415,7 +6425,7 @@
   "stocks-38": {
    "flow": "stocks",
    "name": "Stock · Performance (ⓘ)",
-   "defined": "src/flows/stocks/index.tsx:222",
+   "defined": "src/flows/stocks/index.tsx:223",
    "component": "Glossary",
    "file": "src/flows/stocks/screens/Glossary.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-38",
@@ -6427,7 +6437,7 @@
   "stocks-39": {
    "flow": "stocks",
    "name": "Stock · Glossary · Fundamentals (ⓘ)",
-   "defined": "src/flows/stocks/index.tsx:223",
+   "defined": "src/flows/stocks/index.tsx:224",
    "component": "Glossary",
    "file": "src/flows/stocks/screens/Glossary.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-39",
@@ -6439,7 +6449,7 @@
   "stocks-40": {
    "flow": "stocks",
    "name": "Splash",
-   "defined": "src/flows/stocks/index.tsx:225",
+   "defined": "src/flows/stocks/index.tsx:226",
    "component": "SplashScreen",
    "file": "src/shared/ui/Splash.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/stocks-40",
