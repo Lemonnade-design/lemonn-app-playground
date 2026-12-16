@@ -1260,6 +1260,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - No result badge: the Order cancelled / Cancel failed disc is a tinted L3 circle around an L3 icon (Icon's largest size is 24, drawn at 40 by a local rule).
 - FLAG: Modify / Repeat / Retry / Place again open the order pad with its own sample contract; the contract name doesn't open the contract page.
 - 16 Dec: Screen moves fixed: Position details and its Buy More pad now push as new pages (were grouped with Positions); the order-details states and their sheets (fno-67–77) are one page; Scalper (fno-05) is one page with its states. The order pad's "not enough funds" error and net-positions note grow into place (shared Reveal).
+- 16 Dec: Drawn as the welcome's product shot (shared/productShot), the Commodities home shows the live app's numbers (shotHero, shotCommodities): P&L ₹48 XX XX (masked), Zing 17 Signals, Crude Oil Mini first; no KYC card.
 
 
 ## Source — this flow
@@ -6920,7 +6921,8 @@ import { Grid } from '@l3/components/Grid'
 import { Inset } from '@l3/components/Inset'
 import { Stack } from '@l3/components/Stack'
 import { t } from '../../copy'
-import { commodities, type Commodity } from '../data'
+import { useProductShot } from '../../../../shared/productShot'
+import { commodities, shotCommodities, type Commodity } from '../data'
 import parts from '../../components/HomeParts.module.css'
 import styles from './Commodities.module.css'
 
@@ -6930,7 +6932,8 @@ import styles from './Commodities.module.css'
  *  Stocks Home's and F&O Home's shortcuts (it was a round Tertiary button on the circle alone). */
 export function CommodityShortcuts({ onOpen }: { onOpen: (commodity: Commodity) => void }) {
   // A to Z (10 Dec, the user): Crude Oil · Gold · Natural Gas · Silver. Only here; the data keeps its own order.
-  const shortcuts = [...commodities].sort((a, b) => a.name.localeCompare(b.name))
+  // On the welcome's product shot: the live app's numbers (shared/productShot).
+  const shortcuts = [...(useProductShot() ? shotCommodities : commodities)].sort((a, b) => a.name.localeCompare(b.name))
   // No extra 8 on top: the shortcuts sit 24 under the hero, as on Equity and the Stocks home (4 Dec header audit).
   return <div><Inset paddingInline="16" paddingBlock="00"><Grid columns={4} gap="08" role="list" aria-label={t('commodities.shortcuts')}>{shortcuts.map((commodity) => <div key={commodity.id} role="listitem">
     <Card variant="flat" padding="none" className={styles.shortcutCell} aria-label={commodity.name} onClick={() => onOpen(commodity)}>
@@ -7058,6 +7061,9 @@ export const commodities: Commodity[] = [
   { id: 'crude', name: 'Crude Oil', change: 4.12, image: crudeOil },
   { id: 'gas', name: 'Natural Gas', change: 2.43, image: naturalGas, shortcutImage: naturalGasMcx },
 ]
+
+/** The shortcuts on the welcome's product shot (shared/productShot): the live app's numbers from its screenshot (16 Dec). */
+export const shotCommodities: Commodity[] = commodities.map((c) => ({ ...c, change: ({ crude: 0.29, gold: -0.7, gas: -3.03, silver: -1.26 } as Record<string, number>)[c.id] ?? c.change }))
 
 /** Popular commodities. Options shows the Figma frame's rows as drawn (one future among the calls); `margin` is the margin per lot. */
 export type CommodityContract = Contract & { margin?: string }
@@ -10482,7 +10488,8 @@ import { Reveal } from '../../../shared/ui/Reveal'
 import { useFlowOption } from '../../../shared/prototype'
 import { useInrJourney } from '../../../shared/userStatus'
 import { SearchWalletActions } from '../../../shared/ui/TopBarAction'
-import { heroIndices, heroPnl } from '../data'
+import { maskAmount, useProductShot } from '../../../shared/productShot'
+import { heroIndices, heroPnl, shotHero } from '../data'
 import { t } from '../copy'
 // The Equity tab's icon: the bottom navbar's inactive F&O icon (30 Nov, the user), copied from shared/ui/assets/floating-nav/fno.svg.
 import equity from '../assets/equity-tab.svg'
@@ -10672,7 +10679,9 @@ export function HeroIndexCards({ product, peek = false, introOnce = false, onTic
     const timer = window.setTimeout(() => setZingFor(product), ZING_DELAY_MS)
     return () => window.clearTimeout(timer)
   }, [introOnce ? null : product, peek]) // eslint-disable-line react-hooks/exhaustive-deps
-  const zingIn = !peek && (introOnce ? zingFor !== null : zingFor === product)
+  // On the welcome's product shot (shared/productShot) the Zing card is in from the start, with the live app's numbers.
+  const shot = useProductShot() && product === 'commodities'
+  const zingIn = shot || (!peek && (introOnce ? zingFor !== null : zingFor === product))
   // The index cards index cards scroll under the Zing card (not cut off beside it). The rail starts where the Zing card
   // ends; its width (--zing-w) is measured, as it hugs its content.
   // Re-measured per product: the rail remounts (key={product}) on a switch, so the card watched before is gone and would
@@ -10688,13 +10697,15 @@ export function HeroIndexCards({ product, peek = false, introOnce = false, onTic
     watch.observe(zingCard)
     return () => watch.disconnect()
   }, [product])
-  return <div ref={underZing} className={[styles.bigCards, className].filter(Boolean).join(' ')} data-hero-cards=""><MarketIndices key={product} onDestination={onTicker} items={heroIndices[product]} zingIntro={zingIn ? 'in' : 'out'} /></div>
+  return <div ref={underZing} className={[styles.bigCards, className].filter(Boolean).join(' ')} data-hero-cards=""><MarketIndices key={product} onDestination={onTicker} items={shot ? shotHero.indices : heroIndices[product]} signals={shot ? shotHero.signals : undefined} zingIntro={zingIn ? 'in' : 'out'} /></div>
 }
 
 export function PnlHero({ product, peek = false, onPositions, onTicker, kyc }: HeroProps) {
   // Only a user with trades has a P&L (9 Dec, the user: the app follows the journey); everyone else sees ₹0.00.
   const trading = useInrJourney() === 'trading'
-  const pnl = trading ? heroPnl[product].total : { value: t('journey.zeroPnl'), pct: 0 }
+  // The welcome's product shot (shared/productShot): the live app's P&L, masked.
+  const shot = useProductShot() && product === 'commodities'
+  const pnl = shot ? { value: maskAmount(shotHero.pnl), pct: 0 } : trading ? heroPnl[product].total : { value: t('journey.zeroPnl'), pct: 0 }
   const name = t(`v2.hero.${product}`)
   // 2 Dec (user): no Total / Today switcher — just "Equity P&L" / "Commodity P&L" (the total P&L).
   const period = t('v2.hero.label', { name })
@@ -10857,9 +10868,9 @@ export function Overview({ onDestination, onPositions }: { onDestination: (name:
 /** The Zing signals card, then the index cards (NIFTY 50, SENSEX …) in a sideways row. F&O home and Positions. */
 /** `items`: which cards (default: V1's mixed list; the V2 hero passes the product's own). `zing`: the V2 hero slides the
  * Zing card in from the left after landing (`zingIntro`: 'out' → 'in'); its CSS (HomeTopV2.module.css) does the motion. */
-export function MarketIndices({ onDestination, items = indices, zingIntro }: { onDestination: (name: string) => void; items?: typeof indices; zingIntro?: 'in' | 'out' }) {
+export function MarketIndices({ onDestination, items = indices, zingIntro, signals }: { onDestination: (name: string) => void; items?: typeof indices; zingIntro?: 'in' | 'out'; /** The Zing card's count, if not the sample's. */ signals?: number }) {
   return <div className={styles.indices} data-zing={zingIntro}>
-    <Card onClick={() => onDestination(t('signals'))} className={styles.zing}><img src={zing} alt="Zing" /><Tag color="zing" variant="tertiary" size="sm">{t('signals')}</Tag></Card>
+    <Card onClick={() => onDestination(t('signals'))} className={styles.zing}><img src={zing} alt="Zing" /><Tag color="zing" variant="tertiary" size="sm">{signals === undefined ? t('signals') : t('signalsCount', { count: signals })}</Tag></Card>
     <div className={styles.indexRail}>
       {items.map((index) => <Card key={index.name} onClick={() => onDestination(index.name)} className={styles.indexCard}>
         <Stack direction="horizontal" gap="04" align="center" justify="between"><p className={styles.secondaryLabel}>{index.name}</p><Tag color="discover" variant="tertiary" size="sm">{index.expiry}</Tag></Stack>
@@ -11942,6 +11953,7 @@ function addMinutes(start: string, add: number) {
   "pnl.day": "Day P&L",
   "pnl.open": "View positions",
   "signals": "2 Signals",
+  "signalsCount": "{count} Signals",
   "equity": "Equity",
   "commodities": "Commodity",
   "v2.commodityLive": "Live now",
@@ -13347,6 +13359,19 @@ export const sampleSignalFilter: SignalFilter = { markets: ['nifty', 'sensex'], 
 
 /** F&O home V2's hero (components/HomeTopV2.tsx): the P&L per product tab, total and today. Strategies has no hero. */
 export type HeroPnl = { value: string; pct: number }
+/** F&O Commodities on the welcome's product shot (shared/productShot): the live app's screenshot numbers (16 Dec, the
+ *  user) — the P&L (shown masked), the Zing card's signals and the index cards, Crude Oil Mini first. */
+export const shotHero = {
+  pnl: '₹48,245.00',
+  signals: 17,
+  indices: [
+    { name: 'CRUDE OIL MINI', expiry: 'Expires Wed', price: '7,165.00', change: 21, percent: '0.29%' },
+    { name: 'GOLD MINI', expiry: 'Expires 5 Feb', price: '1,25,799.00', change: -886.95, percent: '0.70%' },
+    { name: 'SILVER MINI', expiry: 'Expires 28 Feb', price: '91,250.00', change: -1164.42, percent: '1.26%' },
+    { name: 'NATURAL GAS', expiry: 'Expires 24 Dec', price: '268.40', change: -8.39, percent: '3.03%' },
+  ] satisfies typeof indices,
+}
+
 export const heroPnl: Record<'equity' | 'commodities', { total: HeroPnl; today: HeroPnl }> = {
   equity: { total: { value: '₹1,500.25', pct: 12.4 }, today: { value: '₹520.75', pct: 4.2 } },
   commodities: { total: { value: '₹2,340.60', pct: 6.82 }, today: { value: '−₹185.40', pct: -1.36 } },
@@ -19449,6 +19474,7 @@ import { UsBanner, type UsBannerCopy } from '../../../shared/ui/UsBanner'
 import { Overview } from '../components/Overview'
 import { PnlHero, ProductTabsV2, ScrollTicker, TopBarV2 } from '../components/HomeTopV2'
 import { KycCard, kycCardFor } from '../components/KycCard'
+import { useProductShot } from '../../../shared/productShot'
 import { KycBlockedSheet, type BlockedStep } from '../sheets/KycBlockedSheet'
 import { useFnoKyc, useInrJourney, useUserStatus } from '../../../shared/userStatus'
 import { BannerCarousel, ReferralBanner } from '../components/BannerCarousel'
@@ -19504,6 +19530,7 @@ type Modal = { kind: 'detail'; title: string; contract?: Contract } | { kind: 'c
 
 /** fno-01 … 04 · one scrollable Equity home, with board frames for the lower sections. */
 export function Home({ equityHint, product = 'equity', segment = 'equity', picker, onProduct, onCommodity, onAsset, onExpiries, scrollTo = 'top', onHome, onSearch, onProfile, onWallet, onDash, onUsStocks, onOptions, onFutures, onChain, onScalper, onPositions, onHotPick, onKyc = () => {}, onActivate = () => {}, onExploreStocks = () => {}, feedStart, sheetOverride, toastOverride }: Props) {
+  const productShot = useProductShot()
   const userStatus = useUserStatus()
   const fnoKyc = useFnoKyc()
   const root = useRef<HTMLDivElement>(null)
@@ -19628,7 +19655,8 @@ export function Home({ equityHint, product = 'equity', segment = 'equity', picke
   // Commodities: in the hero, in the P&L's place (no P&L yet). Strategies (no hero): on top of its feed.
   const kycCard = (p: Product) => {
     const spec = kycCardFor(p, userStatus.kycStep, fnoKyc)
-    if (!spec) return null
+    // Not on the welcome's product shot (shared/productShot): it shows the P&L.
+    if (!spec || productShot) return null
     // Prod (segment activation gate): F&O / Commodities open the activation sheet only once the stocks KYC is trade-ready;
     // before that the button opens the "can't activate yet" sheet, worded by the stocks KYC status.
     const step = userStatus.kycStep
@@ -49389,6 +49417,29 @@ export const hiddenOnPads = (screenId: string) => !ORDER_PAD_SCREENS.has(screenI
 /** Call just before opening the order pad: it opens in this market. */
 export function setPadMarket(market: PadMarket) {
   setFlowOption(PAD_MARKET_OPTION.flow, PAD_MARKET_OPTION.id, PAD_MARKET_OPTION.default, market)
+}
+```
+
+### `src/shared/productShot.tsx`
+
+```tsx
+// A screen drawn as a product shot (16 Dec, the user): the welcome's slides show real screens of the app (shared/
+// screenShot) inside a phone. There, money that would be the user's own can't be shown: amounts are masked
+// (₹24,860.75 → ₹24 XX XX) and returns hidden. A flow may also show its product-shot sample (e.g. F&O Commodities with
+// the numbers of the live app's screenshot). Screens read `useProductShot()`; the welcome wraps its ScreenShot in
+// <ProductShot.Provider value>.
+import { createContext, useContext } from 'react'
+
+export const ProductShot = createContext(false)
+
+/** True when the screen is drawn as a product shot: mask amounts, hide returns, use the flow's product-shot sample. */
+export const useProductShot = () => useContext(ProductShot)
+
+/** Keeps the sign and the first group of digits, then four X's (16 Dec, the user): ₹24,860.75 → ₹24 XX XX,
+ *  $1,500.25 → $1 XX XX. */
+export function maskAmount(value: string) {
+  const lead = value.match(/^[^\d]*\d+/)?.[0] ?? ''
+  return `${lead} XX XX`
 }
 ```
 

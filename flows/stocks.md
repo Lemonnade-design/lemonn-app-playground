@@ -1002,6 +1002,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 2026-11-18 — Archived the Home setting "Chips" (V2 kept: L3 switcher pill + outlined chips; V1 behind a constant in UsHome.tsx).
 - 2026-11-18 — Archived the Home setting "US shortcuts": the round US shortcuts under the hero are always on.
 - 2026-11-19 — V19 US tab: the one shortcuts card (as IND): Boosted ETFs · Themes · Fractional over ETFs · Analyst picks · Watchlist · Referral, icons in the US blue-to-black gradient.
+- 16 Dec: Holdings hero on the welcome's product shot (shared/productShot): the amount masked (₹24 XX XX), no return pill.
 
 
 ## Source — this flow
@@ -29877,6 +29878,7 @@ import { Icon } from '@l3/components/Icon'
 import { Stack } from '@l3/components/Stack'
 import { Tag } from '@l3/components/Tag'
 import { msArrowDropDown, msArrowDropUp, msArrowOutward } from '@l3/icons/material'
+import { maskAmount, useProductShot } from '../../../shared/productShot'
 import { t } from '../copy'
 import styles from './HoldingsHero.module.css'
 
@@ -29893,8 +29895,11 @@ type HoldingsHeroProps = {
   children?: ReactNode
 }
 
-export function HoldingsHero({ market, value, returnPct, onHoldings, children }: HoldingsHeroProps) {
-  const hasReturn = returnPct !== undefined
+export function HoldingsHero({ market, value: shown, returnPct, onHoldings, children }: HoldingsHeroProps) {
+  // On the welcome's product shot the amount is masked and the return hidden (shared/productShot, 16 Dec).
+  const masked = useProductShot()
+  const value = masked ? maskAmount(shown) : shown
+  const hasReturn = returnPct !== undefined && !masked
   const up = (returnPct ?? 0) >= 0
   const pct = `${Math.abs(returnPct ?? 0).toFixed(2)}%`
   const name = t(market === 'us' ? 'f1.hero.label' : 'f1.hero.labelIn')
@@ -69119,6 +69124,29 @@ export const hiddenOnPads = (screenId: string) => !ORDER_PAD_SCREENS.has(screenI
 /** Call just before opening the order pad: it opens in this market. */
 export function setPadMarket(market: PadMarket) {
   setFlowOption(PAD_MARKET_OPTION.flow, PAD_MARKET_OPTION.id, PAD_MARKET_OPTION.default, market)
+}
+```
+
+### `src/shared/productShot.tsx`
+
+```tsx
+// A screen drawn as a product shot (16 Dec, the user): the welcome's slides show real screens of the app (shared/
+// screenShot) inside a phone. There, money that would be the user's own can't be shown: amounts are masked
+// (₹24,860.75 → ₹24 XX XX) and returns hidden. A flow may also show its product-shot sample (e.g. F&O Commodities with
+// the numbers of the live app's screenshot). Screens read `useProductShot()`; the welcome wraps its ScreenShot in
+// <ProductShot.Provider value>.
+import { createContext, useContext } from 'react'
+
+export const ProductShot = createContext(false)
+
+/** True when the screen is drawn as a product shot: mask amounts, hide returns, use the flow's product-shot sample. */
+export const useProductShot = () => useContext(ProductShot)
+
+/** Keeps the sign and the first group of digits, then four X's (16 Dec, the user): ₹24,860.75 → ₹24 XX XX,
+ *  $1,500.25 → $1 XX XX. */
+export function maskAmount(value: string) {
+  const lead = value.match(/^[^\d]*\d+/)?.[0] ?? ''
+  return `${lead} XX XX`
 }
 ```
 
