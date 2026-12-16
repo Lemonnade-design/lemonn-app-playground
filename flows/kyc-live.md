@@ -108,6 +108,7 @@ Chain: 180 email → 181 Google → 182 pitch (3-2-1, shrinks into the bubble) �
 - 16 Dec: Layout cleanup (screens, sheets, components): the empty-div spacers of the Dart port (`Gap`, `height` / `width` divs, `.gapN` classes, flex Spacers) are gone. Each body is one L3 `Stack` with a token gap; irregular distances are a margin or padding on the element (non-token values commented). `Gap` is removed. Every page with a top bar now starts its body 16 below the bar (set once in `KycPage` and the page wrappers).
 - 16 Dec: Journey switch: flipping Influencer → Live (or back) no longer flickers between the two journeys; a screen sets the switch only when you arrive on it, not again while it slides out.
 - 16 Dec: Confirm details (kyc-live-20…, V2 189) in L3, like the L3 KYC Details: Personal details / Declarations / Nominee details are L3 section headers (heading 16) over their cards; details an L3 key-value list (View all ⇄ Show less in the header, Edit details below); declarations an L3 card with L3 checkboxes and radios (labelled rows), L3 Select for 90 days and the commodity capacity, an icon button for the DDPI and statement options, which grow in (Reveal); nominee an L3 list row (Add nominee, or the nominee › its sheet). Same order, copy and rules. The Consent page shares the declaration rows.
+- 16 Dec: the guide can be hidden: ✕ on every style (in place of the circle's sound / tick badge, on the card's tile) and pausing the circle tuck him into a help tab on the screen's edge (his small face + a help sign, a lime dot when he has a line waiting); a tap on the tab brings him back, playing. Stays hidden on the next screens. New style Rectangle (Guide style): his video in a portrait rectangle with ✕, play / pause (pausing keeps him in place) and sound (his voice on / off) on it, his line under it.
 
 
 ## Source — this flow
@@ -3454,7 +3455,11 @@ export const t = makeCopy('kyc-live', { ...kit, ...identity, ...bank, ...fno, ..
   "v2.hi.say.second": "एक ही दिक्कत दो बार आई। {agent} अभी फ़्री हैं, मैं आपको सीधे उनसे जोड़ रहा हूँ।",
   "v2.voice.label": "Guide voice",
   "v2.circle.pause": "Pause {name}",
-  "v2.circle.play": "Play {name}"
+  "v2.circle.play": "Play {name}",
+  "v2.guide.hide": "Hide {name}",
+  "v2.guide.show": "Show {name}, your guide",
+  "v2.guide.mute": "Mute {name}",
+  "v2.guide.unmute": "Unmute {name}"
 }
 ```
 
@@ -4424,6 +4429,7 @@ export const kycLive: Flow = {
       values: [
         { value: 'card', label: 'Card' },
         { value: 'circle', label: 'Circle' },
+        { value: 'rect', label: 'Rectangle' },
       ],
       default: 'card',
       floatOn: v2Screens.map((s) => s.id),
@@ -13095,6 +13101,115 @@ button.video { cursor: pointer; }
   animation: guideSayIn 200ms ease-out both;
 }
 .circleText .actions { margin-top: 8px; }
+
+/* ── Hide to the side (16 Dec, the user) ── */
+/* ✕ on the guide (circle, rectangle, the card's tile): top right, over the edge. */
+.close {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid var(--app-light-background);
+  border-radius: 50%;
+  background: var(--app-primary-text);
+  color: var(--app-light-background);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+  cursor: pointer;
+}
+.videoHolder { position: relative; flex: none; display: block; }
+
+/* He shrinks into the edge he's on, then the tab takes his place. */
+.dock[data-leaving] > * { animation: guideTuck 240ms ease-in forwards; pointer-events: none; }
+.dock[data-leaving='right'] > * { transform-origin: 100% 50%; --tuck-x: 48px; }
+.dock[data-leaving='left'] > * { transform-origin: 0 50%; --tuck-x: -48px; }
+@keyframes guideTuck { to { opacity: 0; transform: translateX(var(--tuck-x)) scale(0.3); } }
+
+/* The tab: half a pill stuck to the screen's edge, his small face and a help sign. */
+.tab {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--app-grey11);
+  background: var(--app-light-background);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+  cursor: pointer;
+  animation: guideTabIn 260ms ease-out both;
+}
+.tab[data-side='right'] { right: 0; flex-direction: row; padding-right: 8px; border-right: 0; border-radius: 999px 0 0 999px; --tab-from: 100%; }
+.tab[data-side='left'] { left: 0; flex-direction: row-reverse; padding-left: 8px; border-left: 0; border-radius: 0 999px 999px 0; --tab-from: -100%; }
+.tabFace { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; flex: none; }
+.tabHelp { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--app-green15); color: var(--app-white); }
+.tabDot {
+  position: absolute;
+  top: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--app-green01);
+  box-shadow: 0 0 0 2px var(--app-light-background);
+}
+.tab[data-side='right'] .tabDot { left: 34px; }
+.tab[data-side='left'] .tabDot { right: 34px; }
+@keyframes guideTabIn { from { transform: translateX(var(--tab-from)); } }
+
+/* ── Version 3 · rectangle (16 Dec, the user): portrait video with ✕, play / pause and sound on it. ── */
+.rect {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 104px;
+  height: 144px;
+  border: 2px solid var(--app-white);
+  border-radius: 16px;
+  background: var(--app-brand0526);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+}
+.rect > video { border-radius: 14px; }
+.rect[data-mood='speaking'] { border-color: var(--app-green01); }
+.rect .close { top: -8px; right: -8px; }
+/* A dark wash top and bottom so the name and the controls read over any frame. */
+.rectShade {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: linear-gradient(rgb(0 0 0 / 0.35), transparent 30%, transparent 60%, rgb(0 0 0 / 0.5));
+  pointer-events: none;
+}
+.rectName { position: absolute; top: 6px; left: 8px; right: 20px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; }
+.rectControls {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+.rectButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.45);
+  color: var(--app-white);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock[data-leaving] > *, .tab { animation: none; }
+}
 ```
 
 ### `src/flows/kyc-live/v2/Guide.tsx`
@@ -13105,12 +13220,12 @@ button.video { cursor: pointer; }
 // caption felt like a chatbot, and a video needs room); quiet, only the tile stays, smaller, in the corner. It takes the place of the live app's floating "Talk to Agent" button, speaks only when the user waits, gets stuck,
 // comes back or something fails, and otherwise sits small and silent (a tick when a step is done). Drawn with the live kit
 // (LiveText, LiveButton) and live colours (--app-*), like the Talk to Agent button it replaces.
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { useFlowOption, usePreview } from '../../../shared/prototype'
 import { LiveText, LivePage } from '../components/Live'
 import { t } from '../copy'
 import { guide, ABOVE_FOOTER, GUIDE_CIRCLE_OPTION, GUIDE_STYLE_OPTION, type GuideStyle } from './data'
-import { pauseVoice, resumeVoice } from './Voice'
+import { pauseVoice, resumeVoice, setVoiceMuted, voiceMuted } from './Voice'
 import styles from './Guide.module.css'
 
 /** speaking: his line plays, with captions; quiet: small, muted; done: a tick (the step was completed). */
@@ -13122,6 +13237,31 @@ const BADGE_ICON: Record<GuideMood, string> = {
   quiet: 'M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z',
   done: 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
 }
+
+/** Material "close", "help", "play_arrow", "pause", "volume_up", "volume_off" (24 × 24). */
+const ICON = {
+  close: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+  help: 'M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z',
+  play: 'M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z',
+  pause: 'M6 19h4V5H6v14zm8-14v14h4V5h-4z',
+  sound: 'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z',
+  muted: BADGE_ICON.quiet,
+}
+const Svg = ({ d, size = 16 }: { d: string; size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><path d={d} fill="currentColor" /></svg>
+)
+
+/**
+ * Hidden to the side (16 Dec, the user: "if the user gets irritated, he can hide it"): ✕ on the guide, or pausing the
+ * circle, tucks him into a help tab on the screen's edge; a tap on the tab brings him back, playing. It stays tucked on
+ * the next screens (until the prototype reloads).
+ */
+let tucked = false
+const tuckListeners = new Set<() => void>()
+const setTucked = (value: boolean) => { tucked = value; tuckListeners.forEach((f) => f()) }
+const useTucked = () => useSyncExternalStore((f) => { tuckListeners.add(f); return () => { tuckListeners.delete(f) } }, () => tucked)
+/** The side he was on when he was tucked: the tab sits on that edge. */
+let lastSide: 'left' | 'right' = 'right'
 
 /** His face: the video in the app (placeholder: a still photo). */
 export function GuideFace({ mood = 'quiet', size = 'md', onClick }: { mood?: GuideMood; size?: 'sm' | 'md' | 'lg'; onClick?: () => void }) {
@@ -13146,9 +13286,9 @@ export function GuideFace({ mood = 'quiet', size = 'md', onClick }: { mood?: Gui
 }
 
 /** His video: a portrait tile (the recorded video in the app; a still photo here), with the sound / muted / tick badge. */
-export function GuideVideo({ mood = 'quiet', size = 'md', onClick }: { mood?: GuideMood; size?: 'sm' | 'md'; onClick?: () => void }) {
+export function GuideVideo({ mood = 'quiet', size = 'md', onClick, onClose }: { mood?: GuideMood; size?: 'sm' | 'md'; onClick?: () => void; /** ✕ in the corner: hide him to the side. */ onClose?: () => void }) {
   const Tag = onClick ? 'button' : 'span'
-  return (
+  const tile = (
     <Tag
       data-guide-target=""
       className={styles.video}
@@ -13157,10 +13297,28 @@ export function GuideVideo({ mood = 'quiet', size = 'md', onClick }: { mood?: Gu
       {...(onClick ? { type: 'button' as const, onClick, 'aria-label': t('v2.bubble.label', { name: guide.name }) } : { role: 'img', 'aria-label': t('v2.guide.faceLabel', { name: guide.name }) })}
     >
       <video className={styles.photo} src={guide.video} poster={guide.poster} autoPlay muted loop playsInline aria-hidden />
-      <span className={styles.videoBadge} aria-hidden="true">
-        <svg width={12} height={12} viewBox="0 0 24 24"><path d={BADGE_ICON[mood]} fill="currentColor" /></svg>
-      </span>
+      {!onClose && (
+        <span className={styles.videoBadge} aria-hidden="true">
+          <svg width={12} height={12} viewBox="0 0 24 24"><path d={BADGE_ICON[mood]} fill="currentColor" /></svg>
+        </span>
+      )}
     </Tag>
+  )
+  if (!onClose) return tile
+  return (
+    <span className={styles.videoHolder}>
+      {tile}
+      <CloseButton onClick={onClose} />
+    </span>
+  )
+}
+
+/** ✕ on the guide: hides him to the side (not closed: the help tab on the edge brings him back). */
+function CloseButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className={styles.close} data-no-drag="" onClick={onClick} aria-label={t('v2.guide.hide', { name: guide.first })}>
+      <Svg d={ICON.close} size={12} />
+    </button>
   )
 }
 
@@ -13210,33 +13368,53 @@ export function GuideOverlay({
   const drag = useDrag()
   const style = useFlowOption('kyc-live', GUIDE_STYLE_OPTION, 'card') as GuideStyle
   const circle = Number(useFlowOption('kyc-live', GUIDE_CIRCLE_OPTION, '80'))
-  // Circle: which half of the page it's on decides the side his line hangs from (it reads towards the middle).
+  const isTucked = useTucked() && !ghost
+  // Which half of the page he's on decides the side his line hangs from (it reads towards the middle) and the edge he
+  // hides to.
   const dock = useRef<HTMLDivElement>(null)
-  const [side, setSide] = useState<'left' | 'right'>('right')
+  const [side, setSide] = useState<'left' | 'right'>(lastSide)
   useLayoutEffect(() => {
     const d = dock.current
     const page = d?.offsetParent as HTMLElement | null
-    if (!d || !page || style !== 'circle') return
-    const centre = d.offsetLeft + d.offsetWidth - circle / 2 + drag.at.x
+    const content = d?.firstElementChild as HTMLElement | null
+    if (!d || !page || !content) return
+    const width = style === 'circle' ? circle : content.offsetWidth
+    const centre = d.offsetLeft + d.offsetWidth - width / 2 + drag.at.x
     setSide(centre < page.clientWidth / 2 ? 'left' : 'right')
-  }, [drag.at.x, circle, style])
+  }, [drag.at.x, circle, style, isTucked])
+  // ✕ (or pausing the circle): he shrinks into the edge, then the tab takes his place.
+  const [leaving, setLeaving] = useState(false)
+  const hide = () => {
+    if (leaving) return
+    pauseVoice()
+    lastSide = side
+    setLeaving(true)
+    window.setTimeout(() => { setLeaving(false); setTucked(true) }, 240)
+  }
+  const show = () => { setTucked(false); resumeVoice() }
   return (
     <LivePage>
       {children}
-      {(!hidden || ghost) && (
+      {!hidden && isTucked && (
+        <GuideTab side={lastSide} bottom={bottom} y={drag.at.y} pending={!!talking} onOpen={show} />
+      )}
+      {(!hidden || ghost) && !isTucked && (
         <div
           ref={dock}
           className={styles.dock}
           data-ghost={ghost || undefined}
+          data-leaving={leaving ? side : undefined}
           aria-hidden={ghost || undefined}
           style={{ bottom, transform: `translate(${drag.at.x}px, ${drag.at.y}px)` }}
           {...(ghost ? {} : drag.handlers)}
         >
           {style === 'circle' ? (
-            <GuideCircle size={circle} side={side} mood={mood} say={talking || ghost ? say : undefined} actions={talking ? actions : undefined} dragged={drag.moved} />
+            <GuideCircle size={circle} side={side} mood={mood} say={talking || ghost ? say : undefined} actions={talking ? actions : undefined} dragged={drag.moved} onHide={hide} />
+          ) : style === 'rect' ? (
+            <GuideRect side={side} mood={mood} say={talking || ghost ? say : undefined} actions={talking ? actions : undefined} dragged={drag.moved} onHide={hide} />
           ) : talking || ghost ? (
             <div className={styles.card} role="status">
-              <GuideVideo mood={mood} onClick={onTap && (() => !drag.moved() && onTap())} />
+              <GuideVideo mood={mood} onClick={onTap && (() => !drag.moved() && onTap())} onClose={hide} />
               <div className={styles.cardText}>
                 <LiveText variant="labelSmall" weight={700} color="grey-text">{guide.name}</LiveText>
                 <LiveText variant="bodyMedium">{say}</LiveText>
@@ -13244,7 +13422,7 @@ export function GuideOverlay({
               </div>
             </div>
           ) : (
-            <GuideVideo mood={mood} size="sm" onClick={onTap && (() => !drag.moved() && onTap())} />
+            <GuideVideo mood={mood} size="sm" onClick={onTap && (() => !drag.moved() && onTap())} onClose={hide} />
           )}
         </div>
       )}
@@ -13257,14 +13435,17 @@ export function GuideOverlay({
  * line attached under it, hanging towards the middle of the page from the circle's side. Drag it anywhere; a tap pauses /
  * plays him (the video and his voice).
  */
-function GuideCircle({ size, side, mood, say, actions, dragged }: { size: number; side: 'left' | 'right'; mood: GuideMood; say?: ReactNode; actions?: ReactNode; dragged: () => boolean }) {
+function GuideCircle({ size, side, mood, say, actions, dragged, onHide }: { size: number; side: 'left' | 'right'; mood: GuideMood; say?: ReactNode; actions?: ReactNode; dragged: () => boolean; onHide: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const [paused, setPaused] = useState(false)
+  // A tap pauses him and, a beat later (the play sign shows), hides him to the side (16 Dec, the user: "if I pause the
+  // video, it should hide on the edge of the screen").
   const toggle = () => {
-    if (dragged()) return
-    const next = !paused
-    setPaused(next)
-    if (next) { video.current?.pause(); pauseVoice() } else { video.current?.play().catch(() => {}); resumeVoice() }
+    if (dragged() || paused) return
+    setPaused(true)
+    video.current?.pause()
+    pauseVoice()
+    window.setTimeout(onHide, 450)
   }
   return (
     <div className={styles.circleWrap} data-side={side} style={{ '--circle': `${size}px` } as CSSProperties}>
@@ -13287,9 +13468,8 @@ function GuideCircle({ size, side, mood, say, actions, dragged }: { size: number
       </button>
         {/* His name on the circle's bottom edge (16 Dec, the user). */}
         <span className={styles.circleName} aria-hidden="true"><LiveText variant="labelSmall" weight={700} color="app:white" as="span">{guide.first}</LiveText></span>
-        <span className={[styles.videoBadge, styles.circleBadge].join(' ')} data-mood={mood} aria-hidden="true">
-          <svg width={12} height={12} viewBox="0 0 24 24"><path d={BADGE_ICON[mood]} fill="currentColor" /></svg>
-        </span>
+        {/* ✕ (16 Dec, the user: in place of the sound / tick badge): hides him to the side. */}
+        <CloseButton onClick={onHide} />
       </div>
       {say && (
         <div className={styles.circleText} role="status">
@@ -13299,6 +13479,70 @@ function GuideCircle({ size, side, mood, say, actions, dragged }: { size: number
         </div>
       )}
     </div>
+  )
+}
+
+/**
+ * Version 3 (flow setting "Guide style: Rectangle", 16 Dec, the user): his video in a portrait rectangle with its own
+ * controls on it: ✕ (hide to the side) top right, play / pause and sound (his voice on / off) along the bottom; his
+ * name top left. His line hangs under it like the circle's. Drag it anywhere; pausing keeps him in place (✕ hides him).
+ */
+function GuideRect({ side, mood, say, actions, dragged, onHide }: { side: 'left' | 'right'; mood: GuideMood; say?: ReactNode; actions?: ReactNode; dragged: () => boolean; onHide: () => void }) {
+  const video = useRef<HTMLVideoElement>(null)
+  const [paused, setPaused] = useState(false)
+  const [muted, setMuted] = useState(voiceMuted)
+  const togglePlay = () => {
+    if (dragged()) return
+    const next = !paused
+    setPaused(next)
+    if (next) { video.current?.pause(); pauseVoice() } else { video.current?.play().catch(() => {}); resumeVoice() }
+  }
+  const toggleSound = () => { const next = !muted; setMuted(next); setVoiceMuted(next) }
+  return (
+    <div className={styles.circleWrap} data-side={side} style={{ '--circle': '104px' } as CSSProperties}>
+      <div className={styles.rect} data-guide-target="" data-mood={mood}>
+        <video ref={video} className={styles.photo} src={guide.video} poster={guide.poster} autoPlay muted loop playsInline aria-hidden />
+        <span className={styles.rectShade} aria-hidden="true" />
+        <span className={styles.rectName} aria-hidden="true"><LiveText variant="labelSmall" weight={700} color="app:white" as="span">{guide.first}</LiveText></span>
+        <CloseButton onClick={onHide} />
+        <div className={styles.rectControls}>
+          <button type="button" className={styles.rectButton} onClick={togglePlay} aria-label={paused ? t('v2.circle.play', { name: guide.name }) : t('v2.circle.pause', { name: guide.name })}>
+            <Svg d={paused ? ICON.play : ICON.pause} />
+          </button>
+          <button type="button" className={styles.rectButton} data-no-drag="" onClick={toggleSound} aria-pressed={muted} aria-label={muted ? t('v2.guide.unmute', { name: guide.first }) : t('v2.guide.mute', { name: guide.first })}>
+            <Svg d={muted ? ICON.muted : ICON.sound} />
+          </button>
+        </div>
+      </div>
+      {say && (
+        <div className={styles.circleText} role="status">
+          <LiveText variant="labelSmall" weight={700} color="grey-text">{guide.name}</LiveText>
+          <LiveText variant="bodyMedium">{say}</LiveText>
+          {actions && <div className={styles.actions} data-no-drag="">{actions}</div>}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/**
+ * Hidden: a help tab on the screen's edge (the side he was on), at his height. A lime dot when he has a line waiting.
+ * A tap brings him back, playing.
+ */
+function GuideTab({ side, bottom, y, pending, onOpen }: { side: 'left' | 'right'; bottom: number; y: number; pending: boolean; onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      className={styles.tab}
+      data-side={side}
+      style={{ bottom, transform: `translateY(${y}px)` }}
+      onClick={onOpen}
+      aria-label={t('v2.guide.show', { name: guide.first })}
+    >
+      <span className={styles.tabFace}><img className={styles.photo} src={guide.photo} alt="" draggable={false} /></span>
+      <span className={styles.tabHelp}><Svg d={ICON.help} size={16} /></span>
+      {pending && <span className={styles.tabDot} aria-hidden="true" />}
+    </button>
   )
 }
 
@@ -13772,6 +14016,8 @@ const clips = import.meta.glob('./voice/*/*.m4a', { eager: true, query: '?url', 
 
 /** One clip at a time: a new line stops the one before. */
 let playing: HTMLAudioElement | null = null
+/** His sound switched off (the rectangle's sound button, 16 Dec): new lines play muted too. */
+let muted = false
 
 /**
  * One of his lines, by its copy key ('v2.say.pan'): renders the caption in the picked language and plays its clip
@@ -13788,6 +14034,7 @@ export function Say({ k, vars }: { k: string; vars?: Record<string, string | num
     playing?.pause()
     const audio = new Audio(url)
     playing = audio
+    audio.muted = muted
     // Browsers block sound before the first tap on the page; the caption still shows.
     audio.play().catch(() => {})
     return () => {
@@ -13801,6 +14048,8 @@ export function Say({ k, vars }: { k: string; vars?: Record<string, string | num
 /** Pause / play the line that's playing (tapping his circle pauses him, 16 Dec). */
 export function pauseVoice() { playing?.pause() }
 export function resumeVoice() { playing?.play().catch(() => {}) }
+export function setVoiceMuted(value: boolean) { muted = value; if (playing) playing.muted = value }
+export const voiceMuted = () => muted
 ```
 
 ### `src/flows/kyc-live/v2/Waiting.module.css`
@@ -13918,11 +14167,13 @@ export const ABOVE_FOOTER = FOOTER + 12
 /**
  * How he sits on the page (flow settings "Guide style" and "Circle size", 16 Dec, the user, to test both):
  * card — his video tile in a card with his line beside it (15 Dec); circle — his video in a circle you can drag, his line
- * attached under it on the circle's side, a tap pauses / plays him.
+ * attached under it on the circle's side, a tap pauses / plays him; rect (16 Dec, the user) — his video in a portrait
+ * rectangle with ✕ (hide), play / pause and sound buttons on it, his line under it like the circle's.
+ * Every style hides to the screen's edge as a help tab (✕, or pausing the circle); a tap on the tab brings him back.
  */
 export const GUIDE_STYLE_OPTION = 'guideStyle'
 export const GUIDE_CIRCLE_OPTION = 'guideCircle'
-export type GuideStyle = 'card' | 'circle'
+export type GuideStyle = 'card' | 'circle' | 'rect'
 export const GUIDE_CIRCLE_SIZES = ['64', '80', '96', '120'] as const
 ```
 

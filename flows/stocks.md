@@ -1006,6 +1006,8 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
 - 16 Dec: Holdings hero on the welcome's product shot (shared/productShot): the amount masked (₹24 XX XX), no return pill.
 - 16 Dec: stocks-53 Home · reward takeover · returning user: the stamp takeover for a user back after a week or two, same offer, its own copy (Welcome back reward · We missed you · Welcome back, free brokerage is on us).
 - 16 Dec: stocks-53 (returning user) only: confetti (components/RewardConfetti) fires from behind the ticket as the stamp lands, simulated with real physics: a fast upward burst that air drag stops within a fraction of a second, then gravity with a slow terminal fall, paper flutter (side-to-side sway, flipping over) and spin that slows down; 56 pieces (rectangles, strips, dots), 2.2–3.2 s. None on stocks-12; none with reduced motion.
+- 16 Dec: User status → Returning user drives the welcome-back copy: stocks-53 turns it on as it opens (stocks-12 off), so the deposit after it ends on "Welcome back reward"; with it on, stocks-01's takeover and waiver celebration use the welcome-back copy too.
+- 16 Dec: Returning user on the home: they count as a trading user (KYC done, money, trades: the P&L and holdings show, never the first-deposit banner, whatever the ₹ wallet pick); the full-screen welcome-back takeover is the offer, and the top bar gets prod's gold "₹0 Brokerage" pill (SubscriptionHeaderPill, zero brokerage: gold edge, warm fill, left of search; "Welcome back" → "Free brokerage" → "Claim now →", all in gold, one sliding into the next, the pill one size) until they add money; a tap opens the takeover again. Money added after returning ends it (pill and takeover gone) until Returning user is switched off and on again or stocks-53 opens.
 
 
 ## Source — this flow
@@ -34499,6 +34501,8 @@ type TopBarProps = {
   scrolled?: boolean
   /** After the wallet: the IND / US switch of home versions V5, V12 (components/homeVersions.ts). */
   end?: ReactNode
+  /** Just left of search (the returning user's gold pill, 16 Dec). */
+  beforeSearch?: ReactNode
   /** After the profile: V12's IND / US switch (components/homeVersions.ts). */
   start?: ReactNode
   /**
@@ -34519,7 +34523,7 @@ type TopBarProps = {
  * is entered from the F&O home only — 2026-11-01.)
  * The bar sits on the summary area's grey; the pill and the wallet are on surface/default.
  */
-export function TopBar({ initials, onProfile, onSearch, onWallet, scrolled = false, end, start, market, placeholder = t('search.placeholder'), compactSearch = false }: TopBarProps) {
+export function TopBar({ initials, onProfile, onSearch, onWallet, scrolled = false, end, start, beforeSearch, market, placeholder = t('search.placeholder'), compactSearch = false }: TopBarProps) {
   return (
     <header className={styles.bar} data-scrolled={scrolled || undefined}>
       <button type="button" className={styles.profile} aria-label={t('top.profile')} onClick={onProfile}>
@@ -34541,11 +34545,13 @@ export function TopBar({ initials, onProfile, onSearch, onWallet, scrolled = fal
       {compactSearch ? (
         <>
           <span className={styles.gap} aria-hidden="true" />
+          {beforeSearch}
           {/* The same search and wallet as every navbar tab's top bar (shared/ui/TopBarAction). */}
           <SearchWalletActions searchLabel={placeholder} walletLabel={t('top.wallet')} onSearch={() => onSearch?.()} onWallet={() => onWallet?.()} />
         </>
       ) : (
         <>
+          {beforeSearch}
           <button type="button" className={styles.search} onClick={onSearch}>
             <Icon icon={msSearch} size={20} />
             <span className={styles.placeholder}>{placeholder}</span>
@@ -35091,6 +35097,122 @@ export function UsIntroStory({ onView, onClose }: { onView: () => void; onClose:
       <span className={styles.caption} key={act}>{t(CAPTIONS[act])}</span>
 
       <Button variant="secondary" size="lg" fullWidth onClick={onView}>{t('switchGuide.cta')}</Button>
+    </span>
+  )
+}
+```
+
+### `src/flows/stocks/components/ZeroBrokeragePill.module.css`
+
+```css
+/* ZeroBrokeragePill: prod's zero-brokerage header pill (32 high; a gold edge, darker brown → bright gold; a warm cream
+   fill in light, a near-black gold in dark; gold words, darker brown at the top to bright gold). */
+.slot { flex: none; display: inline-flex; }
+.pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--l3-spacing-80) + var(--l3-spacing-08));
+  height: var(--l3-spacing-32);
+  padding: 0 var(--l3-spacing-12);
+  border: 1px solid transparent;
+  border-radius: var(--l3-radius-full);
+  background: var(--app-zero-pill-fill) padding-box, var(--app-zero-pill-edge) border-box;
+  color: var(--l3-content-primary);
+  font: var(--l3-text-label-12);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
+}
+.pill:active { transform: scale(var(--l3-motion-scale-press-default)); }
+
+/* Both lines in one cell (the pill keeps the width of the longer one). The shown line is in place; the other waits below,
+   faded and a touch blurred; leaving, a line slides up and out (prod's Apple-like curve). */
+.lines { display: grid; overflow: hidden; }
+.line {
+  grid-area: 1 / 1;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--l3-spacing-02);
+  opacity: 0;
+  filter: blur(2px);
+  transform: translateY(70%) scale(0.96);
+  transition:
+    opacity 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.line[data-state='on'] { opacity: 1; filter: none; transform: none; transition-delay: 40ms; }
+.line[data-state='out'] { transform: translateY(-70%) scale(0.96); }
+.line[data-state='wait'] { transition: none; }
+
+.gold {
+  font-weight: 800;
+  background: var(--app-zero-pill-ink);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* The arrow can't take the text's gradient (an icon): the gold words' middle tone. */
+.arrow { color: var(--app-gold-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .line { transition: none; }
+}
+```
+
+### `src/flows/stocks/components/ZeroBrokeragePill.tsx`
+
+```tsx
+/**
+ * The gold "₹0 Brokerage" pill in the home's top bar (16 Dec, the user: "check the dev code for the action bar of the home
+ * screen: there is a golden pill for the zero-brokerage state"). From prod's SubscriptionHeaderPill (zero-brokerage,
+ * not active): a capsule with a gold gradient edge and a warm fill, its words in gold, cycling. Prod: "₹0 Brokerage" →
+ * "with" → the plan name. Here, for a returning user until they add money, left of search: "Welcome back" → "Free
+ * brokerage" (gold) → "Claim now →" (16 Dec, the user: the returning user's own copy, all in gold); a tap opens the
+ * full-screen welcome-back offer again (the entry point if they skipped it).
+ * FLAG: hand-made (no L3 pill with a gradient edge); colours from the honey hue ramp.
+ */
+import { useEffect, useState } from 'react'
+import { Icon } from '@l3/components/Icon'
+import { msArrowForward } from '@l3/icons/material'
+import { t } from '../copy'
+import styles from './ZeroBrokeragePill.module.css'
+
+/** How long each line stays, ms (prod: ~2.8 s hold, 0.4 s fade). */
+const HOLD = [2000, 2400, 2400]
+
+export function ZeroBrokeragePill({ onOpen }: { /** Opens the full-screen offer. */ onOpen: () => void }) {
+  const [phase, setPhase] = useState(0)
+  // The line that just left: it slides up and out, then waits below again (no motion) for its next turn.
+  const [leaving, setLeaving] = useState<number | null>(null)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const id = window.setTimeout(() => { setLeaving(phase); setPhase((p) => (p + 1) % HOLD.length) }, HOLD[phase])
+    return () => window.clearTimeout(id)
+  }, [phase])
+  useEffect(() => {
+    if (leaving === null) return
+    const id = window.setTimeout(() => setLeaving(null), 700)
+    return () => window.clearTimeout(id)
+  }, [leaving])
+  const state = (i: number) => (i === phase ? 'on' : i === leaving ? 'out' : 'wait')
+  return (
+    // In a span: the home's hero-top rule greys every top-bar button after the first (Home.module.css).
+    <span className={styles.slot}>
+    <button type="button" className={styles.pill} onClick={onOpen} aria-label={t('zeroPill.label')}>
+      {/* Both lines sit in one grid cell, so the pill is as wide as the longer one and never changes size; the one
+          leaving slides up and fades as the next rises in from below (16 Dec, the user: "animated, not sudden"). */}
+      <span className={styles.lines} aria-hidden="true">
+        <span className={styles.line} data-state={state(0)}><span className={styles.gold}>{t('zeroPill.back')}</span></span>
+        <span className={styles.line} data-state={state(1)}><span className={styles.gold}>{t('zeroPill.free')}</span></span>
+        <span className={styles.line} data-state={state(2)}><span className={styles.gold}>{t('zeroPill.claim')}</span><Icon icon={msArrowForward} size={14} className={styles.arrow} /></span>
+      </span>
+    </button>
     </span>
   )
 }
@@ -40040,6 +40162,10 @@ export { useCountUp } from '../../../shared/ui/useCountUp'
   "takeover.title": "Free brokerage unlocked",
   "takeover.sub": "Add {add} and get a {free} brokerage waiver: 25% off brokerage on every order",
   "takeover.close": "Close",
+  "zeroPill.label": "Welcome back, free brokerage: open your reward",
+  "zeroPill.back": "Welcome back",
+  "zeroPill.free": "Free brokerage",
+  "zeroPill.claim": "Claim now",
   "back.claim.eyebrow": "Welcome back reward",
   "back.reveal.eyebrow": "We missed you",
   "back.takeover.title": "Welcome back, free brokerage is on us",
@@ -40549,7 +40675,7 @@ import { IdeaPage } from './screens/IdeaPage'
 import { ideaBaskets, ideaScreenId } from './data'
 import { BrandsPage } from './screens/BrandsPage'
 import { AnalystPicksPage } from './screens/AnalystPicksPage'
-import { setUsJourney, useInrJourney, useUsJourney } from '../../shared/userStatus'
+import { setReturningUser, setUsJourney, useInrJourney, useReturnOffer, useUsJourney } from '../../shared/userStatus'
 import { ActivationApprovedSheet } from './components/us/sheets/ActivationApprovedSheet'
 import { ActivationSubmittedSheet } from './components/us/sheets/ActivationSubmittedSheet'
 import { UsFtuxSheet } from './components/us/sheets/UsFtuxSheet'
@@ -40623,9 +40749,14 @@ function HomeInState({ go, takeover, returning, claim }: { go: Go; /** stocks-12
   const usState: UsState = useUsJourney()
   // 9 Dec: a user with KYC done and ₹0 gets the first-deposit offer whatever their US state (the Add money handler it needs).
   const noMoney = useInrJourney() === 'noMoney'
-  const offerTap = noMoney || claim || returning ? { onDepositOffer: (amount?: number) => { pickOfferAmount(amount); go(amount ? 'deposit-31' : 'deposit-28') } } : {}
+  // 16 Dec: User status → Returning user: the welcome-back offer. stocks-53 turns it on as it opens, stocks-12 off (each
+  // screen sets the status it shows, then follows a pick), so the deposit after it ends on the matching copy.
+  const returningPick = useReturnOffer()
+  useEffect(() => { if (returning) setReturningUser(true); else if (takeover) setReturningUser(false) }, [returning, takeover])
+  const back = returning || returningPick
+  const offerTap = noMoney || claim || back ? { onDepositOffer: (amount?: number) => { pickOfferAmount(amount); go(amount ? 'deposit-31' : 'deposit-28') } } : {}
   // Lands on the Indian stocks tab (1 Dec, user); the US tab is one tap away and shows the picked status.
-  return <Home showTakeover={takeover || returning} returning={returning} showClaim={claim} market="in" usState={usState} {...chrome(go)} {...usNav(go)} {...stateTaps(go, usState)} {...offerTap} onUsStock={() => go('us-stocks-13')} onWallet={(m) => go(m === 'in' ? INR_WALLET : walletFor[usState])} introOnOpen />
+  return <Home showTakeover={takeover || returning} returning={back} showClaim={claim} market="in" usState={usState} {...chrome(go)} {...usNav(go)} {...stateTaps(go, usState)} {...offerTap} onUsStock={() => go('us-stocks-13')} onWallet={(m) => go(m === 'in' ? INR_WALLET : walletFor[usState])} introOnOpen />
 }
 
 /**
@@ -41751,6 +41882,7 @@ import { useDepositsOnTheWay } from '../../../shared/data/usDeposit'
 import { DepositProgressSheet } from '../../../shared/ui/DepositProgressSheet'
 import { DepositRewardStory } from '../components/DepositRewardStory'
 import { DepositRewardStamp } from '../components/DepositRewardStamp'
+import { ZeroBrokeragePill } from '../components/ZeroBrokeragePill'
 import { WaiverCredited, markWaiverCelebrated, waiverCelebrated } from '../../../shared/ui/WaiverCredited'
 import type { RewardCardStyle } from '../components/rewardCardStyle'
 import { offerDefault } from '../../../shared/data/brokerageOffer'
@@ -42581,7 +42713,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
 
   return (
     <Screen
-      sheet={sheet ?? (risk ? <RiskDisclosureSheet onAgree={agreeRisk} onClose={() => { setRisk(false); switchTo('in') }} /> : explaining ? <DepositProgressSheet deposits={depositsOnTheWay} onClose={() => setExplaining(false)} onRetry={onUsAddMoney} /> : claiming && onDepositOffer ? <DepositClaimSheet key={claimAt} look={claimLook} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} /> : creditedOpen ? <WaiverCredited onStart={endCredited} onClose={endCredited} />: takeoverOpen ? <DepositRewardStamp key={`stamp-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} returning={returning} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : intro && f1 ? introSheet : guiding && <MarketSwitchGuide key={version.id} onView={() => switchInPage('us')} onClose={() => setGuideDoneFor(version.id)} />)}
+      sheet={sheet ?? (risk ? <RiskDisclosureSheet onAgree={agreeRisk} onClose={() => { setRisk(false); switchTo('in') }} /> : explaining ? <DepositProgressSheet deposits={depositsOnTheWay} onClose={() => setExplaining(false)} onRetry={onUsAddMoney} /> : claiming && onDepositOffer ? <DepositClaimSheet key={claimAt} look={claimLook} startAmount={claimAt} onClose={() => setClaiming(false)} onAdd={onDepositOffer} /> : creditedOpen ? <WaiverCredited returning={returning} onStart={endCredited} onClose={endCredited} />: takeoverOpen ? <DepositRewardStamp key={`stamp-${takeoverReplay}-${cardReplay}`} cardStyle={cardStyle} returning={returning} onClaim={() => endTakeover(() => setClaiming(true))} onClose={() => endTakeover()} /> : intro && f1 ? introSheet : guiding && <MarketSwitchGuide key={version.id} onView={() => switchInPage('us')} onClose={() => setGuideDoneFor(version.id)} />)}
       toast={showToast && <Aerobar type="success" floating icon={<Icon icon={msCheckCircle} />} heading={t('us.ready.title')} paragraph={t('us.ready.subtitle')} duration={3000} action={{ label: t('us.ready.ok'), onClick: () => setToastGone(true) }} onDismiss={() => setToastGone(true)} />}
       bottom={<MainNav value="stocks" onChange={onTab} />}
     >
@@ -42592,6 +42724,9 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
             placeholder={twoHomes && tab === 'us' ? t('search.placeholderUs') : undefined}
             market={version.place === 'picker' ? { value: tab, onSwitch: () => switchTo(tab === 'us' ? 'in' : 'us') } : undefined}
             start={version.place === 'header' && twoHomes && <MarketSwitch topBar appearance="pill-group" look={version} value={tab} onChange={switchInPage} />}
+            // A returning user, until they add money (16 Dec, the user): prod's gold pill, left of search, the way back to
+            // the full-screen offer if they skipped it. The first-deposit banner isn't shown to them.
+            beforeSearch={returning && onDepositOffer && tab === 'in' && <ZeroBrokeragePill onOpen={() => setTakeover(true)} />}
             end={version.place === 'header' && !twoHomes && <MarketSwitch compact appearance="pill-group" look={version} value={tab} onChange={switchInPage} />} />
         </div>
       </div>
@@ -72731,6 +72866,7 @@ export function SearchWalletActions({ searchLabel, walletLabel, onSearch, onWall
 {
   "close": "Close",
   "eyebrow": "First deposit done",
+  "eyebrowBack": "Welcome back reward",
   "title": "Brokerage waiver credited",
   "cta": "Start trading",
   "balance": "Waiver balance",
@@ -73102,7 +73238,9 @@ let celebrated = false
 export const waiverCelebrated = () => celebrated
 export function markWaiverCelebrated(value = true) { celebrated = value }
 
-export function WaiverCredited({ onStart, onClose }: {
+export function WaiverCredited({ onStart, onClose, returning = false }: {
+  /** A returning user (16 Dec, the user): "Welcome back reward" in place of "First deposit done". */
+  returning?: boolean
   /** Start trading → Home. */
   onStart: () => void
   /** ✕ / Esc → Home. */
@@ -73140,7 +73278,7 @@ export function WaiverCredited({ onStart, onClose }: {
           </span>
         </div>
         <div className={styles.text}>
-          <p className={styles.eyebrow}>{t('eyebrow')}</p>
+          <p className={styles.eyebrow}>{t(returning ? 'eyebrowBack' : 'eyebrow')}</p>
           <h2 id={TITLE_ID} className={styles.title}>{t('title')}</h2>
           <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
         </div>
@@ -73747,6 +73885,9 @@ const STATUS_SCREENS = ['stocks-01', 'stocks-09', 'stocks-10', 'stocks-13', 'sto
  *  F&O positions, Profile. The money and trades settings float beside the phone there. */
 const INR_SCREENS = ['stocks-01', 'stocks-12', 'fno-01', 'fno-08', 'fno-15', 'fno-16', 'fno-48', 'deposit-01', 'deposit-09', 'us-stocks-33', 'us-stocks-34', 'us-stocks-47', 'us-stocks-53', 'profile-01', 'market-11', 'dash-01']
 
+/** Every screen of the add-money flow (16 Dec, the user: "in the entire deposit flow, always show the prototype setting"). */
+const DEPOSIT_SCREENS = Array.from({ length: 40 }, (_, i) => `deposit-${String(i + 1).padStart(2, '0')}`)
+
 /** The app-level user status settings. */
 export const userStatusOptions: FlowOption[] = [
   {
@@ -73818,6 +73959,18 @@ export const userStatusOptions: FlowOption[] = [
     default: 'unused',
     floatOn: [...INR_SCREENS, ...BANK_SCREENS],
     useFloatShown: hiddenOnPads, // the pads don't show credits
+  },
+  {
+    // A user back after a week or two away (16 Dec, the user): the free-brokerage offer welcomes them back. The home's
+    // reward takeover (stocks-53) and the waiver credited screen after the deposit use the welcome-back copy. On the
+    // whole add-money flow beside the phone, so the deposit's end can be seen both ways.
+    id: 'returning',
+    group: 'Indian stocks',
+    label: 'Returning user',
+    picker: 'toggle',
+    values: [{ value: 'off', label: 'No' }, { value: 'on', label: 'Back after a week or more' }],
+    default: 'off',
+    floatOn: [...DEPOSIT_SCREENS, 'stocks-01', 'stocks-12', 'stocks-53'],
   },
   {
     // F&O and Commodities activation, after the Lemonn KYC (4 Dec, the user: prod's FnoKycStatus / McxKycStatus). F&O home
@@ -73949,7 +74102,10 @@ export function inrJourneyOf(account: string, kycStep: string, money: string, tr
 }
 
 export function useInrJourney(): InrJourney {
-  return inrJourneyOf(useAccount(), useStatus('kycStep'), useStatus('inrMoney'), useStatus('inPortfolio'))
+  const journey = inrJourneyOf(useAccount(), useStatus('kycStep'), useStatus('inrMoney'), useStatus('inPortfolio'))
+  // A returning user (16 Dec, the user: "he must have done the KYC and even have some trades") is a trading user: the
+  // home shows the P&L and holdings, never the first-deposit banner, whatever the ₹ wallet pick.
+  return useStatus('returning') === 'on' ? 'trading' : journey
 }
 
 /** KYC not done yet: trading, adding money and withdrawing lead to finishing KYC. */
@@ -73978,6 +74134,21 @@ export function brokerageCreditsFor(journey: InrJourney, use: CreditsUse): numbe
   return use === 'usedUp' ? 0 : use === 'partly' ? CREDITS_LEFT_TRADING : freeBrokerageFor(FIRST_DEPOSIT)
 }
 export const useBrokerageCredits = () => brokerageCreditsFor(useInrJourney(), useStatus('credits') as CreditsUse)
+
+/** A returning user (User status → Returning user): the welcome-back offer copy. */
+export const useReturningUser = () => useStatus('returning') === 'on'
+export const setReturningUser = (on: boolean) => { returnClaimed = false; setFlowOption(USER_STATUS, 'returning', option('returning').default, on ? 'on' : 'off') }
+
+/** The welcome-back offer was claimed: money added after returning (the deposit's Money added). The home's gold pill and
+ *  the takeover stop. Reset when Returning user goes off (or stocks-53 opens). */
+let returnClaimed = false
+export const markReturnClaimed = () => { returnClaimed = true }
+/** A returning user who hasn't added money since coming back: the offer still stands (pill, takeover). */
+export function useReturnOffer() {
+  const on = useReturningUser()
+  if (!on) returnClaimed = false
+  return on && !returnClaimed
+}
 
 /** Marks the first deposit as landed (Money added, from the claim): the home then celebrates the credited waiver. */
 export const creditFirstDeposit = () => setFlowOption(USER_STATUS, 'inrMoney', option('inrMoney').default, 'credited')

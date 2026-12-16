@@ -195,6 +195,7 @@ From `src/shared/data/user.ts` (fictional sample user) and `data.ts`:
   and added (`bankFromEntry`).
 - 2026-11-04 — Pay from: banks are card rows (bordered, 8 apart), as on the US Stocks bank sheet. Back on Add money returns
   to the page it was opened from (the wallet) instead of opening the wallet again, which looped wallet ↔ add money.
+- 16 Dec: User status → Returning user (a toggle, beside the phone on every add-money screen): on, Money added ends on the waiver celebration with "Welcome back reward" in place of "First deposit done" (the returning user gets the waiver whatever their money). stocks-53 turns it on as it opens, stocks-12 off.
 
 
 ## Source — this flow
@@ -618,7 +619,7 @@ export const mismatchName = 'Priya S Nair'
 ```tsx
 import { useState, type ComponentProps } from 'react'
 import { WaiverCredited, markWaiverCelebrated } from '../../shared/ui/WaiverCredited'
-import { creditFirstDeposit, useNewUser } from '../../shared/userStatus'
+import { creditFirstDeposit, markReturnClaimed, useNewUser, useReturningUser } from '../../shared/userStatus'
 import type { Flow, Go } from '../types'
 import { AddBank } from './screens/AddBank'
 import { AddMoney } from './screens/AddMoney'
@@ -648,10 +649,13 @@ let origin: 'first' | 'wallet' = 'first'
  */
 function MoneyAdded(props: ComponentProps<typeof Success>) {
   const newUser = useNewUser()
-  const [first] = useState(newUser) // fixed at arrival: crediting turns newUser off
+  const returning = useReturningUser()
+  // fixed at arrival: crediting turns newUser off. A returning user gets the waiver too (the welcome-back offer, 16 Dec).
+  const [first] = useState(newUser || returning)
   if (!first) return <Success {...props} />
-  const done = () => { creditFirstDeposit(); markWaiverCelebrated(); props.onStart?.() }
-  return <WaiverCredited onStart={done} onClose={done} />
+  // The returning user's offer is claimed once the money lands: the home's gold pill goes.
+  const done = () => { if (newUser) creditFirstDeposit(); if (returning) markReturnClaimed(); markWaiverCelebrated(); props.onStart?.() }
+  return <WaiverCredited returning={returning} onStart={done} onClose={done} />
 }
 let paying = defaultAmount
 
@@ -28326,6 +28330,7 @@ export const typeText = (value: string, key: string) => {
 {
   "close": "Close",
   "eyebrow": "First deposit done",
+  "eyebrowBack": "Welcome back reward",
   "title": "Brokerage waiver credited",
   "cta": "Start trading",
   "balance": "Waiver balance",
@@ -28697,7 +28702,9 @@ let celebrated = false
 export const waiverCelebrated = () => celebrated
 export function markWaiverCelebrated(value = true) { celebrated = value }
 
-export function WaiverCredited({ onStart, onClose }: {
+export function WaiverCredited({ onStart, onClose, returning = false }: {
+  /** A returning user (16 Dec, the user): "Welcome back reward" in place of "First deposit done". */
+  returning?: boolean
   /** Start trading → Home. */
   onStart: () => void
   /** ✕ / Esc → Home. */
@@ -28735,7 +28742,7 @@ export function WaiverCredited({ onStart, onClose }: {
           </span>
         </div>
         <div className={styles.text}>
-          <p className={styles.eyebrow}>{t('eyebrow')}</p>
+          <p className={styles.eyebrow}>{t(returning ? 'eyebrowBack' : 'eyebrow')}</p>
           <h2 id={TITLE_ID} className={styles.title}>{t('title')}</h2>
           <p className={styles.amount} aria-label={inr(free)}>{inr(shown)}</p>
         </div>
@@ -28823,6 +28830,9 @@ const STATUS_SCREENS = ['stocks-01', 'stocks-09', 'stocks-10', 'stocks-13', 'sto
  *  F&O positions, Profile. The money and trades settings float beside the phone there. */
 const INR_SCREENS = ['stocks-01', 'stocks-12', 'fno-01', 'fno-08', 'fno-15', 'fno-16', 'fno-48', 'deposit-01', 'deposit-09', 'us-stocks-33', 'us-stocks-34', 'us-stocks-47', 'us-stocks-53', 'profile-01', 'market-11', 'dash-01']
 
+/** Every screen of the add-money flow (16 Dec, the user: "in the entire deposit flow, always show the prototype setting"). */
+const DEPOSIT_SCREENS = Array.from({ length: 40 }, (_, i) => `deposit-${String(i + 1).padStart(2, '0')}`)
+
 /** The app-level user status settings. */
 export const userStatusOptions: FlowOption[] = [
   {
@@ -28894,6 +28904,18 @@ export const userStatusOptions: FlowOption[] = [
     default: 'unused',
     floatOn: [...INR_SCREENS, ...BANK_SCREENS],
     useFloatShown: hiddenOnPads, // the pads don't show credits
+  },
+  {
+    // A user back after a week or two away (16 Dec, the user): the free-brokerage offer welcomes them back. The home's
+    // reward takeover (stocks-53) and the waiver credited screen after the deposit use the welcome-back copy. On the
+    // whole add-money flow beside the phone, so the deposit's end can be seen both ways.
+    id: 'returning',
+    group: 'Indian stocks',
+    label: 'Returning user',
+    picker: 'toggle',
+    values: [{ value: 'off', label: 'No' }, { value: 'on', label: 'Back after a week or more' }],
+    default: 'off',
+    floatOn: [...DEPOSIT_SCREENS, 'stocks-01', 'stocks-12', 'stocks-53'],
   },
   {
     // F&O and Commodities activation, after the Lemonn KYC (4 Dec, the user: prod's FnoKycStatus / McxKycStatus). F&O home
@@ -29025,7 +29047,10 @@ export function inrJourneyOf(account: string, kycStep: string, money: string, tr
 }
 
 export function useInrJourney(): InrJourney {
-  return inrJourneyOf(useAccount(), useStatus('kycStep'), useStatus('inrMoney'), useStatus('inPortfolio'))
+  const journey = inrJourneyOf(useAccount(), useStatus('kycStep'), useStatus('inrMoney'), useStatus('inPortfolio'))
+  // A returning user (16 Dec, the user: "he must have done the KYC and even have some trades") is a trading user: the
+  // home shows the P&L and holdings, never the first-deposit banner, whatever the ₹ wallet pick.
+  return useStatus('returning') === 'on' ? 'trading' : journey
 }
 
 /** KYC not done yet: trading, adding money and withdrawing lead to finishing KYC. */
@@ -29054,6 +29079,21 @@ export function brokerageCreditsFor(journey: InrJourney, use: CreditsUse): numbe
   return use === 'usedUp' ? 0 : use === 'partly' ? CREDITS_LEFT_TRADING : freeBrokerageFor(FIRST_DEPOSIT)
 }
 export const useBrokerageCredits = () => brokerageCreditsFor(useInrJourney(), useStatus('credits') as CreditsUse)
+
+/** A returning user (User status → Returning user): the welcome-back offer copy. */
+export const useReturningUser = () => useStatus('returning') === 'on'
+export const setReturningUser = (on: boolean) => { returnClaimed = false; setFlowOption(USER_STATUS, 'returning', option('returning').default, on ? 'on' : 'off') }
+
+/** The welcome-back offer was claimed: money added after returning (the deposit's Money added). The home's gold pill and
+ *  the takeover stop. Reset when Returning user goes off (or stocks-53 opens). */
+let returnClaimed = false
+export const markReturnClaimed = () => { returnClaimed = true }
+/** A returning user who hasn't added money since coming back: the offer still stands (pill, takeover). */
+export function useReturnOffer() {
+  const on = useReturningUser()
+  if (!on) returnClaimed = false
+  return on && !returnClaimed
+}
 
 /** Marks the first deposit as landed (Money added, from the claim): the home then celebrates the credited waiver. */
 export const creditFirstDeposit = () => setFlowOption(USER_STATUS, 'inrMoney', option('inrMoney').default, 'credited')
