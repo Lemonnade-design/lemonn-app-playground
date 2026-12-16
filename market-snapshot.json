@@ -1,6 +1,6 @@
 {
  "source": "Yahoo Finance (public chart + search endpoints)",
- "fetchedAt": "2026-12-15T23:52:19.351Z",
+ "fetchedAt": "2026-12-16T00:08:39.219Z",
  "symbols": [
   "ADANIENT",
   "ADANIGREEN",
@@ -577,8 +577,8 @@
      "close": 1145.6
     }
    ],
-   "sector": "Utilities",
-   "industry": "Utilities—Renewable"
+   "sector": null,
+   "industry": null
   },
   "ADANIPORTS": {
    "price": 1837.9,
