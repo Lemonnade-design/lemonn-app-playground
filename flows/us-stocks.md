@@ -904,6 +904,7 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 - 2026-11-19 — US pad Stop loss: changes animate. The red "not on fractional shares" line opens and closes (0fr ⇄ 1fr) instead of popping in, and a saved SL card's body grows open. TP/SL sheet B: trailing is on the stop loss only (no Trailing TP); its checkbox reads Trailing SL, with the name dotted-underlined: a tap on the name (not the box) opens the **Trailing SL** info sheet (TrailInfoSheet.tsx) over TP/SL: content as the production Lemonn app (Pixel screenshot, 19 Nov): the definition (Description 16), then a filled grey box with this order's trail ("When the price rises by 1%, the stop loss will also trail by 1% …", or "1 point" / "N points" when the trail is in points; 1 while none is set) and I understand. Differs from production: L3's sheet header keeps its hairline, the button is L3 primary, sentence case.
 - 2026-11-19 — TP/SL sheet B: both legs open switched off the first time (A's start values come in when one is turned on). The Switch's tap area is the right half of the head row when on and the whole row when off. Leg cards are surface/primary with a border/intense edge (so they show on the sheet in dark). Every change animates: a leg's rows and Limit at slide open and closed (the 0fr ⇄ 1fr collapse), the Switch is one element so its knob slides, and Market ⇄ Limit, the trailing %, Clear and the Est. ⇄ error line fade in.
 - 16 Dec: Every wallet state and wallet sheet (US and INR tabs) is one page (group wallet): sheets open over the wallet instead of pushing. The V1 order pad's error grows into place (shared Reveal).
+- 16 Dec: INR wallet: the server notice moves from above Deposit / Withdraw to under the tabs, above the balance card (16 from both). The pending / failed status bar above the dock fades from its tint into surface/default, with no line between them. The Wallet notice setting also floats on us-stocks-121.
 
 
 ## Source — this flow
@@ -50934,11 +50935,14 @@ export type PendingBannerProps = {
   onOpen?: () => void
   /** Something went wrong (a failed deposit): danger, with the error icon. */
   failed?: boolean
+  /** The screen's styling hook (the wallet fades it into its dock). */
+  className?: string
 }
 
-export function PendingBanner({ title, sub, action, onOpen, failed }: PendingBannerProps) {
+export function PendingBanner({ title, sub, action, onOpen, failed, className }: PendingBannerProps) {
   return (
     <Aerobar
+      className={className}
       type={failed ? 'danger' : 'warning'}
       icon={<Icon icon={failed ? msErrorFill : scheduleIcon} />}
       heading={title}
@@ -51178,6 +51182,24 @@ export const KIND_ICON: Record<TransactionKind, IconSource> = {
   font: var(--l3-text-label-14);
   color: var(--l3-content-primary);
   font-variant-numeric: tabular-nums;
+}
+
+/* The server's notice under the tabs (16 Dec, the user): 16 between it and the tabs (their 12 + 4) and 16 above the
+   balance card. */
+.notice {
+  padding-top: var(--l3-spacing-04);
+  padding-bottom: var(--l3-spacing-16);
+}
+
+/* The pending / failed status bar above Deposit / Withdraw (16 Dec, the user): its tint at the top fading into
+   surface/default at the bottom (16 Dec, the user), with a hairline on top only; the dock drops its own top line so the
+   two read as one. */
+.pending > div {
+  background: linear-gradient(to bottom, var(--ab-soft), var(--l3-surface-default));
+  box-shadow: inset 0 1px 0 var(--ab-soft-border);
+}
+.pending ~ .dock {
+  box-shadow: none;
 }
 ```
 
@@ -51442,9 +51464,8 @@ export function WalletScreen(props: WalletScreenProps) {
           <Aerobar floating type="primary" emphasis="primary" paragraph={toast.text} onDismiss={toast.onDismiss} />
         </div>
       )}
-      {/* The server's notice (prod WalletPageWarningSection, in the footer above Add money / Withdraw): INR tab only. */}
-      {notice && <Section paddingBlock="16" paddingInline="16"><PageNoticeCard notice={notice} /></Section>}
-      {pending && <PendingBanner {...pending} />}
+      {/* The status bar fades from its tint into the dock (16 Dec, the user): no line between them. */}
+      {pending && <PendingBanner {...pending} className={styles.pending} />}
       {noBank && (
         <Aerobar
           placement="inline"
@@ -51504,6 +51525,9 @@ export function WalletScreen(props: WalletScreenProps) {
       <div className={styles.stack} ref={swipe.contentRef}>
         {/* The balance card: the amount, then the withdrawable balance as a line of text under it (23 Nov, user: no card of
             its own, as in the live wallet), then View details. The Indian wallet adds the instant-balance offer under it. */}
+        {/* The server's notice (prod WalletPageWarningSection): INR tab only, under the tabs and above the balance card
+            (16 Dec, the user; it sat above Deposit / Withdraw before), 16 from what's around it. */}
+        {notice && <Section paddingInline="16" className={styles.notice}><PageNoticeCard notice={notice} /></Section>}
         <Stack gap="12">
           {balanceState ? (
             <BalanceCardState state={balanceState} onRetry={props.onRetry} />
@@ -53456,7 +53480,7 @@ export const PAGE_NOTICES = {
   newlyListed: { kind: 'note', title: 'Listed today', message: 'This stock has listed today. Trading will begin at 10:00 AM' },
 } satisfies Record<string, PageNotice>
 
-const WALLET_PAGES = ['deposit-01', 'deposit-09', 'us-stocks-53', 'us-stocks-112']
+const WALLET_PAGES = ['deposit-01', 'deposit-09', 'us-stocks-53', 'us-stocks-112', 'us-stocks-121']
 const STOCK_PAGE = ['stocks-32', 'stocks-33', 'stocks-34', 'stocks-50', 'stocks-51']
 
 const FNO_HOME = ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'fno-08', 'fno-09', 'fno-126']

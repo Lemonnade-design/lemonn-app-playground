@@ -1875,7 +1875,7 @@ export const PAGE_NOTICES = {
   newlyListed: { kind: 'note', title: 'Listed today', message: 'This stock has listed today. Trading will begin at 10:00 AM' },
 } satisfies Record<string, PageNotice>
 
-const WALLET_PAGES = ['deposit-01', 'deposit-09', 'us-stocks-53', 'us-stocks-112']
+const WALLET_PAGES = ['deposit-01', 'deposit-09', 'us-stocks-53', 'us-stocks-112', 'us-stocks-121']
 const STOCK_PAGE = ['stocks-32', 'stocks-33', 'stocks-34', 'stocks-50', 'stocks-51']
 
 const FNO_HOME = ['fno-01', 'fno-02', 'fno-03', 'fno-04', 'fno-08', 'fno-09', 'fno-126']
