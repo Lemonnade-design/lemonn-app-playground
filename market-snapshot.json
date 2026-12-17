@@ -1,6 +1,6 @@
 {
  "source": "Yahoo Finance (public chart + search endpoints)",
- "fetchedAt": "2026-12-17T10:35:52.495Z",
+ "fetchedAt": "2026-12-17T16:19:31.937Z",
  "symbols": [
   "ADANIENT",
   "ADANIGREEN",
@@ -3235,7 +3235,7 @@
    "changePct": 1.05,
    "dayHigh": 12790,
    "dayLow": 12519,
-   "high52": 12990,
+   "high52": 13039,
    "low52": 5647.5,
    "volume": 523076,
    "longName": "Divi's Laboratories Limited",
@@ -4027,7 +4027,7 @@
    "changePct": 1.33,
    "dayHigh": 413.4,
    "dayLow": 401.5,
-   "high52": 413.4,
+   "high52": 413.95,
    "low52": 212.6,
    "volume": 20189478,
    "longName": "Eternal Limited",
@@ -9297,8 +9297,8 @@
      "close": 3492.4
     }
    ],
-   "sector": "Consumer Cyclical",
-   "industry": "Auto Manufacturers"
+   "sector": null,
+   "industry": null
   },
   "MARUTI": {
    "price": 13507,
@@ -10364,7 +10364,7 @@
    "dayHigh": 216.3,
    "dayLow": 214.2,
    "high52": 307.5,
-   "low52": 214.2,
+   "low52": 214.18,
    "volume": 8006939,
    "longName": "Oil and Natural Gas Corporation Limited",
    "closes": [
@@ -13531,7 +13531,7 @@
    "changePct": -0.15,
    "dayHigh": 5226,
    "dayLow": 5110,
-   "high52": 5250,
+   "high52": 5257.5,
    "low52": 3695,
    "volume": 164387,
    "longName": "Torrent Pharmaceuticals Limited",
