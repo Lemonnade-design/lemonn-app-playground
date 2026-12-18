@@ -121,6 +121,8 @@
     "src/flows/kyc-live/sheets/identity/StatusSheets.tsx",
     "src/flows/kyc-live/v2/Guide.module.css",
     "src/flows/kyc-live/v2/Guide.tsx",
+    "src/flows/kyc-live/v2/GuidePlus.module.css",
+    "src/flows/kyc-live/v2/GuidePlus.tsx",
     "src/flows/kyc-live/v2/HelpSheets.module.css",
     "src/flows/kyc-live/v2/HelpSheets.tsx",
     "src/flows/kyc-live/v2/Pitch.module.css",

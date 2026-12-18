@@ -43592,6 +43592,8 @@ function OrderPadV1({ config, backdrop, sheet }: OrderPadProps) {
 .amountBox.amountGlow { background: linear-gradient(to bottom, var(--l3-surface-secondary), var(--l3-surface-primary) 85%); }
 /* Orderpad V5 (23 Nov, user): 16 above the order types, not 32. */
 .body.bodyTight { padding-top: var(--l3-spacing-16); }
+/* Indian pad (18 Dec, the user): 24 between the header's Delivery / Intraday / MTF tabs and Market · Limit · SL (was 32). */
+.body.bodyIndia { padding-top: var(--l3-spacing-24); }
 /* "Amount size" option (23 Nov, user): the amount at a local size above L3's 36; "$" stays 2 under it, the caret scales. */
 .amountRow[data-size] .amount { font-size: var(--pad-amount); line-height: 1.2; height: calc(var(--pad-amount) * 1.2); }
 .amountRow[data-size] .prefix { font-size: calc(var(--pad-amount) - 2px); }
@@ -44863,7 +44865,7 @@ function OrderPadV2Body({ config, backdrop, sheet }: PadProps) {
       <Stack
         gap="16"
         align="center"
-        className={amountBox || amountCard ? `${styles.body} ${styles.bodyTight}` : styles.body}
+        className={amountBox || amountCard ? `${styles.body} ${styles.bodyTight}` : india ? `${styles.body} ${styles.bodyIndia}` : styles.body}
         inert={backdrop || undefined}
         ref={bodyRef}
       >
@@ -79336,8 +79338,12 @@ export const PRESENT = PRESENTED[0] ?? null
  * A one-flow link: `?only=<flow>` (e.g. `?only=fno`) shows just that flow — the list holds only its screens, and a tap
  * that would leave it (a navbar tab of another flow, a link elsewhere) lands on the flow's first screen instead. For
  * sharing one flow with someone who shouldn't wander into the rest of the prototype. Every other link setting still works.
+ * Several flows that play as one journey: `?only=login-live,kyc-live` (comma-separated, in any order; the first is
+ * where the link starts when it names no screen).
  */
 export const ONLY = linkParams.get('only') || null
+/** The flow ids of an `?only=` link (empty when there is none). */
+export const ONLY_FLOWS = ONLY ? ONLY.split(',').map((s) => s.trim()).filter(Boolean) : []
 /** Whether a setting belongs on a presentation link: only the presented one (a setting it depends on — e.g. the
  * version under `?present=fno.timelineOption` — is set with `o=` and stays as set). */
 export function presentIncludes(flow: string, option: { id: string }) {

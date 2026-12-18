@@ -172,6 +172,7 @@ Components and layout deliberately aren't L3 (a pixel copy). Colours are all L3 
 - 15 Dec: Mobile number page: Help is an L3 Tertiary Small button (was a blue text link).
 - 15 Dec: Welcome: flipping the influencer switch (or his feature slides) no longer flickers: each mode starts the carousel fresh (WelcomeScreens keys it by mode) instead of carrying the old slide index, video state and dock height across.
 - 16 Dec: Influencer video: a tap pauses it (his voice, the footage and the progress segment) with a play mark in the middle; a second tap plays on. Swipes still move the carousel.
+- 16 Dec: Setting "Welcome header" (influencer link): V1 · Logo over badge (as before, default) or V2 · Anshul · one row — the logo on the left and a two-line pill "Invited by Rohit Nair" / "SEBI RA" (content secondary, a 1 border/light stroke) on the right, 16 under the status bar; his progress bars right under it; a dark shade at the top (surface/default → clear, the dock's gradient upside down) and the top fade as strong as the bottom one.
 - 16 Dec: Confirm PIN: the mismatch error grows into place (shared `Reveal`) and the heading eases up with it, instead of jumping.
 - 16 Dec: V6 · Floating card is final: the Welcome version setting is archived (reads V6; "Show archived versions" brings V1–V6 back), its on-phone quick switch removed. The Commodities slide draws the coded F&O Commodities home (fno-08) instead of a screenshot, with the screenshot's numbers. Money on the slides is masked as ₹24 XX XX and returns hidden (shared/productShot).
 
@@ -10919,6 +10920,16 @@ export function Highlight({ feature }: { feature: ShowcaseFeature }) {
   pointer-events: none;
 }
 .caption { pointer-events: none; }
+
+/* ── V2 · Anshul's welcome header (setting "Welcome header", 16 Dec). The carousel carries data-header="anshul". ── */
+/* The pill: two lines and a 1 border/light stroke (asked as "border subtle"; L3's lightest border). */
+.badge[data-header='anshul'] { box-shadow: inset 0 0 0 1px var(--l3-border-light), var(--l3-shadow-elevation-low); }
+.badgeLines { display: flex; flex-direction: column; }
+.badgeSub { font: var(--l3-text-description-10); color: var(--l3-content-secondary); white-space: nowrap; }
+/* His progress bars right under the one-row header: status bar + 16 + row 36 + 12. */
+:global([data-header='anshul']) .top { top: calc(var(--os-inset-top, 0px) + var(--l3-spacing-16) + var(--l3-size-32) + var(--l3-spacing-04) + var(--l3-spacing-12)); }
+/* The top fade as strong as the bottom one, so the logo reads. */
+:global([data-header='anshul']) .reel::before { height: 30%; background: linear-gradient(color-mix(in srgb, var(--l3-static-black) 70%, transparent), transparent); }
 ```
 
 ### `src/flows/login-live/components/Influencer.tsx`
@@ -10946,6 +10957,8 @@ import styles from './Influencer.module.css'
 
 /** Did the user come from an influencer's link (flow option `influencer`). */
 export const useInvited = () => useFlowOption('login-live', 'influencer', 'off') === 'on'
+/** Anshul's welcome header (setting "Welcome header": V2 · one row). */
+export const useAnshulHeader = () => useFlowOption('login-live', 'influencerHeader', 'v1') === 'anshul'
 /** Whether the feature slides follow his video (off: his video is the whole welcome; he explains the features). */
 export const useInfluencerFeatures = () => useFlowOption('login-live', 'influencerFeatures', 'off') === 'on'
 /** His voice: English, Hindi or off (captions in English). */
@@ -10961,10 +10974,17 @@ function say(lang: VoiceLang, rest: string) {
 
 /** "Invited by Rohit Nair · SEBI RA" with his face, under the logo: the link worked, before they type anything. */
 export function InviteBadge() {
+  const anshul = useAnshulHeader()
   return (
-    <div className={styles.badge} aria-label={t('influencer.badgeLabel', { name: influencer.name, badge: influencer.badge })}>
+    <div className={styles.badge} data-header={anshul ? 'anshul' : undefined} aria-label={t('influencer.badgeLabel', { name: influencer.name, badge: influencer.badge })}>
       <Avatar src={photo} size={24} />
-      <span className={styles.badgeText} aria-hidden>{t('influencer.badge', { name: influencer.name, badge: influencer.badge })}</span>
+      {anshul
+        // V2 · Anshul: two lines — "Invited by Rohit Nair" over "SEBI RA" (content secondary).
+        ? <span className={styles.badgeLines} aria-hidden>
+            <span className={styles.badgeText}>{t('influencer.badgeName', { name: influencer.name })}</span>
+            <span className={styles.badgeSub}>{influencer.badge}</span>
+          </span>
+        : <span className={styles.badgeText} aria-hidden>{t('influencer.badge', { name: influencer.name, badge: influencer.badge })}</span>}
     </div>
   )
 }
@@ -12116,7 +12136,8 @@ export function ResendOtp({
   "influencer.says.smartInvest": "For long-term money, away from trading.",
   "influencer.hi.says.smartInvest": "लंबे समय के पैसे के लिए, ट्रेडिंग से अलग।",
   "influencer.says.commodities": "Gold and silver, in the same app.",
-  "influencer.hi.says.commodities": "सोना-चाँदी भी, इसी ऐप में।"
+  "influencer.hi.says.commodities": "सोना-चाँदी भी, इसी ऐप में।",
+  "influencer.badgeName": "Invited by {name}"
 }
 ```
 
@@ -12499,6 +12520,9 @@ export const loginLive: Flow = {
     { id: 'influencer', group: 'Influencer', label: "From an influencer's link", picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off', floatOn: ['login-live-01', 'login-live-02', 'login-live-06'] },
     // 15 Dec (the user): from an influencer's link the welcome is his video alone — he explains the features himself. On
     // shows the feature slides after it again.
+    // Anshul's welcome header (16 Dec): the logo left and a two-line "Invited by Rohit Nair / SEBI RA" pill right in one
+    // row, his progress bars right under it, a dark shade at the top like the dock's. V1 keeps the logo over the badge.
+    { id: 'influencerHeader', group: 'Influencer', label: 'Welcome header', showIf: { influencer: ['on'] }, values: [{ value: 'v1', label: 'V1 · Logo over badge' }, { value: 'anshul', label: 'V2 · Anshul · one row' }], default: 'v1', floatOn: ['login-live-01', 'login-live-02', 'login-live-06', 'login-live-07'] },
     { id: 'influencerFeatures', group: 'Influencer', label: 'Feature slides after his video', picker: 'toggle', showIf: { influencer: ['on'] }, values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off', floatOn: ['login-live-01', 'login-live-02', 'login-live-06', 'login-live-07'] },
     { id: 'guideVoice', group: 'Influencer', label: 'His voice', showIf: { influencer: ['on'] }, values: [{ value: 'en', label: 'English' }, { value: 'hi', label: 'हिंदी' }, { value: 'off', label: 'Off' }], default: 'en', floatOn: ['login-live-01', 'login-live-02', 'login-live-06', 'login-live-07'] },
     // V6 is final (16 Dec, the user): the switch is archived, reads V6; "Show archived versions" brings every version back.
@@ -14304,6 +14328,40 @@ export function Welcome({
 .deviceClip {
   overflow: hidden;
 }
+
+/* ── V2 · Anshul's welcome header (setting "Welcome header", 16 Dec): one row 16 under the status bar — the logo on the
+   left, "Invited by …" on the right, centred on each other — to free the top of his video. ── */
+.carousel[data-immersive][data-header='anshul'] .logoRow {
+  top: calc(var(--l3-spacing-16) + var(--os-inset-top, 0px));
+  left: var(--l3-spacing-16);
+  right: var(--l3-spacing-16);
+  flex-direction: row;
+  justify-content: space-between;
+}
+.carousel[data-immersive][data-header='anshul'] .logoRow > [aria-label] { margin-top: 0; }
+/* The feature slides: status bar + 16 + the row (36: the two-line badge), then the usual 24. */
+.carousel[data-immersive][data-header='anshul'] .showcase {
+  padding-top: calc(var(--os-inset-top, 0px) + var(--l3-spacing-16) + var(--l3-size-32) + var(--l3-spacing-04) + var(--l3-spacing-24));
+}
+/* A shade at the top over his video: the dock's gradient turned upside down — surface/default (dark) under the status
+   bar, 80% at 60%, clear a little below his progress bars. Fades in and out with the video slide. */
+.topShade {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--os-inset-top, 0px) + var(--l3-spacing-16) + var(--l3-size-32) + var(--l3-spacing-04) + var(--l3-spacing-12) + var(--l3-spacing-40));
+  background: linear-gradient(
+    var(--l3-surface-default),
+    color-mix(in srgb, var(--l3-surface-default) 80%, transparent) 60%,
+    transparent
+  );
+  opacity: 0;
+  transition: opacity var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+  pointer-events: none;
+}
+.topShade[data-on] { opacity: 1; }
 ```
 
 ### `src/flows/login-live/screens/WelcomeNext.tsx`
@@ -14333,7 +14391,7 @@ import shotScalperDark from '../assets/welcome-shot-scalper_dark.jpg'
 import shotSmartInvest from '../assets/welcome-shot-smart-invest.jpg'
 import shotSmartInvestDark from '../assets/welcome-shot-smart-invest_dark.jpg'
 import { Highlight } from '../components/Highlights'
-import { InfluencerSays, InfluencerVideo, InviteBadge, useInfluencerFeatures, useInvited } from '../components/Influencer'
+import { InfluencerSays, InfluencerVideo, InviteBadge, useAnshulHeader, useInfluencerFeatures, useInvited } from '../components/Influencer'
 import { Moment } from '../components/Moments'
 import { t } from '../copy'
 import { SHOWCASE, WELCOME_FEATURES, type ShowcaseFeature, type ShowcaseShot, type WelcomeFeature } from '../data'
@@ -14512,6 +14570,7 @@ function Carousel({ count, every, slide, wash, hold = false, badge, onIndex, imm
   immersive?: boolean
 }) {
   const playing = usePlaying()
+  const anshul = useAnshulHeader()
   const [dragX, setDragX] = useState<number | null>(null)
   const dragStart = useRef(0)
   const slider = useAutoSlide(count, { every, slideMs: 500, still: !playing || dragX !== null || hold })
@@ -14540,8 +14599,10 @@ function Carousel({ count, every, slide, wash, hold = false, badge, onIndex, imm
   }
 
   return (
-    <div className={styles.carousel} data-immersive={immersive || undefined} data-on-video={(immersive && slider.index === 0) || undefined}>
+    <div className={styles.carousel} data-immersive={immersive || undefined} data-header={(immersive && anshul) ? 'anshul' : undefined} data-on-video={(immersive && slider.index === 0) || undefined}>
       {wash(slider.index)}
+      {/* V2 · Anshul's header: a shade at the top over his video, like the dock's at the bottom. */}
+      {immersive && anshul && <span className={styles.topShade} data-product="lm" data-mode="dark" data-on={slider.index === 0 || undefined} aria-hidden />}
       {/* Over his video the logo and badge are drawn in dark mode (light wordmark, dark pill). */}
       <div className={styles.logoRow} data-product="lm" data-mode={immersive && slider.index === 0 ? 'dark' : undefined}><BrandLogo brand="lemonn" size={24} />{badge}</div>
       <div
@@ -40093,8 +40154,12 @@ export const PRESENT = PRESENTED[0] ?? null
  * A one-flow link: `?only=<flow>` (e.g. `?only=fno`) shows just that flow — the list holds only its screens, and a tap
  * that would leave it (a navbar tab of another flow, a link elsewhere) lands on the flow's first screen instead. For
  * sharing one flow with someone who shouldn't wander into the rest of the prototype. Every other link setting still works.
+ * Several flows that play as one journey: `?only=login-live,kyc-live` (comma-separated, in any order; the first is
+ * where the link starts when it names no screen).
  */
 export const ONLY = linkParams.get('only') || null
+/** The flow ids of an `?only=` link (empty when there is none). */
+export const ONLY_FLOWS = ONLY ? ONLY.split(',').map((s) => s.trim()).filter(Boolean) : []
 /** Whether a setting belongs on a presentation link: only the presented one (a setting it depends on — e.g. the
  * version under `?present=fno.timelineOption` — is set with `o=` and stays as set). */
 export function presentIncludes(flow: string, option: { id: string }) {

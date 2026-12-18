@@ -73,6 +73,30 @@ Chain: 180 email → 181 Google → 182 pitch (3-2-1, shrinks into the bubble) �
   Priya); the real app needs them recorded per name or spoken without it. `v2/Voice.tsx` → `<Say k="v2.say.pan" />`.
 - The pitch's opening line sets how long the video runs before "KYC starts in 3, 2, 1" (5.5 s English, 6.5 s Hindi).
 
+#### V2 · Guide style: Anshul's refined versions (16–17 Dec)
+
+A design-director pass on the guide, as four more values of the **Guide style** setting beside Card and Circle (which stay
+exactly as they were). Same idea, quieter, and every version gets the same controls (`v2/GuidePlus.tsx`, L3 tokens and
+icons):
+- **Pause / play** his video and voice together (a new line waits while paused) · **Mute / unmute** his voice
+  (`setVoiceMuted`, `holdVoice` in Voice.tsx; Card / Circle unaffected).
+- **Hide**: he tucks into a tab at the right edge (half his face peeking, a soft green pulse while he has a line); tap to
+  bring him back. **Close**: gone; a small "Rohit" chip at the edge brings him back. Both carry across the KYC pages.
+- No tick (a step being done is the page's job). Trust line under his name: a verified mark + "SEBI RA".
+
+Listed in the setting as **Anshul · Card / Circle / Pill / Edge tab / Bubble (drag to close) / Help in header**.
+
+| Value | What it is |
+| --- | --- |
+| Card · refined | White card (radius 20, hairline, elevation medium): 48 × 64 video tile, name over verified SEBI RA, the four controls at the end of the same row; his line (Description/14) under it; actions. Quiet: the 56 × 72 tile alone (tap → help). Draggable. |
+| Circle · refined | His line in a card (name, credential, line, controls) above a 56 circle with a white ring and his first name under it. Tap the circle = pause / play. Draggable. |
+| Pill | His line in a card above one Now-Playing-style row: 40 face, name, "Speaking" (a tiny live level) / "Paused" / SEBI RA, controls. Draggable. |
+| Edge tab | Lives at the right edge: a tab with his face and name; slides out flush with the edge (rounded left only) while he speaks, back to the tab after. |
+| Bubble · drag to close | The circle as apps do picture-in-picture: drag it anywhere; while dragged a dark fade rises from the bottom with a × target that grows when he's over it; drop there and he closes (the "Rohit" chip brings him back). |
+| Help in header | The card, but ✕ closes him on the page (no chip, no tab). A "Help ?" button (L3 Tertiary Small, help icon) always sits at the right of the page's header. It opens an L3 bottom sheet (BottomSheetHeader "How can we help?" with its separator; backdrop or drag down closes it): **Get video help** — "Rohit, your influencer, will tell you how to complete KYC" (he comes back) · **Contact support** — "A dedicated customer agent will speak to you" (the help flow: finding someone, 185 / 193). |
+
+His video in every refined version is the shared `GuideClip` (it moves only while he talks, stops with his voice). All of them drag anywhere on the screen (from the video too; a tap still pauses), and his name always shows: on the quiet tile's foot, under the circle (a small white pill), on the edge tab. Circle · refined has a hide chevron on the circle's left: he slides away into the edge tab.
+
 #### V2 decisions and open questions (15 Dec)
 
 - The income-proof line plays on the app screen BEFORE Onemoney opens (202): Onemoney is a third-party page, the guide
@@ -84,6 +108,11 @@ Chain: 180 email → 181 Google → 182 pitch (3-2-1, shrinks into the bubble) �
 
 ### Changelog
 
+- 17 Dec: Guide style · Anshul · Circle: closing him (× on the circle or in his bubble) sends him up into the header — his face, a 32 circle with a white ring, at the header's right, centred on it, on every page until tapped; a tap brings the circle back. (Before: a "Rohit" chip at the right edge.)
+- 17 Dec: Guide style (Anshul's versions): every version can be dismissed in every state. While he's quiet the controls fold away, so the resting tile (Card, Help in header) and the circle (Circle, Bubble) carry a small × on the top-right corner; it closes him like the controls' ×. Pill and Edge tab show their × all the time; the teammate's Card / Circle / Rectangle already had one.
+- 17 Dec: Guide style · Anshul · Help in header: ✕ closes him; "Help ?" on the header opens Get video help / Contact support.
+- 17 Dec: Guide style · every refined version drags anywhere and shows his name; Bubble · drag to close (× target over a bottom fade); a hide chevron on Circle · refined.
+- 16 Dec: Guide style · four refined versions (Card · refined, Circle · refined, Pill, Edge tab) with pause, mute, hide to the edge and close / reopen; Card and Circle unchanged.
 - 15 Dec: flow started (kit + palette); concept KYC (`kyc`) archived from the list.
 - 15 Dec: 149 screens built from the Dart (identity 01–59, bank + nominee 60–109, F&O + review 110–149).
 - 15 Dec: matched to the screen recordings (scale 578 px = 392 dp): added 150–151, 160–163, 170–173; taps follow the
@@ -3469,7 +3498,22 @@ export const t = makeCopy('kyc-live', { ...kit, ...identity, ...bank, ...fno, ..
   "v2.guide.hide": "Hide {name}",
   "v2.guide.show": "Show {name}, your guide",
   "v2.guide.mute": "Mute {name}",
-  "v2.guide.unmute": "Unmute {name}"
+  "v2.guide.unmute": "Unmute {name}",
+  "v2.plus.pause": "Pause {name}",
+  "v2.plus.play": "Play {name}",
+  "v2.plus.mute": "Mute his voice",
+  "v2.plus.unmute": "Unmute his voice",
+  "v2.plus.hide": "Hide {name} to the side",
+  "v2.plus.close": "Close {name}",
+  "v2.plus.show": "Show {name}",
+  "v2.plus.speaking": "Speaking",
+  "v2.plus.paused": "Paused",
+  "v2.plus.help": "Help",
+  "v2.plus.helpTitle": "How can we help?",
+  "v2.plus.videoHelp": "Get video help",
+  "v2.plus.videoHelpSub": "{name}, your influencer, will tell you how to complete KYC",
+  "v2.plus.support": "Contact support",
+  "v2.plus.supportSub": "A dedicated customer agent will speak to you"
 }
 ```
 
@@ -4440,6 +4484,16 @@ export const kycLive: Flow = {
         { value: 'card', label: 'Card' },
         { value: 'circle', label: 'Circle' },
         { value: 'rect', label: 'Rectangle' },
+        // Refined (16 Dec, the user as design director): the same ideas, quieter and with controls — pause, mute,
+        // hide to the edge, close (a chip brings him back). v2/GuidePlus.tsx.
+        { value: 'card2', label: 'Anshul · Card' },
+        { value: 'circle2', label: 'Anshul · Circle' },
+        { value: 'pill', label: 'Anshul · Pill' },
+        { value: 'edge', label: 'Anshul · Edge tab' },
+        // Drag to close, as apps do picture-in-picture (17 Dec, the user).
+        { value: 'bubble', label: 'Anshul · Bubble (drag to close)' },
+        // ✕ closes him on the page; "Help ?" on the header brings him back or a person (17 Dec, the user).
+        { value: 'help', label: 'Anshul · Help in header' },
       ],
       default: 'card',
       floatOn: v2Screens.map((s) => s.id),
@@ -13353,6 +13407,7 @@ import { LiveText, LivePage } from '../components/Live'
 import { t } from '../copy'
 import { guide, ABOVE_FOOTER, GUIDE_CIRCLE_OPTION, GUIDE_STYLE_OPTION, GUIDE_TRANSCRIPT_OPTION, type GuideStyle } from './data'
 import { GuideClip, pauseVoice, resumeVoice, setVoiceMuted, useVoiceTalking, voiceMuted } from './Voice'
+import { GuidePlus, isPlus } from './GuidePlus'
 import styles from './Guide.module.css'
 
 /** speaking: his line plays, with captions; quiet: small, muted; done: a tick (the step was completed). */
@@ -13525,6 +13580,15 @@ export function GuideOverlay({
     window.setTimeout(() => { setLeaving(false); setTucked(true) }, 240)
   }
   const show = () => { setTucked(false); resumeVoice() }
+  // The refined versions (Card · refined, Circle · refined, Pill, Edge tab) draw themselves, with their controls.
+  if (isPlus(style)) {
+    return (
+      <LivePage>
+        {children}
+        {(!hidden || ghost) && <GuidePlus style={style} say={say} actions={talking ? actions : undefined} talking={!!talking} onTap={onTap} ghost={ghost} bottom={bottom} drag={drag} />}
+      </LivePage>
+    )
+  }
   return (
     <LivePage>
       {children}
@@ -13755,6 +13819,8 @@ function GuideTab({ side: sideIn, bottom, y: yIn, pending, onOpen }: { side: 'le
 let lastAt = { x: 0, y: 0 }
 function useDrag() {
   const [at, setAt] = useState(lastAt)
+  // Being dragged right now (the refined "Bubble" shows its drag-to-close target while this is on).
+  const [dragging, setDragging] = useState(false)
   const start = useRef<{ px: number; py: number; x: number; y: number; moved: boolean } | null>(null)
   const movedLast = useRef(false)
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -13776,6 +13842,7 @@ function useDrag() {
     const dx = (e.clientX - s.px) / scale
     const dy = (e.clientY - s.py) / scale
     if (!s.moved && Math.hypot(dx, dy) < 6) return
+    if (!s.moved) setDragging(true)
     s.moved = true
     // Keep the dock inside the page: its box, moved, must stay within the screen.
     const page = dock.offsetParent as HTMLElement | null
@@ -13796,12 +13863,690 @@ function useDrag() {
   const onPointerUp = () => {
     if (start.current?.moved) { movedLast.current = true; lastAt = at }
     start.current = null
+    setDragging(false)
   }
   return {
     at,
+    dragging,
+    /** Back to its own spot (dropped on the close target). */
+    reset: () => { lastAt = { x: 0, y: 0 }; setAt(lastAt) },
     moved: () => movedLast.current,
     handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp },
   }
+}
+```
+
+### `src/flows/kyc-live/v2/GuidePlus.module.css`
+
+```css
+/* V2 · the influencer guide, refined (GuidePlus.tsx, 16 Dec). L3 tokens only. Calm surfaces (surface/primary on a soft
+   shadow, a hairline), one type scale (Label/14 name, Description/12 credential, Description/14 line), 44 touch targets,
+   generous 16 padding, no decoration that doesn't carry meaning. */
+
+/* The floating part: over the page, 16 from the sides; `bottom` comes from the page (just above its footer). */
+.dock {
+  position: absolute;
+  z-index: 1;
+  left: var(--l3-spacing-16);
+  right: var(--l3-spacing-16);
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.dock > * { pointer-events: auto; cursor: grab; touch-action: none; user-select: none; }
+.dock[data-ghost] { visibility: hidden; pointer-events: none; }
+.dock[data-ghost] > * { pointer-events: none; }
+
+/* Surfaces: white, radius 20 (cards) / full (pill), a hairline and L3's medium elevation. */
+.card,
+.bubble,
+.pillLine,
+.pill,
+.edgeCard {
+  box-sizing: border-box;
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light), var(--l3-shadow-elevation-medium);
+  animation: plusIn var(--l3-motion-duration-medium) var(--l3-motion-easing-decelerate) both;
+}
+@keyframes plusIn { from { opacity: 0; transform: translateY(var(--l3-spacing-08)); } }
+
+/* His video: a portrait tile (md 48 × 64 in a card, sm 56 × 72 alone) or a circle (round, 40). */
+.tile {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--l3-size-48);
+  height: var(--l3-size-64);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-12);
+  overflow: hidden;
+  background: var(--l3-surface-secondary);
+  cursor: pointer;
+}
+.tile[data-size='sm'] {
+  width: var(--l3-size-56);
+  height: calc(var(--l3-size-64) + var(--l3-spacing-08));
+  box-shadow: 0 0 0 2px var(--l3-surface-primary), var(--l3-shadow-elevation-medium);
+}
+.tile[data-size='round'] { width: var(--l3-size-40); height: var(--l3-size-40); border-radius: var(--l3-radius-full); }
+/* His first name on the quiet tile's foot, over a short dark fade. */
+.tileName {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: var(--l3-spacing-08) 0 var(--l3-spacing-04);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--l3-static-black) 60%, transparent));
+  font: var(--l3-text-label-10);
+  color: var(--l3-static-white);
+  text-align: center;
+}
+.video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pausedMark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--l3-static-black) 40%, transparent);
+  color: var(--l3-static-white);
+}
+
+/* Who he is: name (Label/14) over a verified credential (Description/12, secondary) — the trust line. */
+.who { display: flex; flex-direction: column; gap: var(--l3-spacing-02); min-width: 0; }
+.name { font: var(--l3-text-label-14); color: var(--l3-content-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cred,
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--l3-spacing-04);
+  font: var(--l3-text-description-12);
+  color: var(--l3-content-secondary);
+  white-space: nowrap;
+}
+.tick { color: var(--l3-content-accent-discover-default); }
+
+/* His line: Description/14, primary, comfortable measure. */
+.line { margin: 0; font: var(--l3-text-description-14); color: var(--l3-content-primary); text-wrap: pretty; }
+.actions { display: flex; gap: var(--l3-spacing-08); }
+.actions > * { flex: 1; }
+
+/* Controls: one quiet row of 28 icon buttons (40 tap area), secondary colour; never louder than the page's CTA. In the
+   cards they sit at the end of the header row, so the card stays three lines tall. */
+.controls { display: flex; align-items: center; gap: var(--l3-spacing-04); flex: none; }
+.ctl {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--l3-size-28);
+  height: var(--l3-size-28);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-secondary);
+  color: var(--l3-content-secondary);
+  cursor: pointer;
+}
+.ctl::before { content: ''; position: absolute; inset: calc(-1 * var(--l3-spacing-06)); }
+.ctl:focus-visible { outline: 2px solid var(--l3-border-dark); outline-offset: 2px; }
+
+/* ── Card · refined: one card across the page — tile + who, his line, actions, controls. ── */
+.card,
+.edgeCard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-12);
+  padding: var(--l3-spacing-16);
+  border-radius: var(--l3-radius-20, 20px);
+}
+.cardHead { display: flex; align-items: center; gap: var(--l3-spacing-12); }
+.cardHead .who { flex: 1; }
+.bubble .controls { justify-content: flex-end; }
+
+/* ── Circle · refined: his line in a card above a 40 circle with a white ring; his first name under the circle. ── */
+.circleCol { display: flex; flex-direction: column; align-items: flex-end; gap: var(--l3-spacing-08); max-width: 100%; }
+.bubble {
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-08);
+  max-width: calc(var(--l3-size-128) * 2);
+  padding: var(--l3-spacing-12) var(--l3-spacing-16);
+  border-radius: var(--l3-radius-16);
+}
+.circleHolder { display: flex; flex-direction: column; align-items: center; gap: var(--l3-spacing-04); }
+.circleHolder > .tile { width: var(--l3-size-56); height: var(--l3-size-56); box-shadow: 0 0 0 2px var(--l3-surface-primary), var(--l3-shadow-elevation-medium); }
+.circleHolder { position: relative; }
+/* His first name under the circle: a small white pill, readable on any page (17 Dec: always see who it is). */
+.circleName {
+  padding: var(--l3-spacing-02) var(--l3-spacing-08);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light), var(--l3-shadow-elevation-low);
+  font: var(--l3-text-label-10);
+  color: var(--l3-content-primary);
+  white-space: nowrap;
+}
+/* Circle · refined: the hide chevron, a 24 disc on the circle's left edge. */
+.circleHide {
+  position: absolute;
+  top: calc(var(--l3-size-56) / 2 - var(--l3-size-24) / 2);
+  left: calc(-1 * var(--l3-size-24) / 2 - var(--l3-spacing-02));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--l3-size-24);
+  height: var(--l3-size-24);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light), var(--l3-shadow-elevation-low);
+  color: var(--l3-content-secondary);
+  cursor: pointer;
+}
+.circleHide::before { content: ''; position: absolute; inset: calc(-1 * var(--l3-spacing-08)); }
+/* Bubble: a little bigger while dragged. */
+.circleHolder[data-dragging] > .tile { transform: scale(1.08); transition: transform var(--l3-motion-duration-short) var(--l3-motion-easing-standard); }
+
+/* Bubble · drag to close: while dragged, a dark fade rises from the bottom with a × target in the middle; it grows when
+   the circle is over it. */
+.dropZone {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--l3-size-128) * 1.5);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: var(--l3-spacing-40);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--l3-static-black) 55%, transparent));
+  pointer-events: none;
+  animation: dropIn var(--l3-motion-duration-medium) var(--l3-motion-easing-decelerate) both;
+}
+@keyframes dropIn { from { opacity: 0; } }
+.dropTarget {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--l3-size-56);
+  height: var(--l3-size-56);
+  border-radius: var(--l3-radius-full);
+  background: color-mix(in srgb, var(--l3-static-white) 20%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l3-static-white) 50%, transparent);
+  color: var(--l3-static-white);
+  transition: transform var(--l3-motion-duration-short) var(--l3-motion-easing-standard), background-color var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
+}
+.dropTarget[data-near] { transform: scale(1.25); background: var(--l3-static-white); color: var(--l3-static-black); }
+
+/* ── Pill: one row — face, name + "Speaking" / "Paused", controls; his line rises above it. ── */
+.pillCol { flex: 1; display: flex; flex-direction: column; gap: var(--l3-spacing-08); }
+.pillLine { display: flex; flex-direction: column; gap: var(--l3-spacing-12); padding: var(--l3-spacing-12) var(--l3-spacing-16); border-radius: var(--l3-radius-16); }
+.pill {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-12);
+  padding: var(--l3-spacing-06) var(--l3-spacing-06) var(--l3-spacing-06) var(--l3-spacing-06);
+  border-radius: var(--l3-radius-full);
+}
+.pill .who { flex: 1; }
+/* A tiny live level while he speaks (three bars), still when paused or reduced motion. */
+.eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; }
+.eq i { width: 2px; height: 100%; border-radius: 1px; background: var(--l3-content-accent-success-default); animation: eq 900ms ease-in-out infinite alternate; }
+.eq i:nth-child(2) { animation-delay: 150ms; }
+.eq i:nth-child(3) { animation-delay: 300ms; }
+@keyframes eq { from { transform: scaleY(0.3); } }
+
+/* ── Edge tab: the card belongs to the right edge — flush with it, rounded on the left only, sliding out from the tab
+   and back (not draggable). ── */
+.dock[data-style='edge'] { right: 0; }
+.edgeCard { border-radius: var(--l3-radius-20) 0 0 var(--l3-radius-20); animation-name: edgeOut; }
+@keyframes edgeOut { from { transform: translateX(100%); } }
+
+/* Tucked: a tab at the right edge, half his face peeking; a soft green pulse while he has something to say. */
+.tab,
+.reopen {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light), var(--l3-shadow-elevation-medium);
+  cursor: pointer;
+  animation: tabIn var(--l3-motion-duration-medium) var(--l3-motion-easing-decelerate) both;
+}
+@keyframes tabIn { from { transform: translateX(100%); } }
+.tab {
+  gap: var(--l3-spacing-06);
+  padding: var(--l3-spacing-04) var(--l3-spacing-12) var(--l3-spacing-04) var(--l3-spacing-04);
+  border-radius: var(--l3-radius-full) 0 0 var(--l3-radius-full);
+}
+.tabFace { width: var(--l3-size-40); height: var(--l3-size-40); border-radius: var(--l3-radius-full); object-fit: cover; }
+.tabChevron { color: var(--l3-content-secondary); }
+.tabName { font: var(--l3-text-label-12); color: var(--l3-content-primary); }
+.tab[data-speaking] .tabFace { box-shadow: 0 0 0 2px var(--l3-content-accent-success-default); animation: pulse 1.4s ease-in-out infinite alternate; }
+@keyframes pulse { from { box-shadow: 0 0 0 1px var(--l3-content-accent-success-default); } }
+
+/* Closed: a small chip ("Rohit") at the edge: there if they want him back, easy to ignore. */
+.reopen {
+  gap: var(--l3-spacing-06);
+  padding: var(--l3-spacing-04) var(--l3-spacing-12) var(--l3-spacing-04) var(--l3-spacing-04);
+  border-radius: var(--l3-radius-full) 0 0 var(--l3-radius-full);
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-primary);
+}
+.reopenFace { width: var(--l3-size-24); height: var(--l3-size-24); border-radius: var(--l3-radius-full); object-fit: cover; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .bubble, .pillLine, .pill, .edgeCard, .tab, .reopen, .eq i, .tab[data-speaking] .tabFace { animation: none; }
+}
+
+/* ── Help in header (17 Dec): "Help ?" on the page's header, right; its sheet: two rows, each an icon, a title
+   (Label/16) over one line (Description/14 secondary) and a chevron, 16 apart, on surface/primary. ── */
+.helpBtn {
+  position: absolute;
+  z-index: 1; /* under the help sheet's scrim (the sheet comes after it) */
+  right: var(--l3-spacing-16);
+}
+.helpSheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-08);
+}
+.helpRow {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-12);
+  width: 100%;
+  padding: var(--l3-spacing-16);
+  border: 0;
+  border-radius: var(--l3-radius-16);
+  background: var(--l3-surface-secondary);
+  text-align: left;
+  cursor: pointer;
+}
+.helpRow:focus-visible { outline: 2px solid var(--l3-border-dark); outline-offset: 2px; }
+.helpIcon {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--l3-size-48);
+  height: var(--l3-size-48);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  color: var(--l3-content-primary);
+}
+.helpIcon img { width: 100%; height: 100%; border-radius: var(--l3-radius-full); object-fit: cover; }
+.helpPlay {
+  position: absolute;
+  right: calc(-1 * var(--l3-spacing-02));
+  bottom: calc(-1 * var(--l3-spacing-02));
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  color: var(--l3-content-accent-success-default);
+}
+.helpText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--l3-spacing-02); }
+.helpLabel { font: var(--l3-text-label-16); color: var(--l3-content-primary); }
+.helpSub { font: var(--l3-text-description-14); color: var(--l3-content-secondary); }
+.helpChevron { flex: none; color: var(--l3-content-tertiary); }
+
+/* The quiet tile's ×: a 20 disc on its top-right corner (17 Dec, the user: "dismissible on every option"). Same look as
+   the circle's hide chevron; a 40 hit area. */
+.restHolder { position: relative; display: inline-flex; }
+.dismiss {
+  position: absolute;
+  z-index: 1;
+  top: calc(-1 * var(--l3-spacing-06));
+  right: calc(-1 * var(--l3-spacing-06));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--l3-size-20);
+  height: var(--l3-size-20);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light), var(--l3-shadow-elevation-low);
+  color: var(--l3-content-primary);
+  cursor: pointer;
+}
+.dismiss::before { content: ''; position: absolute; inset: calc(-1 * var(--l3-spacing-10)); }
+.circleHolder > .dismiss { right: calc(-1 * var(--l3-spacing-04)); top: calc(-1 * var(--l3-spacing-04)); }
+
+/* Circle · refined, closed (17 Dec, the user): his face in the header, right — a 32 circle with a white ring, popping in
+   from where the circle was. */
+.headFace {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: var(--l3-size-32);
+  height: var(--l3-size-32);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  overflow: hidden;
+  background: var(--l3-surface-secondary);
+  box-shadow: 0 0 0 2px var(--l3-surface-primary), 0 0 0 3px var(--l3-border-light), var(--l3-shadow-elevation-low);
+  cursor: pointer;
+  animation: headIn var(--l3-motion-duration-medium) var(--l3-motion-easing-decelerate) both;
+}
+.headFace::before { content: ''; position: absolute; inset: calc(-1 * var(--l3-spacing-06)); }
+@keyframes headIn { from { transform: translateY(var(--l3-spacing-24)) scale(0.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .headFace { animation: none; } }
+```
+
+### `src/flows/kyc-live/v2/GuidePlus.tsx`
+
+```tsx
+// V2 · the influencer guide, refined (16 Dec, the user, as a design director: "improve every existing version, don't
+// invent new ones"). Four versions of the same guide, picked with the flow setting "Guide style" beside Card and Circle
+// (which stay as they were):
+//   - Card · refined   — the card, quieter: a white sheet-like card, his video tile, his name with a verified SEBI RA line,
+//                        his line, then one row of controls. Quiet: the tile alone.
+//   - Circle · refined — the circle, smaller and cleaner: a thin white ring, his first name under it, his line in a card
+//                        beside it, controls under the line.
+//   - Pill             — the card folded into one row, like a Now Playing pill: face, name, "Speaking" / "Paused", pause,
+//                        mute, close; his line rises above the pill while he speaks.
+//   - Edge tab         — the card that lives at the right edge: a tab with his face peeks from the edge, slides out into the
+//                        card while he speaks and back after.
+//   - Bubble           — the circle as apps do picture-in-picture: drag it anywhere, and while it's dragged a close target
+//                        (×) rises at the bottom over a dark fade; drop it there to close him.
+//   - Help in header   — the card, but ✕ closes him for good on this page; a "Help ?" button always sits at the top right
+//                        of the page's header. It opens a sheet: Get video help (he comes back) · Need more help? Contact
+//                        support (a dedicated agent: the help flow) (17 Dec, the user).
+// Every version can be dragged anywhere on the screen and always shows his name (17 Dec, the user).
+// Every version: pause / play (his video + his voice), mute / unmute (his voice), hide (tucks into a tab on the right
+// edge; tap it to bring him back) and close (gone; a small "Rohit" chip at the edge brings him back). No tick: a step
+// being done is the page's job, not his. The state carries across the KYC pages (module memory, until a reload).
+// L3 tokens and icons only (it sits on the live KYC pages, but it is our component).
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent, type ReactNode } from 'react'
+import { Button } from '@l3/components/Button'
+import { BottomSheet, BottomSheetHeader } from '@l3/components/BottomSheet'
+import { Icon } from '@l3/components/Icon'
+import { msClose, msChevronLeft, msChevronRight, msHelp, msSupportAgent, msPlayCircle, msPause, msPlayArrow, msVerifiedFill, msVolumeOff, msVolumeUp } from '@l3/icons/material'
+import { t } from '../copy'
+import { guide, type GuideStyle } from './data'
+import { GuideClip, holdVoice, setVoiceMuted } from './Voice'
+import styles from './GuidePlus.module.css'
+
+export type PlusStyle = Extract<GuideStyle, 'card2' | 'circle2' | 'pill' | 'edge' | 'bubble' | 'help'>
+export const PLUS_STYLES: readonly PlusStyle[] = ['card2', 'circle2', 'pill', 'edge', 'bubble', 'help']
+export const isPlus = (s: GuideStyle): s is PlusStyle => (PLUS_STYLES as readonly string[]).includes(s)
+
+// ── Shared state: where he is (out, tucked at the edge, closed), paused, muted — kept across pages. ──
+type Place = 'out' | 'tucked' | 'closed'
+let state = { place: 'out' as Place, paused: false, muted: false }
+const subs = new Set<() => void>()
+const set = (next: Partial<typeof state>) => { state = { ...state, ...next }; subs.forEach((f) => f()) }
+const useGuideState = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => state)
+
+type Props = {
+  style: PlusStyle
+  say?: ReactNode
+  actions?: ReactNode
+  /** He has a line on this page (and hasn't finished it). */
+  talking: boolean
+  /** Tap on his video while he's quiet: the help flow. */
+  onTap?: () => void
+  /** Laid out but invisible (the pitch video shrinks into his spot). */
+  ghost?: boolean
+  bottom: number
+  /** The drag (shared with Card / Circle): position + handlers for the floating part. */
+  drag: { at: { x: number; y: number }; dragging: boolean; reset: () => void; moved: () => boolean; handlers: { onPointerUp: (e: PointerEvent<HTMLDivElement>) => void } & Record<string, unknown> }
+}
+
+export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, drag }: Props) {
+  const s = useGuideState()
+  // Edge tab: out only while he speaks (then back to the edge), unless the user tucked or closed him.
+  const [edgeOut, setEdgeOut] = useState(talking)
+  useEffect(() => { setEdgeOut(talking) }, [talking])
+
+  // Pause / play: his voice; his video is the shared GuideClip, which moves only while he talks (stops with his voice).
+  const togglePause = () => { if (drag.moved()) return; const p = !s.paused; holdVoice(p); set({ paused: p }) }
+  const toggleMute = () => { const m = !s.muted; setVoiceMuted(m); set({ muted: m }) }
+  const tuck = () => (style === 'edge' ? setEdgeOut(false) : set({ place: 'tucked' }))
+  const closeGuide = () => { holdVoice(true); set({ place: 'closed', paused: true }) }
+  const close = closeGuide
+  // Bubble · drag to close: is the dragged circle over the close target?
+  const dockRef = useRef<HTMLDivElement>(null)
+  const target = useRef<HTMLSpanElement>(null)
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    if (style !== 'bubble' || !drag.dragging) { setNear(false); return }
+    const c = dockRef.current?.querySelector('[data-guide-target]')?.getBoundingClientRect()
+    const z = target.current?.getBoundingClientRect()
+    if (!c || !z) return
+    const d = Math.hypot(c.left + c.width / 2 - (z.left + z.width / 2), c.top + c.height / 2 - (z.top + z.height / 2))
+    setNear(d < z.width * 1.2)
+  }, [style, drag.dragging, drag.at.x, drag.at.y])
+  const bringBack = () => { holdVoice(false); set({ place: 'out', paused: false }); if (style === 'edge') setEdgeOut(true) }
+
+  const name = guide.name
+  const controls = (
+    <div className={styles.controls} data-no-drag="">
+      <button type="button" className={styles.ctl} onClick={togglePause} aria-label={s.paused ? t('v2.plus.play', { name }) : t('v2.plus.pause', { name })}>
+        <Icon icon={s.paused ? msPlayArrow : msPause} size={20} />
+      </button>
+      <button type="button" className={styles.ctl} onClick={toggleMute} aria-pressed={s.muted} aria-label={s.muted ? t('v2.plus.unmute') : t('v2.plus.mute')}>
+        <Icon icon={s.muted ? msVolumeOff : msVolumeUp} size={20} />
+      </button>
+      {style !== 'help' && (
+        <button type="button" className={styles.ctl} onClick={tuck} aria-label={t('v2.plus.hide', { name })}>
+          <Icon icon={msChevronRight} size={20} />
+        </button>
+      )}
+      <button type="button" className={styles.ctl} onClick={close} aria-label={t('v2.plus.close', { name })}>
+        <Icon icon={msClose} size={20} />
+      </button>
+    </div>
+  )
+  // Every version can be dismissed in every state (17 Dec, the user): while he's quiet the controls are folded away, so
+  // a small × sits on his tile's top-right corner.
+  const dismiss = (
+    <button type="button" className={styles.dismiss} data-no-drag="" onClick={close} aria-label={t('v2.plus.close', { name })}>
+      <Icon icon={msClose} size={12} />
+    </button>
+  )
+  const who = (
+    <span className={styles.who}>
+      <span className={styles.name}>{name}</span>
+      <span className={styles.cred}><Icon icon={msVerifiedFill} size={12} className={styles.tick} />{guide.badge}</span>
+    </span>
+  )
+  const tile = (size: 'md' | 'sm' | 'round') => (
+    <button type="button" data-guide-target="" className={styles.tile} data-size={size} data-paused={s.paused || undefined}
+      onClick={talking || size === 'round' ? togglePause : () => { if (!drag.moved()) onTap?.() }}
+      aria-label={talking || size === 'round' ? (s.paused ? t('v2.plus.play', { name }) : t('v2.plus.pause', { name })) : t('v2.bubble.label', { name })}>
+      <GuideClip className={styles.video} />
+      {s.paused && <span className={styles.pausedMark} aria-hidden><Icon icon={msPlayArrow} size={size === 'sm' ? 16 : 20} /></span>}
+      {/* Alone (quiet), the tile carries his first name, so you always know who it is. */}
+      {size === 'sm' && <span className={styles.tileName} aria-hidden>{guide.first}</span>}
+    </button>
+  )
+
+  // Help in header: the "Help ?" button sits on the page's header, at its right, centred on it (measured: every KYC page
+  // draws its own header). Its sheet offers his video help back, or a person.
+  const helpBtn = useRef<HTMLSpanElement>(null)
+  const [helpTop, setHelpTop] = useState<number | null>(null)
+  const [helpOpen, setHelpOpen] = useState(false)
+  // The L3 sheet opens over the KYC page (its LivePage), not the whole preview.
+  const [sheetIn, setSheetIn] = useState<HTMLElement | null>(null)
+  const helpHeading = useId()
+  // Circle · refined, closed (17 Dec, the user): he goes up into the header, his face at its right, in the same spot.
+  const inHeader = style === 'help' || (style === 'circle2' && s.place === 'closed')
+  useLayoutEffect(() => {
+    if (!inHeader || ghost) return
+    const el = helpBtn.current
+    const page = el?.offsetParent as HTMLElement | null
+    const header = page?.querySelector('header')
+    if (!el || !page || !header) return
+    const pr = page.getBoundingClientRect(), hr = header.getBoundingClientRect()
+    const k = pr.width / (page.offsetWidth || 1) || 1
+    setHelpTop((hr.bottom - pr.top) / k - (hr.height / k) / 2 - el.offsetHeight / 2)
+  }, [inHeader, ghost])
+  const helpUi = style === 'help' && !ghost && (
+    <>
+      <span ref={helpBtn} className={styles.helpBtn} style={{ top: helpTop ?? undefined, visibility: helpTop === null ? 'hidden' : undefined }}>
+        <Button size="sm" variant="tertiary" iconLeft={<Icon icon={msHelp} />} onClick={() => { setSheetIn(helpBtn.current?.offsetParent as HTMLElement | null); setHelpOpen(true) }}>{t('v2.plus.help')}</Button>
+      </span>
+      {/* The L3 bottom sheet (17 Dec, the user: "follow our bottom sheet component"): BottomSheetHeader with its
+          separator, closed by the backdrop or a drag down. */}
+      <BottomSheet open={helpOpen} onClose={() => setHelpOpen(false)} container={sheetIn} aria-labelledby={helpHeading}
+        header={<BottomSheetHeader headingId={helpHeading} heading={t('v2.plus.helpTitle')} />}>
+          <div className={styles.helpSheet}>
+            <button type="button" className={styles.helpRow} onClick={() => { setHelpOpen(false); bringBack() }}>
+              <span className={styles.helpIcon}><img src={guide.photo} alt="" draggable={false} /><Icon icon={msPlayCircle} size={16} className={styles.helpPlay} /></span>
+              <span className={styles.helpText}><span className={styles.helpLabel}>{t('v2.plus.videoHelp')}</span><span className={styles.helpSub}>{t('v2.plus.videoHelpSub', { name: guide.first })}</span></span>
+              <Icon icon={msChevronRight} size={20} className={styles.helpChevron} />
+            </button>
+            <button type="button" className={styles.helpRow} onClick={() => { setHelpOpen(false); onTap?.() }}>
+              <span className={styles.helpIcon} data-agent=""><Icon icon={msSupportAgent} size={24} /></span>
+              <span className={styles.helpText}><span className={styles.helpLabel}>{t('v2.plus.support')}</span><span className={styles.helpSub}>{t('v2.plus.supportSub')}</span></span>
+              <Icon icon={msChevronRight} size={20} className={styles.helpChevron} />
+            </button>
+          </div>
+      </BottomSheet>
+    </>
+  )
+
+  // Closed: a small chip at the right edge brings him back (Help in header: nothing — the header's Help does). Tucked: a
+  // tab with his face, half off the edge.
+  if (!ghost && s.place === 'closed' && style === 'help') return <>{helpUi}</>
+  // Circle · refined: closing sends him to the header's right as a small round face; a tap brings him back.
+  if (!ghost && s.place === 'closed' && style === 'circle2') {
+    return (
+      <span ref={helpBtn} className={styles.helpBtn} style={{ top: helpTop ?? undefined, visibility: helpTop === null ? 'hidden' : undefined }}>
+        <button type="button" className={styles.headFace} onClick={bringBack} aria-label={t('v2.plus.show', { name })}>
+          <GuideClip className={styles.video} />
+        </button>
+      </span>
+    )
+  }
+  if (!ghost && s.place === 'closed') {
+    return (
+      <button type="button" className={styles.reopen} style={{ bottom }} onClick={bringBack} aria-label={t('v2.plus.show', { name })}>
+        <img className={styles.reopenFace} src={guide.photo} alt="" draggable={false} />
+        <span>{guide.first}</span>
+      </button>
+    )
+  }
+  const tucked = !ghost && (s.place === 'tucked' || (style === 'edge' && !edgeOut))
+  if (tucked) {
+    return (
+      <button type="button" className={styles.tab} style={{ bottom }} onClick={bringBack} aria-label={t('v2.plus.show', { name })} data-speaking={(talking && !s.paused) || undefined}>
+        <Icon icon={msChevronLeft} size={16} className={styles.tabChevron} />
+        <img className={styles.tabFace} src={guide.photo} alt="" draggable={false} />
+        <span className={styles.tabName}>{guide.first}</span>
+      </button>
+    )
+  }
+
+  // Every version drags anywhere (17 Dec). Bubble: dropped on the close target at the bottom, he closes.
+  const dockStyle = { bottom, transform: `translate(${drag.at.x}px, ${drag.at.y}px)` }
+  const onUp = (e: PointerEvent<HTMLDivElement>) => {
+    const shut = style === 'bubble' && near
+    drag.handlers.onPointerUp(e)
+    if (shut) { drag.reset(); setNear(false); closeGuide() }
+  }
+  const dragHandlers = ghost ? {} : { ...drag.handlers, onPointerUp: onUp, onPointerCancel: onUp }
+  return (
+    <>
+    {style === 'bubble' && drag.dragging && (
+      <div className={styles.dropZone} aria-hidden>
+        <span ref={target} className={styles.dropTarget} data-near={near || undefined}><Icon icon={msClose} size={24} /></span>
+      </div>
+    )}
+    <div ref={dockRef} className={styles.dock} data-ghost={ghost || undefined} data-style={style} aria-hidden={ghost || undefined} style={dockStyle} {...dragHandlers}>
+      {(style === 'card2' || style === 'help') && (talking || ghost ? (
+        <div className={styles.card} role="status">
+          <div className={styles.cardHead}>{tile('md')}{who}{controls}</div>
+          <p className={styles.line}>{say}</p>
+          {actions && <div className={styles.actions} data-no-drag="">{actions}</div>}
+        </div>
+      ) : <span className={styles.restHolder}>{tile('sm')}{dismiss}</span>)}
+
+      {style === 'circle2' && (
+        <div className={styles.circleCol}>
+          {(talking || ghost) && (
+            <div className={styles.bubble} role="status">
+              {who}
+              <p className={styles.line}>{say}</p>
+              {actions && <div className={styles.actions} data-no-drag="">{actions}</div>}
+              {controls}
+            </div>
+          )}
+          <div className={styles.circleHolder}>
+            {tile('round')}
+            <span className={styles.circleName} aria-hidden>{guide.first}</span>
+            {!(talking || ghost) && dismiss}
+            {/* Hide: a small chevron on the circle's left — he slides away to the right edge (17 Dec, the user). */}
+            <button type="button" className={styles.circleHide} data-no-drag="" onClick={tuck} aria-label={t('v2.plus.hide', { name })}>
+              <Icon icon={msChevronRight} size={16} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {style === 'pill' && (
+        <div className={styles.pillCol}>
+          {(talking || ghost) && (
+            <div className={styles.pillLine} role="status">
+              <p className={styles.line}>{say}</p>
+              {actions && <div className={styles.actions} data-no-drag="">{actions}</div>}
+            </div>
+          )}
+          <div className={styles.pill}>
+            {tile('round')}
+            <span className={styles.who}>
+              <span className={styles.name}>{name}</span>
+              <span className={styles.status}>
+                {s.paused ? t('v2.plus.paused') : talking ? <><span className={styles.eq} aria-hidden><i /><i /><i /></span>{t('v2.plus.speaking')}</> : guide.badge}
+              </span>
+            </span>
+            {controls}
+          </div>
+        </div>
+      )}
+
+      {style === 'edge' && (
+        <div className={styles.edgeCard} role="status">
+          <div className={styles.cardHead}>{tile('md')}{who}{controls}</div>
+          {say && <p className={styles.line}>{say}</p>}
+          {actions && <div className={styles.actions} data-no-drag="">{actions}</div>}
+        </div>
+      )}
+
+      {style === 'bubble' && (
+        <div className={styles.circleCol}>
+          {(talking || ghost) && !drag.dragging && (
+            <div className={styles.bubble} role="status">
+              {who}
+              <p className={styles.line}>{say}</p>
+              {actions && <div className={styles.actions} data-no-drag="">{actions}</div>}
+              {controls}
+            </div>
+          )}
+          <div className={styles.circleHolder} data-dragging={drag.dragging || undefined}>
+            {tile('round')}
+            <span className={styles.circleName} aria-hidden>{guide.first}</span>
+            {!(talking || ghost) && !drag.dragging && dismiss}
+          </div>
+        </div>
+      )}
+    </div>
+    {helpUi}
+    </>
+  )
 }
 ```
 
@@ -14238,6 +14983,8 @@ export const useVoiceTalking = () =>
   useSyncExternalStore((f) => { listeners.add(f); return () => { listeners.delete(f) } }, () => talking)
 /** Plays the line again with no sound (Off or blocked): the same length, a timer. */
 let replay: (() => void) | null = null
+/** Paused by the user in the refined guide versions (16 Dec): a new line waits instead of playing. */
+let held = false
 
 /**
  * One of his lines, by its copy key ('v2.say.pan'): renders the caption in the picked language and plays its clip
@@ -14268,6 +15015,7 @@ export function Say({ k, vars }: { k: string; vars?: Record<string, string | num
     }
     playing?.pause()
     const audio = new Audio(url)
+    audio.muted = muted
     playing = audio
     replay = null
     audio.muted = muted
@@ -14277,7 +15025,8 @@ export function Say({ k, vars }: { k: string; vars?: Record<string, string | num
     audio.addEventListener('pause', off)
     audio.addEventListener('ended', off)
     // Browsers block sound before the first tap on the page; the caption still shows and he talks for the clip's length.
-    audio.play().catch(() => {
+    // Held (paused by the user in a refined version): the line waits.
+    if (!held) audio.play().catch(() => {
       const go = () => { if (playing === audio && audio.paused) silent(audio.duration * 1000) }
       if (audio.readyState >= 1) go()
       else audio.addEventListener('loadedmetadata', go, { once: true })
@@ -14314,6 +15063,8 @@ export function GuideClip({ className }: { className?: string }) {
 }
 export function setVoiceMuted(value: boolean) { muted = value; if (playing) playing.muted = value }
 export const voiceMuted = () => muted
+/** Pause him until played again: the line playing stops, and a new one waits (refined guide versions). */
+export function holdVoice(on: boolean) { held = on; if (on) pauseVoice(); else resumeVoice() }
 ```
 
 ### `src/flows/kyc-live/v2/Waiting.module.css`
@@ -14439,7 +15190,9 @@ export const GUIDE_STYLE_OPTION = 'guideStyle'
 export const GUIDE_CIRCLE_OPTION = 'guideCircle'
 /** Flow setting "Transcript" (16 Dec, the user): Hide drops his line's bubble; his voice, the video and any buttons stay. */
 export const GUIDE_TRANSCRIPT_OPTION = 'guideTranscript'
-export type GuideStyle = 'card' | 'circle' | 'rect'
+/** card / circle / rect: the first versions; card2 · circle2 · pill · edge · bubble: refined versions with pause,
+ *  mute, hide and close (GuidePlus.tsx, 16 Dec). */
+export type GuideStyle = 'card' | 'circle' | 'rect' | 'card2' | 'circle2' | 'pill' | 'edge' | 'bubble' | 'help'
 export const GUIDE_CIRCLE_SIZES = ['64', '80', '96', '120'] as const
 ```
 
@@ -25366,8 +26119,12 @@ export const PRESENT = PRESENTED[0] ?? null
  * A one-flow link: `?only=<flow>` (e.g. `?only=fno`) shows just that flow — the list holds only its screens, and a tap
  * that would leave it (a navbar tab of another flow, a link elsewhere) lands on the flow's first screen instead. For
  * sharing one flow with someone who shouldn't wander into the rest of the prototype. Every other link setting still works.
+ * Several flows that play as one journey: `?only=login-live,kyc-live` (comma-separated, in any order; the first is
+ * where the link starts when it names no screen).
  */
 export const ONLY = linkParams.get('only') || null
+/** The flow ids of an `?only=` link (empty when there is none). */
+export const ONLY_FLOWS = ONLY ? ONLY.split(',').map((s) => s.trim()).filter(Boolean) : []
 /** Whether a setting belongs on a presentation link: only the presented one (a setting it depends on — e.g. the
  * version under `?present=fno.timelineOption` — is set with `o=` and stays as set). */
 export function presentIncludes(flow: string, option: { id: string }) {
