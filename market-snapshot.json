@@ -1,6 +1,6 @@
 {
  "source": "Yahoo Finance (public chart + search endpoints)",
- "fetchedAt": "2026-12-18T10:25:55.397Z",
+ "fetchedAt": "2026-12-18T16:05:16.846Z",
  "symbols": [
   "ADANIENT",
   "ADANIGREEN",
@@ -7988,7 +7988,7 @@
    "dayHigh": 1325.4,
    "dayLow": 1307.1,
    "high52": 1370,
-   "low52": 1073.2,
+   "low52": 1075.7,
    "volume": 2048273,
    "longName": "JSW Steel Limited",
    "closes": [
@@ -11684,7 +11684,7 @@
    "dayHigh": 20035,
    "dayLow": 19650,
    "high52": 22700,
-   "low52": 11646,
+   "low52": 11723,
    "volume": 110000,
    "longName": "Solar Industries India Limited",
    "closes": [
