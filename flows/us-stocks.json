@@ -190,6 +190,8 @@
     "src/flows/us-stocks/screens/entry/portfolio/PortfolioPage.tsx",
     "src/flows/us-stocks/screens/entry/portfolio/PositionsTab.tsx",
     "src/flows/us-stocks/screens/entry/portfolioData.ts",
+    "src/flows/us-stocks/screens/entry/sheets/MfOrderSheet.module.css",
+    "src/flows/us-stocks/screens/entry/sheets/MfOrderSheet.tsx",
     "src/flows/us-stocks/screens/entry/sheets/MtfBreakupSheet.module.css",
     "src/flows/us-stocks/screens/entry/sheets/MtfBreakupSheet.tsx",
     "src/flows/us-stocks/screens/entry/sheets/SortSheet.module.css",

@@ -905,6 +905,7 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 - 2026-11-19 — TP/SL sheet B: both legs open switched off the first time (A's start values come in when one is turned on). The Switch's tap area is the right half of the head row when on and the whole row when off. Leg cards are surface/primary with a border/intense edge (so they show on the sheet in dark). Every change animates: a leg's rows and Limit at slide open and closed (the 0fr ⇄ 1fr collapse), the Switch is one element so its knob slides, and Market ⇄ Limit, the trailing %, Clear and the Est. ⇄ error line fade in.
 - 16 Dec: Every wallet state and wallet sheet (US and INR tabs) is one page (group wallet): sheets open over the wallet instead of pushing. The V1 order pad's error grows into place (shared Reveal).
 - 16 Dec: INR wallet: the server notice moves from above Deposit / Withdraw to under the tabs, above the balance card (16 from both). The pending / failed status bar above the dock fades from its tint into surface/default, with no line between them. The Wallet notice setting also floats on us-stocks-121.
+- 18 Dec: Mutual Fund home (us-stocks-07): prod's "1 order in progress · Total ₹100 · View" card (OrderProgressSection), now a card ListCell under the shortcuts. View opens the MF order details sheet (prod's MfOrderDetailsBottomSheet) as an L3 BottomSheet: the fund logo (Avatar 48) beside its name (Heading 16, wraps), In progress (processing) and One time tags, Amount, and Order status as L3 Steps (Order created, Payment success, Units allocation pending = current). An OK button in the L3 dock closes it (prod has none while an order is in progress). The content uses the L3 sheet's own content slot (16 sides, 24 above the dock). Prod goes through MF Orders (Open / History) first; the prototype has no MF Orders page yet, so View opens the sheet directly. L3 wins on the pending step: L3 Steps' current dot replaces prod's orange one. Amount (and Reason) sit in an L3 card KeyValueList. A prototype setting, MF order state (floats on us-stocks-07), shows each state prod has: In progress; Completed (all steps done); Failed (a Reason row, a red step, Contact support (email) beside OK); Failed · refunded (reversed: Reason, no Contact support); Withdrawal (the AMC's 2–3 working days note as an inline L3 note). Reasons and dates are sample data; prod's come from the server.
 
 
 ## Source — this flow
@@ -23123,6 +23124,15 @@ export function UsMainNav({ value }: { value: Section }) {
   "mf.us.soon": "COMING SOON",
   "mf.us.soonHeadline": "US Stocks, coming soon",
   "mf.us.soonSub": "Buy Apple, NVIDIA & more from India",
+  "mf.orders.inProgress": "{count} order in progress",
+  "mf.orders.total": "Total {amount}",
+  "mf.orders.view": "View",
+  "mf.order.amount": "Amount",
+  "mf.order.status": "Order status",
+  "mf.order.ok": "OK",
+  "mf.order.reason": "Reason",
+  "mf.order.support": "Contact support",
+  "mf.order.withdrawalNote": "The AMC transfers the withdrawal amount straight to your bank account in 2–3 working days.",
   "mf.us.closed": "CLOSED",
   "mf.us.closedHeadline": "Opens at 8:00 PM IST",
   "mf.us.holidayHeadline": "Closed today · US holiday",
@@ -23260,6 +23270,7 @@ import { tradeIds } from './screens/trade/ids'
 import { useIndianPad } from './screens/trade/indianPad'
 import { registerOrderPadScreens, useShownOnPadIn } from '../../shared/padMarket'
 import { IN_DETAILS_STATES } from './screens/orders/indianOrders'
+import { MF_ORDER_STATES } from './screens/entry/sheets/MfOrderSheet'
 
 /** The preview screens that are order pads (Buy / Sell, every type and state): where the pad switch floats. */
 const ORDER_PAD_SCREEN_IDS = registry.filter((s) => s.figma in orderPads).map((s) => s.id)
@@ -23509,6 +23520,17 @@ export const usStocks: Flow = {
       floatOn: ['us-stocks-105'],
       floatPicker: 'dropdown',
     },
+    // MF order details sheet in each state prod has (18 Dec, the user): View on MF home's "order in progress" card.
+    {
+      id: 'mfOrderState',
+      group: 'Orders',
+      label: 'MF order state',
+      picker: 'dropdown',
+      values: MF_ORDER_STATES,
+      default: 'pending',
+      floatOn: ['us-stocks-07'],
+      floatPicker: 'dropdown',
+    },
     // The processing screen's loader (19 Nov, from Minted): glass ring (default) or Minted's other processing animations.
     {
       id: 'procAnim',
@@ -23736,7 +23758,7 @@ export const registry: UsScreenEntry[] = [
   { figma: '9001:30', tab: 'portfolio', id: 'us-stocks-77', hidden: true, badge: 'new', badgeNote: "Not in Figma: where Home's US holdings card goes", section: 'entry', name: "Portfolio · Holdings · US", note: "Home's US holdings card opens Portfolio on Holdings with the US Stocks P&L card upfront and the US Stocks tab picked (the same page as the Portfolio tab, opened on its US side)." },
   { figma: '9001:31', tab: 'portfolio', id: 'us-stocks-91', badge: 'new', badgeNote: "Orders · US, from the F&O Positions & orders design", section: 'entry', name: "Portfolio · Orders · US", note: "Portfolio on its Orders tab, USD side: Open (n) / History (n), the All orders / Stocks / ETFs picker and Filters. A card opens Order Details (us-stocks-79), whose back returns here." },
   { figma: '9001:32', tab: 'portfolio', id: 'us-stocks-92', badge: 'new', badgeNote: "Positions: F&O only, no Indian / US tabs", section: 'entry', name: "Portfolio · Positions", note: "Portfolio on Positions. Positions are F&O only (Indian), so there are no Indian / US tabs: market indices, Your positions and its empty state; Explore F&O opens the F&O tab (fno-01). Position Details (us-stocks-80) is no longer reached from here." },
-  { figma: '5796:88163', tab: 'mutualFund', id: 'us-stocks-07', section: 'entry', name: "E5 · Mutual Fund home · US banner", note: "Mutual Fund home with a US Stocks on Lemonn banner." },
+  { figma: '5796:88163', tab: 'mutualFund', id: 'us-stocks-07', section: 'entry', name: "E5 · Mutual Fund home · US banner", note: "Mutual Fund home with a US Stocks on Lemonn banner. Prod's \"1 order in progress · View\" card opens the MF order details sheet (fund, In progress / One time, Amount, Order status: Units allocation pending)." },
   { figma: '5826:93627', id: 'us-stocks-13', badge: 'changed', badgeNote: "Follows the user status in the prototype settings", section: 'ftux', name: "S03 · Stock page", note: "The US stock page in the user status picked in the prototype settings (User status): KYC pending → Complete KYC (as us-stocks-74); not activated, under review or failed → Activate US Stocks in place of Buy / Sell; activated → Buy / Sell (us-stocks-31), with Your Holdings when the user holds NVDA (us-stocks-32). Home, Search and Market open this page." },
   { figma: '9001:10', id: 'us-stocks-74', hidden: true, badge: 'new', badgeNote: "Not in Jojo's Figma: a user whose Lemonn KYC isn't done", section: 'ftux', name: "Stock page · KYC not done", note: "Stock page for a user whose Lemonn (Indian) KYC isn't complete: US Stocks can't be activated yet, so the button is Complete KYC (→ the KYC flow, kyc-01) in place of Activate. Back → the US tab with the KYC card (stocks-21)." },
   { figma: '9001:60', id: 'us-stocks-94', over: 'us-stocks-13', badge: 'new', badgeNote: "Not in Figma: replaces the risk disclosure sheet", section: 'ftux', name: "Activate · Declarations", note: "Activate US Stocks, step 1 of 2, as a bottom sheet over the screen the user tapped Activate on (Home, a stock page, the wallet …): four statements as a plain list, each one row with a chevron that opens its document (Form W-8BEN, FATCA declaration, Risk Disclosure, ViewTrade terms); no checkbox per row. One \"I agree to all of the above\" checkbox above the button; Agree and continue looks disabled until it's ticked, and a tap on it before then shakes the agree row. \"Opened by ViewTrade IFSC · IFSCA regulated\" under the button → the bank sheet (us-stocks-95). Closing it goes back to the stock page. Every Activate US Stocks / Retry in the app comes here." },
@@ -29207,6 +29229,11 @@ import { Card } from '@l3/components/Card'
 import { Icon } from '@l3/components/Icon'
 import { Tabs } from '@l3/components/Tabs'
 import { Tag } from '@l3/components/Tag'
+import { Button } from '@l3/components/Button'
+import { ListCell } from '@l3/components/ListCell'
+import { formatInr } from '../../../../shared/money'
+import { MF_ORDERS, MfOrderSheet, type MfOrderState } from './sheets/MfOrderSheet'
+import { useFlowOption } from '../../../../shared/prototype'
 import { FloatingNav, FloatingNavIcon, useBottomNavVariant, useColourNavIcons, useFloatingNav } from '../../../../shared/ui/FloatingNav'
 import { InlineSvg } from '../../components/InlineSvg'
 import { Phone } from '../../components/Phone'
@@ -29299,6 +29326,11 @@ export function MutualFundHomeScreen() {
   const floatingNav = useFloatingNav() && !colourNav
   const [popular, setPopular] = useState('high')
   const [explore, setExplore] = useState('equity')
+  // Prod's "n orders in progress · View" nudge (OrderProgressSection) → the order's details sheet (18 Dec, the user).
+  // Prod opens MF Orders first; the prototype has no MF Orders page, so with its one pending order View opens the sheet.
+  const [orderOpen, setOrderOpen] = useState(false)
+  // Prototype setting "MF order state": which order View opens (in progress, completed, failed, refunded, withdrawal).
+  const order = MF_ORDERS[useFlowOption('us-stocks', 'mfOrderState', 'pending') as MfOrderState] ?? MF_ORDERS.pending
   const { go } = useUsNav()
   const journey = useUsJourney()
   const usActive = journey === 'activated' || journey === 'onTheWay' || journey === 'ready' || journey === 'holding'
@@ -29354,6 +29386,12 @@ export function MutualFundHomeScreen() {
           />
         </div>
         <div className={styles.content}>
+          <ListCell
+            variant="card"
+            label={t('mf.orders.inProgress', { count: 1 })}
+            description={t('mf.orders.total', { amount: formatInr(order.amount) })}
+            trailing={<Button size="sm" variant="secondary" onClick={() => setOrderOpen(true)}>{t('mf.orders.view')}</Button>}
+          />
           {/* The US markets banner, shared with the F&O home (1 Dec, user: use it here in place of the mascot one). → US Stocks home, US tab. */}
           <UsBanner copy={usBannerCopy()} inset={false} onOpen={() => go(US_HOME)} />
 
@@ -29496,6 +29534,7 @@ export function MutualFundHomeScreen() {
           </section>
         </div>
       </div>
+      <MfOrderSheet order={order} open={orderOpen} onClose={() => setOrderOpen(false)} />
     </Phone>
   )
 }
@@ -32573,6 +32612,190 @@ export function usHoldingNow(): { holding: Holding; summary: HoldingsSummary } {
     },
     summary: { pnl: formatUsd(returns, { sign: true }), pct: `${Math.abs(pct).toFixed(2)}%`, up, invested: formatUsd(invested), current: formatUsd(current) },
   }
+}
+```
+
+### `src/flows/us-stocks/screens/entry/sheets/MfOrderSheet.module.css`
+
+```css
+/* The fund name beside its logo: L3 Heading 16, content/primary, wraps (prod shows it over two lines). */
+.fund {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font: var(--l3-text-heading-16);
+  color: var(--l3-content-primary);
+}
+
+/* No header: 16 (the L3 content slot) + 8 = 24 from the sheet's top edge, as the 24 above the dock. */
+.body {
+  padding-top: var(--l3-spacing-08);
+}
+```
+
+### `src/flows/us-stocks/screens/entry/sheets/MfOrderSheet.tsx`
+
+```tsx
+// MF order details (18 Dec, the user: "we missed this case, if order is pending then we show a bottom sheet").
+// Prod: MfOrderDetailsBottomSheet (lib/features/mf/mf_orders/presentation/widgets/), opened from an MF order card. It
+// shows the fund (logo + name), the server's chips (status + order type), Amount, a failure reason when the order
+// failed, and the server's steps as a timeline. Here in L3 (an L3 BottomSheet): the fund name (Heading 16, wraps) beside its Avatar, the chips as
+// tertiary Tags (status in `processing`, as the Indian order cards' Open), Amount in a KeyValueList, and the steps as L3 Steps under "Order status". An OK dock closes it (18 Dec, the user;
+// prod has no button while an order is in progress, only Contact support once it failed).
+import { Avatar } from '@l3/components/Avatar'
+import { KeyValueList, KeyValueRow } from '@l3/components/KeyValueList'
+import { BottomSheet } from '@l3/components/BottomSheet'
+import { Button } from '@l3/components/Button'
+import { ButtonGroup } from '@l3/components/ButtonGroup'
+import { SectionHeader } from '@l3/components/SectionHeader'
+import { Stack } from '@l3/components/Stack'
+import { Steps, type StepItem } from '@l3/components/Steps'
+import { Tag, type TagColor } from '@l3/components/Tag'
+import { Aerobar } from '@l3/components/Aerobar'
+import { getCompany } from '../../../../../shared/data/companies'
+import { formatInr } from '../../../../../shared/money'
+import { emailSupport } from '../../../../../shared/support'
+import { useSheetLayer } from '../../../components/Phone'
+import styles from './MfOrderSheet.module.css'
+import { t } from '../copy'
+
+/** The sheet's states (prototype setting "MF order state", on MF home). Prod branches on three things only:
+ * FAILED (a Reason row + Contact support), reversed (no Contact support) and a withdrawal (the AMC note). */
+export type MfOrderState = 'pending' | 'completed' | 'failed' | 'refunded' | 'withdrawal'
+
+export const MF_ORDER_STATES: { value: MfOrderState; label: string }[] = [
+  { value: 'pending', label: 'In progress' },
+  { value: 'completed', label: 'Completed' },
+  { value: 'failed', label: 'Failed' },
+  { value: 'refunded', label: 'Failed · refunded' },
+  { value: 'withdrawal', label: 'Withdrawal' },
+]
+
+/** One MF order as the order-detail API returns it (cardTitle, chips, amount, failure_reason, steps, reversed,
+ * showBottomInfo). The chips and steps are the server's; the sheet draws what it gets. */
+export type MfOrder = {
+  fund: string
+  /** The AMC's logo (the API's logoURL). */
+  logo?: string
+  amount: number
+  /** The server's chips: status first, then the order type. */
+  tags: { label: string; color: TagColor }[]
+  /** failure_reason: a FAILED order only. */
+  reason?: string
+  /** FAILED and not reversed: Contact support. */
+  support?: boolean
+  /** showBottomInfo: a withdrawal, where the AMC pays the bank directly. */
+  withdrawalNote?: boolean
+  steps: StepItem[]
+}
+
+const FUND = { fund: 'HDFC Pharma and Healthcare Fund Direct Growth', logo: getCompany('HDFCBANK')?.logoUrl }
+const ONE_TIME = { label: 'One time', color: 'neutral' as const }
+
+/** Sample orders, one per state (sample dates and reasons; prod's come from the server). */
+export const MF_ORDERS: Record<MfOrderState, MfOrder> = {
+  // A one-time ₹100 buy, paid, waiting for the AMC to allot units.
+  pending: {
+    ...FUND,
+    amount: 100,
+    tags: [{ label: 'In progress', color: 'processing' }, ONE_TIME],
+    steps: [
+      { label: 'Order created', description: '16 Dec 2026', state: 'done' },
+      { label: 'Payment success', description: '16 Dec 2026, 5:41 PM', state: 'done' },
+      { label: 'Units allocation pending', description: 'Expected by 18 Dec 2026', state: 'current' },
+    ],
+  },
+  completed: {
+    ...FUND,
+    amount: 100,
+    tags: [{ label: 'Completed', color: 'discover' }, ONE_TIME],
+    steps: [
+      { label: 'Order created', description: '16 Dec 2026', state: 'done' },
+      { label: 'Payment success', description: '16 Dec 2026, 5:41 PM', state: 'done' },
+      { label: 'Units allocated', description: '18 Dec 2026 · 3.214 units at ₹31.11', state: 'done' },
+    ],
+  },
+  failed: {
+    ...FUND,
+    amount: 100,
+    tags: [{ label: 'Failed', color: 'error' }, ONE_TIME],
+    reason: 'Payment declined by bank',
+    support: true,
+    steps: [
+      { label: 'Order created', description: '16 Dec 2026', state: 'done' },
+      { label: 'Payment failed', description: '16 Dec 2026, 5:41 PM', state: 'failed' },
+    ],
+  },
+  refunded: {
+    ...FUND,
+    amount: 100,
+    tags: [{ label: 'Failed', color: 'error' }, ONE_TIME],
+    reason: 'Rejected by the AMC',
+    steps: [
+      { label: 'Order created', description: '16 Dec 2026', state: 'done' },
+      { label: 'Payment success', description: '16 Dec 2026, 5:41 PM', state: 'done' },
+      { label: 'Order failed', description: '17 Dec 2026', state: 'failed' },
+      { label: 'Amount refunded', description: '18 Dec 2026 · to HDFC Bank ••4521', state: 'done' },
+    ],
+  },
+  withdrawal: {
+    ...FUND,
+    amount: 2450,
+    tags: [{ label: 'In progress', color: 'processing' }, { label: 'Withdraw', color: 'neutral' }],
+    withdrawalNote: true,
+    steps: [
+      { label: 'Withdrawal requested', description: '16 Dec 2026, 11:20 AM', state: 'done' },
+      { label: 'Units redeemed', description: '17 Dec 2026', state: 'done' },
+      { label: 'Amount transfer pending', description: 'Expected by 19 Dec 2026', state: 'current' },
+    ],
+  },
+}
+
+/** Over MF home, in the phone's sheet layer (above the navbar); `open` false plays L3's exit. */
+export function MfOrderSheet({ order, open, onClose }: { order: MfOrder; open: boolean; onClose: () => void }) {
+  const layer = useSheetLayer()
+  return (
+    <BottomSheet
+      open={open}
+      onClose={onClose}
+      container={layer}
+      aria-label={order.fund}
+      // OK closes it (18 Dec, the user); one button, so the L3 dock as prod's other info sheets end.
+      footer={
+        // Failed and not refunded: prod's Contact support (email here, as every Contact support) beside OK.
+        <ButtonGroup aria-label={order.fund} direction={order.support ? 'horizontal' : 'vertical'}>
+          {order.support && <Button size="lg" variant="secondary" onClick={() => emailSupport(`MF order failed: ${order.fund}`)}>{t('mf.order.support')}</Button>}
+          <Button size="lg" onClick={onClose}>{t('mf.order.ok')}</Button>
+        </ButtonGroup>
+      }
+    >
+      {/* The L3 content slot brings 16 at the sides, 16 on top and 24 above the dock; with no header, .body adds 8 on
+          top so the fund sits 24 under the sheet's rounded edge, matching the 24 above OK. */}
+      <Stack gap="24" className={styles.body}>
+        <Stack gap="16">
+          {/* Prod: the 48 logo, then the fund name over two lines (it wraps, never cut). */}
+          <Stack direction="horizontal" gap="12" align="center">
+            <Avatar src={order.logo} initials="HD" size={48} label="" />
+            <h2 className={styles.fund}>{order.fund}</h2>
+          </Stack>
+          <Stack direction="horizontal" gap="08">
+            {order.tags.map((tag) => <Tag key={tag.label} variant="tertiary" color={tag.color} size="sm">{tag.label}</Tag>)}
+          </Stack>
+          {/* In an L3 card (18 Dec, the user: the rows looked hanging). */}
+          <KeyValueList variant="card">
+            <KeyValueRow label={t('mf.order.amount')} value={formatInr(order.amount)} />
+            {order.reason && <KeyValueRow label={t('mf.order.reason')} value={order.reason} />}
+          </KeyValueList>
+        </Stack>
+        <Stack gap="16">
+          <SectionHeader title={t('mf.order.status')} />
+          <Steps label={t('mf.order.status')} steps={order.steps} />
+        </Stack>
+        {/* Prod's grey NOTE under the timeline (showBottomInfo), as an L3 inline note. */}
+        {order.withdrawalNote && <Aerobar floating placement="inline" type="discover" paragraph={t('mf.order.withdrawalNote')} />}
+      </Stack>
+    </BottomSheet>
+  )
 }
 ```
 
