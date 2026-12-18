@@ -80776,9 +80776,11 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, 
   const [text, setText] = useState(String(startAmount))
   // Custom (18 Dec, the user): people only ever took a suggested amount; they didn't see they could type one. The last
   // card is "Custom": a tap empties the amount and points at the keypad (the panel line turns into "Type any amount
-  // below" with a bouncing arrow, and the line shakes) for 3 s or until the first key is pressed. The card itself never
-  // stays picked (18 Dec, the user): it's an action, not an amount; every tap plays the hint again.
+  // below" with a bouncing arrow, and the line shakes) for 3 s or until the first key is pressed. The card stays
+  // picked once tapped; every tap plays the hint again.
   const [nudge, setNudge] = useState(0) // 0: off; each Custom tap counts up, so the hint plays again
+  // Custom stays picked once tapped (18 Dec, the user), whatever is typed, until a suggested card is tapped.
+  const [custom, setCustom] = useState(false)
   // The hint line goes back to the usual line after 3 s (18 Dec, the user); a new tap restarts the 3 s.
   useEffect(() => {
     if (!nudge) return
@@ -80811,7 +80813,7 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, 
   /** A small amount: at or under the smallest suggested amount (₹2,000), but not empty. */
   const low = amount > 0 && amount <= offerTiers[0]
   const onKey = (k: string) => { setNudge(0); setText((v) => typeAmount(v, k, { decimals: 0, maxDigits: 7 })) }
-  const pickCustom = () => { setText(''); setNudge((n) => n + 1) }
+  const pickCustom = () => { setText(''); setCustom(true); setNudge((n) => n + 1) }
   const action = (
     <ButtonGroup aria-label={t('claimSheet.title')}>
       <Button variant="primary" size="lg" fullWidth disabled={amount === 0} onClick={() => onAdd(amount)}>
@@ -80824,14 +80826,15 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, 
   const footer = look !== 'keypad' ? (
     <div className={styles.panel} data-surface="secondary">
       {/* ₹2,000 or less (8 Dec, the user): the line warns that this buys very few contracts, to push for more. It shakes
-          on every amount entered while low (keyed on the amount); the normal line stays still. */}
+          once, as the amount turns low, not again on each key while it stays low (18 Dec, the user); the normal line
+          stays still. */}
       {nudge ? (
         <p key={`nudge-${nudge}`} className={styles.panelLine} data-nudge aria-live="polite">
           <Icon icon={msArrowDownward} size={20} />
           {t('claimSheet.customLine')}
         </p>
       ) : (
-        <p key={low ? `low-${amount}` : 'more'} className={styles.panelLine} data-low={low || undefined} aria-live="polite">
+        <p key={low ? 'low' : 'more'} className={styles.panelLine} data-low={low || undefined} aria-live="polite">
           <Icon icon={low ? msWarningFill : msPercentDiscountFill} size={20} />
           {low ? t('claimSheet.lowLine', { amount: inr(amount) }) : t('claimSheet.discountLine')}
         </p>
@@ -80855,13 +80858,13 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, 
   const chips = (
     <Grid className={styles.tiers} columns={4} gap="12" role="group" aria-label={t('claimSheet.suggest')}>
       {tiers.map((q) => (
-        <button key={q} type="button" className={styles.tier} data-picked={q === amount || undefined} aria-pressed={q === amount} aria-label={t('claimSheet.chipLabel', { amount: inr(q), free: inr(freeBrokerageFor(q)) })} onClick={() => { setNudge(0); setText(String(q)) }}>
+        <button key={q} type="button" className={styles.tier} data-picked={(!custom && q === amount) || undefined} aria-pressed={!custom && q === amount} aria-label={t('claimSheet.chipLabel', { amount: inr(q), free: inr(freeBrokerageFor(q)) })} onClick={() => { setNudge(0); setCustom(false); setText(String(q)) }}>
           {q === offerDefault && <span className={styles.recommended} aria-hidden="true">{t('claimSheet.recommended')}</span>}
           <span className={styles.tierAmount}>{inr(q)}</span>
           <span className={styles.tierFree}>{t('claimSheet.chipFree', { free: inr(freeBrokerageFor(q)) })}</span>
         </button>
       ))}
-      <button type="button" className={styles.tier} onClick={pickCustom}>
+      <button type="button" className={styles.tier} data-picked={custom || undefined} aria-pressed={custom} onClick={pickCustom}>
         <span className={styles.tierAmount}>{t('claimSheet.custom')}</span>
         <span className={styles.tierFree}>{t('claimSheet.customHint')}</span>
       </button>

@@ -463,7 +463,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
   16 / 24 icon or an Avatar only — event rows are plain buttons laid out with Stack.
 
 ### Changelog
-- 2026-12-18 · Claim sheet: a Custom card ends the amount row (₹5,000 · ₹10,000 · ₹25,000 · Custom — ₹2,000 made room; "Any amount" in its band). People only took suggested amounts and missed that they could type one. A tap on Custom empties the amount and points at the keypad: the panel line becomes "↓ Type any amount on the keypad" (arrow bouncing), shaking side to side once; the line goes back after 3 s or at the first key. Custom never stays picked (an action, not an amount): every tap plays the hint again.
+- 2026-12-18 · Claim sheet: a Custom card ends the amount row (₹5,000 · ₹10,000 · ₹25,000 · Custom — ₹2,000 made room; "Any amount" in its band). People only took suggested amounts and missed that they could type one. A tap on Custom empties the amount and points at the keypad: the panel line becomes "↓ Type any amount on the keypad" (arrow bouncing), shaking side to side once; the line goes back after 3 s or at the first key. The "very few contracts" line now shakes once as the amount turns low, not on every key. Custom stays picked once tapped (whatever is typed) until a suggested card is tapped; every tap plays the hint again.
 - 2026-12-16 · Stock page, missed cases from prod: View Order History whenever the stock has orders, held or not (setting Has order history); the MTF card while MTF isn't active (User status → MTF: "Multiply your returns" or "MTF activation in progress"); the SIP card's third state, SIPs running ("Stock SIP" + "2 Active" tag); "Lemonn Top Picks" for a stock that is a pick (Suggested BUY, by, target + potential profit, stop loss + 7-day return). Order: holdings, order history, MTF, SIP, then Top Picks before Daily Performance.
 - 2026-12-16 · Page notices (missed in the redesign): prod's server notice card (WarningWidget, the lemon card: title + message, type note / error / maintenance) is now an L3 rounded inline Aerobar with heading + message, no ✕ — first on the stock page's Overview (stocks-32…51): the API's "Market update" or prod's own "listed today" note. Set it in User status → App messages (Stock page notice).
 - 2026-12-16 · Header tooltips (prod), as L3 Tooltips, set in User status → App messages: Nominee Benefits under the profile picture ("Nominee Benefits ›", tap → nominee help, here the profile; goes after 3 s as prod, or stays for review).
@@ -70474,9 +70474,11 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, 
   const [text, setText] = useState(String(startAmount))
   // Custom (18 Dec, the user): people only ever took a suggested amount; they didn't see they could type one. The last
   // card is "Custom": a tap empties the amount and points at the keypad (the panel line turns into "Type any amount
-  // below" with a bouncing arrow, and the line shakes) for 3 s or until the first key is pressed. The card itself never
-  // stays picked (18 Dec, the user): it's an action, not an amount; every tap plays the hint again.
+  // below" with a bouncing arrow, and the line shakes) for 3 s or until the first key is pressed. The card stays
+  // picked once tapped; every tap plays the hint again.
   const [nudge, setNudge] = useState(0) // 0: off; each Custom tap counts up, so the hint plays again
+  // Custom stays picked once tapped (18 Dec, the user), whatever is typed, until a suggested card is tapped.
+  const [custom, setCustom] = useState(false)
   // The hint line goes back to the usual line after 3 s (18 Dec, the user); a new tap restarts the 3 s.
   useEffect(() => {
     if (!nudge) return
@@ -70509,7 +70511,7 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, 
   /** A small amount: at or under the smallest suggested amount (₹2,000), but not empty. */
   const low = amount > 0 && amount <= offerTiers[0]
   const onKey = (k: string) => { setNudge(0); setText((v) => typeAmount(v, k, { decimals: 0, maxDigits: 7 })) }
-  const pickCustom = () => { setText(''); setNudge((n) => n + 1) }
+  const pickCustom = () => { setText(''); setCustom(true); setNudge((n) => n + 1) }
   const action = (
     <ButtonGroup aria-label={t('claimSheet.title')}>
       <Button variant="primary" size="lg" fullWidth disabled={amount === 0} onClick={() => onAdd(amount)}>
@@ -70522,14 +70524,15 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, 
   const footer = look !== 'keypad' ? (
     <div className={styles.panel} data-surface="secondary">
       {/* ₹2,000 or less (8 Dec, the user): the line warns that this buys very few contracts, to push for more. It shakes
-          on every amount entered while low (keyed on the amount); the normal line stays still. */}
+          once, as the amount turns low, not again on each key while it stays low (18 Dec, the user); the normal line
+          stays still. */}
       {nudge ? (
         <p key={`nudge-${nudge}`} className={styles.panelLine} data-nudge aria-live="polite">
           <Icon icon={msArrowDownward} size={20} />
           {t('claimSheet.customLine')}
         </p>
       ) : (
-        <p key={low ? `low-${amount}` : 'more'} className={styles.panelLine} data-low={low || undefined} aria-live="polite">
+        <p key={low ? 'low' : 'more'} className={styles.panelLine} data-low={low || undefined} aria-live="polite">
           <Icon icon={low ? msWarningFill : msPercentDiscountFill} size={20} />
           {low ? t('claimSheet.lowLine', { amount: inr(amount) }) : t('claimSheet.discountLine')}
         </p>
@@ -70553,13 +70556,13 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, 
   const chips = (
     <Grid className={styles.tiers} columns={4} gap="12" role="group" aria-label={t('claimSheet.suggest')}>
       {tiers.map((q) => (
-        <button key={q} type="button" className={styles.tier} data-picked={q === amount || undefined} aria-pressed={q === amount} aria-label={t('claimSheet.chipLabel', { amount: inr(q), free: inr(freeBrokerageFor(q)) })} onClick={() => { setNudge(0); setText(String(q)) }}>
+        <button key={q} type="button" className={styles.tier} data-picked={(!custom && q === amount) || undefined} aria-pressed={!custom && q === amount} aria-label={t('claimSheet.chipLabel', { amount: inr(q), free: inr(freeBrokerageFor(q)) })} onClick={() => { setNudge(0); setCustom(false); setText(String(q)) }}>
           {q === offerDefault && <span className={styles.recommended} aria-hidden="true">{t('claimSheet.recommended')}</span>}
           <span className={styles.tierAmount}>{inr(q)}</span>
           <span className={styles.tierFree}>{t('claimSheet.chipFree', { free: inr(freeBrokerageFor(q)) })}</span>
         </button>
       ))}
-      <button type="button" className={styles.tier} onClick={pickCustom}>
+      <button type="button" className={styles.tier} data-picked={custom || undefined} aria-pressed={custom} onClick={pickCustom}>
         <span className={styles.tierAmount}>{t('claimSheet.custom')}</span>
         <span className={styles.tierFree}>{t('claimSheet.customHint')}</span>
       </button>
