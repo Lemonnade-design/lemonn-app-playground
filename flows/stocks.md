@@ -463,6 +463,7 @@ lower on the page is scrolled into view first). `components/MarketSwitchGuide.ts
   16 / 24 icon or an Avatar only — event rows are plain buttons laid out with Stack.
 
 ### Changelog
+- 2026-12-18 · Claim sheet: a Custom card ends the amount row (₹5,000 · ₹10,000 · ₹25,000 · Custom — ₹2,000 made room; "Any amount" in its band). People only took suggested amounts and missed that they could type one. A tap on Custom empties the amount and points at the keypad: the panel line becomes "↓ Type any amount on the keypad" (arrow bouncing) and the keys light up once, row by row, until the first key. Custom stays picked for any typed amount that isn't a card.
 - 2026-12-16 · Stock page, missed cases from prod: View Order History whenever the stock has orders, held or not (setting Has order history); the MTF card while MTF isn't active (User status → MTF: "Multiply your returns" or "MTF activation in progress"); the SIP card's third state, SIPs running ("Stock SIP" + "2 Active" tag); "Lemonn Top Picks" for a stock that is a pick (Suggested BUY, by, target + potential profit, stop loss + 7-day return). Order: holdings, order history, MTF, SIP, then Top Picks before Daily Performance.
 - 2026-12-16 · Page notices (missed in the redesign): prod's server notice card (WarningWidget, the lemon card: title + message, type note / error / maintenance) is now an L3 rounded inline Aerobar with heading + message, no ✕ — first on the stock page's Overview (stocks-32…51): the API's "Market update" or prod's own "listed today" note. Set it in User status → App messages (Stock page notice).
 - 2026-12-16 · Header tooltips (prod), as L3 Tooltips, set in User status → App messages: Nominee Benefits under the profile picture ("Nominee Benefits ›", tap → nominee help, here the profile; goes after 3 s as prod, or stays for review).
@@ -70109,6 +70110,9 @@ export function CenteredTabs(props: ComponentProps<typeof Tabs>) {
   "claimSheet.addMoney": "Add money",
   "claimSheet.chipFree": "Extra {free}",
   "claimSheet.chipLabel": "{amount}, get {free} free brokerage",
+  "claimSheet.custom": "Custom",
+  "claimSheet.customHint": "Any amount",
+  "claimSheet.customLine": "Type any amount on the keypad",
   "claimSheet.cta": "Add {amount} & claim",
   "claimSheet.discountLine": "Get 25% brokerage off on every order",
   "claimSheet.get": "+{free} free brokerage",
@@ -70383,6 +70387,41 @@ export function CenteredTabs(props: ComponentProps<typeof Tabs>) {
   }
 }
 
+/* Custom picked (18 Dec, the user): the panel line points down at the keypad, its arrow bouncing, and the keys light up
+   once in a wave, row by row, until the first key is pressed. */
+.panelLine[data-nudge] > :first-child {
+  color: var(--l3-content-primary);
+  animation: nudgeBounce var(--l3-motion-duration-long) var(--l3-motion-easing-standard) infinite alternate;
+}
+
+.keysNudge > :not([data-empty]) {
+  animation: keyGlow var(--l3-motion-duration-long) var(--l3-motion-easing-standard) 2;
+}
+
+.keysNudge > :nth-child(n + 4) { animation-delay: 80ms; }
+.keysNudge > :nth-child(n + 7) { animation-delay: 160ms; }
+.keysNudge > :nth-child(n + 10) { animation-delay: 240ms; }
+
+@keyframes nudgeBounce {
+  to {
+    transform: translateY(var(--l3-spacing-04));
+  }
+}
+
+@keyframes keyGlow {
+  50% {
+    box-shadow: inset 0 0 0 1px var(--l3-content-primary); /* 1px hairline */
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panelLine[data-nudge] > :first-child,
+  .keysNudge > * {
+    animation: none;
+  }
+}
+
 /* V3 cards are V1's (8 Dec, the user). 32 under them to the panel (the sheet's 24 + 8). */
 .entry[data-look='panel'] {
   padding-bottom: var(--l3-spacing-08);
@@ -70415,7 +70454,7 @@ import { Button } from '@l3/components/Button'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
 import { Grid } from '@l3/components/Grid'
 import { Icon } from '@l3/components/Icon'
-import { msPercentDiscountFill, msWarningFill } from '@l3/icons/material'
+import { msArrowDownward, msPercentDiscountFill, msWarningFill } from '@l3/icons/material'
 import { formatInr } from '../money'
 import { Sheet } from './Sheet'
 import { RollingNumber } from './RollingNumber'
@@ -70444,6 +70483,10 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, 
   onAdd: (amount?: number) => void
 }) {
   const [text, setText] = useState(String(startAmount))
+  // Custom (18 Dec, the user): people only ever took a suggested amount; they didn't see they could type one. The last
+  // card is "Custom": a tap empties the amount and points at the keypad (the panel line turns into "Type any amount
+  // below" with a bouncing arrow, and the keys light up in a wave) until the first key is pressed.
+  const [nudge, setNudge] = useState(false)
   const amount = amountValue(text)
   const free = freeBrokerageFor(amount)
   const orders = freeOrdersFor(amount)
@@ -70469,7 +70512,8 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, 
   )
   /** A small amount: at or under the smallest suggested amount (₹2,000), but not empty. */
   const low = amount > 0 && amount <= offerTiers[0]
-  const onKey = (k: string) => setText((v) => typeAmount(v, k, { decimals: 0, maxDigits: 7 }))
+  const onKey = (k: string) => { setNudge(false); setText((v) => typeAmount(v, k, { decimals: 0, maxDigits: 7 })) }
+  const pickCustom = () => { setText(''); setNudge(true) }
   const action = (
     <ButtonGroup aria-label={t('claimSheet.title')}>
       <Button variant="primary" size="lg" fullWidth disabled={amount === 0} onClick={() => onAdd(amount)}>
@@ -70483,11 +70527,18 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, 
     <div className={styles.panel} data-surface="secondary">
       {/* ₹2,000 or less (8 Dec, the user): the line warns that this buys very few contracts, to push for more. It shakes
           on every amount entered while low (keyed on the amount); the normal line stays still. */}
-      <p key={low ? `low-${amount}` : 'more'} className={styles.panelLine} data-low={low || undefined} aria-live="polite">
-        <Icon icon={low ? msWarningFill : msPercentDiscountFill} size={20} />
-        {low ? t('claimSheet.lowLine', { amount: inr(amount) }) : t('claimSheet.discountLine')}
-      </p>
-      <AmountKeypad onKey={onKey} className={styles.panelKeys} />
+      {nudge ? (
+        <p key="nudge" className={styles.panelLine} data-nudge aria-live="polite">
+          <Icon icon={msArrowDownward} size={20} />
+          {t('claimSheet.customLine')}
+        </p>
+      ) : (
+        <p key={low ? `low-${amount}` : 'more'} className={styles.panelLine} data-low={low || undefined} aria-live="polite">
+          <Icon icon={low ? msWarningFill : msPercentDiscountFill} size={20} />
+          {low ? t('claimSheet.lowLine', { amount: inr(amount) }) : t('claimSheet.discountLine')}
+        </p>
+      )}
+      <AmountKeypad key={nudge ? 'keys-nudge' : 'keys'} onKey={onKey} className={[styles.panelKeys, nudge && styles.keysNudge].filter(Boolean).join(' ')} />
       {/* the button straight on the grey panel (no ButtonGroup dock, which brings its own white surface) */}
       <Button variant="primary" size="lg" fullWidth disabled={amount === 0} onClick={() => onAdd(amount)}>
         {amount === 0 ? t('claimSheet.addMoney') : t('claimSheet.cta', { amount: inr(amount) })}
@@ -70501,16 +70552,22 @@ export function DepositClaimSheet({ onClose, onAdd, startAmount = offerDefault, 
   // edge and bottom band show "Extra ₹5,000". The offer's own amount (₹5,000) wears a small green RECOMMENDED pill on
   // its top edge. A tap sets the amount; the one picked gets a dark edge, its band stays grey (not in the Figma, which shows none
   // picked).
+  // Three amounts and Custom (18 Dec): ₹2,000 made room for Custom (it's the "very few contracts" amount anyway).
+  const tiers = offerTiers.slice(1)
+  const isCustom = !tiers.some((q) => q === amount)
   const chips = (
     <Grid className={styles.tiers} columns={4} gap="12" role="group" aria-label={t('claimSheet.suggest')}>
-      {offerTiers.map((q) => (
-        <button key={q} type="button" className={styles.tier} data-picked={q === amount || undefined} aria-pressed={q === amount} aria-label={t('claimSheet.chipLabel', { amount: inr(q), free: inr(freeBrokerageFor(q)) })} onClick={() => setText(String(q))}>
+      {tiers.map((q) => (
+        <button key={q} type="button" className={styles.tier} data-picked={q === amount || undefined} aria-pressed={q === amount} aria-label={t('claimSheet.chipLabel', { amount: inr(q), free: inr(freeBrokerageFor(q)) })} onClick={() => { setNudge(false); setText(String(q)) }}>
           {q === offerDefault && <span className={styles.recommended} aria-hidden="true">{t('claimSheet.recommended')}</span>}
           <span className={styles.tierAmount}>{inr(q)}</span>
-          {/* no "Extra" band on the smallest card (8 Dec, the user) */}
-          {q !== offerTiers[0] && <span className={styles.tierFree}>{t('claimSheet.chipFree', { free: inr(freeBrokerageFor(q)) })}</span>}
+          <span className={styles.tierFree}>{t('claimSheet.chipFree', { free: inr(freeBrokerageFor(q)) })}</span>
         </button>
       ))}
+      <button type="button" className={styles.tier} data-picked={isCustom || undefined} aria-pressed={isCustom} onClick={pickCustom}>
+        <span className={styles.tierAmount}>{t('claimSheet.custom')}</span>
+        <span className={styles.tierFree}>{t('claimSheet.customHint')}</span>
+      </button>
     </Grid>
   )
   return (
