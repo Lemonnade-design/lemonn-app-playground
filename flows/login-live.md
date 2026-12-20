@@ -172,6 +172,8 @@ Components and layout deliberately aren't L3 (a pixel copy). Colours are all L3 
 - 15 Dec: Mobile number page: Help is an L3 Tertiary Small button (was a blue text link).
 - 15 Dec: Welcome: flipping the influencer switch (or his feature slides) no longer flickers: each mode starts the carousel fresh (WelcomeScreens keys it by mode) instead of carrying the old slide index, video state and dock height across.
 - 16 Dec: Influencer video: a tap pauses it (his voice, the footage and the progress segment) with a play mark in the middle; a second tap plays on. Swipes still move the carousel.
+- 18 Dec: Quick settings · "Restart from login" (every login-live and kyc-live screen): back to the welcome (login-live-01), the welcome from the top, the guide shown, playing and with sound on.
+- 18 Dec: V2 · Anshul · one row, feature slides with a highlight card: his photo and line move off the copy into a strip stuck under the card (surface primary with a stroke in the slide wash's colour family that sweeps round it every 3 s, tucked 16 behind its bottom edge, rounded at the bottom, line in content primary). V1 unchanged.
 - 16 Dec: Setting "Welcome header" (influencer link): V1 · Logo over badge (as before, default) or V2 · Anshul · one row — the logo on the left and a two-line pill "Invited by Rohit Nair" / "SEBI RA" (content secondary, a 1 border/light stroke) on the right, 16 under the status bar; his progress bars right under it; a dark shade at the top (surface/default → clear, the dock's gradient upside down) and the top fade as strong as the bottom one.
 - 16 Dec: Confirm PIN: the mismatch error grows into place (shared `Reveal`) and the heading eases up with it, instead of jumping.
 - 16 Dec: V6 · Floating card is final: the Welcome version setting is archived (reads V6; "Show archived versions" brings V1–V6 back), its on-phone quick switch removed. The Commodities slide draws the coded F&O Commodities home (fno-08) instead of a screenshot, with the screenshot's numbers. Money on the slides is masked as ₹24 XX XX and returns hidden (shared/productShot).
@@ -10561,6 +10563,44 @@ export function ForgotPinHeader({ title, subtitle, subtitle2, extra }: { title: 
 }
 .price { display: flex; align-items: baseline; gap: var(--l3-spacing-04); font: var(--l3-text-label-14); }
 .was { font: var(--l3-text-label-12); color: var(--l3-content-secondary); }
+
+/* Influencer strip (V2 · Anshul, 18 Dec): stuck to the card's bottom, tucked 16 behind it so it reads as one piece —
+   surface secondary, the card's hairline, rounded only at the bottom; his photo and line inside. */
+.withStrip { display: flex; flex-direction: column; }
+.cardOnTop { position: relative; z-index: 1; }
+.strip {
+  margin: calc(-1 * var(--l3-spacing-16)) var(--l3-spacing-08) 0;
+  padding: calc(var(--l3-spacing-16) + var(--l3-spacing-08)) var(--l3-spacing-12) var(--l3-spacing-08);
+  position: relative;
+  border-radius: 0 0 var(--l3-radius-16) var(--l3-radius-16);
+  background: var(--l3-surface-primary); /* 18 Dec, the user: surface primary, like the card */
+  box-shadow: var(--card-border);
+}
+/* A stroke that runs round the strip (18 Dec, the user): a 1px ring (Figma stroke weight has no variable) lit by a short
+   arc that sweeps once every 3 s, to draw the eye to his line. Off with reduced motion. Its colour is the slide's page
+   wash (WelcomeNext.module.css .wash, data.ts SHOWCASE wash) in the same accent family, at border strength. */
+.highlight[data-feature='stocks'],
+.highlight[data-feature='optionChain'] { --strip-tint: var(--l3-border-accent-indicator-up-light); --strip-tint-soft: var(--l3-surface-accent-indicator-up-light); } /* lighter: the default read too dark (18 Dec) */
+.highlight[data-feature='zing'] { --strip-tint: var(--l3-border-accent-zing-default); --strip-tint-soft: var(--l3-border-accent-zing-light); }
+.highlight[data-feature='dash'],
+.highlight[data-feature='smartInvest'] { --strip-tint: var(--l3-border-accent-brand-default); --strip-tint-soft: var(--l3-border-accent-brand-light); }
+.highlight[data-feature='commodities'] { --strip-tint: var(--l3-border-accent-warning-light); --strip-tint-soft: var(--l3-surface-accent-warning-light); } /* lighter, as green */
+@property --strip-sweep { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.strip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--strip-sweep), transparent 0 70%, var(--strip-tint-soft, var(--l3-border-light)) 80%, var(--strip-tint, var(--l3-border-intense)) 90%, transparent 100%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation: strip-sweep 3s linear infinite;
+}
+@keyframes strip-sweep { to { --strip-sweep: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .strip::before { animation: none; background: var(--strip-tint-soft, var(--l3-border-light)); }
+}
 ```
 
 ### `src/flows/login-live/components/Highlights.tsx`
@@ -10574,7 +10614,7 @@ export function ForgotPinHeader({ title, subtitle, subtitle2, extra }: { title: 
 // - Smart Invest: the first strategy, with its minimum, risk and slots;
 // - Commodities: the four MCX assets with their price.
 // Always light (like the phone it comes out of), with a deep shadow.
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { Avatar } from '@l3/components/Avatar'
 import { BrandLogo } from '@l3/components/BrandLogo'
 import { Button } from '@l3/components/Button'
@@ -10772,15 +10812,32 @@ const BODIES: Partial<Record<ShowcaseFeature, () => ReactElement>> = {
 
 /** The card that pops out of V5's phone for `feature` (nothing for a feature without one). Decorative: the slide's title
  *  and line say what it is. Follows the app's light / dark mode; surface/primary (white in light, charcoal in dark). */
-export function Highlight({ feature }: { feature: ShowcaseFeature }) {
+/**
+ * `strip` (influencer link, V2 · Anshul, 18 Dec): his photo and line on a strip stuck under the card, coming out from
+ * behind its bottom edge, so his word sits on the thing it's about. Read aloud; the card itself stays decorative.
+ */
+export function Highlight({ feature, strip }: { feature: ShowcaseFeature; strip?: ReactNode }) {
   const Body = BODIES[feature]
   const Footer = FOOTERS[feature]
   if (!Body) return null
+  const card = (
+    <Card surface="primary" className={styles.card} footer={Footer && <Footer />} footerFilled={!!Footer}>
+      <Body />
+    </Card>
+  )
+  if (!strip) {
+    return (
+      <div className={styles.highlight} data-product="lm" data-feature={feature} aria-hidden inert>
+        {card}
+      </div>
+    )
+  }
   return (
-    <div className={styles.highlight} data-product="lm" data-feature={feature} aria-hidden inert>
-      <Card surface="primary" className={styles.card} footer={Footer && <Footer />} footerFilled={!!Footer}>
-        <Body />
-      </Card>
+    <div className={styles.highlight} data-product="lm" data-feature={feature} data-strip>
+      <div className={styles.withStrip}>
+        <div className={styles.cardOnTop} aria-hidden inert>{card}</div>
+        <div className={styles.strip}>{strip}</div>
+      </div>
     </div>
   )
 }
@@ -10807,6 +10864,8 @@ export function Highlight({ feature }: { feature: ShowcaseFeature }) {
 /* His line under a feature slide's title. */
 .says { padding: 0 var(--l3-spacing-24); }
 .saysText { font: var(--l3-text-label-12); color: var(--l3-content-secondary); text-align: left; }
+/* In the strip under the highlight card (V2 · Anshul): his line in content primary, the strip does the framing. */
+.saysStrip .saysText { color: var(--l3-content-primary); }
 
 /* His video, edge to edge: the whole slide, from the top of the screen to the buttons. A dark fade at the top (for the
    logo and badge laid over it) and at the bottom (for the caption and the dots). */
@@ -10990,10 +11049,10 @@ export function InviteBadge() {
 }
 
 /** One line from him under a feature slide (caption only, no sound: he speaks once, in his video). */
-export function InfluencerSays({ feature }: { feature: string }) {
+export function InfluencerSays({ feature, inStrip = false }: { feature: string; inStrip?: boolean }) {
   const lang = useVoiceLang()
   return (
-    <Stack direction="horizontal" align="center" justify="center" gap="08" className={styles.says}>
+    <Stack direction="horizontal" align="center" justify={inStrip ? 'start' : 'center'} gap="08" className={inStrip ? styles.saysStrip : styles.says}>
       <Avatar src={photo} size={24} />
       <span className={styles.saysText}>{say(lang, `says.${feature}`)}</span>
     </Stack>
@@ -12503,6 +12562,9 @@ export const loginLive: Flow = {
   ],
   screens,
   options: [
+    // Restart (18 Dec, the user): a button in the quick settings that starts the onboarding again from the welcome
+    // (login page), with the guide reset (shown, playing, sound on).
+    { id: 'restart', group: 'Prototype', label: 'Restart from login', picker: 'replay', values: [], default: '0', goTo: 'login-live-01', floatOn: screens.map((s) => s.id) },
     // The Welcome A/B test (Change 3, 14 Dec): V1 = the live Welcome as it is; V2 = animated stack of product moments;
     // V3 = auto-moving, swipeable feature carousel; V4 = the same carousel with the real app screens in a phone; V5 = V4 with
     // a highlight card. Screen login-live-01 (and 02) shows the picked one. V1–V3 are archived (data.ts): only V4 and V5 are offered.
@@ -14703,7 +14765,9 @@ export function WelcomeScreens(props: Props & { highlights?: boolean; floating?:
   const invited = useInvited() || !!props.invited
   const withFeatures = useInfluencerFeatures()
   const mode = !invited ? 'plain' : withFeatures ? 'invited-features' : 'invited-video'
-  return <WelcomeScreensMode key={mode} {...props} />
+  // Restart from login (18 Dec): a tap while already here starts the welcome again (his video from the top).
+  const restart = useFlowOption('login-live', 'restart', '0')
+  return <WelcomeScreensMode key={`${mode}|${restart}`} {...props} />
 }
 
 function WelcomeScreensMode({ showCoinswitch, onLogin, highlights = false, floating = false, invited: forceInvited = false }: Props & { highlights?: boolean; floating?: boolean }) {
@@ -14711,6 +14775,8 @@ function WelcomeScreensMode({ showCoinswitch, onLogin, highlights = false, float
   // and each feature slide carries one line from him (components/Influencer).
   const invited = useInvited() || forceInvited
   const withFeatures = useInfluencerFeatures()
+  // V2 · Anshul: on a slide with a highlight card, his photo and line move into a strip stuck under that card.
+  const anshul = useAnshulHeader()
   // From his link, by default his video is the only slide (he explains the features); the option adds them back.
   const videoOnly = invited && !withFeatures
   const [videoEnded, setVideoEnded] = useState(false)
@@ -14754,12 +14820,12 @@ function WelcomeScreensMode({ showCoinswitch, onLogin, highlights = false, float
                     )}
                   </Device>
                 </div>
-                {highlights && <Highlight feature={feature} />}
+                {highlights && <Highlight feature={feature} strip={invited && anshul ? <InfluencerSays feature={feature} inStrip /> : undefined} />}
                 </div>
                 <Stack gap="08" align="center" className={styles.copy}>
                   <h2 className={styles.headline}>{t(`feature.${feature}.title`)}</h2>
                   <p className={styles.line}>{t(`feature.${feature}.line`)}</p>
-                  {invited && <InfluencerSays feature={feature} />}
+                  {invited && !(highlights && anshul) && <InfluencerSays feature={feature} />}
                 </Stack>
               </div>
             )

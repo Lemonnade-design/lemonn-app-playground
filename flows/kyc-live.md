@@ -111,6 +111,11 @@ His video in every refined version is the shared `GuideClip` (it moves only whil
 - 17 Dec: Guide style · Anshul · Circle: closing him (× on the circle or in his bubble) sends him up into the header — his face, a 32 circle with a white ring, at the header's right, centred on it, on every page until tapped; a tap brings the circle back. (Before: a "Rohit" chip at the right edge.)
 - 17 Dec: Guide style (Anshul's versions): every version can be dismissed in every state. While he's quiet the controls fold away, so the resting tile (Card, Help in header) and the circle (Circle, Bubble) carry a small × on the top-right corner; it closes him like the controls' ×. Pill and Edge tab show their × all the time; the teammate's Card / Circle / Rectangle already had one.
 - 17 Dec: Guide style · Anshul · Help in header: ✕ closes him; "Help ?" on the header opens Get video help / Contact support.
+- 18 Dec: Quick settings · "Restart from login" (every login-live and kyc-live screen): back to the welcome (login-live-01), the welcome from the top, the guide shown, playing and with sound on.
+- 18 Dec: Guide style · four Figma versions from the user's General Playground (4497:10017), laid out like Anshul · Circle (his line and controls in a card above): Figma · Ring + name (82 ring lime → white → lime, dark "ROHIT" tag, dark ×; the pause / play veil only on a tap, like a video player — a first tap shows it, a second pauses; paused it stays with play; it fades 2.5 s after playing again), Figma · Gold medallion (updated Figma 4475:9355: honey disc, no thin ring, SEBI VERIFIED RA and his name round the medal in wide tracking, sparkles; the lime medallion was dropped; a small × while he's quiet — not in the Figma, every version can be dismissed), Figma · Photo card (78 × 96, 3 lime border, dark ×, name and "Sebi verified RA" on a dark fade). The Figma's placeholder face and name (Ankit Sharma) are Rohit's here.
+- 18 Dec: Anshul · Circle: the × sends him to the side (the edge tab); the hide chevron is gone.
+- 18 Dec: Pitch (kyc-live-182): the dark "Invited by Rohit Nair · SEBI RA" band is now the login page's invite pill — his face, "Invited by Rohit Nair" over "SEBI RA" (content secondary), surface primary with a border-light ring and the low shadow.
+- 18 Dec: Hidden to the side (every refined guide style): the tab shows only a chevron (content primary) and half his photo, cut by the screen's edge — no name.
 - 17 Dec: Guide style · every refined version drags anywhere and shows his name; Bubble · drag to close (× target over a bottom fade); a hide chevron on Circle · refined.
 - 16 Dec: Guide style · four refined versions (Card · refined, Circle · refined, Pill, Edge tab) with pause, mute, hide to the edge and close / reopen; Card and Circle unchanged.
 - 15 Dec: flow started (kit + palette); concept KYC (`kyc`) archived from the list.
@@ -3381,6 +3386,9 @@ export const t = makeCopy('kyc-live', { ...kit, ...identity, ...bank, ...fno, ..
   "v2.guide.faceLabel": "{name}, your guide",
   "v2.pitch.label": "Video from {name}",
   "v2.pitch.badge": "Invited by {name} · {badge}",
+  "v2.pitch.badgeName": "Invited by {name}",
+  "v2.fig.sebi": "SEBI VERIFIED RA",
+  "v2.fig.sebiCard": "Sebi verified RA",
   "v2.pitch.caption1": "I'll walk you through this. It takes about 4 minutes.",
   "v2.pitch.countdown": "KYC starts in",
   "v2.pitch.skip": "Skip",
@@ -4451,6 +4459,9 @@ export const kycLive: Flow = {
   description: "Today's KYC as it is in the live app, pixel for pixel — PAN, email, KRA, details, bank, nominee, F&O proof, review, e-sign.",
   figmaFile: '',
   options: [
+    // Restart (18 Dec, the user): a button in the quick settings that starts the onboarding again from the welcome
+    // (login page), with the guide reset (shown, playing, sound on).
+    { id: 'restart', group: 'Prototype', label: 'Restart from login', picker: 'replay', values: [], default: '0', goTo: 'login-live-01', floatOn: ALL_IDS },
     {
       id: JOURNEY,
       label: 'Journey',
@@ -4494,6 +4505,10 @@ export const kycLive: Flow = {
         { value: 'bubble', label: 'Anshul · Bubble (drag to close)' },
         // ✕ closes him on the page; "Help ?" on the header brings him back or a person (17 Dec, the user).
         { value: 'help', label: 'Anshul · Help in header' },
+        // The user's own Figma versions of the floating widget (18 Dec): built exactly as drawn.
+        { value: 'figRing', label: 'Anshul · Figma · Ring + name' },
+        { value: 'figGold', label: 'Anshul · Figma · Gold medallion' },
+        { value: 'figCard', label: 'Anshul · Figma · Photo card' },
       ],
       default: 'card',
       floatOn: v2Screens.map((s) => s.id),
@@ -13406,8 +13421,8 @@ import { useFlowOption, usePreview } from '../../../shared/prototype'
 import { LiveText, LivePage } from '../components/Live'
 import { t } from '../copy'
 import { guide, ABOVE_FOOTER, GUIDE_CIRCLE_OPTION, GUIDE_STYLE_OPTION, GUIDE_TRANSCRIPT_OPTION, type GuideStyle } from './data'
-import { GuideClip, pauseVoice, resumeVoice, setVoiceMuted, useVoiceTalking, voiceMuted } from './Voice'
-import { GuidePlus, isPlus } from './GuidePlus'
+import { GuideClip, holdVoice, pauseVoice, resumeVoice, setVoiceMuted, useVoiceTalking, voiceMuted } from './Voice'
+import { GuidePlus, isPlus, resetGuidePlus } from './GuidePlus'
 import styles from './Guide.module.css'
 
 /** speaking: his line plays, with captions; quiet: small, muted; done: a tick (the step was completed). */
@@ -13444,6 +13459,8 @@ const setTucked = (value: boolean) => { tucked = value; tuckListeners.forEach((f
 const useTucked = () => useSyncExternalStore((f) => { tuckListeners.add(f); return () => { tuckListeners.delete(f) } }, () => tucked)
 /** The side he was on when he was tucked: the tab sits on that edge. */
 let lastSide: 'left' | 'right' = 'right'
+/** The "Restart from login" taps seen so far (login-live and kyc-live each have the button): a new one resets him. */
+let seenRestart: string | null = null
 
 /** His face: the video in the app (placeholder: a still photo). */
 export function GuideFace({ mood = 'quiet', size = 'md', onClick }: { mood?: GuideMood; size?: 'sm' | 'md' | 'lg'; onClick?: () => void }) {
@@ -13556,6 +13573,14 @@ export function GuideOverlay({
   const style = useFlowOption('kyc-live', GUIDE_STYLE_OPTION, 'card') as GuideStyle
   const circle = Number(useFlowOption('kyc-live', GUIDE_CIRCLE_OPTION, '80'))
   const transcript = useFlowOption('kyc-live', GUIDE_TRANSCRIPT_OPTION, 'show') !== 'hide'
+  // Restart from login (18 Dec): the first page after a restart starts him fresh — shown, playing, sound on.
+  const restart = `${useFlowOption('kyc-live', 'restart', '0')}|${useFlowOption('login-live', 'restart', '0')}`
+  const restarted = seenRestart !== null && restart !== seenRestart
+  if (restart !== seenRestart) {
+    seenRestart = restart
+    if (restarted) { tucked = false; lastSide = 'right'; resetGuidePlus() }
+  }
+  useEffect(() => { if (restarted) { holdVoice(false); setVoiceMuted(false) } }, [restarted])
   const isTucked = useTucked() && !ghost
   // Which half of the page he's on decides the side his line hangs from (it reads towards the middle) and the edge he
   // hides to.
@@ -14030,25 +14055,6 @@ function useDrag() {
   color: var(--l3-content-primary);
   white-space: nowrap;
 }
-/* Circle · refined: the hide chevron, a 24 disc on the circle's left edge. */
-.circleHide {
-  position: absolute;
-  top: calc(var(--l3-size-56) / 2 - var(--l3-size-24) / 2);
-  left: calc(-1 * var(--l3-size-24) / 2 - var(--l3-spacing-02));
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--l3-size-24);
-  height: var(--l3-size-24);
-  padding: 0;
-  border: 0;
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-surface-primary);
-  box-shadow: inset 0 0 0 1px var(--l3-border-light), var(--l3-shadow-elevation-low);
-  color: var(--l3-content-secondary);
-  cursor: pointer;
-}
-.circleHide::before { content: ''; position: absolute; inset: calc(-1 * var(--l3-spacing-08)); }
 /* Bubble: a little bigger while dragged. */
 .circleHolder[data-dragging] > .tile { transform: scale(1.08); transition: transform var(--l3-motion-duration-short) var(--l3-motion-easing-standard); }
 
@@ -14123,14 +14129,22 @@ function useDrag() {
   animation: tabIn var(--l3-motion-duration-medium) var(--l3-motion-easing-decelerate) both;
 }
 @keyframes tabIn { from { transform: translateX(100%); } }
+/* Hidden to the side (18 Dec, the user): the chevron in content primary and half his photo — the tab clips the other
+   half at the screen's edge. No name. */
 .tab {
-  gap: var(--l3-spacing-06);
-  padding: var(--l3-spacing-04) var(--l3-spacing-12) var(--l3-spacing-04) var(--l3-spacing-04);
+  gap: var(--l3-spacing-04);
+  padding: var(--l3-spacing-04) 0 var(--l3-spacing-04) var(--l3-spacing-08);
   border-radius: var(--l3-radius-full) 0 0 var(--l3-radius-full);
+  overflow: hidden;
 }
-.tabFace { width: var(--l3-size-40); height: var(--l3-size-40); border-radius: var(--l3-radius-full); object-fit: cover; }
-.tabChevron { color: var(--l3-content-secondary); }
-.tabName { font: var(--l3-text-label-12); color: var(--l3-content-primary); }
+.tabFace {
+  width: var(--l3-size-40);
+  height: var(--l3-size-40);
+  margin-right: calc(-1 * var(--l3-size-40) / 2);
+  border-radius: var(--l3-radius-full);
+  object-fit: cover;
+}
+.tabChevron { color: var(--l3-content-primary); }
 .tab[data-speaking] .tabFace { box-shadow: 0 0 0 2px var(--l3-content-accent-success-default); animation: pulse 1.4s ease-in-out infinite alternate; }
 @keyframes pulse { from { box-shadow: 0 0 0 1px var(--l3-content-accent-success-default); } }
 
@@ -14243,6 +14257,128 @@ function useDrag() {
 .headFace::before { content: ''; position: absolute; inset: calc(-1 * var(--l3-spacing-06)); }
 @keyframes headIn { from { transform: translateY(var(--l3-spacing-24)) scale(0.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .headFace { animation: none; } }
+
+/* ── Figma versions (18 Dec, the user's General Playground 4497:10017). Sizes are the Figma's (local tokens in
+   src/local-tokens.css: --app-guide-fig-*); colours are L3 base hues (lemonn, honey, charcoal). ── */
+.figClose {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: color-mix(in srgb, var(--l3-static-black) 60%, transparent);
+  color: var(--l3-static-white);
+  cursor: pointer;
+}
+.figClose::before { content: ''; position: absolute; inset: calc(-1 * var(--l3-spacing-08)); }
+
+/* Ring + name: 82 — his face (74) in a 4 lime → white → lime ring, L3 medium elevation; a 69 × 20 "ROHIT" tag over the
+   bottom (surface inverted → charcoal 600, heading 10, 1 tracking); a 24 dark × at the top right. */
+.figRing { position: relative; width: var(--app-guide-fig-ring); height: calc(var(--app-guide-fig-ring) + 1px); }
+.figRingFace {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--app-guide-fig-ring);
+  padding: calc((var(--app-guide-fig-ring) - var(--app-guide-fig-face)) / 2);
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: linear-gradient(260deg, var(--l3-base-hue-brand-lemonn-300), var(--l3-static-white) 53%, var(--l3-base-hue-brand-lemonn-300));
+  box-shadow: var(--l3-shadow-elevation-medium);
+  cursor: pointer;
+}
+.figRingPhoto { display: block; width: 100%; height: 100%; border-radius: var(--l3-radius-full); overflow: hidden; }
+.figVeil {
+  position: absolute;
+  inset: calc((var(--app-guide-fig-ring) - var(--app-guide-fig-face)) / 2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--l3-radius-full);
+  background: color-mix(in srgb, var(--l3-static-black) 60%, transparent);
+  color: var(--l3-static-white);
+  opacity: 0;
+  transition: opacity var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
+}
+.figVeil[data-on] { opacity: 1; }
+.figTag {
+  position: absolute;
+  left: 50%;
+  top: var(--app-guide-fig-tag-top);
+  transform: translateX(-50%);
+  width: var(--app-guide-fig-tag-w);
+  height: var(--l3-size-20);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--l3-radius-full);
+  background: linear-gradient(178.6deg, var(--l3-surface-inverted) 4%, var(--l3-base-neutral-charcoal-600) 96%);
+  font: var(--l3-text-heading-10);
+  letter-spacing: 1px; /* Figma: 1 tracking (no L3 letter-spacing token) */
+  color: var(--l3-content-inverted);
+  pointer-events: none;
+}
+.figRing > .figClose { top: -3px; right: -3px; width: var(--l3-size-24); height: var(--l3-size-24); } /* Figma: 3 out */
+
+/* Gold medallion (18 Dec, updated Figma 4475:9355): a 97 honey disc — honey 200 → white → honey 200, two inner shadows —,
+   "SEBI VERIFIED RA" round the top and his name round the bottom (honey 500, wide tracking), a sparkle each side, his
+   face (74) in the middle. No thin ring any more; the lime medallion is gone. */
+.figMedal {
+  position: relative;
+  width: var(--app-guide-fig-gold);
+  height: var(--app-guide-fig-gold);
+  border-radius: var(--l3-radius-full);
+  background: linear-gradient(var(--l3-base-hue-honey-200), var(--l3-static-white) 53%, var(--l3-base-hue-honey-200));
+  box-shadow: inset 0 1px 11.4px var(--l3-base-hue-honey-300), inset 0 3px 4.3px var(--l3-static-white); /* Figma inner shadows */
+}
+.figMedalRing { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.figMedalText { font-family: var(--l3-font-family-manrope); font-size: 6.6px; font-weight: 700; letter-spacing: 1.5px; fill: var(--l3-base-hue-honey-500); }
+.figMedalFace {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--app-guide-fig-face);
+  height: var(--app-guide-fig-face);
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  overflow: hidden;
+  cursor: pointer;
+}
+.figStar { position: absolute; top: 50%; width: 7px; height: 7px; transform: translateY(-50%) rotate(180deg); pointer-events: none; } /* Figma star 7 */
+.figStar[data-side='left'] { left: 3.5px; }
+.figStar[data-side='right'] { right: 3.5px; }
+
+/* Photo card: 78 × 96, a 3 lemonn 300 border, radius 12; his video; a 16 dark × top right; his name (heading 10) and
+   "Sebi verified RA" (7 bold, inverted secondary) on a dark fade at the bottom. */
+.figCard {
+  position: relative;
+  width: var(--app-guide-fig-card-w);
+  height: var(--app-guide-fig-card-h);
+  box-sizing: border-box;
+  border: 3px solid var(--l3-base-hue-brand-lemonn-300); /* Figma: 3 stroke (no variable) */
+  border-radius: var(--l3-radius-12);
+  overflow: hidden;
+}
+.figCardFace { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.figCardFoot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 31px; /* Figma */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: var(--l3-spacing-04);
+  background: linear-gradient(transparent, var(--l3-surface-inverted) 66%);
+}
+.figCardName { font: var(--l3-text-heading-10); color: var(--l3-content-inverted); }
+.figCardCred { font-family: inherit; font-size: 7px; line-height: 9px; font-weight: 700; color: var(--l3-content-inverted-secondary); } /* Figma: 7 / 9 bold, below L3's smallest */
+.figCard > .figClose { top: var(--l3-spacing-02); right: var(--l3-spacing-04); width: var(--l3-size-16); height: var(--l3-size-16); }
 ```
 
 ### `src/flows/kyc-live/v2/GuidePlus.tsx`
@@ -14269,6 +14405,14 @@ function useDrag() {
 // edge; tap it to bring him back) and close (gone; a small "Rohit" chip at the edge brings him back). No tick: a step
 // being done is the page's job, not his. The state carries across the KYC pages (module memory, until a reload).
 // L3 tokens and icons only (it sits on the live KYC pages, but it is our component).
+// Figma versions (18 Dec, the user's own designs, General Playground 4497:10017), laid out like Circle · refined (his
+// line in a card above, the controls in it), the widget itself exactly as drawn:
+//   - Ring + name — his face in a lime → white → lime ring, a dark "ROHIT" tag over its bottom, a dark × at the top right;
+//                   speaking: a dark veil with pause on his face; paused: the veil with play.
+//   - Gold medallion — his face in a honey medal, "SEBI VERIFIED RA" round the top and his name round the bottom, a
+//                   sparkle each side (18 Dec: the lime one dropped, the thin ring taken out, per the updated Figma).
+//   - Photo card  — a 78 × 96 card of his video in a 3 lime border, a small dark × top right, his name and "Sebi verified
+//                   RA" on a dark fade at the bottom.
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent, type ReactNode } from 'react'
 import { Button } from '@l3/components/Button'
 import { BottomSheet, BottomSheetHeader } from '@l3/components/BottomSheet'
@@ -14277,10 +14421,12 @@ import { msClose, msChevronLeft, msChevronRight, msHelp, msSupportAgent, msPlayC
 import { t } from '../copy'
 import { guide, type GuideStyle } from './data'
 import { GuideClip, holdVoice, setVoiceMuted } from './Voice'
+import starGold from './assets/guide-star-gold.svg'
 import styles from './GuidePlus.module.css'
 
-export type PlusStyle = Extract<GuideStyle, 'card2' | 'circle2' | 'pill' | 'edge' | 'bubble' | 'help'>
-export const PLUS_STYLES: readonly PlusStyle[] = ['card2', 'circle2', 'pill', 'edge', 'bubble', 'help']
+export type PlusStyle = Extract<GuideStyle, 'card2' | 'circle2' | 'pill' | 'edge' | 'bubble' | 'help' | 'figRing' | 'figGold' | 'figCard'>
+export const PLUS_STYLES: readonly PlusStyle[] = ['card2', 'circle2', 'pill', 'edge', 'bubble', 'help', 'figRing', 'figGold', 'figCard']
+const FIGMA_STYLES: readonly PlusStyle[] = ['figRing', 'figGold', 'figCard']
 export const isPlus = (s: GuideStyle): s is PlusStyle => (PLUS_STYLES as readonly string[]).includes(s)
 
 // ── Shared state: where he is (out, tucked at the edge, closed), paused, muted — kept across pages. ──
@@ -14289,6 +14435,9 @@ let state = { place: 'out' as Place, paused: false, muted: false }
 const subs = new Set<() => void>()
 const set = (next: Partial<typeof state>) => { state = { ...state, ...next }; subs.forEach((f) => f()) }
 const useGuideState = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => state)
+/** "Restart from login" (18 Dec): back to the start — out, playing, sound on. Called while the overlay renders, before
+ *  this reads the state, so it only swaps the value (no one to tell yet). */
+export function resetGuidePlus() { state = { place: 'out', paused: false, muted: false } }
 
 type Props = {
   style: PlusStyle
@@ -14307,6 +14456,13 @@ type Props = {
 
 export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, drag }: Props) {
   const s = useGuideState()
+  // Ring + name: the pause / play veil shows on a tap (see tapRing below). Up here: hooks before any early return.
+  const [veil, setVeil] = useState(false)
+  useEffect(() => {
+    if (!veil || s.paused) return
+    const id = window.setTimeout(() => setVeil(false), 2500)
+    return () => window.clearTimeout(id)
+  }, [veil, s.paused])
   // Edge tab: out only while he speaks (then back to the edge), unless the user tucked or closed him.
   const [edgeOut, setEdgeOut] = useState(talking)
   useEffect(() => { setEdgeOut(talking) }, [talking])
@@ -14445,11 +14601,73 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     return (
       <button type="button" className={styles.tab} style={{ bottom }} onClick={bringBack} aria-label={t('v2.plus.show', { name })} data-speaking={(talking && !s.paused) || undefined}>
         <Icon icon={msChevronLeft} size={16} className={styles.tabChevron} />
+        {/* 18 Dec, the user: only the chevron and half his photo; the screen's edge cuts the other half. */}
         <img className={styles.tabFace} src={guide.photo} alt="" draggable={false} />
-        <span className={styles.tabName}>{guide.first}</span>
       </button>
     )
   }
+
+  // ── Figma versions (18 Dec): the widget as drawn. Tapping his face pauses / plays. ──
+  const faceLabel = s.paused ? t('v2.plus.play', { name }) : t('v2.plus.pause', { name })
+  // Ring + name (18 Dec, the user): the veil with pause / play only on a tap, like a video player — a first tap shows
+  // it (pause), a tap while it shows pauses; paused, it stays (play). It fades out 2.5 s after the last tap.
+  const tapRing = () => {
+    if (drag.moved()) return
+    if (s.paused) { togglePause(); setVeil(true); return }
+    if (!veil) { setVeil(true); return }
+    togglePause()
+  }
+  const figClose = (
+    <button type="button" className={styles.figClose} data-no-drag="" onClick={close} aria-label={t('v2.plus.close', { name })}>
+      <Icon icon={msClose} size={style === 'figCard' ? 12 : 20} />
+    </button>
+  )
+  const figWidget = (() => {
+    if (style === 'figRing') return (
+      <div className={styles.figRing}>
+        <button type="button" data-guide-target="" className={styles.figRingFace} onClick={tapRing} aria-label={faceLabel}>
+          <span className={styles.figRingPhoto}><GuideClip className={styles.video} /></span>
+          <span className={styles.figVeil} data-on={(s.paused || veil) || undefined} aria-hidden><Icon icon={s.paused ? msPlayArrow : msPause} size={20} /></span>
+        </button>
+        <span className={styles.figTag} aria-hidden>{guide.first.toUpperCase()}</span>
+        {figClose}
+      </div>
+    )
+    if (style === 'figGold') return (
+      <div className={styles.figMedal}>
+        <svg className={styles.figMedalRing} viewBox="0 0 100 100" aria-hidden>
+          <defs>
+            {/* Round the top (left → right over the top) and round the bottom (left → right under the bottom). */}
+            <path id="fig-gold-top" d="M 9 50 A 41 41 0 0 1 91 50" />
+            <path id="fig-gold-bottom" d="M 4.2 50 A 45.8 45.8 0 0 0 95.8 50" />
+          </defs>
+          <text className={styles.figMedalText}><textPath href="#fig-gold-top" startOffset="50%" textAnchor="middle">{t('v2.fig.sebi')}</textPath></text>
+          <text className={styles.figMedalText}><textPath href="#fig-gold-bottom" startOffset="50%" textAnchor="middle">{name.toUpperCase()}</textPath></text>
+        </svg>
+        <button type="button" data-guide-target="" className={styles.figMedalFace} onClick={togglePause} aria-label={faceLabel}>
+          <GuideClip className={styles.video} />
+          {s.paused && <span className={styles.pausedMark} aria-hidden><Icon icon={msPlayArrow} size={20} /></span>}
+        </button>
+        <img className={styles.figStar} data-side="left" src={starGold} alt="" aria-hidden />
+        <img className={styles.figStar} data-side="right" src={starGold} alt="" aria-hidden />
+        {/* Not in the Figma: every version can be dismissed (17 Dec, the user), so the small × while he's quiet. */}
+        {!(talking || ghost) && dismiss}
+      </div>
+    )
+    return (
+      <div className={styles.figCard}>
+        <button type="button" data-guide-target="" className={styles.figCardFace} onClick={togglePause} aria-label={faceLabel}>
+          <GuideClip className={styles.video} />
+          {s.paused && <span className={styles.pausedMark} aria-hidden><Icon icon={msPlayArrow} size={20} /></span>}
+          <span className={styles.figCardFoot} aria-hidden>
+            <span className={styles.figCardName}>{guide.first}</span>
+            <span className={styles.figCardCred}>{t('v2.fig.sebiCard')}</span>
+          </span>
+        </button>
+        {figClose}
+      </div>
+    )
+  })()
 
   // Every version drags anywhere (17 Dec). Bubble: dropped on the close target at the bottom, he closes.
   const dockStyle = { bottom, transform: `translate(${drag.at.x}px, ${drag.at.y}px)` }
@@ -14488,11 +14706,12 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
           <div className={styles.circleHolder}>
             {tile('round')}
             <span className={styles.circleName} aria-hidden>{guide.first}</span>
-            {!(talking || ghost) && dismiss}
-            {/* Hide: a small chevron on the circle's left — he slides away to the right edge (17 Dec, the user). */}
-            <button type="button" className={styles.circleHide} data-no-drag="" onClick={tuck} aria-label={t('v2.plus.hide', { name })}>
-              <Icon icon={msChevronRight} size={16} />
-            </button>
+            {/* 18 Dec, the user: the × sends him to the side (the edge tab), no separate hide chevron. */}
+            {!(talking || ghost) && (
+              <button type="button" className={styles.dismiss} data-no-drag="" onClick={tuck} aria-label={t('v2.plus.hide', { name })}>
+                <Icon icon={msClose} size={12} />
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -14523,6 +14742,20 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
           <div className={styles.cardHead}>{tile('md')}{who}{controls}</div>
           {say && <p className={styles.line}>{say}</p>}
           {actions && <div className={styles.actions} data-no-drag="">{actions}</div>}
+        </div>
+      )}
+
+      {FIGMA_STYLES.includes(style) && (
+        <div className={styles.circleCol}>
+          {(talking || ghost) && (
+            <div className={styles.bubble} role="status">
+              {who}
+              <p className={styles.line}>{say}</p>
+              {actions && <div className={styles.actions} data-no-drag="">{actions}</div>}
+              {controls}
+            </div>
+          )}
+          {figWidget}
         </div>
       )}
 
@@ -14858,6 +15091,21 @@ export function EsignStoppedSheet({ onPick, onRetry }: { onPick?: () => void; on
   background: rgb(0 0 0 / 0.72);
   text-align: center;
 }
+/* The invite pill, as on the login page (login-live InviteBadge, V2 · Anshul): surface primary, a 1px border-light
+   ring (Figma stroke weight has no variable) and the low shadow; the name in label 12 over SEBI RA in description 10,
+   content secondary. Always light, like the login page's. */
+.invite {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  padding: var(--l3-spacing-04) var(--l3-spacing-12) var(--l3-spacing-04) var(--l3-spacing-04);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light), var(--l3-shadow-elevation-low);
+}
+.inviteLines { display: flex; flex-direction: column; }
+.inviteName { font: var(--l3-text-label-12); color: var(--l3-content-primary); white-space: nowrap; }
+.inviteSub { font: var(--l3-text-description-10); color: var(--l3-content-secondary); white-space: nowrap; }
 .skip { border: 0; padding: 6px 12px; border-radius: 16px; background: rgb(0 0 0 / 0.72); cursor: pointer; }
 .count { display: inline-block; min-width: 1ch; animation: pitchCount 400ms ease-out both; }
 @keyframes pitchCount { from { opacity: 0; transform: scale(1.6); } }
@@ -14873,6 +15121,7 @@ export function EsignStoppedSheet({ onPick, onRetry }: { onPick?: () => void; on
 // won't keep (16 Dec, the user: it went to a circle first, then the card). The video never ends; it turns into the guide.
 // Live kit only.
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Avatar } from '@l3/components/Avatar'
 import { usePreview } from '../../../shared/prototype'
 import { LiveText } from '../components/Live'
 import { t } from '../copy'
@@ -14924,7 +15173,14 @@ export function Pitch({ onDone, onPhase, bottom = ABOVE_FOOTER }: { onDone?: () 
         <GuideClip className={styles.videoPhoto} />
       </div>
       <div className={styles.top}>
-        <div className={styles.band}><LiveText variant="labelMedium" weight={600} color="app:white" as="span">{t('v2.pitch.badge', { name: guide.name, badge: guide.badge })}</LiveText></div>
+        {/* The login page's invite pill (18 Dec, the user: match it): his face, "Invited by Rohit Nair" over "SEBI RA". */}
+        <div className={styles.invite} data-product="lm" data-mode="light" aria-label={t('v2.pitch.badge', { name: guide.name, badge: guide.badge })}>
+          <Avatar src={guide.photo} size={24} />
+          <span className={styles.inviteLines} aria-hidden>
+            <span className={styles.inviteName}>{t('v2.pitch.badgeName', { name: guide.name })}</span>
+            <span className={styles.inviteSub}>{guide.badge}</span>
+          </span>
+        </div>
         <button type="button" className={styles.skip} onClick={onDone}><LiveText variant="labelMedium" weight={600} color="app:white" as="span">{t('v2.pitch.skip')}</LiveText></button>
       </div>
       <div className={styles.bottom}>
@@ -15145,6 +15401,14 @@ export function Waiting({ late = false, onHome }: { late?: boolean; onHome?: () 
 }
 ```
 
+### `src/flows/kyc-live/v2/assets/guide-star-gold.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="7" height="7" viewBox="0 0 7 7" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="star" opacity="0.8" d="M3.5 0V0C3.50137 1.93243 5.06757 3.49863 7 3.5V3.5V3.5C5.06757 3.50137 3.50137 5.06757 3.5 7V7V7C3.49863 5.06757 1.93243 3.50137 0 3.5V3.5V3.5C1.93243 3.49863 3.49863 1.93243 3.5 0V0Z" fill="#B97502" style="fill:#B97502;fill:color(display-p3 0.7255 0.4588 0.0078);fill-opacity:1;"/>
+</svg>
+```
+
 ### `src/flows/kyc-live/v2/data.ts`
 
 ```ts
@@ -15193,6 +15457,8 @@ export const GUIDE_TRANSCRIPT_OPTION = 'guideTranscript'
 /** card / circle / rect: the first versions; card2 · circle2 · pill · edge · bubble: refined versions with pause,
  *  mute, hide and close (GuidePlus.tsx, 16 Dec). */
 export type GuideStyle = 'card' | 'circle' | 'rect' | 'card2' | 'circle2' | 'pill' | 'edge' | 'bubble' | 'help'
+  /** The user's Figma versions (18 Dec, General Playground 4497:10017): ring + name tag, gold medallion, photo card (lime medallion removed 18 Dec). */
+  | 'figRing' | 'figGold' | 'figCard'
 export const GUIDE_CIRCLE_SIZES = ['64', '80', '96', '120'] as const
 ```
 

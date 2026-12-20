@@ -130,6 +130,7 @@
     "src/flows/kyc-live/v2/Voice.tsx",
     "src/flows/kyc-live/v2/Waiting.module.css",
     "src/flows/kyc-live/v2/Waiting.tsx",
+    "src/flows/kyc-live/v2/assets/guide-star-gold.svg",
     "src/flows/kyc-live/v2/data.ts",
     "src/flows/kyc-live/v2/guide-face.jpg",
     "src/flows/kyc-live/v2/guide-poster.jpg",
