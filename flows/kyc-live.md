@@ -112,6 +112,36 @@ His video in every refined version is the shared `GuideClip` (it moves only whil
 - 17 Dec: Guide style (Anshul's versions): every version can be dismissed in every state. While he's quiet the controls fold away, so the resting tile (Card, Help in header) and the circle (Circle, Bubble) carry a small × on the top-right corner; it closes him like the controls' ×. Pill and Edge tab show their × all the time; the teammate's Card / Circle / Rectangle already had one.
 - 17 Dec: Guide style · Anshul · Help in header: ✕ closes him; "Help ?" on the header opens Get video help / Contact support.
 - 18 Dec: Quick settings · "Restart from login" (every login-live and kyc-live screen): back to the welcome (login-live-01), the welcome from the top, the guide shown, playing and with sound on.
+- 20 Dec: Help in header · help sheet header: "How can we help?" in Heading/18 (L3 sm: 16) and a 1px border/light line under it (L3: 0.5; L3 has no border-subtle token); 16 above and below the divider between the rows; option titles Label/14 (ListCell labelSize 14), subtitles Description/12.
+- 20 Dec: Help in header · the help sheet uses L3 ListCell rows (plain, edge to edge, a border-light divider between the two) instead of grey custom cards; his row reads "Rohit will help you to complete KYC" and his face carries a verified tick (no play icon).
+- 21 Dec (later), the user's review of the three main versions, matched to Figma 4522:10538:
+  - Version 1: opening the strip holds his video (the photo shows play); a tap on his photo, the strip's text or anywhere else on the page folds it back into the floating video, playing. The photo has a 2 lime stroke; the strip is surface/primary → brand light with a 1 border/light hairline and no shadow; the language chip uses the Indian-language icon (Material translate_indic). Closed, he becomes a tab on the header's right edge (rounded on the left, hairline, his 28 face with a verified tick, surface/primary → brand light, medium elevation); a tap brings him back as the floating video. The language sheet is the L3 sheet as drawn: L3 header (no extra line), L3 list cells 12 above and below with a border/light line under each, the Default tag, Continue in an L3 ButtonGroup dock.
+  - Version 2: no help sheet. Closed, he becomes a white tab on the header's right edge with his face and "Help" (hairline, high elevation); a tap brings the box straight back. The box has no shadow (Figma).
+  - Version 3: Help (L3 Tertiary Small, headset) is always in the header. The × shown on a tap is a 24 border/light disc with a 2 white stroke, so it reads as a cut-out. × shrinks him into the Help button, which bumps as he lands; Help opens How can we help?, now as drawn: L3 header, list cells with a line under each, 32 icons in content/primary (his face with a tick, support agent, help).
+  - Closing is now a keyframe animation (it was jumping): 460 ms on the iOS curve.
+- 21 Dec: Guide style: three main versions from the user's Figma (General Playground 4522:10538), each with its flow; every earlier style moved under "Others · …" in the same dropdown. Default is now Version 1.
+  - Version 1 · Floating widget: a 64 circle of his video in a lime ring. A tap opens it into a full-width strip (his face with pause / play, "Rohit Nair • SEBI RA", "He can help you to complete KYC", a language chip, ×); a tap on the text folds it back. The chip opens "Choose influencer help language" (हिंदी Default, English, தமிழ், ಕನ್ನಡ, ਪੰਜਾਬੀ; Continue). Hindi and English switch his voice; the others are prototype-only. × flies him into the header as his face with a verified tick; a tap brings him back open. Quiet on a page for 8 s (folded, not speaking): a dark tip over him, "Need help on this page?" with Get help (the help flow) and ×.
+  - Version 2 · Box: a 78 × 96 box of his video, a 3 lime border, his first name on a dark fade, a small ×. A tap pauses or plays him. × flies him into the header as a Help pill with his face, which opens How can we help?
+  - Version 3 · Circle with name: his face in the lime ring with a "ROHIT" tag. A tap shows pause / play and a light ×. × flies him into the header's Help button (L3 Tertiary Small, headset icon), which opens How can we help?
+  - How can we help? (V3 only since the later review): Get video help (he comes back) · Contact support ("Dedicated customer agent will speak to you", emails support) · More help ("Read more about the app", the help flow).
+  - 21 Dec, after: Version 1's × on the open strip first folds it back into the circle at its spot on the right (460 ms), then that circle fades away where it is (opacity, scale 0.85, a 4 blur — no flight) and the header tab slides and fades in. The tab's stroke is drawn as in Figma 4529:12670: lime (lemonn-300) at the bottom left into border/light at the top; its tick sits level with the photo's bottom.
+  - 21 Dec, after: Version 2's × fades the box where it stands too (same fade), then its white Help tab comes in with a lemonn stroke running round it: a lime arc (lemonn-300 → 500) sweeps the hairline once (1.6 s, after the tab lands), then the stroke settles to Figma's 1 border/light (reduced motion: no sweep).
+  - 21 Dec, after: the header tabs' shadows were cut by the status bar (L3's medium / high shadows are centred and reach 12 / 16 up). They now use the same blur and colour pushed down (`--app-guide-tab-shadow-medium` / `-high`), reaching at most 4 up. L3 gap: no downward elevation shadow.
+  - 21 Dec, after: Version 1's floating circle is 80 (Figma 64, made bigger on the user's ask; `--app-guide-v1`). A press dips it to 0.94, and opening it scales his photo down from 74 to the strip's 40 as the strip grows.
+  - 21 Dec, fix: after the guide had been dragged, its × (and every no-drag control) was ignored — the drag flag was only cleared by a press that could start a drag. Every press now clears it first.
+  - 21 Dec, after: his line (the bubble above every guide) shows only with the Transcript switch on, and Transcript is now off by default. The switch was wired backwards (on = Hide); it's now on = Show. Off, the line is still read to screen readers, and any buttons he offers still show.
+  - 21 Dec, fix: Play did nothing once his line had ended (nothing left to resume, so the video stayed still). Play now always starts him: with a line, it goes on from where it stopped; with none, his video runs once through from the start and stops. Pause stops it.
+  - 21 Dec: Version 1's tip is now Figma 4529:13583's "Stuck somewhere?" (You can get help from our dedicated customer support team · Get help · ×). Get help emails support (`emailSupport`, subject "Stuck during my KYC"). New settings switch **Stuck somewhere** (`guideStuck`, Version 1 only): on, he pops back out folded (from the header if closed) with the tip at once, as if the user had been idle; × or Get help closes the tip and turns the switch off. Without it the tip still comes after 8 s of quiet.
+  - 21 Dec, after: the header's Help (Versions 3 and 4) now uses the support-agent icon from its sheet's Contact support row, in place of the headset mic.
+  - 21 Dec, after: the **Stuck somewhere** switch now works on all four main versions (the tip's point at his photo in each; on Version 4 it sits over the strip at the left). In the main versions his buttons (Get help · I'm fine on the stuck page) show only with Transcript on, with his line — not at the start.
+  - 21 Dec, after: Guide style (V1–V4), Transcript and Stuck somewhere have one-tap floating switches for playing it on a phone. They show as three buttons on a present link: `?present=kyc-live.guideStyle,kyc-live.guideTranscript,kyc-live.guideStuck` (elsewhere they sit in the screen's one settings button).
+  - 21 Dec: **Version 4 · Docked strip** (Figma 4533:14640, `v4Dock`). A strip laid on the button dock, full width: 1 border/accent-brand-light top line, surface/primary → brand light, padding 8 top and bottom, 16 each side (the user; Figma 8 · 12); his video in a 64 circle (3 lemonn-300 frame; round on the user's ask, Figma: a radius-12 square), name · SEBI RA (Heading/14 on the user's ask; Figma Heading/12) and "He can help you to complete KYC" (Label/12 on the user's ask; Figma Label/10), the language chip (→ the language sheet) and ×. A tap on his video pauses / plays. It doesn't drag. The header's Help (L3 Tertiary Small, headset) is always there (21 Dec, the user); × fades the bar out where it sits while only his photo flies up into Help's icon; as it lands, Help bumps, the headset crossfades (ease-in-out) to his face for about 1.8 s and back, and a lemonn arc runs once round its outline; Help opens How can we help? (as Version 3), and Get video help brings the strip back, rising out of the dock. Differences: "Rohit Nair" (Figma: Rohit Sharma); the shadow is L3 elevation high clipped below, so it fades softly up over the page (it was a hard line), and the strip sits 1 into the dock to cover the dock's hairline; the photo is his video. Language names in the sheet are semibold (600; L3's list label is 650, which the Indic system fonts draw as bold — L3 gap: no 600 weight token).
+  - Motion, iOS-like: × shrinks him along a curve into the header's right (cubic-bezier 0.32 0.72 0 1, 460 ms), then the header item springs in; coming back, he grows out of the header the same way. The strip opens and folds with the same curve. Reduced motion turns it off.
+  - While he speaks, his line (and any buttons) sits in a card above the widget, as in the earlier Figma styles; the Figma frames show him quiet.
+  - Differences from Figma: Figma's strip says "Rohit Sharma"; the app's guide is Rohit Nair. The second sheet row is "Contact support" (Figma repeats "Get video help"). Version 1's folded circle has no × (as drawn); its × is in the strip.
+  - L3 gaps: no iOS easing (local `--app-ease-ios`, `--app-ease-ios-spring`); Tag has no brand (lime) colour, so the language chip is drawn with L3 tokens; the dark tip with a button isn't an L3 Tooltip / Coach mark (Tooltip has no button, Coach mark is light).
+- 21 Dec: Figma · Gold medallion: no verified tick after "SEBI VERIFIED RA" (the floating guide doesn't carry one; the help sheet's face keeps its tick).
+- 20 Dec: Figma · Gold medallion: his photo 78 (Figma 74 + 4), so the room round it is even — 10 on every side.
 - 18 Dec: Guide style · four Figma versions from the user's General Playground (4497:10017), laid out like Anshul · Circle (his line and controls in a card above): Figma · Ring + name (82 ring lime → white → lime, dark "ROHIT" tag, dark ×; the pause / play veil only on a tap, like a video player — a first tap shows it, a second pauses; paused it stays with play; it fades 2.5 s after playing again), Figma · Gold medallion (updated Figma 4475:9355: honey disc, no thin ring, SEBI VERIFIED RA and his name round the medal in wide tracking, sparkles; the lime medallion was dropped; a small × while he's quiet — not in the Figma, every version can be dismissed), Figma · Photo card (78 × 96, 3 lime border, dark ×, name and "Sebi verified RA" on a dark fade). The Figma's placeholder face and name (Ankit Sharma) are Rohit's here.
 - 18 Dec: Anshul · Circle: the × sends him to the side (the edge tab); the hide chevron is gone.
 - 18 Dec: Pitch (kyc-live-182): the dark "Invited by Rohit Nair · SEBI RA" band is now the login page's invite pill — his face, "Invited by Rohit Nair" over "SEBI RA" (content secondary), surface primary with a border-light ring and the low shadow.
@@ -3519,9 +3549,31 @@ export const t = makeCopy('kyc-live', { ...kit, ...identity, ...bank, ...fno, ..
   "v2.plus.help": "Help",
   "v2.plus.helpTitle": "How can we help?",
   "v2.plus.videoHelp": "Get video help",
-  "v2.plus.videoHelpSub": "{name}, your influencer, will tell you how to complete KYC",
+  "v2.plus.videoHelpSub": "{name} will help you to complete KYC",
   "v2.plus.support": "Contact support",
-  "v2.plus.supportSub": "A dedicated customer agent will speak to you"
+  "v2.plus.supportSub": "A dedicated customer agent will speak to you",
+  "v2.main.stripName": "{name} • {badge}",
+  "v2.main.stripSub": "He can help you to complete KYC",
+  "v2.main.expand": "Open {name}'s help",
+  "v2.main.collapse": "Fold {name} back into the circle",
+  "v2.main.language": "Change {name}'s language",
+  "v2.main.langTitle": "Choose influencer help language",
+  "v2.main.langDefault": "Default",
+  "v2.main.langContinue": "Continue",
+  "v2.main.lang.hi": "हिंदी",
+  "v2.main.lang.en": "English",
+  "v2.main.lang.ta": "தமிழ்",
+  "v2.main.lang.kn": "ಕನ್ನಡ",
+  "v2.main.lang.pa": "ਪੰਜਾਬੀ",
+  "v2.main.hintTitle": "Stuck somewhere?",
+  "v2.main.hintBody": "You can get help from our dedicated customer support team",
+  "v2.main.hintCta": "Get help",
+  "v2.main.hintClose": "Close the help tip",
+  "v2.main.hintSubject": "Stuck during my KYC",
+  "v2.main.supportSub": "Dedicated customer agent will speak to you",
+  "v2.main.more": "More help",
+  "v2.main.moreSub": "Read more about the app",
+  "v2.main.supportSubject": "Help with my KYC"
 }
 ```
 
@@ -4390,7 +4442,7 @@ import { fnoScreens } from './flow.fno'
 import { identityScreens } from './flow.identity'
 import { v2Screens } from './flow.v2'
 import { VOICE_OPTION } from './v2/Voice'
-import { GUIDE_CIRCLE_OPTION, GUIDE_CIRCLE_SIZES, GUIDE_STYLE_OPTION, GUIDE_TRANSCRIPT_OPTION } from './v2/data'
+import { GUIDE_CIRCLE_OPTION, GUIDE_CIRCLE_SIZES, GUIDE_STUCK_OPTION, GUIDE_STYLE_OPTION, GUIDE_TRANSCRIPT_OPTION } from './v2/data'
 
 /**
  * "Journey" switch: Live = today's KYC; Influencer guide = the V2 journey (kyc-live-180…209). It shows beside the phone
@@ -4492,25 +4544,40 @@ export const kycLive: Flow = {
       id: GUIDE_STYLE_OPTION,
       label: 'Guide style',
       values: [
-        { value: 'card', label: 'Card' },
-        { value: 'circle', label: 'Circle' },
-        { value: 'rect', label: 'Rectangle' },
+        // The three main versions (21 Dec, the user's Figma 4522:10538), each with its whole flow: closing flies him
+        // into the page's header, from where he comes back. v2/GuidePlus.tsx.
+        { value: 'v1Float', label: 'Version 1 · Floating widget' },
+        { value: 'v2Box', label: 'Version 2 · Box' },
+        { value: 'v3Circle', label: 'Version 3 · Circle with name' },
+        { value: 'v4Dock', label: 'Version 4 · Docked strip' },
+        // Others: every earlier version, kept to compare.
+        { value: 'card', label: 'Others · Card' },
+        { value: 'circle', label: 'Others · Circle' },
+        { value: 'rect', label: 'Others · Rectangle' },
         // Refined (16 Dec, the user as design director): the same ideas, quieter and with controls — pause, mute,
-        // hide to the edge, close (a chip brings him back). v2/GuidePlus.tsx.
-        { value: 'card2', label: 'Anshul · Card' },
-        { value: 'circle2', label: 'Anshul · Circle' },
-        { value: 'pill', label: 'Anshul · Pill' },
-        { value: 'edge', label: 'Anshul · Edge tab' },
+        // hide to the edge, close (a chip brings him back).
+        { value: 'card2', label: 'Others · Anshul · Card' },
+        { value: 'circle2', label: 'Others · Anshul · Circle' },
+        { value: 'pill', label: 'Others · Anshul · Pill' },
+        { value: 'edge', label: 'Others · Anshul · Edge tab' },
         // Drag to close, as apps do picture-in-picture (17 Dec, the user).
-        { value: 'bubble', label: 'Anshul · Bubble (drag to close)' },
+        { value: 'bubble', label: 'Others · Anshul · Bubble (drag to close)' },
         // ✕ closes him on the page; "Help ?" on the header brings him back or a person (17 Dec, the user).
-        { value: 'help', label: 'Anshul · Help in header' },
-        // The user's own Figma versions of the floating widget (18 Dec): built exactly as drawn.
-        { value: 'figRing', label: 'Anshul · Figma · Ring + name' },
-        { value: 'figGold', label: 'Anshul · Figma · Gold medallion' },
-        { value: 'figCard', label: 'Anshul · Figma · Photo card' },
+        { value: 'help', label: 'Others · Anshul · Help in header' },
+        // The user's Figma versions of the floating widget (18 Dec, 4497:10017).
+        { value: 'figRing', label: 'Others · Figma · Ring + name' },
+        { value: 'figGold', label: 'Others · Figma · Gold medallion' },
+        { value: 'figCard', label: 'Others · Figma · Photo card' },
       ],
-      default: 'card',
+      picker: 'dropdown',
+      // Phone app mode (21 Dec, the user): floating one-tap switches while playing — style, transcript, stuck.
+      quickSwitch: { on: v2Screens.map((s) => s.id), alongside: true, spot: { side: 'left', y: 0.3 }, values: [
+        { value: 'v1Float', label: 'Version 1 · Floating widget', short: 'V1' },
+        { value: 'v2Box', label: 'Version 2 · Box', short: 'V2' },
+        { value: 'v3Circle', label: 'Version 3 · Circle with name', short: 'V3' },
+        { value: 'v4Dock', label: 'Version 4 · Docked strip', short: 'V4' },
+      ] },
+      default: 'v1Float',
       floatOn: v2Screens.map((s) => s.id),
     },
     {
@@ -4525,12 +4592,36 @@ export const kycLive: Flow = {
       // His line as text beside / under him, or voice and video only (16 Dec, the user: "toggle to hide the transcribe").
       id: GUIDE_TRANSCRIPT_OPTION,
       label: 'Transcript',
+      // Off by default (21 Dec, the user: his line shows only when Transcript is turned on). The switch is on for the
+      // second value, so Hide comes first.
       values: [
-        { value: 'show', label: 'Show' },
         { value: 'hide', label: 'Hide' },
+        { value: 'show', label: 'Show' },
       ],
-      default: 'show',
+      default: 'hide',
       floatOn: v2Screens.map((s) => s.id),
+      quickSwitch: { on: v2Screens.map((s) => s.id), alongside: true, spot: { side: 'left', y: 0.4 }, values: [
+        { value: 'hide', label: 'Transcript off', short: 'Text' },
+        { value: 'show', label: 'Transcript on', short: 'Text✓' },
+      ] },
+    },
+    {
+      // Versions 1–4 (21 Dec, the user, Figma 4529:13583): pop "Stuck somewhere?" over him now, as if the user had been
+      // idle. It turns itself off when the tip is closed or Get help is tapped.
+      id: GUIDE_STUCK_OPTION,
+      label: 'Stuck somewhere',
+      picker: 'toggle',
+      showIf: { [GUIDE_STYLE_OPTION]: ['v1Float', 'v2Box', 'v3Circle', 'v4Dock'] },
+      values: [
+        { value: 'off', label: 'Off' },
+        { value: 'on', label: 'On' },
+      ],
+      default: 'off',
+      floatOn: v2Screens.map((s) => s.id),
+      quickSwitch: { on: v2Screens.map((s) => s.id), alongside: true, spot: { side: 'left', y: 0.5 }, values: [
+        { value: 'off', label: 'Stuck somewhere off', short: 'Stuck' },
+        { value: 'on', label: 'Stuck somewhere on', short: 'Stuck✓' },
+      ] },
     },
   ],
   sections: [
@@ -13570,9 +13661,9 @@ export function GuideOverlay({
   const talking = say && !spoken
   const mood = moodIn ?? (talking ? 'speaking' : 'quiet')
   const drag = useDrag()
-  const style = useFlowOption('kyc-live', GUIDE_STYLE_OPTION, 'card') as GuideStyle
+  const style = useFlowOption('kyc-live', GUIDE_STYLE_OPTION, 'v1Float') as GuideStyle
   const circle = Number(useFlowOption('kyc-live', GUIDE_CIRCLE_OPTION, '80'))
-  const transcript = useFlowOption('kyc-live', GUIDE_TRANSCRIPT_OPTION, 'show') !== 'hide'
+  const transcript = useFlowOption('kyc-live', GUIDE_TRANSCRIPT_OPTION, 'hide') === 'show'
   // Restart from login (18 Dec): the first page after a restart starts him fresh — shown, playing, sound on.
   const restart = `${useFlowOption('kyc-live', 'restart', '0')}|${useFlowOption('login-live', 'restart', '0')}`
   const restarted = seenRestart !== null && restart !== seenRestart
@@ -13849,9 +13940,11 @@ function useDrag() {
   const start = useRef<{ px: number; py: number; x: number; y: number; moved: boolean } | null>(null)
   const movedLast = useRef(false)
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    // A new press clears the last drag first, so a press on a no-drag control (×) after a drag isn't taken for one
+    // (21 Dec, the user: "why the close is not working?" — it was ignored after the guide had been dragged).
+    movedLast.current = false
     if ((e.target as HTMLElement).closest('a, [data-no-drag]')) return
     start.current = { px: e.clientX, py: e.clientY, x: at.x, y: at.y, moved: false }
-    movedLast.current = false
     // Hold the pointer from the press, so a fast drag that leaves it keeps moving it. On the button pressed (his circle or
     // tile) when there is one: held on the wrapper, the release made the click land on the wrapper and a tap never reached
     // the button (16 Dec, the user: "on click it should play/pause").
@@ -14169,49 +14262,35 @@ function useDrag() {
   z-index: 1; /* under the help sheet's scrim (the sheet comes after it) */
   right: var(--l3-spacing-16);
 }
+/* The help sheet's header (20 Dec, the user): the heading in Heading/18 (L3 sm header: 16) and a 1px line under it
+   (L3: 0.5) in border/light — L3 has no "border subtle"; light is its softest border. Repeated class: beats L3's
+   .header[data-size='sm'] rules. */
+.helpHeader.helpHeader.helpHeader { box-shadow: inset 0 -1px 0 var(--l3-border-light); }
+.helpHeader.helpHeader.helpHeader h2 { font: var(--l3-text-heading-18); }
 .helpSheet {
   display: flex;
   flex-direction: column;
-  gap: var(--l3-spacing-08);
+  margin: 0 calc(-1 * var(--l3-spacing-16)); /* plain L3 rows run edge to edge and keep their own 16 padding */
 }
-.helpRow {
-  display: flex;
-  align-items: center;
-  gap: var(--l3-spacing-12);
-  width: 100%;
-  padding: var(--l3-spacing-16);
-  border: 0;
-  border-radius: var(--l3-radius-16);
-  background: var(--l3-surface-secondary);
-  text-align: left;
-  cursor: pointer;
+/* Between the two rows only: a 1px border-light hairline, from the text's left edge (16 + 40 face + 12) to the edge. */
+.helpDivider {
+  height: 1px;
+  /* 16 from each face to the line (20 Dec, the user): a 58 row centres its 40 face 9 from its edge, + 7 here. */
+  margin: calc(var(--l3-spacing-08) - 1px) 0 calc(var(--l3-spacing-08) - 1px) calc(var(--l3-spacing-16) + var(--l3-size-40) + var(--l3-spacing-12));
+  background: var(--l3-border-light);
 }
-.helpRow:focus-visible { outline: 2px solid var(--l3-border-dark); outline-offset: 2px; }
-.helpIcon {
-  position: relative;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--l3-size-48);
-  height: var(--l3-size-48);
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-surface-primary);
-  color: var(--l3-content-primary);
-}
-.helpIcon img { width: 100%; height: 100%; border-radius: var(--l3-radius-full); object-fit: cover; }
-.helpPlay {
+/* His face with a verified tick on its corner (20 Dec, the user: a tick, not the small play icon). */
+.helpFace { position: relative; display: inline-flex; }
+.helpTick {
   position: absolute;
+  display: flex;
   right: calc(-1 * var(--l3-spacing-02));
   bottom: calc(-1 * var(--l3-spacing-02));
   border-radius: var(--l3-radius-full);
   background: var(--l3-surface-primary);
-  color: var(--l3-content-accent-success-default);
+  box-shadow: 0 0 0 1px var(--l3-surface-primary);
+  color: var(--l3-content-accent-discover-default);
 }
-.helpText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--l3-spacing-02); }
-.helpLabel { font: var(--l3-text-label-16); color: var(--l3-content-primary); }
-.helpSub { font: var(--l3-text-description-14); color: var(--l3-content-secondary); }
-.helpChevron { flex: none; color: var(--l3-content-tertiary); }
 
 /* The quiet tile's ×: a 20 disc on its top-right corner (17 Dec, the user: "dismissible on every option"). Same look as
    the circle's hide chevron; a 40 hit area. */
@@ -14338,8 +14417,8 @@ function useDrag() {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: var(--app-guide-fig-face);
-  height: var(--app-guide-fig-face);
+  width: var(--app-guide-fig-medal-face);
+  height: var(--app-guide-fig-medal-face);
   transform: translate(-50%, -50%);
   padding: 0;
   border: 0;
@@ -14347,6 +14426,7 @@ function useDrag() {
   overflow: hidden;
   cursor: pointer;
 }
+/* The verified tick after "SEBI VERIFIED RA" (20 Dec): L3 verified, discover blue like his card's. */
 .figStar { position: absolute; top: 50%; width: 7px; height: 7px; transform: translateY(-50%) rotate(180deg); pointer-events: none; } /* Figma star 7 */
 .figStar[data-side='left'] { left: 3.5px; }
 .figStar[data-side='right'] { right: 3.5px; }
@@ -14379,6 +14459,502 @@ function useDrag() {
 .figCardName { font: var(--l3-text-heading-10); color: var(--l3-content-inverted); }
 .figCardCred { font-family: inherit; font-size: 7px; line-height: 9px; font-weight: 700; color: var(--l3-content-inverted-secondary); } /* Figma: 7 / 9 bold, below L3's smallest */
 .figCard > .figClose { top: var(--l3-spacing-02); right: var(--l3-spacing-04); width: var(--l3-size-16); height: var(--l3-size-16); }
+
+/* ── The three main versions (21 Dec, the user's Figma, General Playground 4522:10538). ── */
+/* The column: as wide as the page (so Version 1's strip can open to its full width), clicks only on what it holds. */
+.dock > .mainCol { pointer-events: none; cursor: default; }
+.mainCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--l3-spacing-08);
+  width: 100%;
+}
+.mainCol > * { pointer-events: auto; cursor: grab; }
+
+/* Coming and going, the iOS way. In: he grows from small (from the header's right when he comes back from it).
+   Out (×): he shrinks along the line into the header's right, fading as he lands. */
+.mainWrap {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  animation: mainIn var(--app-guide-move) var(--app-ease-ios) both;
+}
+.mainWrap > * { pointer-events: auto; }
+.mainWrap[data-enter] { animation-name: mainBack; }
+@keyframes mainIn { from { opacity: 0; transform: translateY(var(--l3-spacing-16)) scale(0.6); } }
+@keyframes mainBack { from { opacity: 0; transform: translate(var(--fly-x), var(--fly-y)) scale(0.2); } }
+.mainWrap[data-leaving] { animation: mainOut var(--app-guide-move) var(--app-ease-ios) forwards; }
+@keyframes mainOut { to { opacity: 0; transform: translate(var(--fly-x), var(--fly-y)) scale(0.2); } }
+/* Version 1 (21 Dec, the user): no flight — once folded, the circle fades away where it is, the iOS way (a little
+   smaller, softly out of focus), and the header tab then slides and fades in at the top right. */
+.mainWrap[data-leaving][data-style='v1Float'] { transform-origin: calc(100% - var(--app-guide-v1) / 2) 50%; animation: v1Out var(--app-guide-move) var(--app-ease-ios) forwards; }
+/* Version 2 the same (21 Dec): the box fades where it stands, then the header tab comes in. */
+.mainWrap[data-leaving][data-style='v2Box'] { transform-origin: 100% 50%; animation: v1Out var(--app-guide-move) var(--app-ease-ios) forwards; }
+@keyframes v1Out { to { opacity: 0; transform: scale(0.85); filter: blur(4px); } }
+/* The header item springs in once it's in place. */
+.headSpring { animation: headSpring var(--app-guide-move) var(--app-ease-ios-spring) both; }
+@keyframes headSpring { from { opacity: 0; transform: scale(0.4); } }
+@media (prefers-reduced-motion: reduce) {
+  .mainWrap, .mainWrap[data-enter], .headSpring { animation: none; }
+  .mainWrap[data-leaving] { animation: none; opacity: 0; }
+}
+
+/* Version 1 · Floating widget: a 64 circle (his face in a 3 lime → white → lime ring) that opens into the strip — a
+   full-width pill (8 / 12 / 8 / 8, a hairline, surface/primary → brand light) with a 40 face, his name (Heading/12),
+   his line (Label/10, secondary), the language chip and ×. One element, its size animated. */
+.v1 {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  width: var(--app-guide-v1);
+  height: var(--app-guide-v1);
+  padding: 3px; /* Figma: the ring */
+  border-radius: var(--l3-radius-full);
+  background: linear-gradient(260deg, var(--l3-base-hue-brand-lemonn-300), var(--l3-static-white) 53%, var(--l3-base-hue-brand-lemonn-300));
+  box-shadow: var(--l3-shadow-elevation-medium);
+  transition:
+    width var(--app-guide-move) var(--app-ease-ios),
+    height var(--app-guide-move) var(--app-ease-ios),
+    padding var(--app-guide-move) var(--app-ease-ios),
+    background-color var(--app-guide-move) var(--app-ease-ios);
+}
+.v1::before { /* the strip's own surface (Figma 4522:10537): surface/primary → brand light, a 1 border/light hairline */
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--l3-border-light);
+  border-radius: inherit;
+  background: linear-gradient(181.6deg, var(--l3-surface-primary) 7%, var(--l3-surface-accent-brand-light) 110%);
+  opacity: 0;
+  transition: opacity var(--app-guide-move) var(--app-ease-ios);
+}
+.v1[data-open] {
+  width: 100%;
+  height: calc(var(--l3-size-40) + 2 * var(--l3-spacing-08));
+  padding: var(--l3-spacing-08) var(--l3-spacing-12) var(--l3-spacing-08) var(--l3-spacing-08);
+  background: var(--l3-surface-primary); /* the ring's lime off, so no lime shows at the hairline */
+  box-shadow: none; /* Figma: the strip has no shadow */
+}
+.v1[data-open]::before { opacity: 1; }
+.v1Face {
+  position: relative;
+  flex: none;
+  width: calc(var(--app-guide-v1) - 6px);
+  height: calc(var(--app-guide-v1) - 6px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  overflow: hidden;
+  background: var(--l3-surface-secondary);
+  cursor: pointer;
+  transition: width var(--app-guide-move) var(--app-ease-ios), height var(--app-guide-move) var(--app-ease-ios), box-shadow var(--app-guide-move) var(--app-ease-ios);
+}
+/* A press on the folded circle dips it a touch before it opens into the strip. */
+.v1:not([data-open]) { transform-origin: 100% 50%; }
+.v1:not([data-open]):active { transform: scale(0.94); }
+.v1 { transition-property: width, height, padding, background-color, transform; }
+.v1[data-open] .v1Face {
+  width: var(--l3-size-40);
+  height: var(--l3-size-40);
+  box-shadow: 0 0 0 2px var(--l3-base-hue-brand-lemonn-300); /* Figma: a 2 lime stroke round his photo */
+}
+.v1Veil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--l3-static-black) 60%, transparent);
+  color: var(--l3-static-white);
+  opacity: 0;
+  transition: opacity var(--app-guide-move) var(--app-ease-ios);
+}
+.v1[data-open] .v1Veil { opacity: 1; }
+.v1Text,
+.v1End {
+  position: relative;
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--l3-motion-duration-short) var(--app-ease-ios), visibility 0s linear var(--l3-motion-duration-short);
+}
+.v1[data-open] .v1Text,
+.v1[data-open] .v1End {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--l3-motion-duration-medium) var(--app-ease-ios) var(--l3-motion-duration-short), visibility 0s;
+}
+.v1Text {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--l3-spacing-04);
+  max-width: var(--app-guide-v1-strip-sub);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.v1Name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font: var(--l3-text-heading-12); color: var(--l3-content-primary); }
+.v1Sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font: var(--l3-text-label-10); color: var(--l3-content-secondary); }
+.v1End { flex: none; margin-left: auto; display: flex; align-items: center; gap: var(--l3-spacing-12); }
+/* The language chip: L3 Tag's shape (4 padding, radius 4) in the brand's light fill and lime border. L3 gap: Tag has no
+   brand colour. */
+.v1Lang {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--l3-spacing-04);
+  border: 1px solid var(--l3-border-accent-brand-default);
+  border-radius: var(--l3-radius-04);
+  background: var(--l3-surface-accent-brand-light);
+  color: var(--l3-content-primary);
+  cursor: pointer;
+}
+.v1Close {
+  position: relative;
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--l3-content-secondary);
+  cursor: pointer;
+}
+.v1Close::before { content: ''; position: absolute; inset: calc(-1 * var(--l3-spacing-12)); }
+
+/* Version 1 · "Need help on this page?": a dark tip over the circle, its point at the circle's middle; a 2 hairline
+   from border/light to lime, Label/14 heading, Description/12 line, ×, and Get help (an L3 Tag's look). */
+.hint {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--l3-spacing-08));
+  box-sizing: border-box;
+  width: var(--app-guide-hint-w);
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-08);
+  padding: var(--l3-spacing-12);
+  border: 2px solid transparent;
+  border-radius: var(--l3-radius-12);
+  background:
+    linear-gradient(var(--l3-surface-inverted), var(--l3-surface-inverted)) padding-box,
+    linear-gradient(180deg, var(--l3-border-light), var(--l3-base-hue-brand-lemonn-200)) border-box;
+  box-shadow: var(--l3-shadow-elevation-medium);
+  cursor: default;
+  animation: hintIn var(--app-guide-move) var(--app-ease-ios-spring) both;
+  transform-origin: calc(100% - var(--app-guide-v1) / 2) 100%;
+}
+.hint::after { /* the point, at the circle's middle */
+  content: '';
+  position: absolute;
+  right: calc(var(--hint-point, calc(var(--app-guide-v1) / 2)) - var(--l3-spacing-06));
+  bottom: calc(-1 * var(--l3-spacing-06) - 1px);
+  width: var(--l3-spacing-12);
+  height: var(--l3-spacing-12);
+  box-sizing: border-box;
+  background: var(--l3-surface-inverted);
+  border-right: 2px solid var(--l3-base-hue-brand-lemonn-200);
+  border-bottom: 2px solid var(--l3-base-hue-brand-lemonn-200);
+  border-bottom-right-radius: 2px;
+  transform: rotate(45deg);
+}
+@keyframes hintIn { from { opacity: 0; transform: translateY(var(--l3-spacing-08)) scale(0.9); } }
+.hintHead { display: flex; align-items: flex-start; gap: var(--l3-spacing-04); }
+.hintTitle { flex: 1; margin: 0; font: var(--l3-text-label-14); color: var(--l3-content-inverted); }
+.hintBody { margin: calc(-1 * var(--l3-spacing-04)) 0 0; max-width: calc(var(--app-guide-hint-w) - var(--l3-size-64)); font: var(--l3-text-description-12); color: var(--l3-content-inverted-secondary); }
+.hintClose { position: relative; display: inline-flex; padding: 0; border: 0; background: none; color: var(--l3-content-inverted); cursor: pointer; }
+.hintClose::before { content: ''; position: absolute; inset: calc(-1 * var(--l3-spacing-12)); }
+.hintCta {
+  align-self: flex-end;
+  min-height: var(--l3-size-20);
+  padding: var(--l3-spacing-06) var(--l3-spacing-12);
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-secondary);
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-primary);
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) { .v1, .v1::before, .v1Face, .v1Veil, .v1Text, .v1End { transition: none; } .hint { animation: none; } }
+
+/* Version 2 · Box: 78 × 96, a 3 lime border, radius 12; his first name (Heading/10, white) on a fade to surface/inverted;
+   a 16 dark × at the top right. */
+.v2Box {
+  position: relative;
+  width: var(--app-guide-fig-card-w);
+  height: var(--app-guide-fig-card-h);
+  box-sizing: border-box;
+  border: 3px solid var(--l3-base-hue-brand-lemonn-300); /* Figma: 3 stroke */
+  border-radius: var(--l3-radius-12);
+  overflow: hidden;
+  background: var(--l3-surface-secondary);
+}
+.v2Face { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.v2Foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--l3-size-24);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: var(--l3-spacing-04);
+  background: linear-gradient(var(--l3-gradient-stop-0-surface-inverted, transparent), var(--l3-surface-inverted) 66%);
+  font: var(--l3-text-heading-10);
+  color: var(--l3-content-inverted);
+}
+.v2Close {
+  position: absolute;
+  top: var(--l3-spacing-02);
+  right: var(--l3-spacing-02);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--l3-size-16);
+  height: var(--l3-size-16);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: color-mix(in srgb, var(--l3-static-black) 60%, transparent);
+  color: var(--l3-static-white);
+  cursor: pointer;
+}
+.v2Close::before { content: ''; position: absolute; inset: calc(-1 * var(--l3-spacing-12)); }
+
+/* Version 3 · Circle with name: the Ring + name widget; its × (24, light) comes with the pause / play veil. */
+.v3Close {
+  position: absolute;
+  top: -3px; /* Figma: 3 out */
+  right: -3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--l3-size-24);
+  height: var(--l3-size-24);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-border-light); /* Figma: #E8E8E8 fill */
+  box-shadow: 0 0 0 2px var(--l3-static-white); /* a 2 white stroke: it reads as a cut-out of the ring */
+  color: var(--l3-content-primary);
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  transition: opacity var(--l3-motion-duration-medium) var(--app-ease-ios), transform var(--l3-motion-duration-medium) var(--app-ease-ios-spring);
+}
+.v3Close[data-on] { opacity: 1; transform: none; pointer-events: auto; }
+.v3Close::before { content: ''; position: absolute; inset: calc(-1 * var(--l3-spacing-08)); }
+
+/* The header items (closed). V1 · V2 (Figma 4529:12670, 4527:10997): a tab flush with the header's right edge, rounded
+   on the left only, a border/light hairline, 4 / 12 (V1) or 8 (V2) / 4 / 4, his 28 face with a 12 verified tick at its
+   bottom right. V1: surface/primary → brand light, medium elevation. V2: white, "Help" (Label/12), gap 8, high elevation. */
+.helpBtnEdge { right: 0; }
+.headTab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  min-height: var(--l3-size-32);
+  padding: var(--l3-spacing-04) var(--l3-spacing-12) var(--l3-spacing-04) var(--l3-spacing-04);
+  border: 1px solid transparent;
+  border-right: 0;
+  border-radius: var(--l3-radius-full) 0 0 var(--l3-radius-full);
+  /* Figma 4529:12670 as drawn: the 1 stroke runs lime (lemonn-300) at the bottom left into border/light at the top. */
+  background:
+    linear-gradient(187.75deg, var(--l3-surface-primary) 7%, var(--l3-surface-accent-brand-light) 110%) padding-box,
+    linear-gradient(var(--l3-surface-primary), var(--l3-surface-primary)) padding-box,
+    linear-gradient(20deg, var(--l3-base-hue-brand-lemonn-300) 15%, var(--l3-border-light) 60%) border-box;
+  box-shadow: var(--app-guide-tab-shadow-medium);
+  color: var(--l3-content-primary);
+  cursor: pointer;
+}
+.headTab[data-style='v2Box'] {
+  padding-right: var(--l3-spacing-08);
+  /* 21 Dec, the user: as the tab lands, a lemonn stroke runs round it once — a lime arc sweeping the hairline — and
+     then settles into Figma's stroke (4527:10997: 1 border/light). */
+  background:
+    linear-gradient(var(--l3-surface-primary), var(--l3-surface-primary)) padding-box,
+    conic-gradient(from var(--tab-sweep), var(--l3-border-light) 0 55%, var(--tab-lime-soft) 75%,
+      var(--tab-lime) 88%, var(--l3-border-light) 100%) border-box;
+  box-shadow: var(--app-guide-tab-shadow-high);
+  animation: tabSweep 1.6s linear var(--app-guide-move) 1 both;
+}
+@property --tab-sweep { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --tab-lime { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@property --tab-lime-soft { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@keyframes tabSweep {
+  0% { --tab-sweep: 0deg; --tab-lime: var(--l3-base-hue-brand-lemonn-500); --tab-lime-soft: var(--l3-base-hue-brand-lemonn-300); }
+  75% { --tab-lime: var(--l3-base-hue-brand-lemonn-500); --tab-lime-soft: var(--l3-base-hue-brand-lemonn-300); }
+  100% { --tab-sweep: 360deg; --tab-lime: var(--l3-border-light); --tab-lime-soft: var(--l3-border-light); }
+}
+@media (prefers-reduced-motion: reduce) { .headTab[data-style='v2Box'] { animation: none; --tab-lime: var(--l3-border-light); --tab-lime-soft: var(--l3-border-light); } }
+.headTabFace { position: relative; display: inline-flex; flex: none; width: calc(var(--l3-size-24) + var(--l3-spacing-04)); height: calc(var(--l3-size-24) + var(--l3-spacing-04)); }
+.headTabLabel { font: var(--l3-text-label-12); }
+.headPhoto { width: 100%; height: 100%; border-radius: var(--l3-radius-full); object-fit: cover; display: block; }
+.headTick {
+  position: absolute;
+  right: -3px; /* Figma: the tick at 23, 20 on the 28 face — level with its bottom */
+  bottom: -1px;
+  display: flex;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  color: var(--l3-content-accent-discover-default);
+}
+/* The tab slides in from the screen's edge; Version 3's Help bumps as he lands in it. */
+.headSlide { animation: headSlide var(--app-guide-move) var(--app-ease-ios) both; }
+@keyframes headSlide { from { opacity: 0; transform: translateX(100%); } }
+.headPulse { animation: headPulse var(--app-guide-move) var(--app-ease-ios-spring); }
+@keyframes headPulse { 40% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .headSlide, .headPulse { animation: none; } }
+
+/* The main sheets (Figma 4529:12440, 4529:13075): L3 header as is; content 8 top, 16 sides, 16 (help) or 4 (language)
+   bottom; L3 list cells, 12 above and below, a border/light line under each but the last; 32 icons in content/primary. */
+.mainSheet [data-sheet-content] { padding: var(--l3-spacing-08) var(--l3-spacing-16) var(--l3-spacing-16); }
+.langSheet [data-sheet-content] { padding: var(--l3-spacing-08) var(--l3-spacing-16) var(--l3-spacing-04); }
+.sheetRows { display: flex; flex-direction: column; gap: var(--l3-spacing-04); }
+.sheetRows > .sheetRow.sheetRow {
+  padding: var(--l3-spacing-12) 0;
+  border-bottom: 1px solid var(--l3-border-light);
+}
+.sheetRows > .sheetRow.sheetRow:last-child { border-bottom: 0; }
+/* Language names in semibold (21 Dec, the user): L3's list label is 650, which the Indic system fonts draw as bold. */
+.langSheet .sheetRow > [class*='_text'] > [class*='_label_'],
+.langSheet .sheetRow > [class*='_text'] > [class*='_labelRow'] > [class*='_label_'] { font-weight: 600; }
+.mainSheet .sheetRow.sheetRow { gap: var(--l3-spacing-12); }
+.sheetIcon > * { color: var(--l3-content-primary); }
+.sheetFace { position: relative; display: inline-flex; flex: none; }
+.sheetTick {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: flex;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  color: var(--l3-content-accent-discover-default);
+}
+
+
+/* Read out, not shown (his line with Transcript off). */
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ── Version 4 (21 Dec, Figma 4533:14640): a strip laid on the button dock, the page's full width. ──
+   A 1 border/accent-brand-light top line, surface/primary → brand light (182°), padding 8 · 12 · 8 · 8, his video in a
+   64 square (radius 12) framed 3 in lime (lemonn-300), name Heading/12 + line Label/10, then the language chip and ×.
+   It sits 1 into the dock, over the dock's top hairline (Figma draws none between them). */
+.dock[data-style='v4Dock'] { left: 0; right: 0; }
+.dock[data-style='v4Dock'] > * { cursor: default; touch-action: auto; }
+.dock[data-style='v4Dock'] .mainCol { padding: 0; }
+.dock[data-style='v4Dock'] .mainCol > .bubble { margin-right: var(--l3-spacing-16); margin-bottom: var(--l3-spacing-08); }
+.v4 {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  width: 100%;
+  padding: var(--l3-spacing-08) var(--l3-spacing-16); /* 16 each side (21 Dec, the user; Figma 8 · 12) */
+  border-top: 1px solid var(--l3-border-accent-brand-light);
+  background: linear-gradient(182.14deg, var(--l3-surface-primary) 7%, var(--l3-surface-accent-brand-light) 110%);
+  /* Figma's shadow as is (L3 elevation high, 0 0 16 at 18%), clipped below so it only falls up over the page — a soft
+     fade, not a line (21 Dec, the user: "the shadow is not smooth"). */
+  box-shadow: var(--l3-shadow-elevation-high);
+  clip-path: inset(calc(-1 * var(--l3-spacing-24)) 0 0 0);
+}
+.v4Face {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--l3-size-64);
+  height: var(--l3-size-64);
+  padding: 0;
+  border: 3px solid var(--l3-base-hue-brand-lemonn-300);
+  border-radius: var(--l3-radius-full); /* round (21 Dec, the user; Figma: a square, radius 12) */
+  overflow: hidden;
+  background: var(--l3-surface-secondary);
+  cursor: pointer;
+}
+.v4Face .video { width: 100%; height: 100%; object-fit: cover; object-position: bottom; display: block; }
+.v4Veil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--l3-static-black) 60%, transparent);
+  color: var(--l3-static-white);
+  opacity: 0;
+  transition: opacity var(--l3-motion-duration-short) var(--app-ease-ios);
+}
+.v4Veil[data-on] { opacity: 1; }
+.v4Text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--l3-spacing-04); }
+.v4Text .v1Sub { font: var(--l3-text-label-12); } /* 12 (21 Dec, the user; Figma Label/10) */
+.v4Text .v1Name { font: var(--l3-text-heading-14); } /* 14 (21 Dec, the user; Figma Heading/12) */
+.v4End { flex: none; margin-left: auto; display: flex; align-items: center; gap: var(--l3-spacing-12); }
+/* In: it rises out of the dock; out (×): it fades where it is (as Versions 1 · 2), then Help bumps in the header. */
+.mainWrap[data-style='v4Dock']:not([data-enter]):not([data-leaving]) { animation-name: v4In; }
+@keyframes v4In { from { opacity: 0; transform: translateY(100%); } }
+/* Out (×, 21 Dec, the user): the bar just fades where it is; only his photo (.flyer) flies up into Help's icon. */
+.mainWrap[data-leaving][data-style='v4Dock'] { animation: v4Fade var(--app-guide-move) var(--app-ease-ios) forwards; }
+@keyframes v4Fade { to { opacity: 0; } }
+.flyer {
+  position: absolute;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: var(--l3-radius-full);
+  pointer-events: none;
+  animation: flyerGo var(--app-guide-move) var(--app-ease-ios) forwards;
+}
+.flyer img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@keyframes flyerGo { to { transform: translate(var(--fly-x), var(--fly-y)) scale(var(--fly-s)); } }
+@media (prefers-reduced-motion: reduce) { .flyer { animation: none; opacity: 0; } }
+
+/* Version 4 · landing in Help: his face stands in for the headset, and a lemonn arc runs once round the button's
+   outline (L3 Button sm: radius 08), then fades. */
+.helpIcon { position: relative; display: inline-flex; width: var(--l3-size-16); height: var(--l3-size-16); }
+.helpIconHeadset,
+.helpIconFace {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity var(--l3-motion-duration-medium) ease-in-out, transform var(--l3-motion-duration-medium) ease-in-out;
+}
+.helpIconFace { width: 100%; height: 100%; border-radius: var(--l3-radius-full); object-fit: cover; opacity: 0; transform: scale(0.6); }
+.helpIcon[data-face] .helpIconFace { opacity: 1; transform: scale(1); }
+.helpIcon[data-face] .helpIconHeadset { opacity: 0; transform: scale(0.6); }
+.helpLanded::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: var(--l3-spacing-02);
+  border-radius: var(--l3-radius-08);
+  background: conic-gradient(from var(--help-sweep), transparent 0 55%, var(--l3-base-hue-brand-lemonn-300) 75%, var(--l3-base-hue-brand-lemonn-500) 88%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation: helpSweep 1.6s linear both;
+}
+@property --help-sweep { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes helpSweep { 0% { --help-sweep: 0deg; opacity: 1; } 85% { opacity: 1; } 100% { --help-sweep: 360deg; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .helpLanded::after { animation: none; opacity: 0; } .helpIconHeadset, .helpIconFace { transition: none; } }
+
+/* The tip over Versions 2–4 (21 Dec): its point at the middle of his photo. */
+.hint[data-style='v2Box'] { --hint-point: calc(var(--app-guide-fig-card-w) / 2); }
+.hint[data-style='v3Circle'] { --hint-point: calc(var(--app-guide-fig-ring) / 2); }
+.hint[data-style='v4Dock'] { right: auto; left: var(--l3-spacing-16); }
+.hint[data-style='v4Dock']::after { right: auto; left: calc(var(--l3-size-64) / 2 - var(--l3-spacing-06)); }
 ```
 
 ### `src/flows/kyc-live/v2/GuidePlus.tsx`
@@ -14413,31 +14989,57 @@ function useDrag() {
 //                   sparkle each side (18 Dec: the lime one dropped, the thin ring taken out, per the updated Figma).
 //   - Photo card  — a 78 × 96 card of his video in a 3 lime border, a small dark × top right, his name and "Sebi verified
 //                   RA" on a dark fade at the bottom.
-import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent, type ReactNode } from 'react'
+// The three main versions (21 Dec, the user's Figma, General Playground 4522:10538), each with its flow:
+//   - Version 1 · Floating widget — a 64 circle of his video in a lime ring. A tap opens it into a strip (his face with
+//                   play / pause, "Rohit Nair • SEBI RA", "He can help you to complete KYC", a language chip, ×). The chip
+//                   opens "Choose influencer help language"; × flies him up into the header as his face (verified
+//                   tick), which brings him back open. Quiet on a page for a while: a dark tip over him, "Need help on
+//                   this page?" with Get help (the help flow).
+//   - Version 2 · Box — a 78 × 96 box of his video in a 3 lime border, his first name on a dark fade, a small ×. × flies
+//                   him into the header as a "Help" pill with his face; it opens How can we help?.
+//   - Version 3 · Circle with name — his face in the lime ring with a "ROHIT" tag; a tap shows pause / play and ×.
+//                   × flies him into the header's Help button (L3 Tertiary Small, headset icon); it opens How can we help?
+//   How can we help? (V2, V3): Get video help (he comes back) · Contact support (email) · More help (the help flow).
+//   Coming and going move like iOS: he shrinks into the header along a curve (cubic-bezier 0.32 0.72 0 1) and the
+//   header item springs in; coming back he grows out of the header the same way.
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { Button } from '@l3/components/Button'
 import { BottomSheet, BottomSheetHeader } from '@l3/components/BottomSheet'
+import { Avatar } from '@l3/components/Avatar'
 import { Icon } from '@l3/components/Icon'
-import { msClose, msChevronLeft, msChevronRight, msHelp, msSupportAgent, msPlayCircle, msPause, msPlayArrow, msVerifiedFill, msVolumeOff, msVolumeUp } from '@l3/icons/material'
+import { ListCell } from '@l3/components/ListCell'
+import { ButtonGroup } from '@l3/components/ButtonGroup'
+import { Radio } from '@l3/components/Checkbox'
+import { Tag } from '@l3/components/Tag'
+import { msClose, msChevronLeft, msChevronRight, msHelp, msKeyboardArrowDown, msSupportAgent, msPause, msPlayArrow, msTranslateIndic, msVerifiedFill, msVolumeOff, msVolumeUp } from '@l3/icons/material'
+import { setFlowOption, useFlowOption } from '../../../shared/prototype'
+import { emailSupport } from '../../../shared/support'
 import { t } from '../copy'
-import { guide, type GuideStyle } from './data'
-import { GuideClip, holdVoice, setVoiceMuted } from './Voice'
+import { guide, GUIDE_STUCK_OPTION, GUIDE_TRANSCRIPT_OPTION, type GuideStyle } from './data'
+import { GuideClip, holdVoice, setVoiceMuted, VOICE_OPTION } from './Voice'
 import starGold from './assets/guide-star-gold.svg'
 import styles from './GuidePlus.module.css'
 
-export type PlusStyle = Extract<GuideStyle, 'card2' | 'circle2' | 'pill' | 'edge' | 'bubble' | 'help' | 'figRing' | 'figGold' | 'figCard'>
-export const PLUS_STYLES: readonly PlusStyle[] = ['card2', 'circle2', 'pill', 'edge', 'bubble', 'help', 'figRing', 'figGold', 'figCard']
+export type PlusStyle = Extract<GuideStyle, 'card2' | 'circle2' | 'pill' | 'edge' | 'bubble' | 'help' | 'figRing' | 'figGold' | 'figCard' | 'v1Float' | 'v2Box' | 'v3Circle' | 'v4Dock'>
+export const PLUS_STYLES: readonly PlusStyle[] = ['card2', 'circle2', 'pill', 'edge', 'bubble', 'help', 'figRing', 'figGold', 'figCard', 'v1Float', 'v2Box', 'v3Circle', 'v4Dock']
+const MAIN_STYLES: readonly PlusStyle[] = ['v1Float', 'v2Box', 'v3Circle', 'v4Dock']
+// Versions whose header always has the L3 Help button (→ How can we help?): 3 and 4 (21 Dec, the user).
+const HELP_STYLES: readonly PlusStyle[] = ['v3Circle', 'v4Dock']
+/** Version 1's languages (Figma order); हिंदी and English have his voice, the rest are for the prototype only. */
+const LANGS = ['hi', 'en', 'ta', 'kn', 'pa'] as const
+type Lang = (typeof LANGS)[number]
 const FIGMA_STYLES: readonly PlusStyle[] = ['figRing', 'figGold', 'figCard']
 export const isPlus = (s: GuideStyle): s is PlusStyle => (PLUS_STYLES as readonly string[]).includes(s)
 
 // ── Shared state: where he is (out, tucked at the edge, closed), paused, muted — kept across pages. ──
 type Place = 'out' | 'tucked' | 'closed'
-let state = { place: 'out' as Place, paused: false, muted: false }
+let state = { place: 'out' as Place, paused: false, muted: false, open: false, lang: null as Lang | null }
 const subs = new Set<() => void>()
 const set = (next: Partial<typeof state>) => { state = { ...state, ...next }; subs.forEach((f) => f()) }
 const useGuideState = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => state)
 /** "Restart from login" (18 Dec): back to the start — out, playing, sound on. Called while the overlay renders, before
  *  this reads the state, so it only swaps the value (no one to tell yet). */
-export function resetGuidePlus() { state = { place: 'out', paused: false, muted: false } }
+export function resetGuidePlus() { state = { place: 'out', paused: false, muted: false, open: false, lang: null } }
 
 type Props = {
   style: PlusStyle
@@ -14463,6 +15065,53 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     const id = window.setTimeout(() => setVeil(false), 2500)
     return () => window.clearTimeout(id)
   }, [veil, s.paused])
+  // ── Main versions: hooks (above the early returns). ──
+  const main = MAIN_STYLES.includes(style)
+  // Leaving: the vector from his widget to the header's right, so he shrinks along it (then the header item springs in).
+  const [fly, setFly] = useState<{ x: number; y: number } | null>(null)
+  // Coming back from the header: he grows out of it (the same vector, reversed).
+  const [enterFrom, setEnterFrom] = useState<{ x: number; y: number } | null>(null)
+  const lastFly = useRef<{ x: number; y: number } | null>(null)
+  // Version 4: how tall the page's button dock is, so the strip sits right on it.
+  const [dockH, setDockH] = useState<number | null>(null)
+  useLayoutEffect(() => {
+    if (style !== 'v4Dock') return
+    const page = dockRef.current?.offsetParent as HTMLElement | null
+    const bar = page ? [...page.querySelectorAll<HTMLElement>('[data-surface]')].pop() : null
+    if (!page || !bar) return
+    const k = page.getBoundingClientRect().width / (page.offsetWidth || 1) || 1
+    setDockH((page.getBoundingClientRect().bottom - bar.getBoundingClientRect().top) / k)
+  })
+  // Version 3: the header's Help gives a small bump as he lands in it.
+  const [pulse, setPulse] = useState(false)
+  // Version 4: he has just landed in Help (his face in place of the headset, the stroke running).
+  const [landed, setLanded] = useState(false)
+  // Version 1: "Stuck somewhere?" (Figma 4529:13583) after a while on a page with him folded and quiet, or at once with
+  // the "Stuck somewhere" switch on (he pops back out, folded, first); ✕ or Get help ends it (and turns the switch off).
+  const [hint, setHint] = useState(false)
+  const [hintDone, setHintDone] = useState(false)
+  const stuck = useFlowOption('kyc-live', GUIDE_STUCK_OPTION, 'off') === 'on'
+  useEffect(() => {
+    if (!main || ghost || !stuck) return
+    if (s.place !== 'out' || s.open) { holdVoice(false); set({ place: 'out', open: false, paused: false }); return }
+    setHint(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [main, ghost, stuck, s.place, s.open])
+  const endHint = () => { setHint(false); setHintDone(true); if (stuck) setFlowOption('kyc-live', GUIDE_STUCK_OPTION, 'off', 'off') }
+  useEffect(() => {
+    if (stuck) return
+    setHint(false)
+    if (style !== 'v1Float' || ghost || talking || hintDone || s.place !== 'out' || s.open) { setHint(false); return }
+    const id = window.setTimeout(() => setHint(true), 8000)
+    return () => window.clearTimeout(id)
+  }, [style, ghost, talking, hintDone, s.place, s.open, stuck])
+  // Version 1: the language sheet. Picked but not yet confirmed (Continue).
+  const voice = useFlowOption('kyc-live', VOICE_OPTION, 'en')
+  const transcript = useFlowOption('kyc-live', GUIDE_TRANSCRIPT_OPTION, 'hide') === 'show'
+  const lang: Lang = s.lang ?? (voice === 'hi' ? 'hi' : 'en')
+  const [langOpen, setLangOpen] = useState(false)
+  const [langPick, setLangPick] = useState<Lang>(lang)
+  const langHeading = useId()
   // Edge tab: out only while he speaks (then back to the edge), unless the user tucked or closed him.
   const [edgeOut, setEdgeOut] = useState(talking)
   useEffect(() => { setEdgeOut(talking) }, [talking])
@@ -14486,6 +15135,95 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     setNear(d < z.width * 1.2)
   }, [style, drag.dragging, drag.at.x, drag.at.y])
   const bringBack = () => { holdVoice(false); set({ place: 'out', paused: false }); if (style === 'edge') setEdgeOut(true) }
+
+  // ── Main versions: leaving for the header and coming back from it. ──
+  // × : he shrinks along the line to the header's right (where its item sits: 16 in, about 16 to its middle), then the
+  // header item springs in.
+  // Version 1 open as the strip: it first folds back into the circle at its own spot on the right, then that circle flies.
+  const leaving = useRef(false)
+  const leaveMain = () => {
+    if (fly || leaving.current || drag.moved()) return
+    if (style === 'v1Float' && s.open) {
+      leaving.current = true
+      setHint(false)
+      set({ open: false })
+      window.setTimeout(() => { leaving.current = false; flyToHeader() }, 460) // --app-guide-move: the fold
+      return
+    }
+    if (style === 'v4Dock') { photoToHelp(); return }
+    flyToHeader()
+  }
+  // Version 4 (21 Dec, the user): the bar fades out where it is; only his photo flies up into Help's icon. Then Help
+  // bumps, shows his face a moment (crossfading back to the headset) and a lemonn arc runs round it once.
+  const [flyer, setFlyer] = useState<{ x: number; y: number; size: number; dx: number; dy: number; scale: number } | null>(null)
+  const photoToHelp = () => {
+    const face = dockRef.current?.querySelector('[data-guide-target]')
+    const page = dockRef.current?.offsetParent as HTMLElement | null
+    const icon = helpBtn.current?.querySelector('[data-help-icon]')
+    setFly({ x: 0, y: 0 }) // the bar's fade (data-leaving)
+    if (face && page && icon) {
+      const pr = page.getBoundingClientRect(), k = pr.width / (page.offsetWidth || 1) || 1
+      const fr = face.getBoundingClientRect(), ir = icon.getBoundingClientRect()
+      setFlyer({
+        x: (fr.left - pr.left) / k, y: (fr.top - pr.top) / k, size: fr.width / k,
+        dx: (ir.left + ir.width / 2 - (fr.left + fr.width / 2)) / k, dy: (ir.top + ir.height / 2 - (fr.top + fr.height / 2)) / k,
+        scale: ir.width / fr.width,
+      })
+    }
+    window.setTimeout(() => {
+      setFly(null); setFlyer(null); closeGuide(); set({ open: false })
+      setPulse(true); setLanded(true)
+      window.setTimeout(() => setPulse(false), 500)
+      window.setTimeout(() => setLanded(false), 1800)
+    }, 460) // --app-guide-move
+  }
+  const flyToHeader = () => {
+    const wrap = dockRef.current?.querySelector('[data-main]')
+    const page = dockRef.current?.offsetParent as HTMLElement | null
+    const header = page?.querySelector('header')
+    if (!wrap || !page || !header) { closeGuide(); set({ open: false }); return }
+    const k = page.getBoundingClientRect().width / (page.offsetWidth || 1) || 1
+    const wr = wrap.getBoundingClientRect(), hr = header.getBoundingClientRect()
+    // Where he lands: Version 3 into its Help button; Version 1 · 2 into the tab at the header's right edge.
+    const help = HELP_STYLES.includes(style) ? helpBtn.current?.getBoundingClientRect() : null
+    const to = help
+      ? { x: help.left + help.width / 2, y: help.top + help.height / 2 }
+      : { x: hr.right - (style === 'v1Float' ? 22 : 37) * k, y: hr.top + hr.height / 2 }
+    const v = { x: (to.x - (wr.left + wr.width / 2)) / k, y: (to.y - (wr.top + wr.height / 2)) / k }
+    lastFly.current = v
+    setFly(v)
+    setHint(false)
+    window.setTimeout(() => {
+      setFly(null); closeGuide(); set({ open: false })
+      if (style === 'v3Circle') { setPulse(true); window.setTimeout(() => setPulse(false), 500) }
+    }, 460) // --app-guide-move
+  }
+  // Back from the header: he grows out of it along the same line, as the floating video, playing.
+  const bringBackMain = () => {
+    setEnterFrom(lastFly.current)
+    holdVoice(false)
+    set({ place: 'out', paused: false, open: false })
+  }
+  // Version 1: a tap on the circle opens the strip (his video holds: the strip shows play); a tap on his photo, the
+  // strip's text or anywhere else on the page folds it back into the floating video, playing again.
+  const expandV1 = () => { if (drag.moved()) return; setHintDone(true); holdVoice(true); set({ open: true, paused: true }) }
+  const collapseV1 = () => { if (drag.moved()) return; holdVoice(false); set({ open: false, paused: false }) }
+  useEffect(() => {
+    if (style !== 'v1Float' || !s.open || ghost || langOpen) return
+    const away = (e: Event) => {
+      const el = e.target as Element | null
+      if (!el || dockRef.current?.contains(el) || el.closest('[role="dialog"]')) return
+      holdVoice(false); set({ open: false, paused: false })
+    }
+    document.addEventListener('pointerdown', away, true)
+    return () => document.removeEventListener('pointerdown', away, true)
+  }, [style, s.open, ghost, langOpen])
+  const openLang = () => { setSheetIn(dockRef.current?.offsetParent as HTMLElement | null); setLangPick(lang); setLangOpen(true) }
+  const confirmLang = () => {
+    set({ lang: langPick })
+    if (langPick === 'hi' || langPick === 'en') setFlowOption('kyc-live', VOICE_OPTION, 'en', langPick)
+    setLangOpen(false)
+  }
 
   const name = guide.name
   const controls = (
@@ -14539,7 +15277,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   const [sheetIn, setSheetIn] = useState<HTMLElement | null>(null)
   const helpHeading = useId()
   // Circle · refined, closed (17 Dec, the user): he goes up into the header, his face at its right, in the same spot.
-  const inHeader = style === 'help' || (style === 'circle2' && s.place === 'closed')
+  const inHeader = style === 'help' || HELP_STYLES.includes(style) || ((style === 'circle2' || main) && s.place === 'closed')
   useLayoutEffect(() => {
     if (!inHeader || ghost) return
     const el = helpBtn.current
@@ -14550,26 +15288,74 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     const k = pr.width / (page.offsetWidth || 1) || 1
     setHelpTop((hr.bottom - pr.top) / k - (hr.height / k) / 2 - el.offsetHeight / 2)
   }, [inHeader, ghost])
+  const openHelp = () => { setSheetIn(helpBtn.current?.offsetParent as HTMLElement | null); setHelpOpen(true) }
+  // Version 3: How can we help? (Figma 4529:12874) — the L3 sheet as drawn: L3 header, rows of L3 list cells (12 above
+  // and below, a border/light line under each but the last), 32 icons: his face with a verified tick · support agent ·
+  // help, in content/primary. Get video help (he comes back) · Contact support (email) · More help (help flow).
+  const mainSheet = HELP_STYLES.includes(style) && !ghost && (
+    <BottomSheet open={helpOpen} onClose={() => setHelpOpen(false)} container={sheetIn} aria-labelledby={helpHeading} className={styles.mainSheet}
+      header={<BottomSheetHeader headingId={helpHeading} heading={t('v2.plus.helpTitle')} />}>
+      <div className={styles.sheetRows}>
+        <ListCell as="button" multiline labelSize="14" className={styles.sheetRow} onClick={() => { setHelpOpen(false); bringBackMain() }}
+          iconLeft={<span className={styles.sheetFace} data-avatar=""><Avatar src={guide.photo} size={32} label={guide.name} /><span className={styles.sheetTick}><Icon icon={msVerifiedFill} size={12} /></span></span>}
+          label={t('v2.plus.videoHelp')} description={t('v2.plus.videoHelpSub', { name: guide.first })}
+          iconRight={<Icon icon={msChevronRight} />} />
+        <ListCell as="button" multiline labelSize="14" className={styles.sheetRow} onClick={() => { setHelpOpen(false); emailSupport(t('v2.main.supportSubject')) }}
+          iconLeft={<Avatar className={styles.sheetIcon} icon={<Icon icon={msSupportAgent} size={20} />} size={32} label={t('v2.plus.support')} />}
+          label={t('v2.plus.support')} description={t('v2.main.supportSub')}
+          iconRight={<Icon icon={msChevronRight} />} />
+        <ListCell as="button" multiline labelSize="14" className={styles.sheetRow} onClick={() => { setHelpOpen(false); onTap?.() }}
+          iconLeft={<Avatar className={styles.sheetIcon} icon={<Icon icon={msHelp} size={20} />} size={32} label={t('v2.main.more')} />}
+          label={t('v2.main.more')} description={t('v2.main.moreSub')}
+          iconRight={<Icon icon={msChevronRight} />} />
+      </div>
+    </BottomSheet>
+  )
+  // Version 3: Help (L3 Tertiary Small, headset) always sits at the header's right; he lands in it when closed.
+  const v3Help = HELP_STYLES.includes(style) && !ghost && (
+    <span ref={helpBtn} className={[styles.helpBtn, pulse && styles.headPulse, landed && styles.helpLanded].filter(Boolean).join(' ')} style={{ top: helpTop ?? undefined, visibility: helpTop === null ? 'hidden' : undefined }}>
+      <Button size="sm" variant="tertiary" onClick={openHelp}
+        iconLeft={<span className={styles.helpIcon} data-help-icon="" data-face={landed || undefined}>
+          <span className={styles.helpIconHeadset}><Icon icon={msSupportAgent} size={16} /></span>
+          <img className={styles.helpIconFace} src={guide.photo} alt="" draggable={false} />
+        </span>}>{t('v2.plus.help')}</Button>
+    </span>
+  )
+  // Version 1: Choose influencer help language (L3 sheet: radio rows, Continue in the footer).
+  const langSheet = (style === 'v1Float' || style === 'v4Dock') && !ghost && (
+    <BottomSheet open={langOpen} onClose={() => setLangOpen(false)} container={sheetIn} aria-labelledby={langHeading} className={styles.langSheet}
+      header={<BottomSheetHeader headingId={langHeading} heading={t('v2.main.langTitle')} />}
+      footer={<ButtonGroup aria-label={t('v2.main.langTitle')}><Button size="lg" onClick={confirmLang}>{t('v2.main.langContinue')}</Button></ButtonGroup>}>
+      <div className={styles.sheetRows} role="radiogroup" aria-labelledby={langHeading}>
+        {LANGS.map((l) => (
+          <ListCell key={l} as="label" labelSize="16" className={styles.sheetRow} label={t(`v2.main.lang.${l}`)}
+            labelSuffix={l === 'hi' ? <Tag size="sm" variant="secondary" color="discover">{t('v2.main.langDefault')}</Tag> : undefined}
+            iconRight={<Radio name={langHeading} checked={langPick === l} onChange={() => setLangPick(l)} />} />
+        ))}
+      </div>
+    </BottomSheet>
+  )
   const helpUi = style === 'help' && !ghost && (
     <>
       <span ref={helpBtn} className={styles.helpBtn} style={{ top: helpTop ?? undefined, visibility: helpTop === null ? 'hidden' : undefined }}>
-        <Button size="sm" variant="tertiary" iconLeft={<Icon icon={msHelp} />} onClick={() => { setSheetIn(helpBtn.current?.offsetParent as HTMLElement | null); setHelpOpen(true) }}>{t('v2.plus.help')}</Button>
+        <Button size="sm" variant="tertiary" iconLeft={<Icon icon={msHelp} />} onClick={openHelp}>{t('v2.plus.help')}</Button>
       </span>
       {/* The L3 bottom sheet (17 Dec, the user: "follow our bottom sheet component"): BottomSheetHeader with its
           separator, closed by the backdrop or a drag down. */}
       <BottomSheet open={helpOpen} onClose={() => setHelpOpen(false)} container={sheetIn} aria-labelledby={helpHeading}
-        header={<BottomSheetHeader headingId={helpHeading} heading={t('v2.plus.helpTitle')} />}>
+        header={<BottomSheetHeader className={styles.helpHeader} headingId={helpHeading} heading={t('v2.plus.helpTitle')} />}>
+          {/* L3 ListCell rows (20 Dec, the user: match the component system), plain, a divider between the two. His face
+              carries a verified tick; data-avatar lets the row size it as an Avatar (40), not a 24 icon. */}
           <div className={styles.helpSheet}>
-            <button type="button" className={styles.helpRow} onClick={() => { setHelpOpen(false); bringBack() }}>
-              <span className={styles.helpIcon}><img src={guide.photo} alt="" draggable={false} /><Icon icon={msPlayCircle} size={16} className={styles.helpPlay} /></span>
-              <span className={styles.helpText}><span className={styles.helpLabel}>{t('v2.plus.videoHelp')}</span><span className={styles.helpSub}>{t('v2.plus.videoHelpSub', { name: guide.first })}</span></span>
-              <Icon icon={msChevronRight} size={20} className={styles.helpChevron} />
-            </button>
-            <button type="button" className={styles.helpRow} onClick={() => { setHelpOpen(false); onTap?.() }}>
-              <span className={styles.helpIcon} data-agent=""><Icon icon={msSupportAgent} size={24} /></span>
-              <span className={styles.helpText}><span className={styles.helpLabel}>{t('v2.plus.support')}</span><span className={styles.helpSub}>{t('v2.plus.supportSub')}</span></span>
-              <Icon icon={msChevronRight} size={20} className={styles.helpChevron} />
-            </button>
+            <ListCell as="button" multiline labelSize="14" onClick={() => { setHelpOpen(false); bringBack() }}
+              iconLeft={<span className={styles.helpFace} data-avatar=""><Avatar src={guide.photo} size={40} label={guide.name} /><span className={styles.helpTick}><Icon icon={msVerifiedFill} size={16} /></span></span>}
+              label={t('v2.plus.videoHelp')} description={t('v2.plus.videoHelpSub', { name: guide.first })}
+              iconRight={<Icon icon={msChevronRight} />} />
+            <span className={styles.helpDivider} aria-hidden />
+            <ListCell as="button" multiline labelSize="14" onClick={() => { setHelpOpen(false); onTap?.() }}
+              iconLeft={<Avatar icon={<Icon icon={msSupportAgent} size={24} />} size={40} label={t('v2.plus.support')} />}
+              label={t('v2.plus.support')} description={t('v2.plus.supportSub')}
+              iconRight={<Icon icon={msChevronRight} />} />
           </div>
       </BottomSheet>
     </>
@@ -14578,6 +15364,29 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   // Closed: a small chip at the right edge brings him back (Help in header: nothing — the header's Help does). Tucked: a
   // tab with his face, half off the edge.
   if (!ghost && s.place === 'closed' && style === 'help') return <>{helpUi}</>
+  // Main versions, closed: his header item (it springs in once measured). V1 his face → back, open; V2 a Help pill with
+  // his face, V3 the L3 Help button → How can we help?
+  if (!ghost && s.place === 'closed' && main) {
+    return (
+      <>
+        {HELP_STYLES.includes(style) ? v3Help : (
+          // Version 1 · 2 (Figma 4529:12670, 4527:10997): a tab on the header's right edge, rounded on the left only, a
+          // border/light hairline, his 28 face with a verified tick. V1: surface/primary → brand light, medium elevation;
+          // V2: white, "Help", high elevation. A tap brings him straight back as the floating video.
+          <span ref={helpBtn} className={[styles.helpBtn, styles.helpBtnEdge, helpTop !== null && styles.headSlide].filter(Boolean).join(' ')} style={{ top: helpTop ?? undefined, visibility: helpTop === null ? 'hidden' : undefined }}>
+            <button type="button" className={styles.headTab} data-style={style} onClick={bringBackMain} aria-label={t('v2.plus.show', { name })}>
+              <span className={styles.headTabFace} aria-hidden>
+                <img className={styles.headPhoto} src={guide.photo} alt="" draggable={false} />
+                <span className={styles.headTick}><Icon icon={msVerifiedFill} size={12} /></span>
+              </span>
+              {style === 'v2Box' && <span className={styles.headTabLabel}>{t('v2.plus.help')}</span>}
+            </button>
+          </span>
+        )}
+        {mainSheet}
+      </>
+    )
+  }
   // Circle · refined: closing sends him to the header's right as a small round face; a tap brings him back.
   if (!ghost && s.place === 'closed' && style === 'circle2') {
     return (
@@ -14638,7 +15447,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
         <svg className={styles.figMedalRing} viewBox="0 0 100 100" aria-hidden>
           <defs>
             {/* Round the top (left → right over the top) and round the bottom (left → right under the bottom). */}
-            <path id="fig-gold-top" d="M 9 50 A 41 41 0 0 1 91 50" />
+            <path id="fig-gold-top" d="M 8.2 50 A 41.8 41.8 0 0 1 91.8 50" />
             <path id="fig-gold-bottom" d="M 4.2 50 A 45.8 45.8 0 0 0 95.8 50" />
           </defs>
           <text className={styles.figMedalText}><textPath href="#fig-gold-top" startOffset="50%" textAnchor="middle">{t('v2.fig.sebi')}</textPath></text>
@@ -14669,20 +15478,117 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     )
   })()
 
+  // ── Main versions (21 Dec, Figma 4522:10538). ──
+  // The tip (Figma 4529:13583) sits over whichever version is out, its point at his photo (21 Dec: all four).
+  const hintEl = hint && (
+    <div className={styles.hint} data-style={style} role="status" data-no-drag="">
+      <div className={styles.hintHead}>
+        <p className={styles.hintTitle}>{t('v2.main.hintTitle')}</p>
+        <button type="button" className={styles.hintClose} onClick={endHint} aria-label={t('v2.main.hintClose')}>
+          <Icon icon={msClose} size={16} />
+        </button>
+      </div>
+      <p className={styles.hintBody}>{t('v2.main.hintBody')}</p>
+      <button type="button" className={styles.hintCta} onClick={() => { endHint(); emailSupport(t('v2.main.hintSubject')) }}>{t('v2.main.hintCta')}</button>
+    </div>
+  )
+  const mainWidget = (() => {
+    // Version 4 (Figma 4533:14640): a strip laid on the button dock, the page's width — a brand-light top line,
+    // surface/primary → brand light, his video in a 64 lime-framed square (radius 12), name · SEBI RA and the line under,
+    // then the language chip and ×. A tap on his video pauses / plays.
+    if (style === 'v4Dock') return (
+      <div className={styles.v4}>
+        <button type="button" data-guide-target="" className={styles.v4Face} onClick={togglePause} aria-label={faceLabel}>
+          <GuideClip className={styles.video} />
+          <span className={styles.v4Veil} data-on={s.paused || undefined} aria-hidden><Icon icon={msPlayArrow} size={20} /></span>
+        </button>
+        <span className={styles.v4Text}>
+          <span className={styles.v1Name}>{t('v2.main.stripName', { name, badge: guide.badge })}</span>
+          <span className={styles.v1Sub}>{t('v2.main.stripSub')}</span>
+        </span>
+        <span className={styles.v4End}>
+          <button type="button" className={styles.v1Lang} onClick={openLang} aria-label={t('v2.main.language', { name })}>
+            <Icon icon={msTranslateIndic} size={16} />
+            <Icon icon={msKeyboardArrowDown} size={16} />
+          </button>
+          <button type="button" className={styles.v1Close} onClick={leaveMain} aria-label={t('v2.plus.close', { name })}>
+            <Icon icon={msClose} size={16} />
+          </button>
+        </span>
+      </div>
+    )
+    if (style === 'v1Float') return (
+      <div className={styles.v1} data-open={s.open || undefined}>
+        <button type="button" data-guide-target="" className={styles.v1Face} onClick={s.open ? collapseV1 : expandV1}
+          aria-label={s.open ? t('v2.main.collapse', { name }) : t('v2.main.expand', { name })}>
+          <GuideClip className={styles.video} />
+          <span className={styles.v1Veil} aria-hidden><Icon icon={s.paused ? msPlayArrow : msPause} size={20} /></span>
+        </button>
+        <button type="button" className={styles.v1Text} onClick={collapseV1} tabIndex={s.open ? undefined : -1}
+          aria-hidden={!s.open || undefined} aria-label={t('v2.main.collapse', { name })}>
+          <span className={styles.v1Name}>{t('v2.main.stripName', { name, badge: guide.badge })}</span>
+          <span className={styles.v1Sub}>{t('v2.main.stripSub')}</span>
+        </button>
+        <span className={styles.v1End} aria-hidden={!s.open || undefined}>
+          <button type="button" className={styles.v1Lang} data-no-drag="" onClick={openLang} tabIndex={s.open ? undefined : -1} aria-label={t('v2.main.language', { name })}>
+            <Icon icon={msTranslateIndic} size={16} />
+            <Icon icon={msKeyboardArrowDown} size={16} />
+          </button>
+          <button type="button" className={styles.v1Close} data-no-drag="" onClick={leaveMain} tabIndex={s.open ? undefined : -1} aria-label={t('v2.plus.close', { name })}>
+            <Icon icon={msClose} size={16} />
+          </button>
+        </span>
+      </div>
+    )
+    if (style === 'v2Box') return (
+      <div className={styles.v2Box}>
+        <button type="button" data-guide-target="" className={styles.v2Face} onClick={togglePause} aria-label={faceLabel}>
+          <GuideClip className={styles.video} />
+          {s.paused && <span className={styles.pausedMark} aria-hidden><Icon icon={msPlayArrow} size={20} /></span>}
+          <span className={styles.v2Foot} aria-hidden>{guide.first}</span>
+        </button>
+        <button type="button" className={styles.v2Close} data-no-drag="" onClick={leaveMain} aria-label={t('v2.plus.close', { name })}>
+          <Icon icon={msClose} size={12} />
+        </button>
+      </div>
+    )
+    return (
+      <div className={styles.figRing}>
+        <button type="button" data-guide-target="" className={styles.figRingFace} onClick={tapRing} aria-label={faceLabel}>
+          <span className={styles.figRingPhoto}><GuideClip className={styles.video} /></span>
+          <span className={styles.figVeil} data-on={(s.paused || veil) || undefined} aria-hidden><Icon icon={s.paused ? msPlayArrow : msPause} size={20} /></span>
+        </button>
+        <span className={styles.figTag} aria-hidden>{guide.first.toUpperCase()}</span>
+        {/* Figma: the × comes with the pause / play veil, on a tap. */}
+        <button type="button" className={styles.v3Close} data-on={(s.paused || veil) || undefined} data-no-drag="" onClick={leaveMain}
+          tabIndex={s.paused || veil ? undefined : -1} aria-label={t('v2.plus.close', { name })}>
+          <Icon icon={msClose} size={16} />
+        </button>
+      </div>
+    )
+  })()
+
   // Every version drags anywhere (17 Dec). Bubble: dropped on the close target at the bottom, he closes.
-  const dockStyle = { bottom, transform: `translate(${drag.at.x}px, ${drag.at.y}px)` }
+  // Version 4 doesn't drag: it lies on the button dock (its bottom is the dock's height, measured).
+  const dockStyle = style === 'v4Dock' ? { bottom: dockH === null ? bottom : dockH - 1 } : { bottom, transform: `translate(${drag.at.x}px, ${drag.at.y}px)` }
   const onUp = (e: PointerEvent<HTMLDivElement>) => {
     const shut = style === 'bubble' && near
     drag.handlers.onPointerUp(e)
     if (shut) { drag.reset(); setNear(false); closeGuide() }
   }
-  const dragHandlers = ghost ? {} : { ...drag.handlers, onPointerUp: onUp, onPointerCancel: onUp }
+  const dragHandlers = ghost || style === 'v4Dock' ? {} : { ...drag.handlers, onPointerUp: onUp, onPointerCancel: onUp }
   return (
     <>
     {style === 'bubble' && drag.dragging && (
       <div className={styles.dropZone} aria-hidden>
         <span ref={target} className={styles.dropTarget} data-near={near || undefined}><Icon icon={msClose} size={24} /></span>
       </div>
+    )}
+    {flyer && (
+      <span className={styles.flyer} aria-hidden style={{ left: flyer.x, top: flyer.y, width: flyer.size, height: flyer.size,
+        '--fly-x': `${flyer.dx}px`, '--fly-y': `${flyer.dy}px`, '--fly-s': flyer.scale } as CSSProperties}>
+        <img src={guide.photo} alt="" draggable={false} />
+      </span>
     )}
     <div ref={dockRef} className={styles.dock} data-ghost={ghost || undefined} data-style={style} aria-hidden={ghost || undefined} style={dockStyle} {...dragHandlers}>
       {(style === 'card2' || style === 'help') && (talking || ghost ? (
@@ -14759,6 +15665,25 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
         </div>
       )}
 
+      {main && (
+        <div className={styles.mainCol} data-style={style}>
+          {/* His line, and any buttons he offers (Get help · I'm fine), only with Transcript on (21 Dec, the user: they
+              shouldn't come up at the start — the "Stuck somewhere?" tip offers help instead). Read out either way. */}
+          {(talking || ghost) && transcript && (
+            <div className={styles.bubble} role="status">
+              <p className={styles.line}>{say}</p>
+              {actions && <div className={styles.actions} data-no-drag="">{actions}</div>}
+            </div>
+          )}
+          {(talking || ghost) && !transcript && <span className={styles.srOnly} role="status">{say}</span>}
+          <div data-main="" className={styles.mainWrap} data-style={style} data-leaving={fly ? '' : undefined} data-enter={enterFrom ? '' : undefined}
+            style={{ '--fly-x': `${(fly ?? enterFrom)?.x ?? 0}px`, '--fly-y': `${(fly ?? enterFrom)?.y ?? 0}px` } as CSSProperties}>
+            {mainWidget}
+            {hintEl}
+          </div>
+        </div>
+      )}
+
       {style === 'bubble' && (
         <div className={styles.circleCol}>
           {(talking || ghost) && !drag.dragging && (
@@ -14778,6 +15703,9 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
       )}
     </div>
     {helpUi}
+    {v3Help}
+    {mainSheet}
+    {langSheet}
     </>
   )
 }
@@ -15237,6 +16165,16 @@ function setTalking(value: boolean) {
 }
 export const useVoiceTalking = () =>
   useSyncExternalStore((f) => { listeners.add(f); return () => { listeners.delete(f) } }, () => talking)
+/**
+ * Played by the user with no line left to play (21 Dec, the user: "when i am playing, the video should start"): a tick
+ * that tells his videos to run once through, then stop again.
+ */
+let playTick = 0 // > 0: run once (it counts up); < 0: stopped by a pause
+const tickListeners = new Set<() => void>()
+function bumpPlay() { playTick = Math.abs(playTick) + 1; tickListeners.forEach((f) => f()) }
+function stopPlay() { if (playTick > 0) { playTick = -playTick; tickListeners.forEach((f) => f()) } }
+const usePlayTick = () =>
+  useSyncExternalStore((f) => { tickListeners.add(f); return () => { tickListeners.delete(f) } }, () => playTick)
 /** Plays the line again with no sound (Off or blocked): the same length, a timer. */
 let replay: (() => void) | null = null
 /** Paused by the user in the refined guide versions (16 Dec): a new line waits instead of playing. */
@@ -15298,9 +16236,9 @@ export function Say({ k, vars }: { k: string; vars?: Record<string, string | num
 }
 
 /** Pause / play the line that's playing (tapping his circle pauses him, 16 Dec). */
-export function pauseVoice() { playing?.pause(); if (!playing) setTalking(false) }
+export function pauseVoice() { playing?.pause(); if (!playing) setTalking(false); stopPlay() }
 /** Play the line again (from where it stopped; from the start once it has ended). */
-export function resumeVoice() { if (playing) playing.play().catch(() => replay?.()); else replay?.() }
+export function resumeVoice() { if (playing) playing.play().catch(() => replay?.()); else if (replay) replay(); else bumpPlay() }
 
 /**
  * His video (in the app, the recorded clip): moving only while he talks, still on the frame it stopped at once his line
@@ -15309,12 +16247,24 @@ export function resumeVoice() { if (playing) playing.play().catch(() => replay?.
 export function GuideClip({ className }: { className?: string }) {
   const ref = useRef<HTMLVideoElement>(null)
   const on = useVoiceTalking()
+  const tick = usePlayTick()
   useEffect(() => {
     const video = ref.current
     if (!video) return
     if (on) video.play().catch(() => {})
     else video.pause()
   }, [on])
+  // Played with nothing to say: the clip runs once from the start, then stops (unless he's talking by then).
+  useEffect(() => {
+    const video = ref.current
+    if (!video || tick === 0 || talking) return
+    if (tick < 0) { video.pause(); return }
+    video.currentTime = 0
+    video.play().catch(() => {})
+    const ms = (Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 6) * 1000
+    const id = window.setTimeout(() => { if (!talking) video.pause() }, ms)
+    return () => window.clearTimeout(id)
+  }, [tick])
   return <video ref={ref} className={className} src={guide.video} poster={guide.poster} muted loop playsInline aria-hidden />
 }
 export function setVoiceMuted(value: boolean) { muted = value; if (playing) playing.muted = value }
@@ -15454,11 +16404,18 @@ export const GUIDE_STYLE_OPTION = 'guideStyle'
 export const GUIDE_CIRCLE_OPTION = 'guideCircle'
 /** Flow setting "Transcript" (16 Dec, the user): Hide drops his line's bubble; his voice, the video and any buttons stay. */
 export const GUIDE_TRANSCRIPT_OPTION = 'guideTranscript'
+/** Version 1: show "Stuck somewhere?" now (21 Dec, the user: a switch in the settings to pop it on demand). */
+export const GUIDE_STUCK_OPTION = 'guideStuck'
 /** card / circle / rect: the first versions; card2 · circle2 · pill · edge · bubble: refined versions with pause,
  *  mute, hide and close (GuidePlus.tsx, 16 Dec). */
 export type GuideStyle = 'card' | 'circle' | 'rect' | 'card2' | 'circle2' | 'pill' | 'edge' | 'bubble' | 'help'
   /** The user's Figma versions (18 Dec, General Playground 4497:10017): ring + name tag, gold medallion, photo card (lime medallion removed 18 Dec). */
   | 'figRing' | 'figGold' | 'figCard'
+  /** The three main versions (21 Dec, the user's Figma, General Playground 4522:10538): 1 floating circle that opens
+   *  into a strip, 2 photo box, 3 circle with his name. Every other style is under "Others". */
+  | 'v1Float' | 'v2Box' | 'v3Circle'
+  /** Version 4 (21 Dec, General Playground 4533:14640): a strip docked on the button dock; closed, the header's Help. */
+  | 'v4Dock'
 export const GUIDE_CIRCLE_SIZES = ['64', '80', '96', '120'] as const
 ```
 
