@@ -527,7 +527,7 @@ one lot (75) at ₹133.10, ₹127.20 and ₹121.30 — so it is one parent card 
   under them. The orders slide open and shut (0.25 s, L3 motion; none with reduced motion).
 - **V2 · orders below the strip (fno-127, 128; the user, 22 Dec, not in Figma):** `layout="below"` on the card, from the
   setting `avgCard` (V2 is final, V1 archived: the user, 22 Dec). A floating
-  **Restart** beside it (`avgRestart`) puts the screen back as it opened. The orders open under the "3 orders in this position" strip, on the grey frame (white order cards,
+  **Restart** beside it (`avgRestart`) puts the screen back as it opened, and **Theme** Light / Dark (`avgTheme`, the app's own theme; `themeFilter.ts`) sits beside it. To share only this screen: `?present=fno.avgTheme,fno.avgRestart#/fno-129`. The orders open under the "3 orders in this position" strip, on the grey frame (white order cards,
   a border/light hairline), so the figures, the buttons and the strip never move. Three rows at most (a leftover row
   counts as one and always shows), then **View 3 more** (L3 Ghost Small: no box, the
   user's call) opens the rest in place → **View less**.
@@ -1007,6 +1007,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-22 · Avg position screens: a Light / Dark filter; it and Restart also show on a phone in a presentation link (the user).
 - 2026-12-22 · Avg position card final (the user): V2 card with the P&L line V5, Realised left and Unrealised right; the pop is the text alone; the third figure is Returns again, no switcher. V1 card and P&L V1–V4 archived.
 - 2026-12-22 · Avg position card: the P&L summary V3 · One line has no chevron and no breakdown any more (the user).
 - 2026-12-22 · Avg position card: V2 (orders below the strip) is the default everywhere; V1 stays in the filter (the user).
@@ -13653,7 +13654,9 @@ export const fno: Flow = {
     // with the separator above the line.
     { id: 'avgPnl', archived: true, group: 'Positions', label: 'P&L summary', values: [{ value: 'strip', label: 'V1 · Strip' }, { value: 'statement', label: 'V2 · Statement' }, { value: 'line', label: 'V3 · One line' }, { value: 'subheading', label: 'V4 · Subheading' }, { value: 'divided', label: 'V5 · Separator on top' }], default: 'divided', floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-119', 'fno-127', 'fno-128', 'fno-129'] },
     // Restart (22 Dec, the user): the Avg position screen as it first opened, in the version picked.
-    { id: 'avgRestart', group: 'Positions', label: 'Restart', picker: 'replay', values: [], default: '0', floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-119', 'fno-127', 'fno-128', 'fno-129'] },
+    { id: 'avgRestart', group: 'Positions', label: 'Restart', picker: 'replay', values: [], default: '0', floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-119', 'fno-127', 'fno-128', 'fno-129'], quickSwitch: { on: ['fno-97', 'fno-98', 'fno-99', 'fno-119', 'fno-127', 'fno-128', 'fno-129'], alongside: true, spot: { side: 'right', y: 0.36 } } },
+    // Light / dark for whoever gets the link (22 Dec, the user): the app's own theme, kept in step by useThemeFilter.
+    { id: 'avgTheme', group: 'Positions', label: 'Theme', values: [{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }], default: 'light', floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-119', 'fno-127', 'fno-128', 'fno-129'], quickSwitch: { on: ['fno-97', 'fno-98', 'fno-99', 'fno-119', 'fno-127', 'fno-128', 'fno-129'], alongside: true, spot: { side: 'left', y: 0.36 } } },
     // Expiring This Week has no setting any more: the final V5 · Timeline only (user, 26 Nov). Its earlier versions and the
     // settings Expiring This Week (V1–V5), Timeline (V5 / V6) and Event phase are archived (commodities/archive/).
   ],
@@ -19716,6 +19719,7 @@ import { ProtoControls } from '../components/ProtoControls'
 import type { ResidueVersion } from '../components/AvgPositionCard'
 import { averagedPosition, averagedSix, averagedSixBooked, mixedPosition, sellLots as sellFrom, residuePosition, exitAll, exitOrder, isExited, isOpenOrder, orders, positions, type FnoOrder, type FnoPosition, type Period, type PositionOrder, type Segment } from '../data'
 import { OrderCard, PositionCard } from '../components/Cards'
+import { useThemeFilter } from '../themeFilter'
 import { AvgPositionCard, type AvgLayout, type ExitLabel } from '../components/AvgPositionCard'
 import { journeyPosition, takeBanner } from '../journey'
 import { CollapsedTotal, TotalReturnsCard, type Unit } from '../components/TotalReturns'
@@ -19803,6 +19807,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
   const pnlVersion = useFlowOption('fno', 'avgPnl', 'divided') as PnlVersion
   // The floating Restart (22 Dec, the user): each tap stores a new value.
   const restarted = useFlowOption('fno', 'avgRestart', '0')
+  useThemeFilter()
   const noTrades = journeyStep !== 'trading' && !avg && !residue && !sellLots && !exitOption
   const root = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
@@ -20198,6 +20203,31 @@ export function positionShare(p: FnoPosition): PositionShare {
 
 /** The card's round badge: the company logo, else the commodity picture, else none (a monogram). */
 export const positionLogo = (p: FnoPosition) => (p.symbol ? getCompany(p.symbol)?.logoUrl : undefined) ?? p.image
+```
+
+### `src/flows/fno/positions/themeFilter.ts`
+
+```ts
+// The Avg position screens' Light / Dark filter (setting `avgTheme`): a switch for the app's own theme, both ways — a pick
+// changes the theme, and a theme changed elsewhere (Shift + D, Settings) shows in the filter.
+import { useLayoutEffect, useRef } from 'react'
+import { useTheme } from '@l3/theme'
+import { setFlowOption, useFlowOption } from '../../../shared/prototype'
+
+export function useThemeFilter() {
+  const { mode, setModePreference } = useTheme()
+  const picked = useFlowOption('fno', 'avgTheme', 'light')
+  const seen = useRef<string | null>(null)
+  useLayoutEffect(() => {
+    if (seen.current !== mode) {
+      // The page just opened, or the theme changed: the filter follows it.
+      seen.current = mode
+      if (picked !== mode) setFlowOption('fno', 'avgTheme', 'light', mode)
+    } else if (picked !== mode) {
+      setModePreference(picked === 'dark' ? 'dark' : 'light')
+    }
+  }, [mode, picked, setModePreference])
+}
 ```
 
 ### `src/flows/fno/screens/Home.tsx`

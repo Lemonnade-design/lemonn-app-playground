@@ -1100,6 +1100,7 @@
     "src/flows/fno/positions/screens/PositionDetails.tsx",
     "src/flows/fno/positions/screens/Positions.tsx",
     "src/flows/fno/positions/sharePnl.ts",
+    "src/flows/fno/positions/themeFilter.ts",
     "src/flows/fno/screens/Home.tsx",
     "src/flows/fno/screens/Scalper.module.css",
     "src/flows/fno/screens/Scalper.tsx",
