@@ -537,7 +537,9 @@ one lot (75) at ₹133.10, ₹127.20 and ₹121.30 — so it is one parent card 
   (Figma 7130:18935): the order under the heading ("Order 1 : NIFTY 25600 Put" · its P&L; "75 Qty @₹133.10" · "LTP:
   ₹131.85"); a Limit Price card (the price, an L3 Stepper −/+ % over the LTP, 1.5% to start); "Exit when price reached
   +x%" (from the order's buy price); **Set Sell Limit** → the sheet closes and the green top toast: "Sell limit has
-  been set successfully" (the order-executed toast's look). `components/ExitOptionsSheet.tsx`.
+  been set successfully" (the order-executed toast's look). `components/ExitOptionsSheet.tsx`. **Once set** (the user,
+  22 Dec; not in Figma) the order's button shows the % picked on the stepper, in green: "Exit option: +4.5%" or, with
+  the setting `avgExitLabel` on TP, "TP: +4.5%". Tapping it reopens the sheet at that limit.
 - **Header (Figma 7098:14955):** name Heading/14, "Put | 02 Dec 26 | Qty.225" Description/12 #868686, NSE SemiBold 12
   #393939 over Intraday Description/12 #868686.
 - **Coach marks (fno-112, Figma 7133:30071):** the screen dims (navbar too), the target is lit in a 2 lime ring
@@ -993,6 +995,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-22 · Avg position: once a sell limit is set, the order's Exit option button shows it — "Exit option: +4.5%" or "TP: +4.5%" (floating “Exit button” filter).
 - 2026-12-22 · Avg position card **V2** (fno-127, 128; setting “Avg position card”, V1 stays the default): the orders open under the “3 orders in this position” strip instead of inside the card; TP/SL, Exit All and the strip stay put; three orders at most, then View more.
 - 2026-12-16 · Positions (fno-48): long press to share the P&L. A quiet tip above the cards ("Long press a position to share its P&L" — it shares the P&L, not the position; secondary text, touch icon, ✕ hides it). Holding a position (500 ms, a haptic tick; right-click on desktop; a move cancels) opens its **P&L share card** (shared/pnl-card — the card from peepal-design branch LMTV, pnl-share-card/, imported as is; `sharePnl.ts` maps a position to its data: "NIFTY 2 DEC 25600 PE", Buy, ₹ and return, avg. premium / LTP / as of, the referral offer + QR) over a black 75% overlay (both system bars dim with it). The card rises from the bottom while it flips up into place (400 ms), then a white Share button (L3 primary in dark mode) comes in below it; card + Share are centred on the screen. Share (default state from the start) opens the phone's own share sheet; the prototype shares a line of text ("Rohan’s P&L: NIFTY 2 DEC 25600 PE +₹698 · +3.66%") and makes no image — the app shares the card as a PNG. Tap outside, ✕ or Esc closes.
 - 2026-12-16 · Market note place decided: V3 · a rounded card just below the header, above the shortcuts. V1 (top, edge to edge), V2 (header's bottom) and V4 (below the shortcuts) are archived (Show archived versions).
@@ -12717,6 +12720,9 @@ function addMinutes(start: string, add: number) {
   "avg.viewLess": "View less",
   "avg.exitOption": "Exit option",
   "avg.exitOptionOf": "Exit option, {order}",
+  "avg.exitOptionSet": "Exit option:",
+  "avg.exitOptionTp": "TP:",
+  "avg.exitOptionSetOf": "Exit option, {order}: sell limit at +{pct}%, edit",
   "avg.tpslSet": "TP/SL : {qty}",
   "avg.tpslSetLabel": "TP/SL on {qty} of {total}, edit",
   "avg.exitAll": "Exit All",
@@ -13604,6 +13610,8 @@ export const fno: Flow = {
     // Avg position card (22 Dec, the user): V1 = the orders open inside the card, above the buttons; V2 = they open under the
     // "3 orders in this position" strip, the buttons and the strip stay put; three at most, then View more.
     { id: 'avgCard', group: 'Positions', label: 'Avg position card', values: [{ value: 'inside', label: 'V1' }, { value: 'below', label: 'V2' }], default: 'inside', floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-112', 'fno-116', 'fno-119', 'fno-127', 'fno-128'] },
+    // An order's Exit option button once its sell limit is set (22 Dec, the user): "Exit option: +4.5%" or "TP: +4.5%".
+    { id: 'avgExitLabel', group: 'Positions', label: 'Exit button', values: [{ value: 'option', label: 'Exit option: %' }, { value: 'tp', label: 'TP: %' }], default: 'option', floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-116', 'fno-119', 'fno-127', 'fno-128'] },
     // Restart (22 Dec, the user): the Avg position screen as it first opened, in the version picked.
     { id: 'avgRestart', group: 'Positions', label: 'Restart', picker: 'replay', values: [], default: '0', floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-119', 'fno-127', 'fno-128'] },
     // Expiring This Week has no setting any more: the final V5 · Timeline only (user, 26 Nov). Its earlier versions and the
@@ -16179,6 +16187,21 @@ export function restartPositions() {
   border-radius: var(--l3-radius-08);
 }
 
+/* "Exit option: +4.5%" / "TP: +4.5%": the limit set on the order, in green. */
+.limitPct {
+  color: var(--l3-content-accent-success-default);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The set limit is never cut off: tighter sides, and on a narrow phone this button takes the few px it needs from Exit. */
+.orderActions[data-set] {
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 1fr);
+}
+
+.orderActions[data-set] .orderButton[data-size] {
+  --btn-padding-inline: var(--l3-spacing-08);
+}
+
 .orderExit.orderExit[data-size] {
   --btn-border: var(--l3-button-tertiary-content);
 }
@@ -16631,6 +16654,9 @@ type Phase = 'done' | 'fold'
 /** Where the orders open (22 Dec, the user): 'inside' — V1, in the white card, between the figures and the buttons ·
  *  'below' — V2, under the "3 orders in this position" strip, so the buttons and the strip never move. */
 export type AvgLayout = 'inside' | 'below'
+/** Once an order has a sell limit, its Exit option button reads (22 Dec, the user): 'option' — "Exit option: +4.5%" ·
+ *  'tp' — "TP: +4.5%". The % is green. */
+export type ExitLabel = 'option' | 'tp'
 /** Layout 'below': this many rows at most until View more. */
 const MAX_ROWS = 3
 
@@ -16680,6 +16706,8 @@ type Props = {
   residueEnter?: boolean
   /** Where the orders open: V1 'inside' the card, V2 'below' the strip. */
   layout?: AvgLayout
+  /** How an order's Exit option button shows the limit set on it. */
+  exitLabel?: ExitLabel
 }
 
 /** An order's % return at the LTP: (LTP − its price) / its price. */
@@ -16727,7 +16755,7 @@ function LeftoverB({ version, position: p, residue }: { version: BVersion; posit
   )
 }
 
-export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExitAll, onExitOption, onExitOrder, onOpen, residueVersion = 'note', onExitAllPress, sell, onSold, residueEnter = false, layout = 'inside' }: Props) {
+export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExitAll, onExitOption, onExitOrder, onOpen, residueVersion = 'note', onExitAllPress, sell, onSold, residueEnter = false, layout = 'inside', exitLabel = 'option' }: Props) {
   const residue = p.residue
   const below = layout === 'below'
   // View more is open (layout 'below'); closing the orders goes back to the first three.
@@ -16848,7 +16876,7 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
   // like any other — no orders, no "orders in this position" strip, no residue note (nothing to exit separately), and
   // Exit, not Exit All. Exit still turns it into "Position exited".
   const single = rowsShown <= 1
-  const exitLabel = single ? 'avg.exit' : 'avg.exitAll'
+  const exitAllLabel = single ? 'avg.exit' : 'avg.exitAll'
 
   // Layout 'below' lists at most MAX_ROWS rows (the leftover row counts as one); View more opens the rest in place.
   const limit = MAX_ROWS - (rowsShown - orders.length)
@@ -16883,8 +16911,10 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
                   : <span className={styles.orderMeta}>{t('avg.orderQty', { qty: o.qty, price: formatInr(o.price) })}</span>} />
               {partSold
                 ? <div className={styles.noteRow} data-coach-target="residue"><span><strong>{t('residue.note')}</strong>{` ${t('residue.noteText')}`}</span><ResidueInfo residue={residue} /></div>
-                : <div className={styles.orderActions}>
-                    <Button variant="tertiary" size="sm" raised="none" className={styles.orderButton} aria-label={t('avg.exitOptionOf', { order: o.label })} onClick={() => onExitOption(held)}>{t('avg.exitOption')}</Button>
+                : <div className={styles.orderActions} data-set={o.limitPct !== undefined || undefined}>
+                    <Button variant="tertiary" size="sm" raised="none" className={styles.orderButton} aria-label={o.limitPct === undefined ? t('avg.exitOptionOf', { order: o.label }) : t('avg.exitOptionSetOf', { order: o.label, pct: o.limitPct })} onClick={() => onExitOption(held)}>
+                        {o.limitPct === undefined ? t('avg.exitOption') : <span>{t(exitLabel === 'tp' ? 'avg.exitOptionTp' : 'avg.exitOptionSet')} <span className={styles.limitPct}>{`+${o.limitPct}%`}</span></span>}
+                      </Button>
                     <Button variant="tertiary" size="sm" raised="none" className={`${styles.orderButton} ${styles.orderExit}`} aria-label={t('avg.exitOrder', { order: o.label })} onClick={() => exitRow(o)}>{t('avg.exit')}</Button>
                   </div>}
             </div>
@@ -16996,7 +17026,7 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
                   ? <span>{t('avg.tpslSet', { qty: p.tpslQty ?? p.qty })}<span className={styles.total}>{`/${p.qty}`}</span></span>
                   : t('avg.setTpsl')}
               </Button>
-              <Button data-coach-target="exit" variant="primary" size="sm" raised="none" className={styles.pill} iconRight={<Glyph src={exitIcon} />} onClick={exitEverything}>{t(exitLabel)}</Button>
+              <Button data-coach-target="exit" variant="primary" size="sm" raised="none" className={styles.pill} iconRight={<Glyph src={exitIcon} />} onClick={exitEverything}>{t(exitAllLabel)}</Button>
         </div>
       </div>
 
@@ -17552,15 +17582,15 @@ type Props = {
   position: FnoPosition
   order: PositionOrder
   onClose: () => void
-  /** Set Sell Limit: the limit price chosen. */
-  onSet: (price: number) => void
+  /** Set Sell Limit: the limit chosen, in % over the LTP. */
+  onSet: (pct: number) => void
 }
 
 export function ExitOptionsSheet({ position: p, order: o, onClose, onSet }: Props) {
   const id = useId()
   const ltp = p.ltp ?? o.price
-  // The limit starts 1.5% over the LTP (Figma), in 0.5% steps.
-  const [pct, setPct] = useState(1.5)
+  // The limit starts 1.5% over the LTP (Figma), or where it was set before, in 0.5% steps.
+  const [pct, setPct] = useState(o.limitPct ?? 1.5)
   const limit = Math.round(ltp * (1 + pct / 100) * 20) / 20
   const fromBuy = ((limit - o.price) / o.price) * 100
   const pnl = orderReturns(p, o)
@@ -17582,7 +17612,7 @@ export function ExitOptionsSheet({ position: p, order: o, onClose, onSet }: Prop
           </div>
         } />
       }
-      footer={<ButtonGroup aria-label={t('exitOpt.title')}><Button size="lg" fullWidth onClick={() => onSet(limit)}>{t('exitOpt.set')}</Button></ButtonGroup>}>
+      footer={<ButtonGroup aria-label={t('exitOpt.title')}><Button size="lg" fullWidth onClick={() => onSet(pct)}>{t('exitOpt.set')}</Button></ButtonGroup>}>
       <div className={styles.body}>
         <div className={styles.card}>
           <span className={styles.price}>
@@ -18256,6 +18286,8 @@ export type PositionOrder = {
   time: string
   qty: number
   price: number
+  /** Exit option set on it: its sell limit, in % over the LTP (the stepper's value). */
+  limitPct?: number
 }
 
 export const isExited = (p: FnoPosition) => p.sellPrice !== undefined
@@ -19360,7 +19392,7 @@ import { ProtoControls } from '../components/ProtoControls'
 import type { ResidueVersion } from '../components/AvgPositionCard'
 import { averagedPosition, averagedSix, mixedPosition, sellLots as sellFrom, residuePosition, exitAll, exitOrder, isExited, isOpenOrder, orders, positions, type FnoOrder, type FnoPosition, type Period, type PositionOrder, type Segment } from '../data'
 import { OrderCard, PositionCard } from '../components/Cards'
-import { AvgPositionCard, type AvgLayout } from '../components/AvgPositionCard'
+import { AvgPositionCard, type AvgLayout, type ExitLabel } from '../components/AvgPositionCard'
 import { journeyPosition, takeBanner } from '../journey'
 import { CollapsedTotal, TotalReturnsCard, type Unit } from '../components/TotalReturns'
 import { PnlShareOverlay } from '../../../../shared/pnl-card'
@@ -19440,6 +19472,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
   const layout = useFlowOption('fno', 'avgCard', 'inside') as AvgLayout
   // Before the first paint, so the card doesn't flash in the other version.
   useLayoutEffect(() => { if (avgLayout) setFlowOption('fno', 'avgCard', 'inside', avgLayout) }, [avgLayout])
+  const exitLabel = useFlowOption('fno', 'avgExitLabel', 'option') as ExitLabel
   // The floating Restart (22 Dec, the user): each tap stores a new value.
   const restarted = useFlowOption('fno', 'avgRestart', '0')
   const noTrades = journeyStep !== 'trading' && !avg && !residue && !sellLots && !exitOption
@@ -19563,6 +19596,8 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
   }, [restarted]) // eslint-disable-line react-hooks/exhaustive-deps
   // Exit in place: the card has already shown the green "exited" band; the data follows (the last order → Exited card).
   const exitOne = (p: FnoPosition, orderId: string) => setList((ps) => ps.map((x) => (x.id === p.id ? exitOrder(x, orderId) : x)))
+  // Set Sell Limit: the order remembers its limit, and its Exit option button shows it.
+  const setLimit = (id: string, orderId: string, limitPct: number) => setList((ps) => ps.map((x) => (x.id === id ? { ...x, orders: x.orders?.map((o) => (o.id === orderId ? { ...o, limitPct } : o)) } : x)))
   const exitWhole = (p: FnoPosition) => setList((ps) => ps.map((x) => (x.id === p.id ? exitAll(x) : x)))
   // The card has played the sale: the data follows; a residue it left gets the "Remaining positions" coach mark once,
   // after its line has slid in.
@@ -19667,7 +19702,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
         ? <SellLotsSheet position={sellSheet} onClose={() => setSellSheet(null)}
             onSell={(lots) => { const p = sellSheet; setSellSheet(null); setSelling((s) => ({ id: p.id, lots, n: (s?.n ?? 0) + 1 })) }} />
         : exitOpt
-        ? <ExitOptionsSheet position={exitOpt.position} order={exitOpt.order} onClose={() => setExitOpt(null)} onSet={() => { setExitOpt(null); setBanner(t('exitOpt.toast')) }} />
+        ? <ExitOptionsSheet position={exitOpt.position} order={exitOpt.order} onClose={() => setExitOpt(null)} onSet={(pct) => { setLimit(exitOpt.position.id, exitOpt.order.id, pct); setExitOpt(null); setBanner(t('exitOpt.toast')) }} />
         : detail
         ? <DetailSheet title={detail} onClose={() => setDetail(null)} />
         : sharing
@@ -19736,6 +19771,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
                               onOpen={onOpenPosition && !isExited(p) ? () => onOpenPosition(p) : undefined}
                               residueVersion={design ?? 'b1'}
                               layout={layout}
+                              exitLabel={exitLabel}
                               onExitAllPress={sellLots ? () => setSellSheet(p) : undefined}
                               residueEnter={(arrived === p.id || loaded === p.id) && Boolean(p.residue)}
                               sell={selling?.id === p.id ? selling : undefined}
