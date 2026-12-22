@@ -535,9 +535,9 @@ one lot (75) at ₹133.10, ₹127.20 and ₹121.30 — so it is one parent card 
 - **Realised · Unrealised P&L (fno-129; the user, 22 Dec, not in Figma):** above the orders, in both card versions
   (`components/PnlSummary.tsx`). Realised = Σ (exit price − buy price) × qty of the orders exited (`bookedReturns`);
   Unrealised = Σ (LTP − buy price) × qty of the open ones (`positionReturns`); Net = both (`netReturns`), and is the
-  card's **Total P&L** (the user, 22 Dec; Figma: “Returns”). Exiting an order, in profit or loss, moves its P&L from Unrealised to Realised, which glows once;
+  card's **Total P&L** (the user, 22 Dec; Figma: “Returns”). Exiting an order, in profit or loss, moves its P&L from Unrealised to Realised, which pops (scales to 1.15 and back, 0.48 s) and glows once;
   Net stays the same at that moment. The page's Total Returns (`totalsOf`) and Position details follow. With one order
-  left it sits in the single card. Setting `avgPnl`: **strip** (default, Realised and Unrealised only: the total is on the card), **statement**
+  left (the single card) it isn't shown: the Total P&L ⇕ switcher has both figures (the user, 22 Dec). Setting `avgPnl`: **strip** (default, Realised and Unrealised only: the total is on the card), **statement**
   (each exit, price in → out) **line** (a tap opens the statement), **subheading** (no box: Unrealised left,
   Realised right, on one line under “4 orders in this position”, 12 under it, then a separator the orders start from) or **divided** (V5: the
   separator first, then that line right above the orders).
@@ -1010,6 +1010,8 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-22 · Avg position card: with one order left, no Unrealised / Realised line; the P&L switcher shows both (the user).
+- 2026-12-22 · Avg position card: the Realised amount pops when an exit changes it, in profit or loss (the user).
 - 2026-12-22 · Positions: the P&L figure on every position card switches Total P&L → Unrealised → Realised; a fifth P&L summary, V5 · Separator on top (the user).
 - 2026-12-22 · Avg position card: a fourth P&L summary, V4 · Subheading — one line under “4 orders in this position”, no box, a separator before the orders (the user).
 - 2026-12-22 · Avg position card: Returns is now called Total P&L; the P&L strip (V1) shows only Realised and Unrealised (the user).
@@ -16607,12 +16609,6 @@ export function restartPositions() {
   margin-bottom: 0;
 }
 
-/* One order left: no orders below the subheading, so no separator. */
-.frame[data-single] .card > [data-plain] {
-  padding-block: 0;
-  border-block: 0;
-}
-
 /* On the grey frame the order cards turn white, with the frame's hairline. */
 .below .order,
 .below .b1 {
@@ -16681,7 +16677,7 @@ import { MaskIcon } from '@l3/components/MaskIcon'
 import { msCheckCircle } from '@l3/icons/material'
 import { formatInr } from '../../../../shared/money'
 import { t } from '../../copy'
-import { bookedOnExitAll, bookedReturns, exitOrder, isExited, netReturns, NIFTY_LOT, orderReturns, pnlOf, sellLots, sellShares, type FnoPosition, type PnlView, type PositionOrder } from '../data'
+import { bookedOnExitAll, exitOrder, isExited, netReturns, NIFTY_LOT, orderReturns, pnlOf, sellLots, sellShares, type FnoPosition, type PnlView, type PositionOrder } from '../data'
 import { lotsText } from './SellLotsSheet'
 import { PnlSwitch, pnlText, signedInr } from './Cards'
 import { PnlSummary, type PnlVersion } from './PnlSummary'
@@ -17073,9 +17069,6 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
             {figure(<PnlSwitch view={pnlView} onSwitch={onPnlView} />, pnlText(shown), 'end', tone(shown))}
           </div>
         </div>
-
-        {/* One order left, others already exited: no orders to open, so the P&L sits in the card. */}
-        {single && bookedReturns(p) !== 0 && <PnlSummary position={p} version={pnl} />}
 
         {/* The orders slide open and closed (height 0 ↔ auto, a grid-row transition); closed, they're inert. */}
         {!single && !below && <div ref={more} className={styles.more} data-open={(expanded && !merging) || undefined} inert={!expanded || merging}>
@@ -17736,7 +17729,7 @@ export function ExitOptionsSheet({ position: p, order: o, onClose, onSet }: Prop
 .amount[data-tone='up'] { color: var(--l3-content-accent-success-default); }
 .amount[data-tone='down'] { color: var(--l3-content-accent-error-default); }
 
-/* An exit just moved money here: the amount glows once in its colour. */
+/* An exit just moved money here: the amount pops (scales up and back to its place) and glows once in its colour. */
 .realised {
   display: inline-block;
   border-radius: var(--l3-radius-04);
@@ -17744,12 +17737,21 @@ export function ExitOptionsSheet({ position: p, order: o, onClose, onSet }: Prop
 
 .realised[data-glow='up'] { --pnl-glow: var(--l3-surface-accent-success-light); }
 .realised[data-glow='down'] { --pnl-glow: var(--l3-surface-accent-error-light); }
-.realised[data-glow] { animation: pnl-glow 1600ms var(--l3-motion-easing-standard) both; }
+.realised[data-glow] {
+  animation:
+    pnl-pop 480ms var(--l3-motion-easing-standard) both,
+    pnl-glow 1600ms var(--l3-motion-easing-standard) both;
+}
+
+@keyframes pnl-pop {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.15); }
+}
 
 @keyframes pnl-glow {
   0%, 60% {
     background: var(--pnl-glow);
-    box-shadow: 0 0 0 var(--l3-spacing-04) var(--pnl-glow);
+    box-shadow: 0 0 0 var(--l3-spacing-02) var(--pnl-glow);
   }
 }
 
@@ -17780,6 +17782,14 @@ export function ExitOptionsSheet({ position: p, order: o, onClose, onSet }: Prop
   font: var(--l3-text-description-12);
   color: var(--l3-content-secondary);
   white-space: nowrap;
+}
+
+/* Room between a label and its amount, so the pop doesn't touch the label. */
+.subheading > span,
+.lineItems > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--l3-spacing-08);
 }
 
 .subheading[data-separator='below'] {
@@ -17915,7 +17925,7 @@ export type PnlVersion = 'strip' | 'statement' | 'line' | 'subheading' | 'divide
 const tone = (n: number) => (n > 0 ? 'up' : n < 0 ? 'down' : undefined)
 const Amount = ({ value }: { value: number }) => <span className={styles.amount} data-tone={tone(value)}>{value === 0 ? formatInr(0) : signedInr(value)}</span>
 
-/** The realised amount: glows once, green or red, when an exit has just changed it. */
+/** The realised amount: pops and glows once, green or red, when an exit has just changed it. */
 function Realised({ value }: { value: number }) {
   const first = useRef(value)
   const last = useRef(value)
