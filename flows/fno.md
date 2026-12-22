@@ -526,7 +526,7 @@ one lot (75) at ₹133.10, ₹127.20 and ₹121.30 — so it is one parent card 
   content-coloured border). Then a hairline; the TP/SL button and **Exit All ⇥** (Figma's 32 pills, Bold 12) move down
   under them. The orders slide open and shut (0.25 s, L3 motion; none with reduced motion).
 - **V2 · orders below the strip (fno-127, 128; the user, 22 Dec, not in Figma):** `layout="below"` on the card, from the
-  setting `avgCard` (a floating V1 / V2 filter on the Avg position screens; fno-127 and 128 open on V2). A floating
+  setting `avgCard` (a floating V1 / V2 filter on the Avg position screens; V2 is the default everywhere since 22 Dec, the user). A floating
   **Restart** beside it (`avgRestart`) puts the screen back as it opened, in the version picked. The orders open under the "3 orders in this position" strip, on the grey frame (white order cards,
   a border/light hairline), so the figures, the buttons and the strip never move. Three rows at most (a leftover row
   counts as one and always shows), then **View 3 more** (L3 Ghost Small: no box, the
@@ -1010,6 +1010,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-22 · Avg position card: V2 (orders below the strip) is the default everywhere; V1 stays in the filter (the user).
 - 2026-12-22 · Buy More: a position bought several times numbers its orders 1, 2, 3, 4 (earlier buys were counted twice: 1, 2, 4, 6).
 - 2026-12-22 · Avg position card: View more past three orders in V1 as well (it was only in V2), so it is there by default everywhere the card shows (the user).
 - 2026-12-22 · Avg position card: with one order left, no Unrealised / Realised line; the P&L switcher shows both (the user).
@@ -13646,7 +13647,7 @@ export const fno: Flow = {
     { id: 'breakevenSheet', group: 'Scalper', label: 'Breakeven sheet', values: [{ value: 'v1', label: 'Version 1' }, { value: 'v2', label: 'Version 2' }], default: 'v2', floatOn: ['fno-36'] },
     // Avg position card (22 Dec, the user): V1 = the orders open inside the card, above the buttons; V2 = they open under the
     // "3 orders in this position" strip, the buttons and the strip stay put; three at most, then View more.
-    { id: 'avgCard', group: 'Positions', label: 'Avg position card', values: [{ value: 'inside', label: 'V1' }, { value: 'below', label: 'V2' }], default: 'inside', floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-112', 'fno-116', 'fno-119', 'fno-127', 'fno-128', 'fno-129'] },
+    { id: 'avgCard', group: 'Positions', label: 'Avg position card', values: [{ value: 'inside', label: 'V1' }, { value: 'below', label: 'V2' }], default: 'below', floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-112', 'fno-116', 'fno-119', 'fno-127', 'fno-128', 'fno-129'] },
     // An order's Exit option button once its sell limit is set (22 Dec, the user): "Exit option: +4.5%" or "TP: +4.5%".
     { id: 'avgExitLabel', group: 'Positions', label: 'Exit button', values: [{ value: 'option', label: 'Exit option: %' }, { value: 'tp', label: 'TP: %' }], default: 'option', floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-116', 'fno-119', 'fno-127', 'fno-128', 'fno-129'] },
     // Realised · Unrealised P&L above the orders (22 Dec, the user): V1 = the two side by side on one strip; V2 = a statement with
@@ -19885,9 +19886,9 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
   // positions or orders — Total returns ₹0, empty states. The demo screens that are about a position (Avg, residue, sell
   // lots, exit options) keep their sample.
   const journeyStep = useInrJourney()
-  const layout = useFlowOption('fno', 'avgCard', 'inside') as AvgLayout
+  const layout = useFlowOption('fno', 'avgCard', 'below') as AvgLayout
   // Before the first paint, so the card doesn't flash in the other version.
-  useLayoutEffect(() => { if (avgLayout) setFlowOption('fno', 'avgCard', 'inside', avgLayout) }, [avgLayout])
+  useLayoutEffect(() => { if (avgLayout) setFlowOption('fno', 'avgCard', 'below', avgLayout) }, [avgLayout])
   const exitLabel = useFlowOption('fno', 'avgExitLabel', 'option') as ExitLabel
   // Total P&L / Unrealised / Realised on the position cards: one choice for all of them, so they compare (22 Dec).
   const [pnlView, setPnlView] = useState<PnlView>('total')
