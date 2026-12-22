@@ -1,6 +1,6 @@
 {
  "source": "Yahoo Finance (public chart + search endpoints)",
- "fetchedAt": "2026-12-22T11:13:31.091Z",
+ "fetchedAt": "2026-12-22T17:25:26.690Z",
  "symbols": [
   "ADANIENT",
   "ADANIGREEN",
@@ -2433,8 +2433,8 @@
      "close": 1067.7
     }
    ],
-   "sector": null,
-   "industry": null
+   "sector": "Financial Services",
+   "industry": "Credit Services"
   },
   "BEL": {
    "price": 426,
@@ -3763,7 +3763,7 @@
    "changePct": -0.01,
    "dayHigh": 8410,
    "dayLow": 8296,
-   "high52": 8525,
+   "high52": 8530,
    "low52": 6442,
    "volume": 170799,
    "longName": "Eicher Motors Limited",
@@ -4555,7 +4555,7 @@
    "changePct": -0.22,
    "dayHigh": 5806.5,
    "dayLow": 5668,
-   "high52": 5806.5,
+   "high52": 5965,
    "low52": 3479.1,
    "volume": 957744,
    "longName": "Hindustan Aeronautics Limited",
@@ -7988,7 +7988,7 @@
    "dayHigh": 1315.2,
    "dayLow": 1294.5,
    "high52": 1370,
-   "low52": 1077.7,
+   "low52": 1082,
    "volume": 1043008,
    "longName": "JSW Steel Limited",
    "closes": [
@@ -12211,7 +12211,7 @@
    "changePct": -0.46,
    "dayHigh": 2163.7,
    "dayLow": 2124.4,
-   "high52": 2176,
+   "high52": 2182.2,
    "low52": 1583.7,
    "volume": 1911363,
    "longName": "Sun Pharmaceutical Industries Limited",
@@ -14323,7 +14323,7 @@
    "changePct": -0.13,
    "dayHigh": 192.51,
    "dayLow": 187.64,
-   "high52": 273.1,
+   "high52": 272.5,
    "low52": 156.79,
    "volume": 4110896,
    "longName": "Wipro Limited",
