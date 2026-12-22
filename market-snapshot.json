@@ -1,6 +1,6 @@
 {
  "source": "Yahoo Finance (public chart + search endpoints)",
- "fetchedAt": "2026-12-22T10:49:42.109Z",
+ "fetchedAt": "2026-12-22T11:13:31.091Z",
  "symbols": [
   "ADANIENT",
   "ADANIGREEN",
@@ -2433,8 +2433,8 @@
      "close": 1067.7
     }
    ],
-   "sector": "Financial Services",
-   "industry": "Credit Services"
+   "sector": null,
+   "industry": null
   },
   "BEL": {
    "price": 426,
