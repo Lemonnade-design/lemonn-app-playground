@@ -537,7 +537,8 @@ one lot (75) at ₹133.10, ₹127.20 and ₹121.30 — so it is one parent card 
   (Figma 7130:18935): the order under the heading ("Order 1 : NIFTY 25600 Put" · its P&L; "75 Qty @₹133.10" · "LTP:
   ₹131.85"); a Limit Price card (the price, an L3 Stepper −/+ % over the LTP, 1.5% to start); "Exit when price reached
   +x%" (from the order's buy price); **Set Sell Limit** → the sheet closes and the green top toast: "Sell limit has
-  been set successfully" (the order-executed toast's look). `components/ExitOptionsSheet.tsx`. **Once set** (the user,
+  been set successfully" (the order-executed toast's look). `components/ExitOptionsSheet.tsx`. The button that opens it
+  reads **Set TP** (the user, 22 Dec; Figma: "Exit option"). **Once set** (the user,
   22 Dec; not in Figma) the order's button shows the % picked on the stepper, in green: "Exit option: +4.5%" or, with
   the setting `avgExitLabel` on TP, "TP: +4.5%". Tapping it reopens the sheet at that limit.
 - **Header (Figma 7098:14955):** name Heading/14, "Put | 02 Dec 26 | Qty.225" Description/12 #868686, NSE SemiBold 12
@@ -995,6 +996,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-22 · Avg position: an order's Exit option button reads "Set TP" until a limit is set.
 - 2026-12-22 · Avg position: once a sell limit is set, the order's Exit option button shows it — "Exit option: +4.5%" or "TP: +4.5%" (floating “Exit button” filter).
 - 2026-12-22 · Avg position card **V2** (fno-127, 128; setting “Avg position card”, V1 stays the default): the orders open under the “3 orders in this position” strip instead of inside the card; TP/SL, Exit All and the strip stay put; three orders at most, then View more.
 - 2026-12-16 · Positions (fno-48): long press to share the P&L. A quiet tip above the cards ("Long press a position to share its P&L" — it shares the P&L, not the position; secondary text, touch icon, ✕ hides it). Holding a position (500 ms, a haptic tick; right-click on desktop; a move cancels) opens its **P&L share card** (shared/pnl-card — the card from peepal-design branch LMTV, pnl-share-card/, imported as is; `sharePnl.ts` maps a position to its data: "NIFTY 2 DEC 25600 PE", Buy, ₹ and return, avg. premium / LTP / as of, the referral offer + QR) over a black 75% overlay (both system bars dim with it). The card rises from the bottom while it flips up into place (400 ms), then a white Share button (L3 primary in dark mode) comes in below it; card + Share are centred on the screen. Share (default state from the start) opens the phone's own share sheet; the prototype shares a line of text ("Rohan’s P&L: NIFTY 2 DEC 25600 PE +₹698 · +3.66%") and makes no image — the app shares the card as a PNG. Tap outside, ✕ or Esc closes.
@@ -12718,8 +12720,8 @@ function addMinutes(start: string, add: number) {
   "avg.setTpsl": "Set TP/SL",
   "avg.viewMore": "View {count} more",
   "avg.viewLess": "View less",
-  "avg.exitOption": "Exit option",
-  "avg.exitOptionOf": "Exit option, {order}",
+  "avg.exitOption": "Set TP",
+  "avg.exitOptionOf": "Set TP, {order}",
   "avg.exitOptionSet": "Exit option:",
   "avg.exitOptionTp": "TP:",
   "avg.exitOptionSetOf": "Exit option, {order}: sell limit at +{pct}%, edit",
