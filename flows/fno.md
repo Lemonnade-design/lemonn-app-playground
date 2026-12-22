@@ -1010,6 +1010,8 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-22 · Buy More: a position bought several times numbers its orders 1, 2, 3, 4 (earlier buys were counted twice: 1, 2, 4, 6).
+- 2026-12-22 · Avg position card: View more past three orders in V1 as well (it was only in V2), so it is there by default everywhere the card shows (the user).
 - 2026-12-22 · Avg position card: with one order left, no Unrealised / Realised line; the P&L switcher shows both (the user).
 - 2026-12-22 · Avg position card: the Realised amount pops when an exit changes it, in profit or loss (the user).
 - 2026-12-22 · Positions: the P&L figure on every position card switches Total P&L → Unrealised → Realised; a fifth P&L summary, V5 · Separator on top (the user).
@@ -15620,7 +15622,8 @@ const baseOrders = (p: FnoPosition): PositionOrder[] => p.orders ?? [{ id: `${p.
 /** Buy on the Buy More pad: one more order of the position, at its price now. */
 export function buyMore(p: FnoPosition, qty: number) {
   const extra = buys[p.id] ?? []
-  const n = baseOrders(p).length + extra.length
+  // `p` may come with its earlier buys already averaged in: count each order once, so they number 1, 2, 3, 4 …
+  const n = baseOrders(p).filter((o) => !extra.some((e) => e.id === o.id)).length + extra.length
   buys[p.id] = [...extra, { id: `${p.id}-o${n + 1}`, label: `Order ${n + 1}`, time: times[extra.length] ?? 'Today, 3:25 PM', qty, price: p.ltp ?? p.buyPrice }]
   if (n === 1) introduceAvg(p.id)
   const kind = (p.contract ?? '').split(' | ')[0]
@@ -16639,6 +16642,18 @@ export function restartPositions() {
   padding: var(--l3-spacing-12) var(--l3-spacing-12) var(--l3-spacing-04) calc(var(--l3-spacing-12) + var(--l3-spacing-10) + 2 * var(--l3-spacing-04) + var(--l3-spacing-08));
 }
 
+/* V1: the clipped block reaches 8 past the content, so the Realised pop isn't cut at the edge. */
+.card .moreInner {
+  margin-inline: calc(-1 * var(--l3-spacing-08));
+  padding-inline: var(--l3-spacing-08);
+}
+
+/* V1, inside the white card: no side padding of its own; 12 under the orders (the block's 16 gap less 4). */
+.card .viewMore {
+  margin-top: calc(-1 * var(--l3-spacing-04));
+  padding: 0 0 0 calc(var(--l3-spacing-10) + 2 * var(--l3-spacing-04) + var(--l3-spacing-08));
+}
+
 .viewMoreChevron {
   transition: transform var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
 }
@@ -16713,7 +16728,7 @@ export type AvgLayout = 'inside' | 'below'
 /** Once an order has a sell limit, its Exit option button reads (22 Dec, the user): 'option' — "Exit option: +4.5%" ·
  *  'tp' — "TP: +4.5%". The % is green. */
 export type ExitLabel = 'option' | 'tp'
-/** Layout 'below': this many rows at most until View more. */
+/** This many rows at most until View more (both layouts). */
 const MAX_ROWS = 3
 
 export type ResidueVersion = 'note' | 'remaining' | 'tag' | 'banner' | BVersion
@@ -16819,7 +16834,7 @@ function LeftoverB({ version, position: p, residue }: { version: BVersion; posit
 export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExitAll, onExitOption, onExitOrder, onOpen, residueVersion = 'note', onExitAllPress, sell, onSold, residueEnter = false, layout = 'inside', exitLabel = 'option', pnl = 'strip', pnlView, onPnlView }: Props) {
   const residue = p.residue
   const below = layout === 'below'
-  // View more is open (layout 'below'); closing the orders goes back to the first three.
+  // View more is open; closing the orders goes back to the first three.
   const [showAll, setShowAll] = useState(false)
   useEffect(() => { if (!expanded) setShowAll(false) }, [expanded])
   // With a residue, the part-sold order isn't an order you can exit any more: shown as its own row, kept and marked, or
@@ -16942,9 +16957,9 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
   const single = rowsShown <= 1
   const exitAllLabel = single ? 'avg.exit' : 'avg.exitAll'
 
-  // Layout 'below' lists at most MAX_ROWS rows (the leftover row counts as one); View more opens the rest in place.
+  // At most MAX_ROWS rows are listed (the leftover row counts as one); View more opens the rest in place.
   const limit = MAX_ROWS - (rowsShown - orders.length)
-  const extra = below ? Math.max(0, orders.length - limit) : 0
+  const extra = Math.max(0, orders.length - limit)
   const lastShown = extra > 0 && !showAll && rowsShown === orders.length ? limit - 1 : -1
   const ordersList = (
     <ul className={styles.orders} data-tail={residue && (residueVersion === 'note' || isB(residueVersion)) ? '' : undefined}>
@@ -17027,6 +17042,16 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
     </ul>
   )
 
+  /** Past three orders, in both layouts: View N more ↔ View less, under the orders. */
+  const viewMore = extra > 0 && (
+    <div className={styles.viewMore}>
+      <Button variant="ghost" size="sm" aria-expanded={showAll} data-all={showAll || undefined}
+        iconRight={<Glyph src={chevronDownIcon} className={styles.viewMoreChevron} />} onClick={() => setShowAll(!showAll)}>
+        {showAll ? t('avg.viewLess') : t('avg.viewMore', { count: extra })}
+      </Button>
+    </div>
+  )
+
   const figure = (name: ReactNode, value: ReactNode, align: 'start' | 'center' | 'end', valueTone?: 'up' | 'down') => (
     <span className={styles.figure} data-align={align}>
       <span className={styles.figLabel}>{name}</span>
@@ -17075,6 +17100,7 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
           <div className={styles.moreInner}>
             <PnlSummary position={p} version={pnl} />
             {ordersList}
+            {viewMore}
             <hr className={styles.rule} />
           </div>
         </div>}
@@ -17108,14 +17134,7 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
           <div className={styles.moreInner}>
             <div className={styles.pnl}><PnlSummary position={p} version={pnl} /></div>
             {ordersList}
-            {extra > 0 && (
-              <div className={styles.viewMore}>
-                <Button variant="ghost" size="sm" aria-expanded={showAll} data-all={showAll || undefined}
-                  iconRight={<Glyph src={chevronDownIcon} className={styles.viewMoreChevron} />} onClick={() => setShowAll(!showAll)}>
-                  {showAll ? t('avg.viewLess') : t('avg.viewMore', { count: extra })}
-                </Button>
-              </div>
-            )}
+            {viewMore}
           </div>
         </div>
       )}
