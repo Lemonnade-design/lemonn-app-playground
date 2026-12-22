@@ -363,7 +363,7 @@
       "id": "fno-127",
       "name": "Avg position · V2 · open, orders below the strip",
       "figma": "",
-      "note": "Version 2 of the open card (the user, 22 Dec; not in Figma): the orders open under the “3 orders in this position” strip, on the grey frame, with the same green timeline. The figures, TP/SL ✎ · Exit All ⇥ and the strip stay where they are; the strip’s chevron opens and closes the orders. The order cards are white here (grey in V1). Everything in an order works as in V1 (fno-98). The screen opens on V2; the floating “Avg position card” filter switches V1 / V2 here and on every averaged card, and Restart puts the screen back as it opened.",
+      "note": "Version 2 of the open card (the user, 22 Dec; not in Figma): the orders open under the “3 orders in this position” strip, on the grey frame, with the same green timeline. The figures, TP/SL ✎ · Exit All ⇥ and the strip stay where they are; the strip’s chevron opens and closes the orders. The order cards are white here (grey in V1). Everything in an order works as in V1 (fno-98). V2 is final (22 Dec); V1 is archived. Restart puts the screen back as it opened.",
       "goesTo": [],
       "figmaUrl": ""
     },
@@ -379,7 +379,7 @@
       "id": "fno-129",
       "name": "Avg position · V2 · after two exits, realised P&L",
       "figma": "",
-      "note": "NIFTY 25600 Put bought six times, then Order 6 exited in profit (+₹971.25) and Order 5 at a loss (-₹176.25). Above the orders: Realised +₹795.00, Unrealised +₹1,230.00 (the four open orders), together the card’s Total P&L, +₹2,025.00. Exiting an order, in profit or loss, moves its P&L from Unrealised to Realised (it glows once); Total P&L doesn’t change at that moment. The page’s Total Returns follows. The floating “P&L summary” filter draws it as V1 · Strip (Realised and Unrealised side by side), V2 · Statement (each exit with its price in → out) , V3 · One line (Realised and Unrealised in one row), V4 · Subheading (no box: Unrealised left, Realised right under “4 orders in this position”, then a separator) or V5 · Separator on top (the separator first, then that line right above the orders). The label “Total P&L ⇕” on every position card switches all cards to Unrealised, then Realised. The latest buy is listed first. Not in Figma.",
+      "note": "NIFTY 25600 Put bought six times, then Order 6 exited in profit (+₹971.25) and Order 5 at a loss (-₹176.25). Above the orders: Realised +₹795.00, Unrealised +₹1,230.00 (the four open orders), together the card’s Returns, +₹2,025.00. Exiting an order, in profit or loss, moves its P&L from Unrealised to Realised (the amount pops once); Returns doesn’t change at that moment. The page’s Total Returns follows. Final (22 Dec): a separator under “4 orders in this position”, then Realised left and Unrealised right on one line, right above the orders; the other four versions are archived (Show archived versions). The latest buy is listed first. Not in Figma.",
       "goesTo": [],
       "figmaUrl": ""
     },

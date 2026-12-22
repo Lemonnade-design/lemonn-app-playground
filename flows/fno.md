@@ -43,9 +43,9 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/fno · mach
 | `fno-97` | Avg position · closed | [7098:14359](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7098-14359) | — |  |
 | `fno-98` | Avg position · open · TP/SL set | [7098:14955](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7098-14955) | — |  |
 | `fno-99` | Avg position · open · no TP/SL | [7098:14955](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7098-14955) | — |  |
-| `fno-127` | Avg position · V2 · open, orders below the strip | — | — | Version 2 of the open card (the user, 22 Dec; not in Figma): the orders open under the “3 orders in this position” strip, on the grey frame, with the same green timeline. The figures, TP/SL ✎ · Exit All ⇥ and the strip stay where they are; the strip’s chevron opens and closes the orders. The order cards are white here (grey in V1). Everything in an order works as in V1 (fno-98). The screen opens on V2; the floating “Avg position card” filter switches V1 / V2 here and on every averaged card, and Restart puts the screen back as it opened. |
+| `fno-127` | Avg position · V2 · open, orders below the strip | — | — | Version 2 of the open card (the user, 22 Dec; not in Figma): the orders open under the “3 orders in this position” strip, on the grey frame, with the same green timeline. The figures, TP/SL ✎ · Exit All ⇥ and the strip stay where they are; the strip’s chevron opens and closes the orders. The order cards are white here (grey in V1). Everything in an order works as in V1 (fno-98). V2 is final (22 Dec); V1 is archived. Restart puts the screen back as it opened. |
 | `fno-128` | Avg position · V2 · six orders, View more | — | — | Version 2 with more than three orders: NIFTY 25600 Put bought six times (75 each, averaged to ₹127.35 on 450). Open, it lists the first three, then “View 3 more”; that opens the rest in place and turns into “View less”. Closing the strip goes back to three. An order exited: the next one takes its place. A leftover (Remaining Orders) row counts as one of the three and always shows. Not in Figma. |
-| `fno-129` | Avg position · V2 · after two exits, realised P&L | — | — | NIFTY 25600 Put bought six times, then Order 6 exited in profit (+₹971.25) and Order 5 at a loss (-₹176.25). Above the orders: Realised +₹795.00, Unrealised +₹1,230.00 (the four open orders), together the card’s Total P&L, +₹2,025.00. Exiting an order, in profit or loss, moves its P&L from Unrealised to Realised (it glows once); Total P&L doesn’t change at that moment. The page’s Total Returns follows. The floating “P&L summary” filter draws it as V1 · Strip (Realised and Unrealised side by side), V2 · Statement (each exit with its price in → out) , V3 · One line (Realised and Unrealised in one row), V4 · Subheading (no box: Unrealised left, Realised right under “4 orders in this position”, then a separator) or V5 · Separator on top (the separator first, then that line right above the orders). The label “Total P&L ⇕” on every position card switches all cards to Unrealised, then Realised. The latest buy is listed first. Not in Figma. |
+| `fno-129` | Avg position · V2 · after two exits, realised P&L | — | — | NIFTY 25600 Put bought six times, then Order 6 exited in profit (+₹971.25) and Order 5 at a loss (-₹176.25). Above the orders: Realised +₹795.00, Unrealised +₹1,230.00 (the four open orders), together the card’s Returns, +₹2,025.00. Exiting an order, in profit or loss, moves its P&L from Unrealised to Realised (the amount pops once); Returns doesn’t change at that moment. The page’s Total Returns follows. Final (22 Dec): a separator under “4 orders in this position”, then Realised left and Unrealised right on one line, right above the orders; the other four versions are archived (Show archived versions). The latest buy is listed first. Not in Figma. |
 | `fno-101` | Avg position · all orders exited | — | — | After the last order (or Exit All): the averaged position is the page’s Exited card like the others — the Exited tag, Qty.225, Buy price ₹127.20 (all three orders’ average), Sell price ₹131.85 and Returns, the P&L booked. Not in Figma. |
 | `fno-102` | Buy journey · Positions after a buy | — | — | The live app (screen recording, 2 Dec): Buy on the order pad (fno-25) lands on Positions with the green L3 floating Aerobar “Your order for GOLD 19400 Call has been executed successfully” and the new position on top (running positions always come first). Its name is a link (›) to Position details (fno-103). After Buy More (fno-104) the same card is the averaged card (Order 1, Order 2 …). Opened directly: one sample buy of GOLD 19400 Call at ₹417. Prototype: the position lives in memory (positions/journey.ts) until the page reloads. |
 | `fno-103` | Buy journey · Position details | — | `fno-104`, `fno-102` | A position card’s name opens Position details (the live app): back · “Position details” · Help; the contract (logo, “GOLD 19400 Call ›”, MCX · Delivery · expiry tags, qty over LTP); Buy (Quantity, Avg. price, Total); Orders (an averaged position: each buy); TPSL when set; Returns (Realised, Unrealised, Total). Dock: Buy More (secondary) → the order pad for the same contract (fno-104) · Exit Position (primary) → the whole position at market, back to Positions (Exited card). Help and the name open the explanatory sheet. |
@@ -526,8 +526,8 @@ one lot (75) at ₹133.10, ₹127.20 and ₹121.30 — so it is one parent card 
   content-coloured border). Then a hairline; the TP/SL button and **Exit All ⇥** (Figma's 32 pills, Bold 12) move down
   under them. The orders slide open and shut (0.25 s, L3 motion; none with reduced motion).
 - **V2 · orders below the strip (fno-127, 128; the user, 22 Dec, not in Figma):** `layout="below"` on the card, from the
-  setting `avgCard` (a floating V1 / V2 filter on the Avg position screens; V2 is the default everywhere since 22 Dec, the user). A floating
-  **Restart** beside it (`avgRestart`) puts the screen back as it opened, in the version picked. The orders open under the "3 orders in this position" strip, on the grey frame (white order cards,
+  setting `avgCard` (V2 is final, V1 archived: the user, 22 Dec). A floating
+  **Restart** beside it (`avgRestart`) puts the screen back as it opened. The orders open under the "3 orders in this position" strip, on the grey frame (white order cards,
   a border/light hairline), so the figures, the buttons and the strip never move. Three rows at most (a leftover row
   counts as one and always shows), then **View 3 more** (L3 Ghost Small: no box, the
   user's call) opens the rest in place → **View less**.
@@ -535,15 +535,12 @@ one lot (75) at ₹133.10, ₹127.20 and ₹121.30 — so it is one parent card 
 - **Realised · Unrealised P&L (fno-129; the user, 22 Dec, not in Figma):** above the orders, in both card versions
   (`components/PnlSummary.tsx`). Realised = Σ (exit price − buy price) × qty of the orders exited (`bookedReturns`);
   Unrealised = Σ (LTP − buy price) × qty of the open ones (`positionReturns`); Net = both (`netReturns`), and is the
-  card's **Total P&L** (the user, 22 Dec; Figma: “Returns”). Exiting an order, in profit or loss, moves its P&L from Unrealised to Realised, which pops (scales to 1.15 and back, 0.48 s) and glows once;
+  card's **Returns**. Exiting an order, in profit or loss, moves its P&L from Unrealised to Realised, whose text pops (scales to 1.15 and back, 0.48 s; no background);
   Net stays the same at that moment. The page's Total Returns (`totalsOf`) and Position details follow. With one order
-  left (the single card) it isn't shown: the Total P&L ⇕ switcher has both figures (the user, 22 Dec). Setting `avgPnl`: **strip** (default, Realised and Unrealised only: the total is on the card), **statement**
+  left (the single card) it isn't shown (the user, 22 Dec). **Final: divided** (V5) — a
+  separator under “4 orders in this position”, then Realised left, Unrealised right, right above the orders. Archived in the setting `avgPnl`: **strip** (Realised and Unrealised only: the total is on the card), **statement**
   (each exit, price in → out) **line** (one row, nothing to open), **subheading** (no box: Unrealised left,
-  Realised right, on one line under “4 orders in this position”, 12 under it, then a separator the orders start from) or **divided** (V5: the
-  separator first, then that line right above the orders).
-- **P&L switcher (the user, 22 Dec):** on every position card, averaged or not, the third figure's label is an L3 Select
-  (Small, subtle, ⇕): Total P&L → Unrealised → Realised. One choice for the whole page, so the cards compare. A plain
-  open position has ₹0.00 realised; an exited one is all realised (`pnlOf`). Every card said Returns before.
+  Realised right, on one line under “4 orders in this position”, 12 under it, then a separator the orders start from).
 - **Order of the orders:** the latest buy first, the oldest last (the user, 22 Dec).
 - **TP/SL:** the green TP/SL strip is gone. The button reads **Set TP/SL ✎**, or **"TP/SL : 150/225 ✎"** once a TP/SL is
   set (the total in content secondary). Both open the TPSL sheet (fno-53), as Set / Manage TPSL do on fno-48.
@@ -1010,6 +1007,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-22 · Avg position card final (the user): V2 card with the P&L line V5, Realised left and Unrealised right; the pop is the text alone; the third figure is Returns again, no switcher. V1 card and P&L V1–V4 archived.
 - 2026-12-22 · Avg position card: the P&L summary V3 · One line has no chevron and no breakdown any more (the user).
 - 2026-12-22 · Avg position card: V2 (orders below the strip) is the default everywhere; V1 stays in the filter (the user).
 - 2026-12-22 · Buy More: a position bought several times numbers its orders 1, 2, 3, 4 (earlier buys were counted twice: 1, 2, 4, 6).
@@ -12742,11 +12740,11 @@ function addMinutes(start: string, add: number) {
   "avg.ordersIn": "{count} orders in this position",
   "avg.ordersInOne": "1 order in this position",
   "avg.setTpsl": "Set TP/SL",
+  "positions.returns": "Returns",
   "avgPnl.label": "P&L",
   "avgPnl.realised": "Realised",
   "avgPnl.unrealised": "Unrealised",
   "avgPnl.total": "Total P&L",
-  "avgPnl.switch": "Showing {view}. Show another P&L figure",
   "avgPnl.exitedNone": "nothing exited yet",
   "avgPnl.exitedOne": "1 exit",
   "avgPnl.exited": "{count} exits",
@@ -13644,16 +13642,16 @@ export const fno: Flow = {
     // checking your rules, then leaves. Prod shows it once a day; here every time the Scalper opens, or off.
     { id: 'dashWatch', group: 'Scalper', label: 'DASH watch intro', values: [{ value: 'on', label: 'On (each visit)' }, { value: 'off', label: 'Off' }], default: 'on', floatOn: ['fno-05'] },
     { id: 'breakevenSheet', group: 'Scalper', label: 'Breakeven sheet', values: [{ value: 'v1', label: 'Version 1' }, { value: 'v2', label: 'Version 2' }], default: 'v2', floatOn: ['fno-36'] },
-    // Avg position card (22 Dec, the user): V1 = the orders open inside the card, above the buttons; V2 = they open under the
+    // Avg position card (22 Dec, the user; V2 is final, V1 archived): V1 = the orders open inside the card, above the buttons; V2 = they open under the
     // "3 orders in this position" strip, the buttons and the strip stay put; three at most, then View more.
-    { id: 'avgCard', group: 'Positions', label: 'Avg position card', values: [{ value: 'inside', label: 'V1' }, { value: 'below', label: 'V2' }], default: 'below', floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-112', 'fno-116', 'fno-119', 'fno-127', 'fno-128', 'fno-129'] },
+    { id: 'avgCard', archived: true, group: 'Positions', label: 'Avg position card', values: [{ value: 'inside', label: 'V1' }, { value: 'below', label: 'V2' }], default: 'below', floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-112', 'fno-116', 'fno-119', 'fno-127', 'fno-128', 'fno-129'] },
     // An order's Exit option button once its sell limit is set (22 Dec, the user): "Exit option: +4.5%" or "TP: +4.5%".
     { id: 'avgExitLabel', group: 'Positions', label: 'Exit button', values: [{ value: 'option', label: 'Exit option: %' }, { value: 'tp', label: 'TP: %' }], default: 'option', floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-116', 'fno-119', 'fno-127', 'fno-128', 'fno-129'] },
-    // Realised · Unrealised P&L above the orders (22 Dec, the user): V1 = the two side by side on one strip; V2 = a statement with
+    // Realised · Unrealised P&L above the orders (22 Dec, the user; V5 is final, the rest archived): V1 = the two side by side on one strip; V2 = a statement with
     // each exit; V3 = one line; V4 = a subheading
     // under “4 orders in this position”, no box, then a separator; V5 = the same
     // with the separator above the line.
-    { id: 'avgPnl', group: 'Positions', label: 'P&L summary', values: [{ value: 'strip', label: 'V1 · Strip' }, { value: 'statement', label: 'V2 · Statement' }, { value: 'line', label: 'V3 · One line' }, { value: 'subheading', label: 'V4 · Subheading' }, { value: 'divided', label: 'V5 · Separator on top' }], default: 'strip', floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-119', 'fno-127', 'fno-128', 'fno-129'] },
+    { id: 'avgPnl', archived: true, group: 'Positions', label: 'P&L summary', values: [{ value: 'strip', label: 'V1 · Strip' }, { value: 'statement', label: 'V2 · Statement' }, { value: 'line', label: 'V3 · One line' }, { value: 'subheading', label: 'V4 · Subheading' }, { value: 'divided', label: 'V5 · Separator on top' }], default: 'divided', floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-119', 'fno-127', 'fno-128', 'fno-129'] },
     // Restart (22 Dec, the user): the Avg position screen as it first opened, in the version picked.
     { id: 'avgRestart', group: 'Positions', label: 'Restart', picker: 'replay', values: [], default: '0', floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-119', 'fno-127', 'fno-128', 'fno-129'] },
     // Expiring This Week has no setting any more: the final V5 · Timeline only (user, 26 Nov). Its earlier versions and the
@@ -13704,9 +13702,9 @@ export const fno: Flow = {
     { id: 'fno-97', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · closed', figma: '7098:14359', note: "The parent card in a grey frame: name, line, NSE / Intraday, a hairline, Avg. price · LTP · Returns; then TP/SL ✎ · Exit All ⇥ right under the figures; under the card, “3 orders in this position ⌄” (green layers icon). The user’s call (2 Dec): the buttons are there while closed. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put bought three times — 75 each at ₹133.10, ₹127.20 and ₹121.30 — averaged to ₹127.20 on 225 (NIFTY’s lot is 75; Figma’s orders are 50). The green TP/SL strip is gone: the card’s button reads Set TP/SL ✎, or “TP/SL : 150/225 ✎” once a TP/SL is set (both open the TPSL sheet, fno-53). In each order: Exit option → the Exit options sheet (Set Sell Limit, fno-116); Exit → that order exits in place, as the earlier prototype (lm-portfolio-positions-lot-tag): its content slides out under a green band “Order 1 exited · +₹348.75” (1.2 s), then the row folds shut and qty and average are worked out again. The last order — or Exit All — turns the whole card into “Position exited · NIFTY 25600 · +₹1,046.25 booked”, then into the page’s Exited card (fno-101).", render: (go) => positionsPage(go, 'positions', { avg: true }) },
     { id: 'fno-98', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · open · TP/SL set', figma: '7098:14955', note: "Open: the orders on a green timeline, each a grey card — Order 1 · time · its P&L · “75 Qty @₹133.10” — with Exit option and Exit; then a hairline, and the buttons move down under them. The orders slide open (0.25 s). The chevron turns up (Figma draws ⌄ in both frames). Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put bought three times — 75 each at ₹133.10, ₹127.20 and ₹121.30 — averaged to ₹127.20 on 225 (NIFTY’s lot is 75; Figma’s orders are 50). The green TP/SL strip is gone: the card’s button reads Set TP/SL ✎, or “TP/SL : 150/225 ✎” once a TP/SL is set (both open the TPSL sheet, fno-53). In each order: Exit option → the Exit options sheet (Set Sell Limit, fno-116); Exit → that order exits in place, as the earlier prototype (lm-portfolio-positions-lot-tag): its content slides out under a green band “Order 1 exited · +₹348.75” (1.2 s), then the row folds shut and qty and average are worked out again. The last order — or Exit All — turns the whole card into “Position exited · NIFTY 25600 · +₹1,046.25 booked”, then into the page’s Exited card (fno-101).", render: (go) => positionsPage(go, 'positions', { avg: true, avgExpanded: true }) },
     { id: 'fno-99', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · open · no TP/SL', figma: '7098:14955', note: "The same before any TP/SL: the button reads Set TP/SL ✎. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put bought three times — 75 each at ₹133.10, ₹127.20 and ₹121.30 — averaged to ₹127.20 on 225 (NIFTY’s lot is 75; Figma’s orders are 50). The green TP/SL strip is gone: the card’s button reads Set TP/SL ✎, or “TP/SL : 150/225 ✎” once a TP/SL is set (both open the TPSL sheet, fno-53). In each order: Exit option → the Exit options sheet (Set Sell Limit, fno-116); Exit → that order exits in place, as the earlier prototype (lm-portfolio-positions-lot-tag): its content slides out under a green band “Order 1 exited · +₹348.75” (1.2 s), then the row folds shut and qty and average are worked out again. The last order — or Exit All — turns the whole card into “Position exited · NIFTY 25600 · +₹1,046.25 booked”, then into the page’s Exited card (fno-101).", render: (go) => positionsPage(go, 'positions', { avg: true, avgTpsl: false, avgExpanded: true }) },
-    { id: 'fno-127', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · V2 · open, orders below the strip', figma: '', note: 'Version 2 of the open card (the user, 22 Dec; not in Figma): the orders open under the “3 orders in this position” strip, on the grey frame, with the same green timeline. The figures, TP/SL ✎ · Exit All ⇥ and the strip stay where they are; the strip’s chevron opens and closes the orders. The order cards are white here (grey in V1). Everything in an order works as in V1 (fno-98). The screen opens on V2; the floating “Avg position card” filter switches V1 / V2 here and on every averaged card, and Restart puts the screen back as it opened.', render: (go) => positionsPage(go, 'positions', { avg: true, avgExpanded: true, avgLayout: 'below' }) },
+    { id: 'fno-127', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · V2 · open, orders below the strip', figma: '', note: 'Version 2 of the open card (the user, 22 Dec; not in Figma): the orders open under the “3 orders in this position” strip, on the grey frame, with the same green timeline. The figures, TP/SL ✎ · Exit All ⇥ and the strip stay where they are; the strip’s chevron opens and closes the orders. The order cards are white here (grey in V1). Everything in an order works as in V1 (fno-98). V2 is final (22 Dec); V1 is archived. Restart puts the screen back as it opened.', render: (go) => positionsPage(go, 'positions', { avg: true, avgExpanded: true, avgLayout: 'below' }) },
     { id: 'fno-128', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · V2 · six orders, View more', figma: '', note: 'Version 2 with more than three orders: NIFTY 25600 Put bought six times (75 each, averaged to ₹127.35 on 450). Open, it lists the first three, then “View 3 more”; that opens the rest in place and turns into “View less”. Closing the strip goes back to three. An order exited: the next one takes its place. A leftover (Remaining Orders) row counts as one of the three and always shows. Not in Figma.', render: (go) => positionsPage(go, 'positions', { avg: true, avgExpanded: true, avgSix: true, avgLayout: 'below' }) },
-    { id: 'fno-129', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · V2 · after two exits, realised P&L', figma: '', note: 'NIFTY 25600 Put bought six times, then Order 6 exited in profit (+₹971.25) and Order 5 at a loss (-₹176.25). Above the orders: Realised +₹795.00, Unrealised +₹1,230.00 (the four open orders), together the card’s Total P&L, +₹2,025.00. Exiting an order, in profit or loss, moves its P&L from Unrealised to Realised (it glows once); Total P&L doesn’t change at that moment. The page’s Total Returns follows. The floating “P&L summary” filter draws it as V1 · Strip (Realised and Unrealised side by side), V2 · Statement (each exit with its price in → out) , V3 · One line (Realised and Unrealised in one row), V4 · Subheading (no box: Unrealised left, Realised right under “4 orders in this position”, then a separator) or V5 · Separator on top (the separator first, then that line right above the orders). The label “Total P&L ⇕” on every position card switches all cards to Unrealised, then Realised. The latest buy is listed first. Not in Figma.', render: (go) => positionsPage(go, 'positions', { avg: true, avgExpanded: true, avgBooked: true, avgLayout: 'below' }) },
+    { id: 'fno-129', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · V2 · after two exits, realised P&L', figma: '', note: 'NIFTY 25600 Put bought six times, then Order 6 exited in profit (+₹971.25) and Order 5 at a loss (-₹176.25). Above the orders: Realised +₹795.00, Unrealised +₹1,230.00 (the four open orders), together the card’s Returns, +₹2,025.00. Exiting an order, in profit or loss, moves its P&L from Unrealised to Realised (the amount pops once); Returns doesn’t change at that moment. The page’s Total Returns follows. Final (22 Dec): a separator under “4 orders in this position”, then Realised left and Unrealised right on one line, right above the orders; the other four versions are archived (Show archived versions). The latest buy is listed first. Not in Figma.', render: (go) => positionsPage(go, 'positions', { avg: true, avgExpanded: true, avgBooked: true, avgLayout: 'below' }) },
     { id: 'fno-101', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · all orders exited', figma: '', note: 'After the last order (or Exit All): the averaged position is the page’s Exited card like the others — the Exited tag, Qty.225, Buy price ₹127.20 (all three orders’ average), Sell price ₹131.85 and Returns, the P&L booked. Not in Figma.', render: (go) => positionsPage(go, 'positions', { avg: true, avgExited: true }) },
     { id: 'fno-102', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Buy journey · Positions after a buy', figma: '', note: 'The live app (screen recording, 2 Dec): Buy on the order pad (fno-25) lands on Positions with the green L3 floating Aerobar “Your order for GOLD 19400 Call has been executed successfully” and the new position on top (running positions always come first). Its name is a link (›) to Position details (fno-103). After Buy More (fno-104) the same card is the averaged card (Order 1, Order 2 …). Opened directly: one sample buy of GOLD 19400 Call at ₹417. Prototype: the position lives in memory (positions/journey.ts) until the page reloads.', render: (go) => { ensureJourney(); return positionsPage(go, 'positions', { journey: true }) } },
     { id: 'fno-103', section: 'avg', badge: 'new', name: 'Buy journey · Position details', figma: '', note: 'A position card’s name opens Position details (the live app): back · “Position details” · Help; the contract (logo, “GOLD 19400 Call ›”, MCX · Delivery · expiry tags, qty over LTP); Buy (Quantity, Avg. price, Total); Orders (an averaged position: each buy); TPSL when set; Returns (Realised, Unrealised, Total). Dock: Buy More (secondary) → the order pad for the same contract (fno-104) · Exit Position (primary) → the whole position at market, back to Positions (Exited card). Help and the name open the explanatory sheet.', render: (go) => { ensureJourney(); return <PositionDetails position={journeyPosition()!} onBack={() => backOr(go, 'fno-102')} onBuyMore={() => go('fno-104')} onExit={() => { exitJourney(); go('fno-102') }} /> } },
@@ -15272,11 +15270,6 @@ export function TpslSheet({ position: p, onApply, onClose }: { position: TpslPos
   color: var(--l3-content-secondary);
 }
 
-/* The P&L switcher on a position card: the same text as the labels beside it. */
-.pnlSwitch.pnlSwitch {
-  font: var(--l3-text-description-12);
-}
-
 .value {
   font: var(--l3-text-heading-14);
   color: var(--l3-content-primary);
@@ -16674,7 +16667,7 @@ export function restartPositions() {
 ```tsx
 // Avg position — Figma 8HEY699cTPiWiQeAVX3122 7118:18307 "Avg. positions" (closed 7098:14359, open 7098:14955). A
 // position bought more than once is one parent card, its orders inside it:
-//   - closed: the card (a 32 "N" logo, name, line, NSE / Intraday, a hairline, Avg. price · LTP · Total P&L, then Set TP/SL ✎ · Exit All ⇥)
+//   - closed: the card (a 32 "N" logo, name, line, NSE / Intraday, a hairline, Avg. price · LTP · Returns, then Set TP/SL ✎ · Exit All ⇥)
 //     sits in a grey frame whose foot reads "3 orders in this position ⌄";
 //   - open: under the figures, the orders on a green timeline — each a grey card (Order 1 · time · its P&L · "75 Qty
 //     @₹133.10") with Exit option (a TP limit order for just that order) and Exit (that order at market) — then a
@@ -16692,9 +16685,9 @@ import { MaskIcon } from '@l3/components/MaskIcon'
 import { msCheckCircle } from '@l3/icons/material'
 import { formatInr } from '../../../../shared/money'
 import { t } from '../../copy'
-import { bookedOnExitAll, exitOrder, isExited, netReturns, NIFTY_LOT, orderReturns, pnlOf, sellLots, sellShares, type FnoPosition, type PnlView, type PositionOrder } from '../data'
+import { bookedOnExitAll, exitOrder, isExited, netReturns, NIFTY_LOT, orderReturns, sellLots, sellShares, type FnoPosition, type PositionOrder } from '../data'
 import { lotsText } from './SellLotsSheet'
-import { PnlSwitch, pnlText, signedInr } from './Cards'
+import { pnlText, signedInr } from './Cards'
 import { PnlSummary, type PnlVersion } from './PnlSummary'
 import chevronDownIcon from '../assets/avg-chevron-down.svg'
 import editIcon from '../assets/avg-edit-02.svg'
@@ -16722,7 +16715,7 @@ const RESIDUE_IN_MS = 1600
 const MERGE_MS = 440
 type Phase = 'done' | 'fold'
 
-/** Where the orders open (22 Dec, the user): 'inside' — V1, in the white card, between the figures and the buttons ·
+/** Where the orders open (22 Dec, the user; 'below' is final, 'inside' archived): 'inside' — V1, in the white card, between the figures and the buttons ·
  *  'below' — V2, under the "3 orders in this position" strip, so the buttons and the strip never move. */
 export type AvgLayout = 'inside' | 'below'
 /** Once an order has a sell limit, its Exit option button reads (22 Dec, the user): 'option' — "Exit option: +4.5%" ·
@@ -16781,9 +16774,6 @@ type Props = {
   exitLabel?: ExitLabel
   /** How Realised · Unrealised P&L is drawn above the orders. */
   pnl?: PnlVersion
-  /** Which P&L the top figure shows; tapping its label moves to the next. */
-  pnlView: PnlView
-  onPnlView: () => void
 }
 
 /** An order's % return at the LTP: (LTP − its price) / its price. */
@@ -16831,7 +16821,7 @@ function LeftoverB({ version, position: p, residue }: { version: BVersion; posit
   )
 }
 
-export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExitAll, onExitOption, onExitOrder, onOpen, residueVersion = 'note', onExitAllPress, sell, onSold, residueEnter = false, layout = 'inside', exitLabel = 'option', pnl = 'strip', pnlView, onPnlView }: Props) {
+export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExitAll, onExitOption, onExitOrder, onOpen, residueVersion = 'note', onExitAllPress, sell, onSold, residueEnter = false, layout = 'below', exitLabel = 'option', pnl = 'divided' }: Props) {
   const residue = p.residue
   const below = layout === 'below'
   // View more is open; closing the orders goes back to the first three.
@@ -16841,9 +16831,8 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
   // left out (by version).
   // The latest buy comes first (22 Dec, the user), the oldest last.
   const orders = (p.orders ?? []).filter((o) => !residue || residueVersion === 'tag' || o.label !== residue.order).reverse()
-  // Total P&L: what exits have booked + what the open orders are at.
+  // Returns: what exits have booked + what the open orders are at.
   const returns = netReturns(p)
-  const shown = pnlOf(p, pnlView)
   const hasTpsl = p.tp !== undefined && p.tsl !== undefined
   const label = t('positions.card', { name: p.name, state: t('positions.state.open'), returns: signedInr(returns) })
   const sub = [p.contract, t('positions.qty', { qty: p.qty })].filter(Boolean).join(' | ')
@@ -17091,7 +17080,7 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
           <div className={styles.figures}>
             {figure(t('positions.avgPrice'), formatInr(p.buyPrice), 'start')}
             {figure(t('positions.ltp'), formatInr(p.ltp ?? 0), 'center')}
-            {figure(<PnlSwitch view={pnlView} onSwitch={onPnlView} />, pnlText(shown), 'end', tone(shown))}
+            {figure(t('positions.returns'), pnlText(returns), 'end', tone(returns))}
           </div>
         </div>
 
@@ -17155,14 +17144,13 @@ import { Card } from '@l3/components/Card'
 import { Grid } from '@l3/components/Grid'
 import { Icon } from '@l3/components/Icon'
 import { Inset } from '@l3/components/Inset'
-import { Select } from '@l3/components/Select'
 import { Stack } from '@l3/components/Stack'
 import { Tag, type TagColor } from '@l3/components/Tag'
 import { msChevronRight, msEdit } from '@l3/icons/material'
 import { getCompany } from '../../../../shared/data/companies'
 import { formatInr } from '../../../../shared/money'
 import { t } from '../../copy'
-import { isExited, pnlOf, positionReturns, type FnoOrder, type FnoPosition, type OrderStatus, type PnlView } from '../data'
+import { isExited, netReturns, positionReturns, type FnoOrder, type FnoPosition, type OrderStatus } from '../data'
 import styles from '../Positions.module.css'
 
 const tone = (n: number) => (n > 0 ? 'up' : n < 0 ? 'down' : undefined)
@@ -17175,23 +17163,18 @@ export function Logo({ name, symbol, image, size }: { name: string; symbol?: str
   return <Avatar src={company?.logoUrl ?? image} initials={company?.initials ?? name.slice(0, 1)} size={size} />
 }
 
-/** The P&L figure's label on every position card, a ⇕ switcher: Total P&L → Unrealised → Realised, for all cards at once. */
-export const PnlSwitch = ({ view, onSwitch }: { view: PnlView; onSwitch: () => void }) => (
-  <Select size="sm" subtle icon="swap" className={styles.pnlSwitch} aria-label={t('avgPnl.switch', { view: t(`avgPnl.${view}`) })} onClick={onSwitch}>{t(`avgPnl.${view}`)}</Select>
-)
 /** ₹0.00 has no sign. */
 export const pnlText = (n: number) => (n === 0 ? formatInr(0) : signedInr(n))
 
-/** A position: logo · name over "Call | 23 Dec 26 | Qty.75" · exchange over product; Avg. price | LTP | Total P&L ⇕ between
+/** A position: logo · name over "Call | 23 Dec 26 | Qty.75" · exchange over product; Avg. price | LTP | Returns between
  * dashed lines; an open one ends with Set TPSL (none set) or Manage TPSL (set) and Exit Now, and with TP / TSL set a
  * green strip along the bottom: "✓ TP (₹138.50) • TSL (₹124.00)" and "Qty 75/75 ›" (the live app's card, 27 Nov).
  * Static: it holds buttons. Medium buttons, not Large: two Large ones cut the label off in half a card (also the live
  * app's smaller size). */
 /** `onOpen`: the name is a link to the position's details (Buy More / Exit Position), as in the live app. */
-export function PositionCard({ position, pnlView, onPnlView, onTpsl, onExit, onOpen }: { position: FnoPosition; pnlView: PnlView; onPnlView: () => void; onTpsl: () => void; onExit: () => void; onOpen?: () => void }) {
+export function PositionCard({ position, onTpsl, onExit, onOpen }: { position: FnoPosition; onTpsl: () => void; onExit: () => void; onOpen?: () => void }) {
   const exited = isExited(position)
-  const returns = positionReturns(position)
-  const shown = pnlOf(position, pnlView)
+  const returns = exited ? positionReturns(position) : netReturns(position)
   const hasTpsl = !exited && position.tp !== undefined && position.tsl !== undefined
   const tpslQty = position.tpslQty ?? position.qty
   const sub = [position.contract, t('positions.qty', { qty: position.qty })].filter(Boolean).join(' | ')
@@ -17225,8 +17208,8 @@ export function PositionCard({ position, pnlView, onPnlView, onTpsl, onExit, onO
               <span className={styles.value}>{formatInr(position.sellPrice ?? position.ltp ?? 0)}</span>
             </Stack>
             <Stack gap="04" align="end">
-              <PnlSwitch view={pnlView} onSwitch={onPnlView} />
-              <span className={styles.value} data-tone={tone(shown)}>{pnlText(shown)}</span>
+              <span className={styles.label}>{t('positions.returns')}</span>
+              <span className={styles.value} data-tone={tone(returns)}>{pnlText(returns)}</span>
             </Stack>
           </Grid>
           {!exited && (
@@ -17748,30 +17731,13 @@ export function ExitOptionsSheet({ position: p, order: o, onClose, onSet }: Prop
 .amount[data-tone='up'] { color: var(--l3-content-accent-success-default); }
 .amount[data-tone='down'] { color: var(--l3-content-accent-error-default); }
 
-/* An exit just moved money here: the amount pops (scales up and back to its place) and glows once in its colour. */
-.realised {
-  display: inline-block;
-  border-radius: var(--l3-radius-04);
-}
-
-.realised[data-glow='up'] { --pnl-glow: var(--l3-surface-accent-success-light); }
-.realised[data-glow='down'] { --pnl-glow: var(--l3-surface-accent-error-light); }
-.realised[data-glow] {
-  animation:
-    pnl-pop 480ms var(--l3-motion-easing-standard) both,
-    pnl-glow 1600ms var(--l3-motion-easing-standard) both;
-}
+/* An exit just moved money here: the amount alone pops, up and back to its place (no background, the user). */
+.realised { display: inline-block; }
+.realised[data-pop] { animation: pnl-pop 480ms var(--l3-motion-easing-standard) both; }
 
 @keyframes pnl-pop {
   0%, 100% { transform: scale(1); }
   40% { transform: scale(1.15); }
-}
-
-@keyframes pnl-glow {
-  0%, 60% {
-    background: var(--pnl-glow);
-    box-shadow: 0 0 0 var(--l3-spacing-02) var(--pnl-glow);
-  }
 }
 
 /* ── Strip: Realised and Unrealised side by side ── */
@@ -17792,7 +17758,7 @@ export function ExitOptionsSheet({ position: p, order: o, onClose, onSet }: Prop
 
 .cell:last-child { align-items: flex-end; }
 
-/* ── Subheading: Unrealised left, Realised right, no box; a separator under it (V4) or above it (V5) ── */
+/* ── Subheading: one line, no box; a separator under it (V4) or above it (V5, final) ── */
 .subheading {
   display: flex;
   flex-wrap: wrap;
@@ -17879,7 +17845,7 @@ export function ExitOptionsSheet({ position: p, order: o, onClose, onSet }: Prop
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .realised[data-glow] { animation: none; }
+  .realised[data-pop] { animation: none; }
 }
 ```
 
@@ -17887,14 +17853,15 @@ export function ExitOptionsSheet({ position: p, order: o, onClose, onSet }: Prop
 
 ```tsx
 // An averaged position's P&L, above its orders (22 Dec, the user; not in Figma): what exits have already booked
-// (Realised), what the open orders are at now (Unrealised) and the two together (the card's Total P&L). Exiting
+// (Realised), what the open orders are at now (Unrealised) and the two together (the card's Returns). Exiting
 // an order, in profit or loss, moves its P&L from Unrealised to Realised; Net stays the same at that moment.
 //   - 'strip': Realised and Unrealised only — the total is already on the card above (the user, 22 Dec);
 //   - 'statement': a small statement — each exited order with its price in → out, then Unrealised, then Total P&L;
 //   - 'line': one quiet line, Realised · Unrealised, nothing to open (the user, 22 Dec);
 //   - 'subheading': no box — Unrealised left, Realised right on one line, as the subheading of “4 orders in this
 //     position”, then a separator the orders start from (the user, 22 Dec);
-//   - 'divided': the same line, with the separator above it: heading, separator, the line, the orders (the user, 22 Dec).
+//   - 'divided': FINAL (the user, 22 Dec) — heading, separator, then Realised left, Unrealised right, then the orders.
+// The others are archived (setting `avgPnl`, Show archived versions).
 import { useRef, type ReactNode } from 'react'
 import { formatInr } from '../../../../shared/money'
 import { t } from '../../copy'
@@ -17907,13 +17874,10 @@ export type PnlVersion = 'strip' | 'statement' | 'line' | 'subheading' | 'divide
 const tone = (n: number) => (n > 0 ? 'up' : n < 0 ? 'down' : undefined)
 const Amount = ({ value }: { value: number }) => <span className={styles.amount} data-tone={tone(value)}>{value === 0 ? formatInr(0) : signedInr(value)}</span>
 
-/** The realised amount: pops and glows once, green or red, when an exit has just changed it. */
+/** The realised amount: the text pops (scales up and back) when an exit has just changed it. */
 function Realised({ value }: { value: number }) {
   const first = useRef(value)
-  const last = useRef(value)
-  const change = useRef(0)
-  if (last.current !== value) { change.current = value - last.current; last.current = value }
-  return <span key={value} className={styles.realised} data-glow={value !== first.current ? tone(change.current) : undefined}><Amount value={value} /></span>
+  return <span key={value} className={styles.realised} data-pop={value !== first.current || undefined}><Amount value={value} /></span>
 }
 
 function Statement({ position: p }: { position: FnoPosition }) {
@@ -17949,12 +17913,15 @@ export function PnlSummary({ position: p, version }: { position: FnoPosition; ve
       <span>{t('avgPnl.unrealised')} <Amount value={positionReturns(p)} /></span>
     </section>
   )
-  if (version === 'subheading' || version === 'divided') return (
-    <section className={styles.subheading} data-separator={version === 'divided' ? 'above' : 'below'} data-plain aria-label={t('avgPnl.label')}>
-      <span>{t('avgPnl.unrealised')} <Amount value={positionReturns(p)} /></span>
-      <span>{t('avgPnl.realised')} <Realised value={bookedReturns(p)} /></span>
-    </section>
-  )
+  if (version === 'subheading' || version === 'divided') {
+    const realised = <span key="realised">{t('avgPnl.realised')} <Realised value={bookedReturns(p)} /></span>
+    const unrealised = <span key="unrealised">{t('avgPnl.unrealised')} <Amount value={positionReturns(p)} /></span>
+    return (
+      <section className={styles.subheading} data-separator={version === 'divided' ? 'above' : 'below'} data-plain aria-label={t('avgPnl.label')}>
+        {version === 'divided' ? [realised, unrealised] : [unrealised, realised]}
+      </section>
+    )
+  }
   const cell = (label: string, value: ReactNode) => <span className={styles.cell}><span className={styles.label}>{label}</span>{value}</span>
   return (
     <section className={`${styles.box} ${styles.strip}`} aria-label={t('avgPnl.label')}>
@@ -18684,16 +18651,6 @@ export const orderReturns = (p: FnoPosition, o: PositionOrder) => ((p.ltp ?? o.p
 export const bookedReturns = (p: FnoPosition) => (p.exited ?? []).reduce((sum, o) => sum + (o.sellPrice - o.price) * o.qty, 0)
 /** Net: realised + unrealised — an averaged card's Returns. */
 export const netReturns = (p: FnoPosition) => bookedReturns(p) + positionReturns(p)
-
-/** What a position card's P&L figure shows; its label switches between them (22 Dec, the user). */
-export type PnlView = 'total' | 'unrealised' | 'realised'
-export const PNL_VIEWS: PnlView[] = ['total', 'unrealised', 'realised']
-/** An exited position is all realised; an open one's realised is what its exited orders booked. */
-export const pnlOf = (p: FnoPosition, view: PnlView) => {
-  const realised = isExited(p) ? positionReturns(p) : bookedReturns(p)
-  const unrealised = isExited(p) ? 0 : positionReturns(p)
-  return view === 'realised' ? realised : view === 'unrealised' ? unrealised : realised + unrealised
-}
 
 /** Exits one order at the LTP: qty and average are worked out again from what's left, the order joins `exited`, and
  *  TP / TSL never cover more than the position still holds. The last order out → the whole position is exited
@@ -19757,7 +19714,7 @@ type SegmentFilter = 'all' | 'equity' | 'commodity'
 const SEGMENTS: SegmentFilter[] = ['all', 'equity', 'commodity']
 import { ProtoControls } from '../components/ProtoControls'
 import type { ResidueVersion } from '../components/AvgPositionCard'
-import { PNL_VIEWS, averagedPosition, averagedSix, averagedSixBooked, mixedPosition, sellLots as sellFrom, residuePosition, exitAll, exitOrder, isExited, isOpenOrder, orders, positions, type FnoOrder, type FnoPosition, type Period, type PnlView, type PositionOrder, type Segment } from '../data'
+import { averagedPosition, averagedSix, averagedSixBooked, mixedPosition, sellLots as sellFrom, residuePosition, exitAll, exitOrder, isExited, isOpenOrder, orders, positions, type FnoOrder, type FnoPosition, type Period, type PositionOrder, type Segment } from '../data'
 import { OrderCard, PositionCard } from '../components/Cards'
 import { AvgPositionCard, type AvgLayout, type ExitLabel } from '../components/AvgPositionCard'
 import { journeyPosition, takeBanner } from '../journey'
@@ -19843,10 +19800,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
   // Before the first paint, so the card doesn't flash in the other version.
   useLayoutEffect(() => { if (avgLayout) setFlowOption('fno', 'avgCard', 'below', avgLayout) }, [avgLayout])
   const exitLabel = useFlowOption('fno', 'avgExitLabel', 'option') as ExitLabel
-  // Total P&L / Unrealised / Realised on the position cards: one choice for all of them, so they compare (22 Dec).
-  const [pnlView, setPnlView] = useState<PnlView>('total')
-  const nextPnlView = () => setPnlView(PNL_VIEWS[(PNL_VIEWS.indexOf(pnlView) + 1) % PNL_VIEWS.length])
-  const pnlVersion = useFlowOption('fno', 'avgPnl', 'strip') as PnlVersion
+  const pnlVersion = useFlowOption('fno', 'avgPnl', 'divided') as PnlVersion
   // The floating Restart (22 Dec, the user): each tap stores a new value.
   const restarted = useFlowOption('fno', 'avgRestart', '0')
   const noTrades = journeyStep !== 'trading' && !avg && !residue && !sellLots && !exitOption
@@ -19954,7 +19908,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
     setList(next)
     const id = next.find((p) => p.orders)?.id ?? null
     setOpen(avgExpanded || residue || sellLots ? id : arrived && next.find((p) => p.id === arrived)?.orders ? arrived : null)
-    setSelling(null); setSellSheet(null); setPnlView('total')
+    setSelling(null); setSellSheet(null)
   }, [avg, avgTpsl, avgExpanded, avgExited, avgSix, avgBooked, journey, residue, sellLots, noTrades, restarted]) // eslint-disable-line react-hooks/exhaustive-deps
   // Restart on an Avg position screen: that screen as it first opened — every order back, sheets and banners closed,
   // coach marks due again, scrolled to the top. The card version stays as picked.
@@ -20147,14 +20101,12 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
                               layout={layout}
                               exitLabel={exitLabel}
                               pnl={pnlVersion}
-                              pnlView={pnlView}
-                              onPnlView={nextPnlView}
                               onExitAllPress={sellLots ? () => setSellSheet(p) : undefined}
                               residueEnter={(arrived === p.id || loaded === p.id) && Boolean(p.residue)}
                               sell={selling?.id === p.id ? selling : undefined}
                               onSold={selling?.id === p.id ? () => sold(p, selling.lots) : undefined}
                             />
-                          : <PositionCard position={p} pnlView={pnlView} onPnlView={nextPnlView} onTpsl={() => onTpsl(p)} onExit={() => setDetail(t('positions.exit'))} onOpen={onOpenPosition && !isExited(p) ? () => onOpenPosition(p) : undefined} />}
+                          : <PositionCard position={p} onTpsl={() => onTpsl(p)} onExit={() => setDetail(t('positions.exit'))} onOpen={onOpenPosition && !isExited(p) ? () => onOpenPosition(p) : undefined} />}
                       </LongPressItem>
                     ))}
                   </Stack>
