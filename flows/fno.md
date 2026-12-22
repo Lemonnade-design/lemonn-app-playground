@@ -43,6 +43,8 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/fno · mach
 | `fno-97` | Avg position · closed | [7098:14359](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7098-14359) | — |  |
 | `fno-98` | Avg position · open · TP/SL set | [7098:14955](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7098-14955) | — |  |
 | `fno-99` | Avg position · open · no TP/SL | [7098:14955](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7098-14955) | — |  |
+| `fno-127` | Avg position · V2 · open, orders below the strip | — | — | Version 2 of the open card (the user, 22 Dec; not in Figma): the orders open under the “3 orders in this position” strip, on the grey frame, with the same green timeline. The figures, TP/SL ✎ · Exit All ⇥ and the strip stay where they are; the strip’s chevron opens and closes the orders. The order cards are white here (grey in V1). Everything in an order works as in V1 (fno-98). The screen opens on V2; the floating “Avg position card” filter switches V1 / V2 here and on every averaged card, and Restart puts the screen back as it opened. |
+| `fno-128` | Avg position · V2 · six orders, View more | — | — | Version 2 with more than three orders: NIFTY 25600 Put bought six times (75 each, averaged to ₹125.75 on 450). Open, it lists the first three, then “View 3 more”; that opens the rest in place and turns into “View less”. Closing the strip goes back to three. An order exited: the next one takes its place. A leftover (Remaining Orders) row counts as one of the three and always shows. Not in Figma. |
 | `fno-101` | Avg position · all orders exited | — | — | After the last order (or Exit All): the averaged position is the page’s Exited card like the others — the Exited tag, Qty.225, Buy price ₹127.20 (all three orders’ average), Sell price ₹131.85 and Returns, the P&L booked. Not in Figma. |
 | `fno-102` | Buy journey · Positions after a buy | — | — | The live app (screen recording, 2 Dec): Buy on the order pad (fno-25) lands on Positions with the green L3 floating Aerobar “Your order for GOLD 19400 Call has been executed successfully” and the new position on top (running positions always come first). Its name is a link (›) to Position details (fno-103). After Buy More (fno-104) the same card is the averaged card (Order 1, Order 2 …). Opened directly: one sample buy of GOLD 19400 Call at ₹417. Prototype: the position lives in memory (positions/journey.ts) until the page reloads. |
 | `fno-103` | Buy journey · Position details | — | `fno-104`, `fno-102` | A position card’s name opens Position details (the live app): back · “Position details” · Help; the contract (logo, “GOLD 19400 Call ›”, MCX · Delivery · expiry tags, qty over LTP); Buy (Quantity, Avg. price, Total); Orders (an averaged position: each buy); TPSL when set; Returns (Realised, Unrealised, Total). Dock: Buy More (secondary) → the order pad for the same contract (fno-104) · Exit Position (primary) → the whole position at market, back to Positions (Exited card). Help and the name open the explanatory sheet. |
@@ -522,6 +524,13 @@ one lot (75) at ₹133.10, ₹127.20 and ₹121.30 — so it is one parent card 
   P&L (Label/12) over "(+3.66%)" (Label/10), both in the gain / loss colour; no time — with **Exit option** (L3 Tertiary Small) and **Exit** (the same,
   content-coloured border). Then a hairline; the TP/SL button and **Exit All ⇥** (Figma's 32 pills, Bold 12) move down
   under them. The orders slide open and shut (0.25 s, L3 motion; none with reduced motion).
+- **V2 · orders below the strip (fno-127, 128; the user, 22 Dec, not in Figma):** `layout="below"` on the card, from the
+  setting `avgCard` (a floating V1 / V2 filter on the Avg position screens; fno-127 and 128 open on V2). A floating
+  **Restart** beside it (`avgRestart`) puts the screen back as it opened, in the version picked. The orders open under the "3 orders in this position" strip, on the grey frame (white order cards,
+  a border/light hairline), so the figures, the buttons and the strip never move. Three rows at most (a leftover row
+  counts as one and always shows), then **View 3 more** (L3 Ghost Small: no box, the
+  user's call) opens the rest in place → **View less**.
+  The frame's foot fades grey → white, open as well as closed. Closing the strip goes back to three. Exits, TP/SL and the leftover row work as in V1.
 - **TP/SL:** the green TP/SL strip is gone. The button reads **Set TP/SL ✎**, or **"TP/SL : 150/225 ✎"** once a TP/SL is
   set (the total in content secondary). Both open the TPSL sheet (fno-53), as Set / Manage TPSL do on fno-48.
 - **Exit option (fno-116):** not the order pad (it carries much more) — the **Exit options** sheet over Positions
@@ -984,6 +993,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-22 · Avg position card **V2** (fno-127, 128; setting “Avg position card”, V1 stays the default): the orders open under the “3 orders in this position” strip instead of inside the card; TP/SL, Exit All and the strip stay put; three orders at most, then View more.
 - 2026-12-16 · Positions (fno-48): long press to share the P&L. A quiet tip above the cards ("Long press a position to share its P&L" — it shares the P&L, not the position; secondary text, touch icon, ✕ hides it). Holding a position (500 ms, a haptic tick; right-click on desktop; a move cancels) opens its **P&L share card** (shared/pnl-card — the card from peepal-design branch LMTV, pnl-share-card/, imported as is; `sharePnl.ts` maps a position to its data: "NIFTY 2 DEC 25600 PE", Buy, ₹ and return, avg. premium / LTP / as of, the referral offer + QR) over a black 75% overlay (both system bars dim with it). The card rises from the bottom while it flips up into place (400 ms), then a white Share button (L3 primary in dark mode) comes in below it; card + Share are centred on the screen. Share (default state from the start) opens the phone's own share sheet; the prototype shares a line of text ("Rohan’s P&L: NIFTY 2 DEC 25600 PE +₹698 · +3.66%") and makes no image — the app shares the card as a PNG. Tap outside, ✕ or Esc closes.
 - 2026-12-16 · Market note place decided: V3 · a rounded card just below the header, above the shortcuts. V1 (top, edge to edge), V2 (header's bottom) and V4 (below the shortcuts) are archived (Show archived versions).
 - 2026-12-16 · Header tooltips (prod), as L3 Tooltips, set in User status → App messages: Nominee Benefits under the profile picture ("Nominee Benefits ›", tap → nominee help, here the profile; goes after 3 s as prod, or stays for review) · DASH tooltip under the DASH pill, with ✕ ("DASH AI helps you build your rules" / "You can manage all your rules from here"). The two take turns, DASH first (design call: side by side they'd overlap). Differs from prod: L3's ✕ tooltip closes only with its ✕. Market note place V4 · just below the shortcuts.
@@ -12703,6 +12713,8 @@ function addMinutes(start: string, add: number) {
   "avg.ordersIn": "{count} orders in this position",
   "avg.ordersInOne": "1 order in this position",
   "avg.setTpsl": "Set TP/SL",
+  "avg.viewMore": "View {count} more",
+  "avg.viewLess": "View less",
   "avg.exitOption": "Exit option",
   "avg.exitOptionOf": "Exit option, {order}",
   "avg.tpslSet": "TP/SL : {qty}",
@@ -13456,7 +13468,7 @@ import type { Segment } from './strategies/data'
 import { noSignalFilter, sampleSignalFilter, scalperPosition } from './data'
 import { Scalper } from './screens/Scalper'
 import { Positions, type OrdersView, type PositionsTab } from './positions/screens/Positions'
-import type { ResidueVersion } from './positions/components/AvgPositionCard'
+import type { AvgLayout, ResidueVersion } from './positions/components/AvgPositionCard'
 import { PositionDetails } from './positions/screens/PositionDetails'
 import type { FnoPosition } from './positions/data'
 import { chooseContract, ensureJourney, exitJourney, journeyContract, journeyPosition, placeBuy } from './positions/journey'
@@ -13559,7 +13571,7 @@ const contractOf = (p: FnoPosition) => {
 /** Back past Buy More's pad and Position details to the Positions page it started on. */
 const backTwice = (go: Go, fallback: string) => { if (window.history.length > 2) window.history.go(-2); else go(fallback) }
 
-const positionsPage = (go: Go, tab: PositionsTab = 'positions', options: { ordersView?: OrdersView; scrolled?: boolean; avg?: boolean; avgTpsl?: boolean; avgExpanded?: boolean; avgExited?: boolean; journey?: boolean; residue?: ResidueVersion; exitOption?: boolean } = {}) => <Positions tab={tab} ordersView={options.ordersView} scrolled={options.scrolled} avg={options.avg} avgTpsl={options.avgTpsl} avgExpanded={options.avgExpanded} avgExited={options.avgExited} journey={options.journey} residue={options.residue} exitOption={options.exitOption} onOpenPosition={(p) => { if (p.id === 'journey') go('fno-103'); else { detailOf = p; go('fno-110') } }} onHome={() => go('stocks-01')} onFno={() => go('fno-01')} onKyc={() => go('kyc-01')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onSearch={() => go('search-25')} onWallet={() => go('deposit-01')} onWatchlist={() => { markMove('market-11', 'forward'); go('market-11') }} onTpsl={(p) => { tpslTarget = padPosition(p); go('fno-105') }} onOrder={(o) => { openOrder(o); go('fno-67') }} />
+const positionsPage = (go: Go, tab: PositionsTab = 'positions', options: { ordersView?: OrdersView; scrolled?: boolean; avg?: boolean; avgTpsl?: boolean; avgExpanded?: boolean; avgExited?: boolean; avgSix?: boolean; avgLayout?: AvgLayout; journey?: boolean; residue?: ResidueVersion; exitOption?: boolean } = {}) => <Positions tab={tab} ordersView={options.ordersView} scrolled={options.scrolled} avg={options.avg} avgTpsl={options.avgTpsl} avgExpanded={options.avgExpanded} avgExited={options.avgExited} avgSix={options.avgSix} avgLayout={options.avgLayout} journey={options.journey} residue={options.residue} exitOption={options.exitOption} onOpenPosition={(p) => { if (p.id === 'journey') go('fno-103'); else { detailOf = p; go('fno-110') } }} onHome={() => go('stocks-01')} onFno={() => go('fno-01')} onKyc={() => go('kyc-01')} onChain={() => go('fno-17')} onScalper={() => openScalper(go)} onSearch={() => go('search-25')} onWallet={() => go('deposit-01')} onWatchlist={() => { markMove('market-11', 'forward'); go('market-11') }} onTpsl={(p) => { tpslTarget = padPosition(p); go('fno-105') }} onOrder={(o) => { openOrder(o); go('fno-67') }} />
 
 export const fno: Flow = {
   id: 'fno', title: 'F&O',
@@ -13589,6 +13601,11 @@ export const fno: Flow = {
     // checking your rules, then leaves. Prod shows it once a day; here every time the Scalper opens, or off.
     { id: 'dashWatch', group: 'Scalper', label: 'DASH watch intro', values: [{ value: 'on', label: 'On (each visit)' }, { value: 'off', label: 'Off' }], default: 'on', floatOn: ['fno-05'] },
     { id: 'breakevenSheet', group: 'Scalper', label: 'Breakeven sheet', values: [{ value: 'v1', label: 'Version 1' }, { value: 'v2', label: 'Version 2' }], default: 'v2', floatOn: ['fno-36'] },
+    // Avg position card (22 Dec, the user): V1 = the orders open inside the card, above the buttons; V2 = they open under the
+    // "3 orders in this position" strip, the buttons and the strip stay put; three at most, then View more.
+    { id: 'avgCard', group: 'Positions', label: 'Avg position card', values: [{ value: 'inside', label: 'V1' }, { value: 'below', label: 'V2' }], default: 'inside', floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-112', 'fno-116', 'fno-119', 'fno-127', 'fno-128'] },
+    // Restart (22 Dec, the user): the Avg position screen as it first opened, in the version picked.
+    { id: 'avgRestart', group: 'Positions', label: 'Restart', picker: 'replay', values: [], default: '0', floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-119', 'fno-127', 'fno-128'] },
     // Expiring This Week has no setting any more: the final V5 · Timeline only (user, 26 Nov). Its earlier versions and the
     // settings Expiring This Week (V1–V5), Timeline (V5 / V6) and Event phase are archived (commodities/archive/).
   ],
@@ -13637,6 +13654,8 @@ export const fno: Flow = {
     { id: 'fno-97', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · closed', figma: '7098:14359', note: "The parent card in a grey frame: name, line, NSE / Intraday, a hairline, Avg. price · LTP · Returns; then TP/SL ✎ · Exit All ⇥ right under the figures; under the card, “3 orders in this position ⌄” (green layers icon). The user’s call (2 Dec): the buttons are there while closed. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put bought three times — 75 each at ₹133.10, ₹127.20 and ₹121.30 — averaged to ₹127.20 on 225 (NIFTY’s lot is 75; Figma’s orders are 50). The green TP/SL strip is gone: the card’s button reads Set TP/SL ✎, or “TP/SL : 150/225 ✎” once a TP/SL is set (both open the TPSL sheet, fno-53). In each order: Exit option → the Exit options sheet (Set Sell Limit, fno-116); Exit → that order exits in place, as the earlier prototype (lm-portfolio-positions-lot-tag): its content slides out under a green band “Order 1 exited · +₹348.75” (1.2 s), then the row folds shut and qty and average are worked out again. The last order — or Exit All — turns the whole card into “Position exited · NIFTY 25600 · +₹1,046.25 booked”, then into the page’s Exited card (fno-101).", render: (go) => positionsPage(go, 'positions', { avg: true }) },
     { id: 'fno-98', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · open · TP/SL set', figma: '7098:14955', note: "Open: the orders on a green timeline, each a grey card — Order 1 · time · its P&L · “75 Qty @₹133.10” — with Exit option and Exit; then a hairline, and the buttons move down under them. The orders slide open (0.25 s). The chevron turns up (Figma draws ⌄ in both frames). Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put bought three times — 75 each at ₹133.10, ₹127.20 and ₹121.30 — averaged to ₹127.20 on 225 (NIFTY’s lot is 75; Figma’s orders are 50). The green TP/SL strip is gone: the card’s button reads Set TP/SL ✎, or “TP/SL : 150/225 ✎” once a TP/SL is set (both open the TPSL sheet, fno-53). In each order: Exit option → the Exit options sheet (Set Sell Limit, fno-116); Exit → that order exits in place, as the earlier prototype (lm-portfolio-positions-lot-tag): its content slides out under a green band “Order 1 exited · +₹348.75” (1.2 s), then the row folds shut and qty and average are worked out again. The last order — or Exit All — turns the whole card into “Position exited · NIFTY 25600 · +₹1,046.25 booked”, then into the page’s Exited card (fno-101).", render: (go) => positionsPage(go, 'positions', { avg: true, avgExpanded: true }) },
     { id: 'fno-99', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · open · no TP/SL', figma: '7098:14955', note: "The same before any TP/SL: the button reads Set TP/SL ✎. Only the averaged position’s card changes; the rest of the page is fno-48. NIFTY 25600 Put bought three times — 75 each at ₹133.10, ₹127.20 and ₹121.30 — averaged to ₹127.20 on 225 (NIFTY’s lot is 75; Figma’s orders are 50). The green TP/SL strip is gone: the card’s button reads Set TP/SL ✎, or “TP/SL : 150/225 ✎” once a TP/SL is set (both open the TPSL sheet, fno-53). In each order: Exit option → the Exit options sheet (Set Sell Limit, fno-116); Exit → that order exits in place, as the earlier prototype (lm-portfolio-positions-lot-tag): its content slides out under a green band “Order 1 exited · +₹348.75” (1.2 s), then the row folds shut and qty and average are worked out again. The last order — or Exit All — turns the whole card into “Position exited · NIFTY 25600 · +₹1,046.25 booked”, then into the page’s Exited card (fno-101).", render: (go) => positionsPage(go, 'positions', { avg: true, avgTpsl: false, avgExpanded: true }) },
+    { id: 'fno-127', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · V2 · open, orders below the strip', figma: '', note: 'Version 2 of the open card (the user, 22 Dec; not in Figma): the orders open under the “3 orders in this position” strip, on the grey frame, with the same green timeline. The figures, TP/SL ✎ · Exit All ⇥ and the strip stay where they are; the strip’s chevron opens and closes the orders. The order cards are white here (grey in V1). Everything in an order works as in V1 (fno-98). The screen opens on V2; the floating “Avg position card” filter switches V1 / V2 here and on every averaged card, and Restart puts the screen back as it opened.', render: (go) => positionsPage(go, 'positions', { avg: true, avgExpanded: true, avgLayout: 'below' }) },
+    { id: 'fno-128', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · V2 · six orders, View more', figma: '', note: 'Version 2 with more than three orders: NIFTY 25600 Put bought six times (75 each, averaged to ₹125.75 on 450). Open, it lists the first three, then “View 3 more”; that opens the rest in place and turns into “View less”. Closing the strip goes back to three. An order exited: the next one takes its place. A leftover (Remaining Orders) row counts as one of the three and always shows. Not in Figma.', render: (go) => positionsPage(go, 'positions', { avg: true, avgExpanded: true, avgSix: true, avgLayout: 'below' }) },
     { id: 'fno-101', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Avg position · all orders exited', figma: '', note: 'After the last order (or Exit All): the averaged position is the page’s Exited card like the others — the Exited tag, Qty.225, Buy price ₹127.20 (all three orders’ average), Sell price ₹131.85 and Returns, the P&L booked. Not in Figma.', render: (go) => positionsPage(go, 'positions', { avg: true, avgExited: true }) },
     { id: 'fno-102', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', tab: true, name: 'Buy journey · Positions after a buy', figma: '', note: 'The live app (screen recording, 2 Dec): Buy on the order pad (fno-25) lands on Positions with the green L3 floating Aerobar “Your order for GOLD 19400 Call has been executed successfully” and the new position on top (running positions always come first). Its name is a link (›) to Position details (fno-103). After Buy More (fno-104) the same card is the averaged card (Order 1, Order 2 …). Opened directly: one sample buy of GOLD 19400 Call at ₹417. Prototype: the position lives in memory (positions/journey.ts) until the page reloads.', render: (go) => { ensureJourney(); return positionsPage(go, 'positions', { journey: true }) } },
     { id: 'fno-103', section: 'avg', badge: 'new', name: 'Buy journey · Position details', figma: '', note: 'A position card’s name opens Position details (the live app): back · “Position details” · Help; the contract (logo, “GOLD 19400 Call ›”, MCX · Delivery · expiry tags, qty over LTP); Buy (Quantity, Avg. price, Total); Orders (an averaged position: each buy); TPSL when set; Returns (Realised, Unrealised, Total). Dock: Buy More (secondary) → the order pad for the same contract (fno-104) · Exit Position (primary) → the whole position at market, back to Positions (Exited card). Help and the name open the explanatory sheet.', render: (go) => { ensureJourney(); return <PositionDetails position={journeyPosition()!} onBack={() => backOr(go, 'fno-102')} onBuyMore={() => go('fno-104')} onExit={() => { exitJourney(); go('fno-102') }} /> } },
@@ -16492,6 +16511,69 @@ export function restartPositions() {
   .orderItem[data-enter], .bannerSlot[data-enter],
   .orderItem[data-enter] .tailLine, .orderItem[data-enter] .warnLine, .bannerSlot[data-enter] > * { animation: none; }
 }
+
+/* ── Layout 'below' (V2, 22 Dec, the user): the orders open under the "3 orders in this position" strip, on the grey
+   frame. The card, its buttons and the strip stay where they are. ── */
+.below {
+  margin-top: calc(-1 * var(--l3-spacing-08)); /* the frame's gap: closed, the block takes no room */
+  margin-bottom: 0;
+}
+
+.below .moreInner {
+  gap: 0;
+}
+
+.below .orders {
+  margin: var(--l3-spacing-12) var(--l3-spacing-12) 0;
+}
+
+.below .moreInner > :last-child {
+  margin-bottom: 0;
+}
+
+/* On the grey frame the order cards turn white, with the frame's hairline. */
+.below .order,
+.below .b1 {
+  border: 1px solid var(--l3-border-light);
+  background: var(--l3-surface-primary);
+}
+
+/* Past three rows: folded shut until View more. */
+.orderItem[data-hidden] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+/* The third row while the rest are folded: the timeline ends at its dot. */
+.orderItem[data-last] .orderInner {
+  padding-bottom: 0;
+}
+
+.orderItem[data-last] .orderInner::after {
+  display: none;
+}
+
+/* View more: text and chevron only, no box (the user, 22 Dec), centred under the order cards (past the 18 timeline
+   column and its 8), on the frame's grey → white foot. */
+.viewMore {
+  display: flex;
+  justify-content: center;
+  padding: var(--l3-spacing-12) var(--l3-spacing-12) var(--l3-spacing-04) calc(var(--l3-spacing-12) + var(--l3-spacing-10) + 2 * var(--l3-spacing-04) + var(--l3-spacing-08));
+}
+
+.viewMoreChevron {
+  transition: transform var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+
+[data-all] .viewMoreChevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewMoreChevron {
+    transition: none;
+  }
+}
 ```
 
 ### `src/flows/fno/positions/components/AvgPositionCard.tsx`
@@ -16546,6 +16628,12 @@ const RESIDUE_IN_MS = 1600
 const MERGE_MS = 440
 type Phase = 'done' | 'fold'
 
+/** Where the orders open (22 Dec, the user): 'inside' — V1, in the white card, between the figures and the buttons ·
+ *  'below' — V2, under the "3 orders in this position" strip, so the buttons and the strip never move. */
+export type AvgLayout = 'inside' | 'below'
+/** Layout 'below': this many rows at most until View more. */
+const MAX_ROWS = 3
+
 export type ResidueVersion = 'note' | 'remaining' | 'tag' | 'banner' | BVersion
 /** Version B, a "Remaining Orders" row, as drawn in Figma 7161:4955 (3 Dec): B1 the strip inside the row's grey card ·
  *  B2 a warning-light strip above the card · B3 a gold strip under the card · B4 the gold strip on top of it. (A 'note',
@@ -16590,6 +16678,8 @@ type Props = {
   onSold?: () => void
   /** The residue was just made elsewhere (a sale on the option chain): its line slides in as the page opens. */
   residueEnter?: boolean
+  /** Where the orders open: V1 'inside' the card, V2 'below' the strip. */
+  layout?: AvgLayout
 }
 
 /** An order's % return at the LTP: (LTP − its price) / its price. */
@@ -16637,8 +16727,12 @@ function LeftoverB({ version, position: p, residue }: { version: BVersion; posit
   )
 }
 
-export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExitAll, onExitOption, onExitOrder, onOpen, residueVersion = 'note', onExitAllPress, sell, onSold, residueEnter = false }: Props) {
+export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExitAll, onExitOption, onExitOrder, onOpen, residueVersion = 'note', onExitAllPress, sell, onSold, residueEnter = false, layout = 'inside' }: Props) {
   const residue = p.residue
+  const below = layout === 'below'
+  // View more is open (layout 'below'); closing the orders goes back to the first three.
+  const [showAll, setShowAll] = useState(false)
+  useEffect(() => { if (!expanded) setShowAll(false) }, [expanded])
   // With a residue, the part-sold order isn't an order you can exit any more: shown as its own row, kept and marked, or
   // left out (by version).
   const orders = (p.orders ?? []).filter((o) => !residue || residueVersion === 'tag' || o.label !== residue.order)
@@ -16756,6 +16850,89 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
   const single = rowsShown <= 1
   const exitLabel = single ? 'avg.exit' : 'avg.exitAll'
 
+  // Layout 'below' lists at most MAX_ROWS rows (the leftover row counts as one); View more opens the rest in place.
+  const limit = MAX_ROWS - (rowsShown - orders.length)
+  const extra = below ? Math.max(0, orders.length - limit) : 0
+  const lastShown = extra > 0 && !showAll && rowsShown === orders.length ? limit - 1 : -1
+  const ordersList = (
+    <ul className={styles.orders} data-tail={residue && (residueVersion === 'note' || isB(residueVersion)) ? '' : undefined}>
+      {orders.map((o, index) => {
+        const partSold = residue && residueVersion === 'tag' && o.label === residue.order
+        const held = partSold ? { ...o, qty: residue.qty } : o
+        const r = orderReturns(p, held)
+        const phase = rows[o.id]
+        const hidden = extra > 0 && !showAll && index >= limit
+        return (
+          <li key={o.id} className={styles.orderItem} data-phase={phase} data-hidden={hidden || undefined} data-last={index === lastShown || undefined} inert={hidden}>
+            <div className={styles.orderClip}>
+            <div className={styles.orderInner}>
+            <span className={styles.dot} aria-hidden="true" />
+            <div className={styles.orderSlot}>
+            {/* Exit in place: the green band over the row ("Order 1 exited" · its P&L), its content sliding out. */}
+            {phase && (
+              <div className={styles.orderDone} role="status">
+                <span className={styles.doneIcon}><Icon icon={msCheckCircle} size={16} /></span>
+                <span className={styles.orderDoneText}>{soldText[o.id]?.text ?? t('avg.orderExited', { order: o.label })}</span>
+                {(() => { const b = soldText[o.id] ? orderReturns(p, { ...o, qty: soldText[o.id].qty }) : r; return <span className={styles.orderPnl} data-tone={tone(b)}>{signedInr(b)}</span> })()}
+              </div>
+            )}
+            <div className={styles.order} data-note={partSold ? '' : undefined} inert={phase !== undefined}>
+              <OrderHead title={o.label} r={r} pct={pct(p, o)}
+                meta={partSold
+                  ? <span className={styles.qtyLeft}><Tag size="sm" variant="secondary" color="warning">{residue.qty}<span className={styles.tagOf}>{`/${o.qty}`}</span>{t('residue.qtyLeft')}</Tag><span className={styles.orderMeta}>{t('avg.atPrice', { price: formatInr(o.price) })}</span></span>
+                  : <span className={styles.orderMeta}>{t('avg.orderQty', { qty: o.qty, price: formatInr(o.price) })}</span>} />
+              {partSold
+                ? <div className={styles.noteRow} data-coach-target="residue"><span><strong>{t('residue.note')}</strong>{` ${t('residue.noteText')}`}</span><ResidueInfo residue={residue} /></div>
+                : <div className={styles.orderActions}>
+                    <Button variant="tertiary" size="sm" raised="none" className={styles.orderButton} aria-label={t('avg.exitOptionOf', { order: o.label })} onClick={() => onExitOption(held)}>{t('avg.exitOption')}</Button>
+                    <Button variant="tertiary" size="sm" raised="none" className={`${styles.orderButton} ${styles.orderExit}`} aria-label={t('avg.exitOrder', { order: o.label })} onClick={() => exitRow(o)}>{t('avg.exit')}</Button>
+                  </div>}
+            </div>
+            </div>
+            </div>
+            </div>
+          </li>
+        )
+      })}
+      {residue && residueVersion === 'remaining' && (
+        <li className={styles.orderItem} data-enter={residueIn || undefined}>
+          <div className={styles.orderClip}>
+            <div className={styles.orderInner}>
+              <span className={styles.dot} aria-hidden="true" />
+              <div className={styles.orderSlot}>
+                <div className={styles.order}>
+                  <OrderHead title={t('residue.remaining')} r={orderReturns(p, { ...residueOrder(residue), qty: residue.qty })} pct={pct(p, residueOrder(residue))}
+                    meta={<span className={styles.orderMeta}>{t('avg.orderQty', { qty: residue.qty, price: formatInr(residue.price) })}</span>} />
+                  <div className={styles.warnLine} data-coach-target="residue"><span>{t('residue.remainingLine')}</span><ResidueInfo residue={residue} /></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+      )}
+      {residue && isB(residueVersion) && (
+        <li className={`${styles.orderItem} ${styles.leftItem}`} data-b={residueVersion} data-enter={residueIn || undefined}>
+          <div className={styles.orderClip}>
+            <div className={styles.orderInner}>
+              <span className={`${styles.dot} ${styles.tailDot}`} aria-hidden="true" />
+              <div className={styles.orderSlot}>
+                <LeftoverB version={residueVersion} position={p} residue={residue} />
+              </div>
+            </div>
+          </div>
+        </li>
+      )}
+      {residue && residueVersion === 'note' && (
+        <li className={`${styles.orderItem} ${styles.tailItem}`} data-enter={residueIn || undefined}>
+          <div className={styles.orderInner}>
+            <span className={`${styles.dot} ${styles.tailDot}`} aria-hidden="true" />
+            <div className={styles.tailLine} data-coach-target="residue"><span><strong>{t('residue.qty', { qty: residue.qty })}</strong>{` ${t('residue.tailText')}`}</span><ResidueInfo residue={residue} /></div>
+          </div>
+        </li>
+      )}
+    </ul>
+  )
+
   const figure = (name: string, value: ReactNode, align: 'start' | 'center' | 'end', valueTone?: 'up' | 'down') => (
     <span className={styles.figure} data-align={align}>
       <span className={styles.figLabel}>{name}</span>
@@ -16764,7 +16941,7 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
   )
 
   return (
-    <article ref={frame} data-avg-id={p.id} className={styles.frame} aria-label={label} data-open={expanded || undefined} data-done={cardDone || undefined} data-single={single || merging || undefined} data-merging={merging || undefined}>
+    <article ref={frame} data-avg-id={p.id} data-layout={layout} className={styles.frame} aria-label={label} data-open={expanded || undefined} data-done={cardDone || undefined} data-single={single || merging || undefined} data-merging={merging || undefined}>
       {cardDone && (
         <div className={styles.cardDone} role="status">
           <span className={styles.doneIcon}><Icon icon={msCheckCircle} size={24} /></span>
@@ -16800,83 +16977,9 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
         </div>
 
         {/* The orders slide open and closed (height 0 ↔ auto, a grid-row transition); closed, they're inert. */}
-        {!single && <div ref={more} className={styles.more} data-open={(expanded && !merging) || undefined} inert={!expanded || merging}>
+        {!single && !below && <div ref={more} className={styles.more} data-open={(expanded && !merging) || undefined} inert={!expanded || merging}>
           <div className={styles.moreInner}>
-            <ul className={styles.orders} data-tail={residue && (residueVersion === 'note' || isB(residueVersion)) ? '' : undefined}>
-              {orders.map((o) => {
-                const partSold = residue && residueVersion === 'tag' && o.label === residue.order
-                const held = partSold ? { ...o, qty: residue.qty } : o
-                const r = orderReturns(p, held)
-                const phase = rows[o.id]
-                return (
-                  <li key={o.id} className={styles.orderItem} data-phase={phase}>
-                    <div className={styles.orderClip}>
-                    <div className={styles.orderInner}>
-                    <span className={styles.dot} aria-hidden="true" />
-                    <div className={styles.orderSlot}>
-                    {/* Exit in place: the green band over the row ("Order 1 exited" · its P&L), its content sliding out. */}
-                    {phase && (
-                      <div className={styles.orderDone} role="status">
-                        <span className={styles.doneIcon}><Icon icon={msCheckCircle} size={16} /></span>
-                        <span className={styles.orderDoneText}>{soldText[o.id]?.text ?? t('avg.orderExited', { order: o.label })}</span>
-                        {(() => { const b = soldText[o.id] ? orderReturns(p, { ...o, qty: soldText[o.id].qty }) : r; return <span className={styles.orderPnl} data-tone={tone(b)}>{signedInr(b)}</span> })()}
-                      </div>
-                    )}
-                    <div className={styles.order} data-note={partSold ? '' : undefined} inert={phase !== undefined}>
-                      <OrderHead title={o.label} r={r} pct={pct(p, o)}
-                        meta={partSold
-                          ? <span className={styles.qtyLeft}><Tag size="sm" variant="secondary" color="warning">{residue.qty}<span className={styles.tagOf}>{`/${o.qty}`}</span>{t('residue.qtyLeft')}</Tag><span className={styles.orderMeta}>{t('avg.atPrice', { price: formatInr(o.price) })}</span></span>
-                          : <span className={styles.orderMeta}>{t('avg.orderQty', { qty: o.qty, price: formatInr(o.price) })}</span>} />
-                      {partSold
-                        ? <div className={styles.noteRow} data-coach-target="residue"><span><strong>{t('residue.note')}</strong>{` ${t('residue.noteText')}`}</span><ResidueInfo residue={residue} /></div>
-                        : <div className={styles.orderActions}>
-                            <Button variant="tertiary" size="sm" raised="none" className={styles.orderButton} aria-label={t('avg.exitOptionOf', { order: o.label })} onClick={() => onExitOption(held)}>{t('avg.exitOption')}</Button>
-                            <Button variant="tertiary" size="sm" raised="none" className={`${styles.orderButton} ${styles.orderExit}`} aria-label={t('avg.exitOrder', { order: o.label })} onClick={() => exitRow(o)}>{t('avg.exit')}</Button>
-                          </div>}
-                    </div>
-                    </div>
-                    </div>
-                    </div>
-                  </li>
-                )
-              })}
-              {residue && residueVersion === 'remaining' && (
-                <li className={styles.orderItem} data-enter={residueIn || undefined}>
-                  <div className={styles.orderClip}>
-                    <div className={styles.orderInner}>
-                      <span className={styles.dot} aria-hidden="true" />
-                      <div className={styles.orderSlot}>
-                        <div className={styles.order}>
-                          <OrderHead title={t('residue.remaining')} r={orderReturns(p, { ...residueOrder(residue), qty: residue.qty })} pct={pct(p, residueOrder(residue))}
-                            meta={<span className={styles.orderMeta}>{t('avg.orderQty', { qty: residue.qty, price: formatInr(residue.price) })}</span>} />
-                          <div className={styles.warnLine} data-coach-target="residue"><span>{t('residue.remainingLine')}</span><ResidueInfo residue={residue} /></div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-              )}
-              {residue && isB(residueVersion) && (
-                <li className={`${styles.orderItem} ${styles.leftItem}`} data-b={residueVersion} data-enter={residueIn || undefined}>
-                  <div className={styles.orderClip}>
-                    <div className={styles.orderInner}>
-                      <span className={`${styles.dot} ${styles.tailDot}`} aria-hidden="true" />
-                      <div className={styles.orderSlot}>
-                        <LeftoverB version={residueVersion} position={p} residue={residue} />
-                      </div>
-                    </div>
-                  </div>
-                </li>
-              )}
-              {residue && residueVersion === 'note' && (
-                <li className={`${styles.orderItem} ${styles.tailItem}`} data-enter={residueIn || undefined}>
-                  <div className={styles.orderInner}>
-                    <span className={`${styles.dot} ${styles.tailDot}`} aria-hidden="true" />
-                    <div className={styles.tailLine} data-coach-target="residue"><span><strong>{t('residue.qty', { qty: residue.qty })}</strong>{` ${t('residue.tailText')}`}</span><ResidueInfo residue={residue} /></div>
-                  </div>
-                </li>
-              )}
-            </ul>
+            {ordersList}
             <hr className={styles.rule} />
           </div>
         </div>}
@@ -16902,6 +17005,23 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
           <span className={styles.toggleLead}><Glyph src={layersIcon} className={styles.layers} />{rowsShown === 1 ? t('avg.ordersInOne') : t('avg.ordersIn', { count: rowsShown })}</span>
           <Glyph src={chevronDownIcon} className={styles.chevron} />
         </button>
+      )}
+
+      {/* Layout 'below': the same orders, opening under the strip; past three, View more. */}
+      {!single && below && (
+        <div ref={more} className={`${styles.more} ${styles.below}`} data-open={(expanded && !merging) || undefined} inert={!expanded || merging}>
+          <div className={styles.moreInner}>
+            {ordersList}
+            {extra > 0 && (
+              <div className={styles.viewMore}>
+                <Button variant="ghost" size="sm" aria-expanded={showAll} data-all={showAll || undefined}
+                  iconRight={<Glyph src={chevronDownIcon} className={styles.viewMoreChevron} />} onClick={() => setShowAll(!showAll)}>
+                  {showAll ? t('avg.viewLess') : t('avg.viewMore', { count: extra })}
+                </Button>
+              </div>
+            )}
+          </div>
+        </div>
       )}
     </article>
   )
@@ -18169,6 +18289,18 @@ export const averagedPosition: FnoPosition = {
   ],
 }
 
+/** The same position bought six times, one lot (75) each: 450 at ₹125.75 on average. The card's V2 lists three orders and
+ *  a View more (fno-128). */
+export const averagedSix: FnoPosition = {
+  ...averagedPosition, qty: 450, buyPrice: 125.75,
+  orders: [
+    ...averagedPosition.orders!,
+    { id: 'p1-o4', label: 'Order 4', time: 'Today, 1:40 PM', qty: 75, price: 129.4 },
+    { id: 'p1-o5', label: 'Order 5', time: 'Today, 2:05 PM', qty: 75, price: 124.6 },
+    { id: 'p1-o6', label: 'Order 6', time: 'Today, 2:32 PM', qty: 75, price: 118.9 },
+  ],
+}
+
 /** What is still held of an order: all of it, or — the part-sold one — what the residue says is left. */
 export const heldQty = (p: FnoPosition, o: PositionOrder) => (p.residue && o.label === p.residue.order ? p.residue.qty : o.qty)
 
@@ -19196,7 +19328,7 @@ export function PositionDetails({ position: p, onBack, onBuyMore, onExit }: Prop
 //   scrolled under the top bar, its one-line form stays in the Actionbar's bottom slot.
 // - Orders: Open · History pills and All Orders · Filter (sticky, in the Actionbar's bottom slot), orders by day.
 // Destinations not built yet (P&L Analysis, settings, Filter, a position's or order's details) open the explanatory sheet.
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Actionbar } from '@l3/components/Actionbar'
 import { Aerobar } from '@l3/components/Aerobar'
 import { Badge } from '@l3/components/Badge'
@@ -19212,6 +19344,7 @@ import { msFilterAlt, msBookmark, msRefresh, msSearch, msSettings } from '@l3/ic
 import { OrderDateGroups } from '../../../../shared/ui/OrderDateGroups'
 import { Screen } from '../../../../shared/ui/Screen'
 import { TopBarAction, walletIcon } from '../../../../shared/ui/TopBarAction'
+import { setFlowOption, useFlowOption } from '../../../../shared/prototype'
 import { useInrJourney } from '../../../../shared/userStatus'
 import { FnoNav } from '../../components/FnoNav'
 import { HeroIndexCards } from '../../components/HomeTopV2'
@@ -19225,9 +19358,9 @@ type SegmentFilter = 'all' | 'equity' | 'commodity'
 const SEGMENTS: SegmentFilter[] = ['all', 'equity', 'commodity']
 import { ProtoControls } from '../components/ProtoControls'
 import type { ResidueVersion } from '../components/AvgPositionCard'
-import { averagedPosition, mixedPosition, sellLots as sellFrom, residuePosition, exitAll, exitOrder, isExited, isOpenOrder, orders, positions, type FnoOrder, type FnoPosition, type Period, type PositionOrder, type Segment } from '../data'
+import { averagedPosition, averagedSix, mixedPosition, sellLots as sellFrom, residuePosition, exitAll, exitOrder, isExited, isOpenOrder, orders, positions, type FnoOrder, type FnoPosition, type Period, type PositionOrder, type Segment } from '../data'
 import { OrderCard, PositionCard } from '../components/Cards'
-import { AvgPositionCard } from '../components/AvgPositionCard'
+import { AvgPositionCard, type AvgLayout } from '../components/AvgPositionCard'
 import { journeyPosition, takeBanner } from '../journey'
 import { CollapsedTotal, TotalReturnsCard, type Unit } from '../components/TotalReturns'
 import { PnlShareOverlay } from '../../../../shared/pnl-card'
@@ -19262,6 +19395,11 @@ type Props = {
   avgTpsl?: boolean
   /** Start with its orders open. */
   avgExpanded?: boolean
+  /** Bought six times instead of three (fno-128). */
+  avgSix?: boolean
+  /** The card version this screen opens on (fno-127, 128: V2): it sets the "Avg position card" setting, which then
+   *  switches the card here as everywhere. None = as set. */
+  avgLayout?: AvgLayout
   /** Every order already exited: the averaged position as the page's Exited card (fno-101). */
   avgExited?: boolean
   /** Residue (2 Dec): NIFTY 25600 Put after 1 lot was sold from the position, its orders open, drawn as this version. */
@@ -19283,7 +19421,8 @@ type Props = {
 }
 
 /** The page's positions for an Avg position screen: NIFTY 25600 Put as the averaged parent, with or without TP / TSL. */
-const avgList = (withTpsl: boolean, exited = false) => positions.map((p) => (p.id !== averagedPosition.id ? p
+const avgList = (withTpsl: boolean, exited = false, six = false) => positions.map((p) => (p.id !== averagedPosition.id ? p
+  : six ? averagedSix
   : exited ? exitAll(averagedPosition)
     : withTpsl ? averagedPosition : { ...averagedPosition, tp: undefined, tsl: undefined, tpslQty: undefined }))
 
@@ -19293,11 +19432,16 @@ const COACH_COPY = {
   residue: ['coach.residue.heading', 'coach.residue.body'],
 } as const
 
-export function Positions({ tab: initialTab = 'positions', ordersView: initialView = 'history', scrolled, onHome, onFno, onKyc = () => {}, onChain, onScalper, onSearch, onWallet, onWatchlist, onTpsl, avg = false, avgTpsl = true, avgExpanded = false, avgExited = false, journey = false, residue, exitOption = false, sellLots = false, onOpenPosition, onOrder }: Props) {
+export function Positions({ tab: initialTab = 'positions', ordersView: initialView = 'history', scrolled, onHome, onFno, onKyc = () => {}, onChain, onScalper, onSearch, onWallet, onWatchlist, onTpsl, avg = false, avgTpsl = true, avgExpanded = false, avgExited = false, avgSix = false, avgLayout, journey = false, residue, exitOption = false, sellLots = false, onOpenPosition, onOrder }: Props) {
   // The page follows the journey (9 Dec, the user: "treat it like a real app"): until the user has trades there are no
   // positions or orders — Total returns ₹0, empty states. The demo screens that are about a position (Avg, residue, sell
   // lots, exit options) keep their sample.
   const journeyStep = useInrJourney()
+  const layout = useFlowOption('fno', 'avgCard', 'inside') as AvgLayout
+  // Before the first paint, so the card doesn't flash in the other version.
+  useLayoutEffect(() => { if (avgLayout) setFlowOption('fno', 'avgCard', 'inside', avgLayout) }, [avgLayout])
+  // The floating Restart (22 Dec, the user): each tap stores a new value.
+  const restarted = useFlowOption('fno', 'avgRestart', '0')
   const noTrades = journeyStep !== 'trading' && !avg && !residue && !sellLots && !exitOption
   const root = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
@@ -19321,7 +19465,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
   // The page's own positions carry this session's buys (Buy More) and option-chain sells.
   const held = (p: FnoPosition) => withSells(withBuys(p))
   const base = () => (noTrades ? [] : positions.map(held))
-  const [list, setList] = useState<FnoPosition[]>(() => withJourney(withResidue(avg ? avgList(avgTpsl, avgExited) : base())))
+  const [list, setList] = useState<FnoPosition[]>(() => withJourney(withResidue(avg ? avgList(avgTpsl, avgExited, avgSix) : base())))
   // Prototype controls (the page itself, not a sample screen): the residue design drawn (the floating pill), and
   // Refresh restarts the flow.
   const [design, setDesign] = useState<ResidueVersion | null>(() => residue ?? residueDesign())
@@ -19399,12 +19543,24 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
   const coachNext = () => (coach?.kind === 'avg' && coach.step < 2 ? setCoach({ ...coach, step: coach.step + 1 }) : endCoach())
   // The Avg position screens are one page: picking another resets the card to that screen's start state.
   useEffect(() => {
-    const next = withJourney(withResidue(avg ? avgList(avgTpsl, avgExited) : base()))
+    const next = withJourney(withResidue(avg ? avgList(avgTpsl, avgExited, avgSix) : base()))
     setList(next)
     const id = next.find((p) => p.orders)?.id ?? null
     setOpen(avgExpanded || residue || sellLots ? id : arrived && next.find((p) => p.id === arrived)?.orders ? arrived : null)
     setSelling(null); setSellSheet(null)
-  }, [avg, avgTpsl, avgExpanded, avgExited, journey, residue, sellLots, noTrades]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [avg, avgTpsl, avgExpanded, avgExited, avgSix, journey, residue, sellLots, noTrades, restarted]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Restart on an Avg position screen: that screen as it first opened — every order back, sheets and banners closed,
+  // coach marks due again, scrolled to the top. The card version stays as picked.
+  const lastRestart = useRef(restarted)
+  useEffect(() => {
+    if (lastRestart.current === restarted) return
+    lastRestart.current = restarted
+    restartPositions()
+    setLoaded(null); setDesign(residue ?? null); setBanner(null); setExitOpt(null); setDetail(null); setSharing(null); setExitedToast(null)
+    setCoach(residue ? { kind: 'residue', id: residuePosition.id } : null)
+    setTab(initialTab)
+    root.current?.parentElement?.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [restarted]) // eslint-disable-line react-hooks/exhaustive-deps
   // Exit in place: the card has already shown the green "exited" band; the data follows (the last order → Exited card).
   const exitOne = (p: FnoPosition, orderId: string) => setList((ps) => ps.map((x) => (x.id === p.id ? exitOrder(x, orderId) : x)))
   const exitWhole = (p: FnoPosition) => setList((ps) => ps.map((x) => (x.id === p.id ? exitAll(x) : x)))
@@ -19567,7 +19723,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
                 {shown.length ? (
                   <Stack as="ul" gap="12" className={styles.list}>
                     {shown.map((p) => (
-                      <LongPressItem key={p.id} onLongPress={() => setSharing(p)}>
+                      <LongPressItem key={`${p.id}-${restarted}`} onLongPress={() => setSharing(p)}>
                         {(avg || residue || sellLots || p.residue || p.id === 'journey' || boughtMore(p.id)) && p.orders
                           ? <AvgPositionCard
                               position={p}
@@ -19579,6 +19735,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
                               onExitOrder={(o) => exitOne(p, o.id)}
                               onOpen={onOpenPosition && !isExited(p) ? () => onOpenPosition(p) : undefined}
                               residueVersion={design ?? 'b1'}
+                              layout={layout}
                               onExitAllPress={sellLots ? () => setSellSheet(p) : undefined}
                               residueEnter={(arrived === p.id || loaded === p.id) && Boolean(p.residue)}
                               sell={selling?.id === p.id ? selling : undefined}

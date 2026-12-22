@@ -360,6 +360,22 @@
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7098-14955"
     },
     {
+      "id": "fno-127",
+      "name": "Avg position · V2 · open, orders below the strip",
+      "figma": "",
+      "note": "Version 2 of the open card (the user, 22 Dec; not in Figma): the orders open under the “3 orders in this position” strip, on the grey frame, with the same green timeline. The figures, TP/SL ✎ · Exit All ⇥ and the strip stay where they are; the strip’s chevron opens and closes the orders. The order cards are white here (grey in V1). Everything in an order works as in V1 (fno-98). The screen opens on V2; the floating “Avg position card” filter switches V1 / V2 here and on every averaged card, and Restart puts the screen back as it opened.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-128",
+      "name": "Avg position · V2 · six orders, View more",
+      "figma": "",
+      "note": "Version 2 with more than three orders: NIFTY 25600 Put bought six times (75 each, averaged to ₹125.75 on 450). Open, it lists the first three, then “View 3 more”; that opens the rest in place and turns into “View less”. Closing the strip goes back to three. An order exited: the next one takes its place. A leftover (Remaining Orders) row counts as one of the three and always shows. Not in Figma.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
       "id": "fno-101",
       "name": "Avg position · all orders exited",
       "figma": "",
