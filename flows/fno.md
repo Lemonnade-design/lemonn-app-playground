@@ -10055,6 +10055,15 @@ export function Heatmap({ onOpen, onViewAll }: { onOpen: (name: string) => void;
    a zing-honey outline and a honey → white wash from the top. Overrides L3 Card's border, radius and padding on purpose. */
 .zing.zing { --card-border: 0 0 0 0 transparent; flex: none; width: max-content; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--l3-spacing-06); padding: var(--l3-spacing-10) var(--l3-spacing-08) var(--l3-spacing-12); border: 1px solid var(--l3-border-accent-zing-default); border-left: 0; border-radius: 0 var(--l3-radius-12) var(--l3-radius-12) 0; background: linear-gradient(179deg, var(--l3-surface-accent-zing-light) 1%, var(--l3-surface-primary) 50%); box-shadow: var(--l3-shadow-elevation-low); }
 .zing img { display: block; }
+/* The card as DASH, as in the live app (22 Dec, the user's screenshot; the Zing look above stays for the influencer onboarding's picture): lime 50 fading down to
+   white by the middle, a lime 600 outline, the solid mark, "DASH" in a green gradient, the count dark green on lime 50. */
+.zing.asDash { border-color: var(--l3-base-hue-brand-lemonn-600); background: linear-gradient(to bottom, var(--l3-base-hue-brand-lemonn-50), var(--l3-surface-primary) 50%); }
+:global(html[data-mode='dark']) .zing.asDash { background: linear-gradient(to bottom, var(--l3-base-hue-brand-lemonn-800), var(--l3-surface-primary) 50%); }
+.dashMark { display: flex; align-items: center; font: var(--l3-text-label-12); } /* no gap: the mark's own box leaves room on its right */
+.dashName { background: linear-gradient(to bottom, var(--l3-content-accent-success-default) 30%, var(--l3-base-hue-brand-lemonn-600) 130%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dashCount.dashCount { border-color: transparent; background: var(--l3-base-hue-brand-lemonn-50); color: var(--l3-base-hue-green-700); }
+/* Tag clips its text to the 12px line, which cuts the "g" of Signals (L3 gap): 2px more room, same place. */
+.dashCount > span > span { padding-block: var(--l3-spacing-02); margin-block: calc(-1 * var(--l3-spacing-02)); }
 .indexRail { display: flex; min-width: 0; flex: 1; gap: var(--l3-spacing-12); overflow-x: auto; padding-right: var(--l3-spacing-16); scrollbar-width: none; }
 .indexCard { flex: none; width: max-content; }
 .label, .secondaryLabel, .up, .down { font: var(--l3-text-label-12); white-space: nowrap; }
@@ -10913,6 +10922,8 @@ import { Stack } from '@l3/components/Stack'
 import { Tag } from '@l3/components/Tag'
 import { msArrowForward } from '@l3/icons/material'
 import zing from '../assets/zing.svg'
+import { useProductShot, useProductShotZing } from '../../../shared/productShot'
+import { DashMark } from '../../../shared/ui/dash/DashMark'
 import { useInrJourney } from '../../../shared/userStatus'
 import { indices } from '../data'
 import { t } from '../copy'
@@ -10934,12 +10945,21 @@ export function Overview({ onDestination, onPositions }: { onDestination: (name:
   </Stack>
 }
 
-/** The Zing signals card, then the index cards (NIFTY 50, SENSEX …) in a sideways row. F&O home and Positions. */
+/** The Zing signals card (DASH on the welcome's product shot), then the index cards (NIFTY 50, SENSEX …) in a sideways row. F&O home and Positions. */
 /** `items`: which cards (default: V1's mixed list; the V2 hero passes the product's own). `zing`: the V2 hero slides the
  * Zing card in from the left after landing (`zingIntro`: 'out' → 'in'); its CSS (HomeTopV2.module.css) does the motion. */
 export function MarketIndices({ onDestination, items = indices, zingIntro, signals }: { onDestination: (name: string) => void; items?: typeof indices; zingIntro?: 'in' | 'out'; /** The Zing card's count, if not the sample's. */ signals?: number }) {
+  // DASH (22 Dec, the user) on the normal onboarding's picture of this screen only, for now; the app and the influencer's picture keep Zing.
+  const drawn = useProductShot()
+  const keepsZing = useProductShotZing()
+  const dash = drawn && !keepsZing
+  const count = signals === undefined ? t('signals') : t('signalsCount', { count: signals })
   return <div className={styles.indices} data-zing={zingIntro}>
-    <Card onClick={() => onDestination(t('signals'))} className={styles.zing}><img src={zing} alt="Zing" /><Tag color="zing" variant="tertiary" size="sm">{signals === undefined ? t('signals') : t('signalsCount', { count: signals })}</Tag></Card>
+    <Card onClick={() => onDestination(t('signals'))} className={[styles.zing, dash && styles.asDash].filter(Boolean).join(' ')}>
+      {dash
+        ? <><span className={styles.dashMark}><DashMark solid /><span className={styles.dashName}>{t('top.dash')}</span></span><Tag variant="tertiary" size="sm" className={styles.dashCount}>{count}</Tag></>
+        : <><img src={zing} alt="Zing" /><Tag color="zing" variant="tertiary" size="sm">{count}</Tag></>}
+    </Card>
     <div className={styles.indexRail}>
       {items.map((index) => <Card key={index.name} onClick={() => onDestination(index.name)} className={styles.indexCard}>
         <Stack direction="horizontal" gap="04" align="center" justify="between"><p className={styles.secondaryLabel}>{index.name}</p><Tag color="discover" variant="tertiary" size="sm">{index.expiry}</Tag></Stack>
@@ -52077,6 +52097,11 @@ export function maskAmount(value: string) {
   const lead = value.match(/^[^\d]*\d+/)?.[0] ?? ''
   return `${lead} XX XX`
 }
+
+/** Zing is DASH on the normal onboarding's product shots (22 Dec, the user). True on the influencer onboarding's, which
+ *  keep the Zing look for now. */
+export const ProductShotZing = createContext(false)
+export const useProductShotZing = () => useContext(ProductShotZing)
 ```
 
 ### `src/shared/prototype.ts`
@@ -55675,6 +55700,31 @@ export function DashEntry({ label, ariaLabel, onClick, iconOnly = false }: DashE
 }
 ```
 
+### `src/shared/ui/dash/DashMark.module.css`
+
+```css
+/* The ring sits low in the orb's box: raised a tenth, so it lines up with the text beside it. */
+.mark { display: block; flex: none; width: var(--l3-size-20); height: var(--l3-size-20); translate: 0 -10%; }
+.mark > span[data-size] { --orb-box: var(--l3-size-20); display: block; }
+/* 20 of its 100. Set here because the orb's own box / 100px sum comes out too big inside a zoomed picture (onboarding). */
+.mark > span > span { transform: scale(0.2); }
+.mark[data-size='24'] { width: var(--l3-size-24); height: var(--l3-size-24); }
+.mark[data-size='24'] > span[data-size] { --orb-box: var(--l3-size-24); }
+.mark[data-size='24'] > span > span { transform: scale(0.24); }
+```
+
+### `src/shared/ui/dash/DashMark.tsx`
+
+```tsx
+import { DashOrb } from './DashOrb'
+import styles from './DashMark.module.css'
+
+/** DASH's logo at icon size (20, or 24 in the signals strip), beside a label or a count: where the app used the Zing mark (22 Dec, the user). */
+export function DashMark({ size = 20, solid }: { size?: 20 | 24; solid?: boolean }) {
+  return <span className={styles.mark} data-size={size} aria-hidden="true"><DashOrb size="sm" halo={false} solid={solid} /></span>
+}
+```
+
 ### `src/shared/ui/dash/DashOrb.module.css`
 
 ```css
@@ -55812,6 +55862,18 @@ export function DashEntry({ label, ariaLabel, onClick, iconOnly = false }: DashE
   animation: dash-orb-spin var(--app-dash-orb-spin) linear infinite;
 }
 
+/* The live app's small mark (22 Dec, the user's screenshot of its signals card): one thick ring, lime at the top left to
+   green at the bottom right, no inner fill, not turning. */
+.orb[data-solid] .fill,
+.orb[data-solid] .ring { display: none; }
+.orb[data-solid] .ringBox {
+  border-radius: var(--l3-radius-full);
+  background: linear-gradient(115deg, var(--l3-base-hue-brand-lemonn-500) 15%, color-mix(in srgb, var(--l3-base-hue-green-400) 75%, var(--l3-base-hue-brand-lemonn-500)) 65%);
+  -webkit-mask: radial-gradient(closest-side, transparent 57%, var(--l3-static-black) 59%);
+  mask: radial-gradient(closest-side, transparent 57%, var(--l3-static-black) 59%);
+  animation: none;
+}
+
 @keyframes dash-orb-spin {
   to {
     transform: rotate(1turn);
@@ -55844,9 +55906,9 @@ export type DashOrbSize = 'sm' | 'compact' | 'md' | 'lg' // 32 · 40 · 64 · 96
  * box (21.8). Shared: DASH flows and the home's entry pill use the same artwork.
  * Decorative: screen readers skip it — the text next to it says what it is.
  */
-export function DashOrb({ size = 'lg', halo = true }: { size?: DashOrbSize; halo?: boolean }) {
+export function DashOrb({ size = 'lg', halo = true, solid = false }: { size?: DashOrbSize; halo?: boolean; /** The live app's small mark (its signals card): a thick, still ring. */ solid?: boolean }) {
   return (
-    <span className={styles.orb} data-size={size} aria-hidden="true">
+    <span className={styles.orb} data-size={size} data-solid={solid || undefined} aria-hidden="true">
       <span className={styles.scale}>
         {halo && <OrbArt className={styles.halo} />}
         <OrbArt />

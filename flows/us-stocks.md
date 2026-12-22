@@ -83773,6 +83773,18 @@ I�6'���j*qq1�K�F�������B���B���ZXc
   animation: dash-orb-spin var(--app-dash-orb-spin) linear infinite;
 }
 
+/* The live app's small mark (22 Dec, the user's screenshot of its signals card): one thick ring, lime at the top left to
+   green at the bottom right, no inner fill, not turning. */
+.orb[data-solid] .fill,
+.orb[data-solid] .ring { display: none; }
+.orb[data-solid] .ringBox {
+  border-radius: var(--l3-radius-full);
+  background: linear-gradient(115deg, var(--l3-base-hue-brand-lemonn-500) 15%, color-mix(in srgb, var(--l3-base-hue-green-400) 75%, var(--l3-base-hue-brand-lemonn-500)) 65%);
+  -webkit-mask: radial-gradient(closest-side, transparent 57%, var(--l3-static-black) 59%);
+  mask: radial-gradient(closest-side, transparent 57%, var(--l3-static-black) 59%);
+  animation: none;
+}
+
 @keyframes dash-orb-spin {
   to {
     transform: rotate(1turn);
@@ -83805,9 +83817,9 @@ export type DashOrbSize = 'sm' | 'compact' | 'md' | 'lg' // 32 · 40 · 64 · 96
  * box (21.8). Shared: DASH flows and the home's entry pill use the same artwork.
  * Decorative: screen readers skip it — the text next to it says what it is.
  */
-export function DashOrb({ size = 'lg', halo = true }: { size?: DashOrbSize; halo?: boolean }) {
+export function DashOrb({ size = 'lg', halo = true, solid = false }: { size?: DashOrbSize; halo?: boolean; /** The live app's small mark (its signals card): a thick, still ring. */ solid?: boolean }) {
   return (
-    <span className={styles.orb} data-size={size} aria-hidden="true">
+    <span className={styles.orb} data-size={size} data-solid={solid || undefined} aria-hidden="true">
       <span className={styles.scale}>
         {halo && <OrbArt className={styles.halo} />}
         <OrbArt />

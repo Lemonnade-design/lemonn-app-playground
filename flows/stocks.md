@@ -69045,6 +69045,11 @@ export function maskAmount(value: string) {
   const lead = value.match(/^[^\d]*\d+/)?.[0] ?? ''
   return `${lead} XX XX`
 }
+
+/** Zing is DASH on the normal onboarding's product shots (22 Dec, the user). True on the influencer onboarding's, which
+ *  keep the Zing look for now. */
+export const ProductShotZing = createContext(false)
+export const useProductShotZing = () => useContext(ProductShotZing)
 ```
 
 ### `src/shared/prototype.ts`

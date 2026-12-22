@@ -1221,6 +1221,8 @@
     "src/shared/ui/copy.json",
     "src/shared/ui/dash/DashEntry.module.css",
     "src/shared/ui/dash/DashEntry.tsx",
+    "src/shared/ui/dash/DashMark.module.css",
+    "src/shared/ui/dash/DashMark.tsx",
     "src/shared/ui/dash/DashOrb.module.css",
     "src/shared/ui/dash/DashOrb.tsx",
     "src/shared/ui/dash/assets/leaf-back.svg",
