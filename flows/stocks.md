@@ -28143,9 +28143,10 @@ hï¿½ï¿½haï¿½Eï¿½  @ï¿½ï¿½ï¿½ï¿½=Oï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Sï¿½ï¿½mï¿½ï¿½ï¿½ã¡¦8ï
 
 ```tsx
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- The cutout ring is LM dark surface/primary (#161616), the disc behind it (23 Dec, the user: it stayed white in dark). -->
 <rect x="3" y="5.6" width="15.4" height="15.4" rx="3" fill="url(#fill_fractional)" stroke="url(#line_fractional)" stroke-width="1.4" stroke-linejoin="round"/>
 <path d="M10.7 5.6V21M3 13.3H18.4" stroke="url(#line_fractional)" stroke-width="1.4" stroke-linecap="round"/>
-<rect x="12.3" y="2.3" width="9.4" height="9.4" rx="2.6" fill="url(#line_fractional)" stroke="white" stroke-width="1.4"/>
+<rect x="12.3" y="2.3" width="9.4" height="9.4" rx="2.6" fill="url(#line_fractional)" stroke="#161616" stroke-width="1.4"/>
 <defs>
 <linearGradient id="fill_fractional" x1="5" y1="7.5" x2="16.5" y2="19" gradientUnits="userSpaceOnUse">
 <stop stop-color="#256FEF" stop-opacity="0.07"/>
@@ -28183,9 +28184,10 @@ hï¿½ï¿½haï¿½Eï¿½  @ï¿½ï¿½ï¿½ï¿½=Oï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Sï¿½ï¿½mï¿½ï¿½ï¿½ã¡¦8ï
 
 ```tsx
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- The cutout ring is LM dark surface/primary (#161616), the disc behind it (23 Dec, the user: it stayed white in dark). -->
 <path d="M3.6 15.9L12 20.5L20.4 15.9" stroke="url(#line_themes)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M3.6 11.9L12 16.5L20.4 11.9L12 7.3L3.6 11.9Z" fill="url(#fill_themes)" stroke="url(#line_themes)" stroke-width="1.4" stroke-linejoin="round"/>
-<path d="M3.6 7.9L12 12.5L20.4 7.9L12 3.3L3.6 7.9Z" fill="url(#line_themes)" stroke="white" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M3.6 7.9L12 12.5L20.4 7.9L12 3.3L3.6 7.9Z" fill="url(#line_themes)" stroke="#161616" stroke-width="1.2" stroke-linejoin="round"/>
 <defs>
 <linearGradient id="fill_themes" x1="5" y1="6" x2="17" y2="19" gradientUnits="userSpaceOnUse">
 <stop stop-color="#256FEF" stop-opacity="0.07"/>
