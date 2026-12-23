@@ -4,7 +4,7 @@
   "description": "First-login reward (₹0 brokerage on 100 orders), Lemonn vs other brokers, and the brokerage waiver — eight versions of the Brokerage page.",
   "designSystem": {
     "name": "Lemonnade V3 (L3)",
-    "commit": "c56598f0",
+    "commit": "c56598f",
     "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
   },
   "prototype": {
@@ -50,7 +50,7 @@
       "id": "rewards-07",
       "name": "Brokerage credit RTUX",
       "figma": "",
-      "note": "A user back after a month or more, on Home after the PIN. Home shows for 0.9 s, then this page pushes in from the right. It sells \\u20b91,000 free brokerage (25% off every order for a month, already on the account) and shows what\\u2019s new since they left, one feature at a time, each a real screen of the app. \\u2715 or Esc pushes it back out to Home; Start trading \\u2192 F&O home (fno-01); in Brokerage credit RTUX, Claim now \\u2192 the coupon in the middle with a tick, \\u201cCongratulations!\\u201d, then F&O home. Opens on Brokerage credit RTUX (Figma 4559:14882, 4561:21812): the splash, then the offer; every other version is in the setting Welcome back.",
+      "note": "A user back after a month or more, on Home after the PIN. Home shows for 0.9 s, then this page pushes in from the right. It sells \\u20b91,000 free brokerage (25% off every order for a month, already on the account) and shows what\\u2019s new since they left, one feature at a time, each a real screen of the app. \\u2715 or Esc pushes it back out to Home; Start trading \\u2192 F&O home (fno-01); in Brokerage credit RTUX, Claim now \\u2192 the coupon in the middle with a tick, \\u201cCongratulations!\\u201d, then F&O home. The final version is RTUX \\u00b7 Story cards (V14, Figma 4582:25959): the splash, then the offer and three feature stories; the other versions are archived (Show archived versions).",
       "goesTo": [],
       "figmaUrl": ""
     },
@@ -138,6 +138,8 @@
     "src/flows/rewards/assets/since/welcome-glow-4.svg",
     "src/flows/rewards/assets/story/money.png",
     "src/flows/rewards/assets/story/sparkles.svg",
+    "src/flows/rewards/assets/story/tag-dark.svg",
+    "src/flows/rewards/assets/story/tag-fold-dark.svg",
     "src/flows/rewards/assets/story/tag-fold.svg",
     "src/flows/rewards/assets/story/tag.svg",
     "src/flows/rewards/components/RestartPill.module.css",
@@ -156,6 +158,7 @@
     "src/flows/rewards/screens/Layouts.tsx",
     "src/flows/rewards/screens/LemonnRibbon.module.css",
     "src/flows/rewards/screens/LemonnRibbon.tsx",
+    "src/flows/rewards/screens/LiveCandles.tsx",
     "src/flows/rewards/screens/MyDesigns.module.css",
     "src/flows/rewards/screens/MyDesigns.tsx",
     "src/flows/rewards/screens/OfferCards.module.css",

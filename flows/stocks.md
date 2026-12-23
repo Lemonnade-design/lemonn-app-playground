@@ -1,6 +1,6 @@
 # Flow: Stocks (`stocks`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f0` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 The Stocks tab — the home after login: indices, holdings, products, movers, watchlists, ideas.
 
@@ -41311,7 +41311,7 @@ import { Inset } from '@l3/components/Inset'
 import { Section } from '@l3/components/Section'
 import { Stack } from '@l3/components/Stack'
 import { msAnalyticsFill, msOilBarrelFill, msBoltFill, msBookmarkFill, msCandlestickChartFill, msCategoryFill, msCheckCircle, msCurrencyRupee, msDonutSmallFill, msGridViewFill, msInterestsFill, msLightbulbFill, msPieChartFill, msRedeem, msRocketLaunchFill, msScheduleFill, msShoppingBasketFill, msSmartToyFill, msStorefrontFill } from '@l3/icons/material'
-import { useAutoAdvance, useFlowOption, usePreview } from '../../../shared/prototype'
+import { PRESENT, useAutoAdvance, useFlowOption, usePreview } from '../../../shared/prototype'
 import { user } from '../../../shared/data/user'
 import { useTheme } from '@l3/theme'
 import { viewUsStock } from '../../../shared/data/usStocks'
@@ -42185,7 +42185,7 @@ export function Home({ scrollTo = 'top', market = 'in', movers, onStock, onTab, 
       </div>
       {/* Holds the top bar's place at the top of the page (the bar itself hangs from the sticky header above). */}
       <div ref={spacer} className={styles.spacer} aria-hidden="true" />
-      <HomeSwitcher />
+      {!PRESENT && <HomeSwitcher />} {/* a presentation link shows only its own setting */}
       <Stack ref={page} className={styles.flatCards} data-white={white} data-ticker-between={tickerBetween || undefined}>
         {version.place === 'top' && !twoHomes && <MarketSwitchFor version={version} value={tab} onChange={(next) => switchTo(next)} />}
         {/* The page's one index marquee: sticky under the top bar, and up to the very top while the top bar is away. */}

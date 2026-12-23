@@ -1,6 +1,6 @@
 # Flow: Brokerage rewards (`rewards`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f0` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 First-login reward (₹0 brokerage on 100 orders), Lemonn vs other brokers, and the brokerage waiver — eight versions of the Brokerage page.
 
@@ -14,7 +14,7 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards · 
 | `rewards-01` | Welcome reward (first login) | — | — | Final version (9 Dec): the user\ |
 | `rewards-05` | KYC · Personal details (walkthrough) | [4375:27884]() | — | Where "Redirecting you to KYC" lands: the next KYC screen, Confirm details (Personal details), as a screenshot that scrolls. The walkthrough ends here. |
 | `rewards-06` | Brokerage plan · designs only (share link) | — | — | The brokerage plan on its own, for sharing the designs: the Apple Card folder unwrapping → the plan → Claim now → the success screen, where it stays (the loader fills, nothing opens). Replay and the Savings / Credits switch float beside it (and on a phone). |
-| `rewards-07` | Brokerage credit RTUX | — | — | A user back after a month or more, on Home after the PIN. Home shows for 0.9 s, then this page pushes in from the right. It sells \u20b91,000 free brokerage (25% off every order for a month, already on the account) and shows what\u2019s new since they left, one feature at a time, each a real screen of the app. \u2715 or Esc pushes it back out to Home; Start trading \u2192 F&O home (fno-01); in Brokerage credit RTUX, Claim now \u2192 the coupon in the middle with a tick, \u201cCongratulations!\u201d, then F&O home. Opens on Brokerage credit RTUX (Figma 4559:14882, 4561:21812): the splash, then the offer; every other version is in the setting Welcome back. |
+| `rewards-07` | Brokerage credit RTUX | — | — | A user back after a month or more, on Home after the PIN. Home shows for 0.9 s, then this page pushes in from the right. It sells \u20b91,000 free brokerage (25% off every order for a month, already on the account) and shows what\u2019s new since they left, one feature at a time, each a real screen of the app. \u2715 or Esc pushes it back out to Home; Start trading \u2192 F&O home (fno-01); in Brokerage credit RTUX, Claim now \u2192 the coupon in the middle with a tick, \u201cCongratulations!\u201d, then F&O home. The final version is RTUX \u00b7 Story cards (V14, Figma 4582:25959): the splash, then the offer and three feature stories; the other versions are archived (Show archived versions). |
 | `rewards-02` | Brokerage · rewards page | — | — | The two rewards and the comparison on one page, in eight versions (setting “Version”, also beside the phone): V1 Wallet pass · V2 Balance first · V3 Comparison-led · V4 Receipt · V5 Meter · V6 Stacked passes · V7 Editorial · V8 Toggle. Every version: free orders (88 of 100 left, worth ₹2,000) → brokerage on 100 orders, ₹0 vs ₹2,000 → the waiver (₹9,860 left of ₹10,000, 50% off each order, starts after the free orders); then Recent orders and the terms; dock: See it on an order → rewards-03. |
 | `rewards-03` | Brokerage · order charges (waiver applied) | — | — | See it on an order: a sheet over the page with one order’s charges once the free orders are used — Brokerage ₹20, Brokerage waiver (50%) −₹10, Brokerage you pay ₹10, Taxes & exchange charges ₹8.42, Total ₹18.42 — and the waiver left after it (₹9,850). Got it closes it. |
 
@@ -313,8 +313,8 @@ For a user who returns after 1 to 6 months. After the PIN, Home shows for 0.9 s,
 - **Offer** (`returnOffer`): ₹1,000 free brokerage, used as 25% off brokerage on every order for a month (sample end date).
 - **What's new** (`whatsNew`): signals (fno-39), trade protect (nudges-12), one-line P&L (fno-35), shown as still pictures of
   the real screens (`ScreenShot`). The carousel moves every 4 s, pauses while held, and stops once the user picks a slide.
-- **Settings:** Welcome back (`backVersion`; opens on `v13`; the filter calls `v11` V1, `v12` V2, `v13` Brokerage credit RTUX, `v14` RTUX · Story cards and `v1`–`v10` Earlier 1–10), Replay welcome back (`backReplay`).
-- **Link:** `?exact&present=rewards.backReplay,rewards.backVersion#/rewards-07`
+- **Settings:** Welcome back (`backVersion`; **final: `v14`**, 23 Dec; the other versions are archived, back with Show archived versions or a link's `o=`; the filter calls `v11` V1, `v12` V2, `v13` Brokerage credit RTUX, `v14` RTUX · Story cards and `v1`–`v10` Earlier 1–10), Replay welcome back (`backReplay`).
+- **Link:** `?exact&present=rewards.backReplay#/rewards-07` (the final version, with Restart and Dark mode beside it)
 
 | Version | Idea |
 |---|---|
@@ -330,8 +330,8 @@ For a user who returns after 1 to 6 months. After the PIN, Home shows for 0.9 s,
 | V10 Colourful cards | Figma 5977:3905, then the user's changes (23 Dec): "Welcome back, {name}" and "Exciting offer for you"; the coupon, flat (no shadow), says "You've got ₹1,000 free brokerage credits" and "25% off on Lemonn brokerage using credits". Valid for one month (`returnOffer.till`, the same date as every version). Cards: Option Chain, Zing trades (the live onboarding's line and app screen), Smart Invest. Dock "Claim now". Also different from Figma: 3 dots for 3 cards, own card lines, ✕, grey text in L3 secondary |
 | **V11 Neutral cards (default, the user's pick, 23 Dec)** | V10 with every card the same: surface primary to secondary, the light border (L3 has no "subtle" border) |
 | V12 Since you left (V2 in the filter, 23 Dec) | Figma 5986:1529: dark top, "Welcome back {name}", the flat green coupon ("₹1,000 Free brokerage credits", "For next 30 days", "25% off on brokerage using brokerage credits"), then "Since you left": a 292 × 240 card per feature with a small card that shows its idea (`FeatureCards.tsx`), no phone: trade ideas (entry, target, stop-loss), your rules, the breakeven line; under it three pointers, an icon and a few words, as on the influencer's intro pages (same words for Zing and DASH). The card is as tall as that needs (Figma 240). Different from Figma: 3 dots for 3 cards, ✕ (Figma's SKIP is hidden), "off" for "of", ₹1,000 with its comma, own titles for the cards |
-| V13 Splash, then offer ("Brokerage credit RTUX" in the filter, 23 Dec) | Figma 4559:14882 → 4561:21812. Over Home: a light page (Figma 4582:26436) with the logo, "WELCOME BACK", the full name at 28 and "Unlocking exciting offer just for you.." at 16 (Figma 14), its two dots pulsing (about 5.7 s, or a tap; the logo is one ribbon that slowly winds round into the lemon, then unwraps to the right in one pull while the view moves in a little, `LemonnRibbon.tsx`), which fades into the offer page: "Brokerage offer for you", the green coupon, "Since you left" and three 304 × 304 cards (Figma 292 × 273; bigger and with a soft drop shadow, the user) (`OfferCards.tsx`): Dash AI, Dash Signals, Breakeven Line. Each picture plays from Figma's "Initial state" to its "This state" (4561:22040) in a loop, 8 s a round, while its card is in the middle; the cards move only when the user swipes or taps a dot (plain dots, the current one 24 wide). The page is on surface/default; in light mode its top stays Figma's dark: AI rules, off, switched on one by one (Figma draws them on) → a rule triggered, with Apply SL; an expert's strategy and win rate, tagged Expert backed and Live → its trade on the chart with TP and SL; "Bought at ₹100" → the breakeven line, the charges under it and the net profit over it (Figma leaves this one empty; it is F&O's How breakeven works cut down to one move). Reduced motion shows the second state. Each card stops in the middle with its neighbours showing at the edges. Different from Figma: cards centred (Figma starts them at the left edge), 3 dots, ✕, "off" for "of", ₹1,000 with its comma, green icons in the pointers' grey circles. Claim now plays the brokerage plan's success (Figma 4375:27030): the coupon glides to the middle with a tick, "Congratulations! Your ₹1,000 brokerage credits are active", then "Go to home" opens F&O home (by itself after 4 s). "20% lower losses" and the 82% win rate need a source and a compliance check before they ship |
-| V14 Story cards ("RTUX · Story cards" in the filter, 23 Dec) | Figma 4582:25959. V13's page, splash and Claim now; only the cards differ (`StoryCards.tsx`): no pointers, text 14 and 16 (Figma 12 and 14; the user), Breakeven Line nearly white behind its chart, a tag folded over the top edge (Lemonn exclusive, Trending, New; lime to green, Figma 4582:25638), the name, a line, then a story of five scenes (Dash AI four) in a loop while the card is in the middle: a line of text → the feature at work → a line of text → what it does for you → the result. Dash AI as Figma draws it: smart rules (off, then switched on one by one) → Rule triggered, Apply SL → "+2 Crore". Dash Signals (experts → two signal cards in view: the front one is swiped away and the next, smaller and half under the foot, takes its place → entry, TP & SL → its trade on the chart → every strategy with its win rate) and Breakeven Line (charges → the line → net profit → the price climbs over it → real profit) are written to match; Figma has none. Different from Figma: three different rules, no "monitors your trades" scene, 304 × 292, a deeper lime in the breakeven icon, the money picture is a still. Reduced motion shows the scene before the result, finished |
+| V13 Splash, then offer ("Brokerage credit RTUX" in the filter, 23 Dec) | Figma 4559:14882 → 4561:21812. Over Home: a light page (Figma 4582:26436) with the logo, "WELCOME BACK", the full name at 28 and "Unlocking exciting offer just for you.." at 16 (Figma 14), its two dots pulsing and the two stars fading in and out in turn (about 5.7 s, or a tap; the logo is one ribbon that slowly winds round into the lemon, then unwraps to the right in one pull while the view moves in a little, `LemonnRibbon.tsx`), which fades into the offer page: "Brokerage offer for you", the green coupon, "Since you left" and three 304 × 304 cards (Figma 292 × 273; bigger and with a soft drop shadow, the user) (`OfferCards.tsx`): Dash AI, Dash Signals, Breakeven Line. Each picture plays from Figma's "Initial state" to its "This state" (4561:22040) in a loop, 8 s a round, while its card is in the middle; the cards move only when the user swipes or taps a dot (plain dots, the current one 24 wide). The page is on surface/default; in light mode its top stays Figma's dark: AI rules, off, switched on one by one (Figma draws them on) → a rule triggered, with Apply SL; an expert's strategy and win rate, tagged Expert backed and Live → its trade on the chart with TP and SL; "Bought at ₹100" → the breakeven line, the charges under it and the net profit over it (Figma leaves this one empty; it is F&O's How breakeven works cut down to one move). Reduced motion shows the second state. Each card stops in the middle with its neighbours showing at the edges. Different from Figma: cards centred (Figma starts them at the left edge), 3 dots, ✕, "off" for "of", ₹1,000 with its comma, green icons in the pointers' grey circles. Claim now plays the brokerage plan's success (Figma 4375:27030): the coupon glides to the middle with a tick, "Congratulations! Your ₹1,000 brokerage credits are active", then "Go to home" opens F&O home (by itself after 4 s). "20% lower losses" and the 82% win rate need a source and a compliance check before they ship |
+| V14 Story cards ("RTUX · Story cards" in the filter, 23 Dec) | Figma 4582:25959. V13's page, splash and Claim now; only the cards differ (`StoryCards.tsx`): no pointers, text 14 and 16 (Figma 12 and 14; the user), Breakeven Line nearly white behind its chart, a tag folded over the top edge (Lemonn exclusive, Trending, New; green 300 to 500, in dark 500 to 800), the name, a line, then a story of five scenes (Dash AI four) in a loop while the card is in the middle: a line of text → the feature at work → a line of text → what it does for you → the result. Dash AI as Figma draws it: smart rules (off, then switched on one by one) → Rule triggered, Apply SL (Dash's logo still, only the card moves) → "+2 Crore". Dash Signals (experts → two signal cards in view: the front one is swiped away and the next, smaller and half under the foot, takes its place → entry, TP & SL → its trade on a chart that moves like a live one, `LiveCandles.tsx` → "Trade with different signals as per their win rate") and Breakeven Line (charges → the line → net profit → the price climbs over it → real profit) are written to match; Figma has none. Different from Figma: three different rules, no "monitors your trades" scene, 304 × 292 and 16 apart, Dash's logo on Dash Signals too, a fainter lime at the cards' foot, in dark the brokerage plan's grey panel with its curved foot behind the coupon, the money picture is a still. Reduced motion shows the scene before the result, finished |
 
 ### Rules
 
@@ -5810,19 +5810,15 @@ K��l��9́&t"�z�D'JъZ��ͨC ;
 ### `src/flows/rewards/assets/since/icon-breakeven.svg`
 
 ```tsx
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="Frame">
-<g id="Union">
-<use xlink:href="#stroke0_0_5" fill="#0F9958" style="fill:#0F9958;fill:color(display-p3 0.0588 0.6000 0.3451);fill-opacity:1;"/>
-<use xlink:href="#stroke0_0_5" fill="url(#paint0_linear_0_5)"/>
-</g>
+<path id="Union" d="M10.1025 1.66626C10.3587 1.66629 10.5832 1.76223 10.7754 1.95435L15.166 6.35571C15.3582 6.5479 15.4517 6.77568 15.4453 7.03833C15.4389 7.30076 15.3394 7.5279 15.1475 7.71997C14.9553 7.89934 14.7309 7.99286 14.4746 7.99927C14.2184 8.00567 13.9939 7.91215 13.8018 7.71997L11.0635 4.98169V11.9221H11.9209C12.4514 11.9221 12.8816 12.3516 12.8818 12.8821C12.8818 13.4128 12.4516 13.843 11.9209 13.843H11.0635V17.3625C11.0635 17.6251 10.9709 17.853 10.7852 18.0452C10.5994 18.2373 10.3715 18.3299 10.1025 18.3235C9.83348 18.3171 9.6057 18.2245 9.41992 18.0452C9.23415 17.8658 9.1416 17.638 9.1416 17.3625V13.843H8.07715C7.54666 13.8428 7.11719 13.4126 7.11719 12.8821C7.11744 12.3518 7.54682 11.9224 8.07715 11.9221H9.1416V4.98169L6.40332 7.71997C6.2112 7.91209 5.98661 8.0056 5.73047 7.99927C5.47422 7.99286 5.2498 7.89934 5.05762 7.71997C4.85919 7.52788 4.75646 7.30081 4.75 7.03833C4.7436 6.77575 4.83624 6.54787 5.02832 6.35571L9.42969 1.95435C9.62183 1.76228 9.84637 1.66626 10.1025 1.66626ZM5.19531 11.9221C5.72583 11.9222 6.15599 12.3516 6.15625 12.8821C6.15625 13.4128 5.72599 13.843 5.19531 13.843H1.35156C0.820858 13.843 0.390625 13.4128 0.390625 12.8821C0.390883 12.3516 0.821017 11.9221 1.35156 11.9221H5.19531ZM18.6484 11.9221C19.179 11.9221 19.6091 12.3516 19.6094 12.8821C19.6094 13.4128 19.1791 13.843 18.6484 13.843H14.8047C14.2741 13.8429 13.8438 13.4127 13.8438 12.8821C13.844 12.3517 14.2742 11.9222 14.8047 11.9221H18.6484Z" fill="url(#paint0_linear_0_5)"/>
 </g>
 <defs>
-<linearGradient id="paint0_linear_0_5" x1="10" y1="2.49961" x2="10" y2="19.1571" gradientUnits="userSpaceOnUse">
-<stop stop-color="#D4ED83" style="stop-color:#D4ED83;stop-color:color(display-p3 0.8314 0.9294 0.5137);stop-opacity:1;"/>
-<stop offset="1" stop-color="#94C00C" style="stop-color:#94C00C;stop-color:color(display-p3 0.5804 0.7529 0.0471);stop-opacity:1;"/>
+<linearGradient id="paint0_linear_0_5" x1="10" y1="-6.99976" x2="10" y2="21.5002" gradientUnits="userSpaceOnUse">
+<stop stop-color="#B1E50E" style="stop-color:#B1E50E;stop-color:color(display-p3 0.6941 0.8980 0.0549);stop-opacity:1;"/>
+<stop offset="1" stop-color="#0C7A46" style="stop-color:#0C7A46;stop-color:color(display-p3 0.0471 0.4784 0.2745);stop-opacity:1;"/>
 </linearGradient>
-<path id="stroke0_0_5" d="M10.1025 1.66626C10.3587 1.66629 10.5832 1.76223 10.7754 1.95435L15.166 6.35571C15.3582 6.5479 15.4517 6.77568 15.4453 7.03833C15.4389 7.30076 15.3394 7.5279 15.1475 7.71997C14.9553 7.89934 14.7309 7.99286 14.4746 7.99927C14.2184 8.00567 13.9939 7.91215 13.8018 7.71997L11.0635 4.98169V11.9221H11.9209C12.4514 11.9221 12.8816 12.3516 12.8818 12.8821C12.8818 13.4128 12.4516 13.843 11.9209 13.843H11.0635V17.3625C11.0635 17.6251 10.9709 17.853 10.7852 18.0452C10.5994 18.2373 10.3715 18.3299 10.1025 18.3235C9.83348 18.3171 9.6057 18.2245 9.41992 18.0452C9.23415 17.8658 9.1416 17.638 9.1416 17.3625V13.843H8.07715C7.54666 13.8428 7.11719 13.4126 7.11719 12.8821C7.11744 12.3518 7.54682 11.9224 8.07715 11.9221H9.1416V4.98169L6.40332 7.71997C6.2112 7.91209 5.98661 8.0056 5.73047 7.99927C5.47422 7.99286 5.2498 7.89934 5.05762 7.71997C4.85919 7.52788 4.75646 7.30081 4.75 7.03833C4.7436 6.77575 4.83624 6.54787 5.02832 6.35571L9.42969 1.95435C9.62183 1.76228 9.84637 1.66626 10.1025 1.66626ZM5.19531 11.9221C5.72583 11.9222 6.15599 12.3516 6.15625 12.8821C6.15625 13.4128 5.72599 13.843 5.19531 13.843H1.35156C0.820858 13.843 0.390625 13.4128 0.390625 12.8821C0.390883 12.3516 0.821017 11.9221 1.35156 11.9221H5.19531ZM18.6484 11.9221C19.179 11.9221 19.6091 12.3516 19.6094 12.8821C19.6094 13.4128 19.1791 13.843 18.6484 13.843H14.8047C14.2741 13.8429 13.8438 13.4127 13.8438 12.8821C13.844 12.3517 14.2742 11.9222 14.8047 11.9221H18.6484Z"/>
 </defs>
 </svg>
 ```
@@ -5973,11 +5969,33 @@ jۇ��h�g��=׮���'��&�ҵ��S'3G��k&K� j:7�>T
 </svg>
 ```
 
+### `src/flows/rewards/assets/story/tag-dark.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="100" height="22" viewBox="0 0 100 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="Rectangle 240662901" d="M0 0H100C96.6863 0 94 2.68629 94 6V12V14C94 18.4183 90.4183 22 86 22H14C9.58172 22 6 18.4183 6 14V12V6C6 2.68629 3.31371 0 0 0Z" fill="url(#paint0_linear_0_53)"/>
+<defs>
+<linearGradient id="paint0_linear_0_53" x1="50" y1="0" x2="50" y2="24" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0F9958"/>
+<stop offset="1" stop-color="#063D23"/>
+</linearGradient>
+</defs>
+</svg>
+```
+
+### `src/flows/rewards/assets/story/tag-fold-dark.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="115" height="3.99317" viewBox="0 0 115 3.99317" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="Rectangle 240662903" d="M6.99974 5.7444e-06L107 0C111.844 0.0418469 113.766 2.02132 115 3.99317H0C1.15161 0.839474 2.60929 0.00018444 6.99974 5.7444e-06Z" fill="#0F9958"/>
+</svg>
+```
+
 ### `src/flows/rewards/assets/story/tag-fold.svg`
 
 ```tsx
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="115" height="3.99317" viewBox="0 0 115 3.99317" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path id="Rectangle 240662903" d="M6.99974 5.7444e-06L107 0C111.844 0.0418469 113.766 2.02132 115 3.99317H0C1.15161 0.839474 2.60929 0.00018444 6.99974 5.7444e-06Z" fill="#E3F2B4" style="fill:#E3F2B4;fill:color(display-p3 0.8902 0.9490 0.7059);fill-opacity:1;"/>
+<path id="Rectangle 240662903" d="M6.99974 5.7444e-06L107 0C111.844 0.0418469 113.766 2.02132 115 3.99317H0C1.15161 0.839474 2.60929 0.00018444 6.99974 5.7444e-06Z" fill="#5EC092"/>
 </svg>
 ```
 
@@ -5987,9 +6005,9 @@ jۇ��h�g��=׮���'��&�ҵ��S'3G��k&K� j:7�>T
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="100" height="22" viewBox="0 0 100 22" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path id="Rectangle 240662901" d="M0 0H100C96.6863 0 94 2.68629 94 6V12V14C94 18.4183 90.4183 22 86 22H14C9.58172 22 6 18.4183 6 14V12V6C6 2.68629 3.31371 0 0 0Z" fill="url(#paint0_linear_0_53)"/>
 <defs>
-<linearGradient id="paint0_linear_0_53" x1="50" y1="-3.5" x2="50" y2="17.5" gradientUnits="userSpaceOnUse">
-<stop stop-color="#E3F2B4" style="stop-color:#E3F2B4;stop-color:color(display-p3 0.8902 0.9490 0.7059);stop-opacity:1;"/>
-<stop offset="1" stop-color="#37AD75" style="stop-color:#37AD75;stop-color:color(display-p3 0.2157 0.6784 0.4588);stop-opacity:1;"/>
+<linearGradient id="paint0_linear_0_53" x1="50" y1="0" x2="50" y2="24" gradientUnits="userSpaceOnUse">
+<stop stop-color="#5EC092"/>
+<stop offset="1" stop-color="#0F9958"/>
 </linearGradient>
 </defs>
 </svg>
@@ -6350,7 +6368,7 @@ export function RestartPill({ onRestart }: { onRestart: () => void }) {
   "back.story.signals.ready": "Every trade comes ready with",
   "back.story.signals.ready.key": "ENTRY, TP & SL",
   "back.story.signals.trade": "Place it in one tap",
-  "back.story.signals.end.1": "Trade different strategies",
+  "back.story.signals.end.1": "Trade with different signals",
   "back.story.signals.end.key": "as per their win rate",
   "back.story.breakeven.tag": "NEW",
   "back.story.breakeven.intro": "Every trade you take has",
@@ -6644,7 +6662,7 @@ function WelcomePage({ go, alone = false }: { go: Go; alone?: boolean }) {
   return <MyDesigns key={`${reward}-${replay}-${credits}-${gift}-${final}`} design="v3" reward={reward} v3Envelope="folder" credits={credits} gift={gift} final={final} onClose={() => go('rewards-02')} onStart={alone ? () => {} : () => go('rewards-05')} />
 }
 
-const BACK = { id: 'backVersion', default: 'v13' } // the one in play (23 Dec)
+const BACK = { id: 'backVersion', default: 'v14' } // final (the user, 23 Dec); the others are archived
 const BACK_REPLAY = { id: 'backReplay', default: '0' }
 // The three in play first; the values stay as they were, so older links still open the same page.
 const BACK_VERSIONS = [
@@ -6686,7 +6704,7 @@ export const rewards: Flow = {
   options: [
     { id: BACK_REPLAY.id, label: 'Replay welcome back', group: 'Welcome back', picker: 'replay', values: [], default: BACK_REPLAY.default }, // beside the phone, the preview's own Restart does this
     // 22 Dec: thirteen ways to welcome back a user who returns after a month or more: the offer, and what's new since.
-    { id: BACK.id, label: 'Welcome back', group: 'Welcome back', values: BACK_VERSIONS, picker: 'dropdown', default: BACK.default, floatOn: ['rewards-07'],
+    { id: BACK.id, label: 'Welcome back', group: 'Welcome back', archived: true, values: BACK_VERSIONS, picker: 'dropdown', default: BACK.default, floatOn: ['rewards-07'],
       quickSwitch: { on: ['rewards-07'], values: BACK_VERSIONS, spot: { side: 'right', y: 0.835 } } },
     { id: REPLAY.id, label: 'Replay welcome', group: 'Welcome reward', picker: 'replay', values: [], default: REPLAY.default, floatOn: ['rewards-01', 'rewards-06'],
       // On a phone: a floating Replay button on the welcome (the CEO link presents it, 9 Dec).
@@ -6776,7 +6794,7 @@ export const rewards: Flow = {
     { id: 'rewards-01', name: 'Welcome reward (first login)', figma: '', badge: 'new', note: 'Final version (9 Dec): the user\'s design V3 with the Apple Card folder, for the reward given (setting Reward: ₹0 brokerage · Brokerage credits; on a phone a floating switch, plus Replay). The closed folder rises in with "Unwrapping best brokerage offer for you…" under it, waits ~2 s, opens; the ticket (showing ₹20) comes out to its place, the page comes in, ₹20 is struck and the new price lands. Claim now → the success screen (Figma 4375:27030): the ticket shrinks to the middle with a tick, "Brokerage Plan is active", "Redirecting you to KYC" with a 4 s loader → KYC (kyc-01). See README, My designs.', enter: 'fade', render: (go) => <WelcomePage go={go} /> },
     { id: 'rewards-05', name: 'KYC · Personal details (walkthrough)', figma: '4375:27884', badge: 'new', note: 'Where "Redirecting you to KYC" lands: the next KYC screen, Confirm details (Personal details), as a screenshot that scrolls. The walkthrough ends here.', render: () => <KycPersonal /> },
     { id: 'rewards-06', stateOf: 'rewards-01', name: 'Brokerage plan · designs only (share link)', figma: '', badge: 'new', note: 'The brokerage plan on its own, for sharing the designs: the Apple Card folder unwrapping → the plan → Claim now → the success screen, where it stays (the loader fills, nothing opens). Replay and the Savings / Credits switch float beside it (and on a phone).', render: (go) => <WelcomePage go={go} alone /> },
-    { id: 'rewards-07', name: 'Brokerage credit RTUX', figma: '', over: 'stocks-01', badge: 'new', badgeNote: 'Not in Figma: offer + what\u2019s new for a returning user (22 Dec)', note: 'A user back after a month or more, on Home after the PIN. Home shows for 0.9 s, then this page pushes in from the right. It sells \u20b91,000 free brokerage (25% off every order for a month, already on the account) and shows what\u2019s new since they left, one feature at a time, each a real screen of the app. \u2715 or Esc pushes it back out to Home; Start trading \u2192 F&O home (fno-01); in Brokerage credit RTUX, Claim now \u2192 the coupon in the middle with a tick, \u201cCongratulations!\u201d, then F&O home. Opens on Brokerage credit RTUX (Figma 4559:14882, 4561:21812): the splash, then the offer; every other version is in the setting Welcome back.', render: (go) => <WelcomeBackPage go={go} /> },
+    { id: 'rewards-07', name: 'Brokerage credit RTUX', figma: '', over: 'stocks-01', badge: 'new', badgeNote: 'Not in Figma: offer + what\u2019s new for a returning user (22 Dec)', note: 'A user back after a month or more, on Home after the PIN. Home shows for 0.9 s, then this page pushes in from the right. It sells \u20b91,000 free brokerage (25% off every order for a month, already on the account) and shows what\u2019s new since they left, one feature at a time, each a real screen of the app. \u2715 or Esc pushes it back out to Home; Start trading \u2192 F&O home (fno-01); in Brokerage credit RTUX, Claim now \u2192 the coupon in the middle with a tick, \u201cCongratulations!\u201d, then F&O home. The final version is RTUX \u00b7 Story cards (V14, Figma 4582:25959): the splash, then the offer and three feature stories; the other versions are archived (Show archived versions).', render: (go) => <WelcomeBackPage go={go} /> },
     { id: 'rewards-02', name: 'Brokerage · rewards page', figma: '', badge: 'new', note: 'The two rewards and the comparison on one page, in eight versions (setting “Version”, also beside the phone): V1 Wallet pass · V2 Balance first · V3 Comparison-led · V4 Receipt · V5 Meter · V6 Stacked passes · V7 Editorial · V8 Toggle. Every version: free orders (88 of 100 left, worth ₹2,000) → brokerage on 100 orders, ₹0 vs ₹2,000 → the waiver (₹9,860 left of ₹10,000, 50% off each order, starts after the free orders); then Recent orders and the terms; dock: See it on an order → rewards-03.', render: (go) => <BrokeragePage go={go} /> },
     { id: 'rewards-03', stateOf: 'rewards-02', name: 'Brokerage · order charges (waiver applied)', figma: '', badge: 'new', note: 'See it on an order: a sheet over the page with one order’s charges once the free orders are used — Brokerage ₹20, Brokerage waiver (50%) −₹10, Brokerage you pay ₹10, Taxes & exchange charges ₹8.42, Total ₹18.42 — and the waiver left after it (₹9,850). Got it closes it.', render: (go) => <BrokeragePage go={go} orderOpen /> },
   ],
@@ -8737,6 +8755,73 @@ export function LemonnRibbon({ className }: { className?: string }) {
       {layer(false)}
       {LEAVES.map((d) => <path key={d} className={styles.leaf} d={d} />)}
     </svg>
+  )
+}
+```
+
+### `src/flows/rewards/screens/LiveCandles.tsx`
+
+```tsx
+// The chart behind "Place it in one tap" (StoryCards), moving like a live market: candles slide left while the newest one
+// is still forming, and a dot rides the price. A made-up run, the same every time: it hovers at the
+// suggested entry, and climbs once Trade is tapped.
+import { useEffect, useState } from 'react'
+import offer from './OfferCards.module.css'
+import styles from './StoryCards.module.css'
+
+/** Where each candle closes, in the picture's units (down is more; the entry line is at 103). It opens where the last one closed. */
+const CLOSES = [133, 137, 131, 134, 124, 118, 121, 109, 100, 106, 98, 108, 118, 112, 104, 108, 101, 106, 99, 93, 96, 88, 91, 85, 81, 84, 79, 82]
+/** Candles already there when the chart comes in. */
+const PAST = 13
+const CANDLE_MS = 600
+const GAP = 8.6 // between candles
+const NOW_X = 118 // where a new candle starts
+
+/** The price `ms` into the run: on its way to the candle's close, wavering less as it gets there. */
+function at(ms: number) {
+  const slot = Math.min(PAST + ms / CANDLE_MS, CLOSES.length - 0.01)
+  const index = Math.floor(slot)
+  const part = slot - index
+  const open = CLOSES[index - 1]
+  return { slot, index, part, y: open + (CLOSES[index] - open) * part + Math.sin(part * Math.PI * 4) * 4 * (1 - part) }
+}
+
+export function LiveCandles({ playing }: { playing: boolean }) {
+  const [ms, setMs] = useState(0)
+  useEffect(() => {
+    if (!playing) { setMs(0); return }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setMs(3000); return }
+    let frame = 0
+    const start = performance.now()
+    const tick = (now: number) => { setMs(Math.max(0, now - start)); frame = requestAnimationFrame(tick) }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [playing])
+
+  const { slot, index, part, y } = at(ms)
+  return (
+    <>
+      <svg className={offer.candles} viewBox="0 0 284 157" fill="none">
+        {CLOSES.slice(0, index + 1).map((end, i) => {
+          const x = NOW_X - (slot - i) * GAP
+          if (i === 0 || x < 0) return null
+          const open = CLOSES[i - 1]
+          const close = i === index ? y : end
+          const grown = i === index ? part : 1
+          const top = Math.min(open, close)
+          const bottom = Math.max(open, close)
+          return (
+            <g key={i} data-way={close <= open ? 'up' : 'down'} opacity={Math.min(1, x / 16)}>
+              <path d={`M${x + 1.9} ${top - (3 + (i % 3) * 3) * grown}V${bottom + (3 + ((i + 1) % 3) * 3) * grown}`} />
+              <rect x={x} y={top} width="3.75" height={Math.max(1.2, bottom - top)} />
+            </g>
+          )
+        })}
+      </svg>
+      <svg className={styles.priceNow} viewBox="0 0 284 157" fill="none">
+        <circle cx="125" cy={y} r="3" /><circle cx="125" cy={y} r="3" />
+      </svg>
+    </>
   )
 }
 ```
@@ -11790,18 +11875,20 @@ function SignalsArt() {
   return <><SignalChart /><SignalStrategy /></>
 }
 
-/** The expert's trade on the chart, with target and stop loss set. */
-export function SignalChart() {
+/** The expert's trade on the chart, with target and stop loss set. `candles`: other candles than Figma's. */
+export function SignalChart({ candles }: { candles?: ReactElement }) {
   const { trade } = offerSamples
   return (
     <div className={styles.chart}>
-      <svg className={styles.candles} viewBox="0 0 284 157" fill="none">
-        <g transform="translate(6 88)">
-          {CANDLES.map(([x, top, height, wickTop, wickBottom, way]) => (
-            <g key={x} data-way={way}><path d={`M${x + 1.9} ${wickTop}V${wickBottom}`} /><rect x={x} y={top} width="3.75" height={height} /></g>
-          ))}
-        </g>
-      </svg>
+      {candles ?? (
+        <svg className={styles.candles} viewBox="0 0 284 157" fill="none">
+          <g transform="translate(6 88)">
+            {CANDLES.map(([x, top, height, wickTop, wickBottom, way]) => (
+              <g key={x} data-way={way}><path d={`M${x + 1.9} ${wickTop}V${wickBottom}`} /><rect x={x} y={top} width="3.75" height={height} /></g>
+            ))}
+          </g>
+        </svg>
+      )}
       <svg className={styles.levels} viewBox="0 0 284 157" fill="none">
         <path data-level="entry" d="M-6 103H290" />
         <g data-level="target"><path d="M205 103V67" /><path d="M205 67H290" /></g>
@@ -11917,19 +12004,23 @@ export function OfferCard({ id, on }: { id: OfferCardId; on: boolean }) {
    "Figma" are its pixels. A scene comes in by transitions once it has data-on, and leaves by fading as a whole. */
 .card { position: relative; isolation: isolate; height: 292px; /* 12 less than the pointers' card: less room under the line (the user, 23 Dec) */ }
 
-/* ---- The tag folded over the card's top edge: Figma's two shapes, their middle stretched to fit the words ---- */
+/* ---- The tag folded over the card's top edge: Figma's two shapes, their middle stretched to fit the words.
+   Both are coloured green 300 to 500, and 500 to 800 in dark (the user, 23 Dec) ---- */
 .tag { position: absolute; top: -2px; left: 50%; box-sizing: border-box; min-width: 100px; height: 22px; /* Figma */ padding-inline: var(--l3-spacing-16); translate: -50% 0; isolation: isolate; }
 .tag::before, .tag::after { content: ''; position: absolute; z-index: -1; border: 0 solid transparent; }
 .tag::before { inset: 0 -7.5px auto; height: 4px; border-image: url('../assets/story/tag-fold.svg') 0 10 fill / 0 10px stretch; clip-path: inset(0 0 2px); } /* Figma: 115 behind 100 */
 .tag::after { inset: 0; border-image: url('../assets/story/tag.svg') 0 16 fill / 0 16px stretch; }
+:global([data-mode='dark']) .tag::before { border-image-source: url('../assets/story/tag-fold-dark.svg'); }
+:global([data-mode='dark']) .tag::after { border-image-source: url('../assets/story/tag-dark.svg'); }
 .tag span { display: block; padding-top: var(--l3-spacing-02); /* centred by eye (the user, 23 Dec) */ color: var(--l3-static-white); font: var(--l3-text-label-10); line-height: 20px; letter-spacing: 2px; /* Figma */ text-indent: 2px; text-align: center; white-space: nowrap; }
 
 .stage {
+  --foot: color-mix(in srgb, var(--l3-surface-accent-brand-light) 35%, var(--l3-surface-primary)); /* Figma's lime, a third as strong: it took too much attention (the user, 23 Dec) */
   position: relative;
   height: 100%;
   overflow: hidden;
   border-radius: var(--l3-radius-12);
-  background: linear-gradient(transparent 50%, var(--l3-surface-accent-brand-light)) bottom / 100% 79px no-repeat, linear-gradient(var(--l3-surface-primary), var(--l3-surface-accent-brand-light) 187%) bottom / 100% 180px no-repeat; /* Figma's stops */
+  background: linear-gradient(transparent 50%, var(--foot)) bottom / 100% 79px no-repeat, linear-gradient(var(--l3-surface-primary), var(--foot) 187%) bottom / 100% 180px no-repeat; /* Figma's stops */
 }
 .stage h3 {
   position: relative;
@@ -11941,11 +12032,8 @@ export function OfferCard({ id, on }: { id: OfferCardId; on: boolean }) {
   padding: var(--l3-spacing-32) 0 var(--l3-spacing-16);
   font: var(--l3-text-heading-16);
 }
+.card:not([data-story='breakeven']) h3 > :first-child { translate: 0 calc(-1 * var(--l3-spacing-02) / 0.68); } /* Dash's logo 2 up, centred by eye (the user, 23 Dec); its own zoom is 0.68 */
 .stage h3::after { content: ''; position: absolute; inset: auto var(--l3-spacing-12) 0; height: 1px; background: linear-gradient(90deg, transparent, var(--l3-border-intense), transparent); }
-
-/* The name's icon in a deeper lime than Figma's 200 to 600, so its lines read on white (the user, 23 Dec). */
-.breakevenIcon { width: var(--l3-size-20); height: var(--l3-size-20); background: linear-gradient(var(--l3-base-hue-brand-lemonn-500), var(--l3-base-hue-brand-lemonn-800)); mask: url('../assets/since/icon-breakeven.svg') center / contain no-repeat; }
-:global([data-mode='dark']) .breakevenIcon { background: linear-gradient(var(--l3-base-hue-brand-lemonn-300), var(--l3-base-hue-brand-lemonn-600)); }
 
 /* ---- Scenes: all in the same place, one shown ---- */
 .scenes { position: absolute; inset: 72px 0 0; text-align: center; font: var(--l3-text-label-14); /* Figma 12; bigger (the user, 23 Dec), and the word below it 16 for 14 */ }
@@ -11975,6 +12063,11 @@ export function OfferCard({ id, on }: { id: OfferCardId; on: boolean }) {
 .picture { translate: 0 calc(-1 * var(--lift)); text-align: left; }
 .alert { --top: 28px; --lift: 22px; }
 .alert .heading { font: var(--l3-text-label-16); }
+/* Dash's logo is a still here: it's in place from the start and stays put, only the rule card moves (the user, 23 Dec).
+   As the scene drifts up on its way out, the logo drifts down by the same, so it just fades. */
+.alert.alert [data-art='dash'] > :first-child { opacity: 1; translate: 0 var(--l3-spacing-12); transition: translate 300ms ease-in; }
+[data-on] .alert.alert [data-art='dash'] > :first-child { translate: 0 0; transition: none; }
+.alert.alert [data-art='dash'] > :first-child * { animation: none; }
 .trade { --top: 30px; --lift: 30px; }
 .breakeven { --top: 26px; --lift: 24px; }
 .bought { --top: 34px; --lift: 36px; } /* nothing above the line yet */
@@ -11985,25 +12078,27 @@ export function OfferCard({ id, on }: { id: OfferCardId; on: boolean }) {
 .signalTags { padding: var(--l3-spacing-08) 0 var(--l3-spacing-10); }
 .signalTags > span { position: static; }
 .deck { position: relative; text-align: left; }
-.signals::after { content: ''; position: absolute; z-index: 1; inset: auto calc(-1 * var(--l3-spacing-12)) 0; height: 48px; background: linear-gradient(transparent, var(--l3-surface-accent-brand-light) 92%); }
+.signals::after { content: ''; position: absolute; z-index: 1; inset: auto calc(-1 * var(--l3-spacing-12)) 0; height: 48px; background: linear-gradient(transparent, var(--foot) 92%); }
 .signal { position: absolute; inset: 0 0 auto; transform-origin: 50% 0; transition: translate 700ms var(--ease), scale 700ms var(--ease), rotate 700ms var(--ease), opacity 400ms ease; }
 .signal[data-place='gone'] { translate: -110% 0; rotate: -5deg; opacity: 0; }
 .signal[data-place='next'] { translate: 0 92px; /* the card's 84 and 8 */ scale: 0.88; }
 .signal[data-place='waiting'] { translate: 0 var(--l3-size-128); scale: 0.8; opacity: 0; }
 
-.rates { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--l3-spacing-06); margin: 0; padding: var(--l3-spacing-04) var(--l3-spacing-16) 0; list-style: none; }
-.rates li { display: flex; gap: var(--l3-spacing-04); padding: var(--l3-spacing-06) var(--l3-spacing-10); border: 1px solid color-mix(in srgb, var(--up) 40%, transparent); border-radius: var(--l3-radius-full); background: var(--l3-surface-primary); font: var(--l3-text-label-12); white-space: nowrap; opacity: 0; translate: 0 var(--l3-spacing-10); transition: opacity 0s 300ms, translate 0s 300ms; }
-.rates b { color: var(--up); font-weight: inherit; }
-[data-on] .rates li { opacity: 1; translate: 0 0; transition: opacity 400ms ease, translate 700ms var(--ease); transition-delay: calc(1000ms + var(--i) * 150ms); }
+/* The chart of its trade, live: a dot on the price. It comes and goes with the candles. */
+.priceNow { transition: opacity 300ms ease 500ms; }
+.priceNow circle { fill: var(--up); }
+.priceNow circle:first-child { transform-box: fill-box; transform-origin: center; animation: ring 1400ms ease-out infinite; }
+[data-step='1'] > * > .priceNow { opacity: 0; }
+@keyframes ring { from { scale: 1; opacity: 0.5; } to { scale: 3; opacity: 0; } }
 
 /* ---- Breakeven Line: its chart has colours of its own, so the card is nearly white and the profit is a light tint ---- */
-.card[data-story='breakeven'] .stage { background: linear-gradient(var(--l3-surface-primary), color-mix(in srgb, var(--l3-surface-accent-brand-light) 45%, var(--l3-surface-primary))) bottom / 100% 180px no-repeat; }
+.card[data-story='breakeven'] .stage { background: linear-gradient(var(--l3-surface-primary), var(--foot)) bottom / 100% 180px no-repeat; }
 .card[data-story='breakeven'] rect[fill='url(#offer-profit)'] { fill-opacity: 0.5; }
 
 /* ---- Smart rules: three rows, the last one going under the card's foot (Figma) ---- */
 .rules { position: absolute; inset: auto var(--l3-spacing-20) var(--l3-spacing-12); display: flex; flex-direction: column; gap: var(--l3-spacing-08); }
 .rules .heading { position: static; padding-bottom: var(--l3-spacing-04); }
-.rules::after { content: ''; position: absolute; inset: auto calc(-1 * var(--l3-spacing-20)) calc(-1 * var(--l3-spacing-12)); height: 64px; background: linear-gradient(transparent, var(--l3-surface-accent-brand-light) 92%); }
+.rules::after { content: ''; position: absolute; inset: auto calc(-1 * var(--l3-spacing-20)) calc(-1 * var(--l3-spacing-12)); height: 64px; background: linear-gradient(transparent, var(--foot) 92%); }
 .rule {
   display: flex;
   align-items: center;
@@ -12046,6 +12141,7 @@ import lemon from '../assets/since/lemon.png'
 import money from '../assets/story/money.png'
 import sparkles from '../assets/story/sparkles.svg'
 import { BreakevenArt, DashAlert, NAME_ICON, SignalChart, SignalTags, StrategyCard } from './OfferCards'
+import { LiveCandles } from './LiveCandles'
 import offer from './OfferCards.module.css'
 import styles from './StoryCards.module.css'
 
@@ -12068,23 +12164,23 @@ const says = (text: string, key: string): Scene => ({
   show: () => <div className={styles.says}><p><Words text={text} /></p><p className={styles.key}><Words text={key} from={text.split(' ').length + 1} /></p></div>,
 })
 /** The result the story ends on. */
-const ends = (before: string, key: string, after: string, icon?: string): Scene => ({
+const ends = (before: string, key: string, after?: string, icon?: string): Scene => ({
   ms: 3600,
   show: () => (
     <div className={styles.ends}>
       <p className={styles.before}><Words text={before} /><img className={styles.sparkles} src={sparkles} alt="" /></p>
       <p className={styles.result}>{icon && <img src={icon} alt="" />}{key}</p>
-      <p><Words text={after} from={9} /></p>
+      {after && <p><Words text={after} from={9} /></p>}
     </div>
   ),
 })
 /** A heading over one of the cards' pictures. `art` and its steps are OfferCards'. */
-const plays = (scene: { ms: number; steps: number[]; from?: number }, heading: string, art: OfferCardId, picture: ReactElement, place: string): Scene => ({
+const plays = (scene: { ms: number; steps: number[]; from?: number }, heading: string, art: OfferCardId, picture: ReactElement | ((step: number) => ReactElement), place: string): Scene => ({
   ...scene,
   show: (step) => (
     <div className={place}>
       <p className={styles.heading}><Words text={heading} /></p>
-      <div className={`${offer.art} ${styles.picture}`} data-art={art} data-step={step}>{picture}</div>
+      <div className={`${offer.art} ${styles.picture}`} data-art={art} data-step={step}>{typeof picture === 'function' ? picture(step) : picture}</div>
     </div>
   ),
 })
@@ -12128,7 +12224,7 @@ const signalDeck: Scene = {
         <div className={styles.deck}>
           {DECK.map((s, i) => (
             <div key={i} className={styles.signal} data-place={i < front ? 'gone' : i === front ? 'front' : i === front + 1 ? 'next' : 'waiting'}>
-              <StrategyCard strategy={s} avatar={s === strategy ? <Avatar src={lemon} size={32} /> : <Avatar initials={s.name.split(' ').map((w) => w[0]).join('')} size={32} />} />
+              <StrategyCard strategy={s} avatar={<Avatar src={lemon} size={32} />} />
             </div>
           ))}
         </div>
@@ -12136,20 +12232,6 @@ const signalDeck: Scene = {
     )
   },
 }
-/** The signals' ending: every strategy with its own win rate. */
-const strategiesEnd: Scene = {
-  ms: 4200,
-  show: () => (
-    <div className={styles.ends}>
-      <p className={styles.before}><Words text={t('back.story.signals.end.1')} /><img className={styles.sparkles} src={sparkles} alt="" /></p>
-      <p className={styles.result}>{t('back.story.signals.end.key')}</p>
-      <ul className={styles.rates}>
-        {STRATEGIES.map((s, i) => <li key={s.name} style={{ '--i': i } as CSSProperties}>{s.name}<b>{s.winRate}%</b></li>)}
-      </ul>
-    </div>
-  ),
-}
-
 const STORIES: Record<OfferCardId, Scene[]> = {
   dash: [
     says(t('back.story.dash.intro'), t('back.story.dash.intro.key')),
@@ -12161,15 +12243,15 @@ const STORIES: Record<OfferCardId, Scene[]> = {
     says(t('back.story.signals.intro'), t('back.story.signals.intro.key')),
     signalDeck,
     says(t('back.story.signals.ready'), t('back.story.signals.ready.key')),
-    plays({ ms: 4800, steps: [400], from: 1 }, t('back.story.signals.trade'), 'signals', <SignalChart />, styles.trade),
-    strategiesEnd,
+    plays({ ms: 6200, steps: [400], from: 1 }, t('back.story.signals.trade'), 'signals', (step) => <SignalChart candles={<LiveCandles playing={step === 2} />} />, styles.trade),
+    ends(t('back.story.signals.end.1'), t('back.story.signals.end.key')),
   ],
   breakeven: [
     says(t('back.story.breakeven.intro'), t('back.story.breakeven.intro.key')),
     plays({ ms: 3800, steps: [1000] }, t('back.story.breakeven.line'), 'breakeven', <BreakevenArt />, styles.bought),
     says(t('back.story.breakeven.cross'), t('back.story.breakeven.cross.key')),
     plays({ ms: 4600, steps: [600, 2200], from: 1 }, t('back.story.breakeven.profit'), 'breakeven', <BreakevenArt />, styles.breakeven),
-    ends(t('back.story.breakeven.end.1'), t('back.story.breakeven.end.key'), t('back.story.breakeven.end.2'), money),
+    ends(t('back.story.breakeven.end.1'), t('back.story.breakeven.end.key'), t('back.story.breakeven.end.2')),
   ],
 }
 /** A card that has left the middle goes blank once it's at the side, so its story starts afresh. */
@@ -12204,7 +12286,7 @@ function useStory(story: Scene[], on: boolean) {
 /** What the story says, for a screen reader. */
 const TOLD: Record<OfferCardId, string> = {
   dash: (['intro', 'intro.key', 'alert', 'end.1', 'end.key', 'end.2'] as const).map((k) => t(`back.story.dash.${k}`, { amount: savedCrore })).join(' '),
-  signals: (['intro', 'intro.key', 'ready', 'ready.key', 'end.1', 'end.key'] as const).map((k) => t(`back.story.signals.${k}`)).concat(STRATEGIES.map((s) => `${s.name} ${s.winRate}%`)).join(' '),
+  signals: (['intro', 'intro.key', 'ready', 'ready.key', 'end.1', 'end.key'] as const).map((k) => t(`back.story.signals.${k}`)).join(' '),
   breakeven: (['intro', 'intro.key', 'line', 'cross', 'cross.key'] as const).map((k) => t(`back.story.breakeven.${k}`)).join(' '),
 }
 
@@ -12214,7 +12296,7 @@ export function StoryCard({ id, on }: { id: OfferCardId; on: boolean }) {
   return (
     <article className={`${offer.card} ${styles.card}`} data-story={id} aria-hidden={!on || undefined}>
       <div className={styles.stage}>
-        <h3>{id === 'breakeven' ? <span className={styles.breakevenIcon} /> : NAME_ICON[id]}{t(`back.offer.${id}.title`)}</h3>
+        <h3>{NAME_ICON[id === 'signals' ? 'dash' : id] /* Dash's logo on both its cards (the user, 23 Dec) */}{t(`back.offer.${id}.title`)}</h3>
         <p className="sr-only">{TOLD[id]}</p>
         <div className={styles.scenes} data-scene={scene} aria-hidden="true" inert>
           {story.map((s, i) => (
@@ -15088,6 +15170,7 @@ div:has(+ div > [data-push-over][data-open]) {
 .changedTitle { min-height: var(--l3-size-20); color: var(--l3-content-secondary); }
 
 .push:is([data-version='v10'], [data-version='v11'], [data-version='v12'], [data-version='v13']) .ticketLabel { font: var(--l3-text-label-12); opacity: 0.8; }
+.push[data-version='v13'] .ticketLabel { top: calc(13% - var(--l3-spacing-02)); font: var(--l3-text-label-14); } /* bigger (the user, 23 Dec) */
 .push:is([data-version='v10'], [data-version='v11'], [data-version='v12'], [data-version='v13']) .ticketDash { left: 6.25%; width: 87.5%; }
 
 /* "₹1,000 free brokerage credits": the figure leads, its words in two lines beside it. */
@@ -15256,12 +15339,22 @@ div:has(+ div > [data-push-over][data-open]) {
   padding-inline: calc((100cqi - var(--card)) / 2);
   transform: translateX(calc(-1 * var(--at) * var(--step)));
 }
+/* The story cards stand 16 apart (the user, 23 Dec). */
+.push[data-version='v13'] .changedTrack:has([data-story]) { --step: calc(var(--card) + var(--l3-spacing-16)); gap: var(--l3-spacing-16); }
 
 /* Bigger cards, with room above and below for the shadow they cast. */
 .push[data-version='v13'] .changedCards { --card: 304px; margin-top: 0; padding-block: var(--l3-spacing-24) var(--l3-spacing-24); }
 /* The page is on surface/default (black in dark, so the cards lift off it). Light mode keeps Figma's dark top. */
 .push[data-version='v13'] :is(.changed, .dock.dock, .splash) { background: var(--l3-surface-default); }
 :global([data-mode='dark']) .push[data-version='v13'] .screen { background: var(--l3-surface-default); }
+
+/* Dark only (the user, 23 Dec): the grey panel and curved foot of the brokerage plan (rewards-01's dark hero, same art and
+   Figma places) behind the coupon, ending where "Since you left" starts, so the two don't merge into one black page. */
+.darkFoot { display: none; position: relative; z-index: -2; flex: none; height: 0; }
+:global([data-mode='dark']) .darkFoot { display: block; }
+.darkFoot > span { position: absolute; inset: auto 0 calc(-1 * var(--l3-spacing-28)); overflow: hidden; aspect-ratio: 360 / 351; }
+.darkFoot img { position: absolute; max-width: none; inset: 0; width: 100%; height: 100%; }
+.darkFoot img + img { left: calc(-138.2 / 360 * 100%); top: calc(216.8 / 351 * 100%); width: calc(637.4 / 360 * 100%); height: calc(386.4 / 351 * 100%); }
 
 .push[data-version='v13'] .dots { padding-top: 0; }
 .push[data-version='v13'] .dot[aria-current] { width: var(--l3-size-24); }
@@ -15334,9 +15427,10 @@ div:has(+ div > [data-push-over][data-open]) {
 .splash[data-shown] p { animation: splashRise 1000ms var(--soft) 1300ms forwards, splashOut 450ms ease-in-out 4650ms forwards; }
 .splash[data-shown] p + p { animation-delay: 1450ms, 4650ms; }
 .splash[data-shown] p + p + p { animation-delay: 1650ms, 4650ms; }
-.splash[data-shown] .splashStar { animation: splashOn 900ms var(--soft) 1700ms forwards, splashOut 450ms ease-in-out 4650ms forwards; }
-.splash[data-shown] .splashStar + .splashStar { animation-delay: 1850ms, 4650ms; }
-@keyframes splashOn { from { opacity: 0; scale: 0.7; } to { opacity: 1; scale: 1; } }
+/* The two stars take turns, twice: one fades in and fully out, the other fading in as it goes (the user, 23 Dec). */
+.splash[data-shown] .splashStar { animation: splashSparkle 1300ms ease-in-out 1700ms 2; }
+.splash[data-shown] .splashStar + .splashStar { animation-delay: 2350ms; }
+@keyframes splashSparkle { 0%, 100% { opacity: 0; scale: 0.6; } 50% { opacity: 1; scale: 1; } }
 @keyframes splashOut { to { opacity: 0; } }
 @keyframes splashRise { from { opacity: 0; translate: 0 var(--l3-spacing-16); } to { opacity: 1; translate: 0 0; } }
 
@@ -15926,6 +16020,7 @@ function OfferPage({ playing, story }: BodyProps & { story?: boolean }) {
       <div className={styles.sinceGlow} aria-hidden="true"><img src={sinceGlowA} alt="" /><img src={sinceGlowB} alt="" /></div>
       <h1 className={`${styles.eyebrow} ${styles.sinceHello}`}><img src={star} alt="" aria-hidden="true" />{t('back.since.offer')}<img src={star} alt="" aria-hidden="true" /></h1>
       <OfferCoupon />
+      {story && <div className={styles.darkFoot} aria-hidden="true"><span><img src={darkPanel} alt="" /><img src={curveGlow} alt="" /></span></div>}
       <section className={styles.changed}>
         <h2 className={styles.changedTitle}><img src={star} alt="" aria-hidden="true" />{t('back.since.title')}<img src={star} alt="" aria-hidden="true" /></h2>
         <div className={styles.changedCards} {...cards.swipe}>
