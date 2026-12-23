@@ -10754,8 +10754,9 @@ export function HeroIndexCards({ product, peek = false, introOnce = false, onTic
     return () => window.clearTimeout(timer)
   }, [introOnce ? null : product, peek]) // eslint-disable-line react-hooks/exhaustive-deps
   // On the welcome's product shot (shared/productShot) the Zing card is in from the start, with the live app's numbers.
-  const shot = useProductShot() && product === 'commodities'
-  const zingIn = shot || (!peek && (introOnce ? zingFor !== null : zingFor === product))
+  const drawn = useProductShot()
+  const shot = drawn && product === 'commodities'
+  const zingIn = drawn || (!peek && (introOnce ? zingFor !== null : zingFor === product))
   // The index cards index cards scroll under the Zing card (not cut off beside it). The rail starts where the Zing card
   // ends; its width (--zing-w) is measured, as it hugs its content.
   // Re-measured per product: the rail remounts (key={product}) on a switch, so the card watched before is gone and would
@@ -10771,15 +10772,15 @@ export function HeroIndexCards({ product, peek = false, introOnce = false, onTic
     watch.observe(zingCard)
     return () => watch.disconnect()
   }, [product])
-  return <div ref={underZing} className={[styles.bigCards, className].filter(Boolean).join(' ')} data-hero-cards=""><MarketIndices key={product} onDestination={onTicker} items={shot ? shotHero.indices : heroIndices[product]} signals={shot ? shotHero.signals : undefined} zingIntro={zingIn ? 'in' : 'out'} /></div>
+  return <div ref={underZing} className={[styles.bigCards, className].filter(Boolean).join(' ')} data-hero-cards=""><MarketIndices key={product} onDestination={onTicker} items={shot ? shotHero.indices : heroIndices[product]} signals={shot ? shotHero.signals : drawn ? shotHero.equitySignals : undefined} zingIntro={zingIn ? 'in' : 'out'} /></div>
 }
 
 export function PnlHero({ product, peek = false, onPositions, onTicker, kyc }: HeroProps) {
   // Only a user with trades has a P&L (9 Dec, the user: the app follows the journey); everyone else sees ₹0.00.
   const trading = useInrJourney() === 'trading'
   // The welcome's product shot (shared/productShot): the live app's P&L, masked.
-  const shot = useProductShot() && product === 'commodities'
-  const pnl = shot ? { value: maskAmount(shotHero.pnl), pct: 0 } : trading ? heroPnl[product].total : { value: t('journey.zeroPnl'), pct: 0 }
+  const shot = useProductShot()
+  const pnl = shot ? { value: maskAmount(product === 'commodities' ? shotHero.pnl : heroPnl.equity.total.value), pct: 0 } : trading ? heroPnl[product].total : { value: t('journey.zeroPnl'), pct: 0 }
   const name = t(`v2.hero.${product}`)
   // 2 Dec (user): no Total / Today switcher — just "Equity P&L" / "Commodity P&L" (the total P&L).
   const period = t('v2.hero.label', { name })
@@ -13486,6 +13487,8 @@ export type HeroPnl = { value: string; pct: number }
 export const shotHero = {
   pnl: '₹48,245.00',
   signals: 17,
+  /** Equity's Zing card on the influencer's stories: as many as the Scalper picture's strip says. */
+  equitySignals: 7,
   indices: [
     { name: 'CRUDE OIL MINI', expiry: 'Expires Wed', price: '7,165.00', change: 21, percent: '0.29%' },
     { name: 'GOLD MINI', expiry: 'Expires 5 Feb', price: '1,25,799.00', change: -886.95, percent: '0.70%' },
