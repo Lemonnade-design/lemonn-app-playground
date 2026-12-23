@@ -330,7 +330,7 @@ For a user who returns after 1 to 6 months. After the PIN, Home shows for 0.9 s,
 | V10 Colourful cards | Figma 5977:3905, then the user's changes (23 Dec): "Welcome back, {name}" and "Exciting offer for you"; the coupon, flat (no shadow), says "You've got ₹1,000 free brokerage credits" and "25% off on Lemonn brokerage using credits". Valid for one month (`returnOffer.till`, the same date as every version). Cards: Option Chain, Zing trades (the live onboarding's line and app screen), Smart Invest. Dock "Claim now". Also different from Figma: 3 dots for 3 cards, own card lines, ✕, grey text in L3 secondary |
 | **V11 Neutral cards (default, the user's pick, 23 Dec)** | V10 with every card the same: surface primary to secondary, the light border (L3 has no "subtle" border) |
 | V12 Since you left (V2 in the filter, 23 Dec) | Figma 5986:1529: dark top, "Welcome back {name}", the flat green coupon ("₹1,000 Free brokerage credits", "For next 30 days", "25% off on brokerage using brokerage credits"), then "Since you left": a 292 × 240 card per feature with a small card that shows its idea (`FeatureCards.tsx`), no phone: trade ideas (entry, target, stop-loss), your rules, the breakeven line; under it three pointers, an icon and a few words, as on the influencer's intro pages (same words for Zing and DASH). The card is as tall as that needs (Figma 240). Different from Figma: 3 dots for 3 cards, ✕ (Figma's SKIP is hidden), "off" for "of", ₹1,000 with its comma, own titles for the cards |
-| V13 Splash, then offer ("Brokerage credit RTUX" in the filter, 23 Dec) | Figma 4559:14882 → 4561:21812. Over Home: a light page with the logo, "Welcome back, {name}!" and "Exciting offer just for you.." (about 3.7 s, or a tap; the logo is one ribbon that slowly winds round into the lemon, then unwraps to the right in one pull while the view moves in a little, `LemonnRibbon.tsx`), which fades into the offer page: "Brokerage offer for you", the green coupon, "Since you left" and three 304 × 304 cards (Figma 292 × 273; bigger and with a soft drop shadow, the user) (`OfferCards.tsx`): Dash AI, Dash Signals, Breakeven Line. Each picture plays from Figma's "Initial state" to its "This state" (4561:22040) in a loop, 8 s a round, while its card is in the middle; the cards move only when the user swipes or taps a dot (plain dots, the current one 24 wide). The page is on surface/default; in light mode its top stays Figma's dark: AI rules, off, switched on one by one (Figma draws them on) → a rule triggered, with Apply SL; an expert's strategy and win rate, tagged Expert backed and Live → its trade on the chart with TP and SL; "Bought at ₹100" → the breakeven line, the charges under it and the net profit over it (Figma leaves this one empty; it is F&O's How breakeven works cut down to one move). Reduced motion shows the second state. Each card stops in the middle with its neighbours showing at the edges. Different from Figma: cards centred (Figma starts them at the left edge), 3 dots, ✕, "off" for "of", ₹1,000 with its comma, green icons in the pointers' grey circles. Claim now plays the brokerage plan's success (Figma 4375:27030): the coupon glides to the middle with a tick, "Congratulations! Your ₹1,000 brokerage credits are active", then "Go to home" opens F&O home (by itself after 4 s). "20% lower losses" and the 82% win rate need a source and a compliance check before they ship |
+| V13 Splash, then offer ("Brokerage credit RTUX" in the filter, 23 Dec) | Figma 4559:14882 → 4561:21812. Over Home: a light page with the logo, "Welcome back, {name}!" and "Exciting offer just for you.." (about 5.7 s, or a tap; the logo is one ribbon that slowly winds round into the lemon, then unwraps to the right in one pull while the view moves in a little, `LemonnRibbon.tsx`), which fades into the offer page: "Brokerage offer for you", the green coupon, "Since you left" and three 304 × 304 cards (Figma 292 × 273; bigger and with a soft drop shadow, the user) (`OfferCards.tsx`): Dash AI, Dash Signals, Breakeven Line. Each picture plays from Figma's "Initial state" to its "This state" (4561:22040) in a loop, 8 s a round, while its card is in the middle; the cards move only when the user swipes or taps a dot (plain dots, the current one 24 wide). The page is on surface/default; in light mode its top stays Figma's dark: AI rules, off, switched on one by one (Figma draws them on) → a rule triggered, with Apply SL; an expert's strategy and win rate, tagged Expert backed and Live → its trade on the chart with TP and SL; "Bought at ₹100" → the breakeven line, the charges under it and the net profit over it (Figma leaves this one empty; it is F&O's How breakeven works cut down to one move). Reduced motion shows the second state. Each card stops in the middle with its neighbours showing at the edges. Different from Figma: cards centred (Figma starts them at the left edge), 3 dots, ✕, "off" for "of", ₹1,000 with its comma, green icons in the pointers' grey circles. Claim now plays the brokerage plan's success (Figma 4375:27030): the coupon glides to the middle with a tick, "Congratulations! Your ₹1,000 brokerage credits are active", then "Go to home" opens F&O home (by itself after 4 s). "20% lower losses" and the 82% win rate need a source and a compliance check before they ship |
 
 ### Rules
 
@@ -8460,11 +8460,11 @@ export function SavingsSection({ layout, ...props }: Props & { layout: Exclude<L
   animation:
     wind 1600ms var(--calm) 350ms backwards,
     settle 1900ms var(--calm) 350ms backwards,
-    unwind 1700ms cubic-bezier(0.5, 0, 0.7, 0.9) 2700ms forwards,
-    moveIn 1700ms cubic-bezier(0.4, 0, 0.3, 1) 2700ms forwards;
+    unwind 1700ms cubic-bezier(0.5, 0, 0.7, 0.9) 4700ms forwards,
+    moveIn 1700ms cubic-bezier(0.4, 0, 0.3, 1) 4700ms forwards;
 }
-[data-shown] .leaf { animation: leafOn 900ms cubic-bezier(0.22, 1, 0.36, 1) 1450ms backwards, leafOff 450ms ease-in-out 2650ms forwards; }
-[data-shown] .leaf + .leaf { animation-delay: 1600ms, 2700ms; }
+[data-shown] .leaf { animation: leafOn 900ms cubic-bezier(0.22, 1, 0.36, 1) 1450ms backwards, leafOff 450ms ease-in-out 4650ms forwards; }
+[data-shown] .leaf + .leaf { animation-delay: 1600ms, 4700ms; }
 
 @keyframes wind { from { --h: 0; } }
 @keyframes settle { from { opacity: 0; scale: 0.94; } }
@@ -11321,13 +11321,13 @@ export function MyDesigns({ design, reward, v3Envelope = 'black', credits = 'now
 /* ---- Dash AI: the rules, then the one that's triggered ---- */
 .rules {
   position: absolute;
-  inset: 54px 18px auto; /* Figma */
+  inset: 54px var(--l3-spacing-06) auto; /* wider than Figma (18), for room inside it (the user, 23 Dec) */
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--l3-spacing-12);
   height: 122px; /* Figma: runs past the picture's bottom edge */
-  padding: var(--l3-spacing-12) var(--l3-spacing-08);
+  padding: var(--l3-spacing-12) var(--l3-spacing-16);
   border: 1px solid color-mix(in srgb, var(--up) 40%, transparent);
   border-radius: var(--l3-radius-12);
   background: var(--l3-surface-primary);
@@ -14803,10 +14803,10 @@ div:has(+ div > [data-push-over][data-open]) {
 
 .splashText > * { opacity: 0; }
 .splash[data-shown] .splashLogo { opacity: 1; } /* its motion: LemonnRibbon.module.css */
-.splash[data-shown] p { animation: splashRise 1000ms var(--soft) 1300ms forwards, splashOut 450ms ease-in-out 2650ms forwards; }
-.splash[data-shown] p + p { animation-delay: 1500ms, 2650ms; }
-.splash[data-shown] .splashStar { animation: splashOn 900ms var(--soft) 1700ms forwards, splashOut 450ms ease-in-out 2650ms forwards; }
-.splash[data-shown] .splashStar + .splashStar { animation-delay: 1850ms, 2650ms; }
+.splash[data-shown] p { animation: splashRise 1000ms var(--soft) 1300ms forwards, splashOut 450ms ease-in-out 4650ms forwards; }
+.splash[data-shown] p + p { animation-delay: 1500ms, 4650ms; }
+.splash[data-shown] .splashStar { animation: splashOn 900ms var(--soft) 1700ms forwards, splashOut 450ms ease-in-out 4650ms forwards; }
+.splash[data-shown] .splashStar + .splashStar { animation-delay: 1850ms, 4650ms; }
 @keyframes splashOn { from { opacity: 0; scale: 0.7; } to { opacity: 1; scale: 1; } }
 @keyframes splashOut { to { opacity: 0; } }
 @keyframes splashRise { from { opacity: 0; translate: 0 var(--l3-spacing-16); } to { opacity: 1; translate: 0 0; } }
@@ -14891,7 +14891,7 @@ const HOME_MS = 900
 const SWITCH_MS = 200
 const PUSH_MS = 400
 /** How long "Welcome back" stays before the offer page moves in (a tap moves on at once). */
-const SPLASH_MS = 3300
+const SPLASH_MS = 5300
 let lastVersion: BackVersion | null = null
 
 /** Which versions are dark under the status bar, and which are dark all the way down. */
