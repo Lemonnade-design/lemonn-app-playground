@@ -1,6 +1,6 @@
 {
  "source": "Yahoo Finance (public chart + search endpoints)",
- "fetchedAt": "2026-12-23T10:56:59.571Z",
+ "fetchedAt": "2026-12-23T11:17:57.697Z",
  "symbols": [
   "ADANIENT",
   "ADANIGREEN",
@@ -6129,8 +6129,8 @@
      "close": 532.95
     }
    ],
-   "sector": "Basic Materials",
-   "industry": "Other Industrial Metals & Mining"
+   "sector": null,
+   "industry": null
   },
   "ICICIBANK": {
    "price": 1632.1,
