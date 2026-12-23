@@ -1,6 +1,6 @@
 # Flow: Login · live app (`login-live`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f0` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 
 
@@ -56022,7 +56022,7 @@ export function registerScreenShot(fn: Draw) {
 /** The screen `id`, not tappable, in the preview's phone frame (or bare: `frame={false}`). Nothing if the id isn't a screen. */
 export function ScreenShot({ id, frame = true }: { id: string; frame?: boolean }) {
   return (
-    <div inert aria-hidden style={{ pointerEvents: 'none' }}>
+    <div inert aria-hidden data-picture="" style={{ pointerEvents: 'none' }}>
       {draw(id, frame)}
     </div>
   )

@@ -69,7 +69,7 @@
    "title": "Brokerage rewards",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/rewards.md",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards",
-   "screens": 6
+   "screens": 7
   },
   {
    "id": "search",
@@ -5520,7 +5520,7 @@
   "rewards-04": {
    "flow": "rewards",
    "name": "KYC so far (walkthrough)",
-   "defined": "src/flows/rewards/index.tsx:133",
+   "defined": "src/flows/rewards/index.tsx:165",
    "component": "KycShots",
    "file": "src/flows/rewards/screens/KycDemo.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards-04",
@@ -5532,7 +5532,7 @@
   "rewards-01": {
    "flow": "rewards",
    "name": "Welcome reward (first login)",
-   "defined": "src/flows/rewards/index.tsx:134",
+   "defined": "src/flows/rewards/index.tsx:166",
    "component": "WelcomePage",
    "file": "src/flows/rewards/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards-01",
@@ -5541,7 +5541,7 @@
   "rewards-05": {
    "flow": "rewards",
    "name": "KYC · Personal details (walkthrough)",
-   "defined": "src/flows/rewards/index.tsx:135",
+   "defined": "src/flows/rewards/index.tsx:167",
    "component": "KycPersonal",
    "file": "src/flows/rewards/screens/KycDemo.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards-05",
@@ -5550,17 +5550,26 @@
   "rewards-06": {
    "flow": "rewards",
    "name": "Brokerage plan · designs only (share link)",
-   "defined": "src/flows/rewards/index.tsx:136",
+   "defined": "src/flows/rewards/index.tsx:168",
    "component": "WelcomePage",
    "file": "src/flows/rewards/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards-06",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/rewards.md",
    "stateOf": "rewards-01"
   },
+  "rewards-07": {
+   "flow": "rewards",
+   "name": "Brokerage credit RTUX",
+   "defined": "src/flows/rewards/index.tsx:169",
+   "component": "WelcomeBackPage",
+   "file": "src/flows/rewards/index.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards-07",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/rewards.md"
+  },
   "rewards-02": {
    "flow": "rewards",
    "name": "Brokerage · rewards page",
-   "defined": "src/flows/rewards/index.tsx:137",
+   "defined": "src/flows/rewards/index.tsx:170",
    "component": "BrokeragePage",
    "file": "src/flows/rewards/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards-02",
@@ -5569,7 +5578,7 @@
   "rewards-03": {
    "flow": "rewards",
    "name": "Brokerage · order charges (waiver applied)",
-   "defined": "src/flows/rewards/index.tsx:138",
+   "defined": "src/flows/rewards/index.tsx:171",
    "component": "BrokeragePage",
    "file": "src/flows/rewards/index.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards-03",
