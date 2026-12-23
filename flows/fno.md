@@ -1007,7 +1007,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
-- 2026-12-23 · Scalper: no 24 page end under the second chart (the charts run down to the order pad). Low balance (the user; prod `candle_chart_scalper_buy_sell_widget.dart` checks Req against Funds on tap and shows a plain toast): Buy, or Sell with no position, that the wallet can't cover places nothing and shows a toast like Sahi's — a solid danger L3 Aerobar (with its info icon), "Insufficient funds to buy / sell", an L3 Primary small "Add ₹X" (the amount missing, to Add money) 12 from the card's top, right and bottom, and a line along its foot that runs out over 5 s, when the toast fades out with its button. L3 gap: Aerobar's action is Ghost only, so the button is laid over the card. Setting Scalper → Balance: Enough / Low (₹2,450), floating on fno-05.
+- 2026-12-23 · Scalper: no 24 page end under the second chart (the charts run down to the order pad). Low balance (the user; prod `candle_chart_scalper_buy_sell_widget.dart` checks Req against Funds on tap and shows a plain toast): Buy, or Sell with no position, that the wallet can't cover places nothing and shows a toast like Sahi's — a solid danger L3 Aerobar (with its info icon), "Insufficient funds to buy / sell", an L3 Primary small "Add ₹X" (the amount missing, to Add money) 12 from the card's top, right and bottom, and a line along its foot that runs out over 5 s, when the toast fades out with its button. L3 gap: Aerobar's action is Ghost only, so the button is laid over the card. Setting Scalper → Low balance (toggle; on = ₹2,450), floating on fno-05.
 - 2026-12-23 · Avg position card: its position part is the page's own PositionCard (Cards.tsx) with Exit All, so the logo (40), type, dashed figures row and buttons (md) match every other position card; only the grey frame, orders strip and orders stay its own (the user).
 - 2026-12-22 · Avg position screens: a Light / Dark filter; it and Restart also show on a phone in a presentation link (the user).
 - 2026-12-22 · Avg position card final (the user): V2 card with the P&L line V5, Realised left and Unrealised right; the pop is the text alone; the third figure is Returns again, no switcher. V1 card and P&L V1–V4 archived.
@@ -13670,8 +13670,8 @@ export const fno: Flow = {
     // DASH watch intro (11 Dec, the user, from the live app): the mascot peeks in over the option chart and says it's
     // checking your rules, then leaves. Prod shows it once a day; here every time the Scalper opens, or off.
     // Low balance (23 Dec, the user): the wallet can't cover a Buy / Sell, so tapping one shows the Low balance toast with the
-    // amount missing and Add money. Enough = the app's ₹ wallet (User status).
-    { id: 'scalperBalance', group: 'Scalper', label: 'Balance', values: [{ value: 'enough', label: 'Enough' }, { value: 'low', label: 'Low' }], default: 'enough', floatOn: ['fno-05'] },
+    // amount missing and Add money. Off = the app's ₹ wallet (User status). A toggle (values[1], Low, is on).
+    { id: 'scalperBalance', group: 'Scalper', label: 'Low balance', picker: 'toggle', values: [{ value: 'enough', label: 'Off' }, { value: 'low', label: 'On' }], default: 'enough', floatOn: ['fno-05'] },
     { id: 'dashWatch', group: 'Scalper', label: 'DASH watch intro', values: [{ value: 'on', label: 'On (each visit)' }, { value: 'off', label: 'Off' }], default: 'on', floatOn: ['fno-05'] },
     { id: 'breakevenSheet', group: 'Scalper', label: 'Breakeven sheet', values: [{ value: 'v1', label: 'Version 1' }, { value: 'v2', label: 'Version 2' }], default: 'v2', floatOn: ['fno-36'] },
     // Avg position card (22 Dec, the user; V2 is final, V1 archived): V1 = the orders open inside the card, above the buttons; V2 = they open under the
@@ -20800,6 +20800,12 @@ export function Home({ equityHint, product = 'equity', segment = 'equity', picke
   top: 50%;
   right: calc(var(--l3-spacing-16) + var(--l3-spacing-12));
   translate: 0 -50%;
+}
+
+/* The button in pure/inverted — pure black in light, pure white in dark — not Primary's softer #161616 / #e8e8e8
+   (23 Dec, the user). Local token (src/local-tokens.css), L3 gap. */
+.lowBalanceAction [data-variant][data-variant] {
+  --btn-surface: var(--app-pure-inverted);
 }
 
 /* The card's own outline (16 in), clipped to its radius, so the line follows the rounded foot. */
