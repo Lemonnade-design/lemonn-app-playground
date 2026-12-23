@@ -20788,6 +20788,13 @@ export function Home({ equityHint, product = 'equity', segment = 'equity', picke
   --low-balance-timer: 5s; /* = LOW_BALANCE_TOAST_MS */
 }
 
+/* Black, not red (23 Dec, the user): the solid danger Aerobar takes L3's inverted surface (black in light, as the
+   neutral solid Aerobar) with inverted text. */
+.lowBalance > [role='alert'][data-type][data-emphasis] { /* beats L3's solid-accent rule (3 attributes/classes) */
+  --ab-surface: var(--l3-surface-inverted);
+  --ab-on-solid: var(--l3-content-inverted);
+}
+
 /* Room for the button: the card's text stops 12 before it. FLAG: the button's width as a size token (96). */
 .lowBalance > [role='alert'] > :first-child {
   padding-right: calc(var(--l3-spacing-12) + var(--l3-size-96) + var(--l3-spacing-12));
@@ -20802,10 +20809,11 @@ export function Home({ equityHint, product = 'equity', segment = 'equity', picke
   translate: 0 -50%;
 }
 
-/* The button in pure/inverted — pure black in light, pure white in dark — not Primary's softer #161616 / #e8e8e8
-   (23 Dec, the user). Local token (src/local-tokens.css), L3 gap. */
+/* The button the other way round on the black card: the page colour with primary text (white with black text in
+   light), 23 Dec, the user. */
 .lowBalanceAction [data-variant][data-variant] {
-  --btn-surface: var(--app-pure-inverted);
+  --btn-surface: var(--l3-surface-primary);
+  --btn-content: var(--l3-content-primary);
 }
 
 /* The card's own outline (16 in), clipped to its radius, so the line follows the rounded foot. */
@@ -20821,7 +20829,7 @@ export function Home({ equityHint, product = 'equity', segment = 'equity', picke
   position: absolute;
   inset: auto 0 0;
   height: 3px; /* FLAG: raw px, L3 has no progress-line height */
-  background: color-mix(in srgb, var(--l3-static-white) 60%, transparent); /* on the solid red card */
+  background: color-mix(in srgb, var(--l3-content-inverted) 40%, transparent); /* grey on the black card (23 Dec, the user) */
   transform-origin: left;
   animation: lowBalanceRunOut var(--low-balance-timer) linear both;
 }
@@ -21090,7 +21098,8 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
         </div>
       }
       toast={fundsShort ? (
-        // Like Sahi's (23 Dec, the user): one line on a solid red L3 Aerobar (danger, primary emphasis, its info icon) and the
+        // Like Sahi's (23 Dec, the user): one line on a black L3 Aerobar (danger type for its alert role, solid emphasis
+        // with the surface set to inverted: black in light, 23 Dec, the user, not red or white) and the
         // amount missing on the button. L3 Aerobar with an L3 Primary small Add money laid over its right side (the Aerobar's own
         // action is Ghost only) and a line under it that runs out over the 5 s the toast stays (23 Dec, the user).
         <div key={fundsShort.id} className={styles.lowBalance} data-leaving={fundsLeaving || undefined}>

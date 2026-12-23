@@ -56022,7 +56022,7 @@ export function registerScreenShot(fn: Draw) {
 /** The screen `id`, not tappable, in the preview's phone frame (or bare: `frame={false}`). Nothing if the id isn't a screen. */
 export function ScreenShot({ id, frame = true }: { id: string; frame?: boolean }) {
   return (
-    <div inert aria-hidden data-picture="" style={{ pointerEvents: 'none' }}>
+    <div inert aria-hidden style={{ pointerEvents: 'none' }}>
       {draw(id, frame)}
     </div>
   )
