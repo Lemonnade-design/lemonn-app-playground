@@ -6192,7 +6192,8 @@ export function RestartPill({ onRestart }: { onRestart: () => void }) {
   "back.splash.body": "Exciting offer just for you..",
   "back.offer.dash.title": "Dash AI",
   "back.offer.dash.point.1": "AI that warns you before a small F&O loss gets big",
-  "back.offer.dash.point.2": "People who follow dash suggestions have 20% lower losses",
+  "back.offer.dash.point.2": "People who follow dash suggestions have",
+  "back.offer.dash.point.2.strong": "20% lower losses",
   "back.offer.signals.title": "Dash Signals",
   "back.offer.signals.point.1": "Experts find the trade, entry and exit for you",
   "back.offer.signals.point.2": "See their win rate on real money trades",
@@ -11287,6 +11288,7 @@ export function MyDesigns({ design, reward, v3Envelope = 'black', credits = 'now
   list-style: none;
 }
 .points li { display: flex; align-items: center; gap: var(--l3-spacing-12); color: var(--l3-content-secondary); font: var(--l3-text-label-12); text-wrap: pretty; }
+.points strong { color: var(--l3-content-primary); font: var(--l3-text-heading-12); white-space: nowrap; }
 .pointIcon {
   display: flex;
   flex: none;
@@ -11688,8 +11690,9 @@ const NAME_ICON: Partial<Record<OfferCardId, ReactElement>> = {
   dash: <span className={styles.nameOrb}><DashOrb size="sm" halo={false} /></span>,
   breakeven: <img src={breakevenIcon} alt="" />,
 }
-const POINTS: Record<OfferCardId, { icon: IconProps['icon']; text: string }[]> = {
-  dash: [{ icon: msShield, text: t('back.offer.dash.point.1') }, { icon: msTrendingDown, text: t('back.offer.dash.point.2') }],
+/** `strong`: words after `text` that stand out. */
+const POINTS: Record<OfferCardId, { icon: IconProps['icon']; text: string; strong?: string }[]> = {
+  dash: [{ icon: msShield, text: t('back.offer.dash.point.1') }, { icon: msTrendingDown, text: t('back.offer.dash.point.2'), strong: t('back.offer.dash.point.2.strong') }],
   signals: [{ icon: msTouchApp, text: t('back.offer.signals.point.1') }, { icon: msAnalytics, text: t('back.offer.signals.point.2') }],
   breakeven: [{ icon: msReceiptLong, text: t('back.offer.breakeven.point.1') }, { icon: msTrendingUp, text: t('back.offer.breakeven.point.2') }],
 }
@@ -11704,7 +11707,7 @@ export function OfferCard({ id, on }: { id: OfferCardId; on: boolean }) {
         <h3>{NAME_ICON[id]}{t(`back.offer.${id}.title`)}</h3>
       </div>
       <ul className={styles.points}>
-        {POINTS[id].map(({ icon, text }) => <li key={text}><span className={styles.pointIcon} aria-hidden="true"><Icon icon={icon} size={14} /></span>{text}</li>)}
+        {POINTS[id].map(({ icon, text, strong }) => <li key={text}><span className={styles.pointIcon} aria-hidden="true"><Icon icon={icon} size={14} /></span><span>{text}{strong && <> <strong>{strong}</strong></>}</span></li>)}
       </ul>
     </article>
   )
