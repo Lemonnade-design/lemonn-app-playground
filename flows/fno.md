@@ -1,6 +1,6 @@
 # Flow: F&O (`fno`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f0` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 Equity F&O home: P&L, indices, chart metrics, watchlists, Smart Options, Futures Heatmap and Smart Futures.
 
@@ -1015,15 +1015,17 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
 `recap/data.ts`; screen: `recap/Day1Stories.tsx`.
 
 - **When:** once, at the end of a new retail trader's first F&O day. 10% holdout: none.
-- **V5 · Recovery voucher, light (default; the user, 23 Dec: "this whole page … in light theme … instead of solid
-  green, an effect of green"):** V4's screen (below) in L3 light. A white page; the green is an effect, not a fill:
+- **V4 · Recovery voucher follows the app's light / dark** (default; the user, 23 Dec: "the page should change with
+  app's light/dark theme"; `useAppMode()`, src/shared/appMode.ts — it switches live, without replaying). One version
+  now: the light look below was "V5 · light" and the dark one "V4 · dark" until 23 Dec (old `voucherLight` links open
+  it). **Light** (the user, 23 Dec: "this whole page … in light theme … instead of solid green, an effect of green"): A white page; the green is an effect, not a fill:
   soft blurred glows (green-300 top left, green-200 top right, a faint green-400 behind the voucher) over a mint-to-white
   wash, and a dot texture in the top-right corner. Dark status glyphs. The voucher lifts off the white with a soft green
   shadow; no scalloped edge (the wash fades into the page). Kicker in green-700; step tiles green-50 with green-700
-  marks; Claim / Done pure black (`pure/inverted`). Same content, motion and claim as V4.
-- **V4 · Recovery voucher, dark (the user, 23 Dec: "instead of the story thing … one screen … like a gift card or a
+  marks; Claim / Done pure black (`pure/inverted`). Same content, motion and claim as dark.
+- **Dark, and the screen itself (the user, 23 Dec: "instead of the story thing … one screen … like a gift card or a
   voucher … focus only on the user's recovery", no tools in this version), `recap/RecoveryVoucher.tsx`:** loss-makers
-  only (cohorts 2 and 3); everyone else sees nothing. One screen, always L3 dark, edge to edge:
+  only (cohorts 2 and 3); everyone else sees nothing. One screen, edge to edge (dark: a black page, a solid green hero):
   - **It plays like a story** (the user, 23 Dec; V4 and V5 alike, `STEP_AT`): (0) only the background and its
     pattern — no words, voucher, ✕ or dock; (1, 0.45 s) the heading comes up line by line, a little larger, in the
     middle of the screen; (2, 2.05 s) it rises to its place; (3, 2.5 s) the voucher comes down on the page **like a
@@ -1034,7 +1036,7 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
   - **Hero** (profit green: a glow from the top, fine vertical stripes; no falling coins since 23 Dec — the user: "remove
     the bg coin falling animation"): ✕ · "A tough first day" · "We've recovered your ₹640 loss" (3: "We've recovered ₹2,000 of your ₹3,240 loss"; "matched" until 23 Dec — FLAG: the PM's handover rules out loss-back framing, check with the PM) ·
     "As brokerage credit for your next trades." (one line). Then the voucher (`CreditVoucher look="gift"`), handed
-    over at a −2.5° tilt, as a **gift card** (the user, 23 Dec: "improve the design of this coupon-type card"): a
+    over straight (no tilt since 23 Dec), as a **gift card** (the user, 23 Dec: "improve the design of this coupon-type card"): a
     profit-green face (green-400 → 500 → 600, lighter since 23 Dec, a soft highlight top left, fine guilloche rings from the right, a big faint ₹,
     a hairline edge highlight) with "BROKERAGE CREDIT · Lemonn F&O", the amount in white, embossed, and a white meter;
     then notches, a perforation and a white stub of three facts split by hairlines: ₹20 off each order · 32 orders ·
@@ -1057,7 +1059,7 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
     ADDED stamp is gone). Claim, or a tap on the voucher (`CLAIM_AT`): (0) a buzz; the page clears to plain (white /
     black), the dock goes, ✕ gives way to the **wallet** (the top bar's round wallet button, as on F&O home) top right,
     and the voucher straightens and lifts; (0.55 s) it flies into the wallet on an arc — a small wind-up dip, then up
-    and over, shrinking and turning — while gold ₹ coins burst out of it and are pulled in after it; (1.3 s) it lands:
+    and over, shrinking — while gold ₹ coins burst out of it and are pulled in after it; (1.3 s) it lands:
     the credit is claimed, the wallet bumps with a green ring, "+₹640" rises from it, a buzz; (1.95 s) **Added to your
     wallet**: a green check, "ADDED TO
     YOUR WALLET · ₹640 brokerage credit · No brokerage on your next 32 F&O orders. Use it within 90 days.", Done
@@ -1136,7 +1138,7 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
   contract suggestions, red / green P&L, friction on withdrawal.
 - **Events:** `day1_recap_shown` + story viewed (1 / 2), completion, `day1_recap_closed` (continue / withdraw / close),
   `day1_lesson_opened` / `_completed`, `brokerage_credit_claimed` (amount).
-- **Prototype settings:** Day-1 recap → Version (V5 recovery voucher light / V4 dark / V3 loss recovery stories / V2 / V1), Cohort (V5 / V4 / V3: 2 · 3; V2 / V1: 2 · 3 · 1b/1c money left · 1b/1c lesson · 1a), Withdraw (off), Order rejected (V2 / V1), Brokerage credit card (F&O home: Off / Card + opens by itself / Card only; also floats on fno-01)
+- **Prototype settings:** Day-1 recap → Version (V4 recovery voucher, light / dark with the app / V3 loss recovery stories / V2 / V1), Claim animation (V4: Into the wallet · Coin reward), Card details (V4), Replay animation, Cohort (V4 / V3: 2 · 3; V2 / V1: 2 · 3 · 1b/1c money left · 1b/1c lesson · 1a), Withdraw (off), Order rejected (V2 / V1), Brokerage credit card (F&O home: Off / Card + opens by itself / Card only; also floats on fno-01)
   (Off · Auto-open + ring · Ring only; default Off; changing it starts over).
 - **Open:** the push notification (PM to confirm); the lesson video; whether P&L is before or after charges. The PM's 1b/1c mock
   showed −₹460, a real loss (cohort 2); the sample uses +₹412.
@@ -1146,6 +1148,9 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
   no split bar; no overline style.
 
 ### Changelog
+- 2026-12-23 · Day-1 recap V4: the glow behind the voucher no longer breathes (it read as the card moving, in dark); it comes in once and stays.
+- 2026-12-23 · Day-1 recap V4: the voucher is never tilted — not at rest, not as it's stamped down, not as it flies into the wallet (the user: "don't tilt the card").
+- 2026-12-23 · Day-1 recap: the recovery voucher is one version (V4) that follows the app's light / dark, in place of V5 · light and V4 · dark (new shared `useAppMode()`).
 - 2026-12-23 · Day-1 recap V4 / V5 claim split into two concepts (setting Claim animation): Into the wallet (card and coins fly into the wallet, then a green check) and Coin reward (the card shrinks away, the gold coin screen). Default: Into the wallet.
 - 2026-12-23 · Day-1 recap V4 / V5: no green ring around the voucher when it's stamped onto the page (the user: "it should be plain").
 - 2026-12-23 · Day-1 recap V4 / V5 claim: the voucher flies into a top-right wallet (the page clears, gold coins follow it in, the wallet bumps, "+₹640"), then "Added to your wallet" with a gold coin; replaces the ADDED stamp. The falling coins in the hero are gone. Prototype: a tap on the hero (or the last view) replays.
@@ -14205,6 +14210,7 @@ import { Day1Ring } from './recap/Day1Ring'
 import { RecoveryVoucher } from './recap/RecoveryVoucher'
 import { markRecap, recapProgress, resetRecap, ringShown, useRecapProgress } from './recap/progress'
 import { setFlowOption, useFlowOption } from '../../shared/prototype'
+import { useAppMode } from '../../shared/appMode'
 
 /**
  * Each product tab is its own screen, all in group 'home': one page in different states, so a tab switch keeps the
@@ -14327,7 +14333,7 @@ export const fno: Flow = {
     // amount missing and Add money. Off = the app's ₹ wallet (User status). A toggle (values[1], Low, is on).
     // Day-1 recap stories (fno-130; PM handover 16 Dec, built 23 Dec): which cohort's recap and a rejected day-1 order.
     // V4 · Recovery voucher (one screen) and V3 · Loss recovery stories are only for loss-makers: their own cohort pick (2 or 3).
-    { id: 'recapLayout', group: 'Day-1 recap', label: 'Version', picker: 'dropdown', values: [{ value: 'voucherLight', label: 'V5 · Recovery voucher, light' }, { value: 'voucher', label: 'V4 · Recovery voucher, dark' }, { value: 'recovery', label: 'V3 · Loss recovery stories' }, { value: 'v2', label: 'V2 · Full screen, bold' }, { value: 'card', label: 'V1 · Card' }], default: 'voucherLight', floatOn: ['fno-130', 'fno-01'] },
+    { id: 'recapLayout', group: 'Day-1 recap', label: 'Version', picker: 'dropdown', values: [{ value: 'voucher', label: 'V4 · Recovery voucher' }, { value: 'recovery', label: 'V3 · Loss recovery stories' }, { value: 'v2', label: 'V2 · Full screen, bold' }, { value: 'card', label: 'V1 · Card' }], default: 'voucher', floatOn: ['fno-130', 'fno-01'] }, // V4 follows the app's light / dark (the user, 23 Dec); the old V5 · light link (voucherLight) opens it too
     { id: 'recapLossCohort', group: 'Day-1 recap', label: 'Cohort', showIf: { recapLayout: ['voucherLight', 'voucher', 'recovery'] }, values: [{ value: '2', label: '2 · Credit = loss' }, { value: '3', label: '3 · ₹2,000 cap' }], default: '2', floatOn: ['fno-130', 'fno-01'] },
     { id: 'recapCohort', group: 'Day-1 recap', label: 'Cohort', showIf: { recapLayout: ['v2', 'card'] }, picker: 'dropdown', values: [{ value: '2', label: '2 · Credit = loss' }, { value: '3', label: '3 · Credit ₹2,000 cap' }, { value: 'moneyLeft', label: '1b / 1c · Money left' }, { value: 'lesson', label: '1b / 1c · Lesson' }, { value: '1a', label: '1a · Entry ticket' }], default: '2', floatOn: ['fno-130', 'fno-01'] },
     { id: 'recapReplay', group: 'Day-1 recap', label: 'Replay animation', picker: 'replay', values: [], default: '0', floatOn: ['fno-130'], floatFirstOn: ['fno-130'] }, // ↻ the voucher lands again, unclaimed (the user, 23 Dec)
@@ -14468,9 +14474,9 @@ export const fno: Flow = {
 
 /** The Day-1 recap version and the recap for the cohort picked in the settings (V3 · Loss recovery: 2 or 3 only). */
 function useRecapSetup() {
-  const raw = useFlowOption('fno', 'recapLayout', 'voucherLight')
+  const raw = useFlowOption('fno', 'recapLayout', 'voucher')
   const layout = raw === 'card' ? 'card' : raw === 'v2' ? 'v2' : raw === 'recovery' ? 'recovery' : 'voucher'
-  const theme: 'light' | 'dark' = raw === 'voucher' ? 'dark' : 'light'
+  const theme = useAppMode() // the voucher follows the app's light / dark (the user, 23 Dec)
   const cohort = useFlowOption('fno', layout === 'voucher' || layout === 'recovery' ? 'recapLossCohort' : 'recapCohort', '2') as RecapCohort
   return { layout, theme, cohort, recap: recaps[cohort] ?? recaps['2'] } as const
 }
@@ -14492,7 +14498,7 @@ function RecapScreen({ go }: { go: Go }) {
   const home = () => go('fno-01')
   useEffect(() => { markRecap({ seen: true }) }, [])
   if (layout === 'voucher') {
-    return <RecoveryVoucher key={`${theme}-${cohort}-${replay}`} theme={theme} recap={recap} withdraw={withdraw} facts={facts} claimStyle={claimStyle} onReplay={() => setFlowOption('fno', 'recapReplay', '0', String(Date.now()))} claimed={!replaying && recapProgress().claimed} onClaim={() => markRecap({ claimed: true })} onClose={home} onWithdraw={() => go('us-stocks-112')} />
+    return <RecoveryVoucher key={`${cohort}-${replay}`} theme={theme} recap={recap} withdraw={withdraw} facts={facts} claimStyle={claimStyle} onReplay={() => setFlowOption('fno', 'recapReplay', '0', String(Date.now()))} claimed={!replaying && recapProgress().claimed} onClaim={() => markRecap({ claimed: true })} onClose={home} onWithdraw={() => go('us-stocks-112')} />
   }
   return (
     <Day1Stories key={`${layout}-${cohort}-${replay}`} layout={layout} withdraw={withdraw} recap={recap} rejected={rejected && layout !== 'recovery'}
@@ -22112,6 +22118,9 @@ function Sum({ label, value, total }: { label: string; value: string; total?: bo
   pointer-events: none;
 }
 .glow[data-flash] { animation: flash 700ms var(--l3-motion-easing-decelerate) both, breathe 2600ms var(--l3-motion-easing-standard) 700ms infinite alternate; }
+/* The gift card (V4) keeps still once it has landed: its glow comes in once and stays, no breathing (the user, 23 Dec:
+   "in dark theme the card is moving" — the breathing glow read as the card moving on black). */
+.voucherWrap:has(> .voucher[data-look='gift']) > .glow { animation: glowIn 700ms var(--l3-motion-easing-decelerate) 250ms both; }
 
 /* Confetti, from the voucher's centre */
 .confetti { position: absolute; inset: 0; pointer-events: none; }
@@ -22488,7 +22497,7 @@ function Bar({ label, value, share, strong }: { label: string; value: string; sh
   align-self: stretch;
   margin-top: var(--l3-spacing-24);
   text-align: start;
-  transform: rotate(-2.5deg);
+  /* straight, no tilt (the user, 23 Dec: "don't tilt the card") */
   transition: transform 600ms cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 .handover[data-claimed] { transform: none; }
@@ -22520,7 +22529,7 @@ function Bar({ label, value, share, strong }: { label: string; value: string; sh
 
 .page[data-step='3'] .hero { animation: jolt 280ms ease-out 380ms both; }
 @keyframes cardStamp {
-  0% { opacity: 0; transform: translateY(calc(-1 * var(--l3-spacing-48))) scale(1.7) rotate(5deg); filter: blur(var(--l3-spacing-06)); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  0% { opacity: 0; transform: translateY(calc(-1 * var(--l3-spacing-48))) scale(1.7); filter: blur(var(--l3-spacing-06)); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
   20% { opacity: 1; }
   61% { opacity: 1; transform: scale(0.95); filter: blur(0); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
   80% { transform: scale(1.015); }
@@ -22551,7 +22560,6 @@ function Bar({ label, value, share, strong }: { label: string; value: string; sh
 }
 .page[data-claim] .veil { opacity: 1; }
 .page[data-claim] .top, .page[data-claim] .handover { z-index: 3; }
-.page[data-claim] .handover { transform: none; } /* it straightens as it's picked up */
 .page[data-claim] .hero { overflow: visible; }
 .flyer { transition: transform 400ms cubic-bezier(0.2, 0, 0, 1); }
 .page[data-claim='clear'] .flyer { transform: translateY(calc(-1 * var(--l3-spacing-08))) scale(1.03); }
@@ -22981,12 +22989,12 @@ export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true
         const dx = (w.left + w.width / 2 - (c.left + c.width / 2)) * scale
         const dy = (w.top + w.height / 2 - (c.top + c.height / 2)) * scale
         setFlight({ x, y, dx, dy })
-        // An arc: a small dip (wind-up), then up and over into the wallet, shrinking and turning as it goes.
+        // An arc: a small dip (wind-up), then up and over into the wallet, shrinking as it goes.
         card.current.animate([
           { transform: 'translateY(calc(-1 * var(--l3-spacing-08))) scale(1.03)' },
           { transform: 'translateY(var(--l3-spacing-04)) scale(0.98)', offset: 0.14 },
-          { transform: `translate(${dx * 0.45}px, ${dy * 0.3 - 40}px) scale(0.5) rotate(-8deg)`, offset: 0.55 },
-          { transform: `translate(${dx}px, ${dy}px) scale(0.06) rotate(-18deg)`, opacity: 0 },
+          { transform: `translate(${dx * 0.45}px, ${dy * 0.3 - 40}px) scale(0.5)`, offset: 0.55 },
+          { transform: `translate(${dx}px, ${dy}px) scale(0.06)`, opacity: 0 },
         ], { duration: FLY_MS, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'forwards' })
       }
       setPhase('fly')
@@ -28348,6 +28356,29 @@ export function useWalletNotice(page: 'wallet' | 'deposit' | 'withdraw'): PageNo
 export function useStockNotice(): PageNotice | null {
   const kind = useFlowOption(USER_STATUS, 'stockNotice', option('stockNotice').default) as 'off' | 'marketUpdate' | 'newlyListed'
   return kind === 'off' ? null : PAGE_NOTICES[kind]
+}
+```
+
+### `src/shared/appMode.ts`
+
+```ts
+import { useSyncExternalStore } from 'react'
+
+/**
+ * The app's light / dark mode (the preview's mode switch, or the phone's in app mode): `data-mode` on <html>.
+ * For a screen that draws its own surfaces per mode (e.g. a coloured takeover) and so can't just inherit L3's tokens.
+ * Re-renders when the mode changes.
+ */
+export function useAppMode(): 'light' | 'dark' {
+  return useSyncExternalStore(subscribe, read, () => 'light')
+}
+
+const read = (): 'light' | 'dark' => (document.documentElement.dataset.mode === 'dark' ? 'dark' : 'light')
+
+function subscribe(onChange: () => void) {
+  const watch = new MutationObserver(onChange)
+  watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] })
+  return () => watch.disconnect()
 }
 ```
 
