@@ -16097,7 +16097,7 @@ export function EsignStoppedSheet({ onPick, onRetry }: { onPick?: () => void; on
   text-align: center;
 }
 /* The invite pill, as on the login page (login-live InviteBadge, V2 · Anshul): surface primary, a 1px border-light
-   ring (Figma stroke weight has no variable) and the low shadow; the name in label 12 over SEBI RA in description 10,
+   ring (Figma stroke weight has no variable), no shadow; his 28 face, 4 from every side, with a verified tick; the name in label 12 over SEBI RA in description 10,
    content secondary. Always light, like the login page's. */
 .invite {
   display: inline-flex;
@@ -16106,7 +16106,18 @@ export function EsignStoppedSheet({ onPick, onRetry }: { onPick?: () => void; on
   padding: var(--l3-spacing-04) var(--l3-spacing-12) var(--l3-spacing-04) var(--l3-spacing-04);
   border-radius: var(--l3-radius-full);
   background: var(--l3-surface-primary);
-  box-shadow: inset 0 0 0 1px var(--l3-border-light), var(--l3-shadow-elevation-low);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light);
+}
+.inviteFace { position: relative; display: inline-flex; flex: none; width: calc(var(--l3-size-24) + var(--l3-spacing-04)); height: calc(var(--l3-size-24) + var(--l3-spacing-04)); }
+.inviteFace img { display: block; width: 100%; height: 100%; border-radius: var(--l3-radius-full); object-fit: cover; }
+.inviteTick {
+  position: absolute;
+  right: -3px; /* as the Help tab's (.headTick, Figma 4529:12670) */
+  bottom: -1px;
+  display: flex;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  color: var(--l3-content-accent-discover-default);
 }
 .inviteLines { display: flex; flex-direction: column; }
 .inviteName { font: var(--l3-text-label-12); color: var(--l3-content-primary); white-space: nowrap; }
@@ -16126,7 +16137,8 @@ export function EsignStoppedSheet({ onPick, onRetry }: { onPick?: () => void; on
 // won't keep (16 Dec, the user: it went to a circle first, then the card). The video never ends; it turns into the guide.
 // Live kit only.
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { Avatar } from '@l3/components/Avatar'
+import { Icon } from '@l3/components/Icon'
+import { msVerifiedFill } from '@l3/icons/material'
 import { usePreview } from '../../../shared/prototype'
 import { LiveText } from '../components/Live'
 import { t } from '../copy'
@@ -16180,7 +16192,10 @@ export function Pitch({ onDone, onPhase, bottom = ABOVE_FOOTER }: { onDone?: () 
       <div className={styles.top}>
         {/* The login page's invite pill (18 Dec, the user: match it): his face, "Invited by Rohit Nair" over "SEBI RA". */}
         <div className={styles.invite} data-product="lm" data-mode="light" aria-label={t('v2.pitch.badge', { name: guide.name, badge: guide.badge })}>
-          <Avatar src={guide.photo} size={24} />
+          <span className={styles.inviteFace} aria-hidden>
+            <img src={guide.photo} alt="" draggable={false} />
+            <span className={styles.inviteTick}><Icon icon={msVerifiedFill} size={12} /></span>
+          </span>
           <span className={styles.inviteLines} aria-hidden>
             <span className={styles.inviteName}>{t('v2.pitch.badgeName', { name: guide.name })}</span>
             <span className={styles.inviteSub}>{guide.badge}</span>

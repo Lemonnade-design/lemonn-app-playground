@@ -100,6 +100,8 @@ Components and layout deliberately aren't L3 (a pixel copy). Colours are all L3 
 
 ### Changelog
 
+- 23 Dec: Zing story (V1, V2), the user: no live signals sheet in the phone; one simple card pops out instead (`StoryCards`, `signals`): "Live signals", three rows with who and their win rate, his own first, outlined, then tapped.
+- 23 Dec: The "Invited by" pill, the user: no shadow; his photo is 28 (was 24), 4 from the left, top and bottom; a verified tick on its bottom right, as on the KYC's Help tab. The KYC intro's pill matches.
 - 23 Dec: Stories V2, the user: the title cards' points all come in within about a second (one every 150 ms, no longer spread over his line). He says NIFTY 25,860 and 25,800, as on the screen; that clip is re-recorded in both languages. The pop-out cards (his signal too, V1 and V2) have no shadow, only the hairline.
 - 22 Dec: The DASH signals card on the Commodities slide (F&O home's own card; DASH only on this slide for now) matches the live app: lime 50 fading to white, lime 600 outline, solid mark, green "DASH", the count dark green on lime 50 (the user's screenshot). The DASH strip on the Scalper and Option chain slides has the same look: gradient, outline, mark, and the count in the tag's dark green on lime 300.
 - 22 Dec: Stories, one pop-out card per feature (the user; `StoryCards`, both versions): its place is outlined inside the phone first, then the card pops out; everything else he explains is outlined inside the phone. Zing: his signal. DASH: the rules. Option chain: the strikes, calls then puts outlined on the card. Smart Invest: the strategy. Commodities: the four. V2's Zing walks the real path: the F&O page (fno-01) with Zing in its header tapped → the signals, his popped out and tapped → the Scalper with entry, TP and SL outlined. Rewritten lines: `script.zing.1`, `script.zing.4` (both voices). F&O home drawn as a product shot masks the equity P&L and shows Zing's card at once.
@@ -25377,8 +25379,18 @@ export function Highlight({ feature, strip }: { feature: ShowcaseFeature; strip?
   margin-top: var(--l3-spacing-12);
   padding: var(--l3-spacing-04) var(--l3-spacing-12) var(--l3-spacing-04) var(--l3-spacing-04);
   border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary); /* no shadow (23 Dec, the user) */
+}
+.badgeFace { position: relative; display: inline-flex; flex: none; width: var(--l3-size-24); height: var(--l3-size-24); }
+.badgeFace img { display: block; width: 100%; height: 100%; border-radius: var(--l3-radius-full); object-fit: cover; }
+.badgeTick {
+  position: absolute;
+  right: -3px; /* as the KYC's Help tab (Figma 4529:12670): level with the photo's bottom */
+  bottom: -1px;
+  display: flex;
+  border-radius: var(--l3-radius-full);
   background: var(--l3-surface-primary);
-  box-shadow: var(--l3-shadow-elevation-low);
+  color: var(--l3-content-accent-discover-default);
 }
 .badgeText { font: var(--l3-text-label-12); color: var(--l3-content-primary); white-space: nowrap; }
 
@@ -25503,7 +25515,9 @@ export function Highlight({ feature, strip }: { feature: ShowcaseFeature; strip?
 
 /* ── V2 · Anshul's welcome header (setting "Welcome header", 16 Dec). The carousel carries data-header="anshul". ── */
 /* The pill: two lines and a 1 border/light stroke (asked as "border subtle"; L3's lightest border). */
-.badge[data-header='anshul'] { box-shadow: inset 0 0 0 1px var(--l3-border-light), var(--l3-shadow-elevation-low); }
+.badge[data-header='anshul'] { box-shadow: inset 0 0 0 1px var(--l3-border-light); }
+/* 28, as tall as the two lines: 4 all round, left as top and bottom (at 24 it had 6 above and below). */
+.badge[data-header='anshul'] .badgeFace { width: calc(var(--l3-size-24) + var(--l3-spacing-04)); height: calc(var(--l3-size-24) + var(--l3-spacing-04)); }
 .badgeLines { display: flex; flex-direction: column; }
 .badgeSub { font: var(--l3-text-description-10); color: var(--l3-content-secondary); white-space: nowrap; }
 /* His progress bars right under the one-row header: status bar + 16 + row 36 + 12. */
@@ -25558,7 +25572,7 @@ import { Avatar } from '@l3/components/Avatar'
 import { Button } from '@l3/components/Button'
 import { Icon } from '@l3/components/Icon'
 import { Stack } from '@l3/components/Stack'
-import { msPlayArrow, msVolumeOff, msVolumeUp } from '@l3/icons/material'
+import { msPlayArrow, msVerifiedFill, msVolumeOff, msVolumeUp } from '@l3/icons/material'
 import { useFlowOption, usePreview } from '../../../shared/prototype'
 import photo from '../assets/influencer-face.jpg'
 import video from '../assets/influencer-video.mp4'
@@ -25589,7 +25603,11 @@ export function InviteBadge() {
   const anshul = useAnshulHeader()
   return (
     <div className={styles.badge} data-header={anshul ? 'anshul' : undefined} aria-label={t('influencer.badgeLabel', { name: influencer.name, badge: influencer.badge })}>
-      <Avatar src={photo} size={24} />
+      {/* His face with a verified tick on its corner, as on the KYC's Help tab (23 Dec, the user). */}
+      <span className={styles.badgeFace} aria-hidden>
+        <img src={photo} alt="" draggable={false} />
+        <span className={styles.badgeTick}><Icon icon={msVerifiedFill} size={12} /></span>
+      </span>
       {anshul
         // V2 · Anshul: two lines — "Invited by Rohit Nair" over "SEBI RA" (content secondary).
         ? <span className={styles.badgeLines} aria-hidden>
@@ -25936,7 +25954,7 @@ export function InfluencerVideo({ active, ended, onEnded, onReplay }: { active: 
 @keyframes cardOut { to { opacity: 0; transform: scale(0.92); } }
 @keyframes card { from { opacity: 0; transform: scale(0.85); } } /* in place: rising from below, it passed behind him */
 
-/* The finger on the card's own button: bottom right on Smart Invest, the View button on Zing's signal. */
+/* The finger on the card's own button: bottom right on Smart Invest, his row on Zing's signals. */
 .cardTap {
   position: absolute;
   right: var(--l3-spacing-48);
@@ -25949,7 +25967,19 @@ export function InfluencerVideo({ active, ended, onEnded, onReplay }: { active: 
   opacity: 0;
   animation: tap 600ms var(--l3-motion-easing-standard) var(--tap-at) both;
 }
-.popped .cardTap { top: var(--l3-spacing-20); bottom: auto; right: var(--l3-spacing-32); }
+/* His row on the signals card: the card's 16 padding, its 20 title line and 12 under it, then a 36 row; the outline sits 6 outside it. */
+.mine {
+  position: absolute;
+  top: calc(var(--l3-spacing-16) + var(--l3-size-20) + var(--l3-spacing-12) - var(--l3-spacing-06));
+  left: var(--l3-spacing-08);
+  right: var(--l3-spacing-08);
+  height: var(--l3-size-48);
+  border-radius: var(--l3-radius-12);
+  outline: 2px solid var(--l3-base-hue-brand-lemonn-500);
+  outline-offset: -2px;
+  animation: caption 300ms linear var(--mine-at) both;
+}
+.cardTap[data-on='signals'] { top: calc(var(--l3-spacing-16) + var(--l3-size-20) + var(--l3-spacing-20)); bottom: auto; right: 45%; }
 /* The chain card's calls (left), then its puts (right), outlined as he names them: the card's 16 padding, its two side
    columns, and 12 either side of the strikes (80). */
 .side {
@@ -26079,58 +26109,6 @@ export function InfluencerVideo({ active, ended, onEnded, onReplay }: { active: 
   .marks rect { animation: none; stroke-dashoffset: 0; }
   .tap { animation: none; opacity: 1; }
 }
-
-/* Zing's live signals sheet, at the app's size inside the phone (392 wide → 266), up after the tap on the strip; its top
-   leaves the strip in view. Looks: F&O SignalsSheet.module.css. */
-.sheetLayer { position: absolute; z-index: 2; inset: 0; zoom: 0.6786; }
-.scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--l3-static-black) 40%, transparent); animation: caption 300ms linear 200ms both; }
-.sheet {
-  position: absolute;
-  top: 116px; /* under the strip's row on the picture */
-  left: 0;
-  right: 0;
-  bottom: 0;
-  overflow: hidden;
-  border-radius: var(--l3-radius-20) var(--l3-radius-20) 0 0;
-  background: var(--l3-surface-primary);
-  animation: sheetUp 600ms var(--app-ease-ios) 200ms both;
-}
-@keyframes sheetUp { from { transform: translateY(100%); } }
-.sheetChips { padding: var(--l3-spacing-12) 0 var(--l3-spacing-12) var(--l3-spacing-16); box-shadow: inset 0 -1px 0 var(--l3-border-light); }
-.sheetFilter.sheetFilter { flex: none; --btn-radius: var(--l3-radius-full); }
-.sheetDivider { flex: none; width: 1px; height: var(--l3-size-20); background: var(--l3-border-light); }
-.sheetFire { color: var(--l3-content-accent-orange-default); }
-.sheetBody { padding: var(--l3-spacing-16); }
-.sheetHeading { font: var(--l3-text-heading-14); color: var(--l3-content-primary); }
-.signal.signal { flex: none; box-shadow: var(--card-border), var(--l3-shadow-elevation-low), var(--l3-shadow-elevation-soft); }
-/* Room under his row, so the popped-out card doesn't cover the next one. */
-.sheetBody > :nth-child(2) { margin-bottom: var(--l3-spacing-24); }
-/* His signal out of the phone: from its own row (0.72 = its size in there) to the app's full size, wider than the phone. */
-.popped {
-  position: absolute;
-  z-index: 1;
-  top: calc(var(--stage-top) + var(--l3-size-128) + var(--l3-spacing-32)); /* his row in the sheet */
-  left: var(--l3-spacing-24);
-  right: var(--l3-spacing-24);
-  border-radius: var(--l3-radius-16);
-  outline: 3px solid var(--l3-base-hue-brand-lemonn-500); /* the lime outline of the pictures */
-  pointer-events: none;
-  animation: popOut var(--app-story-move) var(--app-ease-ios-spring) 900ms both;
-}
-/* V1's line here is short: the sheet and the card come sooner. */
-.stories[data-version='v1'] :is(.scrim, .sheet) { animation-delay: 600ms; }
-.stories[data-version='v1'] .popped { animation-delay: 1000ms; }
-@keyframes popOut { from { opacity: 0; transform: scale(0.72); } 30% { opacity: 1; } }
-/* Popped out: no shadow, like the other pop-out cards (23 Dec, the user). */
-.popped .signal.signal { box-shadow: var(--card-border); }
-.signalText { flex: 1; min-width: 0; }
-.signalName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--l3-text-heading-12); color: var(--l3-content-primary); }
-.signalTag.signalTag { --tag-content: var(--l3-content-secondary); }
-.signalRate { color: var(--l3-content-accent-indicator-up-default); }
-.signalTrade { display: flex; align-items: center; justify-content: space-between; gap: var(--l3-spacing-08); padding-top: var(--l3-spacing-08); box-shadow: inset 0 1px 0 var(--l3-border-light); font: var(--l3-text-label-12); color: var(--l3-content-primary); white-space: nowrap; }
-.signalTrade i { font-style: normal; color: var(--l3-content-tertiary); }
-.signalDot { flex: none; width: var(--l3-size-04); height: var(--l3-size-04); border-radius: var(--l3-radius-full); background: var(--l3-border-intense); }
-@media (prefers-reduced-motion: reduce) { .scrim, .sheet, .popped { animation: none; } }
 ```
 
 ### `src/flows/login-live/components/InfluencerStories.tsx`
@@ -26152,16 +26130,11 @@ export function InfluencerVideo({ active, ended, onEnded, onReplay }: { active: 
 // Taps, as in any stories: right side = next, left side = back, middle = pause / play; press and hold = pause while
 // held; a swipe goes next / back. After the last story: Play again.
 import { useEffect, useRef, useState, useMemo, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { Avatar } from '@l3/components/Avatar'
 import { BrandLogo } from '@l3/components/BrandLogo'
 import { Button } from '@l3/components/Button'
-import { Card } from '@l3/components/Card'
 import { Icon } from '@l3/components/Icon'
 import { MaskIcon } from '@l3/components/MaskIcon'
-import { Stack } from '@l3/components/Stack'
-import { Tabs } from '@l3/components/Tabs'
-import { Tag } from '@l3/components/Tag'
-import { msAnalytics, msAutorenew, msChecklist, msEditNote, msFilterAltFill, msLocalFireDepartmentFill, msMonitoring, msNotificationsActive, msPlayArrow, msSchedule, msShield, msSpeed, msTarget, msTouchApp, msVerifiedUser, msVolumeOff, msVolumeUp, msWorkspacePremium } from '@l3/icons/material'
+import { msAnalytics, msAutorenew, msChecklist, msEditNote, msMonitoring, msNotificationsActive, msPlayArrow, msSchedule, msShield, msSpeed, msTarget, msTouchApp, msVerifiedUser, msVolumeOff, msVolumeUp, msWorkspacePremium } from '@l3/icons/material'
 import { ProductShot, ProductShotZing } from '../../../shared/productShot'
 import { useFlowOption, usePreview } from '../../../shared/prototype'
 import { DashOrb } from '../../../shared/ui/dash/DashOrb'
@@ -26171,12 +26144,10 @@ import gold from '../assets/mcx-gold.png'
 import commoditiesArt from '../assets/feature-commodities.svg'
 import optionChainArt from '../assets/feature-option-chain.svg'
 import smartInvestArt from '../assets/feature-smart-invest.svg'
-import lemon from '../assets/zing-signal-lemon.png'
-import photo from '../assets/influencer-face.jpg'
 import video from '../assets/influencer-video.mp4'
 import poster from '../assets/influencer-poster.jpg'
 import { t } from '../copy'
-import { INFLUENCER_STORIES, influencer, SCRIPT_STORIES, SHOWCASE_ALL, STORY_INTRO_VOICE_MS, storySignals, type ShowcaseFeature, type StoryBeat, type StorySignal } from '../data'
+import { INFLUENCER_STORIES, influencer, SCRIPT_STORIES, SHOWCASE_ALL, STORY_INTRO_VOICE_MS, type ShowcaseFeature, type StoryBeat } from '../data'
 import { Device, SHOTS } from './Device'
 import { StoryCard } from './StoryCards'
 import { useVoiceLang } from './Influencer'
@@ -26198,63 +26169,6 @@ const SILENT_LINE_MS = 3000
 const SHOT_HEIGHT = { optionChain: 1649, scalper: 1693, smartInvest: 1918 }
 /** A screen drawn from the prototype instead: the outlines' drawing area is this tall, on the same 900 wide. */
 const DRAWN_HEIGHT = 1918
-
-/** One signal, as on the app's sheet. */
-function SignalCard({ signal: s }: { signal: StorySignal }) {
-  return (
-    <Card className={styles.signal}>
-      <Stack gap="12">
-        <Stack direction="horizontal" align="center" gap="12">
-          <Avatar size={32} {...(s.face === 'his' ? { src: photo } : s.face === 'lemon' ? { src: lemon } : { initials: s.by.split(' ').map((w) => w[0]).join('') })} />
-          <Stack gap="04" className={styles.signalText}>
-            <span className={styles.signalName}>{t('influencer.signals.by', { strategy: s.strategy, name: s.by })}</span>
-            <Stack direction="horizontal" gap="08" align="center">
-              <Tag size="sm" variant="tertiary" color="neutral" className={styles.signalTag}>{s.market}</Tag>
-              <Tag size="sm" variant="tertiary" color="neutral" className={styles.signalTag}>{t('influencer.signals.winRate')} <b className={styles.signalRate}>{t('highlight.zing.percent', { value: s.winRate })}</b></Tag>
-            </Stack>
-          </Stack>
-          <Button size="sm">{t('influencer.signals.view')}</Button>
-        </Stack>
-        <div className={styles.signalTrade}>
-          <span><i>{s.side}</i> {s.contract}</span>
-          <span className={styles.signalDot} />
-          <span><i>{t('influencer.signals.rr')}</i> {s.rr}</span>
-          <span className={styles.signalDot} />
-          <span>{s.rule}</span>
-        </div>
-      </Stack>
-    </Card>
-  )
-}
-/** Zing's live signals, as the app's sheet (F&O SignalsSheet, drawn here because a flow can't import another): up from
- *  the bottom inside the phone after the tap on the strip. His signal is first; it then pops out of the phone (`.popped`). */
-function ZingSignalsSheet() {
-  return (
-    <div className={styles.sheetLayer} ref={(el) => { if (el) el.inert = true }}>
-      <div className={styles.scrim} />
-      <div className={styles.sheet}>
-        <Stack direction="horizontal" align="center" gap="12" className={styles.sheetChips}>
-          <Button variant="tertiary" size="sm" iconLeft={<Icon icon={msFilterAltFill} />} aria-label={t('influencer.signals.filter')} className={styles.sheetFilter} />
-          <span className={styles.sheetDivider} />
-          <Tabs aria-label={t('influencer.signals.filter')} appearance="pill" size="md" value="all" onChange={() => {}} items={[
-            { value: 'all', label: t('influencer.signals.all', { count: SIGNALS_COUNT }) },
-            { value: 'win50', label: t('influencer.signals.win50'), iconLeft: <Icon icon={msLocalFireDepartmentFill} className={styles.sheetFire} /> },
-            { value: 'nifty', label: t('influencer.signals.nifty') },
-          ]} />
-        </Stack>
-        <Stack gap="16" className={styles.sheetBody}>
-          <Stack direction="horizontal" align="center" justify="between" gap="12">
-            <span className={styles.sheetHeading}>{t('influencer.signals.active', { count: SIGNALS_COUNT })}</span>
-            <Tag size="md" variant="tertiary" color="neutral">{t('influencer.signals.totalPnl')} {t('influencer.signals.none')}</Tag>
-          </Stack>
-          {storySignals.map((s) => <SignalCard key={s.strategy} signal={s} />)}
-        </Stack>
-      </div>
-    </div>
-  )
-}
-/** The strip on the picture says 7 live signals. */
-const SIGNALS_COUNT = 7
 
 /** V2: the feature's logo over its introductory line, in a white tile: Zing's own logo; for the others the app's
  *  own art (Stocks home's Smart Invest and Commodities, the F&O navbar's Option chain). The line says the name. */
@@ -26508,19 +26422,15 @@ export function InfluencerStories({ active, ended, onEnded, onReplay, onFeature 
             <StatusStrip feature={story.id} />
             {/* The first feature arrives with the phone; the next ones swipe in inside it. */}
             <div key={story.id} className={styles.screen} data-swipe={at.story > 1 || undefined}><StoryScreen feature={story.id} beat={beat} beatKey={`${at.story}-${at.beat}`} /></div>
-            {beat.sheet && <ZingSignalsSheet />}
           </Device>
         </div>
-      )}
-      {/* His signal pops out of the sheet, larger than the phone (22 Dec, the user). */}
-      {!onFace && beat.sheet && (
-        <div className={styles.popped} data-product="lm" data-mode="light" ref={(el) => { if (el) el.inert = true }}><SignalCard signal={storySignals[0]} />{beat.cardTap !== undefined && <span className={styles.cardTap} style={{ '--tap-at': `${beat.cardTap}ms` } as CSSProperties} />}</div>
       )}
       {!onFace && beat.card && story.id !== 'welcome' && (
         <div key={`card-${story.id}-${beat.card}`} className={styles.card} style={cardTimes} data-product="lm" data-mode="light" data-out={beat.cardOut !== undefined || undefined}>
           <StoryCard kind={beat.card} />
           {beat.sides && <><span className={styles.side} /><span className={styles.side} data-side="put" /></>}
-          {beat.cardTap !== undefined && <span className={styles.cardTap} style={{ '--tap-at': `${beat.cardTap}ms` } as CSSProperties} />}
+          {beat.mine !== undefined && <span className={styles.mine} style={{ '--mine-at': `${beat.mine}ms` } as CSSProperties} />}
+          {beat.cardTap !== undefined && <span className={styles.cardTap} data-on={beat.card} style={{ '--tap-at': `${beat.cardTap}ms` } as CSSProperties} />}
         </div>
       )}
       <div className={styles.face}>
@@ -27600,22 +27510,53 @@ export function ResendOtp({
 .card.card { padding: var(--l3-spacing-16); gap: 0; border-radius: var(--l3-radius-16); box-shadow: var(--card-border); /* no shadow, only the hairline (23 Dec, the user) */ color: var(--l3-content-primary); }
 .title { font: var(--l3-text-label-16); }
 .name { font: var(--l3-text-label-14); color: var(--l3-content-primary); }
+/* Zing's signals: fixed heights, as his row is outlined from the stories (InfluencerStories .mine). */
+.signalsHead { height: var(--l3-size-20); }
+.signal { height: calc(var(--l3-size-32) + var(--l3-spacing-04)); }
+.signalText { flex: 1; min-width: 0; }
+.by { font: var(--l3-text-description-12); color: var(--l3-content-secondary); }
+.rate { font: var(--l3-text-label-16); color: var(--l3-content-accent-indicator-up-default); }
 ```
 
 ### `src/flows/login-live/components/StoryCards.tsx`
 
 ```tsx
 // The cards that pop out of the phone in the influencer's stories (22 Dec, the user: as on the Welcome's swipeable slides).
-// The chain, the basket and the commodities are those slides' own cards (Highlights); DASH's rules are only used here. Always
+// The chain, the basket and the commodities are those slides' own cards (Highlights); Zing's signals and DASH's rules are only used here. Always
 // light, like the phone they come out of. Decorative: his words say it.
+import { Avatar } from '@l3/components/Avatar'
 import { Card } from '@l3/components/Card'
 import { Stack } from '@l3/components/Stack'
 import { Switch } from '@l3/components/Switch'
 import { Tag } from '@l3/components/Tag'
+import photo from '../assets/influencer-face.jpg'
+import lemon from '../assets/zing-signal-lemon.png'
 import { t } from '../copy'
-import { storyRules, type StoryCardKind } from '../data'
+import { storyRules, storySignals, type StoryCardKind } from '../data'
 import { Highlight } from './Highlights'
 import styles from './StoryCards.module.css'
+
+/** Zing: the live signals in short — whose, and how often it wins (23 Dec, the user: no live bottom sheet). His is first. */
+function SignalsCard() {
+  return (
+    <Stack gap="12">
+      <Stack direction="horizontal" align="center" justify="between" gap="12" className={styles.signalsHead}>
+        <span className={styles.title}>{t('influencer.card.signals.title')}</span>
+        <span className={styles.by}>{t('influencer.card.signals.winRate')}</span>
+      </Stack>
+      {storySignals.map((s) => (
+        <Stack key={s.strategy} direction="horizontal" align="center" gap="12" className={styles.signal}>
+          <Avatar size={32} {...(s.face === 'his' ? { src: photo } : s.face === 'lemon' ? { src: lemon } : { initials: s.by.split(' ').map((w) => w[0]).join('') })} />
+          <Stack gap="00" className={styles.signalText}>
+            <span className={styles.name}>{s.strategy}</span>
+            <span className={styles.by}>{t('influencer.card.signals.by', { name: s.by })}</span>
+          </Stack>
+          <span className={styles.rate}>{t('highlight.zing.percent', { value: s.winRate })}</span>
+        </Stack>
+      ))}
+    </Stack>
+  )
+}
 
 /** DASH AI: his ready rules, switched on. */
 function RulesCard() {
@@ -27638,8 +27579,8 @@ function RulesCard() {
 const SLIDE = { chain: 'optionChain', basket: 'smartInvest', commodities: 'commodities' } as const
 
 export function StoryCard({ kind }: { kind: StoryCardKind }) {
-  if (kind !== 'rules') return <Highlight feature={SLIDE[kind]} />
-  return <Card surface="primary" className={styles.card}><RulesCard /></Card>
+  if (kind !== 'rules' && kind !== 'signals') return <Highlight feature={SLIDE[kind]} />
+  return <Card surface="primary" className={styles.card}>{kind === 'signals' ? <SignalsCard /> : <RulesCard />}</Card>
 }
 ```
 
@@ -27692,17 +27633,6 @@ export function StoryCard({ kind }: { kind: StoryCardKind }) {
   "influencer.story.commodities.point.1": "Gold and silver",
   "influencer.story.commodities.point.2": "Crude oil and natural gas",
   "influencer.story.commodities.point.3": "Open 9 AM to 11:30 PM",
-  "influencer.signals.filter": "Filter signals",
-  "influencer.signals.all": "All Signals ({count})",
-  "influencer.signals.win50": "Win rate ≥ 50%",
-  "influencer.signals.nifty": "Nifty",
-  "influencer.signals.active": "Active signals ({count})",
-  "influencer.signals.totalPnl": "Total P&L",
-  "influencer.signals.none": "₹0",
-  "influencer.signals.winRate": "Win rate",
-  "influencer.signals.rr": "RR",
-  "influencer.signals.view": "View",
-  "influencer.signals.by": "{strategy} by {name}",
   "influencer.story.dash.1": "These are the ready rules I use. Just switch them on.",
   "influencer.hi.story.dash.1": "ये हैं वो तैयार रूल्स जो मैं इस्तेमाल करता हूँ। बस इन्हें ऑन कर दीजिए।",
   "influencer.story.dash.2": "To make your own, start from a suggestion.",
@@ -27809,6 +27739,9 @@ export function StoryCard({ kind }: { kind: StoryCardKind }) {
   "influencer.says.commodities": "Gold and silver, in the same app.",
   "influencer.hi.says.commodities": "सोना-चाँदी भी, इसी ऐप में।",
   "influencer.badgeName": "Invited by {name}",
+  "influencer.card.signals.title": "Live signals",
+  "influencer.card.signals.winRate": "Win rate",
+  "influencer.card.signals.by": "by {name}",
   "influencer.card.rules.title": "My rules",
   "influencer.card.rules.on": "{count} on"
 }
@@ -28155,7 +28088,7 @@ export const INFLUENCER_VIDEO_LINES = 4
  *  while he says it. Places are in the light screenshot, drawn 900 wide. */
 /** `at`: the outline starts this long into the line, ms (default: at once, one after another). */
 export type StoryBox = { x: number; y: number; w: number; h: number; at?: number }
-export type StoryCardKind = 'rules' | 'chain' | 'basket' | 'commodities'
+export type StoryCardKind = 'signals' | 'rules' | 'chain' | 'basket' | 'commodities'
 export type StoryBeat = {
   /** Lime outlines that draw themselves round what he's talking about. */
   marks?: StoryBox[]
@@ -28168,16 +28101,16 @@ export type StoryBeat = {
   scroll?: number
   /** He types his rule into DASH's field (dash-26; words `influencer.script.dash.typed`). */
   typing?: boolean
-  /** Zing's live signals sheet is open over the chart, his own signal popped out of the phone. */
-  sheet?: boolean
   /** This card pops out of the phone (components/StoryCards), `cardAt` ms into the line — one per feature, once its
    *  place in the phone has been outlined (22 Dec, the user). It stays while the next beat names it too; `cardOut`: it
-   *  leaves this long into the line. `sides`: the chain card's calls, then its puts, get the lime outline. */
+   *  leaves this long into the line. `sides`: the chain card's calls, then its puts, get the lime outline; `mine`: his own
+   *  signal on the signals card does, this long into the line. */
   card?: StoryCardKind
   cardAt?: number
   cardOut?: number
   sides?: boolean
-  /** A finger taps the card's button (Zing's signal, Smart Invest's Invest now), this long into the line. */
+  mine?: number
+  /** A finger taps the card (his signal, Smart Invest's Invest now), this long into the line. */
   cardTap?: number
 }
 export type InfluencerStory = { id: 'welcome' | ShowcaseFeature; beats: StoryBeat[] }
@@ -28190,7 +28123,7 @@ export const INFLUENCER_STORIES: InfluencerStory[] = [
   { id: 'zing', beats: [
     { marks: [{ x: 478, y: 578, w: 296, h: 110 }] },
     { marks: [{ x: 602, y: 398, w: 172, h: 70 }, { x: 598, y: 832, w: 176, h: 60 }] },
-    { tap: ZING_STRIP.tap, marks: [ZING_STRIP.box], sheet: true },
+    { tap: ZING_STRIP.tap, marks: [ZING_STRIP.box], card: 'signals', cardAt: 700, mine: 1500 },
   ] },
   // DASH AI's rules: the ready ones (Active rules), then making your own (What to set).
   { id: 'dash', beats: [
@@ -28223,9 +28156,9 @@ export const SCRIPT_STORIES: InfluencerStory[] = [
   { id: 'zing', beats: [
     // The F&O page: the Zing card in its header, tapped.
     { screen: 'fno-01', marks: [{ ...ZING_CARD.box, at: 900 }], tap: { ...ZING_CARD.tap, at: 3000 } },
-    // The live signals over it: his pops out, and is tapped.
-    { screen: 'fno-01', sheet: true },
-    { screen: 'fno-01', sheet: true, cardTap: 3300 },
+    // One simple card pops out: the live signals with their win rates; his is outlined, then tapped.
+    { screen: 'fno-01', card: 'signals', cardAt: 100, mine: 900 },
+    { screen: 'fno-01', card: 'signals', mine: 0, cardTap: 3300 },
     // The Scalper: entry, take profit and stop loss outlined in the phone as he says each.
     { swipe: true, marks: [{ x: 478, y: 578, w: 296, h: 110, at: 4500 }, { x: 602, y: 398, w: 172, h: 70, at: 5400 }, { x: 598, y: 832, w: 176, h: 60, at: 6400 }] },
   ] },
@@ -28260,13 +28193,12 @@ export const STORY_INTRO_VOICE_MS: Record<'en' | 'hi', Record<string, number>> =
   en: { zing: 8536, dash: 14482, optionChain: 3855, smartInvest: 2868, commodities: 3998 },
   hi: { zing: 11466, dash: 24131, optionChain: 5065, smartInvest: 4213, commodities: 5226 },
 }
-/** The Zing story's signals (22 Dec, the user): his own first, then other experts'. Sample names and numbers. `by` empty:
- *  the influencer's own. */
-export type StorySignal = { strategy: string; by: string; face: 'his' | 'lemon' | 'initials'; market: string; winRate: number; side: string; contract: string; rr: string; rule: string }
+/** Zing's pop-out card: his own signal first, then two other experts' (sample names and numbers). */
+export type StorySignal = { strategy: string; by: string; face: 'his' | 'lemon' | 'initials'; winRate: number }
 export const storySignals: StorySignal[] = [
-  { strategy: highlightZing.strategy, by: influencer.name, face: 'his', market: highlightZing.underlying, winRate: highlightZing.winRate, side: highlightZing.side, contract: highlightZing.contract, rr: String(highlightZing.rr), rule: highlightZing.rule.join(' ') },
-  { strategy: 'Trend Rider', by: 'Kavya Rao', face: 'initials', market: 'NIFTY', winRate: 55, side: 'Buy', contract: 'Call 23950', rr: '1.4', rule: 'EMA 9 > EMA 21' },
-  { strategy: 'Power Scalp', by: 'Lemonn', face: 'lemon', market: 'SENSEX', winRate: 58, side: 'Buy', contract: 'Put 79500', rr: '1.3', rule: 'Price ≥ VWAP' },
+  { strategy: highlightZing.strategy, by: influencer.name, face: 'his', winRate: highlightZing.winRate },
+  { strategy: 'Trend Rider', by: 'Kavya Rao', face: 'initials', winRate: 55 },
+  { strategy: 'Power Scalp', by: 'Lemonn', face: 'lemon', winRate: 58 },
 ]
 
 /** DASH's pop-out card: the first three rules on its page (dash-14). */
