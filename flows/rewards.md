@@ -331,7 +331,7 @@ For a user who returns after 1 to 6 months. After the PIN, Home shows for 0.9 s,
 | **V11 Neutral cards (default, the user's pick, 23 Dec)** | V10 with every card the same: surface primary to secondary, the light border (L3 has no "subtle" border) |
 | V12 Since you left (V2 in the filter, 23 Dec) | Figma 5986:1529: dark top, "Welcome back {name}", the flat green coupon ("₹1,000 Free brokerage credits", "For next 30 days", "25% off on brokerage using brokerage credits"), then "Since you left": a 292 × 240 card per feature with a small card that shows its idea (`FeatureCards.tsx`), no phone: trade ideas (entry, target, stop-loss), your rules, the breakeven line; under it three pointers, an icon and a few words, as on the influencer's intro pages (same words for Zing and DASH). The card is as tall as that needs (Figma 240). Different from Figma: 3 dots for 3 cards, ✕ (Figma's SKIP is hidden), "off" for "of", ₹1,000 with its comma, own titles for the cards |
 | V13 Splash, then offer ("Brokerage credit RTUX" in the filter, 23 Dec) | Figma 4559:14882 → 4561:21812. Over Home: a light page (Figma 4582:26436) with the logo, "WELCOME BACK", the full name at 28 and "Unlocking exciting offer just for you.." at 16 (Figma 14), its two dots pulsing and the two stars fading in and out in turn (about 5.7 s, or a tap; the logo is one ribbon that slowly winds round into the lemon, then unwraps to the right in one pull while the view moves in a little, `LemonnRibbon.tsx`), which fades into the offer page: "Brokerage offer for you", the green coupon, "Since you left" and three 304 × 304 cards (Figma 292 × 273; bigger and with a soft drop shadow, the user) (`OfferCards.tsx`): Dash AI, Dash Signals, Breakeven Line. Each picture plays from Figma's "Initial state" to its "This state" (4561:22040) in a loop, 8 s a round, while its card is in the middle; the cards move only when the user swipes or taps a dot (plain dots, the current one 24 wide). The page is on surface/default; in light mode its top stays Figma's dark: AI rules, off, switched on one by one (Figma draws them on) → a rule triggered, with Apply SL; an expert's strategy and win rate, tagged Expert backed and Live → its trade on the chart with TP and SL; "Bought at ₹100" → the breakeven line, the charges under it and the net profit over it (Figma leaves this one empty; it is F&O's How breakeven works cut down to one move). Reduced motion shows the second state. Each card stops in the middle with its neighbours showing at the edges. Different from Figma: cards centred (Figma starts them at the left edge), 3 dots, ✕, "off" for "of", ₹1,000 with its comma, green icons in the pointers' grey circles. Claim now plays the brokerage plan's success (Figma 4375:27030): the coupon glides to the middle with a tick, "Congratulations! Your ₹1,000 brokerage credits are active", then "Go to home" opens F&O home (by itself after 4 s). "20% lower losses" and the 82% win rate need a source and a compliance check before they ship |
-| V14 Story cards ("RTUX · Story cards" in the filter, 23 Dec) | Figma 4582:25959. V13's page, splash and Claim now; only the cards differ (`StoryCards.tsx`): no pointers, text 14 and 16 (Figma 12 and 14; the user), Breakeven Line nearly white behind its chart, a tag folded over the top edge (Lemonn exclusive, Trending, New; green 300 to 500, in dark 500 to 800), the name, a line, then a story of five scenes (Dash AI four) in a loop while the card is in the middle: a line of text → the feature at work → a line of text → what it does for you → the result. Dash AI as Figma draws it: smart rules (off, then switched on one by one) → Rule triggered, Apply SL (Dash's logo still, only the card moves; they fade in together once the heading is in) → "+2 Crore". Dash Signals (experts → two signal cards in view: the front one is swiped away and the next, smaller and half under the foot, takes its place → entry, TP & SL → its trade on a chart that moves like a live one, `LiveCandles.tsx` → "Trade with different signals as per their win rate") and Breakeven Line (charges → the line → net profit → the price climbs over it → real profit) are written to match; Figma has none. Different from Figma: three different rules, no "monitors your trades" scene, 304 × 292 and 16 apart, Dash's logo on Dash Signals too, a fainter lime at the cards' foot, in dark a charcoal top with a soft brand-lemonn 700 light rising from behind the black sheet (Figma 4588:26467, grey there), the money picture is a still. As the coupon starts to fade in, the brokerage credits card's confetti (rewards-01) bursts from behind it, once, and falls behind the sheet, and that card's light (`TicketLight`: a shimmer gliding across, a sheen as it lands, a shine under the finger) is on it (24 Dec). The ✕ is 16 in a 28 circle of surface/disabled, 12 from the right and the status bar (L3 gap: no Button this small). The three stars by a story's result fade out and back one after another. The stories play 20% slower than first made (the CEO, 24 Dec): one number, `PACE` in `StoryCards.tsx`, for the scenes and the motion in them. Reduced motion shows the scene before the result, finished On Claim now's success the two stars beside the coupon take turns twice, one fading in as the other fades out, then stay away (24 Dec). |
+| V14 Story cards ("RTUX · Story cards" in the filter, 23 Dec) | Figma 4582:25959. V13's page, splash and Claim now; only the cards differ (`StoryCards.tsx`): no pointers, text 14 and 16 (Figma 12 and 14; the user), Breakeven Line nearly white behind its chart, a tag folded over the top edge (Lemonn exclusive, Trending, New; green 300 to 500, in dark 500 to 800), the name, a line, then a story of five scenes (Dash AI four) in a loop while the card is in the middle: a line of text → the feature at work → a line of text → what it does for you → the result. Dash AI as Figma draws it: smart rules (off, then switched on one by one) → Rule triggered, Apply SL (Dash's logo still, only the card moves; they fade in together once the heading is in) → "+2 Crore". Dash Signals (experts → two signal cards in view: the front one is swiped away and the next, smaller and half under the foot, takes its place → entry, TP & SL → its trade on a chart that moves like a live one, `LiveCandles.tsx` → "Trade with different signals as per their win rate") and Breakeven Line (charges → the line → net profit → the price climbs over it → real profit) are written to match; Figma has none. Different from Figma: three different rules, no "monitors your trades" scene, 304 × 292 and 16 apart, Dash's logo on Dash Signals too, a fainter lime at the cards' foot, in dark a charcoal top with a soft brand-lemonn 700 light rising from behind the black sheet (Figma 4588:26467, grey there), the money picture is a still. As the coupon starts to fade in, the brokerage credits card's confetti (rewards-01) bursts from behind it, once, and falls behind the sheet, and that card's light (`TicketLight`: a shimmer gliding across, a sheen as it lands, a shine under the finger) is on it (24 Dec). The ✕ is 16 in a 28 circle of surface/disabled, 12 from the right and the status bar (L3 gap: no Button this small). The three stars by a story's result fade out and back one after another. The stories play 20% slower than first made (the CEO, 24 Dec): one number, `PACE` in `StoryCards.tsx`, for the scenes and the motion in them. Reduced motion shows the scene before the result, finished Where the page is taller than the screen, the top stays put and the sheet slides up over it, the coupon shrinking to 92% as it does (24 Dec). On Claim now's success the two stars beside the coupon take turns twice, one fading in as the other fades out, then stay away (24 Dec). |
 
 ### Rules
 
@@ -15425,6 +15425,18 @@ div:has(+ div > [data-push-over][data-enter='rise'][data-open]) {
 .push[data-version='v13'] .page:has([data-story]) .ticket { --burst: 280ms; --bit: calc((100cqi - 2 * var(--l3-spacing-20)) / 292); }
 .push[data-version='v13'] .changed { margin-top: var(--l3-spacing-28); }
 
+/* The story version on a short screen (the user, 24 Dec): the glow, the heading and the coupon stay, the sheet slides up over
+   them, and the coupon shrinks a little as it does (--under, 0 to 1: useScrolledUnder). */
+.push[data-version='v13'] .page:has([data-story]) { --head: calc(var(--os-inset-top, 0px) + var(--l3-spacing-40)); overflow: clip; }
+.stays { position: sticky; top: var(--head); display: flex; flex: none; flex-direction: column; }
+.stays .ticket { scale: calc(1 - 0.08 * var(--under, 0)); transform-origin: 50% 0; }
+.push[data-version='v13'] .page:has([data-story]) .sinceGlow { position: sticky; inset: 0 0 auto; flex: none; height: 0; margin-block: calc(-1 * var(--head)) var(--head); overflow: visible; }
+/* The page ends on the sheet's colour, also when it's pulled past its end. */
+.push[data-version='v13'] .screen [data-part='page'] > div > div:has(> .page [data-story]) {
+  overscroll-behavior-y: none;
+  background: linear-gradient(var(--l3-surface-default), var(--l3-surface-default)) bottom / 100% var(--l3-size-48) no-repeat;
+}
+
 /* Every card stops in the middle, the ones beside it showing at the edges. */
 .push[data-version='v13'] .changedTrack {
   --step: calc(var(--card) + var(--l3-spacing-12));
@@ -15547,6 +15559,7 @@ div:has(+ div > [data-push-over][data-enter='rise'][data-open]) {
   .root[data-enter='rise'] .claimedStar { animation: none !important; }
   .splash[data-shown] .splashText > * { animation: none; opacity: 1; }
   .splashDot { animation: none; }
+  .stays .ticket { scale: none; }
   .push, .track, .storyPic, .deckCard, .row, .rowOpen, .dot, .topTrack, .changedTrack { transition: none; }
   .push[data-playing] *, .blurIn .blurWord > span, .blurOut .blurWord > span { animation-duration: 1ms !important; animation-delay: 0ms !important; }
 }
@@ -15565,7 +15578,7 @@ div:has(+ div > [data-push-over][data-enter='rise'][data-open]) {
 //   neutral cards · V12 Since you left (Figma 5986:1529: dark top, green coupon, a small card per feature).
 //   · V13 Splash, then offer (Figma 4559:14882 and 4561:21812: "Welcome back, {name}!" on its own, then the page).
 //   In the filter V13 is called V3, V11 is called V1 and V12 is V2 (23 Dec, the user); V1–V10 are the Earlier ones. Reduced motion: everything is simply there and nothing plays on its own.
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { BrandLogo } from '@l3/components/BrandLogo'
 import { Button } from '@l3/components/Button'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
@@ -16084,8 +16097,9 @@ function Claimed({ onStart }: { onStart: () => void }) {
     if (!coupon || !from || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const middle = (e: Element) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2 }
     const zoom = coupon.getBoundingClientRect().width / (coupon.offsetWidth * COUPON_SCALE) || 1 // the preview draws the phone scaled
+    const size = from.getBoundingClientRect().width / ((from as HTMLElement).offsetWidth * zoom) || 1 // smaller if the page was scrolled
     const move = coupon.animate(
-      [{ translate: `0 ${(middle(from) - middle(coupon)) / zoom}px`, scale: 1 }, { translate: '0 0', scale: COUPON_SCALE }],
+      [{ translate: `0 ${(middle(from) - middle(coupon)) / zoom}px`, scale: size }, { translate: '0 0', scale: COUPON_SCALE }],
       { duration: CLAIM_MOVE_MS, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' },
     )
     return () => move.cancel()
@@ -16126,16 +16140,41 @@ function Claimed({ onStart }: { onStart: () => void }) {
   )
 }
 
+/** How far the page scrolls (px) for the coupon to finish shrinking. */
+const SHRINK_OVER = 140
+/** Where the page is taller than the screen, its top stays and the sheet slides up over it: `--under` on `ref` goes from
+ *  0 to 1 as it does, and the coupon shrinks with it. */
+function useScrolledUnder(ref: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const el = ref.current
+    const page = el?.closest('[data-part="page"]')
+    if (!el || !page) return
+    const follow = (e: Event) => {
+      const body = e.target as HTMLElement
+      if (body.contains(el)) el.style.setProperty('--under', `${Math.min(1, Math.max(0, body.scrollTop / SHRINK_OVER))}`)
+    }
+    page.addEventListener('scroll', follow, { capture: true, passive: true })
+    return () => page.removeEventListener('scroll', follow, true)
+  }, [ref])
+}
+
 /* ---- V13 · Splash, then offer (Figma 4561:21812 "600"): V12's page with the offer as its heading, and cards whose
         picture shows what the pointers say. ---- */
 function OfferPage({ playing, story }: BodyProps & { story?: boolean }) {
   const Card = story ? StoryCard : OfferCard
   const cards = useCarousel(offerCards.length, playing, 0, false) // the user swipes; only the card in the middle plays, in a loop
+  const stays = useRef<HTMLDivElement>(null)
+  useScrolledUnder(stays)
+  const top = (
+    <>
+      <h1 className={`${styles.eyebrow} ${styles.sinceHello}`}><img src={star} alt="" aria-hidden="true" />{t('back.since.offer')}<img src={star} alt="" aria-hidden="true" /></h1>
+      <OfferCoupon live={story && playing} />
+    </>
+  )
   return (
     <>
       <div className={styles.sinceGlow} aria-hidden="true"><img src={sinceGlowA} alt="" /><img src={sinceGlowB} alt="" /></div>
-      <h1 className={`${styles.eyebrow} ${styles.sinceHello}`}><img src={star} alt="" aria-hidden="true" />{t('back.since.offer')}<img src={star} alt="" aria-hidden="true" /></h1>
-      <OfferCoupon live={story && playing} />
+      {story ? <div ref={stays} className={styles.stays}>{top}</div> : top}
       {story && <div className={styles.darkFoot} aria-hidden="true"><img src={sheetGlow} alt="" /></div>}
       <section className={styles.changed}>
         <h2 className={styles.changedTitle}><img src={star} alt="" aria-hidden="true" />{t('back.since.title')}<img src={star} alt="" aria-hidden="true" /></h2>
