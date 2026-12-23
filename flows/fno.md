@@ -1007,6 +1007,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-23 · Scalper: no 24 page end under the second chart (the charts run down to the order pad). Low balance (the user; prod `candle_chart_scalper_buy_sell_widget.dart` checks Req against Funds on tap and shows a plain toast): Buy, or Sell with no position, that the wallet can't cover places nothing and shows a toast like Sahi's — a solid danger L3 Aerobar (with its info icon), "Insufficient funds to buy / sell", an L3 Primary small "Add ₹X" (the amount missing, to Add money) 12 from the card's top, right and bottom, and a line along its foot that runs out over 5 s, when the toast fades out with its button. L3 gap: Aerobar's action is Ghost only, so the button is laid over the card. Setting Scalper → Balance: Enough / Low (₹2,450), floating on fno-05.
 - 2026-12-23 · Avg position card: its position part is the page's own PositionCard (Cards.tsx) with Exit All, so the logo (40), type, dashed figures row and buttons (md) match every other position card; only the grey frame, orders strip and orders stay its own (the user).
 - 2026-12-22 · Avg position screens: a Light / Dark filter; it and Restart also show on a phone in a presentation link (the user).
 - 2026-12-22 · Avg position card final (the user): V2 card with the P&L line V5, Realised left and Unrealised right; the pop is the text alone; the third figure is Returns again, no switcher. V1 card and P&L V1–V4 archived.
@@ -12214,6 +12215,9 @@ function addMinutes(start: string, add: number) {
   "scalper.lots": "{count} lot",
   "scalper.required": "Req: {amount}",
   "scalper.funds": "Funds: {amount}",
+  "scalper.lowBalance.buy": "Insufficient funds to buy",
+  "scalper.lowBalance.sell": "Insufficient funds to sell",
+  "scalper.lowBalance.add": "Add {amount}",
   "tools.range": "Range",
   "tools.zing": "Zing",
   "tools.indicators": "Indicators",
@@ -13665,6 +13669,9 @@ export const fno: Flow = {
     { id: 'upcomingEvents', group: 'Home', label: 'Upcoming Events', values: [{ value: 'v1', label: 'V1 · Three cards' }, { value: 'v2', label: 'V2 · One card + fade' }, { value: 'v3', label: 'V3 · Fade, View all top right' }], default: 'v1', floatOn: ['fno-08', 'fno-01', 'fno-02', 'fno-03', 'fno-04'] },
     // DASH watch intro (11 Dec, the user, from the live app): the mascot peeks in over the option chart and says it's
     // checking your rules, then leaves. Prod shows it once a day; here every time the Scalper opens, or off.
+    // Low balance (23 Dec, the user): the wallet can't cover a Buy / Sell, so tapping one shows the Low balance toast with the
+    // amount missing and Add money. Enough = the app's ₹ wallet (User status).
+    { id: 'scalperBalance', group: 'Scalper', label: 'Balance', values: [{ value: 'enough', label: 'Enough' }, { value: 'low', label: 'Low' }], default: 'enough', floatOn: ['fno-05'] },
     { id: 'dashWatch', group: 'Scalper', label: 'DASH watch intro', values: [{ value: 'on', label: 'On (each visit)' }, { value: 'off', label: 'Off' }], default: 'on', floatOn: ['fno-05'] },
     { id: 'breakevenSheet', group: 'Scalper', label: 'Breakeven sheet', values: [{ value: 'v1', label: 'Version 1' }, { value: 'v2', label: 'Version 2' }], default: 'v2', floatOn: ['fno-36'] },
     // Avg position card (22 Dec, the user; V2 is final, V1 archived): V1 = the orders open inside the card, above the buttons; V2 = they open under the
@@ -20767,11 +20774,99 @@ export function Home({ equityHint, product = 'equity', segment = 'equity', picke
 .signalStripLabel { flex: 1; text-align: left; }
 .signalStripAll { display: inline-flex; align-items: center; color: var(--l3-content-secondary); }
 @media (prefers-reduced-motion: reduce) { .signalStrip { animation: none; } }
+
+/* The charts run down to the order pad: no 24 page end under the second chart (23 Dec, the user: "extra empty space at
+   bottom"). The selector reaches Screen's scrolling body, the parent of the chart panels. */
+.screen :has(> .panel:last-child) {
+  padding-bottom: 0;
+}
+
+/* Low balance toast (Scalper.tsx): the L3 Aerobar card, an L3 Primary small Add money over its right side, and a line
+   along its foot that runs out over the 5 s it stays. The Aerobar's floating inset is 16; its card pads 12. */
+.lowBalance {
+  position: relative;
+  --low-balance-timer: 5s; /* = LOW_BALANCE_TOAST_MS */
+}
+
+/* Room for the button: the card's text stops 12 before it. FLAG: the button's width as a size token (96). */
+.lowBalance > [role='alert'] > :first-child {
+  padding-right: calc(var(--l3-spacing-12) + var(--l3-size-96) + var(--l3-spacing-12));
+  /* 12 above and below the 32 button, as on its right (23 Dec, the user): the card is 56 tall. */
+  min-height: var(--l3-size-56);
+}
+
+.lowBalanceAction {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--l3-spacing-16) + var(--l3-spacing-12));
+  translate: 0 -50%;
+}
+
+/* The card's own outline (16 in), clipped to its radius, so the line follows the rounded foot. */
+.lowBalanceTrack {
+  position: absolute;
+  inset: var(--l3-spacing-16);
+  overflow: hidden;
+  border-radius: var(--l3-radius-12);
+  pointer-events: none;
+}
+
+.lowBalanceTimer {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px; /* FLAG: raw px, L3 has no progress-line height */
+  background: color-mix(in srgb, var(--l3-static-white) 60%, transparent); /* on the solid red card */
+  transform-origin: left;
+  animation: lowBalanceRunOut var(--low-balance-timer) linear both;
+}
+
+/* The button and the line come in with the card (the Aerobar body's rise and fade) and leave with it: the whole toast
+   fades and drops before it goes (data-leaving, Scalper.tsx). */
+.lowBalanceAction,
+.lowBalanceTrack {
+  transition:
+    opacity var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    transform var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+
+@starting-style {
+  .lowBalanceAction,
+  .lowBalanceTrack {
+    opacity: 0;
+    transform: translateY(var(--l3-spacing-16));
+  }
+}
+
+.lowBalance {
+  transition:
+    opacity var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    transform var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+
+.lowBalance[data-leaving] {
+  opacity: 0;
+  transform: translateY(var(--l3-spacing-16));
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lowBalance,
+  .lowBalanceAction,
+  .lowBalanceTrack {
+    transition: none;
+  }
+}
+
+@keyframes lowBalanceRunOut {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
 ```
 
 ### `src/flows/fno/screens/Scalper.tsx`
 
 ```tsx
+import { Aerobar } from '@l3/components/Aerobar'
 import { useInrBalance, useInrJourney } from '../../../shared/userStatus'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Button } from '@l3/components/Button'
@@ -20796,6 +20891,7 @@ import { BreakevenSheet } from '../sheets/BreakevenSheet'
 import { ChartToolsSheet, type ToolsSection } from '../sheets/ChartToolsSheet'
 import { SignalsSheet, type SignalsSheetState } from '../sheets/SignalsSheet'
 import { DashWatch, useDashWatch } from '../components/DashWatch'
+import { formatInr } from '../../../shared/money'
 import { useFlowOption } from '../../../shared/prototype'
 import styles from './Scalper.module.css'
 import flat from '../flatCards.module.css'
@@ -20832,6 +20928,10 @@ type ScalperProps = {
 const LOT = 65
 /** What selling one unit blocks (sample: ₹1,57,436.49 for the 65-unit lot). */
 const SELL_REQ_PER_UNIT = 157436.49 / LOT
+/** The Scalper's "Low" balance setting: less than one lot's margin on either side. */
+const LOW_BALANCE = 2450
+/** How long the Low balance toast stays (its line runs out over this). */
+const LOW_BALANCE_TOAST_MS = 5000
 
 /**
  * Scalper (ScalpPro on F&O home) — the live app's trading workspace, rebuilt in L3:
@@ -20856,7 +20956,9 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
     const timer = setTimeout(() => setStripUp(false), 1000)
     return () => clearTimeout(timer)
   }, [watch.phase])
-  const balance = useInrBalance()
+  // Low balance (prototype setting): ₹2,450 in the wallet, short of either side's margin.
+  const walletBalance = useInrBalance()
+  const balance = useFlowOption('fno', 'scalperBalance', 'enough') === 'low' ? LOW_BALANCE : walletBalance
   const scalperPnl = journey === 'trading' ? dayPnl : 0
   /** Add more strategies (the tab bar's last tab): the sheet, the strategies applied from it, and the tab that's up. */
   const [strategiesOpen, setStrategiesOpen] = useState(initialSheet === 'strategies')
@@ -20879,6 +20981,19 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
   const [applied, setApplied] = useState<string[]>(() => [...new Set([initialIndicator, createdIndicator].filter((n): n is string => Boolean(n)))])
   const [orderType, setOrderType] = useState<'market' | 'limit'>('market')
   const [quantity, setQuantity] = useState(LOT)
+  /** Buy / Sell tapped without enough money for the margin (Req: more than Funds): a Low balance toast with what's
+   * missing and Add money (23 Dec, the user; prod shows a plain "not enough funds" toast). */
+  const [fundsShort, setFundsShort] = useState<{ id: number; side: 'buy' | 'sell'; missing: number } | null>(null)
+  // It closes on its own after 5 s (the line under it runs out); another tap starts it again.
+  // It leaves as one: card, button and line fade and drop together (data-leaving), then it's gone.
+  const [fundsLeaving, setFundsLeaving] = useState(false)
+  useEffect(() => {
+    setFundsLeaving(false)
+    if (!fundsShort) return
+    const leave = setTimeout(() => setFundsLeaving(true), LOW_BALANCE_TOAST_MS)
+    const gone = setTimeout(() => setFundsShort(null), LOW_BALANCE_TOAST_MS + 250)
+    return () => { clearTimeout(leave); clearTimeout(gone) }
+  }, [fundsShort])
   /** Both charts tick (prototype: a random walk around the sample prices; the real app's market feed). */
   const spot = useLiveInstrument(scalperSpot, { tick: OPTION_TICK })
   const option = useLiveInstrument(scalperOption, { tick: OPTION_TICK })
@@ -20889,7 +21004,8 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
    * the entry). The first buy ever opens How breakeven works. */
   const buy = () => {
     if (journey === 'kyc' && onKyc) { onKyc(); return }
-    if (last * quantity > balance && onAddMoney) { onAddMoney(); return }
+    // Not enough money for the margin: no order, the Low balance toast (prod: candle_chart_scalper_buy_sell_widget.dart).
+    if (last * quantity > balance) { setFundsShort({ id: Date.now(), side: 'buy', missing: last * quantity - balance }); return }
     if (position) {
       setPosition({ ...position, entry: round2((position.entry * position.quantity + last * quantity) / (position.quantity + quantity)), quantity: position.quantity + quantity })
     } else {
@@ -20903,7 +21019,11 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
     }
   }
   /** Sell at Mkt: sells the dock's quantity from the open position (all of it closes the position). */
-  const sell = () => setPosition((p) => (p && p.quantity > quantity ? { ...p, quantity: p.quantity - quantity } : null))
+  // With no position to sell from, Sell opens a short: it needs its margin, and the same toast when the wallet can't cover it.
+  const sell = () => {
+    if (!position && SELL_REQ_PER_UNIT * quantity > balance) { setFundsShort({ id: Date.now(), side: 'sell', missing: SELL_REQ_PER_UNIT * quantity - balance }); return }
+    setPosition((p) => (p && p.quantity > quantity ? { ...p, quantity: p.quantity - quantity } : null))
+  }
   const closeTools = () => {
     setSheetOpen(false)
     setDraft(settings)
@@ -20963,6 +21083,27 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
           )}
         </div>
       }
+      toast={fundsShort ? (
+        // Like Sahi's (23 Dec, the user): one line on a solid red L3 Aerobar (danger, primary emphasis, its info icon) and the
+        // amount missing on the button. L3 Aerobar with an L3 Primary small Add money laid over its right side (the Aerobar's own
+        // action is Ghost only) and a line under it that runs out over the 5 s the toast stays (23 Dec, the user).
+        <div key={fundsShort.id} className={styles.lowBalance} data-leaving={fundsLeaving || undefined}>
+          <Aerobar
+            floating
+            type="danger"
+            emphasis="primary"
+            heading={t(fundsShort.side === 'buy' ? 'scalper.lowBalance.buy' : 'scalper.lowBalance.sell')}
+          />
+          {onAddMoney && (
+            <span className={styles.lowBalanceAction}>
+              <Button variant="primary" size="sm" onClick={() => { setFundsShort(null); onAddMoney() }}>
+              {t('scalper.lowBalance.add', { amount: formatInr(Math.ceil(fundsShort.missing), { decimals: 0 }) })}
+            </Button>
+            </span>
+          )}
+          <span className={styles.lowBalanceTrack} aria-hidden="true"><span className={styles.lowBalanceTimer} /></span>
+        </div>
+      ) : undefined}
       bottom={
         <div className={styles.dock} data-surface="default">
           <Tabs
