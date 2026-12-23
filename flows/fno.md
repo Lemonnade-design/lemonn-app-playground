@@ -1051,8 +1051,9 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
   - **Dock:** Claim ₹640 (pure white / black). Withdraw only with the setting (outline, beside Claim).
   - **Claim animation** (setting `recapClaim`, two separate concepts — the user, 23 Dec: "these are two different
     concepts. So separate them"): **Into the wallet** (default, below) or **Coin reward**: on Claim the page clears,
-    the voucher shrinks away where it is, and the gold ₹ coin pops up in its place with a glow and a green check (as
-    the first-deposit waiver), "CREDIT CLAIMED · ₹640 brokerage credit · No brokerage on your next 32 F&O orders. Use
+    the voucher shrinks away where it is, and a ₹ coin pops up in its place with a glow and a green check (as
+    the first-deposit waiver). **Coin colour** (A/B, `recapCoin`, shows with Coin reward): **Lime** (default, the brand
+    lime, brand-lemonn 100–500 with a lemonn-700 rim; the user, 23 Dec) or **Gold** (as before), "CREDIT CLAIMED · ₹640 brokerage credit · No brokerage on your next 32 F&O orders. Use
     it within 90 days.", Done. No wallet in that one; and the wallet one has no gold coin (a green check in its place).
   - **Into the wallet** (the user, 23 Dec: "the entire background thing will disappear and
     the card will jump into the wallet … on top right … so that it feels like that money went to the wallet"; the
@@ -1138,7 +1139,7 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
   contract suggestions, red / green P&L, friction on withdrawal.
 - **Events:** `day1_recap_shown` + story viewed (1 / 2), completion, `day1_recap_closed` (continue / withdraw / close),
   `day1_lesson_opened` / `_completed`, `brokerage_credit_claimed` (amount).
-- **Prototype settings:** Day-1 recap → Version (V4 recovery voucher, light / dark with the app / V3 loss recovery stories / V2 / V1), Claim animation (V4: Into the wallet · Coin reward), Card details (V4), Replay animation, Cohort (V4 / V3: 2 · 3; V2 / V1: 2 · 3 · 1b/1c money left · 1b/1c lesson · 1a), Withdraw (off), Order rejected (V2 / V1), Brokerage credit card (F&O home: Off / Card + opens by itself / Card only; also floats on fno-01)
+- **Prototype settings:** Day-1 recap → Version (V4 recovery voucher, light / dark with the app / V3 loss recovery stories / V2 / V1), Claim animation (V4: Into the wallet · Coin reward), Coin colour (Coin reward: Lime · Gold), Card details (V4), Replay animation, Cohort (V4 / V3: 2 · 3; V2 / V1: 2 · 3 · 1b/1c money left · 1b/1c lesson · 1a), Withdraw (off), Order rejected (V2 / V1), Brokerage credit card (F&O home: Off / Card + opens by itself / Card only; also floats on fno-01)
   (Off · Auto-open + ring · Ring only; default Off; changing it starts over).
 - **Open:** the push notification (PM to confirm); the lesson video; whether P&L is before or after charges. The PM's 1b/1c mock
   showed −₹460, a real loss (cohort 2); the sample uses +₹412.
@@ -1148,6 +1149,7 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
   no split bar; no overline style.
 
 ### Changelog
+- 2026-12-23 · Day-1 recap V4 Coin reward: the coin is the brand lime by default; Coin colour A/B setting (Lime / Gold).
 - 2026-12-23 · Day-1 recap V4: the glow behind the voucher no longer breathes (it read as the card moving, in dark); it comes in once and stays.
 - 2026-12-23 · Day-1 recap V4: the voucher is never tilted — not at rest, not as it's stamped down, not as it flies into the wallet (the user: "don't tilt the card").
 - 2026-12-23 · Day-1 recap: the recovery voucher is one version (V4) that follows the app's light / dark, in place of V5 · light and V4 · dark (new shared `useAppMode()`).
@@ -14338,6 +14340,7 @@ export const fno: Flow = {
     { id: 'recapCohort', group: 'Day-1 recap', label: 'Cohort', showIf: { recapLayout: ['v2', 'card'] }, picker: 'dropdown', values: [{ value: '2', label: '2 · Credit = loss' }, { value: '3', label: '3 · Credit ₹2,000 cap' }, { value: 'moneyLeft', label: '1b / 1c · Money left' }, { value: 'lesson', label: '1b / 1c · Lesson' }, { value: '1a', label: '1a · Entry ticket' }], default: '2', floatOn: ['fno-130', 'fno-01'] },
     { id: 'recapReplay', group: 'Day-1 recap', label: 'Replay animation', picker: 'replay', values: [], default: '0', floatOn: ['fno-130'], floatFirstOn: ['fno-130'] }, // ↻ the voucher lands again, unclaimed (the user, 23 Dec)
     { id: 'recapClaim', group: 'Day-1 recap', label: 'Claim animation', values: [{ value: 'wallet', label: 'Into the wallet' }, { value: 'coin', label: 'Coin reward' }], default: 'wallet', floatOn: ['fno-130'], showIf: { recapLayout: ['voucherLight', 'voucher'] } }, // two concepts, kept apart (the user, 23 Dec)
+    { id: 'recapCoin', group: 'Day-1 recap', label: 'Coin colour', picker: 'toggle', values: [{ value: 'lime', label: 'Lime' }, { value: 'gold', label: 'Gold' }], default: 'lime', floatOn: ['fno-130'], showIf: { recapClaim: ['coin'] } }, // A/B (the user, 23 Dec: the brand lime; gold as before)
     { id: 'recapFacts', group: 'Day-1 recap', label: 'Card details (₹20 · orders · days)', picker: 'toggle', values: [{ value: 'off', label: 'Hidden' }, { value: 'on', label: 'Shown' }], default: 'off', floatOn: ['fno-130'], showIf: { recapLayout: ['voucherLight', 'voucher'] } }, // off by default (the user, 23 Dec)
     { id: 'recapWithdraw', group: 'Day-1 recap', label: 'Withdraw', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off', floatOn: ['fno-130'] },
     { id: 'recapEntry', group: 'Day-1 recap', label: 'Brokerage credit card (F&O home)', values: [{ value: 'off', label: 'Off' }, { value: 'auto', label: 'Card + opens by itself' }, { value: 'ring', label: 'Card only' }], default: 'off', floatOn: ['fno-01', 'fno-130'], floatFirstOn: ['fno-01'] },
@@ -14488,6 +14491,7 @@ function RecapScreen({ go }: { go: Go }) {
   const withdraw = useFlowOption('fno', 'recapWithdraw', 'off') === 'on'
   const facts = useFlowOption('fno', 'recapFacts', 'off') === 'on'
   const claimStyle = useFlowOption('fno', 'recapClaim', 'wallet') === 'coin' ? 'coin' : 'wallet'
+  const coinColour = useFlowOption('fno', 'recapCoin', 'lime') === 'gold' ? 'gold' : 'lime'
   // Replay animation: each tap stores a new value — remount the voucher and take the claim back, so it lands again.
   const replay = useFlowOption('fno', 'recapReplay', '0')
   const replayed = useRef(replay)
@@ -14498,7 +14502,7 @@ function RecapScreen({ go }: { go: Go }) {
   const home = () => go('fno-01')
   useEffect(() => { markRecap({ seen: true }) }, [])
   if (layout === 'voucher') {
-    return <RecoveryVoucher key={`${cohort}-${replay}`} theme={theme} recap={recap} withdraw={withdraw} facts={facts} claimStyle={claimStyle} onReplay={() => setFlowOption('fno', 'recapReplay', '0', String(Date.now()))} claimed={!replaying && recapProgress().claimed} onClaim={() => markRecap({ claimed: true })} onClose={home} onWithdraw={() => go('us-stocks-112')} />
+    return <RecoveryVoucher key={`${cohort}-${replay}`} theme={theme} recap={recap} withdraw={withdraw} facts={facts} claimStyle={claimStyle} coinColour={coinColour} onReplay={() => setFlowOption('fno', 'recapReplay', '0', String(Date.now()))} claimed={!replaying && recapProgress().claimed} onClaim={() => markRecap({ claimed: true })} onClose={home} onWithdraw={() => go('us-stocks-112')} />
   }
   return (
     <Day1Stories key={`${layout}-${cohort}-${replay}`} layout={layout} withdraw={withdraw} recap={recap} rejected={rejected && layout !== 'recovery'}
@@ -22740,6 +22744,16 @@ function Bar({ label, value, share, strong }: { label: string; value: string; sh
   color: var(--l3-static-white);
   animation: dotIn 360ms cubic-bezier(0.3, 1.6, 0.5, 1) 550ms both;
 }
+/* The brand lime coin (A/B "Coin colour", default; the user, 23 Dec). Gold above is the other side. */
+.bigCoin[data-coin='lime']::before { background: radial-gradient(closest-side, color-mix(in srgb, var(--l3-base-hue-brand-lemonn-400) 50%, transparent), transparent); }
+.bigCoin[data-coin='lime'] .bigCoinFace {
+  background: conic-gradient(from 200deg, var(--l3-base-hue-brand-lemonn-200), var(--l3-base-hue-brand-lemonn-400), var(--l3-base-hue-brand-lemonn-100), var(--l3-base-hue-brand-lemonn-300), var(--l3-base-hue-brand-lemonn-500), var(--l3-base-hue-brand-lemonn-200));
+  box-shadow:
+    inset 0 0 0 var(--l3-spacing-04) var(--l3-base-hue-brand-lemonn-700),
+    inset 0 0 0 var(--l3-spacing-08) var(--l3-base-hue-brand-lemonn-300),
+    0 var(--l3-spacing-12) var(--l3-spacing-24) color-mix(in srgb, var(--l3-base-hue-brand-lemonn-900) 25%, transparent);
+  color: var(--l3-base-hue-brand-lemonn-900);
+}
 @keyframes bigCoinPop {
   0% { opacity: 0; transform: translateY(var(--l3-spacing-24)) scale(0.3); animation-timing-function: cubic-bezier(0, 0, 0, 1); }
   20% { opacity: 1; }
@@ -22936,7 +22950,7 @@ const FLY_COINS = [
   [-9, -11, 180, 1], [8, 9, 210, 0], [0, 12, 240, 1],
 ] as const
 
-export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true, theme = 'dark', claimStyle = 'wallet', onClaim, onClose, onWithdraw, onReplay }: {
+export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true, theme = 'dark', claimStyle = 'wallet', coinColour = 'lime', onClaim, onClose, onWithdraw, onReplay }: {
   recap: DayOneRecap
   claimed: boolean
   /** Show Withdraw in the dock (prototype setting, off by default). */
@@ -22948,6 +22962,8 @@ export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true
   theme?: 'dark' | 'light'
   /** How claiming plays (prototype setting "Claim animation"): into the wallet, or the gold coin reward. */
   claimStyle?: 'wallet' | 'coin'
+  /** Coin reward's coin: the brand lime (default) or gold — A/B, prototype setting "Coin colour". */
+  coinColour?: 'lime' | 'gold'
   onClaim: () => void
   onClose: () => void
   onWithdraw: () => void
@@ -23060,7 +23076,7 @@ export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true
             </div>
             <div className={styles.addedBody}>
               {claimStyle === 'coin' ? (
-                <span className={styles.bigCoin} aria-hidden="true">
+                <span className={styles.bigCoin} data-coin={coinColour} aria-hidden="true">
                   <span className={styles.bigCoinFace}>₹</span>
                   <span className={styles.bigCoinCheck}><Icon icon={msCheck} size={16} /></span>
                 </span>
