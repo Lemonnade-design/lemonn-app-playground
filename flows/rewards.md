@@ -330,7 +330,7 @@ For a user who returns after 1 to 6 months. After the PIN, Home shows for 0.9 s,
 | V10 Colourful cards | Figma 5977:3905, then the user's changes (23 Dec): "Welcome back, {name}" and "Exciting offer for you"; the coupon, flat (no shadow), says "You've got ₹1,000 free brokerage credits" and "25% off on Lemonn brokerage using credits". Valid for one month (`returnOffer.till`, the same date as every version). Cards: Option Chain, Zing trades (the live onboarding's line and app screen), Smart Invest. Dock "Claim now". Also different from Figma: 3 dots for 3 cards, own card lines, ✕, grey text in L3 secondary |
 | **V11 Neutral cards (default, the user's pick, 23 Dec)** | V10 with every card the same: surface primary to secondary, the light border (L3 has no "subtle" border) |
 | V12 Since you left (V2 in the filter, 23 Dec) | Figma 5986:1529: dark top, "Welcome back {name}", the flat green coupon ("₹1,000 Free brokerage credits", "For next 30 days", "25% off on brokerage using brokerage credits"), then "Since you left": a 292 × 240 card per feature with a small card that shows its idea (`FeatureCards.tsx`), no phone: trade ideas (entry, target, stop-loss), your rules, the breakeven line; under it three pointers, an icon and a few words, as on the influencer's intro pages (same words for Zing and DASH). The card is as tall as that needs (Figma 240). Different from Figma: 3 dots for 3 cards, ✕ (Figma's SKIP is hidden), "off" for "of", ₹1,000 with its comma, own titles for the cards |
-| V13 Splash, then offer ("Brokerage credit RTUX" in the filter, 23 Dec) | Figma 4559:14882 → 4561:21812. Over Home: a light page with the logo, "Welcome back, {name}!" and "Exciting offer just for you.." (about 3.7 s, or a tap; the logo is one ribbon that slowly winds round into the lemon, then unwraps to the right in one pull while the view moves in a little, `LemonnRibbon.tsx`), which fades into the offer page: "Brokerage offer for you", the green coupon, "Since you left" and three 304 × 304 cards (Figma 292 × 273; bigger and with a soft drop shadow, the user) (`OfferCards.tsx`): Dash AI, Dash Signals, Breakeven Line. Each picture plays from Figma's "Initial state" to its "This state" (4561:22040) while its card is in the middle, 7 s a card (the current dot fills up over it; holding pauses it, a picked card gets its whole turn): AI rules, off, switched on one by one (Figma draws them on) → a rule triggered, with Apply SL; an expert's strategy and win rate, tagged Expert backed and Live → its trade on the chart with TP and SL; "Bought at ₹100" → the breakeven line, the charges under it and the net profit over it (Figma leaves this one empty; it is F&O's How breakeven works cut down to one move). Reduced motion shows the second state. Each card stops in the middle with its neighbours showing at the edges. Different from Figma: cards centred (Figma starts them at the left edge), 3 dots, ✕, "off" for "of", ₹1,000 with its comma, green icons in the pointers' grey circles. Claim now plays the brokerage plan's success (Figma 4375:27030): the coupon glides to the middle with a tick, "Congratulations! Your ₹1,000 brokerage credits are active", then "Go to home" opens F&O home (by itself after 4 s). "20% lower losses" and the 82% win rate need a source and a compliance check before they ship |
+| V13 Splash, then offer ("Brokerage credit RTUX" in the filter, 23 Dec) | Figma 4559:14882 → 4561:21812. Over Home: a light page with the logo, "Welcome back, {name}!" and "Exciting offer just for you.." (about 3.7 s, or a tap; the logo is one ribbon that slowly winds round into the lemon, then unwraps to the right in one pull while the view moves in a little, `LemonnRibbon.tsx`), which fades into the offer page: "Brokerage offer for you", the green coupon, "Since you left" and three 304 × 304 cards (Figma 292 × 273; bigger and with a soft drop shadow, the user) (`OfferCards.tsx`): Dash AI, Dash Signals, Breakeven Line. Each picture plays from Figma's "Initial state" to its "This state" (4561:22040) in a loop, 8 s a round, while its card is in the middle; the cards move only when the user swipes or taps a dot (plain dots, the current one 24 wide). The page is on surface/default; in light mode its top stays Figma's dark: AI rules, off, switched on one by one (Figma draws them on) → a rule triggered, with Apply SL; an expert's strategy and win rate, tagged Expert backed and Live → its trade on the chart with TP and SL; "Bought at ₹100" → the breakeven line, the charges under it and the net profit over it (Figma leaves this one empty; it is F&O's How breakeven works cut down to one move). Reduced motion shows the second state. Each card stops in the middle with its neighbours showing at the edges. Different from Figma: cards centred (Figma starts them at the left edge), 3 dots, ✕, "off" for "of", ₹1,000 with its comma, green icons in the pointers' grey circles. Claim now plays the brokerage plan's success (Figma 4375:27030): the coupon glides to the middle with a tick, "Congratulations! Your ₹1,000 brokerage credits are active", then "Go to home" opens F&O home (by itself after 4 s). "20% lower losses" and the 82% win rate need a source and a compliance check before they ship |
 
 ### Rules
 
@@ -6517,8 +6517,7 @@ export const rewards: Flow = {
   description: 'First-login reward (₹0 brokerage on 100 orders), Lemonn vs other brokers, and the brokerage waiver — eight versions of the Brokerage page.',
   figmaFile: '',
   options: [
-    { id: BACK_REPLAY.id, label: 'Replay welcome back', group: 'Welcome back', picker: 'replay', values: [], default: BACK_REPLAY.default, floatOn: ['rewards-07'],
-      quickSwitch: { on: ['rewards-07'], spot: { side: 'left', y: 0.835 } } },
+    { id: BACK_REPLAY.id, label: 'Replay welcome back', group: 'Welcome back', picker: 'replay', values: [], default: BACK_REPLAY.default }, // beside the phone, the preview's own Restart does this
     // 22 Dec: thirteen ways to welcome back a user who returns after a month or more: the offer, and what's new since.
     { id: BACK.id, label: 'Welcome back', group: 'Welcome back', values: BACK_VERSIONS, picker: 'dropdown', default: BACK.default, floatOn: ['rewards-07'],
       quickSwitch: { on: ['rewards-07'], values: BACK_VERSIONS, spot: { side: 'right', y: 0.835 } } },
@@ -11489,8 +11488,8 @@ export function MyDesigns({ design, reward, v3Envelope = 'black', credits = 'now
 [data-art='breakeven']:not([data-step='3']) .profit { scale: 1 0; }
 [data-art='breakeven'][data-step='3'] .profitLabel { transition-delay: 350ms; }
 
-/* Back to the first state, out of the middle: at once. */
-[data-step='0'] :is(.price, .breakevenLine) { transition: none; }
+/* Back to the first state: the lines fade out, then rewind unseen. */
+[data-step='0'] :is(.price, .breakevenLine) { transition: opacity 300ms ease, stroke-dashoffset 0s 300ms; }
 
 @keyframes live { 50% { opacity: 0.3; } }
 @keyframes tap { 0% { opacity: 0; scale: 0.9; } 25% { opacity: 1; } 70%, 100% { opacity: 0; scale: 1.15; } }
@@ -11525,8 +11524,8 @@ import dashSpark from '../assets/since/dash-spark.svg'
 import lemon from '../assets/since/lemon.png'
 import styles from './OfferCards.module.css'
 
-/** How long each card stays in the middle: the longest picture (breakeven, 4.6 s) and time to read its end. */
-export const OFFER_CARD_MS = 7000
+/** The picture of the card in the middle plays in a loop: how long one round is (the longest one and time to read its end). */
+const LOOP_MS = 8000
 
 /** When each picture moves on to its next step (ms after its card is in the middle). */
 const STEPS: Record<OfferCardId, number[]> = {
@@ -11549,7 +11548,12 @@ function useStep(id: OfferCardId, on: boolean) {
       setStep(times.length)
       return
     }
-    const timers = times.map((ms, i) => window.setTimeout(() => setStep(i + 1), ms))
+    let timers: number[] = []
+    const play = () => {
+      setStep(0)
+      timers = [...times.map((ms, i) => window.setTimeout(() => setStep(i + 1), ms)), window.setTimeout(play, LOOP_MS)]
+    }
+    play()
     return () => timers.forEach((timer) => window.clearTimeout(timer))
   }, [id, on])
   return step
@@ -13953,17 +13957,6 @@ div:has(+ div > [data-push-over][data-open]) {
 .dot[aria-current] { width: var(--l3-spacing-16); }
 .dot[aria-current]::before { opacity: 1; }
 /* A dot that fills up over its card's turn (Splash, then offer). */
-.dot[aria-current]:has(.dotFill) { width: var(--l3-spacing-24); }
-.dot[aria-current]:has(.dotFill)::before { opacity: 0.2; }
-.dotFill {
-  position: absolute;
-  inset: var(--l3-spacing-04);
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-content-primary);
-  animation: dotFill linear both;
-}
-@keyframes dotFill { from { clip-path: inset(0 100% 0 0 round 999px); } to { clip-path: inset(0 round 999px); } }
-@media (prefers-reduced-motion: reduce) { .dotFill { animation: none; } }
 
 .dot:focus-visible {
   outline: 1px solid var(--l3-border-dark);
@@ -14748,11 +14741,16 @@ div:has(+ div > [data-push-over][data-open]) {
 
 /* Bigger cards, with room above and below for the shadow they cast. */
 .push[data-version='v13'] .changedCards { --card: 304px; margin-top: 0; padding-block: var(--l3-spacing-24) var(--l3-spacing-24); }
+/* The page is on surface/default (black in dark, so the cards lift off it). Light mode keeps Figma's dark top. */
+.push[data-version='v13'] :is(.changed, .dock.dock, .splash) { background: var(--l3-surface-default); }
+:global([data-mode='dark']) .push[data-version='v13'] .screen { background: var(--l3-surface-default); }
+
 .push[data-version='v13'] .dots { padding-top: 0; }
+.push[data-version='v13'] .dot[aria-current] { width: var(--l3-size-24); }
 
 /* ---- Claim now: the coupon in the middle with a tick (as on the brokerage plan, Figma 4375:27030) ---- */
 .claimed { position: absolute; z-index: 3; inset: 0; container-type: inline-size; color: var(--l3-content-primary); }
-.claimed::before { content: ''; position: absolute; inset: 0; background: var(--l3-surface-primary); animation: claimedOn 450ms ease-out backwards; }
+.claimed::before { content: ''; position: absolute; inset: 0; background: var(--l3-surface-default); animation: claimedOn 450ms ease-out backwards; }
 .push[data-claimed] .page .ticket { visibility: hidden; } /* the one on this layer takes over */
 .push[data-claimed] .close { visibility: hidden; }
 
@@ -14870,7 +14868,7 @@ import rays from '../assets/mine/rays.svg'
 import star from '../assets/mine/star.svg'
 import { FeatureCard, FeaturePoints } from './FeatureCards'
 import { LemonnRibbon } from './LemonnRibbon'
-import { OFFER_CARD_MS, OfferCard } from './OfferCards'
+import { OfferCard } from './OfferCards'
 import { BlurText, Dots, Lens, Phone, Slides, useCarousel, type Carousel } from './WhatsNew'
 import styles from './WelcomeBack.module.css'
 
@@ -15313,7 +15311,7 @@ function OfferCoupon() {
     <div className={styles.ticket}>
       <img className={styles.ticketArt} src={flatTicket} alt="" aria-hidden="true" />
       <span className={styles.ticketLabel}>{t('back.since.credits')}</span>
-      <Tag size="sm" className={styles.ticketTag}>{t('back.since.days', { days: returnOffer.days })}</Tag>
+      <Tag size="md" className={styles.ticketTag}>{t('back.since.days', { days: returnOffer.days })}</Tag>
       <p className={styles.credits}><strong>{amount}</strong></p>
       <img className={styles.ticketDash} src={planDash} alt="" aria-hidden="true" />
       <p className={styles.creditsUse}><img src={rupeeIcon} alt="" aria-hidden="true" /><span>{t('back.since.use', { share: returnOffer.share })}</span></p>
@@ -15382,7 +15380,7 @@ function Claimed({ onStart }: { onStart: () => void }) {
 /* ---- V13 · Splash, then offer (Figma 4561:21812 "600"): V12's page with the offer as its heading, and cards whose
         picture shows what the pointers say. ---- */
 function OfferPage({ playing }: BodyProps) {
-  const cards = useCarousel(offerCards.length, playing, 0, OFFER_CARD_MS)
+  const cards = useCarousel(offerCards.length, playing, 0, false) // the user swipes; only the card in the middle plays, in a loop
   return (
     <>
       <div className={styles.sinceGlow} aria-hidden="true"><img src={sinceGlowA} alt="" /><img src={sinceGlowB} alt="" /></div>
@@ -15421,29 +15419,25 @@ const SWIPE = 32
 /** The app screen a shot is drawn at: the 360 × 800 phone less its system bars. */
 const SHOT = { w: 360, h: 744 }
 
-/** A carousel whose current dot fills up: how long one turn is, whether it's waiting, and what happens when it's full. */
-type Progress = { ms: number; paused: boolean; done: () => void }
-export type Carousel = { index: number; count: number; progress?: Progress; pick: (i: number) => void; swipe: { onPointerDown: (e: PointerEvent) => void; onPointerUp: (e: PointerEvent) => void; onPointerCancel: () => void } }
+export type Carousel = { index: number; count: number; pick: (i: number) => void; swipe: { onPointerDown: (e: PointerEvent) => void; onPointerUp: (e: PointerEvent) => void; onPointerCancel: () => void } }
 
 /**
  * Plays while `playing`; holding a finger on it pauses it, and once the user picks one it stays theirs.
- * With `fillMs` the current dot fills up over that time and the full dot moves it on (see Dots), also after the user has
- * picked one: that one gets its whole turn.
+ * With `auto` off it never moves on its own and stops at its first and last card.
  */
-export function useCarousel(count: number, playing: boolean, start = 0, fillMs?: number): Carousel {
+export function useCarousel(count: number, playing: boolean, start = 0, auto = true): Carousel {
   const [index, setIndex] = useState(start)
   const [taken, setTaken] = useState(false)
   const [held, setHeld] = useState(false)
   const from = useRef<number | null>(null)
   useEffect(() => {
-    if (fillMs || !playing || taken || held || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!auto || !playing || taken || held || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const id = window.setInterval(() => setIndex((i) => (i + 1) % count), EVERY_MS)
     return () => window.clearInterval(id)
-  }, [playing, taken, held, count, fillMs])
-  const pick = useCallback((i: number) => { setTaken(true); setIndex((i + count) % count) }, [count])
+  }, [playing, taken, held, count, auto])
+  const pick = useCallback((i: number) => { setTaken(true); setIndex(auto ? (i + count) % count : Math.min(count - 1, Math.max(0, i))) }, [count, auto])
   return {
     index, count, pick,
-    progress: fillMs ? { ms: fillMs, paused: !playing || held, done: () => setIndex((i) => (i + 1) % count) } : undefined,
     swipe: {
       onPointerDown: (e) => { from.current = e.clientX; setHeld(true) },
       onPointerUp: (e) => {
@@ -15458,13 +15452,10 @@ export function useCarousel(count: number, playing: boolean, start = 0, fillMs?:
 }
 
 export function Dots({ carousel, labels }: { carousel: Carousel; labels?: string[] }) {
-  const { progress } = carousel
   return (
     <div className={styles.dots} role="group" aria-label={t('back.dots')}>
       {Array.from({ length: carousel.count }, (_, i) => (
-        <button key={i} type="button" className={styles.dot} aria-current={i === carousel.index || undefined} aria-label={labels?.[i] ?? t('back.dot', { n: i + 1, total: carousel.count })} onClick={() => carousel.pick(i)}>
-          {progress && i === carousel.index && <i className={styles.dotFill} style={{ animationDuration: `${progress.ms}ms`, animationPlayState: progress.paused ? 'paused' : 'running' }} onAnimationEnd={progress.done} />}
-        </button>
+        <button key={i} type="button" className={styles.dot} aria-current={i === carousel.index || undefined} aria-label={labels?.[i] ?? t('back.dot', { n: i + 1, total: carousel.count })} onClick={() => carousel.pick(i)} />
       ))}
     </div>
   )
