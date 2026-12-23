@@ -4,7 +4,7 @@
   "description": "Add money after account setup: amount, payment options (UPI, net banking, bank transfer), confirmation, receipt, pending or failure.",
   "designSystem": {
     "name": "Lemonnade V3 (L3)",
-    "commit": "c56598f0",
+    "commit": "c56598f",
     "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
   },
   "prototype": {

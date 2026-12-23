@@ -1,6 +1,6 @@
 # Flow: Brokerage rewards (`rewards`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f0` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 First-login reward (₹0 brokerage on 100 orders), Lemonn vs other brokers, and the brokerage waiver — eight versions of the Brokerage page.
 
@@ -331,7 +331,7 @@ For a user who returns after 1 to 6 months. After the PIN, Home shows for 0.9 s,
 | **V11 Neutral cards (default, the user's pick, 23 Dec)** | V10 with every card the same: surface primary to secondary, the light border (L3 has no "subtle" border) |
 | V12 Since you left (V2 in the filter, 23 Dec) | Figma 5986:1529: dark top, "Welcome back {name}", the flat green coupon ("₹1,000 Free brokerage credits", "For next 30 days", "25% off on brokerage using brokerage credits"), then "Since you left": a 292 × 240 card per feature with a small card that shows its idea (`FeatureCards.tsx`), no phone: trade ideas (entry, target, stop-loss), your rules, the breakeven line; under it three pointers, an icon and a few words, as on the influencer's intro pages (same words for Zing and DASH). The card is as tall as that needs (Figma 240). Different from Figma: 3 dots for 3 cards, ✕ (Figma's SKIP is hidden), "off" for "of", ₹1,000 with its comma, own titles for the cards |
 | V13 Splash, then offer ("Brokerage credit RTUX" in the filter, 23 Dec) | Figma 4559:14882 → 4561:21812. Over Home: a light page (Figma 4582:26436) with the logo, "WELCOME BACK", the full name at 28 and "Unlocking exciting offer just for you.." at 16 (Figma 14), its two dots pulsing and the two stars fading in and out in turn (about 5.7 s, or a tap; the logo is one ribbon that slowly winds round into the lemon, then unwraps to the right in one pull while the view moves in a little, `LemonnRibbon.tsx`), which fades into the offer page: "Brokerage offer for you", the green coupon, "Since you left" and three 304 × 304 cards (Figma 292 × 273; bigger and with a soft drop shadow, the user) (`OfferCards.tsx`): Dash AI, Dash Signals, Breakeven Line. Each picture plays from Figma's "Initial state" to its "This state" (4561:22040) in a loop, 8 s a round, while its card is in the middle; the cards move only when the user swipes or taps a dot (plain dots, the current one 24 wide). The page is on surface/default; in light mode its top stays Figma's dark: AI rules, off, switched on one by one (Figma draws them on) → a rule triggered, with Apply SL; an expert's strategy and win rate, tagged Expert backed and Live → its trade on the chart with TP and SL; "Bought at ₹100" → the breakeven line, the charges under it and the net profit over it (Figma leaves this one empty; it is F&O's How breakeven works cut down to one move). Reduced motion shows the second state. Each card stops in the middle with its neighbours showing at the edges. Different from Figma: cards centred (Figma starts them at the left edge), 3 dots, ✕, "off" for "of", ₹1,000 with its comma, green icons in the pointers' grey circles. Claim now plays the brokerage plan's success (Figma 4375:27030): the coupon glides to the middle with a tick, "Congratulations! Your ₹1,000 brokerage credits are active", then "Go to home" opens F&O home (by itself after 4 s). "20% lower losses" and the 82% win rate need a source and a compliance check before they ship |
-| V14 Story cards ("RTUX · Story cards" in the filter, 23 Dec) | Figma 4582:25959. V13's page, splash and Claim now; only the cards differ (`StoryCards.tsx`): no pointers, text 14 and 16 (Figma 12 and 14; the user), Breakeven Line nearly white behind its chart, a tag folded over the top edge (Lemonn exclusive, Trending, New; green 300 to 500, in dark 500 to 800), the name, a line, then a story of five scenes (Dash AI four) in a loop while the card is in the middle: a line of text → the feature at work → a line of text → what it does for you → the result. Dash AI as Figma draws it: smart rules (off, then switched on one by one) → Rule triggered, Apply SL (Dash's logo still, only the card moves) → "+2 Crore". Dash Signals (experts → two signal cards in view: the front one is swiped away and the next, smaller and half under the foot, takes its place → entry, TP & SL → its trade on a chart that moves like a live one, `LiveCandles.tsx` → "Trade with different signals as per their win rate") and Breakeven Line (charges → the line → net profit → the price climbs over it → real profit) are written to match; Figma has none. Different from Figma: three different rules, no "monitors your trades" scene, 304 × 292 and 16 apart, Dash's logo on Dash Signals too, a fainter lime at the cards' foot, in dark a charcoal top with a soft brand-lemonn 700 light rising from behind the black sheet (Figma 4588:26467, grey there), the money picture is a still. Reduced motion shows the scene before the result, finished |
+| V14 Story cards ("RTUX · Story cards" in the filter, 23 Dec) | Figma 4582:25959. V13's page, splash and Claim now; only the cards differ (`StoryCards.tsx`): no pointers, text 14 and 16 (Figma 12 and 14; the user), Breakeven Line nearly white behind its chart, a tag folded over the top edge (Lemonn exclusive, Trending, New; green 300 to 500, in dark 500 to 800), the name, a line, then a story of five scenes (Dash AI four) in a loop while the card is in the middle: a line of text → the feature at work → a line of text → what it does for you → the result. Dash AI as Figma draws it: smart rules (off, then switched on one by one) → Rule triggered, Apply SL (Dash's logo still, only the card moves) → "+2 Crore". Dash Signals (experts → two signal cards in view: the front one is swiped away and the next, smaller and half under the foot, takes its place → entry, TP & SL → its trade on a chart that moves like a live one, `LiveCandles.tsx` → "Trade with different signals as per their win rate") and Breakeven Line (charges → the line → net profit → the price climbs over it → real profit) are written to match; Figma has none. Different from Figma: three different rules, no "monitors your trades" scene, 304 × 292 and 16 apart, Dash's logo on Dash Signals too, a fainter lime at the cards' foot, in dark a charcoal top with a soft brand-lemonn 700 light rising from behind the black sheet (Figma 4588:26467, grey there), the money picture is a still. The stories play 20% slower than first made (the CEO, 24 Dec): one number, `PACE` in `StoryCards.tsx`, for the scenes and the motion in them. Reduced motion shows the scene before the result, finished |
 
 ### Rules
 
@@ -8803,17 +8803,18 @@ function at(ms: number) {
   return { slot, index, part, y: open + (CLOSES[index] - open) * part + Math.sin(part * Math.PI * 4) * 4 * (1 - part) }
 }
 
-export function LiveCandles({ playing }: { playing: boolean }) {
+/** `pace`: how slowly it moves (1.2 = 20% slower). */
+export function LiveCandles({ playing, pace = 1 }: { playing: boolean; pace?: number }) {
   const [ms, setMs] = useState(0)
   useEffect(() => {
     if (!playing) { setMs(0); return }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setMs(3000); return }
     let frame = 0
     const start = performance.now()
-    const tick = (now: number) => { setMs(Math.max(0, now - start)); frame = requestAnimationFrame(tick) }
+    const tick = (now: number) => { setMs(Math.max(0, now - start) / pace); frame = requestAnimationFrame(tick) }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [playing])
+  }, [playing, pace])
 
   const { slot, index, part, y } = at(ms)
   return (
@@ -11629,16 +11630,16 @@ export function MyDesigns({ design, reward, v3Envelope = 'black', credits = 'now
 /* A rule's dot lights up as its switch goes on. */
 [data-art='dash']:not([data-step='0']) .rule[data-rule='stop'] > i,
 [data-art='dash']:is([data-step='2'], [data-step='3']) .rule[data-rule='profit'] > i { background: var(--up); box-shadow: 0 0 0 var(--l3-spacing-04) color-mix(in srgb, var(--up) 20%, transparent); }
-[data-art='dash'] :is(.triggered, .peek) { transition: opacity 300ms ease, scale 500ms var(--ease), translate 600ms var(--ease); }
+[data-art='dash'] :is(.triggered, .peek) { transition: opacity calc(300ms * var(--pace, 1)) ease, scale calc(500ms * var(--pace, 1)) var(--ease), translate calc(600ms * var(--pace, 1)) var(--ease); }
 [data-art='dash']:not([data-step='3']) .peek { translate: var(--l3-size-48) 0; opacity: 0; }
 [data-art='dash']:not([data-step='3']) .triggered { scale: 0.85; opacity: 0; }
 [data-art='dash'][data-step='3'] .rules { translate: 0 var(--l3-spacing-16); opacity: 0; }
-[data-art='dash'][data-step='3'] .peek { transition-delay: 150ms; }
-[data-art='dash'][data-step='3'] .triggered { transition-delay: 400ms; }
-[data-art='dash'][data-step='3'] .action i { animation: tap 1800ms ease-out 1300ms 2; }
+[data-art='dash'][data-step='3'] .peek { transition-delay: calc(150ms * var(--pace, 1)); }
+[data-art='dash'][data-step='3'] .triggered { transition-delay: calc(400ms * var(--pace, 1)); }
+[data-art='dash'][data-step='3'] .action i { animation: tap calc(1800ms * var(--pace, 1)) ease-out calc(1300ms * var(--pace, 1)) 2; }
 
 /* ---- Dash Signals: the strategy, then its trade on the chart ---- */
-.strategy { position: absolute; inset: 58px 12px auto; height: 96px; /* Figma */ transition: opacity 350ms ease, scale 500ms var(--ease), translate 500ms var(--ease); }
+.strategy { position: absolute; inset: 58px 12px auto; height: 96px; /* Figma */ transition: opacity calc(350ms * var(--pace, 1)) ease, scale calc(500ms * var(--pace, 1)) var(--ease), translate calc(500ms * var(--pace, 1)) var(--ease); }
 .strategyShade { position: absolute; inset: auto 15px 0; height: var(--l3-size-40); border-radius: var(--l3-radius-12); background: var(--l3-surface-accent-brand-light); }
 .strategyCard {
   position: relative;
@@ -11657,19 +11658,19 @@ export function MyDesigns({ design, reward, v3Envelope = 'black', credits = 'now
 
 .chart { position: absolute; inset: 0; }
 .chart > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.candles { clip-path: inset(0 0 0 -6px); opacity: 0.5; transition: clip-path 800ms var(--ease) 150ms, opacity 300ms ease; }
+.candles { clip-path: inset(0 0 0 -6px); opacity: 0.5; transition: clip-path calc(800ms * var(--pace, 1)) var(--ease) calc(150ms * var(--pace, 1)), opacity calc(300ms * var(--pace, 1)) ease; }
 .candles [data-way='up'] { fill: var(--up); stroke: var(--up); }
 .candles [data-way='down'] { fill: var(--down); stroke: var(--down); }
 .candles path { stroke-width: 0.5; }
 .candles rect { stroke: none; }
 .levels path { stroke-width: 0.8; stroke-dasharray: 2 2; }
-.levels > * { clip-path: inset(-2px -6px -2px -6px); transition: clip-path 600ms var(--ease), opacity 300ms ease; }
+.levels > * { clip-path: inset(-2px -6px -2px -6px); transition: clip-path calc(600ms * var(--pace, 1)) var(--ease), opacity calc(300ms * var(--pace, 1)) ease; }
 .levels [data-level='entry'] { stroke: var(--up); opacity: 0.6; }
 .levels [data-level='target'] { stroke: var(--up); opacity: 0.5; }
 .levels [data-level='stop'] { stroke: var(--down); opacity: 0.5; }
 /* Figma draws the trade's labels at 0.706 of L3's 10 text. */
 .level,
-.suggestion { position: absolute; scale: 0.706; transform-origin: 0 0; transition: opacity 300ms ease, translate 500ms var(--ease); }
+.suggestion { position: absolute; scale: 0.706; transform-origin: 0 0; transition: opacity calc(300ms * var(--pace, 1)) ease, translate calc(500ms * var(--pace, 1)) var(--ease); }
 .level {
   left: 181px; /* Figma */
   display: flex;
@@ -11708,12 +11709,12 @@ export function MyDesigns({ design, reward, v3Envelope = 'black', credits = 'now
   background: var(--l3-surface-primary);
   font: var(--l3-text-label-10);
   white-space: nowrap;
-  transition: opacity 300ms ease, scale 450ms var(--app-ease-ios-spring);
+  transition: opacity calc(300ms * var(--pace, 1)) ease, scale calc(450ms * var(--pace, 1)) var(--app-ease-ios-spring);
 }
 .tag > :first-child { color: var(--up); }
 .tag > i { width: var(--l3-spacing-06); height: var(--l3-spacing-06); border-radius: var(--l3-radius-full); background: currentcolor; }
 [data-art='signals'][data-step='0'] .tag { scale: 0.6; opacity: 0; }
-[data-art='signals'][data-step='1'] .tag + .tag { transition-delay: 150ms; }
+[data-art='signals'][data-step='1'] .tag + .tag { transition-delay: calc(150ms * var(--pace, 1)); }
 [data-art='signals'][data-step='1'] .tag > i { animation: live 1600ms ease-in-out 600ms infinite; }
 
 [data-art='signals'][data-step='2'] .strategy { translate: calc(-1 * var(--l3-spacing-24)) var(--l3-spacing-08); scale: 0.9; opacity: 0; }
@@ -11723,23 +11724,23 @@ export function MyDesigns({ design, reward, v3Envelope = 'black', credits = 'now
 [data-art='signals']:not([data-step='2']) .suggestion { translate: var(--l3-spacing-16) 0; }
 [data-art='signals']:not([data-step='2']) .level[data-level='target'] { translate: 0 var(--l3-spacing-24); }
 [data-art='signals']:not([data-step='2']) .level[data-level='stop'] { translate: 0 calc(-1 * var(--l3-spacing-24)); }
-[data-art='signals'][data-step='2'] .levels [data-level='entry'] { transition-delay: 500ms; }
-[data-art='signals'][data-step='2'] .suggestion { transition-delay: 900ms; }
-[data-art='signals'][data-step='2'] :is(.levels g, .level) { transition-delay: 1300ms; }
-[data-art='signals'][data-step='2'] .action i { animation: tap 1800ms ease-out 2100ms 1; }
+[data-art='signals'][data-step='2'] .levels [data-level='entry'] { transition-delay: calc(500ms * var(--pace, 1)); }
+[data-art='signals'][data-step='2'] .suggestion { transition-delay: calc(900ms * var(--pace, 1)); }
+[data-art='signals'][data-step='2'] :is(.levels g, .level) { transition-delay: calc(1300ms * var(--pace, 1)); }
+[data-art='signals'][data-step='2'] .action i { animation: tap calc(1800ms * var(--pace, 1)) ease-out calc(2100ms * var(--pace, 1)) 1; }
 
 /* ---- Breakeven Line: bought here, breakeven there, the rest is profit (colours: F&O's How breakeven works) ---- */
 .boughtLine { stroke: var(--l3-border-intense); stroke-width: 1; stroke-dasharray: 3 3; }
 .buyDot { fill: var(--l3-content-primary); stroke: var(--l3-surface-primary); stroke-width: 1.5; }
-.charges { fill: var(--app-be-charges-zone); transition: opacity 500ms ease 300ms; }
-.breakevenLine { stroke: var(--app-be-orange); stroke-width: 1.25; stroke-dasharray: 1; transition: stroke-dashoffset 700ms var(--l3-motion-easing-standard); }
-.price { stroke: var(--l3-content-primary); stroke-width: 1.75; stroke-dasharray: 1; transition: stroke-dashoffset 1600ms cubic-bezier(0.4, 0, 0.3, 1); }
+.charges { fill: var(--app-be-charges-zone); transition: opacity calc(500ms * var(--pace, 1)) ease calc(300ms * var(--pace, 1)); }
+.breakevenLine { stroke: var(--app-be-orange); stroke-width: 1.25; stroke-dasharray: 1; transition: stroke-dashoffset calc(700ms * var(--pace, 1)) var(--l3-motion-easing-standard); }
+.price { stroke: var(--l3-content-primary); stroke-width: 1.75; stroke-dasharray: 1; transition: stroke-dashoffset calc(1600ms * var(--pace, 1)) cubic-bezier(0.4, 0, 0.3, 1); }
 .crossing { fill: var(--app-be-charges-zone); stroke: var(--app-be-orange); stroke-width: 1.5; }
 .sellDot { fill: var(--l3-surface-accent-success-default); stroke: var(--l3-surface-primary); stroke-width: 1.5; }
-.profit { transform-origin: 0 94px; transition: scale 600ms var(--ease), opacity 400ms ease; }
+.profit { transform-origin: 0 94px; transition: scale calc(600ms * var(--pace, 1)) var(--ease), opacity calc(400ms * var(--pace, 1)) ease; }
 .profitTop { stop-color: var(--up); stop-opacity: 0.22; }
 .profitEnd { stop-color: var(--up); stop-opacity: 0.04; }
-:is(.crossing, .sellDot, .bought, .chargesLabel, .breakevenTag, .profitLabel) { transition: opacity 300ms ease, translate 400ms var(--ease); }
+:is(.crossing, .sellDot, .bought, .chargesLabel, .breakevenTag, .profitLabel) { transition: opacity calc(300ms * var(--pace, 1)) ease, translate calc(400ms * var(--pace, 1)) var(--ease); }
 
 .bought, .chargesLabel, .breakevenTag, .profitLabel { position: absolute; font: var(--l3-text-label-10); white-space: nowrap; }
 .bought { left: var(--l3-spacing-16); top: 126px; padding: var(--l3-spacing-04) var(--l3-spacing-08); border: 1px solid var(--l3-border-light); border-radius: var(--l3-radius-08); background: var(--l3-surface-primary); }
@@ -11750,16 +11751,16 @@ export function MyDesigns({ design, reward, v3Envelope = 'black', credits = 'now
 [data-art='breakeven'][data-step='0'] .breakevenLine { stroke-dashoffset: 1; opacity: 0; }
 [data-art='breakeven'][data-step='0'] :is(.charges, .chargesLabel, .breakevenTag) { opacity: 0; }
 [data-art='breakeven'][data-step='0'] .breakevenTag { translate: var(--l3-spacing-08) 0; }
-[data-art='breakeven'][data-step='1'] :is(.breakevenTag, .chargesLabel) { transition-delay: 500ms; }
+[data-art='breakeven'][data-step='1'] :is(.breakevenTag, .chargesLabel) { transition-delay: calc(500ms * var(--pace, 1)); }
 [data-art='breakeven']:is([data-step='0'], [data-step='1']) .price { stroke-dashoffset: 1; opacity: 0; }
 [data-art='breakeven']:is([data-step='0'], [data-step='1']) .crossing { opacity: 0; }
-[data-art='breakeven'][data-step='2'] .crossing { transition-delay: 750ms; }
+[data-art='breakeven'][data-step='2'] .crossing { transition-delay: calc(750ms * var(--pace, 1)); }
 [data-art='breakeven']:not([data-step='3']) :is(.profit, .sellDot, .profitLabel) { opacity: 0; }
 [data-art='breakeven']:not([data-step='3']) .profit { scale: 1 0; }
-[data-art='breakeven'][data-step='3'] .profitLabel { transition-delay: 350ms; }
+[data-art='breakeven'][data-step='3'] .profitLabel { transition-delay: calc(350ms * var(--pace, 1)); }
 
 /* Back to the first state: the lines fade out, then rewind unseen. */
-[data-step='0'] :is(.price, .breakevenLine) { transition: opacity 300ms ease, stroke-dashoffset 0s 300ms; }
+[data-step='0'] :is(.price, .breakevenLine) { transition: opacity calc(300ms * var(--pace, 1)) ease, stroke-dashoffset 0s calc(300ms * var(--pace, 1)); }
 
 @keyframes live { 50% { opacity: 0.3; } }
 @keyframes tap { 0% { opacity: 0; scale: 0.9; } 25% { opacity: 1; } 70%, 100% { opacity: 0; scale: 1.15; } }
@@ -12055,13 +12056,13 @@ export function OfferCard({ id, on }: { id: OfferCardId; on: boolean }) {
 /* ---- Scenes: all in the same place, one shown ---- */
 .scenes { position: absolute; inset: 72px 0 0; text-align: center; font: var(--l3-text-label-14); /* Figma 12; bigger (the user, 23 Dec), and the word below it 16 for 14 */ }
 .scenes p { margin: 0; }
-.scene { position: absolute; inset: 0; opacity: 0; translate: 0 calc(-1 * var(--l3-spacing-12)); transition: opacity 300ms ease, translate 0s 300ms; }
-.scene[data-on] { opacity: 1; translate: 0 0; transition: opacity 200ms ease 250ms, translate 0s; }
-.scene:not([data-on]) { transition: opacity 300ms ease, translate 300ms ease-in; }
+.scene { position: absolute; inset: 0; opacity: 0; translate: 0 calc(-1 * var(--l3-spacing-12)); transition: opacity calc(300ms * var(--pace, 1)) ease, translate 0s calc(300ms * var(--pace, 1)); }
+.scene[data-on] { opacity: 1; translate: 0 0; transition: opacity calc(200ms * var(--pace, 1)) ease calc(250ms * var(--pace, 1)), translate 0s; }
+.scene:not([data-on]) { transition: opacity calc(300ms * var(--pace, 1)) ease, translate calc(300ms * var(--pace, 1)) ease-in; }
 
 .line { display: flex; justify-content: center; gap: 0.28em; }
-.word { opacity: 0; translate: 0 var(--l3-spacing-10); filter: blur(4px); transition: opacity 0s 300ms, translate 0s 300ms, filter 0s 300ms; }
-[data-on] .word { opacity: 1; translate: 0 0; filter: blur(0); transition: opacity 500ms ease, translate 700ms var(--ease), filter 500ms ease; transition-delay: calc(280ms + var(--i) * 55ms); }
+.word { opacity: 0; translate: 0 var(--l3-spacing-10); filter: blur(4px); transition: opacity 0s calc(300ms * var(--pace, 1)), translate 0s calc(300ms * var(--pace, 1)), filter 0s calc(300ms * var(--pace, 1)); }
+[data-on] .word { opacity: 1; translate: 0 0; filter: blur(0); transition: opacity calc(500ms * var(--pace, 1)) ease, translate calc(700ms * var(--pace, 1)) var(--ease), filter calc(500ms * var(--pace, 1)) ease; transition-delay: calc((280ms + var(--i) * 55ms) * var(--pace, 1)); }
 
 .says, .ends { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--l3-spacing-08); padding-bottom: var(--l3-spacing-12); }
 .key { font: var(--l3-text-heading-16); letter-spacing: 2px; /* Figma */ }
@@ -12071,9 +12072,9 @@ export function OfferCard({ id, on }: { id: OfferCardId; on: boolean }) {
 .sparkles { position: absolute; left: 100%; top: calc(-1 * var(--l3-spacing-08)); }
 .result { display: flex; align-items: center; color: var(--up); font: var(--l3-text-heading-20); }
 .result img { width: var(--l3-size-24); height: var(--l3-size-24); }
-.result, .sparkles { scale: 0.6; opacity: 0; transition: scale 0s 300ms, opacity 0s 300ms; }
-[data-on] .result { scale: 1; opacity: 1; transition: scale 700ms var(--app-ease-ios-spring) 650ms, opacity 300ms ease 650ms; }
-[data-on] .sparkles { scale: 1; opacity: 1; transition: scale 600ms var(--app-ease-ios-spring) 1000ms, opacity 300ms ease 1000ms; animation: twinkle 1800ms ease-in-out 1700ms infinite; }
+.result, .sparkles { scale: 0.6; opacity: 0; transition: scale 0s calc(300ms * var(--pace, 1)), opacity 0s calc(300ms * var(--pace, 1)); }
+[data-on] .result { scale: 1; opacity: 1; transition: scale calc(700ms * var(--pace, 1)) var(--app-ease-ios-spring) calc(650ms * var(--pace, 1)), opacity calc(300ms * var(--pace, 1)) ease calc(650ms * var(--pace, 1)); }
+[data-on] .sparkles { scale: 1; opacity: 1; transition: scale calc(600ms * var(--pace, 1)) var(--app-ease-ios-spring) calc(1000ms * var(--pace, 1)), opacity calc(300ms * var(--pace, 1)) ease calc(1000ms * var(--pace, 1)); animation: twinkle calc(1800ms * var(--pace, 1)) ease-in-out calc(1700ms * var(--pace, 1)) infinite; }
 
 /* ---- A heading and a picture; --lift brings the picture up to its heading ---- */
 .heading { position: absolute; inset: var(--top) 0 auto; }
@@ -12082,7 +12083,7 @@ export function OfferCard({ id, on }: { id: OfferCardId; on: boolean }) {
 .alert .heading { font: var(--l3-text-label-16); }
 /* Dash's logo is a still here: it's in place from the start and stays put, only the rule card moves (the user, 23 Dec).
    As the scene drifts up on its way out, the logo drifts down by the same, so it just fades. */
-.alert.alert [data-art='dash'] > :first-child { opacity: 1; translate: 0 var(--l3-spacing-12); transition: translate 300ms ease-in; }
+.alert.alert [data-art='dash'] > :first-child { opacity: 1; translate: 0 var(--l3-spacing-12); transition: translate calc(300ms * var(--pace, 1)) ease-in; }
 [data-on] .alert.alert [data-art='dash'] > :first-child { translate: 0 0; transition: none; }
 .alert.alert [data-art='dash'] > :first-child * { animation: none; }
 .trade { --top: 30px; --lift: 30px; }
@@ -12096,13 +12097,13 @@ export function OfferCard({ id, on }: { id: OfferCardId; on: boolean }) {
 .signalTags > span { position: static; }
 .deck { position: relative; text-align: left; }
 .signals::after { content: ''; position: absolute; z-index: 1; inset: auto calc(-1 * var(--l3-spacing-12)) 0; height: 48px; background: linear-gradient(transparent, var(--foot) 92%); }
-.signal { position: absolute; inset: 0 0 auto; transform-origin: 50% 0; transition: translate 700ms var(--ease), scale 700ms var(--ease), rotate 700ms var(--ease), opacity 400ms ease; }
+.signal { position: absolute; inset: 0 0 auto; transform-origin: 50% 0; transition: translate calc(700ms * var(--pace, 1)) var(--ease), scale calc(700ms * var(--pace, 1)) var(--ease), rotate calc(700ms * var(--pace, 1)) var(--ease), opacity calc(400ms * var(--pace, 1)) ease; }
 .signal[data-place='gone'] { translate: -110% 0; rotate: -5deg; opacity: 0; }
 .signal[data-place='next'] { translate: 0 92px; /* the card's 84 and 8 */ scale: 0.88; }
 .signal[data-place='waiting'] { translate: 0 var(--l3-size-128); scale: 0.8; opacity: 0; }
 
 /* The chart of its trade, live: a dot on the price. It comes and goes with the candles. */
-.priceNow { transition: opacity 300ms ease 500ms; }
+.priceNow { transition: opacity calc(300ms * var(--pace, 1)) ease calc(500ms * var(--pace, 1)); }
 .priceNow circle { fill: var(--up); }
 .priceNow circle:first-child { transform-box: fill-box; transform-origin: center; animation: ring 1400ms ease-out infinite; }
 [data-step='1'] > * > .priceNow { opacity: 0; }
@@ -12127,10 +12128,10 @@ export function OfferCard({ id, on }: { id: OfferCardId; on: boolean }) {
   white-space: nowrap;
   opacity: 0;
   translate: 0 var(--l3-spacing-24);
-  transition: opacity 0s 300ms, translate 0s 300ms;
+  transition: opacity 0s calc(300ms * var(--pace, 1)), translate 0s calc(300ms * var(--pace, 1));
 }
-[data-on] .rule { opacity: 1; translate: 0 0; transition: opacity 400ms ease, translate 700ms var(--ease); transition-delay: calc(500ms + var(--i) * 120ms); }
-.rule > i { flex: none; width: var(--l3-spacing-06); height: var(--l3-spacing-06); margin-right: var(--l3-spacing-08); border-radius: var(--l3-radius-full); background: var(--l3-surface-tertiary); transition: background 300ms ease, box-shadow 300ms ease; }
+[data-on] .rule { opacity: 1; translate: 0 0; transition: opacity calc(400ms * var(--pace, 1)) ease, translate calc(700ms * var(--pace, 1)) var(--ease); transition-delay: calc((500ms + var(--i) * 120ms) * var(--pace, 1)); }
+.rule > i { flex: none; width: var(--l3-spacing-06); height: var(--l3-spacing-06); margin-right: var(--l3-spacing-08); border-radius: var(--l3-radius-full); background: var(--l3-surface-tertiary); transition: background calc(300ms * var(--pace, 1)) ease, box-shadow calc(300ms * var(--pace, 1)) ease; }
 .rule[data-lit] > i { background: var(--up); box-shadow: 0 0 0 var(--l3-spacing-04) color-mix(in srgb, var(--up) 20%, transparent); }
 .rule > :last-child { margin-left: auto; }
 
@@ -12161,6 +12162,10 @@ import { BreakevenArt, DashAlert, NAME_ICON, SignalChart, SignalTags, StrategyCa
 import { LiveCandles } from './LiveCandles'
 import offer from './OfferCards.module.css'
 import styles from './StoryCards.module.css'
+
+/** How slowly the stories play: every time below, and in the cards' CSS (`--pace`), is multiplied by it. 1.2 = 20% slower
+    (the CEO's feedback, 24 Dec); 1 is the pace they were first made at. */
+const PACE = 1.2
 
 /** One scene: how long it stays, and when (ms into it) its picture takes its next step, counted from `from`. */
 type Scene = { ms: number; steps?: number[]; from?: number; show: (step: number) => ReactElement }
@@ -12260,7 +12265,7 @@ const STORIES: Record<OfferCardId, Scene[]> = {
     says(t('back.story.signals.intro'), t('back.story.signals.intro.key')),
     signalDeck,
     says(t('back.story.signals.ready'), t('back.story.signals.ready.key')),
-    plays({ ms: 6200, steps: [400], from: 1 }, t('back.story.signals.trade'), 'signals', (step) => <SignalChart candles={<LiveCandles playing={step === 2} />} />, styles.trade),
+    plays({ ms: 6200, steps: [400], from: 1 }, t('back.story.signals.trade'), 'signals', (step) => <SignalChart candles={<LiveCandles playing={step === 2} pace={PACE} />} />, styles.trade),
     ends(t('back.story.signals.end.1'), t('back.story.signals.end.key')),
   ],
   breakeven: [
@@ -12292,7 +12297,7 @@ function useStory(story: Scene[], on: boolean) {
     const play = (scene: number) => {
       const { ms, steps = [], from = 0 } = story[scene]
       setNow({ scene, step: from })
-      timers = [...steps.map((at, i) => window.setTimeout(() => setNow({ scene, step: from + i + 1 }), at)), window.setTimeout(() => play((scene + 1) % story.length), ms)]
+      timers = [...steps.map((at, i) => window.setTimeout(() => setNow({ scene, step: from + i + 1 }), at * PACE)), window.setTimeout(() => play((scene + 1) % story.length), ms * PACE)]
     }
     play(0)
     return () => timers.forEach((timer) => window.clearTimeout(timer))
@@ -12311,7 +12316,7 @@ export function StoryCard({ id, on }: { id: OfferCardId; on: boolean }) {
   const story = STORIES[id]
   const { scene, step } = useStory(story, on)
   return (
-    <article className={`${offer.card} ${styles.card}`} data-story={id} aria-hidden={!on || undefined}>
+    <article className={`${offer.card} ${styles.card}`} data-story={id} style={{ '--pace': PACE } as CSSProperties} aria-hidden={!on || undefined}>
       <div className={styles.stage}>
         <h3>{NAME_ICON[id === 'signals' ? 'dash' : id] /* Dash's logo on both its cards (the user, 23 Dec) */}{t(`back.offer.${id}.title`)}</h3>
         <p className="sr-only">{TOLD[id]}</p>
