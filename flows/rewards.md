@@ -307,7 +307,7 @@ Same information order in all: what you have now (free orders) → what it's wor
   rewards as one grouped card under it.
 
 ### Brokerage credit RTUX: the Welcome back page push (rewards-07)
-For a user who returns after 1 to 6 months. After the PIN, Home shows for 0.9 s, then the page pushes in from the right.
+For a user who returns after 1 to 6 months. After the PIN, Home shows for 0.9 s, then the page pushes in from the right (V14, the final one, comes up from 20% down the page over 700 ms, with 150 ms of fade at the start so it doesn't pop in, and goes back down fading out on ✕; the user, 24 Dec).
 ✕ (top right) or Esc slides it out and leaves the user on Home. One button, **Start trading**, opens F&O home (fno-01).
 
 - **Offer** (`returnOffer`): ₹1,000 free brokerage, used as 25% off brokerage on every order for a month (sample end date).
@@ -331,7 +331,7 @@ For a user who returns after 1 to 6 months. After the PIN, Home shows for 0.9 s,
 | **V11 Neutral cards (default, the user's pick, 23 Dec)** | V10 with every card the same: surface primary to secondary, the light border (L3 has no "subtle" border) |
 | V12 Since you left (V2 in the filter, 23 Dec) | Figma 5986:1529: dark top, "Welcome back {name}", the flat green coupon ("₹1,000 Free brokerage credits", "For next 30 days", "25% off on brokerage using brokerage credits"), then "Since you left": a 292 × 240 card per feature with a small card that shows its idea (`FeatureCards.tsx`), no phone: trade ideas (entry, target, stop-loss), your rules, the breakeven line; under it three pointers, an icon and a few words, as on the influencer's intro pages (same words for Zing and DASH). The card is as tall as that needs (Figma 240). Different from Figma: 3 dots for 3 cards, ✕ (Figma's SKIP is hidden), "off" for "of", ₹1,000 with its comma, own titles for the cards |
 | V13 Splash, then offer ("Brokerage credit RTUX" in the filter, 23 Dec) | Figma 4559:14882 → 4561:21812. Over Home: a light page (Figma 4582:26436) with the logo, "WELCOME BACK", the full name at 28 and "Unlocking exciting offer just for you.." at 16 (Figma 14), its two dots pulsing and the two stars fading in and out in turn (about 5.7 s, or a tap; the logo is one ribbon that slowly winds round into the lemon, then unwraps to the right in one pull while the view moves in a little, `LemonnRibbon.tsx`), which fades into the offer page: "Brokerage offer for you", the green coupon, "Since you left" and three 304 × 304 cards (Figma 292 × 273; bigger and with a soft drop shadow, the user) (`OfferCards.tsx`): Dash AI, Dash Signals, Breakeven Line. Each picture plays from Figma's "Initial state" to its "This state" (4561:22040) in a loop, 8 s a round, while its card is in the middle; the cards move only when the user swipes or taps a dot (plain dots, the current one 24 wide). The page is on surface/default; in light mode its top stays Figma's dark: AI rules, off, switched on one by one (Figma draws them on) → a rule triggered, with Apply SL; an expert's strategy and win rate, tagged Expert backed and Live → its trade on the chart with TP and SL; "Bought at ₹100" → the breakeven line, the charges under it and the net profit over it (Figma leaves this one empty; it is F&O's How breakeven works cut down to one move). Reduced motion shows the second state. Each card stops in the middle with its neighbours showing at the edges. Different from Figma: cards centred (Figma starts them at the left edge), 3 dots, ✕, "off" for "of", ₹1,000 with its comma, green icons in the pointers' grey circles. Claim now plays the brokerage plan's success (Figma 4375:27030): the coupon glides to the middle with a tick, "Congratulations! Your ₹1,000 brokerage credits are active", then "Go to home" opens F&O home (by itself after 4 s). "20% lower losses" and the 82% win rate need a source and a compliance check before they ship |
-| V14 Story cards ("RTUX · Story cards" in the filter, 23 Dec) | Figma 4582:25959. V13's page, splash and Claim now; only the cards differ (`StoryCards.tsx`): no pointers, text 14 and 16 (Figma 12 and 14; the user), Breakeven Line nearly white behind its chart, a tag folded over the top edge (Lemonn exclusive, Trending, New; green 300 to 500, in dark 500 to 800), the name, a line, then a story of five scenes (Dash AI four) in a loop while the card is in the middle: a line of text → the feature at work → a line of text → what it does for you → the result. Dash AI as Figma draws it: smart rules (off, then switched on one by one) → Rule triggered, Apply SL (Dash's logo still, only the card moves) → "+2 Crore". Dash Signals (experts → two signal cards in view: the front one is swiped away and the next, smaller and half under the foot, takes its place → entry, TP & SL → its trade on a chart that moves like a live one, `LiveCandles.tsx` → "Trade with different signals as per their win rate") and Breakeven Line (charges → the line → net profit → the price climbs over it → real profit) are written to match; Figma has none. Different from Figma: three different rules, no "monitors your trades" scene, 304 × 292 and 16 apart, Dash's logo on Dash Signals too, a fainter lime at the cards' foot, in dark a charcoal top with a soft brand-lemonn 700 light rising from behind the black sheet (Figma 4588:26467, grey there), the money picture is a still. As the coupon lands, the brokerage credits card's confetti (rewards-01) bursts from behind it, once (24 Dec). The stories play 20% slower than first made (the CEO, 24 Dec): one number, `PACE` in `StoryCards.tsx`, for the scenes and the motion in them. Reduced motion shows the scene before the result, finished |
+| V14 Story cards ("RTUX · Story cards" in the filter, 23 Dec) | Figma 4582:25959. V13's page, splash and Claim now; only the cards differ (`StoryCards.tsx`): no pointers, text 14 and 16 (Figma 12 and 14; the user), Breakeven Line nearly white behind its chart, a tag folded over the top edge (Lemonn exclusive, Trending, New; green 300 to 500, in dark 500 to 800), the name, a line, then a story of five scenes (Dash AI four) in a loop while the card is in the middle: a line of text → the feature at work → a line of text → what it does for you → the result. Dash AI as Figma draws it: smart rules (off, then switched on one by one) → Rule triggered, Apply SL (Dash's logo still, only the card moves; they fade in together once the heading is in) → "+2 Crore". Dash Signals (experts → two signal cards in view: the front one is swiped away and the next, smaller and half under the foot, takes its place → entry, TP & SL → its trade on a chart that moves like a live one, `LiveCandles.tsx` → "Trade with different signals as per their win rate") and Breakeven Line (charges → the line → net profit → the price climbs over it → real profit) are written to match; Figma has none. Different from Figma: three different rules, no "monitors your trades" scene, 304 × 292 and 16 apart, Dash's logo on Dash Signals too, a fainter lime at the cards' foot, in dark a charcoal top with a soft brand-lemonn 700 light rising from behind the black sheet (Figma 4588:26467, grey there), the money picture is a still. As the coupon starts to fade in, the brokerage credits card's confetti (rewards-01) bursts from behind it, once, and falls behind the sheet, and that card's light (`TicketLight`: a shimmer gliding across, a sheen as it lands, a shine under the finger) is on it (24 Dec). The ✕ is 16 in a 28 circle of surface/disabled, 12 from the right and the status bar (L3 gap: no Button this small). The three stars by a story's result fade out and back one after another. The stories play 20% slower than first made (the CEO, 24 Dec): one number, `PACE` in `StoryCards.tsx`, for the scenes and the motion in them. Reduced motion shows the scene before the result, finished On Claim now's success the two stars beside the coupon take turns twice, one fading in as the other fades out, then stay away (24 Dec). |
 
 ### Rules
 
@@ -3165,6 +3165,12 @@ H9��[l�顨�4������p
 </svg>
 ```
 
+### `src/flows/rewards/assets/back/ticket-flat-shape.svg`
+
+```tsx
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="156" viewBox="0 0 320 156" preserveAspectRatio="none"><path transform="translate(-21.9 -21.9)" d="M323.65 21.9C333.729 21.9 341.9 30.0708 341.9 40.15V109.541C335.404 112.352 330.9 118.481 330.9 125.589C330.9 132.698 335.404 138.826 341.9 141.637V159.65C341.9 169.729 333.729 177.9 323.65 177.9H40.15C30.0708 177.9 21.9 169.729 21.9 159.65V141.509C28.2398 138.643 32.6108 132.592 32.6109 125.589C32.6109 118.587 28.2401 112.534 21.9 109.668V40.15C21.9 30.0708 30.0708 21.9 40.15 21.9H323.65Z" fill="#000"/></svg>
+```
+
 ### `src/flows/rewards/assets/back/ticket-flat.svg`
 
 ```tsx
@@ -5955,25 +5961,41 @@ V���jOpd���7�d�&�I�f�c;����W_���V��
 jۇ��h�g��=׮���'��&�ҵ��S'3G��k&K� j:7�>T��;~J ��R R�V�X�V�T&��A�{8�A� $$�Dd.�Z&�Pc�°dc���{�K�dX��c8����|�y6NX���ۮ�����X�~�y� �ҷ��W#��O���]���`-:4�4�ǉ y��>|���-�N���Ԝ����tȌ�D`�,��\E�4��̴LC�L��c⍈����b�1<�D�D��&�T���~��?�����e��+��=Xq�������C�,V��W���^H�#�F����RT�;��A��XcQ�-3����1'1�@O.���+�T(2�<�&�24"���~�0�8(o�B;��y�����b_a�����u�Ǯh�k&���P����q@�FJ���P����c�F�d*[<��i"��$60{4�Q�Z���@{=�ĴW}nyN�I\ {�h���2x��M��G�yYk�Q?/4��'�?�j~����ԝ�j�_*�5T��>]}��6�D����u�jK�>�j�n��q��??	VT�!q���~~���=�G���@���\}���_��>�b9�`�}�_���;{�\?:=yg�\y߬3���qA9OC�0�q���S�\��E�J}�	W_���<��P�t��[�(�'�]��:F�YG>_ ��c��>;�9��E%��皀�&�36;�|����ԻKv�����ې=_���Q��~~�����#B��.d 5�:4.�~�R�2�@����{_������.��#�\ Џ���u��ض��ʩ;�y��r����b*QS�':ԩ5���Jg3��Ib4��!�����+�[_ٵ�3[>��_�P��M�� g�3���?�77���V�7vr��u�鴩y ��6T�T��bB,�7�|i�����������]�b<�,������W����ջF�Swf��v���H�<>��x?,�M�����+�|����,��H�� g�8���37�g'�u���v"���D������G�߬-�䠕.	�!W\'�$/�j��@�-Z�h!�B��@�-Z�h!p�����G�{I    IEND�B`�
 ```
 
-### `src/flows/rewards/assets/story/sparkles.svg`
+### `src/flows/rewards/assets/story/sparkle-1.svg`
 
 ```tsx
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Vector">
 <path d="M3.88535 0.52679C4.07797 -0.175596 5.20774 -0.175597 5.40036 0.526789L5.93037 2.45945C5.99915 2.71022 6.22058 2.90602 6.50419 2.96683L8.68994 3.43547C9.4843 3.60579 9.4843 4.60474 8.68994 4.77506L6.50419 5.2437C6.22058 5.30451 5.99914 5.5003 5.93037 5.75108L5.40036 7.68374C5.20774 8.38612 4.07797 8.38612 3.88535 7.68374L3.35534 5.75108C3.28657 5.5003 3.06513 5.30451 2.78152 5.2437L0.595774 4.77506C-0.198591 4.60474 -0.198591 3.60579 0.595773 3.43547L2.78152 2.96683C3.06513 2.90602 3.28657 2.71022 3.35534 2.45945L3.88535 0.52679Z" fill="url(#paint0_linear_0_65)"/>
-<path d="M10.2481 7.27155C10.3667 6.83931 11.0619 6.83931 11.1804 7.27155L11.5066 8.46088C11.5489 8.6152 11.6852 8.73569 11.8597 8.77311L13.2048 9.0615C13.6936 9.16631 13.6936 9.78105 13.2048 9.88587L11.8597 10.1743C11.6852 10.2117 11.5489 10.3322 11.5066 10.4865L11.1804 11.6758C11.0619 12.1081 10.3667 12.1081 10.2481 11.6758L9.92197 10.4865C9.87965 10.3322 9.74338 10.2117 9.56885 10.1743L8.22377 9.88587C7.73493 9.78105 7.73493 9.16631 8.22377 9.0615L9.56885 8.77311C9.74338 8.73569 9.87965 8.6152 9.92197 8.46088L10.2481 7.27155Z" fill="url(#paint1_linear_0_65)"/>
-<path d="M12.5512 0.449584C12.629 0.165928 13.0853 0.165928 13.1631 0.449584L13.3771 1.23008C13.4049 1.33135 13.4943 1.41043 13.6088 1.43498L14.4915 1.62424C14.8123 1.69303 14.8123 2.09645 14.4915 2.16523L13.6088 2.35449C13.4943 2.37905 13.4049 2.45812 13.3771 2.55939L13.1631 3.33989C13.0853 3.62354 12.629 3.62355 12.5512 3.33989L12.3372 2.55939C12.3094 2.45812 12.22 2.37905 12.1054 2.35449L11.2227 2.16523C10.9019 2.09645 10.9019 1.69303 11.2227 1.62424L12.1054 1.43498C12.22 1.41043 12.3094 1.33135 12.3372 1.23008L12.5512 0.449584Z" fill="url(#paint2_linear_0_65)"/>
-<path d="M12.8571 0.588059L12.6824 1.22508C12.6126 1.47971 12.3878 1.67852 12.0998 1.74027L11.3794 1.89474L12.0998 2.04921C12.3878 2.11095 12.6126 2.30976 12.6824 2.56439L12.8571 3.20141L13.0318 2.56439C13.1017 2.30976 13.3265 2.11095 13.6145 2.04921L14.3349 1.89474L13.6145 1.74027C13.3265 1.67852 13.1017 1.47971 13.0318 1.22508L12.8571 0.588059ZM13.2068 0.243133C13.1179 -0.0810447 12.5964 -0.0810443 12.5075 0.243134L12.2629 1.13513C12.2312 1.25087 12.129 1.34124 11.9981 1.36931L10.9893 1.5856C10.6226 1.66421 10.6226 2.12526 10.9893 2.20387L11.9981 2.42017C12.129 2.44823 12.2312 2.5386 12.2629 2.65434L12.5075 3.54634C12.5964 3.87052 13.1179 3.87052 13.2068 3.54634L13.4514 2.65434C13.4831 2.5386 13.5853 2.44823 13.7162 2.42017L14.725 2.20387C15.0917 2.12526 15.0917 1.66421 14.725 1.5856L13.7162 1.3693C13.5853 1.34124 13.4831 1.25087 13.4514 1.13513L13.2068 0.243133Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint3_linear_0_65)"/>
-</g>
 <defs>
 <linearGradient id="paint0_linear_0_65" x1="11" y1="4.5" x2="11" y2="15.5" gradientUnits="userSpaceOnUse">
 <stop stop-color="#0F9958" style="stop-color:#0F9958;stop-color:color(display-p3 0.0588 0.6000 0.3451);stop-opacity:1;"/>
 <stop offset="1" stop-color="#B1E50E" style="stop-color:#B1E50E;stop-color:color(display-p3 0.6941 0.8980 0.0549);stop-opacity:1;"/>
 </linearGradient>
+</defs>
+</svg>
+```
+
+### `src/flows/rewards/assets/story/sparkle-2.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M10.2481 7.27155C10.3667 6.83931 11.0619 6.83931 11.1804 7.27155L11.5066 8.46088C11.5489 8.6152 11.6852 8.73569 11.8597 8.77311L13.2048 9.0615C13.6936 9.16631 13.6936 9.78105 13.2048 9.88587L11.8597 10.1743C11.6852 10.2117 11.5489 10.3322 11.5066 10.4865L11.1804 11.6758C11.0619 12.1081 10.3667 12.1081 10.2481 11.6758L9.92197 10.4865C9.87965 10.3322 9.74338 10.2117 9.56885 10.1743L8.22377 9.88587C7.73493 9.78105 7.73493 9.16631 8.22377 9.0615L9.56885 8.77311C9.74338 8.73569 9.87965 8.6152 9.92197 8.46088L10.2481 7.27155Z" fill="url(#paint1_linear_0_65)"/>
+<defs>
 <linearGradient id="paint1_linear_0_65" x1="11" y1="4.5" x2="11" y2="15.5" gradientUnits="userSpaceOnUse">
 <stop stop-color="#0F9958" style="stop-color:#0F9958;stop-color:color(display-p3 0.0588 0.6000 0.3451);stop-opacity:1;"/>
 <stop offset="1" stop-color="#B1E50E" style="stop-color:#B1E50E;stop-color:color(display-p3 0.6941 0.8980 0.0549);stop-opacity:1;"/>
 </linearGradient>
+</defs>
+</svg>
+```
+
+### `src/flows/rewards/assets/story/sparkle-3.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M12.5512 0.449584C12.629 0.165928 13.0853 0.165928 13.1631 0.449584L13.3771 1.23008C13.4049 1.33135 13.4943 1.41043 13.6088 1.43498L14.4915 1.62424C14.8123 1.69303 14.8123 2.09645 14.4915 2.16523L13.6088 2.35449C13.4943 2.37905 13.4049 2.45812 13.3771 2.55939L13.1631 3.33989C13.0853 3.62354 12.629 3.62355 12.5512 3.33989L12.3372 2.55939C12.3094 2.45812 12.22 2.37905 12.1054 2.35449L11.2227 2.16523C10.9019 2.09645 10.9019 1.69303 11.2227 1.62424L12.1054 1.43498C12.22 1.41043 12.3094 1.33135 12.3372 1.23008L12.5512 0.449584Z" fill="url(#paint2_linear_0_65)"/>
+<path d="M12.8571 0.588059L12.6824 1.22508C12.6126 1.47971 12.3878 1.67852 12.0998 1.74027L11.3794 1.89474L12.0998 2.04921C12.3878 2.11095 12.6126 2.30976 12.6824 2.56439L12.8571 3.20141L13.0318 2.56439C13.1017 2.30976 13.3265 2.11095 13.6145 2.04921L14.3349 1.89474L13.6145 1.74027C13.3265 1.67852 13.1017 1.47971 13.0318 1.22508L12.8571 0.588059ZM13.2068 0.243133C13.1179 -0.0810447 12.5964 -0.0810443 12.5075 0.243134L12.2629 1.13513C12.2312 1.25087 12.129 1.34124 11.9981 1.36931L10.9893 1.5856C10.6226 1.66421 10.6226 2.12526 10.9893 2.20387L11.9981 2.42017C12.129 2.44823 12.2312 2.5386 12.2629 2.65434L12.5075 3.54634C12.5964 3.87052 13.1179 3.87052 13.2068 3.54634L13.4514 2.65434C13.4831 2.5386 13.5853 2.44823 13.7162 2.42017L14.725 2.20387C15.0917 2.12526 15.0917 1.66421 14.725 1.5856L13.7162 1.3693C13.5853 1.34124 13.4831 1.25087 13.4514 1.13513L13.2068 0.243133Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint3_linear_0_65)"/>
+<defs>
 <linearGradient id="paint2_linear_0_65" x1="11" y1="4.5" x2="11" y2="15.5" gradientUnits="userSpaceOnUse">
 <stop stop-color="#0F9958" style="stop-color:#0F9958;stop-color:color(display-p3 0.0588 0.6000 0.3451);stop-opacity:1;"/>
 <stop offset="1" stop-color="#B1E50E" style="stop-color:#B1E50E;stop-color:color(display-p3 0.6941 0.8980 0.0549);stop-opacity:1;"/>
@@ -6630,7 +6652,7 @@ export const offerSamples = {
   strategy: { name: 'Momentum Shift', index: 'Nifty 50', winRate: 82 },
   /** More strategies behind the first, in the story card's deck. Samples. */
   moreStrategies: [{ name: 'Scalping Pulse', index: 'Bank Nifty', winRate: 78 }, { name: 'Trend Rider', index: 'Sensex', winRate: 75 }],
-  trade: { contract: 'Nifty CE24500', target: 20, stop: 20 },
+  trade: { contract: 'Nifty 24,500 CE', target: 20, stop: 20 },
   bought: 100,
   savedCrore: 2, // losses Dash has saved in a month (the story card)
 }
@@ -10515,6 +10537,7 @@ export function LiveCandles({ playing, pace = 1 }: { playing: boolean; pace?: nu
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .holo, .sheen, .bit, .piece { animation: none !important; } /* on Welcome back's coupon too */
   .tGift { animation: none; }
 }
 
@@ -10851,6 +10874,30 @@ const drawnScale = (el: HTMLElement) => el.getBoundingClientRect().height / (el.
 /** Thickness of the 3D ticket: copies of its outline stacked behind the face. */
 const EDGES = [1, 2, 3, 4, 5, 6, 7, 8]
 
+/** Light on a ticket's face, clipped to its notched `shape`: the slow shimmer, the pointer's shine, the one-off sheen as
+ *  it lands. Welcome back's coupon has it too. */
+export function TicketLight({ shape }: { shape: string }) {
+  // Quoted: the shape's data URL has parentheses in it (an unquoted url() breaks on them and the mask is lost).
+  return (
+    <span className={styles.tFx} style={{ maskImage: `url("${shape}")`, WebkitMaskImage: `url("${shape}")` }} aria-hidden="true">
+      <span className={styles.holo} />
+      <span className={styles.shine} />
+      <span className={styles.sheen} />
+    </span>
+  )
+}
+const unshine = (e: ReactPointerEvent<HTMLDivElement>) => { for (const k of ['--mx', '--my']) e.currentTarget.style.removeProperty(k) }
+/** On the ticket: its shine follows the finger / cursor. */
+export const followShine = {
+  onPointerMove: (e: ReactPointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`)
+    e.currentTarget.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`)
+  },
+  onPointerLeave: unshine,
+  onPointerCancel: unshine,
+}
+
 /** The lime ticket: the notched pass art and the reward on it, placed exactly where Figma has them (the 292 × 182 box,
  *  scaled with the screen), sitting flat. A 3D card in the Figma colours: a lime body with thickness, its content lifted off
  *  it, a soft shadow, a slow shimmer gliding across; the shine follows the finger / cursor. */
@@ -10884,12 +10931,7 @@ function Ticket({ reward, credits = 'now', gift = 'lime', final = false }: { rew
         <span className={styles.tShadow} aria-hidden="true"><span className={styles.tShadowShape} style={mask} /></span>
         {EDGES.map((i) => <img key={i} className={styles.tEdge} src={wide ? ticketWideEdge : ticketEdge} alt="" aria-hidden="true" style={v({ '--i': i })} />)}
         <img className={styles.ticketArt} src={wide ? ticketWideArt : ticketArt} alt="" aria-hidden="true" />
-        {/* Light on the face, clipped to its notched shape: the slow shimmer, the pointer's shine, the one-off sheen. */}
-        <span className={styles.tFx} style={mask} aria-hidden="true">
-          <span className={styles.holo} />
-          <span className={styles.shine} />
-          <span className={styles.sheen} />
-        </span>
+        <TicketLight shape={shape} />
         <div className={styles.ticket}>
           <span className={styles.tLabel}>{cv === 'price' ? t('mine.cv.payLabel') : t('mine.perOrderLabel')}</span>
           {free
@@ -10952,23 +10994,13 @@ function FinalTicket({ reward }: { reward: Reward }) {
   const edge = free ? finSavingsEdge : finCreditsEdge
   const mask = { maskImage: `url("${shape}")`, WebkitMaskImage: `url("${shape}")` }
   const share = finalPlan.extraShare * 100
-  const shine = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    e.currentTarget.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`)
-    e.currentTarget.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`)
-  }
-  const unshine = (e: ReactPointerEvent<HTMLDivElement>) => { for (const k of ['--mx', '--my']) e.currentTarget.style.removeProperty(k) }
   return (
     <div className={styles.ticketWrap} data-reward={reward} data-shape="final">
-      <div className={styles.tilt3d} onPointerMove={shine} onPointerLeave={unshine} onPointerCancel={unshine}>
+      <div className={styles.tilt3d} {...followShine}>
         <span className={styles.tShadow} aria-hidden="true"><span className={styles.tShadowShape} style={mask} /></span>
         {EDGES.map((i) => <img key={i} className={styles.tEdge} src={edge} alt="" aria-hidden="true" style={v({ '--i': i })} />)}
         <img className={styles.ticketArt} src={art} alt="" aria-hidden="true" />
-        <span className={styles.tFx} style={mask} aria-hidden="true">
-          <span className={styles.holo} />
-          <span className={styles.shine} />
-          <span className={styles.sheen} />
-        </span>
+        <TicketLight shape={shape} />
         <div className={styles.ticket}>
           <span className={styles.tLabel}>{t('mine.perOrderLabel')}</span>
           <Tag size="sm" className={styles.tTag}>{t('mine.validTag', { date: creditPlan.validTillShort })}</Tag>
@@ -11690,7 +11722,7 @@ export function MyDesigns({ design, reward, v3Envelope = 'black', credits = 'now
 .level b { -webkit-text-fill-color: var(--l3-surface-primary); }
 .level[data-level='target'] { top: 60px; color: var(--up); }
 .level[data-level='stop'] { top: 131px; color: var(--down); }
-.suggestion { left: 135px; top: 88px; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: 154px; height: 42px; /* Figma */ padding: 0 var(--l3-spacing-08) 0 var(--l3-spacing-20); }
+.suggestion { left: 135px; top: 88px; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: 156px; height: 42px; /* Figma 154; leaves 8 between "Nifty 24,500 CE" and Trade (the user, 24 Dec) */ padding: 0 var(--l3-spacing-08) 0 var(--l3-spacing-20); }
 .suggestion > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(var(--l3-shadow-elevation-low)); }
 .suggestion > svg path { stroke: var(--up); stroke-opacity: 0.7; }
 .tipStart { stop-color: var(--l3-surface-accent-brand-light); }
@@ -11916,9 +11948,9 @@ export function SignalChart({ candles }: { candles?: ReactElement }) {
       <span className={styles.level} data-level="target"><Icon icon={msDragIndicator} size={12} /><b>{t('back.offer.art.target')}</b>+{trade.target}</span>
       <span className={styles.level} data-level="stop"><Icon icon={msDragIndicator} size={12} /><b>{t('back.offer.art.stop')}</b>-{trade.stop}</span>
       <div className={styles.suggestion}>
-        <svg viewBox="0 0 154 42" fill="none">
+        <svg viewBox="0 0 156 42" fill="none">
           <defs><linearGradient id="offer-suggestion" x1="0" x2="0.4"><stop className={styles.tipStart} /><stop className={styles.tipEnd} offset="1" /></linearGradient></defs>
-          <path fill="url(#offer-suggestion)" d="M20 .5H146C150 .5 153.5 4 153.5 8V34C153.5 38 150 41.5 146 41.5H20C17.5 41.5 15 40.3 13.5 38.3L1.8 23C.9 21.8 .9 20.2 1.8 19L13.5 3.7C15 1.7 17.5 .5 20 .5Z" />
+          <path fill="url(#offer-suggestion)" d="M20 .5H148C152 .5 155.5 4 155.5 8V34C155.5 38 152 41.5 148 41.5H20C17.5 41.5 15 40.3 13.5 38.3L1.8 23C.9 21.8 .9 20.2 1.8 19L13.5 3.7C15 1.7 17.5 .5 20 .5Z" />
         </svg>
         <span className={styles.suggestionText}><span>{t('back.offer.art.suggested')}</span>{trade.contract}</span>
         <span className={styles.action}><i />{t('back.offer.art.trade')}</span>
@@ -12070,22 +12102,29 @@ export function OfferCard({ id, on }: { id: OfferCardId; on: boolean }) {
 .key .word { background: linear-gradient(var(--l3-base-hue-green-400), var(--l3-base-hue-green-500)); background-clip: text; color: transparent; }
 
 .before { position: relative; }
-.sparkles { position: absolute; left: 100%; top: calc(-1 * var(--l3-spacing-08)); }
+.sparkles { position: absolute; left: 100%; top: calc(-1 * var(--l3-spacing-08)); width: 15px; height: 12px; /* Figma */ }
+/* Three stars, each on the whole picture's box; they fade right out and back one after another. */
+.sparkles img { position: absolute; inset: 0; transform-origin: 31% 34%; }
+.sparkles img:nth-child(2) { --n: 1; transform-origin: 71% 79%; }
+.sparkles img:nth-child(3) { --n: 2; transform-origin: 86% 16%; }
 .result { display: flex; align-items: center; color: var(--up); font: var(--l3-text-heading-20); }
 .result img { width: var(--l3-size-24); height: var(--l3-size-24); }
 .result, .sparkles { scale: 0.6; opacity: 0; transition: scale 0s calc(300ms * var(--pace, 1)), opacity 0s calc(300ms * var(--pace, 1)); }
 [data-on] .result { scale: 1; opacity: 1; transition: scale calc(700ms * var(--pace, 1)) var(--app-ease-ios-spring) calc(650ms * var(--pace, 1)), opacity calc(300ms * var(--pace, 1)) ease calc(650ms * var(--pace, 1)); }
-[data-on] .sparkles { scale: 1; opacity: 1; transition: scale calc(600ms * var(--pace, 1)) var(--app-ease-ios-spring) calc(1000ms * var(--pace, 1)), opacity calc(300ms * var(--pace, 1)) ease calc(1000ms * var(--pace, 1)); animation: twinkle calc(1800ms * var(--pace, 1)) ease-in-out calc(1700ms * var(--pace, 1)) infinite; }
+[data-on] .sparkles { scale: 1; opacity: 1; transition: scale calc(600ms * var(--pace, 1)) var(--app-ease-ios-spring) calc(1000ms * var(--pace, 1)), opacity calc(300ms * var(--pace, 1)) ease calc(1000ms * var(--pace, 1)); }
+[data-on] .sparkles img { animation: twinkle calc(1500ms * var(--pace, 1)) ease-in-out calc((1500ms + var(--n, 0) * 400ms) * var(--pace, 1)) infinite; }
 
 /* ---- A heading and a picture; --lift brings the picture up to its heading ---- */
 .heading { position: absolute; inset: var(--top) 0 auto; }
 .picture { translate: 0 calc(-1 * var(--lift)); text-align: left; }
 .alert { --top: 28px; --lift: 22px; }
 .alert .heading { font: var(--l3-text-label-16); }
-/* Dash's logo is a still here: it's in place from the start and stays put, only the rule card moves (the user, 23 Dec).
+/* Dash's logo is a still here: it stays put, only the rule card moves (the user, 23 Dec). The two fade in at the same
+   moment (24 Dec).
    As the scene drifts up on its way out, the logo drifts down by the same, so it just fades. */
-.alert.alert [data-art='dash'] > :first-child { opacity: 1; translate: 0 var(--l3-spacing-12); transition: translate calc(300ms * var(--pace, 1)) ease-in; }
-[data-on] .alert.alert [data-art='dash'] > :first-child { translate: 0 0; transition: none; }
+.alert.alert [data-art='dash'] > :first-child { translate: 0 var(--l3-spacing-12); transition: translate calc(300ms * var(--pace, 1)) ease-in; }
+[data-on] .alert.alert [data-art='dash'] > :first-child { translate: 0 0; transition: opacity calc(300ms * var(--pace, 1)) ease; }
+.alert.alert [data-art='dash'] > * { transition-delay: 0s; }
 .alert.alert [data-art='dash'] > :first-child * { animation: none; }
 .trade { --top: 30px; --lift: 30px; }
 .breakeven { --top: 26px; --lift: 24px; }
@@ -12136,7 +12175,7 @@ export function OfferCard({ id, on }: { id: OfferCardId; on: boolean }) {
 .rule[data-lit] > i { background: var(--up); box-shadow: 0 0 0 var(--l3-spacing-04) color-mix(in srgb, var(--up) 20%, transparent); }
 .rule > :last-child { margin-left: auto; }
 
-@keyframes twinkle { 50% { scale: 0.8; opacity: 0.5; } }
+@keyframes twinkle { 0%, 70%, 100% { scale: 1; rotate: 0deg; opacity: 1; } 35% { scale: 0.2; rotate: 45deg; opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   .scenes, .scenes * { animation: none !important; transition: none !important; }
@@ -12158,7 +12197,9 @@ import { t } from '../copy'
 import { offerSamples, type OfferCardId } from '../data'
 import lemon from '../assets/since/lemon.png'
 import money from '../assets/story/money.png'
-import sparkles from '../assets/story/sparkles.svg'
+import star1 from '../assets/story/sparkle-1.svg'
+import star2 from '../assets/story/sparkle-2.svg'
+import star3 from '../assets/story/sparkle-3.svg'
 import { BreakevenArt, DashAlert, NAME_ICON, SignalChart, SignalTags, StrategyCard } from './OfferCards'
 import { LiveCandles } from './LiveCandles'
 import offer from './OfferCards.module.css'
@@ -12191,7 +12232,7 @@ const ends = (before: string, key: string, after?: string, icon?: string): Scene
   ms: 3600,
   show: () => (
     <div className={styles.ends}>
-      <p className={styles.before}><Words text={before} /><img className={styles.sparkles} src={sparkles} alt="" /></p>
+      <p className={styles.before}><Words text={before} /><span className={styles.sparkles}>{[star1, star2, star3].map((star) => <img key={star} src={star} alt="" />)}</span></p>
       <p className={styles.result}>{icon && <img src={icon} alt="" />}{key}</p>
       {after && <p><Words text={after} from={9} /></p>}
     </div>
@@ -12259,7 +12300,8 @@ const STORIES: Record<OfferCardId, Scene[]> = {
   dash: [
     says(t('back.story.dash.intro'), t('back.story.dash.intro.key')),
     rules,
-    plays({ ms: 4400, steps: [500], from: 2 }, t('back.story.dash.alert'), 'dash', <DashAlert />, styles.alert),
+    // The heading first (its last word is in at 1275), then Dash and the rule card together (the user, 24 Dec).
+    plays({ ms: 5200, steps: [1300], from: 2 }, t('back.story.dash.alert'), 'dash', <DashAlert />, styles.alert),
     ends(t('back.story.dash.end.1'), t('back.story.dash.end.key', { amount: savedCrore }), t('back.story.dash.end.2'), money),
   ],
   signals: [
@@ -14373,6 +14415,30 @@ div:has(+ div > [data-push-over][data-open]) {
   transform: translateX(-20%);
 }
 
+/* The story version comes up from 20% down the page over 700, slowing evenly to a stop; ✕ takes it back down, fading out.
+   Home stays put (the user, 24 Dec). Kept smooth by:
+   - drawing it before it's needed: it waits see-through, not hidden, on its own layer, as its blurred glow is slow to draw;
+   - 150 of fade at the very start, so it doesn't cover Home in a single frame.
+   700: RISE_MS in WelcomeBack.tsx. */
+.root[data-enter='rise'] .push {
+  --glide: cubic-bezier(0.22, 0.61, 0.36, 1);
+  transform: translateY(20%);
+  visibility: visible;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: transform 500ms var(--glide), opacity 400ms ease-out;
+}
+
+.root[data-enter='rise'][data-open] .push {
+  transform: none;
+  opacity: 1;
+  transition: transform 700ms var(--glide), opacity 150ms linear;
+}
+
+div:has(+ div > [data-push-over][data-enter='rise'][data-open]) {
+  transform: none;
+}
+
 .screen.screen {
   isolation: isolate;
   background: var(--l3-surface-primary);
@@ -15353,8 +15419,10 @@ div:has(+ div > [data-push-over][data-open]) {
 /* ---- V13 · Splash, then offer (Figma 4559:14882, 4561:21812) ---- */
 .push[data-version='v13'] .page { padding-top: calc(var(--os-inset-top, 0px) + var(--l3-spacing-40)); }
 .push[data-version='v13'] .ticket { margin-top: var(--l3-spacing-20); }
-/* The story version's coupon throws confetti as it lands (280–980), over the sheet below too. */
-.push[data-version='v13'] .page:has([data-story]) .ticket { --burst: 780ms; --bit: calc(100cqi / 360); z-index: 1; }
+/* The story version's coupon throws confetti the moment it starts to fade in (280, its `land` delay); it falls behind the sheet below (the user, 24 Dec). Same size as rewards-01's
+   (its card is the page less 20 a side; pieces are drawn on 292). */
+.push[data-version='v13'] .page:has([data-story]) .changed { position: relative; z-index: 1; }
+.push[data-version='v13'] .page:has([data-story]) .ticket { --burst: 280ms; --bit: calc((100cqi - 2 * var(--l3-spacing-20)) / 292); }
 .push[data-version='v13'] .changed { margin-top: var(--l3-spacing-28); }
 
 /* Every card stops in the middle, the ones beside it showing at the edges. */
@@ -15389,6 +15457,16 @@ div:has(+ div > [data-push-over][data-open]) {
 .claimed::before { content: ''; position: absolute; inset: 0; background: var(--l3-surface-default); animation: claimedOn 450ms ease-out backwards; }
 .push[data-claimed] .page .ticket { visibility: hidden; } /* the one on this layer takes over */
 .push[data-claimed] .close { visibility: hidden; }
+/* The story version's ✕ (the user, 24 Dec): 16 in a 28 circle, 12 from the right and from the status bar. L3's Button has
+   no size this small (its touch area stays the Small one's). */
+.push[data-version='v13']:has([data-story]) .close { top: calc(var(--os-inset-top, 0px) + var(--l3-spacing-12)); display: flex; }
+.push[data-version='v13']:has([data-story]) .close button {
+  width: var(--l3-size-28); /* a ghost Button hugs its icon */
+  height: var(--l3-size-28);
+  --btn-icon-size: var(--l3-icon-size-16);
+  --btn-radius: var(--l3-radius-full);
+  --btn-surface: var(--l3-surface-disabled);
+}
 
 .claimedCoupon { position: absolute; top: 38%; left: 0; right: 0; margin-top: calc(-24.375cqi + 9.75px); /* half the coupon: its middle at Figma's 304 of 800 */ }
 .push[data-version='v13'] .claimedCoupon .ticket { margin-top: 0; opacity: 1; translate: none; animation: none; }
@@ -15397,6 +15475,10 @@ div:has(+ div > [data-push-over][data-open]) {
 .claimedTick > * { width: 102px; height: 102px; } /* Figma's 72 on the shrunk coupon */
 .claimedStar { position: absolute; top: -20px; right: 0; width: 23px; height: 23px; animation: claimedPop 500ms 650ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards; } /* Figma's 16 */
 .claimedStar + .claimedStar { inset: auto auto -28px 0; animation-delay: 800ms; }
+/* The story version's two stars take turns, twice, then stay away, as on the welcome page: one fades in as the other
+   fades out (the user, 24 Dec). */
+.root[data-enter='rise'] .claimedStar { animation: splashSparkle 1300ms ease-in-out 650ms 2 both; }
+.root[data-enter='rise'] .claimedStar + .claimedStar { animation-delay: 1300ms; }
 
 .claimedText { position: absolute; top: calc(38% + 88px); left: var(--l3-spacing-16); right: var(--l3-spacing-16); text-align: center; }
 .claimedText :is(h1, p) { margin: 0; }
@@ -15462,6 +15544,7 @@ div:has(+ div > [data-push-over][data-open]) {
 @media (prefers-reduced-motion: reduce) {
   .push[data-version='v13'] :is(.screen, .splash) { transition: none !important; }
   .claimed::before, .claimed * { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+  .root[data-enter='rise'] .claimedStar { animation: none !important; }
   .splash[data-shown] .splashText > * { animation: none; opacity: 1; }
   .splashDot { animation: none; }
   .push, .track, .storyPic, .deckCard, .row, .rowOpen, .dot, .topTrack, .changedTrack { transition: none; }
@@ -15504,6 +15587,7 @@ import chainPhone from '../assets/back/phone-chain.png'
 import investPhone from '../assets/back/phone-smart.png'
 import zingPhone from '../assets/back/phone-zing.png'
 import flatTicket from '../assets/back/ticket-flat.svg'
+import flatTicketShape from '../assets/back/ticket-flat-shape.svg'
 import greyStar from '../assets/back/star-grey.svg'
 import limeGlow from '../assets/since/glow-lime.svg'
 import whiteGlow from '../assets/since/welcome-glow-2.svg'
@@ -15525,7 +15609,7 @@ import star from '../assets/mine/star.svg'
 import { FeatureCard, FeaturePoints } from './FeatureCards'
 import { LemonnRibbon } from './LemonnRibbon'
 import { OfferCard } from './OfferCards'
-import { Confetti } from './MyDesigns'
+import { Confetti, followShine, TicketLight } from './MyDesigns'
 import { StoryCard } from './StoryCards'
 import { BlurText, Dots, Lens, Phone, Slides, useCarousel, type Carousel } from './WhatsNew'
 import styles from './WelcomeBack.module.css'
@@ -15545,6 +15629,8 @@ const at = (carousel: Carousel) => ({ '--at': carousel.index }) as CSSProperties
 const HOME_MS = 900
 const SWITCH_MS = 200
 const PUSH_MS = 400
+/** The story version comes up from below instead, a little slower. */
+const RISE_MS = 700
 /** How long "Welcome back" stays before the offer page moves in (a tap moves on at once). */
 const SPLASH_MS = 5300
 let lastVersion: BackVersion | null = null
@@ -15564,7 +15650,7 @@ export function WelcomeBack({ version, onStart }: { version: BackVersion; onStar
     if (!interactive) return
     const wait = lastVersion && lastVersion !== version ? SWITCH_MS : HOME_MS
     lastVersion = version
-    const ids = [window.setTimeout(() => setOpen(true), wait), window.setTimeout(() => setSettled(true), wait + PUSH_MS)]
+    const ids = [window.setTimeout(() => setOpen(true), wait), window.setTimeout(() => setSettled(true), wait + (version === 'v14' ? RISE_MS : PUSH_MS))]
     return () => ids.forEach((id) => window.clearTimeout(id))
   }, [interactive, version])
   useEffect(() => {
@@ -15581,7 +15667,7 @@ export function WelcomeBack({ version, onStart }: { version: BackVersion; onStar
   const plan = version === 'v10' || version === 'v11' || version === 'v12' || rtux
   const cta = t(plan ? 'back.claim' : 'back.cta')
   return (
-    <div ref={root} className={styles.root} data-push-over="" data-open={open || undefined} onKeyDown={(e) => { if (e.key === 'Escape') close() }}>
+    <div ref={root} className={styles.root} data-push-over="" data-enter={version === 'v14' ? 'rise' : undefined} data-open={open || undefined} onKeyDown={(e) => { if (e.key === 'Escape') close() }}>
       <span data-edge-to-edge="" hidden />
       <div className={styles.push} role="dialog" aria-modal="true" aria-label={plan ? t('back.exciting') : t('back.free', { amount })} inert={!open} data-version={rtux ? 'v13' : version}
         data-splash={splash || undefined} data-claimed={claimed || undefined} data-playing={(open && !splash) || undefined} data-status-content={open && !splash && !claimed && DARK_TOP.includes(version) ? 'inverted' : undefined}
@@ -15965,18 +16051,19 @@ function SinceYouLeft({ playing }: BodyProps) {
   )
 }
 
-/** The green coupon: ₹1,000 free brokerage credits, for the next 30 days. `confetti`: the brokerage credits card's burst
- *  (rewards-01) from behind it, as it lands. */
-function OfferCoupon({ confetti = false }: { confetti?: boolean }) {
+/** The green coupon: ₹1,000 free brokerage credits, for the next 30 days. `live`: as the brokerage credits card
+ *  (rewards-01), confetti bursts from behind it as it lands, and light glides across its face. */
+function OfferCoupon({ live = false }: { live?: boolean }) {
   return (
-    <div className={styles.ticket}>
+    <div className={styles.ticket} {...(live && followShine)}>
       <img className={styles.ticketArt} src={flatTicket} alt="" aria-hidden="true" />
+      {live && <TicketLight shape={flatTicketShape} />}
       <span className={styles.ticketLabel}>{t('back.since.credits')}</span>
       <Tag size="md" className={styles.ticketTag}>{t('back.since.days', { days: returnOffer.days })}</Tag>
       <p className={styles.credits}><strong>{amount}</strong></p>
       <img className={styles.ticketDash} src={planDash} alt="" aria-hidden="true" />
       <p className={styles.creditsUse}><img src={rupeeIcon} alt="" aria-hidden="true" /><span>{t('back.since.use', { share: returnOffer.share })}</span></p>
-      {confetti && <Confetti />}
+      {live && <Confetti />}
     </div>
   )
 }
@@ -16048,7 +16135,7 @@ function OfferPage({ playing, story }: BodyProps & { story?: boolean }) {
     <>
       <div className={styles.sinceGlow} aria-hidden="true"><img src={sinceGlowA} alt="" /><img src={sinceGlowB} alt="" /></div>
       <h1 className={`${styles.eyebrow} ${styles.sinceHello}`}><img src={star} alt="" aria-hidden="true" />{t('back.since.offer')}<img src={star} alt="" aria-hidden="true" /></h1>
-      <OfferCoupon confetti={story && playing} />
+      <OfferCoupon live={story && playing} />
       {story && <div className={styles.darkFoot} aria-hidden="true"><img src={sheetGlow} alt="" /></div>}
       <section className={styles.changed}>
         <h2 className={styles.changedTitle}><img src={star} alt="" aria-hidden="true" />{t('back.since.title')}<img src={star} alt="" aria-hidden="true" /></h2>
