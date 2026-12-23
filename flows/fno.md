@@ -53140,7 +53140,7 @@ export function DepositRewardStory({ onClaim, play = true, animated = true, card
   gap: 0;
   min-height: 0;
   padding: 0;
-  color: var(--l3-content-secondary);
+  color: var(--app-nav-inactive);
   background-image: none;
 }
 /* Inactive labels in L3 Description/10 (500), not Label/10 (650): at 650 the text read stronger than its thin icon in
@@ -53189,7 +53189,7 @@ export function DepositRewardStory({ onClaim, play = true, animated = true, card
 
 @keyframes navPop { 0% { transform: scale(.7); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
 @keyframes navRise { from { opacity: 0; transform: translateY(var(--l3-spacing-04)); } to { opacity: 1; transform: none; } }
-@keyframes navFadeBack { from { color: var(--l3-content-primary); } to { color: var(--l3-content-secondary); } }
+@keyframes navFadeBack { from { color: var(--l3-content-primary); } to { color: var(--app-nav-inactive); } }
 @keyframes navGlowIn { from { opacity: 0; } to { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -53206,16 +53206,25 @@ export function DepositRewardStory({ onClaim, play = true, animated = true, card
   color: var(--l3-content-accent-success-default);
 }
 
-/* Inactive tabs (23 Dec, the user: "use content secondary for inactive tabs, keep opacity 100%"): icon and label in
-   content/secondary, every icon solid (SolidNavIcon), the same in every nav and both themes. */
+/* Inactive tabs: icon and label in one colour, every icon solid (SolidNavIcon), the same in every nav. Dark: content/
+   secondary (23 Dec, the user: "keep opacity 100%"). Light: content/primary at 50% (23 Dec, the user;
+   was secondary, 60%). FLAG: L3 has no 50% content token. */
+.pill {
+  --app-nav-inactive: color-mix(in srgb, var(--l3-content-primary) 50%, transparent);
+}
+
+:global([data-mode='dark']) .pill {
+  --app-nav-inactive: var(--l3-content-secondary);
+}
+
 .pill :is(button, a)[class]:not([data-selected]) {
-  color: var(--l3-content-secondary);
+  color: var(--app-nav-inactive);
 }
 /* L3 draws the sub-navs' Home option itself (NavIcon backHome: content/primary through baked 40% / 60%): swap in the
    solid artwork (--app-nav-home-mask, set by FloatingNav) and the option's colour. */
 .pill li[data-key='home'] :is(button, a):not([data-selected]) [style*='--mask-src'] {
   --mask-src: var(--app-nav-home-mask) !important;
-  color: var(--l3-content-secondary);
+  color: var(--app-nav-inactive);
 }
 ```
 
