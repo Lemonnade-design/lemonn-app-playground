@@ -25930,6 +25930,8 @@ export function InfluencerVideo({ active, ended, onEnded, onReplay }: { active: 
   pointer-events: none;
   animation: card var(--app-story-move) var(--app-ease-ios-spring) var(--card-at) both;
 }
+/* No shadow on the pop-out cards (23 Dec, the user); the feature slides without him keep theirs. */
+.card > * { --app-welcome-card-shadow: 0 0 transparent; }
 .card[data-out] { animation: card var(--app-story-move) var(--app-ease-ios-spring) var(--card-at) both, cardOut 300ms var(--l3-motion-easing-standard) var(--card-out) forwards; }
 @keyframes cardOut { to { opacity: 0; transform: scale(0.92); } }
 @keyframes card { from { opacity: 0; transform: scale(0.85); } } /* in place: rising from below, it passed behind him */
