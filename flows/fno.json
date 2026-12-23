@@ -4,7 +4,7 @@
   "description": "Equity F&O home: P&L, indices, chart metrics, watchlists, Smart Options, Futures Heatmap and Smart Futures.",
   "designSystem": {
     "name": "Lemonnade V3 (L3)",
-    "commit": "c56598f",
+    "commit": "c56598f0",
     "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
   },
   "prototype": {
@@ -380,6 +380,14 @@
       "name": "Avg position · V2 · after two exits, realised P&L",
       "figma": "",
       "note": "NIFTY 25600 Put bought six times, then Order 6 exited in profit (+₹971.25) and Order 5 at a loss (-₹176.25). Above the orders: Realised +₹795.00, Unrealised +₹1,230.00 (the four open orders), together the card’s Returns, +₹2,025.00. Exiting an order, in profit or loss, moves its P&L from Unrealised to Realised (the amount pops once); Returns doesn’t change at that moment. The page’s Total Returns follows. Final (22 Dec): a separator under “4 orders in this position”, then Realised left and Unrealised right on one line, right above the orders; the other four versions are archived (Show archived versions). The latest buy is listed first. Not in Figma.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-130",
+      "name": "Day-1 recap · stories",
+      "figma": "",
+      "note": "Default V4 · Recovery voucher (the user, 23 Dec): one screen like a gift card, loss-makers only — a green hero (“We’ve matched your ₹640 loss”), the voucher handed over at a tilt (confetti, Just received, count-up), How it works (no brokerage on 32 orders · 90 days · credit, not cash), Claim in the dock → ADDED stamp → Done. V3 · Loss recovery stories: empathy (“Today was a hard day.”) → the brokerage credit (waits for Claim, then moves on) → tools top traders use to cap losses (DASH daily trade limit, Auto TP/SL, P&L Protect: switches + Change). Settings → Day-1 recap → Version keeps V2 / V1, described next. End of a new trader’s first F&O day, as stories (the user, 23 Dec). Story 1 · Your day 1 (everyone): “You’re an F&O trader now.”, orders · first order · time in the market, then the day’s result in neutral ink split into price move and charges. It moves on after 6 s when a story 2 follows; its button teases what is next. Story 2, by cohort (settings → Day-1 recap → Cohort): 2 / 3 the brokerage credit on lime (₹640 = the loss, or ₹2,000 at the cap), Claim → “Added to your account” stamp, no timer; 1b / 1c “You’re set for the next session” (money left vs 1 lot); 1b / 1c near ₹0 the 3-min lesson, played in place; 1a story 1 only. Tap right / left, hold to pause, ✕ closes. The last story has the next-session line, the withdrawals line and Withdraw · Continue at equal size. Withdraw → INR Withdraw (us-stocks-112); Continue / ✕ → F&O home. Always L3 dark. Never red / green P&L, countdowns, streaks or “come back tomorrow”.",
       "goesTo": [],
       "figmaUrl": ""
     },
@@ -914,7 +922,10 @@
       "note": "The same edge case on the Sell side: Sell disabled.",
       "goesTo": [
         "kyc-01",
-        "deposit-01"
+        "deposit-01",
+        "fno-01",
+        "us-stocks-112",
+        "fno-130"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=8671-18433 + product rule"
     }
@@ -923,6 +934,8 @@
     "src/flows/fno/README.md",
     "src/flows/fno/archive/BreakevenExplainerV2.module.css",
     "src/flows/fno/archive/BreakevenExplainerV2.tsx",
+    "src/flows/fno/archive/Day1RecapCards.module.css",
+    "src/flows/fno/archive/Day1RecapCards.tsx",
     "src/flows/fno/archive/HeroTickerV1.module.css",
     "src/flows/fno/archive/HeroTickerV1.tsx",
     "src/flows/fno/archive/HotPickCardV1toV3.tsx",
@@ -1101,6 +1114,19 @@
     "src/flows/fno/positions/screens/Positions.tsx",
     "src/flows/fno/positions/sharePnl.ts",
     "src/flows/fno/positions/themeFilter.ts",
+    "src/flows/fno/recap/Day1Recovery.module.css",
+    "src/flows/fno/recap/Day1Recovery.tsx",
+    "src/flows/fno/recap/Day1Ring.module.css",
+    "src/flows/fno/recap/Day1Ring.tsx",
+    "src/flows/fno/recap/Day1Stories.module.css",
+    "src/flows/fno/recap/Day1Stories.tsx",
+    "src/flows/fno/recap/Day1StoriesV2.module.css",
+    "src/flows/fno/recap/Day1StoriesV2.tsx",
+    "src/flows/fno/recap/RecoveryVoucher.module.css",
+    "src/flows/fno/recap/RecoveryVoucher.tsx",
+    "src/flows/fno/recap/data.ts",
+    "src/flows/fno/recap/format.ts",
+    "src/flows/fno/recap/progress.ts",
     "src/flows/fno/screens/Home.tsx",
     "src/flows/fno/screens/Scalper.module.css",
     "src/flows/fno/screens/Scalper.tsx",
