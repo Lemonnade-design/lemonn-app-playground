@@ -14,7 +14,7 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/rewards · 
 | `rewards-01` | Welcome reward (first login) | — | — | Final version (9 Dec): the user\ |
 | `rewards-05` | KYC · Personal details (walkthrough) | [4375:27884]() | — | Where "Redirecting you to KYC" lands: the next KYC screen, Confirm details (Personal details), as a screenshot that scrolls. The walkthrough ends here. |
 | `rewards-06` | Brokerage plan · designs only (share link) | — | — | The brokerage plan on its own, for sharing the designs: the Apple Card folder unwrapping → the plan → Claim now → the success screen, where it stays (the loader fills, nothing opens). Replay and the Savings / Credits switch float beside it (and on a phone). |
-| `rewards-07` | Brokerage credit RTUX | — | — | A user back after a month or more, on Home after the PIN. Home shows for 0.9 s, then this page pushes in from the right. It sells \u20b91,000 free brokerage (25% off every order for a month, already on the account) and shows what\u2019s new since they left, one feature at a time, each a real screen of the app. \u2715 or Esc pushes it back out to Home; Start trading \u2192 F&O home (fno-01). Opens on V3 (Figma 4559:14882, 4561:21812): the splash, then the offer; every other version is in the setting Welcome back. |
+| `rewards-07` | Brokerage credit RTUX | — | — | A user back after a month or more, on Home after the PIN. Home shows for 0.9 s, then this page pushes in from the right. It sells \u20b91,000 free brokerage (25% off every order for a month, already on the account) and shows what\u2019s new since they left, one feature at a time, each a real screen of the app. \u2715 or Esc pushes it back out to Home; Start trading \u2192 F&O home (fno-01); in Brokerage credit RTUX, Claim now \u2192 the coupon in the middle with a tick, \u201cCongratulations!\u201d, then F&O home. Opens on Brokerage credit RTUX (Figma 4559:14882, 4561:21812): the splash, then the offer; every other version is in the setting Welcome back. |
 | `rewards-02` | Brokerage · rewards page | — | — | The two rewards and the comparison on one page, in eight versions (setting “Version”, also beside the phone): V1 Wallet pass · V2 Balance first · V3 Comparison-led · V4 Receipt · V5 Meter · V6 Stacked passes · V7 Editorial · V8 Toggle. Every version: free orders (88 of 100 left, worth ₹2,000) → brokerage on 100 orders, ₹0 vs ₹2,000 → the waiver (₹9,860 left of ₹10,000, 50% off each order, starts after the free orders); then Recent orders and the terms; dock: See it on an order → rewards-03. |
 | `rewards-03` | Brokerage · order charges (waiver applied) | — | — | See it on an order: a sheet over the page with one order’s charges once the free orders are used — Brokerage ₹20, Brokerage waiver (50%) −₹10, Brokerage you pay ₹10, Taxes & exchange charges ₹8.42, Total ₹18.42 — and the waiver left after it (₹9,850). Got it closes it. |
 
@@ -313,7 +313,7 @@ For a user who returns after 1 to 6 months. After the PIN, Home shows for 0.9 s,
 - **Offer** (`returnOffer`): ₹1,000 free brokerage, used as 25% off brokerage on every order for a month (sample end date).
 - **What's new** (`whatsNew`): signals (fno-39), trade protect (nudges-12), one-line P&L (fno-35), shown as still pictures of
   the real screens (`ScreenShot`). The carousel moves every 4 s, pauses while held, and stops once the user picks a slide.
-- **Settings:** Welcome back (`backVersion`; opens on V3; the filter calls `v11` V1, `v12` V2, `v13` V3 and `v1`–`v10` Earlier 1–10), Replay welcome back (`backReplay`).
+- **Settings:** Welcome back (`backVersion`; opens on `v13`; the filter calls `v11` V1, `v12` V2, `v13` Brokerage credit RTUX and `v1`–`v10` Earlier 1–10), Replay welcome back (`backReplay`).
 - **Link:** `?exact&present=rewards.backReplay,rewards.backVersion#/rewards-07`
 
 | Version | Idea |
@@ -330,7 +330,7 @@ For a user who returns after 1 to 6 months. After the PIN, Home shows for 0.9 s,
 | V10 Colourful cards | Figma 5977:3905, then the user's changes (23 Dec): "Welcome back, {name}" and "Exciting offer for you"; the coupon, flat (no shadow), says "You've got ₹1,000 free brokerage credits" and "25% off on Lemonn brokerage using credits". Valid for one month (`returnOffer.till`, the same date as every version). Cards: Option Chain, Zing trades (the live onboarding's line and app screen), Smart Invest. Dock "Claim now". Also different from Figma: 3 dots for 3 cards, own card lines, ✕, grey text in L3 secondary |
 | **V11 Neutral cards (default, the user's pick, 23 Dec)** | V10 with every card the same: surface primary to secondary, the light border (L3 has no "subtle" border) |
 | V12 Since you left (V2 in the filter, 23 Dec) | Figma 5986:1529: dark top, "Welcome back {name}", the flat green coupon ("₹1,000 Free brokerage credits", "For next 30 days", "25% off on brokerage using brokerage credits"), then "Since you left": a 292 × 240 card per feature with a small card that shows its idea (`FeatureCards.tsx`), no phone: trade ideas (entry, target, stop-loss), your rules, the breakeven line; under it three pointers, an icon and a few words, as on the influencer's intro pages (same words for Zing and DASH). The card is as tall as that needs (Figma 240). Different from Figma: 3 dots for 3 cards, ✕ (Figma's SKIP is hidden), "off" for "of", ₹1,000 with its comma, own titles for the cards |
-| V13 Splash, then offer (V3 in the filter, 23 Dec) | Figma 4559:14882 → 4561:21812. Over Home: a light page with the logo, "Welcome back, {name}!" and "Exciting offer just for you.." (about 3.7 s, or a tap; the logo is one ribbon that slowly winds round into the lemon, then unwraps to the right in one pull while the view moves in a little, `LemonnRibbon.tsx`), which fades into the offer page: "Brokerage offer for you", the green coupon, "Since you left" and three 292 × 273 cards (`OfferCards.tsx`): Dash AI, Dash Signals, Breakeven Line, each a drawn picture that shows its pointers (Figma leaves it empty). Each card stops in the middle with its neighbours showing at the edges. Different from Figma: cards centred (Figma starts them at the left edge), 3 dots, ✕, "off" for "of", ₹1,000 with its comma, icons in the pointers' grey circles. "20% lower losses" needs a source before it ships |
+| V13 Splash, then offer ("Brokerage credit RTUX" in the filter, 23 Dec) | Figma 4559:14882 → 4561:21812. Over Home: a light page with the logo, "Welcome back, {name}!" and "Exciting offer just for you.." (about 3.7 s, or a tap; the logo is one ribbon that slowly winds round into the lemon, then unwraps to the right in one pull while the view moves in a little, `LemonnRibbon.tsx`), which fades into the offer page: "Brokerage offer for you", the green coupon, "Since you left" and three 304 × 304 cards (Figma 292 × 273; bigger and with a soft drop shadow, the user) (`OfferCards.tsx`): Dash AI, Dash Signals, Breakeven Line. Each picture plays from Figma's "Initial state" to its "This state" (4561:22040) while its card is in the middle, 7 s a card (the current dot fills up over it; holding pauses it, a picked card gets its whole turn): AI rules, off, switched on one by one (Figma draws them on) → a rule triggered, with Apply SL; an expert's strategy and win rate, tagged Expert backed and Live → its trade on the chart with TP and SL; "Bought at ₹100" → the breakeven line, the charges under it and the net profit over it (Figma leaves this one empty; it is F&O's How breakeven works cut down to one move). Reduced motion shows the second state. Each card stops in the middle with its neighbours showing at the edges. Different from Figma: cards centred (Figma starts them at the left edge), 3 dots, ✕, "off" for "of", ₹1,000 with its comma, green icons in the pointers' grey circles. Claim now plays the brokerage plan's success (Figma 4375:27030): the coupon glides to the middle with a tick, "Congratulations! Your ₹1,000 brokerage credits are active", then "Go to home" opens F&O home (by itself after 4 s). "20% lower losses" and the 82% win rate need a source and a compliance check before they ship |
 
 ### Rules
 
@@ -5724,6 +5724,37 @@ K��l��9́&t"�z�D'JъZ��ͨC ;
 </svg>
 ```
 
+### `src/flows/rewards/assets/since/dash-spark.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="10" height="8" viewBox="0 0 10 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Vector">
+<path d="M2.59023 0.351193C2.71865 -0.117064 3.47183 -0.117064 3.60024 0.351193L3.95358 1.63963C3.99943 1.80681 4.14706 1.93735 4.33613 1.97788L5.79329 2.29031C6.32287 2.40386 6.32287 3.06983 5.79329 3.18337L4.33613 3.4958C4.14706 3.53634 3.99943 3.66687 3.95358 3.83405L3.60024 5.12249C3.47183 5.59075 2.71865 5.59075 2.59023 5.12249L2.23689 3.83405C2.19105 3.66687 2.04342 3.53634 1.85435 3.4958L0.397182 3.18337C-0.132394 3.06983 -0.132394 2.40386 0.397182 2.29031L1.85435 1.97789C2.04342 1.93735 2.19105 1.80681 2.23689 1.63963L2.59023 0.351193Z" fill="url(#paint0_linear_0_48)"/>
+<path d="M6.83209 4.8477C6.91111 4.55954 7.3746 4.55954 7.45363 4.8477L7.67107 5.64058C7.69928 5.74346 7.79013 5.82379 7.90648 5.84874L8.8032 6.041C9.12909 6.11088 9.12909 6.5207 8.8032 6.59058L7.90648 6.78284C7.79013 6.80779 7.69928 6.88811 7.67107 6.991L7.45363 7.78388C7.3746 8.07204 6.91111 8.07204 6.83209 7.78388L6.61465 6.991C6.58643 6.88811 6.49558 6.80779 6.37923 6.78284L5.48252 6.59058C5.15662 6.5207 5.15662 6.11088 5.48252 6.041L6.37923 5.84874C6.49558 5.82379 6.58643 5.74346 6.61465 5.64058L6.83209 4.8477Z" fill="url(#paint1_linear_0_48)"/>
+<path d="M8.36748 0.299723C8.41934 0.110619 8.72351 0.110619 8.77537 0.299723L8.91807 0.820054C8.93658 0.88757 8.9962 0.940284 9.07256 0.956656L9.66103 1.08283C9.8749 1.12868 9.8749 1.39763 9.66103 1.44349L9.07256 1.56966C8.9962 1.58603 8.93658 1.63875 8.91807 1.70626L8.77537 2.22659C8.72351 2.4157 8.41934 2.4157 8.36748 2.22659L8.22479 1.70626C8.20627 1.63875 8.14666 1.58603 8.0703 1.56966L7.48183 1.44349C7.26796 1.39763 7.26796 1.12868 7.48183 1.08283L8.0703 0.956656C8.14666 0.940285 8.20627 0.88757 8.22479 0.820054L8.36748 0.299723Z" fill="url(#paint2_linear_0_48)"/>
+<path d="M8.57143 0.392039L8.45496 0.816722C8.40841 0.986476 8.25851 1.11902 8.06653 1.16018L7.58623 1.26316L8.06653 1.36614C8.25851 1.4073 8.40841 1.53984 8.45496 1.70959L8.57143 2.13428L8.68789 1.70959C8.73445 1.53984 8.88434 1.4073 9.07633 1.36614L9.55662 1.26316L9.07633 1.16018C8.88434 1.11902 8.73445 0.986476 8.68789 0.816722L8.57143 0.392039ZM8.80451 0.162089C8.74524 -0.0540298 8.39762 -0.0540295 8.33835 0.162089L8.17527 0.756754C8.15411 0.833914 8.08597 0.89416 7.99871 0.91287L7.32617 1.05707C7.08175 1.10947 7.08175 1.41684 7.32617 1.46925L7.99871 1.61345C8.08597 1.63216 8.15411 1.6924 8.17527 1.76956L8.33835 2.36423C8.39762 2.58035 8.74524 2.58035 8.80451 2.36423L8.96759 1.76956C8.98875 1.6924 9.05688 1.63216 9.14415 1.61345L9.81669 1.46925C10.0611 1.41684 10.0611 1.10947 9.81669 1.05707L9.14415 0.91287C9.05688 0.89416 8.98875 0.833914 8.96759 0.756754L8.80451 0.162089Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint3_linear_0_48)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_48" x1="7.33333" y1="3" x2="7.33334" y2="10.3333" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0F9958" style="stop-color:#0F9958;stop-color:color(display-p3 0.0588 0.6000 0.3451);stop-opacity:1;"/>
+<stop offset="1" stop-color="#B1E50E" style="stop-color:#B1E50E;stop-color:color(display-p3 0.6941 0.8980 0.0549);stop-opacity:1;"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_48" x1="7.33333" y1="3" x2="7.33334" y2="10.3333" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0F9958" style="stop-color:#0F9958;stop-color:color(display-p3 0.0588 0.6000 0.3451);stop-opacity:1;"/>
+<stop offset="1" stop-color="#B1E50E" style="stop-color:#B1E50E;stop-color:color(display-p3 0.6941 0.8980 0.0549);stop-opacity:1;"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_48" x1="7.33333" y1="3" x2="7.33334" y2="10.3333" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0F9958" style="stop-color:#0F9958;stop-color:color(display-p3 0.0588 0.6000 0.3451);stop-opacity:1;"/>
+<stop offset="1" stop-color="#B1E50E" style="stop-color:#B1E50E;stop-color:color(display-p3 0.6941 0.8980 0.0549);stop-opacity:1;"/>
+</linearGradient>
+<linearGradient id="paint3_linear_0_48" x1="7.33333" y1="3" x2="7.33334" y2="10.3333" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0F9958" style="stop-color:#0F9958;stop-color:color(display-p3 0.0588 0.6000 0.3451);stop-opacity:1;"/>
+<stop offset="1" stop-color="#B1E50E" style="stop-color:#B1E50E;stop-color:color(display-p3 0.6941 0.8980 0.0549);stop-opacity:1;"/>
+</linearGradient>
+</defs>
+</svg>
+```
+
 ### `src/flows/rewards/assets/since/glow-a.svg`
 
 ```tsx
@@ -5771,6 +5802,26 @@ K��l��9́&t"�z�D'JъZ��ͨC ;
 <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
 <feGaussianBlur stdDeviation="77.1" result="effect1_foregroundBlur_0_24"/>
 </filter>
+</defs>
+</svg>
+```
+
+### `src/flows/rewards/assets/since/icon-breakeven.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Frame">
+<g id="Union">
+<use xlink:href="#stroke0_0_5" fill="#0F9958" style="fill:#0F9958;fill:color(display-p3 0.0588 0.6000 0.3451);fill-opacity:1;"/>
+<use xlink:href="#stroke0_0_5" fill="url(#paint0_linear_0_5)"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_5" x1="10" y1="2.49961" x2="10" y2="19.1571" gradientUnits="userSpaceOnUse">
+<stop stop-color="#D4ED83" style="stop-color:#D4ED83;stop-color:color(display-p3 0.8314 0.9294 0.5137);stop-opacity:1;"/>
+<stop offset="1" stop-color="#94C00C" style="stop-color:#94C00C;stop-color:color(display-p3 0.5804 0.7529 0.0471);stop-opacity:1;"/>
+</linearGradient>
+<path id="stroke0_0_5" d="M10.1025 1.66626C10.3587 1.66629 10.5832 1.76223 10.7754 1.95435L15.166 6.35571C15.3582 6.5479 15.4517 6.77568 15.4453 7.03833C15.4389 7.30076 15.3394 7.5279 15.1475 7.71997C14.9553 7.89934 14.7309 7.99286 14.4746 7.99927C14.2184 8.00567 13.9939 7.91215 13.8018 7.71997L11.0635 4.98169V11.9221H11.9209C12.4514 11.9221 12.8816 12.3516 12.8818 12.8821C12.8818 13.4128 12.4516 13.843 11.9209 13.843H11.0635V17.3625C11.0635 17.6251 10.9709 17.853 10.7852 18.0452C10.5994 18.2373 10.3715 18.3299 10.1025 18.3235C9.83348 18.3171 9.6057 18.2245 9.41992 18.0452C9.23415 17.8658 9.1416 17.638 9.1416 17.3625V13.843H8.07715C7.54666 13.8428 7.11719 13.4126 7.11719 12.8821C7.11744 12.3518 7.54682 11.9224 8.07715 11.9221H9.1416V4.98169L6.40332 7.71997C6.2112 7.91209 5.98661 8.0056 5.73047 7.99927C5.47422 7.99286 5.2498 7.89934 5.05762 7.71997C4.85919 7.52788 4.75646 7.30081 4.75 7.03833C4.7436 6.77575 4.83624 6.54787 5.02832 6.35571L9.42969 1.95435C9.62183 1.76228 9.84637 1.66626 10.1025 1.66626ZM5.19531 11.9221C5.72583 11.9222 6.15599 12.3516 6.15625 12.8821C6.15625 13.4128 5.72599 13.843 5.19531 13.843H1.35156C0.820858 13.843 0.390625 13.4128 0.390625 12.8821C0.390883 12.3516 0.821017 11.9221 1.35156 11.9221H5.19531ZM18.6484 11.9221C19.179 11.9221 19.6091 12.3516 19.6094 12.8821C19.6094 13.4128 19.1791 13.843 18.6484 13.843H14.8047C14.2741 13.8429 13.8438 13.4127 13.8438 12.8821C13.844 12.3517 14.2742 11.9222 14.8047 11.9221H18.6484Z"/>
 </defs>
 </svg>
 ```
@@ -6115,6 +6166,10 @@ export function RestartPill({ onRestart }: { onRestart: () => void }) {
   "back.credits.use": "on Lemonn brokerage using credits",
   "back.changedTitle": "What has changed",
   "back.claim": "Claim now",
+  "back.claimed.title": "Congratulations!",
+  "back.claimed.body": "Your {amount} brokerage credits are active",
+  "back.claimed.next": "Go to home",
+  "back.claimed.progress": "Opening home",
   "back.since.hello": "Welcome back {name}",
   "back.since.title": "Since you left",
   "back.since.offer": "Brokerage offer for you",
@@ -6136,20 +6191,32 @@ export function RestartPill({ onRestart }: { onRestart: () => void }) {
   "back.splash.title": "Welcome back, {name}!",
   "back.splash.body": "Exciting offer just for you..",
   "back.offer.dash.title": "Dash AI",
-  "back.offer.dash.point.1": "Continuously monitor trades to help\nyou reduce losses",
-  "back.offer.dash.point.2": "People who follow dash suggestions\nhave 20% lower losses",
+  "back.offer.dash.point.1": "AI that warns you before a small F&O loss gets big",
+  "back.offer.dash.point.2": "People who follow dash suggestions have 20% lower losses",
   "back.offer.signals.title": "Dash Signals",
-  "back.offer.signals.point.1": "One click trade",
-  "back.offer.signals.point.2": "Expert backed strategy signals",
-  "back.offer.signals.point.3": "Live forward tested analysis",
+  "back.offer.signals.point.1": "Experts find the trade, entry and exit for you",
+  "back.offer.signals.point.2": "See their win rate on real money trades",
   "back.offer.breakeven.title": "Breakeven Line",
   "back.offer.breakeven.point.1": "Trade charges line on graph",
   "back.offer.breakeven.point.2": "See net profit at a glance",
-  "back.offer.art.with": "With Dash",
-  "back.offer.art.without": "Without Dash",
+  "back.offer.art.rules": "AI rules",
+  "back.offer.art.rule.stop": "Do not let me trade without SL",
+  "back.offer.art.rule.profit": "Stop me when my profit hits",
+  "back.offer.art.triggered": "Rule triggered",
+  "back.offer.art.dash": "DASH AI",
+  "back.offer.art.noStop": "Trading without SL",
+  "back.offer.art.apply": "Apply SL",
+  "back.offer.art.winRate": "Win rate",
+  "back.offer.art.auto": "TP/SL auto applied",
+  "back.offer.art.suggested": "Suggested",
+  "back.offer.art.trade": "Trade",
   "back.offer.art.expert": "Expert backed",
   "back.offer.art.live": "Live",
-  "back.offer.art.charges": "Breakeven",
+  "back.offer.art.target": "TP",
+  "back.offer.art.stop": "SL",
+  "back.offer.art.bought": "Bought at {price}",
+  "back.offer.art.breakeven": "Breakeven",
+  "back.offer.art.charges": "Charges",
   "back.offer.art.net": "Net profit",
   "back.card.buy": "Buy",
   "back.card.entry": "Entry",
@@ -6359,6 +6426,13 @@ export const breakevenSample = { contract: 'Nifty 22750 Call', gain: 205 }
 /** Splash, then offer (Figma 4561:21812): its three cards, in Figma's order. */
 export const offerCards = ['dash', 'signals', 'breakeven'] as const
 export type OfferCardId = (typeof offerCards)[number]
+/** What their pictures show: a rule's profit limit, an expert's strategy and its trade, the price of a buy. */
+export const offerSamples = {
+  profitLimit: 500,
+  strategy: { name: 'Momentum Shift', index: 'Nifty 50', winRate: 82 },
+  trade: { contract: 'Nifty CE24500', target: 20, stop: 20 },
+  bought: 100,
+}
 
 /** V10 · What has changed (Figma 5977:3905): its three cards, in Figma's order. */
 export const whatChanged = ['chain', 'zing', 'invest'] as const
@@ -6410,7 +6484,7 @@ const BACK_REPLAY = { id: 'backReplay', default: '0' }
 const BACK_VERSIONS = [
   { value: 'v11', label: 'V1 · Neutral cards', short: 'V1' },
   { value: 'v12', label: 'V2 · Since you left', short: 'V2' },
-  { value: 'v13', label: 'V3 · Splash, then offer', short: 'V3' },
+  { value: 'v13', label: 'Brokerage credit RTUX', short: 'RTUX' },
   { value: 'v1', label: 'Earlier 1 · Rising panel', short: 'E1' },
   { value: 'v2', label: 'Earlier 2 · Coupon', short: 'E2' },
   { value: 'v3', label: 'Earlier 3 · One at a time', short: 'E3' },
@@ -6536,7 +6610,7 @@ export const rewards: Flow = {
     { id: 'rewards-01', name: 'Welcome reward (first login)', figma: '', badge: 'new', note: 'Final version (9 Dec): the user\'s design V3 with the Apple Card folder, for the reward given (setting Reward: ₹0 brokerage · Brokerage credits; on a phone a floating switch, plus Replay). The closed folder rises in with "Unwrapping best brokerage offer for you…" under it, waits ~2 s, opens; the ticket (showing ₹20) comes out to its place, the page comes in, ₹20 is struck and the new price lands. Claim now → the success screen (Figma 4375:27030): the ticket shrinks to the middle with a tick, "Brokerage Plan is active", "Redirecting you to KYC" with a 4 s loader → KYC (kyc-01). See README, My designs.', enter: 'fade', render: (go) => <WelcomePage go={go} /> },
     { id: 'rewards-05', name: 'KYC · Personal details (walkthrough)', figma: '4375:27884', badge: 'new', note: 'Where "Redirecting you to KYC" lands: the next KYC screen, Confirm details (Personal details), as a screenshot that scrolls. The walkthrough ends here.', render: () => <KycPersonal /> },
     { id: 'rewards-06', stateOf: 'rewards-01', name: 'Brokerage plan · designs only (share link)', figma: '', badge: 'new', note: 'The brokerage plan on its own, for sharing the designs: the Apple Card folder unwrapping → the plan → Claim now → the success screen, where it stays (the loader fills, nothing opens). Replay and the Savings / Credits switch float beside it (and on a phone).', render: (go) => <WelcomePage go={go} alone /> },
-    { id: 'rewards-07', name: 'Brokerage credit RTUX', figma: '', over: 'stocks-01', badge: 'new', badgeNote: 'Not in Figma: offer + what\u2019s new for a returning user (22 Dec)', note: 'A user back after a month or more, on Home after the PIN. Home shows for 0.9 s, then this page pushes in from the right. It sells \u20b91,000 free brokerage (25% off every order for a month, already on the account) and shows what\u2019s new since they left, one feature at a time, each a real screen of the app. \u2715 or Esc pushes it back out to Home; Start trading \u2192 F&O home (fno-01). Opens on V3 (Figma 4559:14882, 4561:21812): the splash, then the offer; every other version is in the setting Welcome back.', render: (go) => <WelcomeBackPage go={go} /> },
+    { id: 'rewards-07', name: 'Brokerage credit RTUX', figma: '', over: 'stocks-01', badge: 'new', badgeNote: 'Not in Figma: offer + what\u2019s new for a returning user (22 Dec)', note: 'A user back after a month or more, on Home after the PIN. Home shows for 0.9 s, then this page pushes in from the right. It sells \u20b91,000 free brokerage (25% off every order for a month, already on the account) and shows what\u2019s new since they left, one feature at a time, each a real screen of the app. \u2715 or Esc pushes it back out to Home; Start trading \u2192 F&O home (fno-01); in Brokerage credit RTUX, Claim now \u2192 the coupon in the middle with a tick, \u201cCongratulations!\u201d, then F&O home. Opens on Brokerage credit RTUX (Figma 4559:14882, 4561:21812): the splash, then the offer; every other version is in the setting Welcome back.', render: (go) => <WelcomeBackPage go={go} /> },
     { id: 'rewards-02', name: 'Brokerage · rewards page', figma: '', badge: 'new', note: 'The two rewards and the comparison on one page, in eight versions (setting “Version”, also beside the phone): V1 Wallet pass · V2 Balance first · V3 Comparison-led · V4 Receipt · V5 Meter · V6 Stacked passes · V7 Editorial · V8 Toggle. Every version: free orders (88 of 100 left, worth ₹2,000) → brokerage on 100 orders, ₹0 vs ₹2,000 → the waiver (₹9,860 left of ₹10,000, 50% off each order, starts after the free orders); then Recent orders and the terms; dock: See it on an order → rewards-03.', render: (go) => <BrokeragePage go={go} /> },
     { id: 'rewards-03', stateOf: 'rewards-02', name: 'Brokerage · order charges (waiver applied)', figma: '', badge: 'new', note: 'See it on an order: a sheet over the page with one order’s charges once the free orders are used — Brokerage ₹20, Brokerage waiver (50%) −₹10, Brokerage you pay ₹10, Taxes & exchange charges ₹8.42, Total ₹18.42 — and the waiver left after it (₹9,850). Got it closes it.', render: (go) => <BrokeragePage go={go} orderOpen /> },
   ],
@@ -11161,99 +11235,201 @@ export function MyDesigns({ design, reward, v3Envelope = 'black', credits = 'now
 ### `src/flows/rewards/screens/OfferCards.module.css`
 
 ```css
-/* Welcome back · Splash, then offer: the feature cards (Figma 4561:21973, 292 × 273). Figma pixels on a 360 screen. */
+/* Welcome back · Splash, then offer: the feature cards (Figma 4561:22040, 292 × 273). Sizes with "Figma" are its pixels on
+   a 360 screen. The pictures move by transitions on .art[data-step]: what comes in waits its turn, what goes leaves at once. */
 .card {
-  --ease: var(--l3-motion-easing-standard);
-  --up: var(--l3-content-accent-indicator-up-default);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --up: var(--l3-content-accent-success-default);
   --down: var(--l3-content-accent-indicator-down-default);
   flex: none;
   box-sizing: border-box;
   width: var(--card);
-  height: 273px; /* Figma's card */
-  padding: 3px; /* Figma: the white picture area sits 3 inside the hairline */
+  height: 304px; /* Figma's is 292 × 273; roomier (the user, 23 Dec), its picture still drawn at Figma's size */
+  padding: 3px; /* Figma: the picture area sits 3 inside the hairline */
   border: 1px solid var(--l3-border-light);
   border-radius: var(--l3-radius-16);
-  background: linear-gradient(182deg, var(--l3-surface-primary) 54%, var(--l3-surface-secondary) 100%);
+  background: var(--l3-surface-primary);
+  /* Lifted off the page: a tight edge and a soft drop under it. */
+  box-shadow: var(--l3-shadow-elevation-low), 0 var(--l3-spacing-12) var(--l3-spacing-20) calc(-1 * var(--l3-spacing-08)) color-mix(in srgb, var(--l3-static-black) 16%, transparent);
   color: var(--l3-content-primary);
 }
 
 .stage {
   position: relative;
-  height: 157px; /* Figma */
+  height: 176px;
   overflow: hidden;
   border-radius: var(--l3-radius-12);
-  background: var(--l3-surface-primary);
+  background: linear-gradient(var(--l3-surface-primary), var(--l3-surface-accent-brand-light) 187%); /* Figma's stop */
 }
-.stage h3 { margin: 0; padding-top: var(--l3-spacing-12); font: var(--l3-text-heading-14); text-align: center; }
+.stage h3 {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--l3-spacing-04);
+  margin: 0;
+  padding-top: var(--l3-spacing-16);
+  font: var(--l3-text-heading-14);
+}
+.nameOrb { display: flex; margin-block: calc(-1 * var(--l3-spacing-06)); zoom: 0.68; /* Figma's 21.8 mark, from 32 */ }
 
-.art { position: absolute; inset: auto 0 0; height: 120px; /* what the name leaves */ }
-.art > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.art { position: absolute; left: calc(50% - 142px); bottom: 5px; width: 284px; height: 157px; } /* Figma's picture area */
+.art > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.art p { margin: 0; }
 .art svg path { stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---- The pointers ---- */
 .points {
   display: flex;
   flex-direction: column;
-  gap: var(--l3-spacing-12);
+  gap: var(--l3-spacing-16);
   margin: 0;
-  padding: var(--l3-spacing-16) var(--l3-spacing-12) 0;
+  padding: var(--l3-spacing-20) var(--l3-spacing-16) 0;
   list-style: none;
 }
-.points li {
-  display: flex;
-  align-items: center;
-  gap: var(--l3-spacing-12);
-  color: var(--l3-content-secondary);
-  font: var(--l3-text-label-12);
-  white-space: pre-line;
-}
+.points li { display: flex; align-items: center; gap: var(--l3-spacing-12); color: var(--l3-content-secondary); font: var(--l3-text-label-12); text-wrap: pretty; }
 .pointIcon {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: var(--l3-size-20);
-  height: var(--l3-size-20);
+  width: var(--l3-size-24);
+  height: var(--l3-size-24);
   border-radius: var(--l3-radius-full);
-  background: var(--l3-surface-tertiary);
-  color: var(--l3-content-primary);
+  background: var(--l3-surface-secondary);
+  color: var(--up);
 }
 
-/* ---- Small labels in the pictures ---- */
-.note, .line, .net, .chip { position: absolute; font: var(--l3-text-label-10); white-space: nowrap; }
+/* ---- Shared by the pictures ---- */
 .name { font: var(--l3-text-label-12); white-space: nowrap; }
-.caption { color: var(--l3-content-secondary); font: var(--l3-text-label-10); }
-.end { fill: var(--up); stroke: var(--l3-surface-primary); stroke-width: 2; }
+.name[data-up] { color: var(--up); }
+.caption { color: var(--l3-content-secondary); font: var(--l3-text-label-10); white-space: nowrap; }
+.edgeStart { stop-color: var(--up); stop-opacity: 0.4; }
+.edgeEnd { stop-color: var(--l3-surface-accent-brand-default); stop-opacity: 0.4; }
+.action {
+  position: relative;
+  padding: var(--l3-spacing-06) var(--l3-spacing-08);
+  border-radius: var(--l3-radius-04);
+  background: var(--l3-surface-inverted);
+  color: var(--l3-content-inverted);
+  font: var(--l3-text-label-10);
+  white-space: nowrap;
+}
+.action i { position: absolute; inset: calc(-1 * var(--l3-spacing-04)); border: 2px solid var(--l3-border-accent-brand-default); border-radius: var(--l3-radius-08); opacity: 0; }
 
-/* ---- DASH: the fall that stops early ---- */
-.before { stroke: var(--down); stroke-width: 2; stroke-dasharray: 1; }
-.without { stroke: var(--l3-border-intense); stroke-width: 2; stroke-dasharray: 2 5; }
-.with { stroke: var(--up); stroke-width: 2; stroke-dasharray: 1; }
-.saved { fill: var(--l3-surface-accent-indicator-up-light); }
-.note[data-at='with'] { right: var(--l3-spacing-16); top: var(--l3-spacing-28); color: var(--up); }
-.note[data-at='without'] { right: var(--l3-spacing-56); bottom: var(--l3-spacing-04); color: var(--l3-content-secondary); }
+/* ---- Dash AI: the rules, then the one that's triggered ---- */
+.rules {
+  position: absolute;
+  inset: 54px 18px auto; /* Figma */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-12);
+  height: 122px; /* Figma: runs past the picture's bottom edge */
+  padding: var(--l3-spacing-12) var(--l3-spacing-08);
+  border: 1px solid color-mix(in srgb, var(--up) 40%, transparent);
+  border-radius: var(--l3-radius-12);
+  background: var(--l3-surface-primary);
+  transition: opacity 350ms ease, translate 500ms var(--ease);
+}
+.rule { display: flex; align-items: center; font: var(--l3-text-label-10); white-space: nowrap; }
+.rule > i { flex: none; width: var(--l3-spacing-06); height: var(--l3-spacing-06); margin-right: var(--l3-spacing-08); border-radius: var(--l3-radius-full); background: var(--l3-surface-tertiary); transition: background 300ms ease, box-shadow 300ms ease; }
+.rule > :last-child { margin-left: auto; }
+.rule b { color: var(--up); font-weight: inherit; }
+.floor { position: absolute; inset: auto -6px -5px; height: var(--l3-size-24); background: linear-gradient(transparent, var(--l3-surface-accent-brand-light)); }
 
-.orb { position: absolute; left: calc(112px - var(--l3-size-20)); top: calc(58px - var(--l3-size-20)); display: flex; width: var(--l3-size-40); height: var(--l3-size-40); border-radius: var(--l3-radius-full); background: var(--l3-surface-primary); }
-.orb i { position: absolute; inset: 0; border: 1px solid var(--l3-border-accent-brand-default); border-radius: inherit; opacity: 0; }
+.peek { position: absolute; left: 246px; top: 68px; display: flex; rotate: -74deg; /* Figma: looks in from the right edge */ }
+.triggered {
+  position: absolute;
+  left: 13px; /* Figma */
+  top: 68px;
+  box-sizing: border-box;
+  width: 242px;
+  height: var(--l3-size-64);
+  padding: var(--l3-spacing-08);
+  transform-origin: 100% 60%; /* its pointer, at Dash */
+}
+.triggered > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.triggered > svg path { fill: var(--l3-surface-primary); }
+.triggeredHead { position: relative; display: flex; align-items: center; gap: var(--l3-spacing-04); width: 218px; /* Figma */ }
+.count { width: var(--l3-size-16); height: var(--l3-size-16); border-radius: var(--l3-radius-04); background: var(--l3-surface-accent-success-default); color: var(--l3-base-neutral-white-base); font: var(--l3-text-heading-10); line-height: var(--l3-size-16); text-align: center; }
+.byDash { display: flex; align-items: center; gap: var(--l3-spacing-02); margin-left: auto; color: var(--up); font: var(--l3-text-heading-10); letter-spacing: 0.1em; }
+.triggeredRow { position: relative; display: flex; gap: var(--l3-spacing-08); width: 218px; /* Figma */ margin-top: var(--l3-spacing-08); }
+.problem { flex: 1; padding: var(--l3-spacing-06) var(--l3-spacing-08); border-radius: var(--l3-radius-04); background: var(--l3-surface-secondary); font: var(--l3-text-label-10); }
 
-/* ---- Signals: one card, one tap ---- */
-.behind,
-.signal { position: absolute; box-sizing: border-box; border: 1px solid var(--l3-border-light); border-radius: var(--l3-radius-12); background: var(--l3-surface-primary); }
-.behind { inset: var(--l3-spacing-16) var(--l3-spacing-40) auto; height: var(--l3-size-56); background: var(--l3-surface-secondary); }
-.signal {
-  inset: var(--l3-spacing-24) var(--l3-spacing-20) auto;
+/* A rule's dot lights up as its switch goes on. */
+[data-art='dash']:not([data-step='0']) .rule[data-rule='stop'] > i,
+[data-art='dash']:is([data-step='2'], [data-step='3']) .rule[data-rule='profit'] > i { background: var(--up); box-shadow: 0 0 0 var(--l3-spacing-04) color-mix(in srgb, var(--up) 20%, transparent); }
+[data-art='dash'] :is(.triggered, .peek) { transition: opacity 300ms ease, scale 500ms var(--ease), translate 600ms var(--ease); }
+[data-art='dash']:not([data-step='3']) .peek { translate: var(--l3-size-48) 0; opacity: 0; }
+[data-art='dash']:not([data-step='3']) .triggered { scale: 0.85; opacity: 0; }
+[data-art='dash'][data-step='3'] .rules { translate: 0 var(--l3-spacing-16); opacity: 0; }
+[data-art='dash'][data-step='3'] .peek { transition-delay: 150ms; }
+[data-art='dash'][data-step='3'] .triggered { transition-delay: 400ms; }
+[data-art='dash'][data-step='3'] .action i { animation: tap 1800ms ease-out 1300ms 2; }
+
+/* ---- Dash Signals: the strategy, then its trade on the chart ---- */
+.strategy { position: absolute; inset: 58px 12px auto; height: 96px; /* Figma */ transition: opacity 350ms ease, scale 500ms var(--ease), translate 500ms var(--ease); }
+.strategyShade { position: absolute; inset: auto 15px 0; height: var(--l3-size-40); border-radius: var(--l3-radius-12); background: var(--l3-surface-accent-brand-light); }
+.strategyCard {
+  position: relative;
+  box-sizing: border-box;
+  height: 84px; /* Figma */
+  padding: var(--l3-spacing-12) var(--l3-spacing-12) 0;
+  border: 1px solid color-mix(in srgb, var(--up) 40%, transparent);
+  border-radius: var(--l3-radius-12);
+  background: var(--l3-surface-primary);
+}
+.strategyRow { display: flex; align-items: center; gap: var(--l3-spacing-08); padding-bottom: var(--l3-spacing-10); border-bottom: 1px solid var(--l3-border-light); }
+.pair { display: flex; flex-direction: column; gap: var(--l3-spacing-04); }
+.pair[data-end] { margin-left: auto; text-align: right; }
+.auto { display: flex; align-items: center; gap: var(--l3-spacing-04); padding-top: var(--l3-spacing-08); color: var(--l3-content-secondary); font: var(--l3-text-label-10); }
+.auto > :first-child { color: var(--up); }
+
+.chart { position: absolute; inset: 0; }
+.chart > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.candles { clip-path: inset(0 0 0 -6px); opacity: 0.5; transition: clip-path 800ms var(--ease) 150ms, opacity 300ms ease; }
+.candles [data-way='up'] { fill: var(--up); stroke: var(--up); }
+.candles [data-way='down'] { fill: var(--down); stroke: var(--down); }
+.candles path { stroke-width: 0.5; }
+.candles rect { stroke: none; }
+.levels path { stroke-width: 0.8; stroke-dasharray: 2 2; }
+.levels > * { clip-path: inset(-2px -6px -2px -6px); transition: clip-path 600ms var(--ease), opacity 300ms ease; }
+.levels [data-level='entry'] { stroke: var(--up); opacity: 0.6; }
+.levels [data-level='target'] { stroke: var(--up); opacity: 0.5; }
+.levels [data-level='stop'] { stroke: var(--down); opacity: 0.5; }
+/* Figma draws the trade's labels at 0.706 of L3's 10 text. */
+.level,
+.suggestion { position: absolute; scale: 0.706; transform-origin: 0 0; transition: opacity 300ms ease, translate 500ms var(--ease); }
+.level {
+  left: 181px; /* Figma */
   display: flex;
   align-items: center;
-  gap: var(--l3-spacing-08);
-  height: var(--l3-size-64);
-  padding-inline: var(--l3-spacing-12);
-  box-shadow: var(--l3-shadow-elevation-low);
+  gap: var(--l3-spacing-04);
+  box-sizing: border-box;
+  height: var(--l3-size-20);
+  padding: 0 var(--l3-spacing-08) 0 var(--l3-spacing-02);
+  border: 1px solid;
+  border-radius: var(--l3-radius-04);
+  background: var(--l3-surface-primary);
+  font: var(--l3-text-label-10);
 }
-.signalText { display: flex; flex: 1; flex-direction: column; gap: var(--l3-spacing-02); min-width: 0; }
-.buy { position: relative; display: flex; }
-.buy i { position: absolute; inset: calc(-1 * var(--l3-spacing-04)); border: 2px solid var(--l3-border-accent-brand-default); border-radius: var(--l3-radius-12); opacity: 0; }
+.level > :first-child { color: var(--l3-content-tertiary); }
+.level b { padding: var(--l3-spacing-02); border-radius: var(--l3-radius-02); background: currentcolor; font-weight: inherit; }
+.level b { -webkit-text-fill-color: var(--l3-surface-primary); }
+.level[data-level='target'] { top: 60px; color: var(--up); }
+.level[data-level='stop'] { top: 131px; color: var(--down); }
+.suggestion { left: 135px; top: 88px; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: 154px; height: 42px; /* Figma */ padding: 0 var(--l3-spacing-08) 0 var(--l3-spacing-20); }
+.suggestion > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(var(--l3-shadow-elevation-low)); }
+.suggestion > svg path { stroke: var(--up); stroke-opacity: 0.7; }
+.tipStart { stop-color: var(--l3-surface-accent-brand-light); }
+.tipEnd { stop-color: var(--l3-surface-primary); }
+.suggestionText { position: relative; display: flex; flex-direction: column; gap: var(--l3-spacing-04); font: var(--l3-text-label-10); white-space: nowrap; }
+.suggestionText > span { color: var(--l3-content-secondary); }
 
-.chip {
+/* Over the strategy: they come in once its card is in the middle, and leave with it. */
+.tags { position: absolute; left: 0; right: 0; bottom: calc(100% + var(--l3-spacing-06)); display: flex; justify-content: center; gap: var(--l3-spacing-06); }
+.tag {
   display: flex;
   align-items: center;
   gap: var(--l3-spacing-04);
@@ -11261,157 +11437,267 @@ export function MyDesigns({ design, reward, v3Envelope = 'black', credits = 'now
   border: 1px solid var(--l3-border-light);
   border-radius: var(--l3-radius-full);
   background: var(--l3-surface-primary);
+  font: var(--l3-text-label-10);
+  white-space: nowrap;
+  transition: opacity 300ms ease, scale 450ms var(--app-ease-ios-spring);
 }
-.chip[data-at='expert'] { top: var(--l3-spacing-08); left: var(--l3-spacing-32); }
-.chip[data-at='expert'] > :first-child { color: var(--l3-content-accent-success-default); }
-.chip[data-at='live'] { right: var(--l3-spacing-32); bottom: var(--l3-spacing-12); }
-.chip > i { width: var(--l3-spacing-06); height: var(--l3-spacing-06); border-radius: var(--l3-radius-full); background: var(--up); }
-.chip > svg { width: var(--l3-size-40); height: auto; }
-.chip > svg path { stroke: var(--up); stroke-width: 1.5; stroke-dasharray: 1; }
+.tag > :first-child { color: var(--up); }
+.tag > i { width: var(--l3-spacing-06); height: var(--l3-spacing-06); border-radius: var(--l3-radius-full); background: currentcolor; }
+[data-art='signals'][data-step='0'] .tag { scale: 0.6; opacity: 0; }
+[data-art='signals'][data-step='1'] .tag + .tag { transition-delay: 150ms; }
+[data-art='signals'][data-step='1'] .tag > i { animation: live 1600ms ease-in-out 600ms infinite; }
 
-/* ---- Breakeven: the charges line and what's over it ---- */
-.charges { stroke: var(--l3-content-accent-warning-default); stroke-width: 1.5; }
-.price { stroke: var(--l3-content-primary); stroke-width: 2; stroke-dasharray: 1; }
-.tint { stop-color: var(--up); stop-opacity: 0.24; }
-.tintEnd { stop-color: var(--up); stop-opacity: 0.04; }
-.line {
-  top: 76px; /* on the line */
-  left: var(--l3-spacing-16);
-  padding: var(--l3-spacing-02) var(--l3-spacing-06);
-  border: 1px solid var(--l3-content-accent-warning-default);
-  border-radius: var(--l3-radius-04);
-  background: var(--l3-surface-accent-warning-light);
-  translate: 0 -50%;
-}
-.net {
-  top: var(--l3-spacing-12);
-  right: var(--l3-spacing-56);
-  padding: var(--l3-spacing-04) var(--l3-spacing-08);
-  border-radius: var(--l3-radius-full);
-  background: var(--l3-surface-inverted);
-  color: var(--l3-content-inverted);
-}
-.net strong { font-weight: inherit; }
+[data-art='signals'][data-step='2'] .strategy { translate: calc(-1 * var(--l3-spacing-24)) var(--l3-spacing-08); scale: 0.9; opacity: 0; }
+[data-art='signals']:not([data-step='2']) .candles { clip-path: inset(0 100% 0 -6px); opacity: 0; }
+[data-art='signals']:not([data-step='2']) .levels > * { clip-path: inset(0 100% 0 -6px); opacity: 0; }
+[data-art='signals']:not([data-step='2']) :is(.level, .suggestion) { opacity: 0; }
+[data-art='signals']:not([data-step='2']) .suggestion { translate: var(--l3-spacing-16) 0; }
+[data-art='signals']:not([data-step='2']) .level[data-level='target'] { translate: 0 var(--l3-spacing-24); }
+[data-art='signals']:not([data-step='2']) .level[data-level='stop'] { translate: 0 calc(-1 * var(--l3-spacing-24)); }
+[data-art='signals'][data-step='2'] .levels [data-level='entry'] { transition-delay: 500ms; }
+[data-art='signals'][data-step='2'] .suggestion { transition-delay: 900ms; }
+[data-art='signals'][data-step='2'] :is(.levels g, .level) { transition-delay: 1300ms; }
+[data-art='signals'][data-step='2'] .action i { animation: tap 1800ms ease-out 2100ms 1; }
 
-/* ---- Motion, only on the card in view ---- */
-.card[data-on] :is(.before, .price) { animation: draw 900ms var(--ease) 200ms backwards; }
-.card[data-on] .with { animation: draw 900ms var(--ease) 1100ms backwards; }
-.card[data-on] .without { animation: show 500ms var(--ease) 1100ms backwards; }
-.card[data-on] :is(.saved, .gain, .note, .net) { animation: show 500ms var(--ease) 1700ms backwards; }
-.card[data-on] [data-art='breakeven'] :is(.gain, .net, .end) { animation: show 400ms var(--ease) 1000ms backwards; }
-.card[data-on] [data-art='dash'] .end { animation: show 300ms var(--ease) 1900ms backwards; }
-.card[data-on] .orb { animation: pop 500ms var(--app-ease-ios-spring) 900ms backwards; }
-.card[data-on] .orb i { animation: ring 2400ms ease-out 1300ms infinite; }
-.card[data-on] .orb i + i { animation-delay: 2100ms; }
-.card[data-on] .signal { animation: rise 600ms cubic-bezier(0.16, 1, 0.3, 1) 150ms backwards; }
-.card[data-on] .chip[data-at='expert'] { animation: pop 450ms var(--app-ease-ios-spring) 600ms backwards; }
-.card[data-on] .chip[data-at='live'] { animation: pop 450ms var(--app-ease-ios-spring) 800ms backwards; }
-.card[data-on] .chip > svg path { animation: draw 900ms var(--ease) 1100ms backwards; }
-.card[data-on] .buy i { animation: tap 1800ms ease-out 1400ms infinite; }
+/* ---- Breakeven Line: bought here, breakeven there, the rest is profit (colours: F&O's How breakeven works) ---- */
+.boughtLine { stroke: var(--l3-border-intense); stroke-width: 1; stroke-dasharray: 3 3; }
+.buyDot { fill: var(--l3-content-primary); stroke: var(--l3-surface-primary); stroke-width: 1.5; }
+.charges { fill: var(--app-be-charges-zone); transition: opacity 500ms ease 300ms; }
+.breakevenLine { stroke: var(--app-be-orange); stroke-width: 1.25; stroke-dasharray: 1; transition: stroke-dashoffset 700ms var(--l3-motion-easing-standard); }
+.price { stroke: var(--l3-content-primary); stroke-width: 1.75; stroke-dasharray: 1; transition: stroke-dashoffset 1600ms cubic-bezier(0.4, 0, 0.3, 1); }
+.crossing { fill: var(--app-be-charges-zone); stroke: var(--app-be-orange); stroke-width: 1.5; }
+.sellDot { fill: var(--l3-surface-accent-success-default); stroke: var(--l3-surface-primary); stroke-width: 1.5; }
+.profit { transform-origin: 0 94px; transition: scale 600ms var(--ease), opacity 400ms ease; }
+.profitTop { stop-color: var(--up); stop-opacity: 0.22; }
+.profitEnd { stop-color: var(--up); stop-opacity: 0.04; }
+:is(.crossing, .sellDot, .bought, .chargesLabel, .breakevenTag, .profitLabel) { transition: opacity 300ms ease, translate 400ms var(--ease); }
 
-@keyframes draw { from { stroke-dashoffset: 1; } }
-@keyframes show { from { opacity: 0; } }
-@keyframes pop { from { opacity: 0; scale: 0.6; } }
-@keyframes rise { from { opacity: 0; translate: 0 var(--l3-spacing-24); } }
-@keyframes ring { from { opacity: 0.8; scale: 1; } to { opacity: 0; scale: 1.7; } }
+.bought, .chargesLabel, .breakevenTag, .profitLabel { position: absolute; font: var(--l3-text-label-10); white-space: nowrap; }
+.bought { left: var(--l3-spacing-16); top: 126px; padding: var(--l3-spacing-04) var(--l3-spacing-08); border: 1px solid var(--l3-border-light); border-radius: var(--l3-radius-08); background: var(--l3-surface-primary); }
+.chargesLabel { left: 144px; /* under the price line, clear of it */ top: 105px; color: var(--app-be-orange-text); transform: translateY(-50%); }
+.breakevenTag { right: var(--l3-spacing-16); top: 94px; padding: var(--l3-spacing-02) var(--l3-spacing-06); border: 1px solid var(--l3-border-accent-warning-light); border-radius: var(--l3-radius-04); background: var(--l3-surface-accent-warning-light); color: var(--l3-content-accent-warning-default); transform: translateY(-50%); }
+.profitLabel { left: var(--l3-spacing-24); top: 75px; color: var(--up); transform: translateY(-50%); }
+
+[data-art='breakeven'][data-step='0'] .breakevenLine { stroke-dashoffset: 1; opacity: 0; }
+[data-art='breakeven'][data-step='0'] :is(.charges, .chargesLabel, .breakevenTag) { opacity: 0; }
+[data-art='breakeven'][data-step='0'] .breakevenTag { translate: var(--l3-spacing-08) 0; }
+[data-art='breakeven'][data-step='1'] :is(.breakevenTag, .chargesLabel) { transition-delay: 500ms; }
+[data-art='breakeven']:is([data-step='0'], [data-step='1']) .price { stroke-dashoffset: 1; opacity: 0; }
+[data-art='breakeven']:is([data-step='0'], [data-step='1']) .crossing { opacity: 0; }
+[data-art='breakeven'][data-step='2'] .crossing { transition-delay: 750ms; }
+[data-art='breakeven']:not([data-step='3']) :is(.profit, .sellDot, .profitLabel) { opacity: 0; }
+[data-art='breakeven']:not([data-step='3']) .profit { scale: 1 0; }
+[data-art='breakeven'][data-step='3'] .profitLabel { transition-delay: 350ms; }
+
+/* Back to the first state, out of the middle: at once. */
+[data-step='0'] :is(.price, .breakevenLine) { transition: none; }
+
+@keyframes live { 50% { opacity: 0.3; } }
 @keyframes tap { 0% { opacity: 0; scale: 0.9; } 25% { opacity: 1; } 70%, 100% { opacity: 0; scale: 1.15; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .card[data-on] * { animation: none !important; }
+  .art * { animation: none !important; transition: none !important; }
 }
 ```
 
 ### `src/flows/rewards/screens/OfferCards.tsx`
 
 ```tsx
-// The cards on Welcome back · Splash, then offer (Figma 4561:21812, 23 Dec): the feature's name, a picture that shows what
-// its pointers say, then the pointers. Figma leaves the picture's place empty (284 × 157, the name on top); these fill it:
-//   dash       a loss that keeps growing (dashed) and the same trade with DASH watching it: the fall stops early;
-//   signals    a signal from an expert, live, bought with one tap;
-//   breakeven  the charges line on the graph, the price crossing it, and what is left as net profit.
-// The pictures move only while their card is in view. Decorative: the pointers say it in words.
-import type { ReactElement } from 'react'
+// The cards on Welcome back · Splash, then offer (Figma 4561:22040, 23 Dec): the feature's name, a picture, its pointers.
+// Each picture has the two states Figma draws, "Initial state" → "This state", and plays from one to the other while its
+// card is in the middle:
+//   dash       the user's own AI rules, off, switched on one by one → the first rule catches a trade without a stop loss, and Dash offers to add it;
+//   signals    an expert's strategy and its win rate → its trade on the chart, with target and stop loss already set;
+//   breakeven  "Bought at ₹100" → the breakeven line comes in above it, the price climbs over it, the rest is net profit
+//              (Figma leaves this one empty: it is F&O's How breakeven works, cut down to one move).
+// A card beside the middle one rests on its first state. Decorative: the pointers say it in words.
+import { useEffect, useState, type ReactElement } from 'react'
 import { Avatar } from '@l3/components/Avatar'
-import { Button } from '@l3/components/Button'
 import { Icon, type IconProps } from '@l3/components/Icon'
-import { msAnalytics, msMonitoring, msReceiptLong, msShield, msTouchApp, msTrendingUp, msVerifiedUser } from '@l3/icons/material'
+import { Switch } from '@l3/components/Switch'
+import { msAnalytics, msCheckCircleFill, msDragIndicator, msReceiptLong, msShield, msTouchApp, msTrendingDown, msTrendingUp, msVerifiedUser } from '@l3/icons/material'
 import { formatInr } from '../../../shared/money'
 import { DashOrb } from '../../../shared/ui/dash/DashOrb'
 import { t } from '../copy'
-import { breakevenSample, signalSample, type OfferCardId } from '../data'
+import { offerSamples, type OfferCardId } from '../data'
+import breakevenIcon from '../assets/since/icon-breakeven.svg'
+import dashSpark from '../assets/since/dash-spark.svg'
 import lemon from '../assets/since/lemon.png'
 import styles from './OfferCards.module.css'
 
-/** Drawn on 284 × 120, the card's picture area under its name. */
-function DashArt() {
+/** How long each card stays in the middle: the longest picture (breakeven, 4.6 s) and time to read its end. */
+export const OFFER_CARD_MS = 7000
+
+/** When each picture moves on to its next step (ms after its card is in the middle). */
+const STEPS: Record<OfferCardId, number[]> = {
+  dash: [900, 1600, 2900], // the first rule switches on · the second · the first is triggered
+  signals: [500, 3200], // Expert backed, Live · the trade on the chart
+  breakeven: [1000, 2000, 3700], // the breakeven line · the price climbs over it · net profit
+}
+/** A card that has left the middle goes back to its first state once it's at the side. */
+const RESET_MS = 500
+
+function useStep(id: OfferCardId, on: boolean) {
+  const [step, setStep] = useState(0)
+  useEffect(() => {
+    const times = STEPS[id]
+    if (!on) {
+      const timer = window.setTimeout(() => setStep(0), RESET_MS)
+      return () => window.clearTimeout(timer)
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setStep(times.length)
+      return
+    }
+    const timers = times.map((ms, i) => window.setTimeout(() => setStep(i + 1), ms))
+    return () => timers.forEach((timer) => window.clearTimeout(timer))
+  }, [id, on])
+  return step
+}
+
+/** The pictures' green edge (Figma: a green to lime gradient at 40%). */
+function EdgeGradient({ id }: { id: string }) {
+  return (
+    <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+      <stop className={styles.edgeStart} />
+      <stop className={styles.edgeEnd} offset="1" />
+    </linearGradient>
+  )
+}
+
+/* All three are drawn on Figma's 284 × 157 picture area. */
+type ArtProps = { step: number }
+
+function DashArt({ step }: ArtProps) {
   return (
     <>
-      <svg viewBox="0 0 284 120" fill="none">
-        <path className={styles.saved} d="M112 58 L134 68 L152 62 L176 70 L200 60 L226 64 L262 52 L262 106 L240 98 L218 102 L190 88 L168 92 L142 76 Z" />
-        <path className={styles.without} d="M112 58 L142 76 L168 92 L190 88 L218 102 L240 98 L262 106" />
-        <path className={styles.before} d="M0 26 L18 34 L34 24 L54 40 L74 34 L92 50 L112 58" pathLength={1} />
-        <path className={styles.with} d="M112 58 L134 68 L152 62 L176 70 L200 60 L226 64 L262 52" pathLength={1} />
-        <circle className={styles.end} cx="262" cy="52" r="4" />
-      </svg>
-      <span className={styles.orb}><i /><i /><DashOrb size="compact" halo={false} /></span>
-      <span className={styles.note} data-at="with">{t('back.offer.art.with')}</span>
-      <span className={styles.note} data-at="without">{t('back.offer.art.without')}</span>
+      <div className={styles.rules}>
+        <p className={styles.name}>{t('back.offer.art.rules')}</p>
+        <div className={styles.rule} data-rule="stop"><i />{t('back.offer.art.rule.stop')}<Switch size="sm" checked={step >= 1} readOnly aria-label={t('back.offer.art.rule.stop')} /></div>
+        <div className={styles.rule} data-rule="profit"><i /><span>{t('back.offer.art.rule.profit')} <b>+{formatInr(offerSamples.profitLimit, { decimals: 0 })}</b></span><Switch size="sm" checked={step >= 2} readOnly aria-label={t('back.offer.art.rule.profit')} /></div>
+      </div>
+      <span className={styles.floor} />
+      <span className={styles.peek}><DashOrb size="md" /></span>
+      <div className={styles.triggered}>
+        <svg viewBox="0 0 242 64" fill="none">
+          <defs><EdgeGradient id="offer-bubble-edge" /></defs>
+          <path stroke="url(#offer-bubble-edge)" d="M12 .5H222C228.35 .5 233.5 5.65 233.5 12V31.17C233.5 31.83 233.76 32.47 234.23 32.94L240.64 39.35C241.25 39.96 241.22 40.96 240.57 41.53L234.35 47.03C233.81 47.5 233.5 48.19 233.5 48.9V52C233.5 58.35 228.35 63.5 222 63.5H12C5.65 63.5 .5 58.35 .5 52V12C.5 5.65 5.65 .5 12 .5Z" />
+        </svg>
+        <div className={styles.triggeredHead}>
+          <span className={styles.count}>1</span>
+          <span className={styles.name}>{t('back.offer.art.triggered')}</span>
+          <span className={styles.byDash}>{t('back.offer.art.dash')}<img src={dashSpark} alt="" /></span>
+        </div>
+        <div className={styles.triggeredRow}>
+          <span className={styles.problem}>{t('back.offer.art.noStop')}</span>
+          <span className={styles.action}><i />{t('back.offer.art.apply')}</span>
+        </div>
+      </div>
     </>
   )
 }
 
+/** Figma's candles (4569:24290): left, body top and height, wick top and bottom, up or down. */
+const CANDLES: [number, number, number, number, number, 'up' | 'down'][] = [
+  [0, 43.8, 4.7, 41.2, 53.4, 'down'], [7.5, 43.6, 1.8, 43, 65, 'down'], [15, 43.6, 1.8, 43, 65, 'up'], [22.5, 43, 7.9, 39.4, 60.1, 'down'],
+  [29.1, 31.4, 7.9, 27.7, 48.5, 'up'], [35.7, 19.8, 14.7, 16.1, 36.9, 'down'], [42.2, 14.3, 7.9, 10.6, 31.4, 'up'], [48.8, 1.5, 10.4, 0.2, 21, 'down'],
+  [55.4, 10.6, 7.9, 7, 27.7, 'down'], [62, 19.8, 14.7, 16.1, 49.1, 'up'], [68.5, 43, 1.2, 39.4, 60.1, 'down'], [75.1, 43, 7.9, 39.4, 60.1, 'down'],
+  [81.7, 43, 3.7, 39.4, 60.1, 'up'], [88.2, 28.4, 7.9, 24.7, 45.5, 'up'], [95.7, 19.2, 7.9, 15.5, 36.3, 'up'], [103.3, 8.8, 7.9, 5.1, 25.9, 'down'],
+]
+
 function SignalsArt() {
+  const { strategy, trade } = offerSamples
   return (
     <>
-      <span className={styles.behind} />
-      <div className={styles.signal}>
-        <Avatar src={lemon} size={32} />
-        <span className={styles.signalText}>
-          <span className={styles.name}>{signalSample.contract}</span>
-          <span className={styles.caption}>{signalSample.strategy}</span>
-        </span>
-        <span className={styles.buy}><i /><Button size="sm" variant="buy">{t('back.card.buy')}</Button></span>
+      <div className={styles.chart}>
+        <svg className={styles.candles} viewBox="0 0 284 157" fill="none">
+          <g transform="translate(6 88)">
+            {CANDLES.map(([x, top, height, wickTop, wickBottom, way]) => (
+              <g key={x} data-way={way}><path d={`M${x + 1.9} ${wickTop}V${wickBottom}`} /><rect x={x} y={top} width="3.75" height={height} /></g>
+            ))}
+          </g>
+        </svg>
+        <svg className={styles.levels} viewBox="0 0 284 157" fill="none">
+          <path data-level="entry" d="M-6 103H290" />
+          <g data-level="target"><path d="M205 103V67" /><path d="M205 67H290" /></g>
+          <g data-level="stop"><path d="M205 103V138" /><path d="M205 138H290" /></g>
+        </svg>
+        <span className={styles.level} data-level="target"><Icon icon={msDragIndicator} size={12} /><b>{t('back.offer.art.target')}</b>+{trade.target}</span>
+        <span className={styles.level} data-level="stop"><Icon icon={msDragIndicator} size={12} /><b>{t('back.offer.art.stop')}</b>-{trade.stop}</span>
+        <div className={styles.suggestion}>
+          <svg viewBox="0 0 154 42" fill="none">
+            <defs><linearGradient id="offer-suggestion" x1="0" x2="0.4"><stop className={styles.tipStart} /><stop className={styles.tipEnd} offset="1" /></linearGradient></defs>
+            <path fill="url(#offer-suggestion)" d="M20 .5H146C150 .5 153.5 4 153.5 8V34C153.5 38 150 41.5 146 41.5H20C17.5 41.5 15 40.3 13.5 38.3L1.8 23C.9 21.8 .9 20.2 1.8 19L13.5 3.7C15 1.7 17.5 .5 20 .5Z" />
+          </svg>
+          <span className={styles.suggestionText}><span>{t('back.offer.art.suggested')}</span>{trade.contract}</span>
+          <span className={styles.action}><i />{t('back.offer.art.trade')}</span>
+        </div>
       </div>
-      <span className={styles.chip} data-at="expert"><Icon icon={msVerifiedUser} size={14} />{t('back.offer.art.expert')}</span>
-      <span className={styles.chip} data-at="live"><i />{t('back.offer.art.live')}
-        <svg viewBox="0 0 40 14" fill="none"><path d="M1 11 L8 8 L14 10 L21 5 L27 7 L39 2" pathLength={1} /></svg>
-      </span>
+      <div className={styles.strategy}>
+        <span className={styles.tags}>
+          <span className={styles.tag}><Icon icon={msVerifiedUser} size={12} />{t('back.offer.art.expert')}</span>
+          <span className={styles.tag} data-live><i />{t('back.offer.art.live')}</span>
+        </span>
+        <span className={styles.strategyShade} />
+        <div className={styles.strategyCard}>
+          <div className={styles.strategyRow}>
+            <Avatar src={lemon} size={32} />
+            <span className={styles.pair}><span className={styles.name}>{strategy.name}</span><span className={styles.caption}>{strategy.index}</span></span>
+            <span className={styles.pair} data-end><span className={styles.name} data-up>{strategy.winRate}%</span><span className={styles.caption}>{t('back.offer.art.winRate')}</span></span>
+          </div>
+          <p className={styles.auto}><Icon icon={msCheckCircleFill} size={12} />{t('back.offer.art.auto')}</p>
+        </div>
+      </div>
     </>
   )
 }
+
+/** Bought at 116, breakeven at 94 (the charges between them), sold at 56. */
+const PRICE = 'M28 116 L60 111 L82 114 L112 94 L148 80 L168 86 L214 61 L240 56'
 
 function BreakevenArt() {
   return (
     <>
-      <svg viewBox="0 0 284 120" fill="none">
+      <svg viewBox="0 0 284 157" fill="none">
         <defs>
-          <linearGradient id="offer-profit" x1="0" y1="20" x2="0" y2="76" gradientUnits="userSpaceOnUse"><stop className={styles.tint} /><stop className={styles.tintEnd} offset="1" /></linearGradient>
+          <linearGradient id="offer-profit" x1="0" y1="0" x2="0" y2="1"><stop className={styles.profitTop} /><stop className={styles.profitEnd} offset="1" /></linearGradient>
         </defs>
-        <path className={styles.gain} fill="url(#offer-profit)" d="M122 76 L132 68 L150 74 L168 56 L186 62 L206 44 L224 50 L246 32 L246 76 Z" />
-        <path className={styles.charges} d="M0 76H284" />
-        <path className={styles.price} d="M0 104 L16 96 L32 102 L50 90 L68 97 L86 84 L104 90 L122 76 L132 68 L150 74 L168 56 L186 62 L206 44 L224 50 L246 32" pathLength={1} />
-        <circle className={styles.end} cx="246" cy="32" r="4" />
+        <rect className={styles.profit} fill="url(#offer-profit)" x="16" y="56" width="252" height="38" />
+        <rect className={styles.charges} x="16" y="94" width="252" height="22" />
+        <path className={styles.boughtLine} d="M16 116H268" />
+        <path className={styles.breakevenLine} d="M16 94H268" pathLength={1} />
+        <path className={styles.price} d={PRICE} pathLength={1} />
+        <circle className={styles.buyDot} cx="28" cy="116" r="4" />
+        <circle className={styles.crossing} cx="112" cy="94" r="4" />
+        <circle className={styles.sellDot} cx="240" cy="56" r="4" />
       </svg>
-      <span className={styles.line}>{t('back.offer.art.charges')}</span>
-      <span className={styles.net}>{t('back.offer.art.net')} <strong>+{formatInr(breakevenSample.gain, { decimals: 0 })}</strong></span>
+      <span className={styles.bought}>{t('back.offer.art.bought', { price: formatInr(offerSamples.bought, { decimals: 0 }) })}</span>
+      <span className={styles.chargesLabel}>{t('back.offer.art.charges')}</span>
+      <span className={styles.breakevenTag}>{t('back.offer.art.breakeven')}</span>
+      <span className={styles.profitLabel}>{t('back.offer.art.net')}</span>
     </>
   )
 }
 
-const ART: Record<OfferCardId, () => ReactElement> = { dash: DashArt, signals: SignalsArt, breakeven: BreakevenArt }
+const ART: Record<OfferCardId, (props: ArtProps) => ReactElement> = { dash: DashArt, signals: SignalsArt, breakeven: BreakevenArt }
+const NAME_ICON: Partial<Record<OfferCardId, ReactElement>> = {
+  dash: <span className={styles.nameOrb}><DashOrb size="sm" halo={false} /></span>,
+  breakeven: <img src={breakevenIcon} alt="" />,
+}
 const POINTS: Record<OfferCardId, { icon: IconProps['icon']; text: string }[]> = {
-  dash: [{ icon: msMonitoring, text: t('back.offer.dash.point.1') }, { icon: msShield, text: t('back.offer.dash.point.2') }],
-  signals: [{ icon: msTouchApp, text: t('back.offer.signals.point.1') }, { icon: msVerifiedUser, text: t('back.offer.signals.point.2') }, { icon: msAnalytics, text: t('back.offer.signals.point.3') }],
+  dash: [{ icon: msShield, text: t('back.offer.dash.point.1') }, { icon: msTrendingDown, text: t('back.offer.dash.point.2') }],
+  signals: [{ icon: msTouchApp, text: t('back.offer.signals.point.1') }, { icon: msAnalytics, text: t('back.offer.signals.point.2') }],
   breakeven: [{ icon: msReceiptLong, text: t('back.offer.breakeven.point.1') }, { icon: msTrendingUp, text: t('back.offer.breakeven.point.2') }],
 }
 
 export function OfferCard({ id, on }: { id: OfferCardId; on: boolean }) {
   const Art = ART[id]
+  const step = useStep(id, on)
   return (
-    <article className={styles.card} data-on={on || undefined} aria-hidden={!on || undefined}>
+    <article className={styles.card} aria-hidden={!on || undefined}>
       <div className={styles.stage}>
-        <h3>{t(`back.offer.${id}.title`)}</h3>
-        <div className={styles.art} data-art={id} aria-hidden="true" inert><Art /></div>
+        <div className={styles.art} data-art={id} data-step={step} aria-hidden="true" inert><Art step={step} /></div>
+        <h3>{NAME_ICON[id]}{t(`back.offer.${id}.title`)}</h3>
       </div>
       <ul className={styles.points}>
         {POINTS[id].map(({ icon, text }) => <li key={text}><span className={styles.pointIcon} aria-hidden="true"><Icon icon={icon} size={14} /></span>{text}</li>)}
@@ -13666,6 +13952,18 @@ div:has(+ div > [data-push-over][data-open]) {
 
 .dot[aria-current] { width: var(--l3-spacing-16); }
 .dot[aria-current]::before { opacity: 1; }
+/* A dot that fills up over its card's turn (Splash, then offer). */
+.dot[aria-current]:has(.dotFill) { width: var(--l3-spacing-24); }
+.dot[aria-current]:has(.dotFill)::before { opacity: 0.2; }
+.dotFill {
+  position: absolute;
+  inset: var(--l3-spacing-04);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-content-primary);
+  animation: dotFill linear both;
+}
+@keyframes dotFill { from { clip-path: inset(0 100% 0 0 round 999px); } to { clip-path: inset(0 round 999px); } }
+@media (prefers-reduced-motion: reduce) { .dotFill { animation: none; } }
 
 .dot:focus-visible {
   outline: 1px solid var(--l3-border-dark);
@@ -14448,6 +14746,35 @@ div:has(+ div > [data-push-over][data-open]) {
   transform: translateX(calc(-1 * var(--at) * var(--step)));
 }
 
+/* Bigger cards, with room above and below for the shadow they cast. */
+.push[data-version='v13'] .changedCards { --card: 304px; margin-top: 0; padding-block: var(--l3-spacing-24) var(--l3-spacing-24); }
+.push[data-version='v13'] .dots { padding-top: 0; }
+
+/* ---- Claim now: the coupon in the middle with a tick (as on the brokerage plan, Figma 4375:27030) ---- */
+.claimed { position: absolute; z-index: 3; inset: 0; container-type: inline-size; color: var(--l3-content-primary); }
+.claimed::before { content: ''; position: absolute; inset: 0; background: var(--l3-surface-primary); animation: claimedOn 450ms ease-out backwards; }
+.push[data-claimed] .page .ticket { visibility: hidden; } /* the one on this layer takes over */
+.push[data-claimed] .close { visibility: hidden; }
+
+.claimedCoupon { position: absolute; top: 38%; left: 0; right: 0; margin-top: calc(-24.375cqi + 9.75px); /* half the coupon: its middle at Figma's 304 of 800 */ }
+.push[data-version='v13'] .claimedCoupon .ticket { margin-top: 0; opacity: 1; translate: none; animation: none; }
+.claimedCoupon .ticket > :not(.ticketArt) { animation: splashOut 250ms ease-in-out forwards; }
+.claimedTick { position: absolute; inset: 0; color: var(--l3-base-neutral-charcoal-900); /* the coupon stays light in dark mode */ display: flex; align-items: center; justify-content: center; animation: claimedPop 500ms 350ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+.claimedTick > * { width: 102px; height: 102px; } /* Figma's 72 on the shrunk coupon */
+.claimedStar { position: absolute; top: -20px; right: 0; width: 23px; height: 23px; animation: claimedPop 500ms 650ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards; } /* Figma's 16 */
+.claimedStar + .claimedStar { inset: auto auto -28px 0; animation-delay: 800ms; }
+
+.claimedText { position: absolute; top: calc(38% + 88px); left: var(--l3-spacing-16); right: var(--l3-spacing-16); text-align: center; }
+.claimedText :is(h1, p) { margin: 0; }
+.claimedText h1 { font: var(--l3-text-heading-20); animation: splashRise 500ms 500ms var(--soft) backwards; }
+.claimedText p { margin-top: var(--l3-spacing-12); color: var(--l3-content-secondary); font: var(--l3-text-label-14); animation: splashRise 500ms 600ms var(--soft) backwards; }
+.claimedNext { position: relative; margin-top: var(--l3-spacing-48); overflow: hidden; border-radius: var(--l3-radius-12); animation: splashRise 500ms 750ms var(--soft) backwards; }
+.claimedBar.claimedBar { --pb-color: var(--l3-surface-accent-brand-default); position: absolute; inset: 0 0 auto; pointer-events: none; }
+.claimedBar > :first-child { opacity: 0.2; }
+.claimedBar > :last-child { transition: none; }
+@keyframes claimedOn { from { opacity: 0; } }
+@keyframes claimedPop { from { opacity: 0; scale: 0.4; } }
+
 /* The page waits under the splash, a touch closer; the splash fades as its logo unwraps, and the page settles back. */
 .push[data-version='v13'] .screen { transition: transform 1100ms var(--soft); }
 .push[data-splash] .screen { transform: scale(1.06); visibility: hidden; } /* hidden: its edges would show beside the splash on the way in */
@@ -14485,6 +14812,7 @@ div:has(+ div > [data-push-over][data-open]) {
 
 @media (prefers-reduced-motion: reduce) {
   .push[data-version='v13'] :is(.screen, .splash) { transition: none !important; }
+  .claimed::before, .claimed * { animation-duration: 1ms !important; animation-delay: 0ms !important; }
   .splash[data-shown] .splashText > * { animation: none; opacity: 1; }
   .push, .track, .storyPic, .deckCard, .row, .rowOpen, .dot, .topTrack, .changedTrack { transition: none; }
   .push[data-playing] *, .blurIn .blurWord > span, .blurOut .blurWord > span { animation-duration: 1ms !important; animation-delay: 0ms !important; }
@@ -14504,13 +14832,15 @@ div:has(+ div > [data-push-over][data-open]) {
 //   neutral cards · V12 Since you left (Figma 5986:1529: dark top, green coupon, a small card per feature).
 //   · V13 Splash, then offer (Figma 4559:14882 and 4561:21812: "Welcome back, {name}!" on its own, then the page).
 //   In the filter V13 is called V3, V11 is called V1 and V12 is V2 (23 Dec, the user); V1–V10 are the Earlier ones. Reduced motion: everything is simply there and nothing plays on its own.
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { BrandLogo } from '@l3/components/BrandLogo'
 import { Button } from '@l3/components/Button'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
 import { Icon } from '@l3/components/Icon'
+import { MaskIcon } from '@l3/components/MaskIcon'
+import { ProgressBar } from '@l3/components/ProgressBar'
 import { Tag } from '@l3/components/Tag'
-import { msClose } from '@l3/icons/material'
+import { msCheckCircleFill, msClose } from '@l3/icons/material'
 import { formatInr } from '../../../shared/money'
 import { usePreview } from '../../../shared/prototype'
 import { Screen } from '../../../shared/ui/Screen'
@@ -14540,7 +14870,7 @@ import rays from '../assets/mine/rays.svg'
 import star from '../assets/mine/star.svg'
 import { FeatureCard, FeaturePoints } from './FeatureCards'
 import { LemonnRibbon } from './LemonnRibbon'
-import { OfferCard } from './OfferCards'
+import { OFFER_CARD_MS, OfferCard } from './OfferCards'
 import { BlurText, Dots, Lens, Phone, Slides, useCarousel, type Carousel } from './WhatsNew'
 import styles from './WelcomeBack.module.css'
 
@@ -14571,6 +14901,7 @@ export function WelcomeBack({ version, onStart }: { version: BackVersion; onStar
   const [open, setOpen] = useState(!interactive)
   const [settled, setSettled] = useState(!interactive)
   const [splash, setSplash] = useState(interactive && version === 'v13')
+  const [claimed, setClaimed] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!interactive) return
@@ -14587,7 +14918,7 @@ export function WelcomeBack({ version, onStart }: { version: BackVersion; onStar
   useEffect(() => {
     if (open && interactive && !splash) root.current?.querySelector<HTMLElement>('[data-close]')?.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
   }, [open, interactive, splash])
-  const close = () => { setOpen(false); setSettled(false) }
+  const close = () => { setOpen(false); setSettled(false); setClaimed(false) }
   const Body = BODIES[version]
   const night = version === 'v8'
   const plan = version === 'v10' || version === 'v11' || version === 'v12' || version === 'v13'
@@ -14596,7 +14927,7 @@ export function WelcomeBack({ version, onStart }: { version: BackVersion; onStar
     <div ref={root} className={styles.root} data-push-over="" data-open={open || undefined} onKeyDown={(e) => { if (e.key === 'Escape') close() }}>
       <span data-edge-to-edge="" hidden />
       <div className={styles.push} role="dialog" aria-modal="true" aria-label={plan ? t('back.exciting') : t('back.free', { amount })} inert={!open} data-version={version}
-        data-splash={splash || undefined} data-playing={(open && !splash) || undefined} data-status-content={open && !splash && DARK_TOP.includes(version) ? 'inverted' : undefined}
+        data-splash={splash || undefined} data-claimed={claimed || undefined} data-playing={(open && !splash) || undefined} data-status-content={open && !splash && !claimed && DARK_TOP.includes(version) ? 'inverted' : undefined}
         {...(night ? { 'data-product': 'lm', 'data-mode': 'dark' } : {})}>
         <Screen
           className={styles.screen}
@@ -14605,16 +14936,17 @@ export function WelcomeBack({ version, onStart }: { version: BackVersion; onStar
             <div>
               <ButtonGroup aria-label={cta} className={styles.dock}>
                 <p className={styles.dockNote}>{plan ? <><img src={fireIcon} alt="" aria-hidden="true" />{t('mine.offer')}</> : t('back.dock')}</p>
-                <Button size="lg" fullWidth onClick={onStart}>{cta}</Button>
+                <Button size="lg" fullWidth onClick={version === 'v13' && interactive ? () => setClaimed(true) : onStart}>{cta}</Button>
               </ButtonGroup>
             </div>
           }
         >
-          <div className={styles.page}><Body playing={settled && !splash} /></div>
+          <div className={styles.page}><Body playing={settled && !splash && !claimed} /></div>
         </Screen>
         <span className={styles.close} data-product="lm" data-mode={DARK_TOP.includes(version) ? 'dark' : undefined}>
           <Button data-close="" variant="ghost" size="sm" iconLeft={<Icon icon={msClose} />} aria-label={t('back.close')} onClick={close} />
         </span>
+        {claimed && <Claimed onStart={onStart} />}
         {version === 'v13' && <Splash shown={open} onDone={() => setSplash(false)} />}
       </div>
     </div>
@@ -14975,22 +15307,87 @@ function SinceYouLeft({ playing }: BodyProps) {
   )
 }
 
+/** The green coupon: ₹1,000 free brokerage credits, for the next 30 days. */
+function OfferCoupon() {
+  return (
+    <div className={styles.ticket}>
+      <img className={styles.ticketArt} src={flatTicket} alt="" aria-hidden="true" />
+      <span className={styles.ticketLabel}>{t('back.since.credits')}</span>
+      <Tag size="sm" className={styles.ticketTag}>{t('back.since.days', { days: returnOffer.days })}</Tag>
+      <p className={styles.credits}><strong>{amount}</strong></p>
+      <img className={styles.ticketDash} src={planDash} alt="" aria-hidden="true" />
+      <p className={styles.creditsUse}><img src={rupeeIcon} alt="" aria-hidden="true" /><span>{t('back.since.use', { share: returnOffer.share })}</span></p>
+    </div>
+  )
+}
+
+/** Claim now (V13), as on the brokerage plan (rewards-01, Figma 4375:27030): the page goes, the same coupon glides to the
+ *  middle and shrinks, its words give way to a tick, two stars; "Congratulations!" and what's active now; a button whose
+ *  loader fills, then opens F&O (a tap opens it at once). */
+const CLAIM_MOVE_MS = 800
+const REDIRECT_FROM_MS = 1100
+const REDIRECT_MS = 4000
+const COUPON_SCALE = 226 / 320 // Figma's shrunk coupon
+function Claimed({ onStart }: { onStart: () => void }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [progress, setProgress] = useState(0)
+  useLayoutEffect(() => {
+    const coupon = box.current
+    const from = coupon?.closest('[data-claimed]')?.querySelector(`.${styles.page} .${styles.ticket}`)
+    if (!coupon || !from || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const middle = (e: Element) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2 }
+    const zoom = coupon.getBoundingClientRect().width / (coupon.offsetWidth * COUPON_SCALE) || 1 // the preview draws the phone scaled
+    const move = coupon.animate(
+      [{ translate: `0 ${(middle(from) - middle(coupon)) / zoom}px`, scale: 1 }, { translate: '0 0', scale: COUPON_SCALE }],
+      { duration: CLAIM_MOVE_MS, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' },
+    )
+    return () => move.cancel()
+  }, [])
+  useEffect(() => {
+    const begin = performance.now() + REDIRECT_FROM_MS
+    let frame = 0
+    const tick = (now: number) => {
+      const share = Math.min(1, Math.max(0, (now - begin) / REDIRECT_MS))
+      setProgress(share * 100)
+      if (share < 1) frame = requestAnimationFrame(tick)
+      else onStart()
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when it appears
+  }, [])
+  return (
+    <div className={styles.claimed}>
+      <div ref={box} className={styles.claimedCoupon} style={{ scale: `${COUPON_SCALE}` }} aria-hidden="true">
+        <OfferCoupon />
+        <span className={styles.claimedTick}><MaskIcon src={msCheckCircleFill} /></span>
+        <img className={styles.claimedStar} src={star} alt="" />
+        <img className={styles.claimedStar} src={star} alt="" />
+      </div>
+      <div className={styles.claimedText}>
+        <div role="status">
+          <h1>{t('back.claimed.title')}</h1>
+          <p>{t('back.claimed.body', { amount })}</p>
+        </div>
+        <div className={styles.claimedNext}>
+          <Button size="lg" fullWidth onClick={onStart}>{t('back.claimed.next')}</Button>
+          {/* L3 gap: no button with a loader; L3 ProgressBar (Small) in the brand lime along the button's top. */}
+          <ProgressBar className={styles.claimedBar} value={progress} size="sm" label={t('back.claimed.progress')} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /* ---- V13 · Splash, then offer (Figma 4561:21812 "600"): V12's page with the offer as its heading, and cards whose
         picture shows what the pointers say. ---- */
 function OfferPage({ playing }: BodyProps) {
-  const cards = useCarousel(offerCards.length, playing)
+  const cards = useCarousel(offerCards.length, playing, 0, OFFER_CARD_MS)
   return (
     <>
       <div className={styles.sinceGlow} aria-hidden="true"><img src={sinceGlowA} alt="" /><img src={sinceGlowB} alt="" /></div>
       <h1 className={`${styles.eyebrow} ${styles.sinceHello}`}><img src={star} alt="" aria-hidden="true" />{t('back.since.offer')}<img src={star} alt="" aria-hidden="true" /></h1>
-      <div className={styles.ticket}>
-        <img className={styles.ticketArt} src={flatTicket} alt="" aria-hidden="true" />
-        <span className={styles.ticketLabel}>{t('back.since.credits')}</span>
-        <Tag size="sm" className={styles.ticketTag}>{t('back.since.days', { days: returnOffer.days })}</Tag>
-        <p className={styles.credits}><strong>{amount}</strong></p>
-        <img className={styles.ticketDash} src={planDash} alt="" aria-hidden="true" />
-        <p className={styles.creditsUse}><img src={rupeeIcon} alt="" aria-hidden="true" /><span>{t('back.since.use', { share: returnOffer.share })}</span></p>
-      </div>
+      <OfferCoupon />
       <section className={styles.changed}>
         <h2 className={styles.changedTitle}><img src={star} alt="" aria-hidden="true" />{t('back.since.title')}<img src={star} alt="" aria-hidden="true" /></h2>
         <div className={styles.changedCards} {...cards.swipe}>
@@ -15024,22 +15421,29 @@ const SWIPE = 32
 /** The app screen a shot is drawn at: the 360 × 800 phone less its system bars. */
 const SHOT = { w: 360, h: 744 }
 
-export type Carousel = { index: number; count: number; pick: (i: number) => void; swipe: { onPointerDown: (e: PointerEvent) => void; onPointerUp: (e: PointerEvent) => void; onPointerCancel: () => void } }
+/** A carousel whose current dot fills up: how long one turn is, whether it's waiting, and what happens when it's full. */
+type Progress = { ms: number; paused: boolean; done: () => void }
+export type Carousel = { index: number; count: number; progress?: Progress; pick: (i: number) => void; swipe: { onPointerDown: (e: PointerEvent) => void; onPointerUp: (e: PointerEvent) => void; onPointerCancel: () => void } }
 
-/** Plays while `playing`; holding a finger on it pauses it, and once the user picks one it stays theirs. */
-export function useCarousel(count: number, playing: boolean, start = 0): Carousel {
+/**
+ * Plays while `playing`; holding a finger on it pauses it, and once the user picks one it stays theirs.
+ * With `fillMs` the current dot fills up over that time and the full dot moves it on (see Dots), also after the user has
+ * picked one: that one gets its whole turn.
+ */
+export function useCarousel(count: number, playing: boolean, start = 0, fillMs?: number): Carousel {
   const [index, setIndex] = useState(start)
   const [taken, setTaken] = useState(false)
   const [held, setHeld] = useState(false)
   const from = useRef<number | null>(null)
   useEffect(() => {
-    if (!playing || taken || held || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (fillMs || !playing || taken || held || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const id = window.setInterval(() => setIndex((i) => (i + 1) % count), EVERY_MS)
     return () => window.clearInterval(id)
-  }, [playing, taken, held, count])
+  }, [playing, taken, held, count, fillMs])
   const pick = useCallback((i: number) => { setTaken(true); setIndex((i + count) % count) }, [count])
   return {
     index, count, pick,
+    progress: fillMs ? { ms: fillMs, paused: !playing || held, done: () => setIndex((i) => (i + 1) % count) } : undefined,
     swipe: {
       onPointerDown: (e) => { from.current = e.clientX; setHeld(true) },
       onPointerUp: (e) => {
@@ -15054,10 +15458,13 @@ export function useCarousel(count: number, playing: boolean, start = 0): Carouse
 }
 
 export function Dots({ carousel, labels }: { carousel: Carousel; labels?: string[] }) {
+  const { progress } = carousel
   return (
     <div className={styles.dots} role="group" aria-label={t('back.dots')}>
       {Array.from({ length: carousel.count }, (_, i) => (
-        <button key={i} type="button" className={styles.dot} aria-current={i === carousel.index || undefined} aria-label={labels?.[i] ?? t('back.dot', { n: i + 1, total: carousel.count })} onClick={() => carousel.pick(i)} />
+        <button key={i} type="button" className={styles.dot} aria-current={i === carousel.index || undefined} aria-label={labels?.[i] ?? t('back.dot', { n: i + 1, total: carousel.count })} onClick={() => carousel.pick(i)}>
+          {progress && i === carousel.index && <i className={styles.dotFill} style={{ animationDuration: `${progress.ms}ms`, animationPlayState: progress.paused ? 'paused' : 'running' }} onAnimationEnd={progress.done} />}
+        </button>
       ))}
     </div>
   )
