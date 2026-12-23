@@ -1,6 +1,6 @@
 # Flow: F&O (`fno`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f0` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 Equity F&O home: P&L, indices, chart metrics, watchlists, Smart Options, Futures Heatmap and Smart Futures.
 
@@ -1007,6 +1007,7 @@ From a product brief: surface short-term moves with the options contract to trad
 - L3 gaps: no Zing Aerobar type (discover used); card width is a local token (`--fno-signal-card-width`).
 
 ### Changelog
+- 2026-12-23 · Avg position card: its position part is the page's own PositionCard (Cards.tsx) with Exit All, so the logo (40), type, dashed figures row and buttons (md) match every other position card; only the grey frame, orders strip and orders stay its own (the user).
 - 2026-12-22 · Avg position screens: a Light / Dark filter; it and Restart also show on a phone in a presentation link (the user).
 - 2026-12-22 · Avg position card final (the user): V2 card with the P&L line V5, Realised left and Unrealised right; the pop is the text alone; the third figure is Returns again, no switcher. V1 card and P&L V1–V4 archived.
 - 2026-12-22 · Avg position card: the P&L summary V3 · One line has no chevron and no breakdown any more (the user).
@@ -15781,60 +15782,21 @@ export function restartPositions() {
   background-image: linear-gradient(transparent 95%, var(--l3-surface-primary));
 }
 
-/* The white card: a 4 surface/secondary border, radius 12, 12 at the top and sides, 16 under it; its blocks 16 apart
-   (the orders block brings its own 16 on top, so it can slide shut to nothing). */
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--l3-spacing-16);
-  padding: var(--l3-spacing-12) var(--l3-spacing-12) var(--l3-spacing-16);
-  background: var(--l3-surface-primary);
+.card.card {
+  /* The page's PositionCard (Cards.tsx) inside the grey frame: a 4 surface/secondary border, no shadow of its own (the
+     frame has it). */
   border: var(--l3-spacing-04) solid var(--l3-surface-secondary);
   border-radius: var(--l3-radius-12);
-  transition: border-width var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+  box-shadow: none;
 }
 
-/* Header · hairline · figures, 12 apart. */
-.top {
-  display: flex;
-  flex-direction: column;
-  gap: var(--l3-spacing-12);
+/* Inline layout: the closed orders take no room in the card's 12 gap. */
+.card .more {
+  margin-bottom: calc(-1 * var(--l3-spacing-12));
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--l3-spacing-08);
-}
-
-/* The logo 8 before the name. */
-.lead {
-  display: flex;
-  align-items: center;
-  gap: var(--l3-spacing-08);
-  min-width: 0;
-}
-
-/* L3 OVERRIDE Avatar (32, initials): surface/secondary with a border/light ring, the letter in Label/18 content primary
-   (Figma 7123:18308; L3 initials are Label/14 on surface/secondary with no ring). */
-.logo.logo {
-  flex: none;
-  background: var(--l3-surface-secondary);
-  box-shadow: inset 0 0 0 1px var(--l3-border-light);
-  color: var(--l3-content-primary);
-}
-
-/* A commodity picture inside the 32 circle: small, not edge to edge. */
-.logo.logo img {
-  box-sizing: border-box;
-  padding: var(--l3-spacing-06);
-  object-fit: contain;
-}
-
-.logo.logo * {
-  font: var(--l3-text-description-18);
-  color: var(--l3-content-tertiary);
+.card .moreInner > :last-child {
+  margin-bottom: var(--l3-spacing-12);
 }
 
 .name,
@@ -15852,71 +15814,6 @@ export function restartPositions() {
 .venue {
   align-items: flex-end;
   text-align: right;
-}
-
-/* Figma 7098:14955: name Heading/14 content primary; "Put | 02 Dec 26 | Qty.225" Description/12 #868686; NSE SemiBold 12
-   #393939 over Intraday Description/12 #868686. */
-.title {
-  overflow: hidden;
-  font: var(--l3-text-heading-14);
-  color: var(--l3-content-primary);
-  text-overflow: ellipsis;
-}
-
-.sub {
-  font: var(--l3-text-description-12);
-  color: var(--app-fno-avg-muted);
-}
-
-.exchange {
-  font: var(--l3-text-label-12);
-  color: var(--l3-content-primary);
-}
-
-.product {
-  font: var(--l3-text-description-12);
-  color: var(--app-fno-avg-muted);
-}
-
-/* Figma Line 419: a solid hairline in border/light. */
-.rule {
-  width: 100%;
-  margin: 0;
-  border: 0;
-  border-top: 1px solid var(--l3-border-light);
-}
-
-/* Avg. price · LTP · Returns: Medium 12 #868686 labels 4 over Bold 14 #393939 values; Returns in the gain / loss colour. */
-.figures {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--l3-spacing-08);
-}
-
-.figure {
-  display: flex;
-  flex-direction: column;
-  gap: var(--l3-spacing-04);
-  white-space: nowrap;
-}
-
-.figure[data-align='center'] {
-  align-items: center;
-}
-
-.figure[data-align='end'] {
-  align-items: flex-end;
-}
-
-.figLabel {
-  font: var(--l3-text-description-12);
-  color: var(--app-fno-avg-muted);
-}
-
-.figValue {
-  font: var(--l3-text-heading-14);
-  color: var(--l3-content-primary); /* design ask (3 Dec): content/primary (was charcoal 700) */
-  font-variant-numeric: tabular-nums;
 }
 
 :is(.figValue, .orderPnl)[data-tone='up'] {
@@ -16274,29 +16171,6 @@ export function restartPositions() {
   --btn-border: var(--l3-button-tertiary-content);
 }
 
-/* ── Manage TPSL / "TP/SL : 150/225" ✎ · Exit All ⇥: Figma's "Pills" — 32 tall, radius 8, Bold 12, 12 apart ── */
-.actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--l3-spacing-12);
-}
-
-.pill.pill[data-size] {
-  --btn-height: var(--l3-size-32);
-  /* Figma 16; 8 so "TP/SL : 150/225 ✎" fits half a 360 card. */
-  --btn-padding-inline: var(--l3-spacing-08);
-  border-radius: var(--l3-radius-08);
-}
-
-.pill.pill,
-.pill.pill * {
-  font: var(--l3-text-heading-12);
-}
-
-.total {
-  color: var(--l3-content-secondary);
-}
-
 /* ── "3 orders in this position ⌄": on the frame, 12 left / 16 right; the green layers icon 8 before the label ── */
 .toggle {
   display: flex;
@@ -16338,21 +16212,6 @@ export function restartPositions() {
 /* Open: the chevron turns up (Figma draws ⌄ in both frames). */
 .frame[data-open] .chevron {
   transform: rotate(180deg);
-}
-
-/* The name as a link to the position's details: no button chrome, a › (the chevron turned) after it. */
-.titleLink {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--l3-spacing-02);
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-.titleChevron {
-  transform: rotate(-90deg);
 }
 
 /* One order left: a single card like the page's others — no grey frame or strip; the frame's own border and radius. */
@@ -16703,7 +16562,6 @@ export function restartPositions() {
 // Description (500). Colours: L3 tokens; #393939 / #868686 are charcoal 700 / 500 (--app-fno-avg-*). Icons: Figma's SVGs
 // (positions/assets/avg-*.svg) through L3 MaskIcon.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Avatar } from '@l3/components/Avatar'
 import { Button } from '@l3/components/Button'
 import { Icon } from '@l3/components/Icon'
 import { Tag } from '@l3/components/Tag'
@@ -16713,10 +16571,9 @@ import { formatInr } from '../../../../shared/money'
 import { t } from '../../copy'
 import { bookedOnExitAll, exitOrder, isExited, netReturns, NIFTY_LOT, orderReturns, sellLots, sellShares, type FnoPosition, type PositionOrder } from '../data'
 import { lotsText } from './SellLotsSheet'
-import { pnlText, signedInr } from './Cards'
+import { PositionCard, signedInr } from './Cards'
 import { PnlSummary, type PnlVersion } from './PnlSummary'
 import chevronDownIcon from '../assets/avg-chevron-down.svg'
-import editIcon from '../assets/avg-edit-02.svg'
 import exitIcon from '../assets/avg-exit.svg'
 import layersIcon from '../assets/avg-layers.svg'
 import { ResidueInfo, ResidueNote } from './ResidueNote'
@@ -16859,9 +16716,7 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
   const orders = (p.orders ?? []).filter((o) => !residue || residueVersion === 'tag' || o.label !== residue.order).reverse()
   // Returns: what exits have booked + what the open orders are at.
   const returns = netReturns(p)
-  const hasTpsl = p.tp !== undefined && p.tsl !== undefined
   const label = t('positions.card', { name: p.name, state: t('positions.state.open'), returns: signedInr(returns) })
-  const sub = [p.contract, t('positions.qty', { qty: p.qty })].filter(Boolean).join(' | ')
 
   // Exit in place: a phase per order being exited, and one for the whole card (its last order, or Exit All).
   const [rows, setRows] = useState<Record<string, Phase>>({})
@@ -17067,13 +16922,6 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
     </div>
   )
 
-  const figure = (name: ReactNode, value: ReactNode, align: 'start' | 'center' | 'end', valueTone?: 'up' | 'down') => (
-    <span className={styles.figure} data-align={align}>
-      <span className={styles.figLabel}>{name}</span>
-      <span className={styles.figValue} data-tone={valueTone}>{value}</span>
-    </span>
-  )
-
   return (
     <article ref={frame} data-avg-id={p.id} data-layout={layout} className={styles.frame} aria-label={label} data-open={expanded || undefined} data-done={cardDone || undefined} data-single={single || merging || undefined} data-merging={merging || undefined}>
       {cardDone && (
@@ -17083,58 +16931,33 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
           <span className={styles.cardDoneText}>{`${p.name} · `}<span data-tone={tone(booked)}>{signedInr(booked)}</span>{` ${t('avg.booked')}`}</span>
         </div>
       )}
-      <div className={styles.card}>
-        <div className={styles.top}>
-          <div className={styles.header}>
-            {/* Figma 7123:18308: a 32 circle (surface/secondary, a border/light ring), "N" in Label/18 — like every other
-                position card's logo. */}
-            <span className={styles.lead}>
-              <Avatar initials={p.name.slice(0, 1)} src={p.image} size={32} className={styles.logo} />
-              <span className={styles.name}>
-                {onOpen
-                  ? <button type="button" className={`${styles.title} ${styles.titleLink}`} onClick={onOpen}>{p.name}<Glyph src={chevronDownIcon} className={styles.titleChevron} /></button>
-                  : <span className={styles.title}>{p.name}</span>}
-                <span className={styles.sub}>{sub}</span>
-              </span>
-            </span>
-            <span className={styles.venue}>
-              <span className={styles.exchange}>{p.exchange}</span>
-              <span className={styles.product}>{p.product}</span>
-            </span>
-          </div>
-          <hr className={styles.rule} />
-          <div className={styles.figures}>
-            {figure(t('positions.avgPrice'), formatInr(p.buyPrice), 'start')}
-            {figure(t('positions.ltp'), formatInr(p.ltp ?? 0), 'center')}
-            {figure(t('positions.returns'), pnlText(returns), 'end', tone(returns))}
-          </div>
-        </div>
-
-        {/* The orders slide open and closed (height 0 ↔ auto, a grid-row transition); closed, they're inert. */}
-        {!single && !below && <div ref={more} className={styles.more} data-open={(expanded && !merging) || undefined} inert={!expanded || merging}>
-          <div className={styles.moreInner}>
-            <PnlSummary position={p} version={pnl} />
-            {ordersList}
-            {viewMore}
-            <hr className={styles.rule} />
-          </div>
-        </div>}
-
-        {/* C (the note above Exit All): only while the orders are open. */}
-        {residue && residueVersion === 'banner' && !single && expanded && (
-          <div data-coach-target="residue" className={styles.bannerSlot} data-enter={residueIn || undefined}><ResidueNote tone="warning" text={t('residue.bannerLine', { lots: residue.lots, qty: residue.qty })} residue={residue} /></div>
-        )}
-        {/* Always there: under the figures while closed; under the orders once they open. */}
-        <div className={styles.actions}>
-              <Button data-coach-target="tpsl" variant="secondary" size="sm" raised="none" className={styles.pill} iconRight={<Glyph src={editIcon} />} onClick={onTpsl}
-                aria-label={hasTpsl ? t('avg.tpslSetLabel', { qty: p.tpslQty ?? p.qty, total: p.qty }) : undefined}>
-                {hasTpsl
-                  ? <span>{t('avg.tpslSet', { qty: p.tpslQty ?? p.qty })}<span className={styles.total}>{`/${p.qty}`}</span></span>
-                  : t('avg.setTpsl')}
-              </Button>
-              <Button data-coach-target="exit" variant="primary" size="sm" raised="none" className={styles.pill} iconRight={<Glyph src={exitIcon} />} onClick={exitEverything}>{t(exitAllLabel)}</Button>
-        </div>
-      </div>
+      {/* The position itself is the page's PositionCard (23 Dec, the user: "use the same component, just adjust it
+          according to its use case") — same logo, type, figures and buttons. Here: Exit All, coach targets, and in the
+          inline layout the orders between the figures and the buttons. */}
+      <PositionCard
+        position={p}
+        className={styles.card}
+        onTpsl={onTpsl}
+        onExit={exitEverything}
+        onOpen={onOpen}
+        exitLabel={t(exitAllLabel)}
+        exitIcon={<Glyph src={exitIcon} />}
+        coach
+        between={<>
+          {/* The orders slide open and closed (height 0 ↔ auto, a grid-row transition); closed, they're inert. */}
+          {!single && !below && <div ref={more} className={styles.more} data-open={(expanded && !merging) || undefined} inert={!expanded || merging}>
+            <div className={styles.moreInner}>
+              <PnlSummary position={p} version={pnl} />
+              {ordersList}
+              {viewMore}
+            </div>
+          </div>}
+          {/* C (the note above Exit All): only while the orders are open. */}
+          {residue && residueVersion === 'banner' && !single && expanded && (
+            <div data-coach-target="residue" className={styles.bannerSlot} data-enter={residueIn || undefined}><ResidueNote tone="warning" text={t('residue.bannerLine', { lots: residue.lots, qty: residue.qty })} residue={residue} /></div>
+          )}
+        </>}
+      />
 
       {!single && (
         <button type="button" data-coach-target="orders" className={styles.toggle} aria-expanded={expanded} onClick={onToggle}>
@@ -17164,6 +16987,7 @@ export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExi
 // F&O → Positions: one position card (static, with its Set / Manage TPSL and Exit Now buttons) and one order card (a clickable
 // L3 Card that opens details, laid out as the stocks Portfolio → Orders card in L3 Stack rows).
 // Adapted from the stocks Portfolio cards (us-stocks orders/PositionCard + InOrderCard); a flow can't import another's.
+import type { ReactNode } from 'react'
 import { Avatar } from '@l3/components/Avatar'
 import { Button } from '@l3/components/Button'
 import { Card } from '@l3/components/Card'
@@ -17198,14 +17022,30 @@ export const pnlText = (n: number) => (n === 0 ? formatInr(0) : signedInr(n))
  * Static: it holds buttons. Medium buttons, not Large: two Large ones cut the label off in half a card (also the live
  * app's smaller size). */
 /** `onOpen`: the name is a link to the position's details (Buy More / Exit Position), as in the live app. */
-export function PositionCard({ position, onTpsl, onExit, onOpen }: { position: FnoPosition; onTpsl: () => void; onExit: () => void; onOpen?: () => void }) {
+/**
+ * The position card. The average-price card (AvgPositionCard) is this same card with its own use case (23 Dec, the user:
+ * "use the same component, just adjust it according to its use case"): `exitLabel` / `exitIcon` for Exit All,
+ * `between` for what sits between the figures and the buttons (its orders, in the inline layout), `coach` for the
+ * coach marks' targets on the buttons, `className` for its frame.
+ */
+export function PositionCard({ position, onTpsl, onExit, onOpen, exitLabel, exitIcon, between, coach, className }: {
+  position: FnoPosition
+  onTpsl: () => void
+  onExit: () => void
+  onOpen?: () => void
+  exitLabel?: string
+  exitIcon?: ReactNode
+  between?: ReactNode
+  coach?: boolean
+  className?: string
+}) {
   const exited = isExited(position)
   const returns = exited ? positionReturns(position) : netReturns(position)
   const hasTpsl = !exited && position.tp !== undefined && position.tsl !== undefined
   const tpslQty = position.tpslQty ?? position.qty
   const sub = [position.contract, t('positions.qty', { qty: position.qty })].filter(Boolean).join(' | ')
   return (
-    <Card padding="none" className={styles.positionCard} aria-label={t('positions.card', { name: position.name, state: t(exited ? 'positions.state.exited' : 'positions.state.open'), returns: signedInr(returns) })}>
+    <Card padding="none" className={[styles.positionCard, className].filter(Boolean).join(' ')} aria-label={t('positions.card', { name: position.name, state: t(exited ? 'positions.state.exited' : 'positions.state.open'), returns: signedInr(returns) })}>
       <Inset paddingInline="12" paddingBlock="12">
         <Stack gap="12">
           <Stack direction="horizontal" align="center" gap="12">
@@ -17238,15 +17078,16 @@ export function PositionCard({ position, onTpsl, onExit, onOpen }: { position: F
               <span className={styles.value} data-tone={tone(returns)}>{pnlText(returns)}</span>
             </Stack>
           </Grid>
+          {between}
           {!exited && (
             <Grid columns={2} gap="08">
-              <Button variant="secondary" size="md" className={styles.cardButton} iconRight={<Icon icon={msEdit} size={16} />} onClick={onTpsl}
+              <Button data-coach-target={coach ? 'tpsl' : undefined} variant="secondary" size="md" className={styles.cardButton} iconRight={<Icon icon={msEdit} size={16} />} onClick={onTpsl}
                 aria-label={hasTpsl ? t('avg.tpslSetLabel', { qty: tpslQty, total: position.qty }) : undefined}>
                 {hasTpsl
                   ? <span>{t('avg.tpslSet', { qty: tpslQty })}<span className={styles.tpslTotal}>{`/${position.qty}`}</span></span>
                   : t('positions.setTpsl')}
               </Button>
-              <Button variant="primary" size="md" className={styles.cardButton} onClick={onExit}>{t('positions.exit')}</Button>
+              <Button data-coach-target={coach ? 'exit' : undefined} variant="primary" size="md" className={styles.cardButton} iconRight={exitIcon} onClick={onExit}>{exitLabel ?? t('positions.exit')}</Button>
             </Grid>
           )}
         </Stack>
