@@ -1,6 +1,6 @@
 # Flow: First deposit (`deposit`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f0` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 Add money after account setup: amount, payment options (UPI, net banking, bank transfer), confirmation, receipt, pending or failure.
 
@@ -1892,7 +1892,7 @@ export const appMessageOptions: FlowOption[] = [
     picker: 'dropdown',
     values: [{ value: 'off', label: 'Off' }, { value: 'auto', label: 'On · goes after 3 s (prod)' }, { value: 'stay', label: 'On · stays' }],
     default: 'off',
-    floatOn: [...STOCKS_HOME, ...FNO_HOME],
+    floatOn: STOCKS_HOME, // not on the F&O homes (24 Dec, the user: only F&O settings there)
   },
   {
     // Prod DashHeaderButton coach mark (F&O home only): under the DASH pill, once per account, once the launch sheets
@@ -1962,7 +1962,7 @@ export const appMessageOptions: FlowOption[] = [
     picker: 'toggle',
     values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }],
     default: 'off',
-    floatOn: [...STOCKS_HOME, ...FNO_HOME],
+    floatOn: STOCKS_HOME, // not on the F&O homes (24 Dec, the user: only F&O settings there)
   },
 ]
 
@@ -29503,7 +29503,8 @@ export const userStatusOptions: FlowOption[] = [
     showIf: { inrMoney: ['credited', 'funded'] },
     values: [{ value: 'unused', label: 'Not used yet' }, { value: 'partly', label: 'Partly used' }, { value: 'usedUp', label: 'Used up' }],
     default: 'unused',
-    floatOn: [...INR_SCREENS, ...BANK_SCREENS],
+    // Not on the F&O homes (24 Dec, the user: only F&O settings there): they don't show credits.
+    floatOn: [...INR_SCREENS.filter((id) => !FNO_HOME_SCREENS.includes(id)), ...BANK_SCREENS],
     useFloatShown: hiddenOnPads, // the pads don't show credits
   },
   {
@@ -29617,7 +29618,8 @@ export const userStatusOptions: FlowOption[] = [
     ],
     // The prototype opens on a user who's all set: activated, money in the wallet, holding US stocks.
     default: 'holding',
-    floatOn: [...STATUS_SCREENS, ...FNO_HOME_SCREENS],
+    // Not on the F&O homes (24 Dec, the user: only F&O settings there), though their US banner reads it.
+    floatOn: STATUS_SCREENS,
   },
   {
     // Money on the way, more than once: a US deposit takes 1–2 working days, so adding money again before the first one

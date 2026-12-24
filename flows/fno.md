@@ -1,6 +1,6 @@
 # Flow: F&O (`fno`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f0` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 Equity F&O home: P&L, indices, chart metrics, watchlists, Smart Options, Futures Heatmap and Smart Futures.
 
@@ -1030,11 +1030,11 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
     pattern — no words, voucher, ✕ or dock; (1, 0.45 s) the heading comes up line by line, a little larger, in the
     middle of the screen; (2, 2.05 s) it rises to its place; (3, 2.5 s) the voucher comes down on the page **like a
     stamp**: big, blurred and in the air, it drops, hits (it squashes — no ring or border around it since 23 Dec — the page
-    jolts, the phone buzzes), settles, then its confetti and count-up; (4, 3.55 s) How it works, the dock and ✕. No
+    jolts, the phone buzzes), settles, then its confetti and count-up; (4, 3.55 s) How it works and the dock. **The green fills the whole screen** while the heading is alone (0–1), with a tall soft fade into the black at its bottom, then slides up to the hero's height together with the heading (2, same 700 ms glide), its edge soft all the way (the user, 24 Dec). No
     story with reduced motion or when the credit is already claimed. Replay animation plays it again — and, **in
-    the prototype only (not in the app)**, so does a tap anywhere on the hero (not ✕).
+    the prototype only (not in the app)**, so does a tap anywhere on the hero.
   - **Hero** (profit green: a glow from the top, fine vertical stripes; no falling coins since 23 Dec — the user: "remove
-    the bg coin falling animation"): ✕ · "A tough first day" · "We've recovered your ₹640 loss" (3: "We've recovered ₹2,000 of your ₹3,240 loss"; "matched" until 23 Dec — FLAG: the PM's handover rules out loss-back framing, check with the PM) ·
+    the bg coin falling animation"; no ✕ since 24 Dec — the user: "remove the cross"; Claim is the way on): "A tough first day" · "We've recovered your ₹640 loss" (3: "We've recovered ₹2,000 of your ₹3,240 loss"; "matched" until 23 Dec — FLAG: the PM's handover rules out loss-back framing, check with the PM) ·
     "As brokerage credit for your next trades." (one line). Then the voucher (`CreditVoucher look="gift"`), handed
     over straight (no tilt since 23 Dec), as a **gift card** (the user, 23 Dec: "improve the design of this coupon-type card"): a
     profit-green face (green-400 → 500 → 600, lighter since 23 Dec, a soft highlight top left, fine guilloche rings from the right, a big faint ₹,
@@ -1050,15 +1050,16 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
     · "Credit, not cash · Your own money stays yours". The whole screen fits without scrolling.
   - **Dock:** Claim ₹640 (pure white / black). Withdraw only with the setting (outline, beside Claim).
   - **Claim animation** (setting `recapClaim`, two separate concepts — the user, 23 Dec: "these are two different
-    concepts. So separate them"): **Into the wallet** (default, below) or **Coin reward**: on Claim the page clears,
-    the voucher shrinks away where it is, and a ₹ coin pops up in its place with a glow and a green check (as
-    the first-deposit waiver). **Coin colour** (A/B, `recapCoin`, shows with Coin reward): **Lime** (default, the brand
-    lime, brand-lemonn 100–500 with a lemonn-700 rim; the user, 23 Dec) or **Gold** (as before), "CREDIT CLAIMED · ₹640 brokerage credit · No brokerage on your next 32 F&O orders. Use
-    it within 90 days.", Done. No wallet in that one; and the wallet one has no gold coin (a green check in its place).
+    concepts. So separate them"): **Big check** (default since 24 Dec; the setting is archived, so Into the wallet shows only with Show archived versions) or **Into the wallet** (below). Big check (`check`; was Coin reward with a lime / gold ₹ coin until
+    24 Dec — the user: "remove the coin … just have the checkbox as an animation … similar in size to the coin"): on
+    Claim the page clears, the voucher shrinks away where it is, and a 96 green check circle springs in with a soft
+    glow, a ring spreads from it once and the tick draws itself left to right (L3's check icon, scaled 2×, revealed by a
+    clip), "CREDIT CLAIMED · ₹640 brokerage credit · No brokerage on your next 32 F&O orders. Use
+    it within 90 days.", Done. No wallet in that one; the wallet one ends on a smaller (56) green check.
   - **Into the wallet** (the user, 23 Dec: "the entire background thing will disappear and
     the card will jump into the wallet … on top right … so that it feels like that money went to the wallet"; the
     ADDED stamp is gone). Claim, or a tap on the voucher (`CLAIM_AT`): (0) a buzz; the page clears to plain (white /
-    black), the dock goes, ✕ gives way to the **wallet** (the top bar's round wallet button, as on F&O home) top right,
+    black), the dock goes, the **wallet** appears (the top bar's round wallet button, as on F&O home) top right,
     and the voucher straightens and lifts; (0.55 s) it flies into the wallet on an arc — a small wind-up dip, then up
     and over, shrinking — while gold ₹ coins burst out of it and are pulled in after it; (1.3 s) it lands:
     the credit is claimed, the wallet bumps with a green ring, "+₹640" rises from it, a buzz; (1.95 s) **Added to your
@@ -1139,7 +1140,7 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
   contract suggestions, red / green P&L, friction on withdrawal.
 - **Events:** `day1_recap_shown` + story viewed (1 / 2), completion, `day1_recap_closed` (continue / withdraw / close),
   `day1_lesson_opened` / `_completed`, `brokerage_credit_claimed` (amount).
-- **Prototype settings:** Day-1 recap → Version (V4 recovery voucher, light / dark with the app / V3 loss recovery stories / V2 / V1), Claim animation (V4: Into the wallet · Coin reward), Coin colour (Coin reward: Lime · Gold), Card details (V4), Replay animation, Cohort (V4 / V3: 2 · 3; V2 / V1: 2 · 3 · 1b/1c money left · 1b/1c lesson · 1a), Withdraw (off), Order rejected (V2 / V1), Brokerage credit card (F&O home: Off / Card + opens by itself / Card only; also floats on fno-01)
+- **Prototype settings:** Day-1 recap → Version (V4 recovery voucher, light / dark with the app / V3 loss recovery stories / V2 / V1), Claim animation (archived; V4: Big check, default · Into the wallet), Card details (V4), Replay animation, Cohort (V4 / V3: 2 · 3; V2 / V1: 2 · 3 · 1b/1c money left · 1b/1c lesson · 1a), Withdraw (off), Order rejected (V2 / V1), Opens by itself (F&O home: Off / On — V4 has no entry card, as it can only be claimed; the older versions keep the Day 1 card; also floats on fno-01)
   (Off · Auto-open + ring · Ring only; default Off; changing it starts over).
 - **Open:** the push notification (PM to confirm); the lesson video; whether P&L is before or after charges. The PM's 1b/1c mock
   showed −₹460, a real loss (cohort 2); the sample uses +₹412.
@@ -1149,6 +1150,8 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
   no split bar; no overline style.
 
 ### Changelog
+- 2026-12-24 · Day-1 recap V4: Big check is the claim animation (Claim animation archived, Into the wallet behind Show archived versions). No entry card on F&O home for V4 — the recap opens by itself and can only be claimed; the setting is now "Opens by itself (F&O home)": Off / On.
+- 2026-12-24 · Day-1 recap V4: the green fills the screen at the start and slides up with the heading, its edge soft; the coin end view is a big drawn check (Claim animation: Into the wallet · Big check; Coin colour gone); no ✕.
 - 2026-12-23 · Day-1 recap V4 Coin reward: the coin is the brand lime by default; Coin colour A/B setting (Lime / Gold).
 - 2026-12-23 · Day-1 recap V4: the glow behind the voucher no longer breathes (it read as the card moving, in dark); it comes in once and stays.
 - 2026-12-23 · Day-1 recap V4: the voucher is never tilted — not at rest, not as it's stamped down, not as it flies into the wallet (the user: "don't tilt the card").
@@ -13813,7 +13816,7 @@ function addMinutes(start: string, add: number) {
   "recap.v4.step3Desc": "Your own money stays yours",
   "recap.v4.done": "Done",
   "recap.v4.added.kicker": "Added to your wallet",
-  "recap.v4.added.kickerCoin": "Credit claimed",
+  "recap.v4.added.kickerCheck": "Credit claimed",
   "recap.v4.added.title": "{credit} brokerage credit",
   "recap.v4.added.lede": "No brokerage on your next {orders} F&O orders. Use it within {days} days.",
   "recap.v4.added.chip": "+{credit}",
@@ -14339,11 +14342,10 @@ export const fno: Flow = {
     { id: 'recapLossCohort', group: 'Day-1 recap', label: 'Cohort', showIf: { recapLayout: ['voucherLight', 'voucher', 'recovery'] }, values: [{ value: '2', label: '2 · Credit = loss' }, { value: '3', label: '3 · ₹2,000 cap' }], default: '2', floatOn: ['fno-130', 'fno-01'] },
     { id: 'recapCohort', group: 'Day-1 recap', label: 'Cohort', showIf: { recapLayout: ['v2', 'card'] }, picker: 'dropdown', values: [{ value: '2', label: '2 · Credit = loss' }, { value: '3', label: '3 · Credit ₹2,000 cap' }, { value: 'moneyLeft', label: '1b / 1c · Money left' }, { value: 'lesson', label: '1b / 1c · Lesson' }, { value: '1a', label: '1a · Entry ticket' }], default: '2', floatOn: ['fno-130', 'fno-01'] },
     { id: 'recapReplay', group: 'Day-1 recap', label: 'Replay animation', picker: 'replay', values: [], default: '0', floatOn: ['fno-130'], floatFirstOn: ['fno-130'] }, // ↻ the voucher lands again, unclaimed (the user, 23 Dec)
-    { id: 'recapClaim', group: 'Day-1 recap', label: 'Claim animation', values: [{ value: 'wallet', label: 'Into the wallet' }, { value: 'coin', label: 'Coin reward' }], default: 'wallet', floatOn: ['fno-130'], showIf: { recapLayout: ['voucherLight', 'voucher'] } }, // two concepts, kept apart (the user, 23 Dec)
-    { id: 'recapCoin', group: 'Day-1 recap', label: 'Coin colour', picker: 'toggle', values: [{ value: 'lime', label: 'Lime' }, { value: 'gold', label: 'Gold' }], default: 'lime', floatOn: ['fno-130'], showIf: { recapClaim: ['coin'] } }, // A/B (the user, 23 Dec: the brand lime; gold as before)
+    { id: 'recapClaim', archived: true, group: 'Day-1 recap', label: 'Claim animation', values: [{ value: 'check', label: 'Big check' }, { value: 'wallet', label: 'Into the wallet' }], default: 'check', floatOn: ['fno-130'], showIf: { recapLayout: ['voucherLight', 'voucher'] } }, // two concepts, kept apart (the user, 23 Dec); Big check was Coin reward until 24 Dec; 24 Dec, the user: "big check default, archive other"
     { id: 'recapFacts', group: 'Day-1 recap', label: 'Card details (₹20 · orders · days)', picker: 'toggle', values: [{ value: 'off', label: 'Hidden' }, { value: 'on', label: 'Shown' }], default: 'off', floatOn: ['fno-130'], showIf: { recapLayout: ['voucherLight', 'voucher'] } }, // off by default (the user, 23 Dec)
     { id: 'recapWithdraw', group: 'Day-1 recap', label: 'Withdraw', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off', floatOn: ['fno-130'] },
-    { id: 'recapEntry', group: 'Day-1 recap', label: 'Brokerage credit card (F&O home)', values: [{ value: 'off', label: 'Off' }, { value: 'auto', label: 'Card + opens by itself' }, { value: 'ring', label: 'Card only' }], default: 'off', floatOn: ['fno-01', 'fno-130'], floatFirstOn: ['fno-01'] },
+    { id: 'recapEntry', group: 'Day-1 recap', label: 'Opens by itself (F&O home)', values: [{ value: 'off', label: 'Off' }, { value: 'auto', label: 'On' }], default: 'off', floatOn: ['fno-01', 'fno-130'], floatFirstOn: ['fno-01'] },
     { id: 'recapRejected', group: 'Day-1 recap', label: 'Order rejected', showIf: { recapLayout: ['v2', 'card'] }, picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off', floatOn: ['fno-130'] },
     { id: 'scalperBalance', group: 'Scalper', label: 'Low balance', picker: 'toggle', values: [{ value: 'enough', label: 'Off' }, { value: 'low', label: 'On' }], default: 'enough', floatOn: ['fno-05'] },
     { id: 'dashWatch', group: 'Scalper', label: 'DASH watch intro', values: [{ value: 'on', label: 'On (each visit)' }, { value: 'off', label: 'Off' }], default: 'on', floatOn: ['fno-05'] },
@@ -14490,8 +14492,8 @@ function RecapScreen({ go }: { go: Go }) {
   const rejected = useFlowOption('fno', 'recapRejected', 'off') === 'on'
   const withdraw = useFlowOption('fno', 'recapWithdraw', 'off') === 'on'
   const facts = useFlowOption('fno', 'recapFacts', 'off') === 'on'
-  const claimStyle = useFlowOption('fno', 'recapClaim', 'wallet') === 'coin' ? 'coin' : 'wallet'
-  const coinColour = useFlowOption('fno', 'recapCoin', 'lime') === 'gold' ? 'gold' : 'lime'
+  // 'coin' is the old name of the check (links from before 24 Dec).
+  const claimStyle = useFlowOption('fno', 'recapClaim', 'check') === 'wallet' ? 'wallet' : 'check'
   // Replay animation: each tap stores a new value — remount the voucher and take the claim back, so it lands again.
   const replay = useFlowOption('fno', 'recapReplay', '0')
   const replayed = useRef(replay)
@@ -14502,7 +14504,7 @@ function RecapScreen({ go }: { go: Go }) {
   const home = () => go('fno-01')
   useEffect(() => { markRecap({ seen: true }) }, [])
   if (layout === 'voucher') {
-    return <RecoveryVoucher key={`${cohort}-${replay}`} theme={theme} recap={recap} withdraw={withdraw} facts={facts} claimStyle={claimStyle} coinColour={coinColour} onReplay={() => setFlowOption('fno', 'recapReplay', '0', String(Date.now()))} claimed={!replaying && recapProgress().claimed} onClaim={() => markRecap({ claimed: true })} onClose={home} onWithdraw={() => go('us-stocks-112')} />
+    return <RecoveryVoucher key={`${cohort}-${replay}`} theme={theme} recap={recap} withdraw={withdraw} facts={facts} claimStyle={claimStyle} onReplay={() => setFlowOption('fno', 'recapReplay', '0', String(Date.now()))} claimed={!replaying && recapProgress().claimed} onClaim={() => markRecap({ claimed: true })} onClose={home} onWithdraw={() => go('us-stocks-112')} />
   }
   return (
     <Day1Stories key={`${layout}-${cohort}-${replay}`} layout={layout} withdraw={withdraw} recap={recap} rejected={rejected && layout !== 'recovery'}
@@ -14514,8 +14516,10 @@ function RecapScreen({ go }: { go: Go }) {
   )
 }
 
-/** The way in on F&O home (setting Day-1 recap → On F&O home): the "Day 1" ring at the top of the Equity feed, and with
- *  Auto-open the recap opens by itself on the first visit. Changing the setting starts over. */
+/** The way in on F&O home (setting "Opens by itself (F&O home)"): the recap opens by itself on the first visit.
+ *  V4 has no way out but Claim, so it has no entry card either (the user, 24 Dec: "there is no exit option for it, so
+ *  there will be no entry point"); the older versions, which can be closed, keep the "Day 1" card at the top of the
+ *  Equity feed until it's done. Changing the setting starts over. */
 let recapEntryKey = ''
 function useRecapEntry(go: Go): ReactNode {
   const entry = useFlowOption('fno', 'recapEntry', 'off')
@@ -14526,8 +14530,8 @@ function useRecapEntry(go: Go): ReactNode {
     if (entry !== recapEntryKey) { recapEntryKey = entry; resetRecap() }
     if (entry === 'auto' && !recapProgress().seen) open()
   }, [entry])
-  if (entry === 'off' || !ringShown(progress, recap.credit !== undefined)) return null
-  return <Day1Ring recap={recap} seen={progress.seen} onOpen={open} voucher={layout === 'voucher'} />
+  if (entry === 'off' || layout === 'voucher' || !ringShown(progress, recap.credit !== undefined)) return null
+  return <Day1Ring recap={recap} seen={progress.seen} onOpen={open} />
 }
 ```
 
@@ -22462,19 +22466,8 @@ function Bar({ label, value, share, strong }: { label: string; value: string; sh
   display: flex;
   justify-content: flex-end;
   align-self: stretch;
+  min-height: var(--l3-size-40); /* the row the ✕ had (gone, 24 Dec); the wallet appears here when claiming */
   margin-inline: calc(-1 * var(--l3-spacing-04));
-}
-.close {
-  display: grid;
-  place-items: center;
-  width: var(--l3-size-40);
-  height: var(--l3-size-40);
-  padding: 0;
-  border: 0;
-  border-radius: var(--l3-radius-full);
-  background: color-mix(in srgb, var(--l3-static-white) 14%, transparent);
-  color: inherit;
-  cursor: pointer;
 }
 
 .kicker {
@@ -22525,6 +22518,15 @@ function Bar({ label, value, share, strong }: { label: string; value: string; sh
    slide it in from the top. */
 .page:is([data-step='0'], [data-step='1']) .intro { transform: translateY(var(--intro-shift)) scale(1.08); }
 .page:not([data-step='0'], [data-step='1']) .intro { transition: transform 700ms cubic-bezier(0.2, 0, 0, 1); }
+/* The green fills the whole screen while the heading is alone (0–1; the user, 24 Dec: "it should be on the full
+   screen"), then slides up to the hero's own height together with the heading (2), same timing as its glide. From 4
+   the hero sizes itself again. Its soft fade into the page stays on the whole time, so the green's edge is soft while
+   it rises (the user, 24 Dec: "it should be soft, just like … the final state"); taller while the green is full
+   screen, back to the final 64 as it settles. */
+.page:is([data-step='0'], [data-step='1']) .hero { min-height: var(--fill-h); }
+.page:is([data-step='2'], [data-step='3']) .hero { min-height: var(--hero-h); transition: min-height 700ms cubic-bezier(0.2, 0, 0, 1); }
+.page:is([data-step='0'], [data-step='1']) .hero::after { height: calc(var(--l3-spacing-96) + var(--l3-spacing-64)); }
+.page:is([data-step='2'], [data-step='3']) .hero::after { transition: height 700ms cubic-bezier(0.2, 0, 0, 1); }
 /* 2 · the voucher comes down on the page like a stamp: big, blurred and in the air, it drops, hits (it squashes, an
    ink ring spreads from it, the page jolts, the phone buzzes), and settles. Until then it holds its place, unseen. */
 .handover:not([data-in]) { visibility: hidden; }
@@ -22570,8 +22572,6 @@ function Bar({ label, value, share, strong }: { label: string; value: string; sh
 
 /* The wallet (as the top bar's round wallet button) takes ✕'s place. */
 .top { position: relative; min-height: var(--l3-size-40); }
-.close { transition: opacity 200ms ease-out; }
-.page[data-claim] .close { opacity: 0; pointer-events: none; }
 .wallet {
   position: absolute;
   top: 0;
@@ -22698,70 +22698,62 @@ function Bar({ label, value, share, strong }: { label: string; value: string; sh
   box-shadow: 0 0 0 var(--l3-spacing-08) color-mix(in srgb, var(--l3-base-hue-green-500) 18%, transparent);
   animation: dotIn 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
-/* Coin reward: the voucher shrinks away where it is, the coin comes up in its place. */
-.page[data-claim-style='coin'][data-claim='clear'] .flyer { transform: scale(0.6); opacity: 0; }
-.page[data-claim-style='coin'] .flyer { transition: transform 360ms cubic-bezier(0.4, 0, 1, 1), opacity 300ms ease-in; }
-/* A gold coin (as the first-deposit waiver): it pops up with a glow, a green check lands on it. */
-.bigCoin {
+/* Big check: the voucher shrinks away where it is, the check comes up in its place. */
+.page[data-claim-style='check'][data-claim='clear'] .flyer { transform: scale(0.6); opacity: 0; }
+.page[data-claim-style='check'] .flyer { transition: transform 360ms cubic-bezier(0.4, 0, 1, 1), opacity 300ms ease-in; }
+/* A big green check, the coin's size (the user, 24 Dec): the circle springs in with a glow, a ring spreads from it,
+   then the tick draws itself left to right (L3's check icon, twice its size, revealed by a clip). */
+.bigCheck {
   position: relative;
   width: var(--l3-spacing-96);
   height: var(--l3-spacing-96);
-  animation: bigCoinPop 800ms linear both;
+  animation: bigCheckPop 620ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
-.bigCoin::before {
-  content: '';
-  position: absolute;
-  inset: calc(-1 * var(--l3-spacing-40));
-  border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--app-gold-fx) 45%, transparent), transparent);
-  z-index: -1;
-}
-.bigCoinFace {
+.bigCheckDisc {
   display: grid;
   place-items: center;
   width: 100%;
   height: 100%;
-  border-radius: 50%;
-  background: conic-gradient(from 200deg, var(--l3-base-hue-honey-200), var(--l3-base-hue-honey-400), var(--l3-base-hue-honey-100), var(--l3-base-hue-honey-300), var(--l3-base-hue-honey-500), var(--l3-base-hue-honey-200));
-  box-shadow:
-    inset 0 0 0 var(--l3-spacing-04) var(--app-gold-edge),
-    inset 0 0 0 var(--l3-spacing-08) var(--l3-base-hue-honey-300),
-    0 var(--l3-spacing-12) var(--l3-spacing-24) color-mix(in srgb, var(--app-gold-ink) 25%, transparent);
-  color: var(--app-gold-ink);
-  font: var(--l3-text-heading-36);
-}
-.bigCoinCheck {
-  position: absolute;
-  right: 0;
-  bottom: var(--l3-spacing-02);
-  display: grid;
-  place-items: center;
-  width: var(--l3-size-32);
-  height: var(--l3-size-32);
-  border-radius: 50%;
+  border-radius: var(--l3-radius-full);
   background: var(--l3-base-hue-green-500);
-  box-shadow: 0 0 0 var(--l3-spacing-04) var(--l3-static-black);
   color: var(--l3-static-white);
-  animation: dotIn 360ms cubic-bezier(0.3, 1.6, 0.5, 1) 550ms both;
+  box-shadow: 0 var(--l3-spacing-12) var(--l3-spacing-24) color-mix(in srgb, var(--l3-base-hue-green-700) 35%, transparent);
 }
-/* The brand lime coin (A/B "Coin colour", default; the user, 23 Dec). Gold above is the other side. */
-.bigCoin[data-coin='lime']::before { background: radial-gradient(closest-side, color-mix(in srgb, var(--l3-base-hue-brand-lemonn-400) 50%, transparent), transparent); }
-.bigCoin[data-coin='lime'] .bigCoinFace {
-  background: conic-gradient(from 200deg, var(--l3-base-hue-brand-lemonn-200), var(--l3-base-hue-brand-lemonn-400), var(--l3-base-hue-brand-lemonn-100), var(--l3-base-hue-brand-lemonn-300), var(--l3-base-hue-brand-lemonn-500), var(--l3-base-hue-brand-lemonn-200));
-  box-shadow:
-    inset 0 0 0 var(--l3-spacing-04) var(--l3-base-hue-brand-lemonn-700),
-    inset 0 0 0 var(--l3-spacing-08) var(--l3-base-hue-brand-lemonn-300),
-    0 var(--l3-spacing-12) var(--l3-spacing-24) color-mix(in srgb, var(--l3-base-hue-brand-lemonn-900) 25%, transparent);
-  color: var(--l3-base-hue-brand-lemonn-900);
+/* The glow behind it. */
+.bigCheck::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--l3-spacing-40));
+  border-radius: var(--l3-radius-full);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--l3-base-hue-green-500) 40%, transparent), transparent);
+  z-index: -1;
+  animation: fadeIn 600ms ease-out 150ms both;
 }
-@keyframes bigCoinPop {
-  0% { opacity: 0; transform: translateY(var(--l3-spacing-24)) scale(0.3); animation-timing-function: cubic-bezier(0, 0, 0, 1); }
-  20% { opacity: 1; }
-  50% { transform: translateY(calc(-1 * var(--l3-spacing-08))) scale(1.08) rotate(-6deg); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
-  72% { transform: scale(0.97, 1.02) rotate(3deg); }
-  88% { transform: rotate(-1deg); }
-  100% { opacity: 1; transform: none; }
+/* The ring that spreads once as it lands. */
+.bigCheck::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: var(--l3-spacing-02) solid var(--l3-base-hue-green-400);
+  border-radius: var(--l3-radius-full);
+  opacity: 0;
+  animation: walletRing 700ms cubic-bezier(0.2, 0, 0, 1) 260ms;
 }
+.bigCheckTick {
+  display: grid;
+  transform: scale(2);
+  animation: tickDraw 380ms cubic-bezier(0.65, 0, 0.35, 1) 320ms both;
+}
+@keyframes bigCheckPop {
+  from { opacity: 0; transform: scale(0.3); }
+  40% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tickDraw {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes fadeIn { from { opacity: 0; } }
 .added .kicker { animation-delay: 250ms; }
 .added .title { animation-delay: 330ms; }
 .added .lede { animation-delay: 410ms; }
@@ -22860,7 +22852,6 @@ function Bar({ label, value, share, strong }: { label: string; value: string; sh
 }
 .page[data-theme='light'] .kicker { color: var(--l3-base-hue-green-700); }
 .page[data-theme='light'] .lede { color: var(--l3-content-secondary); }
-.page[data-theme='light'] .close { background: color-mix(in srgb, var(--l3-static-black) 6%, transparent); }
 /* The white voucher on white: a soft green shadow lifts it (drop-shadow keeps the notches cut). */
 .page[data-theme='light'] .handover {
   filter: drop-shadow(0 var(--l3-spacing-08) var(--l3-spacing-16) color-mix(in srgb, var(--l3-base-hue-green-700) 12%, transparent));
@@ -22871,7 +22862,7 @@ function Bar({ label, value, share, strong }: { label: string; value: string; sh
 }
 .page[data-theme='light'] .veil { background: var(--l3-surface-default); }
 .page[data-theme='light'] .wallet { border-color: var(--l3-border-light); background: var(--l3-surface-default); color: var(--l3-content-primary); }
-.page[data-theme='light'] .wallet::before, .page[data-theme='light'] .bigCoinCheck { border-color: var(--l3-surface-default); box-shadow: 0 0 0 var(--l3-spacing-04) var(--l3-surface-default); }
+.page[data-theme='light'] .wallet::before { border-color: var(--l3-surface-default); box-shadow: 0 0 0 var(--l3-spacing-04) var(--l3-surface-default); }
 .page[data-theme='light'] .wallet::before { box-shadow: none; }
 .page[data-theme='light'] .added { background: radial-gradient(120% 55% at 50% 0%, var(--l3-base-hue-green-50), transparent 70%); }
 .dock[data-theme='light'] { background: var(--l3-surface-default); }
@@ -22884,7 +22875,7 @@ function Bar({ label, value, share, strong }: { label: string; value: string; sh
 @keyframes fadeUp { from { opacity: 0; transform: translateY(var(--l3-spacing-12)); } }
 @media (prefers-reduced-motion: reduce) {
   .flyCoin, .plus, .wallet::after { display: none; }
-  .bigCoin, .bigCoinCheck, .addedCheck, .wallet, .wallet::before { animation: none !important; transition: none; }
+  .bigCheck, .bigCheck::before, .bigCheck::after, .bigCheckTick, .addedCheck, .wallet, .wallet::before { animation: none !important; transition: none; }
   .kicker, .title, .lede, .hero, .handover[data-in] > * { animation: none !important; }
   .intro, .how, .dock > [role='group'] { transition: none; }
   .handover { transition: none; }
@@ -22904,12 +22895,13 @@ function Bar({ label, value, share, strong }: { label: string; value: string; sh
 //   that it's credit, not cash.
 // - The dock: Claim ₹640. Withdraw only with the setting. Claiming plays one of two concepts (setting "Claim
 //   animation"; the user, 23 Dec: "these are two different concepts. So separate them"):
-//   · wallet (default; "the card will jump into the wallet … so that it feels like that money went to the wallet"): the
+//   · wallet (archived since 24 Dec; "the card will jump into the wallet … so that it feels like that money went to the wallet"): the
 //     page clears to plain, a wallet takes ✕'s place top right, the voucher lifts and flies into it with gold ₹ coins
 //     bursting out of it and pulled in after it; the wallet bumps, "+₹640" rises from it; then "Added to your wallet"
 //     (a green check, words, Done).
-//   · coin ("like … the first deposit free brokerage"): the voucher shrinks away and a gold ₹ coin pops up in its
-//     place with a glow and a green check, then the words and Done. No wallet.
+//   · check (default): the voucher shrinks away and a big green check pops up in its place (the circle springs in, the tick
+//     draws itself, a soft ring spreads), then the words and Done. No wallet. (Was a ₹ coin until 24 Dec — the user:
+//     "remove the coin … just have the checkbox as an animation … bigger, similar in size to the coin".)
 //   Done → F&O home. Coming back to a claimed credit opens on that last view.
 // Guardrails (PM): brokerage credit, never money back; no "trade now", countdowns, streaks, red / green P&L.
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
@@ -22918,7 +22910,7 @@ import { ButtonGroup } from '@l3/components/ButtonGroup'
 import { Card } from '@l3/components/Card'
 import { Icon } from '@l3/components/Icon'
 import { ListCell } from '@l3/components/ListCell'
-import { msAccountBalanceWallet, msCheck, msClose, msCurrencyRupee, msSchedule } from '@l3/icons/material'
+import { msAccountBalanceWallet, msCheck, msCurrencyRupee, msSchedule } from '@l3/icons/material'
 import { Screen } from '../../../shared/ui/Screen'
 import { walletIcon } from '../../../shared/ui/TopBarAction'
 import { t } from '../copy'
@@ -22939,8 +22931,8 @@ const IMPACT_MS = 380
 /** Claiming, after the tap (ms): the page clears and the wallet appears → the voucher flies into it → it lands (the
  *  credit is claimed, the wallet bumps) → "Added to your wallet". */
 const CLAIM_AT = { fly: 550, land: 1300, done: 1950 }
-/** Coin reward: the voucher shrinks away, then the coin screen (ms after the tap). */
-const COIN_DONE_AT = 380
+/** Check: the voucher shrinks away, then the check screen (ms after the tap). */
+const CHECK_DONE_AT = 380
 const FLY_MS = 750
 type ClaimPhase = 'idle' | 'clear' | 'fly' | 'land' | 'done'
 /** The gold ₹ coins that burst out of the flying voucher and are pulled into the wallet: where each bursts to (in
@@ -22950,7 +22942,7 @@ const FLY_COINS = [
   [-9, -11, 180, 1], [8, 9, 210, 0], [0, 12, 240, 1],
 ] as const
 
-export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true, theme = 'dark', claimStyle = 'wallet', coinColour = 'lime', onClaim, onClose, onWithdraw, onReplay }: {
+export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true, theme = 'dark', claimStyle = 'check', onClaim, onClose, onWithdraw, onReplay }: {
   recap: DayOneRecap
   claimed: boolean
   /** Show Withdraw in the dock (prototype setting, off by default). */
@@ -22960,10 +22952,8 @@ export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true
   /** V4 `dark`: black page, solid green hero. V5 `light` (the user, 23 Dec: "this whole page … in light theme … instead
    *  of solid green, an effect of green"): white page, a soft green glow and dot texture at the top, black Claim. */
   theme?: 'dark' | 'light'
-  /** How claiming plays (prototype setting "Claim animation"): into the wallet, or the gold coin reward. */
-  claimStyle?: 'wallet' | 'coin'
-  /** Coin reward's coin: the brand lime (default) or gold — A/B, prototype setting "Coin colour". */
-  coinColour?: 'lime' | 'gold'
+  /** How claiming plays (prototype setting "Claim animation"): into the wallet, or the big check. */
+  claimStyle?: 'wallet' | 'check'
   onClaim: () => void
   onClose: () => void
   onWithdraw: () => void
@@ -22990,8 +22980,8 @@ export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true
     navigator.vibrate?.(15)
     if (reduced()) { onClaim(); setPhase('done'); return }
     setPhase('clear')
-    if (claimStyle === 'coin') {
-      at(COIN_DONE_AT, () => { onClaim(); setPhase('done'); navigator.vibrate?.([20, 50, 40]) })
+    if (claimStyle === 'check') {
+      at(CHECK_DONE_AT, () => { onClaim(); setPhase('done'); navigator.vibrate?.([20, 50, 40]) })
       return
     }
     at(CLAIM_AT.fly, () => {
@@ -23038,6 +23028,10 @@ export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true
   const page = useRef<HTMLDivElement>(null)
   const intro = useRef<HTMLDivElement>(null)
   const [shift, setShift] = useState(0)
+  // The green fills the whole screen while the heading is alone (0–1), then slides up to the hero's own height with
+  // the heading (2; the user, 24 Dec). Layout px (clientHeight / offsetHeight), so the preview's scaling doesn't matter.
+  const hero = useRef<HTMLElement>(null)
+  const [heights, setHeights] = useState({ fill: 0, hero: 0 })
   useLayoutEffect(() => {
     const body = page.current?.parentElement
     if (!body || !intro.current) return
@@ -23045,6 +23039,11 @@ export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true
     const i = intro.current.getBoundingClientRect()
     const scale = b.height ? body.clientHeight / b.height : 1 // the preview may draw the phone scaled
     setShift(((b.top + b.height / 2) - (i.top + i.height / 2)) * scale)
+    if (hero.current) {
+      hero.current.style.minHeight = '0px'
+      setHeights({ fill: body.clientHeight, hero: hero.current.offsetHeight })
+      hero.current.style.minHeight = ''
+    }
   }, [])
   const steps = [
     { icon: msCurrencyRupee, label: t('recap.v4.step1', { orders }), description: t('recap.v4.step1Desc', { perOrder: rupees(CREDIT_PER_ORDER) }) },
@@ -23064,26 +23063,24 @@ export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true
           </ButtonGroup>
         </div>
       )}>
-      <div ref={page} className={styles.page} data-step={step} data-claim={claiming ? phase : undefined} data-claim-style={claimStyle} style={{ '--intro-shift': `${shift}px` } as CSSProperties}
+      <div ref={page} className={styles.page} data-step={step} data-claim={claiming ? phase : undefined} data-claim-style={claimStyle} style={{ '--intro-shift': `${shift}px`, '--fill-h': heights.fill ? `${heights.fill}px` : undefined, '--hero-h': heights.hero ? `${heights.hero}px` : undefined } as CSSProperties}
         data-product="lm" data-mode={theme} data-theme={theme} data-edge-to-edge data-status-content={theme === 'light' ? 'dark' : 'inverted'}>
         <span className={styles.statusScrim} aria-hidden="true" />
         {phase === 'done' ? (
-          /* The last view. Wallet: the wallet top right (a green dot) and a green check. Coin: a gold coin (as the
-             first-deposit waiver) with a check, no wallet. */
+          /* The last view. Wallet: the wallet top right (a green dot) and a green check. Check: a big green check that draws itself, no wallet. */
           <section className={styles.added} data-claim-style={claimStyle} onClick={replay} aria-labelledby="recap-added">
             <div className={styles.top}>
               {claimStyle === 'wallet' && <span className={styles.wallet} data-state="done" aria-hidden="true"><Icon icon={walletIcon} size={20} /></span>}
             </div>
             <div className={styles.addedBody}>
-              {claimStyle === 'coin' ? (
-                <span className={styles.bigCoin} data-coin={coinColour} aria-hidden="true">
-                  <span className={styles.bigCoinFace}>₹</span>
-                  <span className={styles.bigCoinCheck}><Icon icon={msCheck} size={16} /></span>
+              {claimStyle === 'check' ? (
+                <span className={styles.bigCheck} aria-hidden="true">
+                  <span className={styles.bigCheckDisc}><span className={styles.bigCheckTick}><Icon icon={msCheck} size={24} /></span></span>
                 </span>
               ) : (
                 <span className={styles.addedCheck} aria-hidden="true"><Icon icon={msCheck} size={24} /></span>
               )}
-              <p className={styles.kicker}>{t(claimStyle === 'coin' ? 'recap.v4.added.kickerCoin' : 'recap.v4.added.kicker')}</p>
+              <p className={styles.kicker}>{t(claimStyle === 'check' ? 'recap.v4.added.kickerCheck' : 'recap.v4.added.kicker')}</p>
               <h1 id="recap-added" className={styles.title}>{t('recap.v4.added.title', { credit: rupees(credit) })}</h1>
               <p className={styles.lede}>{t('recap.v4.added.lede', { orders, days: CREDIT_DAYS })}</p>
             </div>
@@ -23100,10 +23097,10 @@ export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true
             ))}
           </span>
         )}
-        <section className={styles.hero} data-replay={onReplay ? '' : undefined} onClick={claiming ? undefined : replay}>
+        <section ref={hero} className={styles.hero} data-replay={onReplay ? '' : undefined} onClick={claiming ? undefined : replay}>
           <span className={styles.stripes} aria-hidden="true" />
           <div className={styles.top}>
-            <button type="button" className={styles.close} onClick={onClose} aria-label={t('recap.close')}><Icon icon={msClose} size={20} /></button>
+            {/* No ✕ (the user, 24 Dec: "remove the cross"): Claim is the way on. */}
             {/* The top bar's wallet, where the credit lands (decoration here; in the app it's the F&O home's wallet). */}
             <span ref={wallet} className={styles.wallet} data-state={claimStyle !== 'wallet' ? undefined : phase === 'land' ? 'land' : claiming ? 'in' : undefined} aria-hidden="true">
               <Icon icon={walletIcon} size={20} />
@@ -28280,7 +28277,7 @@ export const appMessageOptions: FlowOption[] = [
     picker: 'dropdown',
     values: [{ value: 'off', label: 'Off' }, { value: 'auto', label: 'On · goes after 3 s (prod)' }, { value: 'stay', label: 'On · stays' }],
     default: 'off',
-    floatOn: [...STOCKS_HOME, ...FNO_HOME],
+    floatOn: STOCKS_HOME, // not on the F&O homes (24 Dec, the user: only F&O settings there)
   },
   {
     // Prod DashHeaderButton coach mark (F&O home only): under the DASH pill, once per account, once the launch sheets
@@ -28350,7 +28347,7 @@ export const appMessageOptions: FlowOption[] = [
     picker: 'toggle',
     values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }],
     default: 'off',
-    floatOn: [...STOCKS_HOME, ...FNO_HOME],
+    floatOn: STOCKS_HOME, // not on the F&O homes (24 Dec, the user: only F&O settings there)
   },
 ]
 
@@ -53295,7 +53292,8 @@ export const marketStatusOptions: FlowOption[] = [
       { value: 'soon', label: 'Coming soon' },
     ],
     default: 'live',
-    floatOn: MARKET_SCREENS,
+    // Not on the F&O homes (24 Dec, the user: only F&O settings there), though their US banner reads it.
+    floatOn: MARKET_SCREENS.filter((id) => !id.startsWith('fno-')),
     useFloatShown: useShownOnPadIn('us'), // the Indian pad reads only NSE
   },
 ]
@@ -59708,7 +59706,8 @@ export const userStatusOptions: FlowOption[] = [
     showIf: { inrMoney: ['credited', 'funded'] },
     values: [{ value: 'unused', label: 'Not used yet' }, { value: 'partly', label: 'Partly used' }, { value: 'usedUp', label: 'Used up' }],
     default: 'unused',
-    floatOn: [...INR_SCREENS, ...BANK_SCREENS],
+    // Not on the F&O homes (24 Dec, the user: only F&O settings there): they don't show credits.
+    floatOn: [...INR_SCREENS.filter((id) => !FNO_HOME_SCREENS.includes(id)), ...BANK_SCREENS],
     useFloatShown: hiddenOnPads, // the pads don't show credits
   },
   {
@@ -59822,7 +59821,8 @@ export const userStatusOptions: FlowOption[] = [
     ],
     // The prototype opens on a user who's all set: activated, money in the wallet, holding US stocks.
     default: 'holding',
-    floatOn: [...STATUS_SCREENS, ...FNO_HOME_SCREENS],
+    // Not on the F&O homes (24 Dec, the user: only F&O settings there), though their US banner reads it.
+    floatOn: STATUS_SCREENS,
   },
   {
     // Money on the way, more than once: a US deposit takes 1–2 working days, so adding money again before the first one
