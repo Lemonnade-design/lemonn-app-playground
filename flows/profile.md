@@ -126,6 +126,7 @@ platform's string table (Flutter ARB, iOS Localizable.strings).
   (`components/SettingCard`).
 
 ### Changelog
+- 2026-12-24 · Auto TP/SL: ATR has no limit. ATR sets only the trigger (k × ATR from entry); a stop-limit buffer is ticks / points, never another ATR multiple. So picking ATR puts the leg on Mkt, hides the Mkt ⇄ LMT switch and the Limit row; switching back to Points keeps Mkt.
 - 2026-12-24 · Auto TP/SL: an ⓘ after an ATR estimate ("Est. Profit +1.5x ATR ⓘ") opens "What is ATR?" in the same sheet (the draft is kept): what ATR is, why use it, a ₹ example, Got it (or back) returns. Assumed: ATR over the last 14 candles — confirm the period and timeframe with product. L3 gap: no inline info button.
 - 2026-12-24 · Auto TP/SL: Trigger at has a third unit, ATR (Points → Percentage → ATR on the same switch). An ATR offset is a multiple of the contract's Average True Range: 1.5x, 2.5x or 3.5x (a small x on the baseline), picked in a Stepper-looking pill (no − / + or number; it starts at 1.5x). Est. Profit / Loss and the confirmation read "+2.5x ATR". L3 gap: Stepper has no options variant. Not in the live app: `type: 'atr'` in `autoTpSlConfig`, resolved to points by the backend at order time. The trail stays Points or Percentage.
 - 2026-12-23 · Set Auto TP/SL sheet (profile-07) and its Auto TP/SL Enabled confirmation (profile-08), from Profile → Auto TP/SL, rebuilt from the live app (lib/features/auto_tpsl). Two leg cards (Auto TP, Auto SL), each with a Switch, Mkt ⇄ LMT, Trigger at (Points ⇄ Percentage, stepper), Limit on LMT (error if less than the trigger), Est. Profit / Loss; Trailing stop loss on SL. Save is off until each leg that's on is complete, and shows Saving… while it stores. Saved with a leg on → the confirmation, and the row shows an Applied tag; both off → the sheet closes. Contract: `AutoTpslConfig` in data.ts (= user preference `autoTpSlConfig`, sent whole). Differences from the live app: the trail is set inline on a stepper, not in its own sheet; switching units starts that unit at 0; the steppers type with the phone keyboard, not the app keypad; no one-time Limit explainer on the first switch to LMT. L3 gaps: Select has no discover-blue variant (Mkt ⇄ LMT is coloured locally); Stepper has no on-grey button style.
@@ -379,9 +380,9 @@ export function SettingCard({ icon, label, description, control, controlType = '
   "autoTpsl.gotIt": "Got it",
   "autoTpsl.atr": "ATR",
   "autoTpsl.atrInfo.title": "What is ATR?",
-  "autoTpsl.atrInfo.what": "ATR (Average True Range) is how much an option's price usually moves in one candle, averaged over the last 14 candles.",
-  "autoTpsl.atrInfo.why": "Setting TP or SL in ATR keeps it at a distance that suits the option: wider when the price is jumping around, tighter when it's calm. So normal price swings don't hit your SL too early.",
-  "autoTpsl.atrInfo.example": "Example: if the ATR is ₹8, 1.5x ATR sets TP ₹12 above your entry price, and SL ₹12 below it."
+  "autoTpsl.atrInfo.what": "ATR (Average True Range) is how much an option's price usually moves. Your TP or SL widens when prices swing more.",
+  "autoTpsl.atrInfo.exampleLabel": "Example",
+  "autoTpsl.atrInfo.example": "If ATR is ₹8, 1.5x ATR = ₹12 from your entry price."
 }
 ```
 
@@ -1102,7 +1103,7 @@ export function AutoTpslDoneSheet({ config, onClose }: { config: AutoTpslConfig;
 /* Mkt ⇄ LMT reads as tappable (discover blue), as in the live app. L3 gap: Select has only primary and subtle. */
 .execution.execution { color: var(--l3-content-accent-discover-default); }
 
-.body { display: flex; flex-direction: column; gap: var(--l3-spacing-12); padding: var(--l3-spacing-08) var(--l3-spacing-12) var(--l3-spacing-12); }
+.body { display: flex; flex-direction: column; gap: 0; padding: 0 var(--l3-spacing-12); }
 /* The trigger and limit rows sit together on the grey inner block (the live app's surface/secondary box). */
 .rows { border-radius: var(--l3-radius-12); background: var(--l3-surface-secondary); }
 .row { display: flex; align-items: center; justify-content: space-between; gap: var(--l3-spacing-08); min-height: var(--l3-size-tap-target); padding: var(--l3-spacing-04) var(--l3-spacing-12); }
@@ -1113,17 +1114,17 @@ export function AutoTpslDoneSheet({ config, onClose }: { config: AutoTpslConfig;
    default ± buttons. L3 gap: no on-grey Stepper. */
 .rows .stepper.stepper[data-size] { background: var(--l3-surface-primary); }
 
-.est { margin: 0; font: var(--l3-text-description-12); color: var(--l3-content-secondary); }
+.est { margin: 0; padding: var(--l3-spacing-12) 0; font: var(--l3-text-description-12); color: var(--l3-content-secondary); }
 .up { font: var(--l3-text-label-12); color: var(--l3-content-accent-success-default); }
 .down { font: var(--l3-text-label-12); color: var(--l3-content-accent-error-default); }
-.error { margin: 0; font: var(--l3-text-label-12); color: var(--l3-content-accent-error-default); }
+.error { margin: 0; padding: var(--l3-spacing-12) 0; font: var(--l3-text-label-12); color: var(--l3-content-accent-error-default); }
 
 /* Trailing stop loss: a hairline above (the live app's dashed line), the Checkbox row, the trail stepper once ticked. */
 .trail {
   display: flex; align-items: center; justify-content: space-between; gap: var(--l3-spacing-08);
-  border-top: 1px dashed var(--l3-border-light); padding-top: var(--l3-spacing-04);
+  border-top: 1px dashed var(--l3-border-light); padding: var(--l3-spacing-12) 0;
 }
-.check { display: flex; align-items: center; gap: var(--l3-spacing-08); min-height: var(--l3-size-tap-target); font: var(--l3-text-label-14); color: var(--l3-content-primary); cursor: pointer; }
+.check { display: flex; align-items: center; gap: var(--l3-spacing-08); font: var(--l3-text-label-14); color: var(--l3-content-primary); cursor: pointer; }
 
 /* Expand / collapse (the US TP/SL sheet's): the row track animates 0fr ⇄ 1fr, the inner box clips it. L3 gap: no
    Collapse part. */
@@ -1165,7 +1166,9 @@ export function AutoTpslDoneSheet({ config, onClose }: { config: AutoTpslConfig;
 
 /* "What is ATR?": body copy, the example on a grey block. */
 .info p { margin: 0; font: var(--l3-text-description-14); color: var(--l3-content-secondary); }
-.info .example { padding: var(--l3-spacing-12); border-radius: var(--l3-radius-12); background: var(--l3-surface-secondary); color: var(--l3-content-primary); }
+.info .example { padding: var(--l3-spacing-12); border-radius: var(--l3-radius-12); background: var(--l3-surface-secondary); }
+.info .example p { color: var(--l3-content-primary); }
+.exampleLabel { font: var(--l3-text-label-12); color: var(--l3-content-secondary); }
 
 /* The trail stepper sits on the white card: no grey fill, a 1px border only (the user's call, 24 Dec). */
 .trail .stepper.stepper[data-size] { background: transparent; box-shadow: inset 0 0 0 1px var(--l3-border-light); }
@@ -1250,8 +1253,10 @@ export function AutoTpslSheet({ config, onSave, onClose }: { config: AutoTpslCon
       >
         <Stack gap="12" className={styles.info}>
           <p>{t('autoTpsl.atrInfo.what')}</p>
-          <p>{t('autoTpsl.atrInfo.why')}</p>
-          <p className={styles.example}>{t('autoTpsl.atrInfo.example')}</p>
+          <Stack gap="04" className={styles.example}>
+            <span className={styles.exampleLabel}>{t('autoTpsl.atrInfo.exampleLabel')}</span>
+            <p>{t('autoTpsl.atrInfo.example')}</p>
+          </Stack>
         </Stack>
       </Sheet>
     )
@@ -1285,22 +1290,22 @@ function Leg({ side, leg, onChange, onAtrInfo }: { side: Side; leg: AutoTpslLeg;
   const unitName = t(UNIT_KEY[leg.type])
   const atr = leg.type === 'atr'
   // ATR always has one multiple picked: a value that isn't one of them (nothing set yet, or an older config) becomes the
-  // first (1.5x), so the pill never shows with nothing selected.
+  // first (1.5x), so the pill never shows with nothing selected. ATR has no limit (the user's call, 24 Dec: ATR sets only
+  // the trigger), so an ATR leg is always Mkt.
   const offAtr = (v: number | undefined) => !(ATR_MULTIPLES as readonly number[]).includes(v ?? NaN)
   useEffect(() => {
     if (!atr) return
     const fixTrigger = offAtr(leg.triggerValue)
-    const fixLimit = lmt && offAtr(leg.limitValue)
-    if (fixTrigger || fixLimit) onChange({ ...leg, triggerValue: fixTrigger ? ATR_MULTIPLES[0] : leg.triggerValue, limitValue: fixLimit ? ATR_MULTIPLES[0] : leg.limitValue })
+    if (fixTrigger || lmt) onChange({ ...leg, execution: 'mkt', limitValue: undefined, triggerValue: fixTrigger ? ATR_MULTIPLES[0] : leg.triggerValue })
   })
   const error = limitError(leg)
   // The level the exit rests at: the limit on LMT, the trigger on Mkt.
   const target = lmt ? (leg.limitValue ?? 0) : leg.triggerValue
-  // Switching the unit starts that unit from 0 (offsets don't convert without a price); ATR from 1×.
+  // Switching the unit starts that unit from 0 (offsets don't convert without a price); ATR from 1.5x, and on Mkt (no limit).
   const switchUnit = () => {
     const type = NEXT_UNIT[leg.type]
-    const start = type === 'atr' ? ATR_MULTIPLES[0] : 0 // ATR always has a pick: the first to start
-    onChange({ ...leg, type, triggerValue: start, limitValue: lmt ? start : undefined })
+    if (type === 'atr') return onChange({ ...leg, type, execution: 'mkt', triggerValue: ATR_MULTIPLES[0], limitValue: undefined })
+    onChange({ ...leg, type, triggerValue: 0, limitValue: lmt ? 0 : undefined })
   }
 
   return (
@@ -1310,12 +1315,13 @@ function Leg({ side, leg, onChange, onAtrInfo }: { side: Side; leg: AutoTpslLeg;
       <div className={styles.head} data-off={!leg.enabled || undefined}>
         <Stack direction="horizontal" align="center" gap="08" className={styles.headText}>
           <span className={styles.name}>{name}</span>
-          {leg.enabled && (
+          {/* ATR legs are always Mkt (no limit), so the Mkt ⇄ LMT switch shows only for Points and Percentage. */}
+          {leg.enabled && !atr && (
             <Select
               size="sm"
               icon="swap"
               className={styles.execution}
-              onClick={() => onChange({ ...leg, execution: lmt ? 'mkt' : 'lmt', limitValue: lmt ? undefined : atr ? ATR_MULTIPLES[0] : 0 })}
+              onClick={() => onChange({ ...leg, execution: lmt ? 'mkt' : 'lmt', limitValue: lmt ? undefined : 0 })}
               aria-label={t('autoTpsl.executionSwitch', { leg: name, execution: t(lmt ? 'autoTpsl.lmt' : 'autoTpsl.mkt') })}
             >
               {t(lmt ? 'autoTpsl.lmt' : 'autoTpsl.mkt')}
@@ -1354,14 +1360,11 @@ function Leg({ side, leg, onChange, onAtrInfo }: { side: Side; leg: AutoTpslLeg;
               />
               )}
             </div>
-            {/* Limit opens and closes with Mkt ⇄ LMT (the same collapse). */}
-            <div className={styles.collapse} data-open={lmt || undefined} inert={!lmt}>
+            {/* Limit opens and closes with Mkt ⇄ LMT (the same collapse); never on ATR. */}
+            <div className={styles.collapse} data-open={(lmt && !atr) || undefined} inert={!lmt || atr}>
               <div className={styles.collapseInner}>
               <div className={`${styles.row} ${styles.limitRow}`}>
                 <span className={styles.label}>{t('autoTpsl.limit')}</span>
-                {atr ? (
-                  <AtrPicker label={`${name} ${t('autoTpsl.limit').toLowerCase()}`} value={leg.limitValue ?? ATR_MULTIPLES[0]} invalid={error} onChange={(v) => onChange({ ...leg, limitValue: v })} />
-                ) : (
                 <Stepper
                   size="sm"
                   label={`${name} ${t('autoTpsl.limit').toLowerCase()}`}
@@ -1372,7 +1375,6 @@ function Leg({ side, leg, onChange, onAtrInfo }: { side: Side; leg: AutoTpslLeg;
                   className={styles.stepper}
                   {...STEP}
                 />
-                )}
               </div>
               </div>
             </div>
