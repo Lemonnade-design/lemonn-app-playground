@@ -314,7 +314,7 @@ For a user who returns after 1 to 6 months. After the PIN, Home shows for 0.9 s,
 - **What's new** (`whatsNew`): signals (fno-39), trade protect (nudges-12), one-line P&L (fno-35), shown as still pictures of
   the real screens (`ScreenShot`). The carousel moves every 4 s, pauses while held, and stops once the user picks a slide.
 - **Settings:** Welcome back (`backVersion`; **final: `v14`**, 23 Dec; the other versions are archived, back with Show archived versions or a link's `o=`; the filter calls `v11` V1, `v12` V2, `v13` Brokerage credit RTUX, `v14` RTUX · Story cards and `v1`–`v10` Earlier 1–10), Coupon (`backCoupon`, 24 Dec: `amount` "₹1,000", archived the same day: only by a link's `o=` · **`month`, the default**: "Free brokerage for next / 1 Month / Free Brokerage valid for next 100 orders" (`returnOffer.monthOrders`) at 14, tag "Exclusive" with 8 at its sides, its ₹ icon's circle 16; Claim now says the same · `plan` the brokerage credits card of the KYC plan (rewards-01 / 06), flat, 180 high (Figma 184): ₹7.5 for ₹20 per order), Replay welcome back (`backReplay`).
-- **Link:** `?exact&present=rewards.backReplay#/rewards-07` (the final version, with Restart and Dark mode beside it); `?exact&present=rewards.backCoupon#/rewards-07` adds the Coupon filter
+- **Link:** `?exact&present=rewards.backReplay#/rewards-07` (the final version, with the Coupon filter, Restart and Dark mode beside it; `presentWith`); `?exact&present=rewards.backCoupon#/rewards-07` shows the same
 
 | Version | Idea |
 |---|---|
@@ -6789,6 +6789,7 @@ export const rewards: Flow = {
       quickSwitch: { on: ['rewards-07'], values: BACK_VERSIONS, spot: { side: 'right', y: 0.835 } } },
     // 24 Dec: the RTUX coupon leads with the amount, or with the time; or it's the KYC plan's brokerage credits card.
     { id: BACK_COUPON.id, label: 'Coupon', group: 'Welcome back', values: BACK_COUPONS, default: BACK_COUPON.default, floatOn: ['rewards-07'],
+      presentWith: BACK_REPLAY.id, // the link shared with the CEO and the devs presents Replay; it shows this filter too (24 Dec, the user)
       quickSwitch: { on: ['rewards-07'], values: BACK_COUPONS, spot: { side: 'right', y: 0.835 } } },
     { id: REPLAY.id, label: 'Replay welcome', group: 'Welcome reward', picker: 'replay', values: [], default: REPLAY.default, floatOn: ['rewards-01', 'rewards-06'],
       // On a phone: a floating Replay button on the welcome (the CEO link presents it, 9 Dec).
@@ -26182,9 +26183,10 @@ export const ONLY = linkParams.get('only') || null
 /** The flow ids of an `?only=` link (empty when there is none). */
 export const ONLY_FLOWS = ONLY ? ONLY.split(',').map((s) => s.trim()).filter(Boolean) : []
 /** Whether a setting belongs on a presentation link: only the presented one (a setting it depends on — e.g. the
- * version under `?present=fno.timelineOption` — is set with `o=` and stays as set). */
-export function presentIncludes(flow: string, option: { id: string }) {
-  return PRESENTED.some((p) => flow === p.flow && option.id === p.option)
+ * version under `?present=fno.timelineOption` — is set with `o=` and stays as set),
+ * and a setting that says it comes along with it (`presentWith`). */
+export function presentIncludes(flow: string, option: { id: string; presentWith?: string }) {
+  return PRESENTED.some((p) => flow === p.flow && (option.id === p.option || option.presentWith === p.option))
 }
 // A showcase frame sits in a page of phones: the app focusing its sheet must never scroll that page to it.
 if (SHOWCASE) {
