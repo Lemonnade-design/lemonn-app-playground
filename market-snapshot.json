@@ -1,6 +1,6 @@
 {
  "source": "Yahoo Finance (public chart + search endpoints)",
- "fetchedAt": "2026-12-24T11:16:46.403Z",
+ "fetchedAt": "2026-12-24T17:03:52.998Z",
  "symbols": [
   "ADANIENT",
   "ADANIGREEN",
@@ -2972,7 +2972,7 @@
    "dayHigh": 384.1,
    "dayLow": 380.95,
    "high52": 491.25,
-   "low52": 380.4,
+   "low52": 380.05,
    "volume": 3817101,
    "longName": "Coal India Limited",
    "closes": [
@@ -3235,7 +3235,7 @@
    "changePct": 0.33,
    "dayHigh": 12987,
    "dayLow": 12787,
-   "high52": 13039,
+   "high52": 13040,
    "low52": 5647.5,
    "volume": 393140,
    "longName": "Divi's Laboratories Limited",
@@ -7723,7 +7723,7 @@
    "changePct": -2.44,
    "dayHigh": 304.3,
    "dayLow": 295.45,
-   "high52": 409.5,
+   "high52": 407.15,
    "low52": 252.8,
    "volume": 13337358,
    "longName": "ITC Limited",
