@@ -62,7 +62,7 @@
    "title": "Profile & settings",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/profile.md",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/profile",
-   "screens": 6
+   "screens": 8
   },
   {
    "id": "rewards",
@@ -5451,7 +5451,7 @@
   "profile-01": {
    "flow": "profile",
    "name": "Profile",
-   "defined": "src/flows/profile/index.tsx:21",
+   "defined": "src/flows/profile/index.tsx:22",
    "component": "Profile",
    "file": "src/flows/profile/screens/Profile.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/profile-01",
@@ -5465,7 +5465,7 @@
   "profile-02": {
    "flow": "profile",
    "name": "Settings",
-   "defined": "src/flows/profile/index.tsx:26",
+   "defined": "src/flows/profile/index.tsx:27",
    "component": "Settings",
    "file": "src/flows/profile/screens/Settings.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/profile-02",
@@ -5477,7 +5477,7 @@
   "profile-03": {
    "flow": "profile",
    "name": "Settings · accessibility on",
-   "defined": "src/flows/profile/index.tsx:31",
+   "defined": "src/flows/profile/index.tsx:32",
    "component": "Settings",
    "file": "src/flows/profile/screens/Settings.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/profile-03",
@@ -5490,7 +5490,7 @@
   "profile-04": {
    "flow": "profile",
    "name": "Settings · couldn’t save",
-   "defined": "src/flows/profile/index.tsx:36",
+   "defined": "src/flows/profile/index.tsx:37",
    "component": "Settings",
    "file": "src/flows/profile/screens/Settings.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/profile-04",
@@ -5503,7 +5503,7 @@
   "profile-05": {
    "flow": "profile",
    "name": "Settings B · Appearance row",
-   "defined": "src/flows/profile/index.tsx:41",
+   "defined": "src/flows/profile/index.tsx:42",
    "component": "Settings",
    "file": "src/flows/profile/screens/Settings.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/profile-05",
@@ -5516,7 +5516,7 @@
   "profile-06": {
    "flow": "profile",
    "name": "Settings B · Appearance sheet",
-   "defined": "src/flows/profile/index.tsx:46",
+   "defined": "src/flows/profile/index.tsx:47",
    "component": "Settings",
    "file": "src/flows/profile/screens/Settings.tsx",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/profile-06",
@@ -5525,6 +5525,35 @@
     "profile-05",
     "profile-01"
    ]
+  },
+  "profile-07": {
+   "flow": "profile",
+   "name": "Set Auto TP/SL",
+   "defined": "src/flows/profile/index.tsx:52",
+   "component": "Profile",
+   "file": "src/flows/profile/screens/Profile.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/profile-07",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/profile.md",
+   "goesTo": [
+    "stocks-01",
+    "profile-02",
+    "login-live-01"
+   ]
+  },
+  "profile-08": {
+   "flow": "profile",
+   "name": "Auto TP/SL Enabled",
+   "defined": "src/flows/profile/index.tsx:57",
+   "component": "Profile",
+   "file": "src/flows/profile/screens/Profile.tsx",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/profile-08",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/profile.md",
+   "goesTo": [
+    "stocks-01",
+    "profile-02",
+    "login-live-01"
+   ],
+   "stateOf": "profile-07"
   },
   "rewards-04": {
    "flow": "rewards",

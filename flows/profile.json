@@ -4,7 +4,7 @@
   "description": "Your account, app settings (biometric, dark mode, accessibility), help, and logout.",
   "designSystem": {
     "name": "Lemonnade V3 (L3)",
-    "commit": "c56598f0",
+    "commit": "c56598f",
     "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
   },
   "prototype": {
@@ -75,6 +75,30 @@
         "profile-01"
       ],
       "figmaUrl": ""
+    },
+    {
+      "id": "profile-07",
+      "name": "Set Auto TP/SL",
+      "figma": "",
+      "note": "The live app’s sheet in L3, from Profile → Auto TP/SL. Default offsets for every new options order: Auto TP and Auto SL cards with a Switch; on, Mkt ⇄ LMT, Trigger at (Points ⇄ Percentage) on a stepper, Limit on LMT (not less than the trigger), Est. Profit / Loss. Auto SL adds Trailing stop loss. Save is off until each leg that’s on is complete.",
+      "goesTo": [
+        "stocks-01",
+        "profile-02",
+        "login-live-01"
+      ],
+      "figmaUrl": ""
+    },
+    {
+      "id": "profile-08",
+      "name": "Auto TP/SL Enabled",
+      "figma": "",
+      "note": "After Save with a leg on: each leg’s trigger (and limit on LMT, trail on SL), Got it. The Profile row then shows Applied.",
+      "goesTo": [
+        "stocks-01",
+        "profile-02",
+        "login-live-01"
+      ],
+      "figmaUrl": ""
     }
   ],
   "files": [
@@ -89,7 +113,10 @@
     "src/flows/profile/screens/Profile.module.css",
     "src/flows/profile/screens/Profile.tsx",
     "src/flows/profile/screens/Settings.tsx",
-    "src/flows/profile/sheets/AppearanceSheet.tsx"
+    "src/flows/profile/sheets/AppearanceSheet.tsx",
+    "src/flows/profile/sheets/AutoTpslDoneSheet.tsx",
+    "src/flows/profile/sheets/AutoTpslSheet.module.css",
+    "src/flows/profile/sheets/AutoTpslSheet.tsx"
   ],
   "shared": [
     "src/shared/copy.ts",

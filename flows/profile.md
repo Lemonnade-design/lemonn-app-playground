@@ -1,6 +1,6 @@
 # Flow: Profile & settings (`profile`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f0` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 Your account, app settings (biometric, dark mode, accessibility), help, and logout.
 
@@ -16,6 +16,8 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/profile · 
 | `profile-04` | Settings · couldn’t save | — | `profile-01` | A change didn’t save: error toast with Retry at the bottom; the controls show what’s stored. |
 | `profile-05` | Settings B · Appearance row | — | `profile-06`, `profile-01` | A/B version B (Zomato-style): Appearance shows the current theme; tapping it opens the Appearance sheet. |
 | `profile-06` | Settings B · Appearance sheet | — | `profile-05`, `profile-01` | Light theme / Dark theme / Use device theme as radio rows; Save preference applies it. |
+| `profile-07` | Set Auto TP/SL | — | `stocks-01`, `profile-02`, `login-live-01` | The live app’s sheet in L3, from Profile → Auto TP/SL. Default offsets for every new options order: Auto TP and Auto SL cards with a Switch; on, Mkt ⇄ LMT, Trigger at (Points ⇄ Percentage) on a stepper, Limit on LMT (not less than the trigger), Est. Profit / Loss. Auto SL adds Trailing stop loss. Save is off until each leg that’s on is complete. |
+| `profile-08` | Auto TP/SL Enabled | — | `stocks-01`, `profile-02`, `login-live-01` | After Save with a leg on: each leg’s trigger (and limit on LMT, trail on SL), Got it. The Profile row then shows Applied. |
 
 ## Spec (README.md)
 
@@ -124,6 +126,9 @@ platform's string table (Flutter ARB, iOS Localizable.strings).
   (`components/SettingCard`).
 
 ### Changelog
+- 2026-12-24 · Auto TP/SL: an ⓘ after an ATR estimate ("Est. Profit +1.5x ATR ⓘ") opens "What is ATR?" in the same sheet (the draft is kept): what ATR is, why use it, a ₹ example, Got it (or back) returns. Assumed: ATR over the last 14 candles — confirm the period and timeframe with product. L3 gap: no inline info button.
+- 2026-12-24 · Auto TP/SL: Trigger at has a third unit, ATR (Points → Percentage → ATR on the same switch). An ATR offset is a multiple of the contract's Average True Range: 1.5x, 2.5x or 3.5x (a small x on the baseline), picked in a Stepper-looking pill (no − / + or number; it starts at 1.5x). Est. Profit / Loss and the confirmation read "+2.5x ATR". L3 gap: Stepper has no options variant. Not in the live app: `type: 'atr'` in `autoTpSlConfig`, resolved to points by the backend at order time. The trail stays Points or Percentage.
+- 2026-12-23 · Set Auto TP/SL sheet (profile-07) and its Auto TP/SL Enabled confirmation (profile-08), from Profile → Auto TP/SL, rebuilt from the live app (lib/features/auto_tpsl). Two leg cards (Auto TP, Auto SL), each with a Switch, Mkt ⇄ LMT, Trigger at (Points ⇄ Percentage, stepper), Limit on LMT (error if less than the trigger), Est. Profit / Loss; Trailing stop loss on SL. Save is off until each leg that's on is complete, and shows Saving… while it stores. Saved with a leg on → the confirmation, and the row shows an Applied tag; both off → the sheet closes. Contract: `AutoTpslConfig` in data.ts (= user preference `autoTpSlConfig`, sent whole). Differences from the live app: the trail is set inline on a stepper, not in its own sheet; switching units starts that unit at 0; the steppers type with the phone keyboard, not the app keypad; no one-time Limit explainer on the first switch to LMT. L3 gaps: Select has no discover-blue variant (Mkt ⇄ LMT is coloured locally); Stepper has no on-grey button style.
 - 14 Dec: Logout goes to the live login's Welcome (`login-live-01`); the Login concept flow is out of the list.
 - 2026-12-09 · Balance is the user's ₹ balance (shared useInrBalance: ₹0 before the first deposit, the deposit once it lands, ₹52,040.00 with money), the same number as the wallet and the order pads. Was its own −₹245.30 sample.
 - 2026-11-28 · Screens reached only inside another screen (a tab, filter, sheet or setting) are marked `stateOf` that screen, so `npm run where -- --unlinked` lists only screens no tap reaches.
@@ -344,7 +349,39 @@ export function SettingCard({ icon, label, description, control, controlType = '
   "appearance.save": "Save preference",
   "appearance.value.light": "Light",
   "appearance.value.dark": "Dark",
-  "appearance.value.auto": "Automatic"
+  "appearance.value.auto": "Automatic",
+  "appSettings.applied": "Applied",
+  "autoTpsl.title": "Set Auto TP/SL",
+  "autoTpsl.description": "Applies to all new options orders only.",
+  "autoTpsl.tp": "Auto TP",
+  "autoTpsl.sl": "Auto SL",
+  "autoTpsl.mkt": "Mkt",
+  "autoTpsl.lmt": "LMT",
+  "autoTpsl.executionSwitch": "{leg}: {execution} order. Switch",
+  "autoTpsl.triggerAt": "Trigger at",
+  "autoTpsl.points": "Points",
+  "autoTpsl.percentage": "Percentage",
+  "autoTpsl.unitSwitch": "{leg} in {unit}. Switch",
+  "autoTpsl.limit": "Limit",
+  "autoTpsl.limitError": "Limit should not be less than trigger",
+  "autoTpsl.estProfit": "Est. Profit",
+  "autoTpsl.estLoss": "Est. Loss",
+  "autoTpsl.trailing": "Trailing stop loss",
+  "autoTpsl.trailBy": "Trail by",
+  "autoTpsl.save": "Save",
+  "autoTpsl.saving": "Saving…",
+  "autoTpsl.enabled": "Auto TP/SL Enabled",
+  "autoTpsl.triggersTpAt": "Triggers TP at",
+  "autoTpsl.tpLimit": "TP Limit",
+  "autoTpsl.triggersSlAt": "Triggers SL at",
+  "autoTpsl.slLimit": "SL Limit",
+  "autoTpsl.trail": "Trailing SL",
+  "autoTpsl.gotIt": "Got it",
+  "autoTpsl.atr": "ATR",
+  "autoTpsl.atrInfo.title": "What is ATR?",
+  "autoTpsl.atrInfo.what": "ATR (Average True Range) is how much an option's price usually moves in one candle, averaged over the last 14 candles.",
+  "autoTpsl.atrInfo.why": "Setting TP or SL in ATR keeps it at a distance that suits the option: wider when the price is jumping around, tighter when it's calm. So normal price swings don't hit your SL too early.",
+  "autoTpsl.atrInfo.example": "Example: if the ATR is ₹8, 1.5x ATR sets TP ₹12 above your entry price, and SL ₹12 below it."
 }
 ```
 
@@ -380,6 +417,53 @@ export type ThemeChoice = 'light' | 'dark' | 'auto'
 /** Initials for the avatar: "Rohan Mehta" → "RM". */
 export const initials = (name = user.name) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('')
+
+// ── Auto TP/SL (the API contract: user preference `autoTpSlConfig`, sent whole on every save) ──────────────────────
+
+/**
+ * Unit of a leg's offsets from the entry price. `atr`: a multiple of the contract's Average True Range: 1.5, 2.5 or 3.5 (= 1.5x / 2.5x / 3.5x ATR),
+ * so the distance follows how much the option usually moves. NEW (not in the live app yet): the backend resolves ATR to
+ * points when the order is placed. The trail (`trailingType`) stays points or percentage.
+ */
+export type TpslUnit = 'points' | 'percentage' | 'atr'
+/** How the exit is placed once the trigger is hit: at market, or as a limit order at the limit level. */
+export type TpslExecution = 'mkt' | 'lmt'
+
+/** One leg (TP or SL). `limitValue` only on `lmt`; trailing on the SL leg only (no trailing on TP). */
+export type AutoTpslLeg = {
+  enabled: boolean
+  execution: TpslExecution
+  type: TpslUnit
+  triggerValue: number
+  limitValue?: number
+  trailingEnabled?: boolean
+  trailingValue?: number
+  /** Unit of the trail, independent of `type`. */
+  trailingType?: TpslUnit
+}
+
+export type AutoTpslConfig = { tp: AutoTpslLeg; sl: AutoTpslLeg }
+
+/** Applied = at least one leg on (Profile shows the "Applied" tag). */
+export const isAutoTpslApplied = (c: AutoTpslConfig) => c.tp.enabled || c.sl.enabled
+
+/** Nothing saved yet: both legs off, Mkt, points, 0. */
+export const AUTO_TPSL_EMPTY: AutoTpslConfig = {
+  tp: { enabled: false, execution: 'mkt', type: 'points', triggerValue: 0 },
+  sl: { enabled: false, execution: 'mkt', type: 'points', triggerValue: 0, trailingEnabled: false, trailingValue: 1, trailingType: 'points' },
+}
+
+/** A saved config, for the "already set" states: TP +10 Pts at market, SL −5 Pts limit at −6, trailing 1 Pt. */
+export const AUTO_TPSL_SAMPLE: AutoTpslConfig = {
+  tp: { enabled: true, execution: 'mkt', type: 'points', triggerValue: 10 },
+  sl: { enabled: true, execution: 'lmt', type: 'points', triggerValue: 5, limitValue: 6, trailingEnabled: true, trailingValue: 1, trailingType: 'points' },
+}
+
+/** "+10 Pts" / "−5%" — the sign says which way from the entry (TP up, SL down for a buy). */
+export const fmtOffset = (value: number, unit: TpslUnit, sign: '+' | '−') => {
+  const text = Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/0$/, '')
+  return unit === 'percentage' ? `${sign}${text}%` : unit === 'atr' ? `${sign}${text}x ATR` : `${sign}${text} Pts`
+}
 ```
 
 ### `src/flows/profile/index.tsx`
@@ -402,6 +486,7 @@ export const profile: Flow = {
     { id: 'profile', title: 'Profile' },
     { id: 'settings', title: 'Settings' },
     { id: 'settings-b', title: 'Settings · version B (A/B test)' },
+    { id: 'auto-tpsl', title: 'Auto TP/SL' },
   ],
   screens: [
     {
@@ -433,6 +518,16 @@ export const profile: Flow = {
       id: 'profile-06', group: 'settings-b-appearance', section: 'settings-b', name: 'Settings B · Appearance sheet', figma: '',
       note: 'Light theme / Dark theme / Use device theme as radio rows; Save preference applies it.',
       render: (go) => <Settings themeUI="sheet" appearanceOpen onAppearanceClose={() => go('profile-05')} onBack={() => go('profile-01')} />,
+    },
+    {
+      id: 'profile-07', section: 'auto-tpsl', name: 'Set Auto TP/SL', figma: '',
+      note: 'The live app’s sheet in L3, from Profile → Auto TP/SL. Default offsets for every new options order: Auto TP and Auto SL cards with a Switch; on, Mkt ⇄ LMT, Trigger at (Points ⇄ Percentage) on a stepper, Limit on LMT (not less than the trigger), Est. Profit / Loss. Auto SL adds Trailing stop loss. Save is off until each leg that’s on is complete.',
+      render: (go) => <Profile initialSheet="autoTpsl" onBack={() => go('stocks-01')} onSettings={() => go('profile-02')} onLogout={() => go('login-live-01')} />,
+    },
+    {
+      id: 'profile-08', stateOf: 'profile-07', section: 'auto-tpsl', name: 'Auto TP/SL Enabled', figma: '',
+      note: 'After Save with a leg on: each leg’s trigger (and limit on LMT, trail on SL), Got it. The Profile row then shows Applied.',
+      render: (go) => <Profile initialSheet="autoTpslDone" onBack={() => go('stocks-01')} onSettings={() => go('profile-02')} onLogout={() => go('login-live-01')} />,
     },
   ],
 }
@@ -564,9 +659,11 @@ import {
 import { disclosure } from '../../../shared/data/broker'
 import { inr } from '../../../shared/data/format'
 import { Screen } from '../../../shared/ui/Screen'
+import { AutoTpslDoneSheet } from '../sheets/AutoTpslDoneSheet'
+import { AutoTpslSheet } from '../sheets/AutoTpslSheet'
 import { CardRow } from '../components/CardRow'
 import { t } from '../copy'
-import { APP_VERSION, INSTANT_BALANCE, initials, user } from '../data'
+import { APP_VERSION, AUTO_TPSL_EMPTY, AUTO_TPSL_SAMPLE, INSTANT_BALANCE, initials, isAutoTpslApplied, user, type AutoTpslConfig } from '../data'
 import { useInrBalance } from '../../../shared/userStatus'
 import styles from './Profile.module.css'
 
@@ -574,7 +671,14 @@ type Props = {
   onBack?: () => void
   onSettings?: () => void
   onLogout?: () => void
+  /** Prototype: open on the Set Auto TP/SL sheet, or its Enabled confirmation (the board's screens). */
+  initialSheet?: 'autoTpsl' | 'autoTpslDone'
+  /** Prototype: start with a saved Auto TP/SL config (the row shows Applied). */
+  autoTpslSaved?: boolean
 }
+
+/** The saved Auto TP/SL config, kept while the prototype runs (the live app: user preference `autoTpSlConfig`). */
+let savedAutoTpsl: AutoTpslConfig | null = null
 
 /** "−₹245.30" for a negative amount (a real minus sign, before the ₹). */
 const signedInr = (n: number) => (n < 0 ? `−${inr(-n)}` : inr(n))
@@ -594,13 +698,26 @@ function Group({ title, description, children }: { title: string; description?: 
  * home. A grey header (back, name, View Details ›, avatar) with the list on a rounded sheet over it: Account
  * Information, App Settings, How can we help? — every row a card — then Logout and the broker's line (Read More).
  */
-export function Profile({ onBack, onSettings, onLogout }: Props) {
+export function Profile({ onBack, onSettings, onLogout, initialSheet, autoTpslSaved = false }: Props) {
   // The user's ₹ balance (9 Dec, the user: one balance for the whole app): ₹0 before the first deposit, then the deposit,
   // then the wallet's balance. (Was its own −₹245.30 sample.)
   const shownBalance = useInrBalance()
   const [more, setMore] = useState(false)
+  const [autoTpsl, setAutoTpsl] = useState<AutoTpslConfig>(() => savedAutoTpsl ?? (autoTpslSaved || initialSheet === 'autoTpslDone' ? AUTO_TPSL_SAMPLE : AUTO_TPSL_EMPTY))
+  const [sheet, setSheet] = useState(initialSheet ?? null)
+  const saveAutoTpsl = (config: AutoTpslConfig) => {
+    savedAutoTpsl = config
+    setAutoTpsl(config)
+    // Saved with a leg on → the Enabled confirmation; both off → the sheet just closes.
+    setSheet(isAutoTpslApplied(config) ? 'autoTpslDone' : null)
+  }
   return (
     <Screen
+      sheet={
+        sheet === 'autoTpsl' ? <AutoTpslSheet config={autoTpsl} onSave={saveAutoTpsl} onClose={() => setSheet(null)} />
+        : sheet === 'autoTpslDone' ? <AutoTpslDoneSheet config={autoTpsl} onClose={() => setSheet(null)} />
+        : null
+      }
       top={
         // The header doesn't scroll (live app): it's the Actionbar's content-bottom slot, ending in the rounded lip
         // the list scrolls under.
@@ -642,7 +759,13 @@ export function Profile({ onBack, onSettings, onLogout }: Props) {
             <Group title={t('appSettings.title')} description={t('appSettings.description')}>
               <CardRow icon={msSettings} label={t('appSettings.settings')} description={t('appSettings.settingsHint')} onClick={onSettings} />
               <CardRow icon={lmKillSwitch} label={t('appSettings.killSwitch')} description={t('appSettings.killSwitchHint')} />
-              <CardRow icon={lmAutoTpSl} label={t('appSettings.autoTpSl')} description={t('appSettings.autoTpSlHint')} />
+              <CardRow
+                icon={lmAutoTpSl}
+                label={t('appSettings.autoTpSl')}
+                description={t('appSettings.autoTpSlHint')}
+                trailing={isAutoTpslApplied(autoTpsl) ? <Tag size="sm" variant="tertiary" color="discover">{t('appSettings.applied')}</Tag> : undefined}
+                onClick={() => setSheet('autoTpsl')}
+              />
             </Group>
 
             <Group title={t('help.title')} description={t('help.description')}>
@@ -893,6 +1016,427 @@ export function AppearanceSheet({ current, onSave, onClose }: { current: ThemeCh
         ))}
       </div>
     </Sheet>
+  )
+}
+```
+
+### `src/flows/profile/sheets/AutoTpslDoneSheet.tsx`
+
+```tsx
+import { useId } from 'react'
+import { BottomSheetHeader } from '@l3/components/BottomSheet'
+import { Button } from '@l3/components/Button'
+import { ButtonGroup } from '@l3/components/ButtonGroup'
+import { Icon } from '@l3/components/Icon'
+import { KeyValueList, KeyValueRow } from '@l3/components/KeyValueList'
+import { Stack } from '@l3/components/Stack'
+import { msCheckCircle } from '@l3/icons/material'
+import { Sheet } from '../../../shared/ui/Sheet'
+import { t } from '../copy'
+import { fmtOffset, type AutoTpslConfig } from '../data'
+
+/**
+ * profile-08 · Auto TP/SL Enabled — the live app's confirmation (auto_tpsl_success_bottom_sheet.dart) after a save with at
+ * least one leg on: a summary of each leg that's on (trigger, and the limit on LMT), then Got it.
+ */
+export function AutoTpslDoneSheet({ config, onClose }: { config: AutoTpslConfig; onClose?: () => void }) {
+  const id = useId()
+  const { tp, sl } = config
+  return (
+    <Sheet
+      labelledBy={id}
+      onClose={onClose}
+      header={<BottomSheetHeader size="lg" headingId={id} heading={t('autoTpsl.enabled')} icon={<Icon icon={msCheckCircle} />} />}
+      footer={
+        <ButtonGroup aria-label={t('autoTpsl.enabled')}>
+          <Button size="lg" fullWidth onClick={onClose}>{t('autoTpsl.gotIt')}</Button>
+        </ButtonGroup>
+      }
+    >
+      <Stack gap="08">
+        {tp.enabled && (
+          <KeyValueList variant="card">
+            <KeyValueRow label={t('autoTpsl.triggersTpAt')} value={fmtOffset(tp.triggerValue, tp.type, '+')} tone="up" />
+            {tp.execution === 'lmt' && tp.limitValue != null && (
+              <KeyValueRow label={t('autoTpsl.tpLimit')} value={fmtOffset(tp.limitValue, tp.type, '+')} tone="up" />
+            )}
+          </KeyValueList>
+        )}
+        {sl.enabled && (
+          <KeyValueList variant="card">
+            <KeyValueRow label={t('autoTpsl.triggersSlAt')} value={fmtOffset(sl.triggerValue, sl.type, '−')} tone="down" />
+            {sl.execution === 'lmt' && sl.limitValue != null && (
+              <KeyValueRow label={t('autoTpsl.slLimit')} value={fmtOffset(sl.limitValue, sl.type, '−')} tone="down" />
+            )}
+            {sl.trailingEnabled && sl.trailingValue != null && (
+              <KeyValueRow label={t('autoTpsl.trail')} value={fmtOffset(sl.trailingValue, sl.trailingType ?? 'points', '−').slice(1)} />
+            )}
+          </KeyValueList>
+        )}
+      </Stack>
+    </Sheet>
+  )
+}
+```
+
+### `src/flows/profile/sheets/AutoTpslSheet.module.css`
+
+```css
+/* Set Auto TP/SL (AutoTpslSheet.tsx): one card per leg, as the US order pad's TP/SL sheet (B). */
+
+/* No L3 Card gap or padding: the head and the collapsing body bring their own (with the gap, a closed card kept 8 under the head). */
+.card.card { --card-border: inset 0 0 0 1px var(--l3-border-light); padding: 0; gap: 0; }
+
+/* Head row: name (+ Mkt ⇄ LMT) and the Switch, a 48 tap row. The Switch's label lies over the row: closed, the whole row
+   (the name lets taps through); open, just the Switch end, so Mkt ⇄ LMT keeps its tap. */
+.head { position: relative; }
+.headText { position: relative; z-index: 1; }
+.head[data-off] .headText { pointer-events: none; }
+.switchArea { position: absolute; inset-block: 0; right: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: var(--l3-spacing-12); cursor: pointer; }
+.head[data-off] .switchArea { left: 0; }
+.head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--l3-spacing-08);
+  min-height: calc(var(--l3-size-24) + 2 * var(--l3-spacing-12)); padding: 0 var(--l3-spacing-12);
+}
+.name { font: var(--l3-text-label-14); color: var(--l3-content-primary); }
+/* Mkt ⇄ LMT reads as tappable (discover blue), as in the live app. L3 gap: Select has only primary and subtle. */
+.execution.execution { color: var(--l3-content-accent-discover-default); }
+
+.body { display: flex; flex-direction: column; gap: var(--l3-spacing-12); padding: var(--l3-spacing-08) var(--l3-spacing-12) var(--l3-spacing-12); }
+/* The trigger and limit rows sit together on the grey inner block (the live app's surface/secondary box). */
+.rows { border-radius: var(--l3-radius-12); background: var(--l3-surface-secondary); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: var(--l3-spacing-08); min-height: var(--l3-size-tap-target); padding: var(--l3-spacing-04) var(--l3-spacing-12); }
+.limitRow { border-top: 1px solid var(--l3-border-light); }
+.label { font: var(--l3-text-label-14); color: var(--l3-content-secondary); }
+
+/* On the grey block the Stepper's own grey pill disappears, so it's white there (the user's call, 24 Dec), with L3's
+   default ± buttons. L3 gap: no on-grey Stepper. */
+.rows .stepper.stepper[data-size] { background: var(--l3-surface-primary); }
+
+.est { margin: 0; font: var(--l3-text-description-12); color: var(--l3-content-secondary); }
+.up { font: var(--l3-text-label-12); color: var(--l3-content-accent-success-default); }
+.down { font: var(--l3-text-label-12); color: var(--l3-content-accent-error-default); }
+.error { margin: 0; font: var(--l3-text-label-12); color: var(--l3-content-accent-error-default); }
+
+/* Trailing stop loss: a hairline above (the live app's dashed line), the Checkbox row, the trail stepper once ticked. */
+.trail {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--l3-spacing-08);
+  border-top: 1px dashed var(--l3-border-light); padding-top: var(--l3-spacing-04);
+}
+.check { display: flex; align-items: center; gap: var(--l3-spacing-08); min-height: var(--l3-size-tap-target); font: var(--l3-text-label-14); color: var(--l3-content-primary); cursor: pointer; }
+
+/* Expand / collapse (the US TP/SL sheet's): the row track animates 0fr ⇄ 1fr, the inner box clips it. L3 gap: no
+   Collapse part. */
+.collapse { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--l3-motion-duration-medium) var(--l3-motion-easing-standard), opacity var(--l3-motion-duration-short) var(--l3-motion-easing-standard); }
+.collapse[data-open] { grid-template-rows: 1fr; opacity: 1; }
+.collapseInner { min-height: 0; overflow: hidden; }
+.fadeIn { animation: fadeIn var(--l3-motion-duration-medium) var(--l3-motion-easing-standard); }
+@keyframes fadeIn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .collapse, .fadeIn { transition: none; animation: none; } }
+
+/* ATR picker (AtrPicker): the Small Stepper's pill — same 104 width, 4 padding, radius 08, white on the grey block —
+   holding 1× · 2× · 3×. Each option is a Stepper button's size (20 tall, radius 04); the pick takes its discover-light
+   fill and blue. L3 gap: Stepper has no options variant. */
+.atr {
+  box-sizing: border-box; display: inline-flex; gap: var(--l3-spacing-04);
+  min-width: calc(var(--l3-size-96) + var(--l3-spacing-08)); padding: var(--l3-spacing-04);
+  border-radius: var(--l3-radius-08); background: var(--l3-surface-primary);
+}
+.atr[data-invalid] { box-shadow: inset 0 0 0 1px var(--l3-border-accent-error-default); }
+.atrOption {
+  position: relative; flex: 1; height: var(--l3-size-20); margin: 0; padding: 0 var(--l3-spacing-04); border: 0; border-radius: var(--l3-radius-04);
+  background: transparent; color: var(--l3-content-secondary); font: var(--l3-text-label-12); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--l3-motion-duration-short) var(--l3-motion-easing-standard), color var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
+}
+/* Tap area: the full tap target, as the Stepper's buttons. */
+.atrOption::before { content: ''; position: absolute; inset: 50% auto auto 50%; width: 100%; height: var(--l3-size-tap-target); transform: translate(-50%, -50%); }
+.atrOption[aria-checked='true'] { background: var(--l3-surface-accent-discover-light); color: var(--l3-content-accent-discover-default); }
+.atrOption:focus-visible { outline: var(--l3-spacing-02) solid var(--l3-border-dark); outline-offset: var(--l3-spacing-02); }
+
+/* The ⓘ after an ATR estimate: a 16 icon in the line, its tap area the full tap target. L3 gap: no inline info button. */
+.est { display: flex; align-items: center; gap: var(--l3-spacing-04); }
+.infoButton {
+  position: relative; display: inline-grid; place-items: center; margin: 0; padding: 0; border: 0; background: none;
+  color: var(--l3-content-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.infoButton::before { content: ''; position: absolute; inset: 50% auto auto 50%; width: var(--l3-size-tap-target); height: var(--l3-size-tap-target); transform: translate(-50%, -50%); }
+.infoButton:focus-visible { outline: var(--l3-spacing-02) solid var(--l3-border-dark); outline-offset: var(--l3-spacing-02); border-radius: var(--l3-radius-04); }
+
+/* "What is ATR?": body copy, the example on a grey block. */
+.info p { margin: 0; font: var(--l3-text-description-14); color: var(--l3-content-secondary); }
+.info .example { padding: var(--l3-spacing-12); border-radius: var(--l3-radius-12); background: var(--l3-surface-secondary); color: var(--l3-content-primary); }
+
+/* The trail stepper sits on the white card: no grey fill, a 1px border only (the user's call, 24 Dec). */
+.trail .stepper.stepper[data-size] { background: transparent; box-shadow: inset 0 0 0 1px var(--l3-border-light); }
+```
+
+### `src/flows/profile/sheets/AutoTpslSheet.tsx`
+
+```tsx
+import { useEffect, useId, useState } from 'react'
+import { BottomSheetHeader } from '@l3/components/BottomSheet'
+import { Button } from '@l3/components/Button'
+import { ButtonGroup } from '@l3/components/ButtonGroup'
+import { Card } from '@l3/components/Card'
+import { Checkbox } from '@l3/components/Checkbox'
+import { Icon } from '@l3/components/Icon'
+import { msInfo } from '@l3/icons/material'
+import { Select } from '@l3/components/Select'
+import { Stack } from '@l3/components/Stack'
+import { Stepper } from '@l3/components/Stepper'
+import { Switch } from '@l3/components/Switch'
+import { Sheet } from '../../../shared/ui/Sheet'
+import { t } from '../copy'
+import { fmtOffset, type AutoTpslConfig, type AutoTpslLeg, type TpslUnit } from '../data'
+import styles from './AutoTpslSheet.module.css'
+
+type Side = 'tp' | 'sl'
+
+/** Typed offsets keep up to 2 decimals; − / + move by 1 (the live app's stepper). */
+const STEP = { step: 1, min: 0, max: 999999, autoCorrect: false } as const
+/** ATR offsets are a pick of three multiples of the Average True Range (the user's call, 24 Dec). */
+const ATR_MULTIPLES = [1.5, 2.5, 3.5] as const
+const num = (unit: TpslUnit) => (v: number) => {
+  const text = Number.isInteger(v) ? String(v) : v.toFixed(2).replace(/0$/, '')
+  return unit === 'percentage' ? `${text}%` : unit === 'atr' ? `${text}x` : text
+}
+/** Points → Percentage → ATR → Points. */
+const NEXT_UNIT: Record<TpslUnit, TpslUnit> = { points: 'percentage', percentage: 'atr', atr: 'points' }
+const UNIT_KEY = { points: 'autoTpsl.points', percentage: 'autoTpsl.percentage', atr: 'autoTpsl.atr' } as const satisfies Record<TpslUnit, string>
+
+/** In offset terms the limit must sit at or beyond the trigger, on both legs (the live app's rule). */
+export const limitError = (leg: AutoTpslLeg) =>
+  leg.enabled && leg.execution === 'lmt' && (leg.limitValue ?? 0) > 0 && leg.triggerValue > 0 && (leg.limitValue ?? 0) < leg.triggerValue
+
+/** A leg that's on needs a trigger above 0, and on LMT a limit above 0 that isn't less than the trigger. */
+const legValid = (leg: AutoTpslLeg) =>
+  !leg.enabled || (leg.triggerValue > 0 && (leg.execution === 'mkt' || (leg.limitValue ?? 0) > 0) && !limitError(leg))
+
+/**
+ * profile-07 · Set Auto TP/SL — the live app's sheet (lib/features/auto_tpsl/…/set_auto_tpsl_bottom_sheet.dart) in L3.
+ * Default TP / SL offsets put on every new options order. Two cards, Auto TP and Auto SL, each with a Switch; on, a card
+ * shows Mkt ⇄ LMT, Trigger at (Points ⇄ Percentage) with a stepper, the Limit on LMT (not less than the trigger), and
+ * Est. Profit / Est. Loss in the chosen unit. Auto SL also has Trailing stop loss. Save stays off until every leg that's
+ * on is complete; turning both off and saving clears it. Nothing is kept until Save; a backdrop tap or drag cancels.
+ */
+export function AutoTpslSheet({ config, onSave, onClose }: { config: AutoTpslConfig; onSave: (config: AutoTpslConfig) => void; onClose?: () => void }) {
+  const id = useId()
+  const [draft, setDraft] = useState(config)
+  const [saving, setSaving] = useState(false)
+  // "What is ATR?" replaces the sheet's content in place (the same sheet, so the draft stays); Got it comes back.
+  const [atrInfo, setAtrInfo] = useState(false)
+  const set = (side: Side) => (leg: AutoTpslLeg) => setDraft((d) => ({ ...d, [side]: leg }))
+  const canSave = legValid(draft.tp) && legValid(draft.sl) && !saving
+
+  // Save: the live app writes the whole config to user preferences, showing "Saving…" until it's stored.
+  useEffect(() => {
+    if (!saving) return
+    const timer = window.setTimeout(() => onSave(draft), 700)
+    return () => window.clearTimeout(timer)
+  }, [saving, draft, onSave])
+
+  if (atrInfo) {
+    return (
+      <Sheet
+        labelledBy={`${id}-atr`}
+        onClose={() => setAtrInfo(false)}
+        header={<BottomSheetHeader headingId={`${id}-atr`} heading={t('autoTpsl.atrInfo.title')} onBack={() => setAtrInfo(false)} />}
+        footer={
+          <ButtonGroup aria-label={t('autoTpsl.atrInfo.title')}>
+            <Button size="lg" fullWidth onClick={() => setAtrInfo(false)}>{t('autoTpsl.gotIt')}</Button>
+          </ButtonGroup>
+        }
+      >
+        <Stack gap="12" className={styles.info}>
+          <p>{t('autoTpsl.atrInfo.what')}</p>
+          <p>{t('autoTpsl.atrInfo.why')}</p>
+          <p className={styles.example}>{t('autoTpsl.atrInfo.example')}</p>
+        </Stack>
+      </Sheet>
+    )
+  }
+
+  return (
+    <Sheet
+      labelledBy={id}
+      onClose={onClose}
+      header={<BottomSheetHeader headingId={id} heading={t('autoTpsl.title')} description={t('autoTpsl.description')} />}
+      footer={
+        <ButtonGroup aria-label={t('autoTpsl.title')}>
+          <Button size="lg" fullWidth disabled={!canSave && !saving} loading={saving} onClick={() => setSaving(true)}>
+            {saving ? t('autoTpsl.saving') : t('autoTpsl.save')}
+          </Button>
+        </ButtonGroup>
+      }
+    >
+      <Stack gap="16">
+        <Leg side="tp" leg={draft.tp} onChange={set('tp')} onAtrInfo={() => setAtrInfo(true)} />
+        <Leg side="sl" leg={draft.sl} onChange={set('sl')} onAtrInfo={() => setAtrInfo(true)} />
+      </Stack>
+    </Sheet>
+  )
+}
+
+/** One leg card: the name (+ Mkt ⇄ LMT once on) and the Switch, then the trigger, the limit, Est. and (SL) trailing. */
+function Leg({ side, leg, onChange, onAtrInfo }: { side: Side; leg: AutoTpslLeg; onChange: (leg: AutoTpslLeg) => void; onAtrInfo: () => void }) {
+  const name = t(side === 'tp' ? 'autoTpsl.tp' : 'autoTpsl.sl')
+  const lmt = leg.execution === 'lmt'
+  const unitName = t(UNIT_KEY[leg.type])
+  const atr = leg.type === 'atr'
+  // ATR always has one multiple picked: a value that isn't one of them (nothing set yet, or an older config) becomes the
+  // first (1.5x), so the pill never shows with nothing selected.
+  const offAtr = (v: number | undefined) => !(ATR_MULTIPLES as readonly number[]).includes(v ?? NaN)
+  useEffect(() => {
+    if (!atr) return
+    const fixTrigger = offAtr(leg.triggerValue)
+    const fixLimit = lmt && offAtr(leg.limitValue)
+    if (fixTrigger || fixLimit) onChange({ ...leg, triggerValue: fixTrigger ? ATR_MULTIPLES[0] : leg.triggerValue, limitValue: fixLimit ? ATR_MULTIPLES[0] : leg.limitValue })
+  })
+  const error = limitError(leg)
+  // The level the exit rests at: the limit on LMT, the trigger on Mkt.
+  const target = lmt ? (leg.limitValue ?? 0) : leg.triggerValue
+  // Switching the unit starts that unit from 0 (offsets don't convert without a price); ATR from 1×.
+  const switchUnit = () => {
+    const type = NEXT_UNIT[leg.type]
+    const start = type === 'atr' ? ATR_MULTIPLES[0] : 0 // ATR always has a pick: the first to start
+    onChange({ ...leg, type, triggerValue: start, limitValue: lmt ? start : undefined })
+  }
+
+  return (
+    <Card surface="primary" className={styles.card} aria-label={name}>
+      {/* Closed, the whole card (= the head) is the Switch's label: a tap anywhere turns the leg on (the user's call, 24 Dec).
+          Open, only the Switch toggles, so Mkt ⇄ LMT keeps its own tap. */}
+      <div className={styles.head} data-off={!leg.enabled || undefined}>
+        <Stack direction="horizontal" align="center" gap="08" className={styles.headText}>
+          <span className={styles.name}>{name}</span>
+          {leg.enabled && (
+            <Select
+              size="sm"
+              icon="swap"
+              className={styles.execution}
+              onClick={() => onChange({ ...leg, execution: lmt ? 'mkt' : 'lmt', limitValue: lmt ? undefined : atr ? ATR_MULTIPLES[0] : 0 })}
+              aria-label={t('autoTpsl.executionSwitch', { leg: name, execution: t(lmt ? 'autoTpsl.lmt' : 'autoTpsl.mkt') })}
+            >
+              {t(lmt ? 'autoTpsl.lmt' : 'autoTpsl.mkt')}
+            </Select>
+          )}
+        </Stack>
+        <label className={styles.switchArea}>
+          <Switch size="sm" checked={leg.enabled} onChange={() => onChange({ ...leg, enabled: !leg.enabled })} aria-label={name} />
+        </label>
+      </div>
+
+      {/* The body opens and closes with the Switch: the row track animates 0fr ⇄ 1fr (the US TP/SL sheet's collapse). */}
+      <div className={styles.collapse} data-open={leg.enabled || undefined} inert={!leg.enabled}>
+        <div className={styles.collapseInner}>
+        <div className={styles.body}>
+          <div className={styles.rows}>
+            <div className={styles.row}>
+              <Stack direction="horizontal" align="center" gap="08">
+                <span className={styles.label}>{t('autoTpsl.triggerAt')}</span>
+                <Select size="sm" icon="swap" subtle onClick={switchUnit} aria-label={t('autoTpsl.unitSwitch', { leg: name, unit: unitName })}>
+                  {unitName}
+                </Select>
+              </Stack>
+              {atr ? (
+                <AtrPicker label={`${name} ${t('autoTpsl.triggerAt').toLowerCase()}`} value={leg.triggerValue} invalid={error} onChange={(v) => onChange({ ...leg, triggerValue: v })} />
+              ) : (
+              <Stepper
+                size="sm"
+                label={`${name} ${t('autoTpsl.triggerAt').toLowerCase()}`}
+                value={leg.triggerValue}
+                format={num(leg.type)}
+                invalid={error}
+                onChange={(v) => onChange({ ...leg, triggerValue: v })}
+                className={styles.stepper}
+                {...STEP}
+              />
+              )}
+            </div>
+            {/* Limit opens and closes with Mkt ⇄ LMT (the same collapse). */}
+            <div className={styles.collapse} data-open={lmt || undefined} inert={!lmt}>
+              <div className={styles.collapseInner}>
+              <div className={`${styles.row} ${styles.limitRow}`}>
+                <span className={styles.label}>{t('autoTpsl.limit')}</span>
+                {atr ? (
+                  <AtrPicker label={`${name} ${t('autoTpsl.limit').toLowerCase()}`} value={leg.limitValue ?? ATR_MULTIPLES[0]} invalid={error} onChange={(v) => onChange({ ...leg, limitValue: v })} />
+                ) : (
+                <Stepper
+                  size="sm"
+                  label={`${name} ${t('autoTpsl.limit').toLowerCase()}`}
+                  value={leg.limitValue ?? 0}
+                  format={num(leg.type)}
+                  invalid={error}
+                  onChange={(v) => onChange({ ...leg, limitValue: v })}
+                  className={styles.stepper}
+                  {...STEP}
+                />
+                )}
+              </div>
+              </div>
+            </div>
+          </div>
+
+          {error ? (
+            <p className={styles.error} role="alert">{t('autoTpsl.limitError')}</p>
+          ) : (
+            <p className={styles.est}>
+              {t(side === 'tp' ? 'autoTpsl.estProfit' : 'autoTpsl.estLoss')}{' '}
+              <span className={side === 'tp' ? styles.up : styles.down}>{fmtOffset(target, leg.type, side === 'tp' ? '+' : '−')}</span>
+              {/* ATR: an ⓘ after the value opens "What is ATR?". */}
+              {atr && (
+                <button type="button" className={styles.infoButton} onClick={onAtrInfo} aria-label={t('autoTpsl.atrInfo.title')} aria-haspopup="dialog">
+                  <Icon icon={msInfo} size={16} />
+                </button>
+              )}
+            </p>
+          )}
+
+          {/* Trailing stop loss: the SL leg only (product decision: no trailing on TP). */}
+          {side === 'sl' && (
+            <div className={styles.trail}>
+              <label className={styles.check}>
+                <Checkbox checked={!!leg.trailingEnabled} onChange={() => onChange({ ...leg, trailingEnabled: !leg.trailingEnabled, trailingValue: leg.trailingValue ?? 1 })} />
+                {t('autoTpsl.trailing')}
+              </label>
+              {leg.trailingEnabled && (
+                <Stepper
+                  key="trail"
+                  size="sm"
+                  label={t('autoTpsl.trailBy')}
+                  value={leg.trailingValue ?? 1}
+                  format={num(leg.trailingType ?? 'points')}
+                  onChange={(v) => onChange({ ...leg, trailingValue: v })}
+                  className={`${styles.stepper} ${styles.fadeIn}`}
+                  step={0.5}
+                  min={0.5}
+                  max={100}
+                />
+              )}
+            </div>
+          )}
+        </div>
+        </div>
+      </div>
+    </Card>
+  )
+}
+
+/**
+ * ATR: three multiples, 1.5x · 2.5x · 3.5x, picked in a Small Stepper's pill (the user's call, 24 Dec: "a variant of the
+ * stepper", no − / + or number). A radio group: the pick wears the Stepper button's discover-light fill.
+ * L3 gap: Stepper has no options variant.
+ */
+function AtrPicker({ label, value, invalid, onChange }: { label: string; value: number; invalid?: boolean; onChange: (value: number) => void }) {
+  return (
+    <div role="radiogroup" aria-label={label} className={styles.atr} data-invalid={invalid || undefined}>
+      {ATR_MULTIPLES.map((m) => (
+        <button key={m} type="button" role="radio" aria-checked={value === m} className={styles.atrOption} onClick={() => onChange(m)}>
+          {m}x
+        </button>
+      ))}
+    </div>
   )
 }
 ```
