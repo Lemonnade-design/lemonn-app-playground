@@ -387,7 +387,7 @@
       "id": "fno-130",
       "name": "Day-1 recap · stories",
       "figma": "",
-      "note": "Default V4 · Recovery voucher (the user, 23 Dec): one screen like a gift card, loss-makers only — a green hero (“We’ve matched your ₹640 loss”), the voucher handed over at a tilt (confetti, Just received, count-up), How it works (no brokerage on 32 orders · 90 days · credit, not cash), Claim in the dock → ADDED stamp → Done. V3 · Loss recovery stories: empathy (“Today was a hard day.”) → the brokerage credit (waits for Claim, then moves on) → tools top traders use to cap losses (DASH daily trade limit, Auto TP/SL, P&L Protect: switches + Change). Settings → Day-1 recap → Version keeps V2 / V1, described next. End of a new trader’s first F&O day, as stories (the user, 23 Dec). Story 1 · Your day 1 (everyone): “You’re an F&O trader now.”, orders · first order · time in the market, then the day’s result in neutral ink split into price move and charges. It moves on after 6 s when a story 2 follows; its button teases what is next. Story 2, by cohort (settings → Day-1 recap → Cohort): 2 / 3 the brokerage credit on lime (₹640 = the loss, or ₹2,000 at the cap), Claim → “Added to your account” stamp, no timer; 1b / 1c “You’re set for the next session” (money left vs 1 lot); 1b / 1c near ₹0 the 3-min lesson, played in place; 1a story 1 only. Tap right / left, hold to pause, ✕ closes. The last story has the next-session line, the withdrawals line and Withdraw · Continue at equal size. Withdraw → INR Withdraw (us-stocks-112); Continue / ✕ → F&O home. Always L3 dark. Never red / green P&L, countdowns, streaks or “come back tomorrow”.",
+      "note": "V4 · Recovery voucher is final (the user, 24 Dec): one screen, loss-makers only. A green hero (“We’ve recovered your ₹650 loss”), the gift card (Limited offer, 25% brokerage off), How it works (applied automatically on every order · valid up to 90 days), Claim in the dock. Cohorts: credit = loss, rounded up (₹618 → ₹650), ₹2,000 cap (opens with “A tough first day”). V1, V2, V3 and V5 are archived.",
       "goesTo": [],
       "figmaUrl": ""
     },
@@ -1122,6 +1122,8 @@
     "src/flows/fno/recap/Day1Stories.tsx",
     "src/flows/fno/recap/Day1StoriesV2.module.css",
     "src/flows/fno/recap/Day1StoriesV2.tsx",
+    "src/flows/fno/recap/RecoverySheet.module.css",
+    "src/flows/fno/recap/RecoverySheet.tsx",
     "src/flows/fno/recap/RecoveryVoucher.module.css",
     "src/flows/fno/recap/RecoveryVoucher.tsx",
     "src/flows/fno/recap/data.ts",
