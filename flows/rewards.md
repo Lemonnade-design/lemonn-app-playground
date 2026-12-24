@@ -313,7 +313,7 @@ For a user who returns after 1 to 6 months. After the PIN, Home shows for 0.9 s,
 - **Offer** (`returnOffer`): ₹1,000 free brokerage, used as 25% off brokerage on every order for a month (sample end date).
 - **What's new** (`whatsNew`): signals (fno-39), trade protect (nudges-12), one-line P&L (fno-35), shown as still pictures of
   the real screens (`ScreenShot`). The carousel moves every 4 s, pauses while held, and stops once the user picks a slide.
-- **Settings:** Welcome back (`backVersion`; **final: `v14`**, 23 Dec; the other versions are archived, back with Show archived versions or a link's `o=`; the filter calls `v11` V1, `v12` V2, `v13` Brokerage credit RTUX, `v14` RTUX · Story cards and `v1`–`v10` Earlier 1–10), Coupon (`backCoupon`, 24 Dec: `amount` "₹1,000" · **`month`, the default**: "Free brokerage for next / 1 Month / Free brokerage is valid up to ₹2,000" (`returnOffer.monthLimit`) at 14, tag "Exclusive" with 8 at its sides, its ₹ icon's circle 16; Claim now says the same), Replay welcome back (`backReplay`).
+- **Settings:** Welcome back (`backVersion`; **final: `v14`**, 23 Dec; the other versions are archived, back with Show archived versions or a link's `o=`; the filter calls `v11` V1, `v12` V2, `v13` Brokerage credit RTUX, `v14` RTUX · Story cards and `v1`–`v10` Earlier 1–10), Coupon (`backCoupon`, 24 Dec: `amount` "₹1,000", archived the same day: only by a link's `o=` · **`month`, the default**: "Free brokerage for next / 1 Month / Free Brokerage valid for next 100 orders" (`returnOffer.monthOrders`) at 14, tag "Exclusive" with 8 at its sides, its ₹ icon's circle 16; Claim now says the same · `plan` the brokerage credits card of the KYC plan (rewards-01 / 06), flat, 180 high (Figma 184): ₹7.5 for ₹20 per order), Replay welcome back (`backReplay`).
 - **Link:** `?exact&present=rewards.backReplay#/rewards-07` (the final version, with Restart and Dark mode beside it); `?exact&present=rewards.backCoupon#/rewards-07` adds the Coupon filter
 
 | Version | Idea |
@@ -3189,6 +3189,34 @@ H9��[l�顨�4������p
 <stop offset="1" stop-color="#A9DD7C" style="stop-color:#A9DD7C;stop-color:color(display-p3 0.6627 0.8667 0.4863);stop-opacity:1;"/>
 </linearGradient>
 <path id="stroke0_0_35" d="M323.65 21.9C333.729 21.9 341.9 30.0708 341.9 40.15V109.541C335.404 112.352 330.9 118.481 330.9 125.589C330.9 132.698 335.404 138.826 341.9 141.637V159.65C341.9 169.729 333.729 177.9 323.65 177.9H40.15C30.0708 177.9 21.9 169.729 21.9 159.65V141.509C28.2398 138.643 32.6108 132.592 32.6109 125.589C32.6109 118.587 28.2401 112.534 21.9 109.668V40.15C21.9 30.0708 30.0708 21.9 40.15 21.9H323.65Z"/>
+</defs>
+</svg>
+```
+
+### `src/flows/rewards/assets/back/ticket-plan-shape.svg`
+
+```tsx
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180" preserveAspectRatio="none"><path transform="translate(-21.9 -21.9)" d="M323.65 21.9C333.729 21.9 341.9 30.0708 341.9 40.15V109.541C335.404 112.352 330.9 118.481 330.9 125.589C330.9 132.698 335.404 138.826 341.9 141.637V183.65C341.9 193.729 333.729 201.9 323.65 201.9H40.15C30.0708 201.9 21.9 193.729 21.9 183.65V141.509C28.2398 138.643 32.6108 132.592 32.6109 125.589C32.6109 118.587 28.2401 112.534 21.9 109.668V40.15C21.9 30.0708 30.0708 21.9 40.15 21.9H323.65Z" fill="#000"/></svg>
+```
+
+### `src/flows/rewards/assets/back/ticket-plan.svg`
+
+```tsx
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="363.8" height="223.8" viewBox="0 0 363.8 223.8" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Subtract">
+<use xlink:href="#stroke0_0_201" fill="#D9D9D9" style="fill:#D9D9D9;fill:color(display-p3 0.8510 0.8510 0.8510);fill-opacity:1;"/>
+<use xlink:href="#stroke0_0_201" fill="url(#paint0_linear_0_201)"/>
+<mask id="stroke1_0_201" fill="white">
+<use xlink:href="#stroke0_0_201"/>
+</mask>
+<path d="M323.65 21.9C333.729 21.9 341.9 30.0708 341.9 40.15V109.541C335.404 112.352 330.9 118.481 330.9 125.589C330.9 132.698 335.404 138.826 341.9 141.637V183.65C341.9 193.729 333.729 201.9 323.65 201.9H40.15C30.0708 201.9 21.9 193.729 21.9 183.65V141.509C28.2398 138.643 32.6108 132.592 32.6109 125.589C32.6109 118.587 28.2401 112.534 21.9 109.668V40.15C21.9 30.0708 30.0708 21.9 40.15 21.9H323.65Z" stroke-width="2" stroke="#BDE931" style="stroke:#BDE931;stroke:color(display-p3 0.7412 0.9137 0.1922);stroke-opacity:1;" mask="url(#stroke1_0_201)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_201" x1="181.9" y1="21.8999" x2="190.539" y2="205.359" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" style="stop-color:white;stop-opacity:1;"/>
+<stop offset="1" stop-color="#A9DD7C" style="stop-color:#A9DD7C;stop-color:color(display-p3 0.6627 0.8667 0.4863);stop-opacity:1;"/>
+</linearGradient>
+<path id="stroke0_0_201" d="M323.65 21.9C333.729 21.9 341.9 30.0708 341.9 40.15V109.541C335.404 112.352 330.9 118.481 330.9 125.589C330.9 132.698 335.404 138.826 341.9 141.637V183.65C341.9 193.729 333.729 201.9 323.65 201.9H40.15C30.0708 201.9 21.9 193.729 21.9 183.65V141.509C28.2398 138.643 32.6108 132.592 32.6109 125.589C32.6109 118.587 28.2401 112.534 21.9 109.668V40.15C21.9 30.0708 30.0708 21.9 40.15 21.9H323.65Z"/>
 </defs>
 </svg>
 ```
@@ -6369,8 +6397,10 @@ export function RestartPill({ onRestart }: { onRestart: () => void }) {
   "back.month.label": "Free brokerage for next",
   "back.month.tag": "Exclusive",
   "back.month.figure": "1 Month",
-  "back.month.upTo": "Free brokerage is valid up to {amount}",
+  "back.month.valid": "Free Brokerage valid for next",
+  "back.month.orders": "{orders} orders",
   "back.month.claimed": "Your free brokerage for 1 month is active",
+  "back.plan.claimed": "Your brokerage credits are active",
   "back.since.signals.title": "Trade ideas, found for you",
   "back.since.signals.point.1": "Auto TP/SL on every trade",
   "back.since.signals.point.2": "Live analysis",
@@ -6630,7 +6660,7 @@ export const useRewardBalances = () => balancesFor(useInrJourney())
 
 /** Welcome back (22 Dec): the offer for a user who returns after a month or more. ₹1,000 of brokerage, used up as 25% off
  *  each order's brokerage, for one month. It's on the account already: nothing to claim. Dates are samples. */
-export const returnOffer = { name: 'Anshul', fullName: 'Anshul Bhatia', amount: 1000, monthLimit: 2000, share: 25, till: '21 Jan', days: 30 }
+export const returnOffer = { name: 'Anshul', fullName: 'Anshul Bhatia', amount: 1000, monthOrders: 100, share: 25, till: '21 Jan', days: 30 }
 
 /** What's new since they left. Each one is a real screen of the app (shared/screenShot), so the pictures stay current.
  *  `card`: where the part worth seeing starts (from the shot's top, on a 360-wide screen). `top`: the same, for a
@@ -6708,9 +6738,10 @@ function WelcomePage({ go, alone = false }: { go: Go; alone?: boolean }) {
 
 const BACK = { id: 'backVersion', default: 'v14' } // final (the user, 23 Dec); the others are archived
 const BACK_COUPON = { id: 'backCoupon', default: 'month' } // the user, 24 Dec
+// '₹1,000 free brokerage' (amount) archived 24 Dec (the user): still in the code, a link's o=rewards.backCoupon:amount opens it.
 const BACK_COUPONS = [
   { value: 'month', label: 'Free for 1 month', short: '1M' },
-  { value: 'amount', label: '₹1,000 free brokerage', short: '₹1,000' },
+  { value: 'plan', label: 'Brokerage credits', short: 'KYC' },
 ]
 const BACK_REPLAY = { id: 'backReplay', default: '0' }
 // The three in play first; the values stay as they were, so older links still open the same page.
@@ -6756,7 +6787,7 @@ export const rewards: Flow = {
     // 22 Dec: thirteen ways to welcome back a user who returns after a month or more: the offer, and what's new since.
     { id: BACK.id, label: 'Welcome back', group: 'Welcome back', archived: true, values: BACK_VERSIONS, picker: 'dropdown', default: BACK.default, floatOn: ['rewards-07'],
       quickSwitch: { on: ['rewards-07'], values: BACK_VERSIONS, spot: { side: 'right', y: 0.835 } } },
-    // 24 Dec: the RTUX coupon leads with the amount, or with the time (up to a limit).
+    // 24 Dec: the RTUX coupon leads with the amount, or with the time; or it's the KYC plan's brokerage credits card.
     { id: BACK_COUPON.id, label: 'Coupon', group: 'Welcome back', values: BACK_COUPONS, default: BACK_COUPON.default, floatOn: ['rewards-07'],
       quickSwitch: { on: ['rewards-07'], values: BACK_COUPONS, spot: { side: 'right', y: 0.835 } } },
     { id: REPLAY.id, label: 'Replay welcome', group: 'Welcome reward', picker: 'replay', values: [], default: REPLAY.default, floatOn: ['rewards-01', 'rewards-06'],
@@ -15302,9 +15333,9 @@ div:has(+ div > [data-push-over][data-enter='rise'][data-open]) {
   white-space: nowrap;
 }
 
-.ticket:has(.upTo) .ticketTag.ticketTag { --tag-padding-inline: var(--l3-spacing-04); } /* 8 either side of the text with the label's own 4 (L3: 6; the user, 24 Dec) */
-.creditsUse.upTo { margin-top: calc(-1 * var(--l3-spacing-02)); font: var(--l3-text-label-14); } /* the taller icon keeps the line where it was */
-.upTo img { width: var(--l3-icon-size-20); height: var(--l3-icon-size-20); } /* the 1 month coupon: its circle reads as 16, the art has a margin (the user, 24 Dec) */
+.ticket:has(.monthLine) .ticketTag.ticketTag { --tag-padding-inline: var(--l3-spacing-04); } /* 8 either side of the text with the label's own 4 (L3: 6; the user, 24 Dec) */
+.creditsUse.monthLine { margin-top: calc(-1 * var(--l3-spacing-02)); font: var(--l3-text-label-14); font-size: min(var(--l3-spacing-14), 3.7cqi); /* a little smaller where the line would pass the dashes (360 wide) */ } /* the taller icon keeps the line where it was */
+.monthLine img { width: var(--l3-icon-size-20); height: var(--l3-icon-size-20); } /* the 1 month coupon: its circle reads as 16, the art has a margin (the user, 24 Dec) */
 .creditsUse strong { font-weight: var(--l3-font-weight-750); }
 
 .changed {
@@ -15481,6 +15512,36 @@ div:has(+ div > [data-push-over][data-enter='rise'][data-open]) {
 .push[data-version='v13'] .dots { padding-top: 0; }
 .push[data-version='v13'] .dot[aria-current] { width: var(--l3-size-24); }
 
+/* The KYC plan's brokerage credits card (Figma 575): places in Figma pixels of its 320 x 184 box, --c each. */
+.ticket.plan { --c: calc((100cqi - 2 * var(--l3-spacing-20)) / 320); aspect-ratio: 320 / 180; /* Figma's 184, 4 less under the last line */ }
+.plan > :is(.planLabel, .planTag, .planPrice, .planRows) { position: absolute; margin: 0; }
+.plan .ticketArt { inset: -12.17% -6.84%; height: 124.33%; }
+.push[data-version] .plan .ticketDash { top: calc(103.6 * var(--c)); }
+.push[data-version='v13'] .page:has(.plan) .changed { margin-top: var(--l3-spacing-20); padding-top: var(--l3-spacing-20); } /* the taller card: the page still fits 392 x 872 */
+.planLabel { top: calc(20 * var(--c)); left: calc(20 * var(--c)); font: var(--l3-text-label-12); font-size: calc(12 * var(--c)); line-height: calc(16 * var(--c)); opacity: 0.8; }
+.plan .planTag.planTag {
+  --tag-height: calc(18.25 * var(--c));
+  --tag-padding-inline: calc(1.825 * var(--c));
+  --tag-label-padding: calc(3.65 * var(--c));
+  top: calc(18 * var(--c));
+  right: calc(20 * var(--c));
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-base-hue-brand-lemonn-800);
+  color: var(--l3-static-white);
+  font-size: calc(9.125 * var(--c));
+  line-height: calc(10.95 * var(--c));
+}
+.planPrice { top: calc(44 * var(--c)); left: calc(20 * var(--c)); font: var(--l3-text-heading-36); font-size: calc(40 * var(--c)); line-height: calc(48 * var(--c)); }
+.planPrice s { position: absolute; top: calc(18 * var(--c)); left: calc(89 * var(--c)); font: var(--l3-text-heading-20); font-size: calc(20 * var(--c)); line-height: calc(26 * var(--c)); text-decoration: none; opacity: 0.8; }
+.planPrice s img { position: absolute; top: 50%; left: 0; width: calc(43 * var(--c)); max-width: none; rotate: -14deg; }
+.push[data-playing] .planPrice s img { animation: strikeOn 350ms 900ms var(--l3-motion-easing-standard) backwards; }
+@keyframes strikeOn { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.planRows { top: calc(120 * var(--c)); left: calc(20 * var(--c)); right: calc(20 * var(--c)); display: grid; gap: calc(8 * var(--c)); }
+.planRows p { display: flex; align-items: center; gap: calc(4 * var(--c)); min-height: calc(20 * var(--c)); margin: 0; font: var(--l3-text-label-12); font-size: calc(12 * var(--c)); line-height: calc(16 * var(--c)); white-space: nowrap; }
+.planRows img { flex: none; width: calc(16 * var(--c)); height: calc(16 * var(--c)); }
+:is(.planRows, .monthLine) b { font-weight: var(--l3-font-weight-750); }
+.planRows strong { margin-left: auto; font: var(--l3-text-heading-14); font-size: calc(14 * var(--c)); line-height: calc(20 * var(--c)); }
+
 /* ---- Claim now: the coupon in the middle with a tick (as on the brokerage plan, Figma 4375:27030) ---- */
 .claimed { position: absolute; z-index: 3; inset: 0; container-type: inline-size; color: var(--l3-content-primary); }
 .claimed::before { content: ''; position: absolute; inset: 0; background: var(--l3-surface-default); animation: claimedOn 450ms ease-out backwards; }
@@ -15510,6 +15571,8 @@ div:has(+ div > [data-push-over][data-enter='rise'][data-open]) {
 .root[data-enter='rise'] .claimedStar + .claimedStar { animation-delay: 1300ms; }
 
 .claimedText { position: absolute; top: calc(38% + 88px); left: var(--l3-spacing-16); right: var(--l3-spacing-16); text-align: center; }
+.claimedCoupon:has(.plan) { margin-top: calc(-28.125cqi + 11.25px); } /* half of the taller KYC card */
+.claimedCoupon:has(.plan) + .claimedText { top: calc(38% + 96px); }
 .claimedText :is(h1, p) { margin: 0; }
 .claimedText h1 { font: var(--l3-text-heading-20); animation: splashRise 500ms 500ms var(--soft) backwards; }
 .claimedText p { margin-top: var(--l3-spacing-12); color: var(--l3-content-secondary); font: var(--l3-text-label-14); animation: splashRise 500ms 600ms var(--soft) backwards; }
@@ -15577,6 +15640,7 @@ div:has(+ div > [data-push-over][data-enter='rise'][data-open]) {
   .splash[data-shown] .splashText > * { animation: none; opacity: 1; }
   .splashDot { animation: none; }
   .stays .ticket { scale: none; }
+  .push[data-playing] .planPrice s img { animation: none; }
   .push, .track, .storyPic, .deckCard, .row, .rowOpen, .dot, .topTrack, .changedTrack { transition: none; }
   .push[data-playing] *, .blurIn .blurWord > span, .blurOut .blurWord > span { animation-duration: 1ms !important; animation-delay: 0ms !important; }
 }
@@ -15609,7 +15673,7 @@ import { usePreview } from '../../../shared/prototype'
 import { Screen } from '../../../shared/ui/Screen'
 import { user } from '../../../shared/data/user'
 import { t } from '../copy'
-import { offerCards, returnOffer, whatChanged, whatsNew, type ChangedId, type WhatsNew } from '../data'
+import { BROKERAGE, creditPlan, finalPay, finalPlan, offerCards, returnOffer, whatChanged, whatsNew, type ChangedId, type WhatsNew } from '../data'
 import chainIcon from '../assets/back/icon-chain.svg'
 import fireIcon from '../assets/back/icon-fire.svg'
 import investIcon from '../assets/back/icon-invest.svg'
@@ -15628,6 +15692,10 @@ import sinceGlowB from '../assets/since/glow-b.svg'
 import sheetGlow from '../assets/since/glow-sheet.svg'
 import planDash from '../assets/final/dash.svg'
 import rupeeIcon from '../assets/final/icon-rupee.svg'
+import planPercent from '../assets/final/icon-percent.svg'
+import planStrike from '../assets/final/strike.svg'
+import planTicket from '../assets/back/ticket-plan.svg'
+import planTicketShape from '../assets/back/ticket-plan-shape.svg'
 import percentIcon from '../assets/final/icon-percent.svg'
 import ticketArt from '../assets/final/ticket-savings.svg'
 import ticketDash from '../assets/mine/ticket-dash.svg'
@@ -15663,8 +15731,9 @@ const PUSH_MS = 400
 const RISE_MS = 700
 /** How long "Welcome back" stays before the offer page moves in (a tap moves on at once). */
 const SPLASH_MS = 5300
-/** What the RTUX coupon leads with: the amount (₹1,000 credits) or the time (free for 1 month, up to ₹2,000). */
-export type CouponLead = 'amount' | 'month'
+/** What the RTUX coupon leads with: the amount (₹1,000 credits) or the time (free for 1 month, on 100 orders);
+ *  `plan` is the brokerage credits card of the KYC plan (rewards-01 / 06). */
+export type CouponLead = 'amount' | 'month' | 'plan'
 const CouponSays = createContext<CouponLead>('amount')
 
 let lastVersion: BackVersion | null = null
@@ -16092,7 +16161,9 @@ function SinceYouLeft({ playing }: BodyProps) {
 /** The green coupon: ₹1,000 free brokerage credits, for the next 30 days. `live`: as the brokerage credits card
  *  (rewards-01), confetti bursts from behind it as it lands, and light glides across its face. */
 function OfferCoupon({ live = false }: { live?: boolean }) {
-  const month = useContext(CouponSays) === 'month' // the month leads, the amount is the limit (the user, 24 Dec)
+  const lead = useContext(CouponSays)
+  const month = lead === 'month' // the month leads, the orders are the limit (the user, 24 Dec)
+  if (lead === 'plan') return <PlanCoupon live={live} />
   return (
     <div className={styles.ticket} {...(live && followShine)}>
       <img className={styles.ticketArt} src={flatTicket} alt="" aria-hidden="true" />
@@ -16101,7 +16172,29 @@ function OfferCoupon({ live = false }: { live?: boolean }) {
       <Tag size="md" className={styles.ticketTag}>{month ? t('back.month.tag') : t('back.since.days', { days: returnOffer.days })}</Tag>
       <p className={styles.credits}><strong>{month ? t('back.month.figure') : amount}</strong></p>
       <img className={styles.ticketDash} src={planDash} alt="" aria-hidden="true" />
-      <p className={`${styles.creditsUse} ${month ? styles.upTo : ''}`}><img src={rupeeIcon} alt="" aria-hidden="true" /><span>{month ? t('back.month.upTo', { amount: formatInr(returnOffer.monthLimit, { decimals: 0 }) }) : t('back.since.use', { share: returnOffer.share })}</span></p>
+      <p className={`${styles.creditsUse} ${month ? styles.monthLine : ''}`}><img src={rupeeIcon} alt="" aria-hidden="true" /><span>{month ? <>{t('back.month.valid')} <b>{t('back.month.orders', { orders: returnOffer.monthOrders })}</b></> : t('back.since.use', { share: returnOffer.share })}</span></p>
+      {live && <Confetti />}
+    </div>
+  )
+}
+
+/** The brokerage credits card of the KYC plan (rewards-01 / 06, Figma 575), flat like the page's other coupons: the same
+ *  art, words, figures and places, in Figma pixels of its 320 × 184 box, 4 less at the
+ *  bottom (the user, 24 Dec). */
+const inr = (n: number) => formatInr(n, { decimals: Number.isInteger(n) ? 0 : 1 })
+function PlanCoupon({ live }: { live: boolean }) {
+  return (
+    <div className={`${styles.ticket} ${styles.plan}`} {...(live && followShine)}>
+      <img className={styles.ticketArt} src={planTicket} alt="" aria-hidden="true" />
+      {live && <TicketLight shape={planTicketShape} />}
+      <span className={styles.planLabel}>{t('mine.perOrderLabel')}</span>
+      <Tag size="sm" className={styles.planTag}>{t('mine.validTag', { date: creditPlan.validTillShort })}</Tag>
+      <p className={styles.planPrice}><strong>{inr(finalPay(false))}</strong><s>{inr(BROKERAGE.others)}<img src={planStrike} alt="" aria-hidden="true" /></s></p>
+      <img className={styles.ticketDash} src={planDash} alt="" aria-hidden="true" />
+      <div className={styles.planRows}>
+        <p><img src={rupeeIcon} alt="" aria-hidden="true" /><span>{t('mine.fin.lemonn')}</span><strong>{inr(finalPlan.perOrder)}</strong></p>
+        <p><img src={planPercent} alt="" aria-hidden="true" /><span><b>{t('mine.fin.extra', { share: finalPlan.extraShare * 100 })}</b> {t('mine.fin.extraOn', { orders: finalPlan.extraOrders })}</span><strong>-{inr(finalPlan.perOrder * finalPlan.extraShare)}</strong></p>
+      </div>
       {live && <Confetti />}
     </div>
   )
@@ -16115,7 +16208,7 @@ const REDIRECT_FROM_MS = 1100
 const REDIRECT_MS = 4000
 const COUPON_SCALE = 226 / 320 // Figma's shrunk coupon
 function Claimed({ onStart }: { onStart: () => void }) {
-  const month = useContext(CouponSays) === 'month'
+  const lead = useContext(CouponSays)
   const box = useRef<HTMLDivElement>(null)
   const [progress, setProgress] = useState(0)
   useLayoutEffect(() => {
@@ -16155,7 +16248,7 @@ function Claimed({ onStart }: { onStart: () => void }) {
       <div className={styles.claimedText}>
         <div role="status">
           <h1>{t('back.claimed.title')}</h1>
-          <p>{month ? t('back.month.claimed') : t('back.claimed.body', { amount })}</p>
+          <p>{lead === 'month' ? t('back.month.claimed') : lead === 'plan' ? t('back.plan.claimed') : t('back.claimed.body', { amount })}</p>
         </div>
         <div className={styles.claimedNext}>
           <Button size="lg" fullWidth onClick={onStart}>{t('back.claimed.next')}</Button>
