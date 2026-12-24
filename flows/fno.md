@@ -1037,12 +1037,18 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
     the bg coin falling animation"; no ✕ since 24 Dec — the user: "remove the cross"; Claim is the way on): "A tough first day" · "We've recovered your ₹640 loss" (3: "We've recovered ₹2,000 of your ₹3,240 loss"; "matched" until 23 Dec — FLAG: the PM's handover rules out loss-back framing, check with the PM) ·
     "As brokerage credit for your next trades." (one line). Then the voucher (`CreditVoucher look="gift"`), handed
     over straight (no tilt since 23 Dec), as a **gift card** (the user, 23 Dec: "improve the design of this coupon-type card"): a
-    profit-green face (green-400 → 500 → 600, lighter since 23 Dec, a soft highlight top left, fine guilloche rings from the right, a big faint ₹,
+    profit-green face (green-400 → 500 → 600, lighter since 23 Dec, a soft highlight top left, fine guilloche rings from the right (no faint ₹ since 24 Dec),
     a hairline edge highlight) with "BROKERAGE CREDIT · Lemonn F&O", the amount in white, embossed, and a white meter;
     then notches, a perforation and a white stub of three facts split by hairlines: ₹20 off each order · 32 orders ·
     90 days. It lands with confetti, the amount counting up and the meter filling (no "Just received" pill on the gift
     card — the user, 23 Dec: "not required"). **Card details** (A/B, `recapFacts`, default Hidden): Hidden drops the stub — one rounded
-    card with the amount and the loss meter only. **Replay animation**
+    card, **cut like the brokerage credits coupon** (rewards; the user, 24 Dec: "they should look like they belong to the
+    same family"): 20 corners, half-circle notches on both sides and a 2px dashed line between them, the amount above the
+    cut and the meter in a 72 band below it; the green face and rings stay; the dashed line is dim (white 18%). **The meter** reads, by case:
+    exact (2) "Matches your day 1 loss · ₹650 of ₹650", full; capped (3) "Credit stops at ₹2,000 · ₹2,000 of ₹3,240";
+    **rounded up** (the user, 24 Dec: a ₹618 loss gets ₹650 — the credit is the loss rounded UP to the next ₹50, at most
+    ₹2,000, `creditFor`; FLAG: the PM's handover says "rounded to the rupee") "Your full loss + ₹32 · ₹650 for ₹618" —
+    the track is the credit: the loss fills it white, the extra ₹32 follows as its own white piece, 2 apart (lime until 24 Dec — the user: "use white"). **Replay animation**
     (`recapReplay`, first in the floating card) lands the voucher again, unclaimed. V2 / V3 keep the white ticket (`look="ticket"`).
   - The hero fades into the page (no edge), and **How it works** is an L3 static Card on it, 8 below the hero, over its fade
     (the user, 23 Dec: "not … a screen splitter … more like a card"; shorter text): three rows with 40 tiles —
@@ -1140,7 +1146,7 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
   contract suggestions, red / green P&L, friction on withdrawal.
 - **Events:** `day1_recap_shown` + story viewed (1 / 2), completion, `day1_recap_closed` (continue / withdraw / close),
   `day1_lesson_opened` / `_completed`, `brokerage_credit_claimed` (amount).
-- **Prototype settings:** Day-1 recap → Version (V4 recovery voucher, light / dark with the app / V3 loss recovery stories / V2 / V1), Claim animation (archived; V4: Big check, default · Into the wallet), Card details (V4), Replay animation, Cohort (V4 / V3: 2 · 3; V2 / V1: 2 · 3 · 1b/1c money left · 1b/1c lesson · 1a), Withdraw (off), Order rejected (V2 / V1), Opens by itself (F&O home: Off / On — V4 has no entry card, as it can only be claimed; the older versions keep the Day 1 card; also floats on fno-01)
+- **Prototype settings:** Day-1 recap → Version (V4 recovery voucher, light / dark with the app / V3 loss recovery stories / V2 / V1), Claim animation (archived; V4: Big check, default · Into the wallet), Card details (V4), Replay animation, Cohort (V4 / V3: 2 · 2 rounded up (₹618 → ₹650) · 3; V2 / V1: 2 · 3 · 1b/1c money left · 1b/1c lesson · 1a), Withdraw (off), Order rejected (V2 / V1), Opens by itself (F&O home: Off / On — V4 has no entry card, as it can only be claimed; the older versions keep the Day 1 card; also floats on fno-01)
   (Off · Auto-open + ring · Ring only; default Off; changing it starts over).
 - **Open:** the push notification (PM to confirm); the lesson video; whether P&L is before or after charges. The PM's 1b/1c mock
   showed −₹460, a real loss (cohort 2); the sample uses +₹412.
@@ -1150,6 +1156,7 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
   no split bar; no overline style.
 
 ### Changelog
+- 2026-12-24 · Day-1 recap V4: the gift card is cut like the rewards brokerage coupon (notches, dashed line, meter below the cut). Credit rounds up to the next ₹50 (₹618 → ₹650): new cohort "2 · Rounded up", the meter shows the extra as its own white piece ("Your full loss + ₹32 · ₹650 for ₹618"). Cohort 2's sample loss is now ₹650.
 - 2026-12-24 · Day-1 recap V4: Big check is the claim animation (Claim animation archived, Into the wallet behind Show archived versions). No entry card on F&O home for V4 — the recap opens by itself and can only be claimed; the setting is now "Opens by itself (F&O home)": Off / On.
 - 2026-12-24 · Day-1 recap V4: the green fills the screen at the start and slides up with the heading, its edge soft; the coin end view is a big drawn check (Claim animation: Into the wallet · Big check; Coin colour gone); no ✕.
 - 2026-12-23 · Day-1 recap V4 Coin reward: the coin is the brand lime by default; Coin colour A/B setting (Lime / Gold).
@@ -13783,6 +13790,9 @@ function addMinutes(start: string, add: number) {
   "recap.v2.matched": "Matches your day 1 loss",
   "recap.v2.matchedCapped": "Credit stops at {cap}",
   "recap.v2.matchedOf": "{credit} of {loss}",
+  "recap.v2.roundedUp": "Your full loss + {extra}",
+  "recap.v2.roundedOf": "{credit} for {loss}",
+  "recap.v2.meterLabelRounded": "{credit} for your {loss} day 1 loss, rounded up, as brokerage credit",
   "recap.v2.meterLabel": "{credit} of your {loss} day 1 loss, as brokerage credit",
   "recap.v2.ticketLine": "{perOrder} per order · up to {orders} orders",
   "recap.v2.wallet": "In your wallet",
@@ -14339,7 +14349,7 @@ export const fno: Flow = {
     // Day-1 recap stories (fno-130; PM handover 16 Dec, built 23 Dec): which cohort's recap and a rejected day-1 order.
     // V4 · Recovery voucher (one screen) and V3 · Loss recovery stories are only for loss-makers: their own cohort pick (2 or 3).
     { id: 'recapLayout', group: 'Day-1 recap', label: 'Version', picker: 'dropdown', values: [{ value: 'voucher', label: 'V4 · Recovery voucher' }, { value: 'recovery', label: 'V3 · Loss recovery stories' }, { value: 'v2', label: 'V2 · Full screen, bold' }, { value: 'card', label: 'V1 · Card' }], default: 'voucher', floatOn: ['fno-130', 'fno-01'] }, // V4 follows the app's light / dark (the user, 23 Dec); the old V5 · light link (voucherLight) opens it too
-    { id: 'recapLossCohort', group: 'Day-1 recap', label: 'Cohort', showIf: { recapLayout: ['voucherLight', 'voucher', 'recovery'] }, values: [{ value: '2', label: '2 · Credit = loss' }, { value: '3', label: '3 · ₹2,000 cap' }], default: '2', floatOn: ['fno-130', 'fno-01'] },
+    { id: 'recapLossCohort', group: 'Day-1 recap', label: 'Cohort', showIf: { recapLayout: ['voucherLight', 'voucher', 'recovery'] }, values: [{ value: '2', label: '2 · Credit = loss' }, { value: 'rounded', label: '2 · Rounded up (₹618 → ₹650)' }, { value: '3', label: '3 · ₹2,000 cap' }], default: '2', floatOn: ['fno-130', 'fno-01'] }, // rounded: the user, 24 Dec
     { id: 'recapCohort', group: 'Day-1 recap', label: 'Cohort', showIf: { recapLayout: ['v2', 'card'] }, picker: 'dropdown', values: [{ value: '2', label: '2 · Credit = loss' }, { value: '3', label: '3 · Credit ₹2,000 cap' }, { value: 'moneyLeft', label: '1b / 1c · Money left' }, { value: 'lesson', label: '1b / 1c · Lesson' }, { value: '1a', label: '1a · Entry ticket' }], default: '2', floatOn: ['fno-130', 'fno-01'] },
     { id: 'recapReplay', group: 'Day-1 recap', label: 'Replay animation', picker: 'replay', values: [], default: '0', floatOn: ['fno-130'], floatFirstOn: ['fno-130'] }, // ↻ the voucher lands again, unclaimed (the user, 23 Dec)
     { id: 'recapClaim', archived: true, group: 'Day-1 recap', label: 'Claim animation', values: [{ value: 'check', label: 'Big check' }, { value: 'wallet', label: 'Into the wallet' }], default: 'check', floatOn: ['fno-130'], showIf: { recapLayout: ['voucherLight', 'voucher'] } }, // two concepts, kept apart (the user, 23 Dec); Big check was Coin reward until 24 Dec; 24 Dec, the user: "big check default, archive other"
@@ -21963,12 +21973,17 @@ function Sum({ label, value, total }: { label: string; value: string; total?: bo
 .meterText { display: flex; justify-content: space-between; gap: var(--l3-spacing-12); font: var(--l3-text-label-14); }
 .meterText > :last-child { font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--voucher-ink) 60%, transparent); }
 .meterTrack {
+  display: flex;
+  gap: var(--l3-spacing-02); /* between the loss and a rounded-up extra */
   height: var(--l3-spacing-12);
   border-radius: var(--l3-radius-full);
   background: color-mix(in srgb, var(--voucher-ink) 8%, transparent);
   overflow: hidden;
 }
-.meterTrack > span { display: block; height: 100%; border-radius: inherit; background: var(--l3-surface-accent-indicator-up-default); }
+.meterTrack > span { flex: none; display: block; height: 100%; border-radius: inherit; background: var(--l3-surface-accent-indicator-up-default); }
+/* Rounded up (a ₹618 loss gets ₹650): the extra is its own piece after the loss, 2 apart — more than the loss. White
+   like the loss on the gift card (the user, 24 Dec: "use white"); the brand lime on the white ticket (V2 / V3). */
+.voucher[data-look='ticket'] .meterTrack > .meterExtra.meterExtra { background: var(--l3-base-hue-brand-lemonn-500); }
 .added {
   display: flex;
   align-items: center;
@@ -21998,7 +22013,7 @@ function Sum({ label, value, total }: { label: string; value: string; total?: bo
 }
 
 /* ── look="gift" (V4 / V5): a gift card. The face is profit-green material — a soft highlight from the top left, fine
-   guilloche rings from the right and a big faint ₹ — with white ink; the stub stays white with three facts. ── */
+   guilloche rings from the right (the faint ₹ went on 24 Dec) — with white ink; the stub stays white with three facts. ── */
 .voucher[data-look='gift'] .voucherTop {
   gap: var(--l3-spacing-04);
   padding: var(--l3-spacing-20) var(--l3-spacing-20) var(--l3-spacing-24);
@@ -22008,23 +22023,14 @@ function Sum({ label, value, total }: { label: string; value: string; total?: bo
     linear-gradient(140deg, var(--l3-base-hue-green-400), var(--l3-base-hue-green-500) 60%, var(--l3-base-hue-green-600)); /* lighter (the user, 23 Dec: "a little lighter green") */
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l3-static-white) 18%, transparent); /* edge highlight */
 }
-.voucher[data-look='gift'] .voucherTop > :not(.giftPattern, .stamp) { position: relative; }
+.voucher[data-look='gift'] .voucherTop > :not(.giftPattern, .stamp, .cut) { position: relative; }
 .giftPattern {
   position: absolute;
   inset: 0;
   background: repeating-radial-gradient(circle at 115% 40%, transparent 0 var(--l3-spacing-12), color-mix(in srgb, var(--l3-static-white) 9%, transparent) var(--l3-spacing-12) calc(var(--l3-spacing-12) + 1px)); /* 1px rings */
   pointer-events: none;
 }
-.giftPattern::after {
-  content: '₹';
-  position: absolute;
-  right: calc(-1 * var(--l3-spacing-08));
-  bottom: calc(-1 * var(--l3-spacing-48));
-  font: var(--l3-text-heading-36);
-  font-size: var(--app-story-numeral-bottom);
-  line-height: 1;
-  color: color-mix(in srgb, var(--l3-static-white) 8%, transparent);
-}
+/* No faint ₹ in the corner any more (the user, 24 Dec: "remove the rupee symbol from the background"). */
 .voucher[data-look='gift'] .ticketHead { color: color-mix(in srgb, var(--l3-static-white) 80%, transparent); }
 .giftBrand { letter-spacing: normal; text-transform: none; font: var(--l3-text-label-12); }
 .voucher[data-look='gift'] .ticketAmount { margin-top: var(--l3-spacing-08); color: var(--l3-static-white); text-shadow: 0 2px 0 color-mix(in srgb, var(--l3-base-hue-green-700) 40%, transparent); /* embossed */ }
@@ -22101,6 +22107,27 @@ function Sum({ label, value, total }: { label: string; value: string; total?: bo
   mask: none;
 }
 .voucher[data-facts='off'] .meter { margin-top: var(--l3-spacing-16); }
+/* …cut like the brokerage credits coupon (rewards; the user, 24 Dec: "pick the layout of that card … where we have the
+   cut … visually they should look like they belong to the same family"): its 20 corners, half-circle notches on both
+   sides and a dashed line between them, with the meter below the cut in a band of its own (--foot); the green face,
+   rings stay. */
+.voucher[data-look='gift'][data-facts='off'] .voucherTop {
+  --foot: var(--l3-spacing-72);
+  padding-bottom: 0;
+  border-radius: var(--l3-radius-20);
+  mask:
+    radial-gradient(circle var(--notch) at 0 calc(100% - var(--foot)), transparent 98%, var(--l3-static-black)) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% calc(100% - var(--foot)), transparent 98%, var(--l3-static-black)) right / 51% 100% no-repeat;
+}
+.voucher[data-look='gift'][data-facts='off'] .meter { height: var(--foot); align-content: center; margin: var(--l3-spacing-12) 0 0; }
+.cut {
+  position: absolute;
+  right: calc(var(--notch) + var(--l3-spacing-06));
+  bottom: var(--foot);
+  left: calc(var(--notch) + var(--l3-spacing-06));
+  border-top: 2px dashed color-mix(in srgb, var(--l3-static-white) 18%, transparent); /* 2px dashes, as the coupon's; dim (the user, 24 Dec: "taking too much attention") */
+  pointer-events: none;
+}
 
 .voucher[data-look='gift'] .voucherStub { padding: var(--l3-spacing-16) var(--l3-spacing-12); }
 .voucher[data-look='gift'] .added { color: var(--l3-base-hue-green-700); }
@@ -22212,7 +22239,7 @@ import { Button } from '@l3/components/Button'
 import { Icon } from '@l3/components/Icon'
 import { msCheck } from '@l3/icons/material'
 import { t } from '../copy'
-import { CREDIT_CAP, CREDIT_DAYS, CREDIT_PER_ORDER, dayResult, REJECTED_SHORT, type DayOneRecap } from './data'
+import { CREDIT_CAP, CREDIT_DAYS, CREDIT_PER_ORDER, dayResult, REJECTED_SHORT, roundedUp, type DayOneRecap } from './data'
 import { rise, rupees, signed, useCountUp } from './format'
 import styles from './Day1StoriesV2.module.css'
 
@@ -22295,7 +22322,7 @@ export function CreditVoucher({ recap, claimed, shaking, onClaim, stub, look = '
   onClaim: () => void
   stub?: ReactNode
   /** `ticket` (V2 / V3): a white ticket, green amount. `gift` (V4 / V5, the user 23 Dec: "improve the design of this
-   *  coupon-type card"): a gift card — a profit-green face (a soft highlight, fine guilloche rings, a big faint ₹)
+   *  coupon-type card"): a gift card — a profit-green face (a soft highlight, fine guilloche rings; no faint ₹ since 24 Dec)
    *  with the amount in white, and a white stub of three facts (₹20 off each order · 32 orders · 90 days). */
   look?: 'ticket' | 'gift'
   /** Gift only: the stub of three facts (₹20 off each order · orders · days). Off (A/B, the user 23 Dec: "a toggle
@@ -22308,6 +22335,11 @@ export function CreditVoucher({ recap, claimed, shaking, onClaim, stub, look = '
   const orders = Math.floor(credit / CREDIT_PER_ORDER)
   const counted = useCountUp(credit, 1300, 750)
   const amount = claimed ? credit : counted // once claimed, always the full credit
+  // Rounded up (a ₹618 loss gets ₹650; the user, 24 Dec): the track is the credit; the loss fills it white and the extra
+  // ₹32 comes after it in lime, so it reads as more than the loss. Otherwise the track is the loss.
+  const rounded = roundedUp(recap)
+  const fill = rounded ? (Math.min(amount, loss) / credit) * 100 : (amount / loss) * 100
+  const extra = rounded ? (Math.max(0, amount - loss) / credit) * 100 : 0
   return (
     <div className={[styles.voucherWrap, className].filter(Boolean).join(' ')} data-no-tap>
       <span className={styles.glow} data-flash={claimed || undefined} aria-hidden="true" />
@@ -22325,12 +22357,18 @@ export function CreditVoucher({ recap, claimed, shaking, onClaim, stub, look = '
               : <span className={styles.ticketTag}>{t('recap.credit.days', { days: CREDIT_DAYS })}</span>}
           </div>
           <p className={styles.ticketAmount}>{rupees(Math.round(amount))}</p>
-          <div className={styles.meter} role="img" aria-label={t('recap.v2.meterLabel', { credit: rupees(credit), loss: rupees(loss) })}>
+          {/* Gift without facts: the coupon's cut (notches and a dashed line, as the brokerage credits coupon) between the
+              amount and the meter. */}
+          {look === 'gift' && !facts && <span className={styles.cut} aria-hidden="true" />}
+          <div className={styles.meter} role="img" aria-label={t(rounded ? 'recap.v2.meterLabelRounded' : 'recap.v2.meterLabel', { credit: rupees(credit), loss: rupees(loss) })}>
             <div className={styles.meterText} aria-hidden="true">
-              <span>{recap.capped ? t('recap.v2.matchedCapped', { cap: rupees(CREDIT_CAP) }) : t('recap.v2.matched')}</span>
-              <span>{t('recap.v2.matchedOf', { credit: rupees(Math.round(amount)), loss: rupees(loss) })}</span>
+              <span>{recap.capped ? t('recap.v2.matchedCapped', { cap: rupees(CREDIT_CAP) }) : rounded ? t('recap.v2.roundedUp', { extra: rupees(credit - loss) }) : t('recap.v2.matched')}</span>
+              <span>{t(rounded ? 'recap.v2.roundedOf' : 'recap.v2.matchedOf', { credit: rupees(Math.round(amount)), loss: rupees(loss) })}</span>
             </div>
-            <div className={styles.meterTrack}><span style={{ width: `${(amount / loss) * 100}%` }} /></div>
+            <div className={styles.meterTrack}>
+              <span style={{ width: `${fill}%` }} />
+              {rounded && <span className={styles.meterExtra} style={{ width: `${extra}%` }} />}
+            </div>
           </div>
           {look === 'ticket' && <p className={styles.ticketLine}>{t('recap.v2.ticketLine', { perOrder: rupees(CREDIT_PER_ORDER), orders })}</p>}
           {claimed && look === 'ticket' && <span className={styles.stamp} aria-hidden="true">{t('recap.credit.added')}</span>}
@@ -23158,7 +23196,8 @@ export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true
  * - 1a entry-ticket: o0 ≤ 2 AND tick0 < ₹100 (any result) → plain recap.
  * - 1b / 1c: eligible, no real loss (pnl ≥ 0 or loss < ₹100) → money-left line, or the lesson when |pnl| < ₹100.
  * - 2: eligible AND ₹100 ≤ loss ≤ ₹2,000 → credit = loss. 3: eligible AND loss > ₹2,000 → credit ₹2,000 (the cap).
- * - Credit: MIN(loss, ₹2,000), rounded to the rupee; pays ₹20 brokerage per executed F&O order from the next order;
+ * - Credit: MIN(loss rounded UP to the next ₹50, ₹2,000) — a ₹618 loss gets ₹650 (the user, 24 Dec; FLAG: the PM's handover
+ *   says "rounded to the rupee", check with the PM); `creditFor` below. Pays ₹20 brokerage per executed F&O order from the next order;
  *   90 days from claim; unclaimed after 7 days it lapses; once per user, ever; not cash.
  * - Test: 10% holdout sees no recap; cohorts 2 + 3 split 50/50 recap only vs recap + credit (recap only = the 1b/1c
  *   screen with its money-left line).
@@ -23166,7 +23205,7 @@ export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true
  * Sample numbers. Prod: the recap API.
  */
 
-export type RecapCohort = '2' | '3' | 'moneyLeft' | 'lesson' | '1a'
+export type RecapCohort = '2' | 'rounded' | '3' | 'moneyLeft' | 'lesson' | '1a'
 
 export type DayOneRecap = {
   /** Shown under the title. */
@@ -23201,9 +23240,18 @@ export const CREDIT_DAYS = 90
 export const CREDIT_PER_ORDER = 20
 
 export const dayResult = (r: DayOneRecap) => r.priceMove + r.charges
+/** The step a credit is rounded up to (₹): a ₹618 loss gets ₹650. */
+export const CREDIT_ROUND_TO = 50
+/** The credit for a day-1 loss (₹, positive): rounded up to the next ₹50, at most the cap. */
+export const creditFor = (loss: number) => Math.min(Math.ceil(loss / CREDIT_ROUND_TO) * CREDIT_ROUND_TO, CREDIT_CAP)
+/** The credit is more than the loss (it was rounded up): the meter shows the extra. */
+export const roundedUp = (r: DayOneRecap) => (r.credit ?? 0) > Math.abs(dayResult(r))
 
 export const recaps: Record<RecapCohort, DayOneRecap> = {
-  '2': { date: "16 Dec '26", firstOrder: '9:21 AM', orders: 12, timeInMarket: '4h 10m', priceMove: -626.25, charges: -13.75, credit: 640, protect: { lossLimit: 500, tradeLimit: 5 } },
+  // Cohort 2, a loss on the ₹50 step: the credit is the loss exactly (₹650).
+  '2': { date: "16 Dec '26", firstOrder: '9:21 AM', orders: 12, timeInMarket: '4h 10m', priceMove: -636.25, charges: -13.75, credit: creditFor(650), protect: { lossLimit: 500, tradeLimit: 5 } },
+  // Cohort 2, rounded up (the user, 24 Dec): a ₹618 loss gets ₹650 — ₹32 more than the loss.
+  rounded: { date: "16 Dec '26", firstOrder: '9:21 AM', orders: 11, timeInMarket: '3h 55m', priceMove: -604.25, charges: -13.75, credit: creditFor(618), protect: { lossLimit: 500, tradeLimit: 5 } },
   '3': { date: "16 Dec '26", firstOrder: '9:05 AM', orders: 18, timeInMarket: '5h 02m', priceMove: -3190, charges: -50, credit: CREDIT_CAP, capped: true, protect: { lossLimit: 1000, tradeLimit: 5 } },
   // The PDF's mock shows −₹460 here; that is a real loss (cohort 2), so the sample is a small profit instead.
   moneyLeft: { date: "16 Dec '26", firstOrder: '10:14 AM', orders: 2, timeInMarket: '2h 30m', priceMove: 442, charges: -30, moneyLeft: { balance: 1540, lotNeeds: 1240 }, fingerprint: true },
