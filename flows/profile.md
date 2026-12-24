@@ -126,6 +126,7 @@ platform's string table (Flutter ARB, iOS Localizable.strings).
   (`components/SettingCard`).
 
 ### Changelog
+- 2026-12-24 · Auto TP/SL: the ⓘ now opens "Why use ATR?" with the PM's text, told visually: one line on what ATR is, the 2× ATR example (buy at ₹100) as two tiles — usually moves ₹5 → SL ₹90, ₹10 away, closer; usually moves ₹10 → SL ₹80, ₹20 away, further — and the trade-off as two icon rows (✓ usual moves less likely to hit your SL; ! a further SL hit loses more). Note: the example uses 2×, which isn't one of the picker's multiples (1.5x / 2.5x / 3.5x).
 - 2026-12-24 · Auto TP/SL: ATR has no limit. ATR sets only the trigger (k × ATR from entry); a stop-limit buffer is ticks / points, never another ATR multiple. So picking ATR puts the leg on Mkt, hides the Mkt ⇄ LMT switch and the Limit row; switching back to Points keeps Mkt.
 - 2026-12-24 · Auto TP/SL: an ⓘ after an ATR estimate ("Est. Profit +1.5x ATR ⓘ") opens "What is ATR?" in the same sheet (the draft is kept): what ATR is, why use it, a ₹ example, Got it (or back) returns. Assumed: ATR over the last 14 candles — confirm the period and timeframe with product. L3 gap: no inline info button.
 - 2026-12-24 · Auto TP/SL: Trigger at has a third unit, ATR (Points → Percentage → ATR on the same switch). An ATR offset is a multiple of the contract's Average True Range: 1.5x, 2.5x or 3.5x (a small x on the baseline), picked in a Stepper-looking pill (no − / + or number; it starts at 1.5x). Est. Profit / Loss and the confirmation read "+2.5x ATR". L3 gap: Stepper has no options variant. Not in the live app: `type: 'atr'` in `autoTpSlConfig`, resolved to points by the backend at order time. The trail stays Points or Percentage.
@@ -379,10 +380,17 @@ export function SettingCard({ icon, label, description, control, controlType = '
   "autoTpsl.trail": "Trailing SL",
   "autoTpsl.gotIt": "Got it",
   "autoTpsl.atr": "ATR",
-  "autoTpsl.atrInfo.title": "What is ATR?",
-  "autoTpsl.atrInfo.what": "ATR (Average True Range) is how much an option's price usually moves. Your TP or SL widens when prices swing more.",
-  "autoTpsl.atrInfo.exampleLabel": "Example",
-  "autoTpsl.atrInfo.example": "If ATR is ₹8, 1.5x ATR = ₹12 from your entry price."
+  "autoTpsl.atrInfo.title": "Why use ATR?",
+  "autoTpsl.atrInfo.what": "ATR is how much this option’s price usually moves. You pick how many times that move your SL and TP sit away.",
+  "autoTpsl.atrInfo.example": "Buy at ₹100, SL at 2× ATR",
+  "autoTpsl.atrInfo.case1Move": "Usually moves ₹5",
+  "autoTpsl.atrInfo.case1Sl": "SL ₹90",
+  "autoTpsl.atrInfo.case1Away": "₹10 away · closer",
+  "autoTpsl.atrInfo.case2Move": "Usually moves ₹10",
+  "autoTpsl.atrInfo.case2Sl": "SL ₹80",
+  "autoTpsl.atrInfo.case2Away": "₹20 away · further",
+  "autoTpsl.atrInfo.pro": "Usual price moves are less likely to hit your SL",
+  "autoTpsl.atrInfo.con": "If a further SL is hit, you lose more"
 }
 ```
 
@@ -1164,11 +1172,16 @@ export function AutoTpslDoneSheet({ config, onClose }: { config: AutoTpslConfig;
 .infoButton::before { content: ''; position: absolute; inset: 50% auto auto 50%; width: var(--l3-size-tap-target); height: var(--l3-size-tap-target); transform: translate(-50%, -50%); }
 .infoButton:focus-visible { outline: var(--l3-spacing-02) solid var(--l3-border-dark); outline-offset: var(--l3-spacing-02); border-radius: var(--l3-radius-04); }
 
-/* "What is ATR?": body copy, the example on a grey block. */
+/* "Why use ATR?" (the PM's text, 24 Dec, told visually): a line, the example as two grey tiles, two icon rows. */
 .info p { margin: 0; font: var(--l3-text-description-14); color: var(--l3-content-secondary); }
-.info .example { padding: var(--l3-spacing-12); border-radius: var(--l3-radius-12); background: var(--l3-surface-secondary); }
-.info .example p { color: var(--l3-content-primary); }
 .exampleLabel { font: var(--l3-text-label-12); color: var(--l3-content-secondary); }
+.case { padding: var(--l3-spacing-12); border-radius: var(--l3-radius-12); background: var(--l3-surface-secondary); }
+.caseMove { font: var(--l3-text-label-12); color: var(--l3-content-secondary); }
+.caseSl { font: var(--l3-text-heading-16); color: var(--l3-content-primary); }
+.pro, .con { color: var(--l3-content-primary); }
+.info .pro p, .info .con p { font: var(--l3-text-label-14); color: var(--l3-content-primary); }
+.pro > :first-child { color: var(--l3-content-accent-success-default); }
+.con > :first-child { color: var(--l3-content-accent-warning-default); }
 
 /* The trail stepper sits on the white card: no grey fill, a 1px border only (the user's call, 24 Dec). */
 .trail .stepper.stepper[data-size] { background: transparent; box-shadow: inset 0 0 0 1px var(--l3-border-light); }
@@ -1183,8 +1196,9 @@ import { Button } from '@l3/components/Button'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
 import { Card } from '@l3/components/Card'
 import { Checkbox } from '@l3/components/Checkbox'
+import { Grid } from '@l3/components/Grid'
 import { Icon } from '@l3/components/Icon'
-import { msInfo } from '@l3/icons/material'
+import { msCheckCircle, msError, msInfo } from '@l3/icons/material'
 import { Select } from '@l3/components/Select'
 import { Stack } from '@l3/components/Stack'
 import { Stepper } from '@l3/components/Stepper'
@@ -1251,11 +1265,31 @@ export function AutoTpslSheet({ config, onSave, onClose }: { config: AutoTpslCon
           </ButtonGroup>
         }
       >
-        <Stack gap="12" className={styles.info}>
+        {/* "Why use ATR?" — the PM's text (24 Dec) told visually: one line, the 2× ATR example as two tiles (a calm option,
+            a swingy one: more move → further SL), then the trade-off as two icon rows. */}
+        <Stack gap="16" className={styles.info}>
           <p>{t('autoTpsl.atrInfo.what')}</p>
-          <Stack gap="04" className={styles.example}>
-            <span className={styles.exampleLabel}>{t('autoTpsl.atrInfo.exampleLabel')}</span>
-            <p>{t('autoTpsl.atrInfo.example')}</p>
+          <Stack gap="08">
+            <span className={styles.exampleLabel}>{t('autoTpsl.atrInfo.example')}</span>
+            <Grid columns={2} gap="08">
+              {(['case1', 'case2'] as const).map((c) => (
+                <Stack key={c} gap="04" className={styles.case}>
+                  <span className={styles.caseMove}>{t(`autoTpsl.atrInfo.${c}Move`)}</span>
+                  <span className={styles.caseSl}>{t(`autoTpsl.atrInfo.${c}Sl`)}</span>
+                  <span className={styles.caseMove}>{t(`autoTpsl.atrInfo.${c}Away`)}</span>
+                </Stack>
+              ))}
+            </Grid>
+          </Stack>
+          <Stack gap="08">
+            <Stack direction="horizontal" gap="08" align="center" className={styles.pro}>
+              <Icon icon={msCheckCircle} size={16} />
+              <p>{t('autoTpsl.atrInfo.pro')}</p>
+            </Stack>
+            <Stack direction="horizontal" gap="08" align="center" className={styles.con}>
+              <Icon icon={msError} size={16} />
+              <p>{t('autoTpsl.atrInfo.con')}</p>
+            </Stack>
           </Stack>
         </Stack>
       </Sheet>
