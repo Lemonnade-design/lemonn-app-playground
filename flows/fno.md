@@ -1052,7 +1052,7 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
     (`recapReplay`, first in the floating card) lands the voucher again, unclaimed. V2 / V3 keep the white ticket (`look="ticket"`).
   - The hero fades into the page (no edge), and **How it works** is an L3 static Card on it, 8 below the hero, over its fade
     (the user, 23 Dec: "not … a screen splitter … more like a card"; shorter text): three rows with 40 tiles —
-    "25% off brokerage on 130 F&O orders · ₹5 off each ₹20 order, from your next one" (25% off each order since 24 Dec, the user: `CREDIT_SHARE`, `CREDIT_OFF_PER_ORDER` = ₹5, orders = credit ÷ ₹5 — ₹650 → 130, ₹2,000 → 400) · "90 days to use it · From the day you claim"
+    "25% off on 130 F&O orders · ₹5 off each ₹20 brokerage" (each one line at 360 — "brokerage" moved to the second line, 24 Dec, the user) (25% off each order since 24 Dec, the user: `CREDIT_SHARE`, `CREDIT_OFF_PER_ORDER` = ₹5, orders = credit ÷ ₹5 — ₹650 → 130, ₹2,000 → 400) · "90 days to use it · From the day you claim"
     · "Credit, not cash · Your own money stays yours". The whole screen fits without scrolling.
   - **Dock:** Claim ₹640 (pure white / black). Withdraw only with the setting (outline, beside Claim).
   - **Claim animation** (setting `recapClaim`, two separate concepts — the user, 23 Dec: "these are two different
@@ -13821,8 +13821,8 @@ function addMinutes(start: string, add: number) {
   "recap.v4.titleCapped": "We've recovered {credit} of your total loss",
   "recap.v4.lede": "As brokerage credit for your next trades.",
   "recap.v4.how": "How it works",
-  "recap.v4.step1": "{share}% off brokerage on {orders} F&O orders",
-  "recap.v4.step1Desc": "{off} off each {perOrder} order, from your next one",
+  "recap.v4.step1": "{share}% off on {orders} F&O orders",
+  "recap.v4.step1Desc": "{off} off each {perOrder} brokerage",
   "recap.v4.step2": "{days} days to use it",
   "recap.v4.step2Desc": "From the day you claim",
   "recap.v4.step3": "Credit, not cash",
