@@ -313,8 +313,8 @@ For a user who returns after 1 to 6 months. After the PIN, Home shows for 0.9 s,
 - **Offer** (`returnOffer`): ₹1,000 free brokerage, used as 25% off brokerage on every order for a month (sample end date).
 - **What's new** (`whatsNew`): signals (fno-39), trade protect (nudges-12), one-line P&L (fno-35), shown as still pictures of
   the real screens (`ScreenShot`). The carousel moves every 4 s, pauses while held, and stops once the user picks a slide.
-- **Settings:** Welcome back (`backVersion`; **final: `v14`**, 23 Dec; the other versions are archived, back with Show archived versions or a link's `o=`; the filter calls `v11` V1, `v12` V2, `v13` Brokerage credit RTUX, `v14` RTUX · Story cards and `v1`–`v10` Earlier 1–10), Replay welcome back (`backReplay`).
-- **Link:** `?exact&present=rewards.backReplay#/rewards-07` (the final version, with Restart and Dark mode beside it)
+- **Settings:** Welcome back (`backVersion`; **final: `v14`**, 23 Dec; the other versions are archived, back with Show archived versions or a link's `o=`; the filter calls `v11` V1, `v12` V2, `v13` Brokerage credit RTUX, `v14` RTUX · Story cards and `v1`–`v10` Earlier 1–10), Coupon (`backCoupon`, 24 Dec: `amount` "₹1,000" · **`month`, the default**: "Free brokerage for next / 1 Month / Free brokerage amount is up to ₹1,000" at 14, tag "Exclusive" with 8 at its sides, its ₹ icon's circle 16; Claim now says the same), Replay welcome back (`backReplay`).
+- **Link:** `?exact&present=rewards.backReplay#/rewards-07` (the final version, with Restart and Dark mode beside it); `?exact&present=rewards.backCoupon#/rewards-07` adds the Coupon filter
 
 | Version | Idea |
 |---|---|
@@ -6366,6 +6366,11 @@ export function RestartPill({ onRestart }: { onRestart: () => void }) {
   "back.since.days": "For next {days} days",
   "back.since.credits": "Free brokerage credits",
   "back.since.use": "{share}% off on brokerage using brokerage credits",
+  "back.month.label": "Free brokerage for next",
+  "back.month.tag": "Exclusive",
+  "back.month.figure": "1 Month",
+  "back.month.upTo": "Free brokerage amount is up to {amount}",
+  "back.month.claimed": "Your free brokerage for 1 month is active",
   "back.since.signals.title": "Trade ideas, found for you",
   "back.since.signals.point.1": "Auto TP/SL on every trade",
   "back.since.signals.point.2": "Live analysis",
@@ -6677,7 +6682,7 @@ import { Brokerage, type Version } from './screens/Brokerage'
 import { KycPersonal, KycShots } from './screens/KycDemo'
 import { MyDesigns, type CreditsCopy, type GiftLook } from './screens/MyDesigns'
 import type { Reward } from './screens/Welcome'
-import { WelcomeBack, type BackVersion } from './screens/WelcomeBack'
+import { WelcomeBack, type BackVersion, type CouponLead } from './screens/WelcomeBack'
 
 const VERSION = { id: 'version', default: 'v1' }
 const REWARD = { id: 'reward', default: 'waiver' } // Brokerage credits first (design ask, 9 Dec)
@@ -6702,6 +6707,11 @@ function WelcomePage({ go, alone = false }: { go: Go; alone?: boolean }) {
 }
 
 const BACK = { id: 'backVersion', default: 'v14' } // final (the user, 23 Dec); the others are archived
+const BACK_COUPON = { id: 'backCoupon', default: 'month' } // the user, 24 Dec
+const BACK_COUPONS = [
+  { value: 'month', label: 'Free for 1 month', short: '1M' },
+  { value: 'amount', label: '₹1,000 free brokerage', short: '₹1,000' },
+]
 const BACK_REPLAY = { id: 'backReplay', default: '0' }
 // The three in play first; the values stay as they were, so older links still open the same page.
 const BACK_VERSIONS = [
@@ -6725,7 +6735,8 @@ const BACK_VERSIONS = [
 function WelcomeBackPage({ go }: { go: Go }) {
   const version = useFlowOption('rewards', BACK.id, BACK.default) as BackVersion
   const replay = useFlowOption('rewards', BACK_REPLAY.id, BACK_REPLAY.default)
-  return <WelcomeBack key={`${version}-${replay}`} version={version} onStart={() => go('fno-01')} />
+  const coupon = useFlowOption('rewards', BACK_COUPON.id, BACK_COUPON.default) as CouponLead
+  return <WelcomeBack key={`${version}-${replay}`} version={version} coupon={coupon} onStart={() => go('fno-01')} />
 }
 
 /** The Brokerage page in the version picked in the panel (or beside the phone). */
@@ -6745,6 +6756,9 @@ export const rewards: Flow = {
     // 22 Dec: thirteen ways to welcome back a user who returns after a month or more: the offer, and what's new since.
     { id: BACK.id, label: 'Welcome back', group: 'Welcome back', archived: true, values: BACK_VERSIONS, picker: 'dropdown', default: BACK.default, floatOn: ['rewards-07'],
       quickSwitch: { on: ['rewards-07'], values: BACK_VERSIONS, spot: { side: 'right', y: 0.835 } } },
+    // 24 Dec: the RTUX coupon leads with the amount, or with the time (up to that amount).
+    { id: BACK_COUPON.id, label: 'Coupon', group: 'Welcome back', values: BACK_COUPONS, default: BACK_COUPON.default, floatOn: ['rewards-07'],
+      quickSwitch: { on: ['rewards-07'], values: BACK_COUPONS, spot: { side: 'right', y: 0.835 } } },
     { id: REPLAY.id, label: 'Replay welcome', group: 'Welcome reward', picker: 'replay', values: [], default: REPLAY.default, floatOn: ['rewards-01', 'rewards-06'],
       // On a phone: a floating Replay button on the welcome (the CEO link presents it, 9 Dec).
       quickSwitch: { on: ['rewards-01', 'rewards-06'], spot: { side: 'left', y: 0.835 } } },
@@ -15288,6 +15302,9 @@ div:has(+ div > [data-push-over][data-enter='rise'][data-open]) {
   white-space: nowrap;
 }
 
+.ticket:has(.upTo) .ticketTag.ticketTag { --tag-padding-inline: var(--l3-spacing-04); } /* 8 either side of the text with the label's own 4 (L3: 6; the user, 24 Dec) */
+.creditsUse.upTo { margin-top: calc(-1 * var(--l3-spacing-02)); font: var(--l3-text-label-14); } /* the taller icon keeps the line where it was */
+.upTo img { width: var(--l3-icon-size-20); height: var(--l3-icon-size-20); } /* the 1 month coupon: its circle reads as 16, the art has a margin (the user, 24 Dec) */
 .creditsUse strong { font-weight: var(--l3-font-weight-750); }
 
 .changed {
@@ -15578,7 +15595,7 @@ div:has(+ div > [data-push-over][data-enter='rise'][data-open]) {
 //   neutral cards · V12 Since you left (Figma 5986:1529: dark top, green coupon, a small card per feature).
 //   · V13 Splash, then offer (Figma 4559:14882 and 4561:21812: "Welcome back, {name}!" on its own, then the page).
 //   In the filter V13 is called V3, V11 is called V1 and V12 is V2 (23 Dec, the user); V1–V10 are the Earlier ones. Reduced motion: everything is simply there and nothing plays on its own.
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { BrandLogo } from '@l3/components/BrandLogo'
 import { Button } from '@l3/components/Button'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
@@ -15646,12 +15663,20 @@ const PUSH_MS = 400
 const RISE_MS = 700
 /** How long "Welcome back" stays before the offer page moves in (a tap moves on at once). */
 const SPLASH_MS = 5300
+/** What the RTUX coupon leads with: the amount (₹1,000 credits) or the time (free for 1 month, up to ₹1,000). */
+export type CouponLead = 'amount' | 'month'
+const CouponSays = createContext<CouponLead>('amount')
+
 let lastVersion: BackVersion | null = null
 
 /** Which versions are dark under the status bar, and which are dark all the way down. */
 const DARK_TOP: BackVersion[] = ['v1', 'v2', 'v8', 'v12', 'v13', 'v14']
 
-export function WelcomeBack({ version, onStart }: { version: BackVersion; onStart: () => void }) {
+export function WelcomeBack({ coupon = 'amount', ...page }: { version: BackVersion; coupon?: CouponLead; onStart: () => void }) {
+  return <CouponSays value={coupon}><WelcomeBackPush {...page} /></CouponSays>
+}
+
+function WelcomeBackPush({ version, onStart }: { version: BackVersion; onStart: () => void }) {
   const { interactive } = usePreview()
   const rtux = version === 'v13' || version === 'v14' // the same page; only the cards differ
   const [open, setOpen] = useState(!interactive)
@@ -16067,15 +16092,16 @@ function SinceYouLeft({ playing }: BodyProps) {
 /** The green coupon: ₹1,000 free brokerage credits, for the next 30 days. `live`: as the brokerage credits card
  *  (rewards-01), confetti bursts from behind it as it lands, and light glides across its face. */
 function OfferCoupon({ live = false }: { live?: boolean }) {
+  const month = useContext(CouponSays) === 'month' // the month leads, the amount is the limit (the user, 24 Dec)
   return (
     <div className={styles.ticket} {...(live && followShine)}>
       <img className={styles.ticketArt} src={flatTicket} alt="" aria-hidden="true" />
       {live && <TicketLight shape={flatTicketShape} />}
-      <span className={styles.ticketLabel}>{t('back.since.credits')}</span>
-      <Tag size="md" className={styles.ticketTag}>{t('back.since.days', { days: returnOffer.days })}</Tag>
-      <p className={styles.credits}><strong>{amount}</strong></p>
+      <span className={styles.ticketLabel}>{t(month ? 'back.month.label' : 'back.since.credits')}</span>
+      <Tag size="md" className={styles.ticketTag}>{month ? t('back.month.tag') : t('back.since.days', { days: returnOffer.days })}</Tag>
+      <p className={styles.credits}><strong>{month ? t('back.month.figure') : amount}</strong></p>
       <img className={styles.ticketDash} src={planDash} alt="" aria-hidden="true" />
-      <p className={styles.creditsUse}><img src={rupeeIcon} alt="" aria-hidden="true" /><span>{t('back.since.use', { share: returnOffer.share })}</span></p>
+      <p className={`${styles.creditsUse} ${month ? styles.upTo : ''}`}><img src={rupeeIcon} alt="" aria-hidden="true" /><span>{month ? t('back.month.upTo', { amount }) : t('back.since.use', { share: returnOffer.share })}</span></p>
       {live && <Confetti />}
     </div>
   )
@@ -16089,6 +16115,7 @@ const REDIRECT_FROM_MS = 1100
 const REDIRECT_MS = 4000
 const COUPON_SCALE = 226 / 320 // Figma's shrunk coupon
 function Claimed({ onStart }: { onStart: () => void }) {
+  const month = useContext(CouponSays) === 'month'
   const box = useRef<HTMLDivElement>(null)
   const [progress, setProgress] = useState(0)
   useLayoutEffect(() => {
@@ -16128,7 +16155,7 @@ function Claimed({ onStart }: { onStart: () => void }) {
       <div className={styles.claimedText}>
         <div role="status">
           <h1>{t('back.claimed.title')}</h1>
-          <p>{t('back.claimed.body', { amount })}</p>
+          <p>{month ? t('back.month.claimed') : t('back.claimed.body', { amount })}</p>
         </div>
         <div className={styles.claimedNext}>
           <Button size="lg" fullWidth onClick={onStart}>{t('back.claimed.next')}</Button>
@@ -16162,13 +16189,14 @@ function useScrolledUnder(ref: RefObject<HTMLDivElement | null>) {
         picture shows what the pointers say. ---- */
 function OfferPage({ playing, story }: BodyProps & { story?: boolean }) {
   const Card = story ? StoryCard : OfferCard
+  const lead = useContext(CouponSays)
   const cards = useCarousel(offerCards.length, playing, 0, false) // the user swipes; only the card in the middle plays, in a loop
   const stays = useRef<HTMLDivElement>(null)
   useScrolledUnder(stays)
   const top = (
     <>
       <h1 className={`${styles.eyebrow} ${styles.sinceHello}`}><img src={star} alt="" aria-hidden="true" />{t('back.since.offer')}<img src={star} alt="" aria-hidden="true" /></h1>
-      <OfferCoupon live={story && playing} />
+      <OfferCoupon key={lead} live={story && playing} /> {/* the filter lands the other coupon afresh */}
     </>
   )
   return (
