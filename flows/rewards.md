@@ -313,7 +313,7 @@ For a user who returns after 1 to 6 months. After the PIN, Home shows for 0.9 s,
 - **Offer** (`returnOffer`): ₹1,000 free brokerage, used as 25% off brokerage on every order for a month (sample end date).
 - **What's new** (`whatsNew`): signals (fno-39), trade protect (nudges-12), one-line P&L (fno-35), shown as still pictures of
   the real screens (`ScreenShot`). The carousel moves every 4 s, pauses while held, and stops once the user picks a slide.
-- **Settings:** Welcome back (`backVersion`; **final: `v14`**, 23 Dec; the other versions are archived, back with Show archived versions or a link's `o=`; the filter calls `v11` V1, `v12` V2, `v13` Brokerage credit RTUX, `v14` RTUX · Story cards and `v1`–`v10` Earlier 1–10), Coupon (`backCoupon`, 24 Dec: `amount` "₹1,000" · **`month`, the default**: "Free brokerage for next / 1 Month / Free brokerage amount is up to ₹1,000" at 14, tag "Exclusive" with 8 at its sides, its ₹ icon's circle 16; Claim now says the same), Replay welcome back (`backReplay`).
+- **Settings:** Welcome back (`backVersion`; **final: `v14`**, 23 Dec; the other versions are archived, back with Show archived versions or a link's `o=`; the filter calls `v11` V1, `v12` V2, `v13` Brokerage credit RTUX, `v14` RTUX · Story cards and `v1`–`v10` Earlier 1–10), Coupon (`backCoupon`, 24 Dec: `amount` "₹1,000" · **`month`, the default**: "Free brokerage for next / 1 Month / Free brokerage is valid up to ₹2,000" (`returnOffer.monthLimit`) at 14, tag "Exclusive" with 8 at its sides, its ₹ icon's circle 16; Claim now says the same), Replay welcome back (`backReplay`).
 - **Link:** `?exact&present=rewards.backReplay#/rewards-07` (the final version, with Restart and Dark mode beside it); `?exact&present=rewards.backCoupon#/rewards-07` adds the Coupon filter
 
 | Version | Idea |
@@ -6369,7 +6369,7 @@ export function RestartPill({ onRestart }: { onRestart: () => void }) {
   "back.month.label": "Free brokerage for next",
   "back.month.tag": "Exclusive",
   "back.month.figure": "1 Month",
-  "back.month.upTo": "Free brokerage amount is up to {amount}",
+  "back.month.upTo": "Free brokerage is valid up to {amount}",
   "back.month.claimed": "Your free brokerage for 1 month is active",
   "back.since.signals.title": "Trade ideas, found for you",
   "back.since.signals.point.1": "Auto TP/SL on every trade",
@@ -6630,7 +6630,7 @@ export const useRewardBalances = () => balancesFor(useInrJourney())
 
 /** Welcome back (22 Dec): the offer for a user who returns after a month or more. ₹1,000 of brokerage, used up as 25% off
  *  each order's brokerage, for one month. It's on the account already: nothing to claim. Dates are samples. */
-export const returnOffer = { name: 'Anshul', fullName: 'Anshul Bhatia', amount: 1000, share: 25, till: '21 Jan', days: 30 }
+export const returnOffer = { name: 'Anshul', fullName: 'Anshul Bhatia', amount: 1000, monthLimit: 2000, share: 25, till: '21 Jan', days: 30 }
 
 /** What's new since they left. Each one is a real screen of the app (shared/screenShot), so the pictures stay current.
  *  `card`: where the part worth seeing starts (from the shot's top, on a 360-wide screen). `top`: the same, for a
@@ -6756,7 +6756,7 @@ export const rewards: Flow = {
     // 22 Dec: thirteen ways to welcome back a user who returns after a month or more: the offer, and what's new since.
     { id: BACK.id, label: 'Welcome back', group: 'Welcome back', archived: true, values: BACK_VERSIONS, picker: 'dropdown', default: BACK.default, floatOn: ['rewards-07'],
       quickSwitch: { on: ['rewards-07'], values: BACK_VERSIONS, spot: { side: 'right', y: 0.835 } } },
-    // 24 Dec: the RTUX coupon leads with the amount, or with the time (up to that amount).
+    // 24 Dec: the RTUX coupon leads with the amount, or with the time (up to a limit).
     { id: BACK_COUPON.id, label: 'Coupon', group: 'Welcome back', values: BACK_COUPONS, default: BACK_COUPON.default, floatOn: ['rewards-07'],
       quickSwitch: { on: ['rewards-07'], values: BACK_COUPONS, spot: { side: 'right', y: 0.835 } } },
     { id: REPLAY.id, label: 'Replay welcome', group: 'Welcome reward', picker: 'replay', values: [], default: REPLAY.default, floatOn: ['rewards-01', 'rewards-06'],
@@ -15663,7 +15663,7 @@ const PUSH_MS = 400
 const RISE_MS = 700
 /** How long "Welcome back" stays before the offer page moves in (a tap moves on at once). */
 const SPLASH_MS = 5300
-/** What the RTUX coupon leads with: the amount (₹1,000 credits) or the time (free for 1 month, up to ₹1,000). */
+/** What the RTUX coupon leads with: the amount (₹1,000 credits) or the time (free for 1 month, up to ₹2,000). */
 export type CouponLead = 'amount' | 'month'
 const CouponSays = createContext<CouponLead>('amount')
 
@@ -16101,7 +16101,7 @@ function OfferCoupon({ live = false }: { live?: boolean }) {
       <Tag size="md" className={styles.ticketTag}>{month ? t('back.month.tag') : t('back.since.days', { days: returnOffer.days })}</Tag>
       <p className={styles.credits}><strong>{month ? t('back.month.figure') : amount}</strong></p>
       <img className={styles.ticketDash} src={planDash} alt="" aria-hidden="true" />
-      <p className={`${styles.creditsUse} ${month ? styles.upTo : ''}`}><img src={rupeeIcon} alt="" aria-hidden="true" /><span>{month ? t('back.month.upTo', { amount }) : t('back.since.use', { share: returnOffer.share })}</span></p>
+      <p className={`${styles.creditsUse} ${month ? styles.upTo : ''}`}><img src={rupeeIcon} alt="" aria-hidden="true" /><span>{month ? t('back.month.upTo', { amount: formatInr(returnOffer.monthLimit, { decimals: 0 }) }) : t('back.since.use', { share: returnOffer.share })}</span></p>
       {live && <Confetti />}
     </div>
   )
