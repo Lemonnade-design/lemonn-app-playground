@@ -1034,17 +1034,17 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
     story with reduced motion or when the credit is already claimed. Replay animation plays it again — and, **in
     the prototype only (not in the app)**, so does a tap anywhere on the hero.
   - **Hero** (profit green: a glow from the top, fine vertical stripes; no falling coins since 23 Dec — the user: "remove
-    the bg coin falling animation"; no ✕ since 24 Dec — the user: "remove the cross"; Claim is the way on): "A tough first day" · "We've recovered your ₹640 loss" (3: "We've recovered ₹2,000 of your ₹3,240 loss"; "matched" until 23 Dec — FLAG: the PM's handover rules out loss-back framing, check with the PM) ·
+    the bg coin falling animation"; no ✕ since 24 Dec — the user: "remove the cross"; Claim is the way on): "A tough first day" · "We've recovered your ₹640 loss" (3, loss over ₹2,000: "We've recovered ₹2,000 of your total loss" — no loss figure since 24 Dec, the user; "matched" until 23 Dec — FLAG: the PM's handover rules out loss-back framing, check with the PM) ·
     "As brokerage credit for your next trades." (one line). Then the voucher (`CreditVoucher look="gift"`), handed
     over straight (no tilt since 23 Dec), as a **gift card** (the user, 23 Dec: "improve the design of this coupon-type card"): a
     profit-green face (green-400 → 500 → 600, lighter since 23 Dec, a soft highlight top left, fine guilloche rings from the right (no faint ₹ since 24 Dec),
     a hairline edge highlight) with "BROKERAGE CREDIT · Lemonn F&O", the amount in white, embossed, and a white meter;
-    then notches, a perforation and a white stub of three facts split by hairlines: ₹20 off each order · 32 orders ·
+    then notches, a perforation and a white stub of three facts split by hairlines: ₹5 off each order · 130 orders ·
     90 days. It lands with confetti, the amount counting up and the meter filling (no "Just received" pill on the gift
     card — the user, 23 Dec: "not required"). **Card details** (A/B, `recapFacts`, default Hidden): Hidden drops the stub — one rounded
     card, **cut like the brokerage credits coupon** (rewards; the user, 24 Dec: "they should look like they belong to the
     same family"): 20 corners, half-circle notches on both sides and a 2px dashed line between them, the amount above the
-    cut and the meter in a 72 band below it; the green face and rings stay; the dashed line is dim (white 18%). **The meter** reads, by case:
+    cut and the meter in a 72 band below it; the green face and rings stay; the dashed line is dim (white 18%). **Below the cut** (setting "Card band", archived since 24 Dec — the user: "we are getting rid of this progress line … keep it as version 2"): **V1** (default) one line, a % icon and "25% brokerage off on your orders" (`CREDIT_SHARE`, as the rewards coupon's "25% off on brokerage using brokerage credits"); **V2** the loss meter, which reads, by case:
     exact (2) "Matches your day 1 loss · ₹650 of ₹650", full; capped (3) "Credit stops at ₹2,000 · ₹2,000 of ₹3,240";
     **rounded up** (the user, 24 Dec: a ₹618 loss gets ₹650 — the credit is the loss rounded UP to the next ₹50, at most
     ₹2,000, `creditFor`; FLAG: the PM's handover says "rounded to the rupee") "Your full loss + ₹32 · ₹650 for ₹618" —
@@ -1052,7 +1052,7 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
     (`recapReplay`, first in the floating card) lands the voucher again, unclaimed. V2 / V3 keep the white ticket (`look="ticket"`).
   - The hero fades into the page (no edge), and **How it works** is an L3 static Card on it, 8 below the hero, over its fade
     (the user, 23 Dec: "not … a screen splitter … more like a card"; shorter text): three rows with 40 tiles —
-    "No brokerage on 32 F&O orders · ₹20 an order, from your next one" · "90 days to use it · From the day you claim"
+    "25% off brokerage on 130 F&O orders · ₹5 off each ₹20 order, from your next one" (25% off each order since 24 Dec, the user: `CREDIT_SHARE`, `CREDIT_OFF_PER_ORDER` = ₹5, orders = credit ÷ ₹5 — ₹650 → 130, ₹2,000 → 400) · "90 days to use it · From the day you claim"
     · "Credit, not cash · Your own money stays yours". The whole screen fits without scrolling.
   - **Dock:** Claim ₹640 (pure white / black). Withdraw only with the setting (outline, beside Claim).
   - **Claim animation** (setting `recapClaim`, two separate concepts — the user, 23 Dec: "these are two different
@@ -1060,7 +1060,7 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
     24 Dec — the user: "remove the coin … just have the checkbox as an animation … similar in size to the coin"): on
     Claim the page clears, the voucher shrinks away where it is, and a 96 green check circle springs in with a soft
     glow, a ring spreads from it once and the tick draws itself left to right (L3's check icon, scaled 2×, revealed by a
-    clip), "CREDIT CLAIMED · ₹640 brokerage credit · No brokerage on your next 32 F&O orders. Use
+    clip), "CREDIT CLAIMED · ₹650 brokerage credit · 25% off brokerage on your next 130 F&O orders. Use
     it within 90 days.", Done. No wallet in that one; the wallet one ends on a smaller (56) green check.
   - **Into the wallet** (the user, 23 Dec: "the entire background thing will disappear and
     the card will jump into the wallet … on top right … so that it feels like that money went to the wallet"; the
@@ -1070,7 +1070,7 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
     and over, shrinking — while gold ₹ coins burst out of it and are pulled in after it; (1.3 s) it lands:
     the credit is claimed, the wallet bumps with a green ring, "+₹640" rises from it, a buzz; (1.95 s) **Added to your
     wallet**: a green check, "ADDED TO
-    YOUR WALLET · ₹640 brokerage credit · No brokerage on your next 32 F&O orders. Use it within 90 days.", Done
+    YOUR WALLET · ₹650 brokerage credit · 25% off brokerage on your next 130 F&O orders. Use it within 90 days.", Done
     (→ F&O home); the wallet keeps a green dot. Coming back to a claimed credit opens on this view. Reduced motion:
     straight to it. The wallet here is decoration (not tappable). Prototype only: a tap on this view replays.
   **Way in on F&O home (V4):** not "Your day 1 recap" any more (the user: make it about the recovery). The same card
@@ -1146,7 +1146,7 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
   contract suggestions, red / green P&L, friction on withdrawal.
 - **Events:** `day1_recap_shown` + story viewed (1 / 2), completion, `day1_recap_closed` (continue / withdraw / close),
   `day1_lesson_opened` / `_completed`, `brokerage_credit_claimed` (amount).
-- **Prototype settings:** Day-1 recap → Version (V4 recovery voucher, light / dark with the app / V3 loss recovery stories / V2 / V1), Claim animation (archived; V4: Big check, default · Into the wallet), Card details (V4), Replay animation, Cohort (V4 / V3: 2 · 2 rounded up (₹618 → ₹650) · 3; V2 / V1: 2 · 3 · 1b/1c money left · 1b/1c lesson · 1a), Withdraw (off), Order rejected (V2 / V1), Opens by itself (F&O home: Off / On — V4 has no entry card, as it can only be claimed; the older versions keep the Day 1 card; also floats on fno-01)
+- **Prototype settings:** Day-1 recap → Version (V4 recovery voucher, light / dark with the app / V3 loss recovery stories / V2 / V1), Claim animation (archived; V4: Big check, default · Into the wallet), Card details (V4), Card band (archived; V1 25% brokerage off · V2 loss meter), Replay animation, Cohort (V4 / V3: 2 · 2 rounded up (₹618 → ₹650) · 3; V2 / V1: 2 · 3 · 1b/1c money left · 1b/1c lesson · 1a), Withdraw (off), Order rejected (V2 / V1), Opens by itself (F&O home: Off / On — V4 has no entry card, as it can only be claimed; the older versions keep the Day 1 card; also floats on fno-01)
   (Off · Auto-open + ring · Ring only; default Off; changing it starts over).
 - **Open:** the push notification (PM to confirm); the lesson video; whether P&L is before or after charges. The PM's 1b/1c mock
   showed −₹460, a real loss (cohort 2); the sample uses +₹412.
@@ -1156,6 +1156,8 @@ the spec. The design is the user's: stories, not a card screen (the card screen 
   no split bar; no overline style.
 
 ### Changelog
+- 2026-12-24 · Day-1 recap V4 cohort 3 (loss over ₹2,000): the heading is "We've recovered ₹2,000 of your total loss".
+- 2026-12-24 · Day-1 recap V4: the card's band below the cut says "25% brokerage off on your orders"; the loss meter is V2 of the archived setting Card band. How it works and the claimed view follow: 25% off brokerage on credit ÷ ₹5 orders (₹5 off each ₹20 order).
 - 2026-12-24 · Day-1 recap V4: the gift card is cut like the rewards brokerage coupon (notches, dashed line, meter below the cut). Credit rounds up to the next ₹50 (₹618 → ₹650): new cohort "2 · Rounded up", the meter shows the extra as its own white piece ("Your full loss + ₹32 · ₹650 for ₹618"). Cohort 2's sample loss is now ₹650.
 - 2026-12-24 · Day-1 recap V4: Big check is the claim animation (Claim animation archived, Into the wallet behind Show archived versions). No entry card on F&O home for V4 — the recap opens by itself and can only be claimed; the setting is now "Opens by itself (F&O home)": Off / On.
 - 2026-12-24 · Day-1 recap V4: the green fills the screen at the start and slides up with the heading, its edge soft; the coin end view is a big drawn check (Claim animation: Into the wallet · Big check; Coin colour gone); no ✕.
@@ -13790,6 +13792,7 @@ function addMinutes(start: string, add: number) {
   "recap.v2.matched": "Matches your day 1 loss",
   "recap.v2.matchedCapped": "Credit stops at {cap}",
   "recap.v2.matchedOf": "{credit} of {loss}",
+  "recap.gift.share": "{share}% brokerage off on your orders",
   "recap.v2.roundedUp": "Your full loss + {extra}",
   "recap.v2.roundedOf": "{credit} for {loss}",
   "recap.v2.meterLabelRounded": "{credit} for your {loss} day 1 loss, rounded up, as brokerage credit",
@@ -13815,11 +13818,11 @@ function addMinutes(start: string, add: number) {
   "recap.v3.tool.pnl.desc": "Exits all positions if the day's loss reaches {limit}",
   "recap.v4.kicker": "A tough first day",
   "recap.v4.title": "We've recovered your {loss} loss",
-  "recap.v4.titleCapped": "We've recovered {credit} of your {loss} loss",
+  "recap.v4.titleCapped": "We've recovered {credit} of your total loss",
   "recap.v4.lede": "As brokerage credit for your next trades.",
   "recap.v4.how": "How it works",
-  "recap.v4.step1": "No brokerage on {orders} F&O orders",
-  "recap.v4.step1Desc": "{perOrder} an order, from your next one",
+  "recap.v4.step1": "{share}% off brokerage on {orders} F&O orders",
+  "recap.v4.step1Desc": "{off} off each {perOrder} order, from your next one",
   "recap.v4.step2": "{days} days to use it",
   "recap.v4.step2Desc": "From the day you claim",
   "recap.v4.step3": "Credit, not cash",
@@ -13828,7 +13831,7 @@ function addMinutes(start: string, add: number) {
   "recap.v4.added.kicker": "Added to your wallet",
   "recap.v4.added.kickerCheck": "Credit claimed",
   "recap.v4.added.title": "{credit} brokerage credit",
-  "recap.v4.added.lede": "No brokerage on your next {orders} F&O orders. Use it within {days} days.",
+  "recap.v4.added.lede": "{share}% off brokerage on your next {orders} F&O orders. Use it within {days} days.",
   "recap.v4.added.chip": "+{credit}",
   "recap.entry.title": "{amount} brokerage credit",
   "recap.entry.matched": "Matches your day 1 loss · Claim it",
@@ -14353,7 +14356,8 @@ export const fno: Flow = {
     { id: 'recapCohort', group: 'Day-1 recap', label: 'Cohort', showIf: { recapLayout: ['v2', 'card'] }, picker: 'dropdown', values: [{ value: '2', label: '2 · Credit = loss' }, { value: '3', label: '3 · Credit ₹2,000 cap' }, { value: 'moneyLeft', label: '1b / 1c · Money left' }, { value: 'lesson', label: '1b / 1c · Lesson' }, { value: '1a', label: '1a · Entry ticket' }], default: '2', floatOn: ['fno-130', 'fno-01'] },
     { id: 'recapReplay', group: 'Day-1 recap', label: 'Replay animation', picker: 'replay', values: [], default: '0', floatOn: ['fno-130'], floatFirstOn: ['fno-130'] }, // ↻ the voucher lands again, unclaimed (the user, 23 Dec)
     { id: 'recapClaim', archived: true, group: 'Day-1 recap', label: 'Claim animation', values: [{ value: 'check', label: 'Big check' }, { value: 'wallet', label: 'Into the wallet' }], default: 'check', floatOn: ['fno-130'], showIf: { recapLayout: ['voucherLight', 'voucher'] } }, // two concepts, kept apart (the user, 23 Dec); Big check was Coin reward until 24 Dec; 24 Dec, the user: "big check default, archive other"
-    { id: 'recapFacts', group: 'Day-1 recap', label: 'Card details (₹20 · orders · days)', picker: 'toggle', values: [{ value: 'off', label: 'Hidden' }, { value: 'on', label: 'Shown' }], default: 'off', floatOn: ['fno-130'], showIf: { recapLayout: ['voucherLight', 'voucher'] } }, // off by default (the user, 23 Dec)
+    { id: 'recapBand', archived: true, group: 'Day-1 recap', label: 'Card band (below the cut)', values: [{ value: 'share', label: 'V1 · 25% brokerage off' }, { value: 'meter', label: 'V2 · Loss meter' }], default: 'share', floatOn: ['fno-130'], showIf: { recapLayout: ['voucherLight', 'voucher'] } }, // 24 Dec, the user: the meter goes, kept as V2
+    { id: 'recapFacts', group: 'Day-1 recap', label: 'Card details (₹5 · orders · days)', picker: 'toggle', values: [{ value: 'off', label: 'Hidden' }, { value: 'on', label: 'Shown' }], default: 'off', floatOn: ['fno-130'], showIf: { recapLayout: ['voucherLight', 'voucher'] } }, // off by default (the user, 23 Dec)
     { id: 'recapWithdraw', group: 'Day-1 recap', label: 'Withdraw', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off', floatOn: ['fno-130'] },
     { id: 'recapEntry', group: 'Day-1 recap', label: 'Opens by itself (F&O home)', values: [{ value: 'off', label: 'Off' }, { value: 'auto', label: 'On' }], default: 'off', floatOn: ['fno-01', 'fno-130'], floatFirstOn: ['fno-01'] },
     { id: 'recapRejected', group: 'Day-1 recap', label: 'Order rejected', showIf: { recapLayout: ['v2', 'card'] }, picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off', floatOn: ['fno-130'] },
@@ -14502,6 +14506,7 @@ function RecapScreen({ go }: { go: Go }) {
   const rejected = useFlowOption('fno', 'recapRejected', 'off') === 'on'
   const withdraw = useFlowOption('fno', 'recapWithdraw', 'off') === 'on'
   const facts = useFlowOption('fno', 'recapFacts', 'off') === 'on'
+  const band = useFlowOption('fno', 'recapBand', 'share') === 'meter' ? 'meter' : 'share'
   // 'coin' is the old name of the check (links from before 24 Dec).
   const claimStyle = useFlowOption('fno', 'recapClaim', 'check') === 'wallet' ? 'wallet' : 'check'
   // Replay animation: each tap stores a new value — remount the voucher and take the claim back, so it lands again.
@@ -14514,7 +14519,7 @@ function RecapScreen({ go }: { go: Go }) {
   const home = () => go('fno-01')
   useEffect(() => { markRecap({ seen: true }) }, [])
   if (layout === 'voucher') {
-    return <RecoveryVoucher key={`${cohort}-${replay}`} theme={theme} recap={recap} withdraw={withdraw} facts={facts} claimStyle={claimStyle} onReplay={() => setFlowOption('fno', 'recapReplay', '0', String(Date.now()))} claimed={!replaying && recapProgress().claimed} onClaim={() => markRecap({ claimed: true })} onClose={home} onWithdraw={() => go('us-stocks-112')} />
+    return <RecoveryVoucher key={`${cohort}-${replay}`} theme={theme} recap={recap} withdraw={withdraw} facts={facts} band={band} claimStyle={claimStyle} onReplay={() => setFlowOption('fno', 'recapReplay', '0', String(Date.now()))} claimed={!replaying && recapProgress().claimed} onClaim={() => markRecap({ claimed: true })} onClose={home} onWithdraw={() => go('us-stocks-112')} />
   }
   return (
     <Day1Stories key={`${layout}-${cohort}-${replay}`} layout={layout} withdraw={withdraw} recap={recap} rejected={rejected && layout !== 'recovery'}
@@ -22120,6 +22125,16 @@ function Sum({ label, value, total }: { label: string; value: string; total?: bo
     radial-gradient(circle var(--notch) at 100% calc(100% - var(--foot)), transparent 98%, var(--l3-static-black)) right / 51% 100% no-repeat;
 }
 .voucher[data-look='gift'][data-facts='off'] .meter { height: var(--foot); align-content: center; margin: var(--l3-spacing-12) 0 0; }
+/* V1 band: one line, as the coupon's "25% off on brokerage using brokerage credits" (rewards). */
+.shareLine {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  height: var(--foot);
+  margin: var(--l3-spacing-12) 0 0;
+  font: var(--l3-text-label-14);
+  color: var(--l3-static-white);
+}
 .cut {
   position: absolute;
   right: calc(var(--notch) + var(--l3-spacing-06));
@@ -22237,9 +22252,9 @@ function Sum({ label, value, total }: { label: string; value: string; total?: bo
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Button } from '@l3/components/Button'
 import { Icon } from '@l3/components/Icon'
-import { msCheck } from '@l3/icons/material'
+import { msCheck, msPercentDiscountFill } from '@l3/icons/material'
 import { t } from '../copy'
-import { CREDIT_CAP, CREDIT_DAYS, CREDIT_PER_ORDER, dayResult, REJECTED_SHORT, roundedUp, type DayOneRecap } from './data'
+import { CREDIT_CAP, CREDIT_DAYS, CREDIT_OFF_PER_ORDER, CREDIT_PER_ORDER, CREDIT_SHARE, dayResult, REJECTED_SHORT, roundedUp, type DayOneRecap } from './data'
 import { rise, rupees, signed, useCountUp } from './format'
 import styles from './Day1StoriesV2.module.css'
 
@@ -22315,7 +22330,7 @@ export function CreditStoryV2({ recap, claimed, onClaim, kicker }: { recap: DayO
 /** The brokerage-credit voucher: lands with confetti, a "Just received" pill and the amount counting up while the
  *  day-1 loss meter fills; claimed, ADDED is stamped across it with a second burst. `stub` replaces the Claim button in
  *  the tear-off stub (V4 claims from the dock). */
-export function CreditVoucher({ recap, claimed, shaking, onClaim, stub, look = 'ticket', facts = true, className }: {
+export function CreditVoucher({ recap, claimed, shaking, onClaim, stub, look = 'ticket', facts = true, band = 'meter', className }: {
   recap: DayOneRecap
   claimed: boolean
   shaking: boolean
@@ -22328,11 +22343,15 @@ export function CreditVoucher({ recap, claimed, shaking, onClaim, stub, look = '
   /** Gift only: the stub of three facts (₹20 off each order · orders · days). Off (A/B, the user 23 Dec: "a toggle
    *  which can hide this information"): no stub, no notches — one rounded card; claimed, only the stamp says so. */
   facts?: boolean
+  /** Gift without facts: what sits below the cut. `share` (V1, default in V4 since 24 Dec): "25% brokerage off on your
+   *  orders", as the brokerage credits coupon's line. `meter` (V2, archived): the loss meter (cap / rounded up). */
+  band?: 'share' | 'meter'
   className?: string
 }) {
   const credit = recap.credit ?? 0
   const loss = Math.abs(dayResult(recap))
-  const orders = Math.floor(credit / CREDIT_PER_ORDER)
+  // The gift card (V4) takes 25% off each order (₹5 of ₹20); the ticket (V2 / V3) pays the whole ₹20.
+  const orders = Math.floor(credit / (look === 'gift' ? CREDIT_OFF_PER_ORDER : CREDIT_PER_ORDER))
   const counted = useCountUp(credit, 1300, 750)
   const amount = claimed ? credit : counted // once claimed, always the full credit
   // Rounded up (a ₹618 loss gets ₹650; the user, 24 Dec): the track is the credit; the loss fills it white and the extra
@@ -22360,7 +22379,9 @@ export function CreditVoucher({ recap, claimed, shaking, onClaim, stub, look = '
           {/* Gift without facts: the coupon's cut (notches and a dashed line, as the brokerage credits coupon) between the
               amount and the meter. */}
           {look === 'gift' && !facts && <span className={styles.cut} aria-hidden="true" />}
-          <div className={styles.meter} role="img" aria-label={t(rounded ? 'recap.v2.meterLabelRounded' : 'recap.v2.meterLabel', { credit: rupees(credit), loss: rupees(loss) })}>
+          {look === 'gift' && !facts && band === 'share' ? (
+            <p className={styles.shareLine}><Icon icon={msPercentDiscountFill} size={20} />{t('recap.gift.share', { share: CREDIT_SHARE })}</p>
+          ) : <div className={styles.meter} role="img" aria-label={t(rounded ? 'recap.v2.meterLabelRounded' : 'recap.v2.meterLabel', { credit: rupees(credit), loss: rupees(loss) })}>
             <div className={styles.meterText} aria-hidden="true">
               <span>{recap.capped ? t('recap.v2.matchedCapped', { cap: rupees(CREDIT_CAP) }) : rounded ? t('recap.v2.roundedUp', { extra: rupees(credit - loss) }) : t('recap.v2.matched')}</span>
               <span>{t(rounded ? 'recap.v2.roundedOf' : 'recap.v2.matchedOf', { credit: rupees(Math.round(amount)), loss: rupees(loss) })}</span>
@@ -22369,7 +22390,7 @@ export function CreditVoucher({ recap, claimed, shaking, onClaim, stub, look = '
               <span style={{ width: `${fill}%` }} />
               {rounded && <span className={styles.meterExtra} style={{ width: `${extra}%` }} />}
             </div>
-          </div>
+          </div>}
           {look === 'ticket' && <p className={styles.ticketLine}>{t('recap.v2.ticketLine', { perOrder: rupees(CREDIT_PER_ORDER), orders })}</p>}
           {claimed && look === 'ticket' && <span className={styles.stamp} aria-hidden="true">{t('recap.credit.added')}</span>}
         </div>
@@ -22381,7 +22402,7 @@ export function CreditVoucher({ recap, claimed, shaking, onClaim, stub, look = '
             : look === 'gift'
               ? (
                 <dl className={styles.giftFacts}>
-                  <div><dt>{t('recap.gift.perOrder')}</dt><dd>{rupees(CREDIT_PER_ORDER)}</dd></div>
+                  <div><dt>{t('recap.gift.perOrder')}</dt><dd>{rupees(CREDIT_OFF_PER_ORDER)}</dd></div>
                   <div><dt>{t('recap.gift.orders')}</dt><dd>{orders}</dd></div>
                   <div><dt>{t('recap.gift.days')}</dt><dd>{CREDIT_DAYS}</dd></div>
                 </dl>
@@ -22952,7 +22973,7 @@ import { msAccountBalanceWallet, msCheck, msCurrencyRupee, msSchedule } from '@l
 import { Screen } from '../../../shared/ui/Screen'
 import { walletIcon } from '../../../shared/ui/TopBarAction'
 import { t } from '../copy'
-import { CREDIT_CAP, CREDIT_DAYS, CREDIT_PER_ORDER, dayResult, type DayOneRecap } from './data'
+import { CREDIT_CAP, CREDIT_DAYS, CREDIT_OFF_PER_ORDER, CREDIT_PER_ORDER, CREDIT_SHARE, dayResult, type DayOneRecap } from './data'
 import { CreditVoucher } from './Day1StoriesV2'
 import { rupees } from './format'
 import styles from './RecoveryVoucher.module.css'
@@ -22980,7 +23001,7 @@ const FLY_COINS = [
   [-9, -11, 180, 1], [8, 9, 210, 0], [0, 12, 240, 1],
 ] as const
 
-export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true, theme = 'dark', claimStyle = 'check', onClaim, onClose, onWithdraw, onReplay }: {
+export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true, theme = 'dark', claimStyle = 'check', band = 'share', onClaim, onClose, onWithdraw, onReplay }: {
   recap: DayOneRecap
   claimed: boolean
   /** Show Withdraw in the dock (prototype setting, off by default). */
@@ -22992,6 +23013,8 @@ export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true
   theme?: 'dark' | 'light'
   /** How claiming plays (prototype setting "Claim animation"): into the wallet, or the big check. */
   claimStyle?: 'wallet' | 'check'
+  /** Below the card's cut (prototype setting "Card band", archived): the 25% line (V1) or the loss meter (V2). */
+  band?: 'share' | 'meter'
   onClaim: () => void
   onClose: () => void
   onWithdraw: () => void
@@ -23000,7 +23023,8 @@ export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true
 }) {
   const credit = recap.credit ?? 0
   const loss = Math.abs(dayResult(recap))
-  const orders = Math.floor(credit / CREDIT_PER_ORDER)
+  // 25% off each order (the user, 24 Dec): ₹5 of each ₹20 brokerage, so ₹650 lasts 130 orders.
+  const orders = Math.floor(credit / CREDIT_OFF_PER_ORDER)
   const reduced = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
   // Claiming: the voucher flies into the wallet (CLAIM_AT). A claimed credit opens on the last view.
@@ -23084,7 +23108,7 @@ export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true
     }
   }, [])
   const steps = [
-    { icon: msCurrencyRupee, label: t('recap.v4.step1', { orders }), description: t('recap.v4.step1Desc', { perOrder: rupees(CREDIT_PER_ORDER) }) },
+    { icon: msCurrencyRupee, label: t('recap.v4.step1', { share: CREDIT_SHARE, orders }), description: t('recap.v4.step1Desc', { off: rupees(CREDIT_OFF_PER_ORDER), perOrder: rupees(CREDIT_PER_ORDER) }) },
     { icon: msSchedule, label: t('recap.v4.step2', { days: CREDIT_DAYS }), description: t('recap.v4.step2Desc') },
     { icon: msAccountBalanceWallet, label: t('recap.v4.step3'), description: t('recap.v4.step3Desc') },
   ]
@@ -23120,7 +23144,7 @@ export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true
               )}
               <p className={styles.kicker}>{t(claimStyle === 'check' ? 'recap.v4.added.kickerCheck' : 'recap.v4.added.kicker')}</p>
               <h1 id="recap-added" className={styles.title}>{t('recap.v4.added.title', { credit: rupees(credit) })}</h1>
-              <p className={styles.lede}>{t('recap.v4.added.lede', { orders, days: CREDIT_DAYS })}</p>
+              <p className={styles.lede}>{t('recap.v4.added.lede', { share: CREDIT_SHARE, orders, days: CREDIT_DAYS })}</p>
             </div>
           </section>
         ) : (<>
@@ -23148,7 +23172,7 @@ export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true
           <div ref={intro} className={styles.intro}>
             <p className={styles.kicker}>{t('recap.v4.kicker')}</p>
             <h1 className={styles.title}>
-              {recap.capped ? t('recap.v4.titleCapped', { credit: rupees(CREDIT_CAP), loss: rupees(loss) }) : t('recap.v4.title', { loss: rupees(loss) })}
+              {recap.capped ? t('recap.v4.titleCapped', { credit: rupees(CREDIT_CAP) }) : t('recap.v4.title', { loss: rupees(loss) })}
             </h1>
             <p className={styles.lede}>{t('recap.v4.lede')}</p>
           </div>
@@ -23156,7 +23180,7 @@ export function RecoveryVoucher({ recap, claimed, withdraw = false, facts = true
               confetti and count-up start then. */}
           <div className={styles.handover} data-in={step >= STAMP || undefined}>
             <div ref={card} className={styles.flyer}>
-              <CreditVoucher key={step >= STAMP ? 'in' : 'waiting'} look="gift" facts={facts} recap={recap} claimed={false} shaking={false} onClaim={claim} />
+              <CreditVoucher key={step >= STAMP ? 'in' : 'waiting'} look="gift" facts={facts} band={band} recap={recap} claimed={false} shaking={false} onClaim={claim} />
             </div>
           </div>
         </section>
@@ -23238,6 +23262,11 @@ export const PROTECT_TOOLS: ProtectTool[] = ['dash', 'tpsl', 'pnl']
 export const CREDIT_CAP = 2000
 export const CREDIT_DAYS = 90
 export const CREDIT_PER_ORDER = 20
+/** What the credit takes off each order's brokerage, as on the brokerage credits coupon (rewards): 25%. Shown on the V4
+ *  card's band (the user, 24 Dec: "we will show 25% brokerage off on your orders"). */
+export const CREDIT_SHARE = 25
+/** What the credit pays on each order in V4: 25% of the ₹20 brokerage = ₹5, so ₹650 covers 130 orders. */
+export const CREDIT_OFF_PER_ORDER = (CREDIT_PER_ORDER * CREDIT_SHARE) / 100
 
 export const dayResult = (r: DayOneRecap) => r.priceMove + r.charges
 /** The step a credit is rounded up to (₹): a ₹618 loss gets ₹650. */
