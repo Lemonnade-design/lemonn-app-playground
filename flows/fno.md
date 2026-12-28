@@ -295,7 +295,7 @@ neighbours meets it at its side. The live price's tag stands over every other ta
 **The orders icon** in every version is the Figma's three layers (`assets/multi-order.svg`, from `icon/layers` 12738:11213), the same as on
 the Avg position card: L3 has no such glyph (Material's `layers` has two).
 
-##### V9 · Your Figma
+##### V9 · Circles on candles (the user's Figma)
 
 The user's own design (28 Dec), four screens of *Lm → F&O · Dev handoff*: `12737:8935` closed with TP and SL, `12738:9523` closed without,
 `12738:10710` open, `12738:15715` open with a take-profit. A version beside V8, which stays the default.
@@ -437,7 +437,7 @@ tools in the option chart's header, from the second buy on, so it never moves wi
 
 | | When open |
 |---|---|
-| V9 · Your Figma | Each order a circle on the candle it was bought in; the one in focus a box with Exit, its P&L, ✕ and TP, joined to “6 orders ✕” |
+| V9 · Circles on candles | Each order a circle on the candle it was bought in; the one in focus a box with Exit, its P&L, ✕ and TP, joined to “6 orders ✕” |
 | V8 · Orders in boxes (default) | Closed as V7. A box per order, drawn as the position's: its quantity and live P&L; the one in focus has ✕, Exit and its TP |
 | V7 · Box on the position | V5's lanes, from a box beside the position's pill; the position itself leaves the chart |
 | V6 · Icon on / off | V5's lanes, behind an icon in the chart's header; off = the averaged position alone |
@@ -1474,6 +1474,7 @@ home; on the F&O home the influencer (Rohit Nair, SEBI RA, sample) gives a short
 - 2026-12-28 · Averaged orders on the option chart (the user: see one averaged position, or every order in it with its own TP): numbers at each buy price, tap to open, tap the position to fold; four versions (fno-137, 138, setting “Orders on chart”). TP / SL and order pills are masked to their own chart.
 - 2026-12-28 · Scalper look matched to the live app's code (the user: "The UI is not matching with the current live code"): sizes, corners, type, icons and colours of the main screen, Positions / Orders, chart tools, settings and DASH Signals; see "Live sizes". Rotate and ▲ / ▼ are back, Undo / Redo gone.
 - 2026-12-28 · Scalper brought up to the live app (snapshot of 28 Dec): the Positions / Orders sheet with the final average card in it (fno-133 … 135, 139, 140), Limit/Trigger orders on the chart (fno-136), the live pills, chart headers, tool-row counts, chart tools groups, DASH signals dock and chips. See "Scalper as the live app".
+- 28 Dec: **CEO link, one page only** (the user): `?page=fno-137&present=fno.ordersOnChart,fno.orderCircles,fno.orderFocus,fno.orderMarks&o=fno.ordersOnChart:dots`. Only the scalper loads and taps never leave it. On a phone one floating button opens **Filters**, a bottom sheet: version, that version's own setting, Dark mode, Restart and Done. V9 is named “Circles on candles”.
 - 28 Dec: V9: open, every order is a box where V8 has them, one active with Exit, the others and the position faded. V8 and V9: no gap before the active box's ✕; another order's far-off take-profit no longer flattens the chart.
 - 28 Dec: V9: setting “Order circles”: two rows clear of the candles (default), by its candle, at its price. All versions: a straight blue dotted line from the order to its price on the axis, whose tag stays put under the live price's. V8 and V9: the live price's line keeps off the cards. The orders icon is the Figma's in V5 – V9.
 - 28 Dec: V9: ✕ only closes, Exit on the order in focus, TP with its double arrows, less blue, lines for the order in focus only, profit shaded from the TP line to the axis. V8 and V9: a dashed line from the order in focus to its price on the axis. V8: one width for every quantity tag, P&L left-aligned after it.
@@ -17499,8 +17500,8 @@ export const fno: Flow = {
     // filled to the live price; V6 = the same lanes behind an icon in the chart's header: on shows them, off leaves the averaged
     // position alone; V1 = every order a pill at its price; V2 = one at a time, the rest stay numbers; V3 = a row of
     // orders along the chart's foot; V4 = V1 with the index chart folded to its header, so the option chart gets the height.
-    { id: 'ordersOnChart', group: 'Scalper', label: 'Orders on chart', values: [{ value: 'dots', label: 'V9 · Your Figma' }, { value: 'lots', label: 'V8 · Orders in boxes' }, { value: 'box', label: 'V7 · Box on the position' }, { value: 'lanes', label: 'V5 · Lanes' }, { value: 'icon', label: 'V6 · Icon on / off' }, { value: 'fan', label: 'V1 · All open' }, { value: 'one', label: 'V2 · One at a time' }, { value: 'strip', label: 'V3 · Bottom row' }, { value: 'big', label: 'V4 · Bigger chart' }], default: 'lots', floatOn: ['fno-137', 'fno-138', 'fno-131', 'fno-133', 'fno-35', 'fno-05'],
-      quickSwitch: { on: ['fno-137', 'fno-138'], values: [{ value: 'dots', label: 'Your Figma', short: 'V9' }, { value: 'lots', label: 'Orders in boxes', short: 'V8' }, { value: 'box', label: 'Box on the position', short: 'V7' }, { value: 'lanes', label: 'Lanes', short: 'V5' }, { value: 'icon', label: 'Icon on / off', short: 'V6' }, { value: 'fan', label: 'All open', short: 'V1' }, { value: 'one', label: 'One at a time', short: 'V2' }, { value: 'strip', label: 'Bottom row', short: 'V3' }, { value: 'big', label: 'Bigger chart', short: 'V4' }], spot: { side: 'right', y: 0.44 } } },
+    { id: 'ordersOnChart', group: 'Scalper', label: 'Orders on chart', values: [{ value: 'dots', label: 'V9 · Circles on candles' }, { value: 'lots', label: 'V8 · Orders in boxes' }, { value: 'box', label: 'V7 · Box on the position' }, { value: 'lanes', label: 'V5 · Lanes' }, { value: 'icon', label: 'V6 · Icon on / off' }, { value: 'fan', label: 'V1 · All open' }, { value: 'one', label: 'V2 · One at a time' }, { value: 'strip', label: 'V3 · Bottom row' }, { value: 'big', label: 'V4 · Bigger chart' }], default: 'lots', floatOn: ['fno-137', 'fno-138', 'fno-131', 'fno-133', 'fno-35', 'fno-05'],
+      quickSwitch: { on: ['fno-137', 'fno-138'], values: [{ value: 'dots', label: 'Circles on candles', short: 'V9' }, { value: 'lots', label: 'Orders in boxes', short: 'V8' }, { value: 'box', label: 'Box on the position', short: 'V7' }, { value: 'lanes', label: 'Lanes', short: 'V5' }, { value: 'icon', label: 'Icon on / off', short: 'V6' }, { value: 'fan', label: 'All open', short: 'V1' }, { value: 'one', label: 'One at a time', short: 'V2' }, { value: 'strip', label: 'Bottom row', short: 'V3' }, { value: 'big', label: 'Bigger chart', short: 'V4' }], spot: { side: 'right', y: 0.44 } } },
     // V7: where the order numbers wait while the orders are off (28 Dec, the user: more versions; none may push the candles back).
     { id: 'orderFocus', group: 'Scalper', label: 'Selected order', showIf: { ordersOnChart: ['lots'] }, values: [{ value: 'line', label: 'A · Line at its price' }, { value: 'solo', label: 'B · Only this order' }, { value: 'zone', label: 'C · Profit zone' }], default: 'solo', floatOn: ['fno-137', 'fno-138'],
       quickSwitch: { on: ['fno-137', 'fno-138'], values: [{ value: 'line', label: 'Line at its price', short: 'A' }, { value: 'solo', label: 'Only this order', short: 'B' }, { value: 'zone', label: 'Profit zone', short: 'C' }], alongside: true, spot: { side: 'right', y: 0.28 } } },
@@ -67807,9 +67808,15 @@ const PRESENTED = (linkParams.get('present') ?? '').split(',').map((pair) => {
   const [flow, option] = pair.trim().split('.')
   return flow && option ? { flow, option } : null
 }).filter((p): p is { flow: string; option: string } => p !== null)
+/**
+ * A one-page link: `?page=<screen-id>` (e.g. `?page=fno-137&present=fno.ordersOnChart`; 28 Dec, the user: a CEO link where only this page
+ * loads, with the filters). Only that screen shows: a tap that would leave it does nothing. It is a presentation link too, and on a phone
+ * its filters (the presented settings, light / dark, Restart) are in one bottom sheet behind one floating button.
+ */
+export const PAGE = linkParams.get('page') || null
 /** Several settings can be presented together: `?present=rewards.mine,rewards.reward` (each gets its switch). This is
  *  the first one (null when the link presents none). */
-export const PRESENT = PRESENTED[0] ?? null
+export const PRESENT = PRESENTED[0] ?? (PAGE ? { flow: 'page', option: PAGE } : null)
 /**
  * A one-flow link: `?only=<flow>` (e.g. `?only=fno`) shows just that flow — the list holds only its screens, and a tap
  * that would leave it (a navbar tab of another flow, a link elsewhere) lands on the flow's first screen instead. For

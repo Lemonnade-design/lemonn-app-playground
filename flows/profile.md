@@ -1808,9 +1808,15 @@ const PRESENTED = (linkParams.get('present') ?? '').split(',').map((pair) => {
   const [flow, option] = pair.trim().split('.')
   return flow && option ? { flow, option } : null
 }).filter((p): p is { flow: string; option: string } => p !== null)
+/**
+ * A one-page link: `?page=<screen-id>` (e.g. `?page=fno-137&present=fno.ordersOnChart`; 28 Dec, the user: a CEO link where only this page
+ * loads, with the filters). Only that screen shows: a tap that would leave it does nothing. It is a presentation link too, and on a phone
+ * its filters (the presented settings, light / dark, Restart) are in one bottom sheet behind one floating button.
+ */
+export const PAGE = linkParams.get('page') || null
 /** Several settings can be presented together: `?present=rewards.mine,rewards.reward` (each gets its switch). This is
  *  the first one (null when the link presents none). */
-export const PRESENT = PRESENTED[0] ?? null
+export const PRESENT = PRESENTED[0] ?? (PAGE ? { flow: 'page', option: PAGE } : null)
 /**
  * A one-flow link: `?only=<flow>` (e.g. `?only=fno`) shows just that flow — the list holds only its screens, and a tap
  * that would leave it (a navbar tab of another flow, a link elsewhere) lands on the flow's first screen instead. For
