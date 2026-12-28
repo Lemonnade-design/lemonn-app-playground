@@ -190,6 +190,7 @@ His video in every refined version is the shared `GuideClip` (it moves only whil
 - 23 Dec: Pitch video (kyc-live-182) as the welcome: dark shades top and bottom, dark system bars, the invite chip dark with the verified tick, Skip on the right in the same row, height and style.
 - 23 Dec: Version 1 / 1.1's floating circle is 94 (was 80): an 88 photo in its 3 ring, the size of the onboarding's circle. Version 3's is 96 (was 82): the same 88 photo in its 4 ring.
 - 23 Dec: Pause then play: the dark overlay (and its icon) goes the moment he plays again, in every version; before, it stayed up to 2.5 s.
+- 28 Dec: Fixed the e-sign (Digio) stopping on “Initializing document…”: every loading step now moves on by itself (its timer only ran on the page's first step).
 
 
 ## Source — this flow
@@ -10371,7 +10372,7 @@ export function DigioHandoff({ flow = 'esign', start, toast, onDone, next }: { f
   const [i, setI] = useState(start ? Math.max(0, steps.indexOf(start)) : 0)
   const step = steps[i]
   const adv = () => (i + 1 < steps.length ? setI(i + 1) : onDone?.())
-  useLater(step === 'skeleton' || step === 'init' || step === 'provider' || step === 'verified' || step === 'securing' ? adv : undefined, 1400)
+  useLater(step === 'skeleton' || step === 'init' || step === 'provider' || step === 'verified' || step === 'securing' ? adv : undefined, 1400, step)
   const [aadhaar, setAadhaar] = useState('')
   void toast; void next
   let body: ReactNode
@@ -10663,14 +10664,15 @@ export function useCountdown(from: number, enabled = true) {
 }
 
 /** Runs `fn` once after `ms`, in the prototype only (a loading state moving on by itself). */
-export function useLater(fn: (() => void) | undefined, ms: number) {
+export function useLater(fn: (() => void) | undefined, ms: number, /** Starts the wait again when it changes (e.g. the step shown). */ key?: string) {
+  const on = !!fn
   const { interactive } = usePreview()
   useEffect(() => {
     if (!interactive || !fn) return
     const id = window.setTimeout(fn, ms)
     return () => window.clearTimeout(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [interactive, ms])
+  }, [interactive, ms, on, key])
 }
 ```
 
