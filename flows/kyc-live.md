@@ -186,6 +186,10 @@ His video in every refined version is the shared `GuideClip` (it moves only whil
 - 16 Dec: Fixed Confirm doing nothing on the guide journey's Confirm details (kyc-live-189): the F&O-off and no-nominee checks only stop Confirm where the screen handles them; otherwise it opens the risk disclosure, then goes on (kyc-live-190).
 - 16 Dec: Risk disclosure sheet (Confirm details, Consent, kyc-live-26) in the US Stocks risk disclosure's design: L3 sheet, small header (Risk disclosure · For F&O and Commodities), bullet list, Find the source here, I understand in the dock; no ✕ (scrim / drag closes).
 - 16 Dec: Flow setting "Transcript" (Show / Hide) on the guide screens: Hide drops his line's bubble in every guide style; voice, video and any buttons stay (the line stays in the page, visually hidden, for the voice and screen readers).
+- 23 Dec: Email page (no header): the closed video guide now waits as a tab at the right edge under Skip (Versions 1, 1.1, 2); Versions 3 and 4 show their Help button there. Before, he disappeared.
+- 23 Dec: Pitch video (kyc-live-182) as the welcome: dark shades top and bottom, dark system bars, the invite chip dark with the verified tick, Skip on the right in the same row, height and style.
+- 23 Dec: Version 1 / 1.1's floating circle is 94 (was 80): an 88 photo in its 3 ring, the size of the onboarding's circle. Version 3's is 96 (was 82): the same 88 photo in its 4 ring.
+- 23 Dec: Pause then play: the dark overlay (and its icon) goes the moment he plays again, in every version; before, it stayed up to 2.5 s.
 
 
 ## Source — this flow
@@ -9644,7 +9648,8 @@ export function OnboardingEmail({ onGoogle, onSkip, loading, skipShown }: { onGo
       <div className={`${styles.stack} ${styles.surfaceDefault}`} data-status-surface>
         <Decorations />
         <button type="button" className={styles.skip} data-ready={ready || undefined} aria-label={t('id.onboarding.skip')} onClick={ready ? onSkip : undefined}>
-          <span className={styles.skipPill} style={{ opacity: ready ? 1 : 0 }}>
+          {/* data-guide-below: this page has no header, so the closed video guide waits under Skip (v2/GuidePlus). */}
+          <span className={styles.skipPill} data-guide-below="" style={{ opacity: ready ? 1 : 0 }}>
             <LiveText variant="labelMedium" weight={600} color="app:white" as="span">{t('id.onboarding.skip')}</LiveText>
           </span>
           <span className={styles.skipRing} style={{ opacity: ready ? 0 : 1 }}>
@@ -14393,10 +14398,9 @@ function useDrag() {
   border-radius: var(--l3-radius-full);
   background: color-mix(in srgb, var(--l3-static-black) 60%, transparent);
   color: var(--l3-static-white);
-  opacity: 0;
-  transition: opacity var(--l3-motion-duration-short) var(--l3-motion-easing-standard);
+  opacity: 0; /* gone at once when he plays on; only its coming in fades (23 Dec, the user) */
 }
-.figVeil[data-on] { opacity: 1; }
+.figVeil[data-on] { opacity: 1; transition: opacity var(--l3-motion-duration-short) var(--l3-motion-easing-standard); }
 .figTag {
   position: absolute;
   left: 50%;
@@ -14590,10 +14594,9 @@ function useDrag() {
   justify-content: center;
   background: color-mix(in srgb, var(--l3-static-black) 60%, transparent);
   color: var(--l3-static-white);
-  opacity: 0;
-  transition: opacity var(--app-guide-move) var(--app-ease-ios);
+  opacity: 0; /* gone at once when he plays on; only its coming in fades (23 Dec, the user) */
 }
-.v1[data-open] .v1Veil { opacity: 1; }
+.v1[data-open] .v1Veil { opacity: 1; transition: opacity var(--app-guide-move) var(--app-ease-ios); }
 .v1Text,
 .v1End {
   position: relative;
@@ -14748,7 +14751,14 @@ function useDrag() {
 }
 .v2Close::before { content: ''; position: absolute; inset: calc(-1 * var(--l3-spacing-12)); }
 
-/* Version 3 · Circle with name: the Ring + name widget; its × (24, light) comes with the pause / play veil. */
+/* Version 3 · Circle with name: the Ring + name widget; its × (24, light) comes with the pause / play veil. Bigger than
+   the Figma's 82: the onboarding circle's 88 photo in the 4 ring (23 Dec, the user). */
+.dock[data-style='v3Circle'] {
+  --app-guide-fig-ring: var(--app-guide-v3-ring);
+  --app-guide-fig-face: var(--app-story-face);
+  --app-guide-fig-tag-w: var(--app-guide-v3-tag-w);
+  --app-guide-fig-tag-top: var(--app-guide-v3-tag-top);
+}
 .v3Close {
   position: absolute;
   top: -3px; /* Figma: 3 out */
@@ -14768,9 +14778,13 @@ function useDrag() {
   opacity: 0;
   transform: scale(0.6);
   pointer-events: none;
+}
+.v3Close[data-on] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
   transition: opacity var(--l3-motion-duration-medium) var(--app-ease-ios), transform var(--l3-motion-duration-medium) var(--app-ease-ios-spring);
 }
-.v3Close[data-on] { opacity: 1; transform: none; pointer-events: auto; }
 .v3Close::before { content: ''; position: absolute; inset: calc(-1 * var(--l3-spacing-08)); }
 
 /* The header items (closed). V1 · V2 (Figma 4529:12670, 4527:10997): a tab flush with the header's right edge, rounded
@@ -14909,10 +14923,9 @@ function useDrag() {
   justify-content: center;
   background: color-mix(in srgb, var(--l3-static-black) 60%, transparent);
   color: var(--l3-static-white);
-  opacity: 0;
-  transition: opacity var(--l3-motion-duration-short) var(--app-ease-ios);
+  opacity: 0; /* gone at once when he plays on, as the others */
 }
-.v4Veil[data-on] { opacity: 1; }
+.v4Veil[data-on] { opacity: 1; transition: opacity var(--l3-motion-duration-short) var(--app-ease-ios); }
 .v4Text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--l3-spacing-04); }
 .v4Text .v1Sub { font: var(--l3-text-label-12); } /* 12 (21 Dec, the user; Figma Label/10) */
 .v4Text .v1Name { font: var(--l3-text-heading-14); } /* 14 (21 Dec, the user; Figma Heading/12) */
@@ -15118,6 +15131,15 @@ type Props = {
   drag: { at: { x: number; y: number }; dragging: boolean; reset: () => void; moved: () => boolean; handlers: { onPointerUp: (e: PointerEvent<HTMLDivElement>) => void } & Record<string, unknown> }
 }
 
+/** Where the closed guide waits on a page: the middle of its header, or, on a page without one (the email page), just
+ *  under the element marked `data-guide-below` (its Skip). In screen px; `height` is the item's own height there. */
+function closedSpot(page: HTMLElement, height: number, k: number): { right: number; y: number } | null {
+  const header = page.querySelector('header')?.getBoundingClientRect()
+  if (header) return { right: header.right, y: header.top + header.height / 2 }
+  const above = page.querySelector('[data-guide-below]')?.getBoundingClientRect()
+  return above ? { right: page.getBoundingClientRect().right, y: above.bottom + 16 * k + height / 2 } : null
+}
+
 export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, drag }: Props) {
   const s = useGuideState()
   // Ring + name: the pause / play veil shows on a tap (see tapRing below). Up here: hooks before any early return.
@@ -15242,15 +15264,15 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   const flyToHeader = () => {
     const wrap = dockRef.current?.querySelector('[data-main]')
     const page = dockRef.current?.offsetParent as HTMLElement | null
-    const header = page?.querySelector('header')
-    if (!wrap || !page || !header) { closeGuide(); set({ open: false }); return }
-    const k = page.getBoundingClientRect().width / (page.offsetWidth || 1) || 1
-    const wr = wrap.getBoundingClientRect(), hr = header.getBoundingClientRect()
+    const k = page ? page.getBoundingClientRect().width / (page.offsetWidth || 1) || 1 : 1
+    const spot = page && closedSpot(page, 38 * k, k) // 38: the tab's height (28 face, 4 round it, its stroke)
+    if (!wrap || !page || !spot) { closeGuide(); set({ open: false }); return }
+    const wr = wrap.getBoundingClientRect()
     // Where he lands: Version 3 into its Help button; Version 1 · 2 into the tab at the header's right edge.
     const help = HELP_STYLES.includes(style) ? helpBtn.current?.getBoundingClientRect() : null
     const to = help
       ? { x: help.left + help.width / 2, y: help.top + help.height / 2 }
-      : { x: hr.right - (V1_STYLES.includes(style) ? 22 : 37) * k, y: hr.top + hr.height / 2 }
+      : { x: spot.right - (V1_STYLES.includes(style) ? 22 : 37) * k, y: spot.y }
     const v = { x: (to.x - (wr.left + wr.width / 2)) / k, y: (to.y - (wr.top + wr.height / 2)) / k }
     lastFly.current = v
     setFly(v)
@@ -15344,11 +15366,11 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     if (!inHeader || ghost) return
     const el = helpBtn.current
     const page = el?.offsetParent as HTMLElement | null
-    const header = page?.querySelector('header')
-    if (!el || !page || !header) return
-    const pr = page.getBoundingClientRect(), hr = header.getBoundingClientRect()
+    if (!el || !page) return
+    const pr = page.getBoundingClientRect()
     const k = pr.width / (page.offsetWidth || 1) || 1
-    setHelpTop((hr.bottom - pr.top) / k - (hr.height / k) / 2 - el.offsetHeight / 2)
+    const spot = closedSpot(page, el.offsetHeight * k, k)
+    if (spot) setHelpTop((spot.y - pr.top) / k - el.offsetHeight / 2)
   }, [inHeader, ghost])
   const openHelp = () => { setSheetIn(helpBtn.current?.offsetParent as HTMLElement | null); setHelpOpen(true) }
   // Version 3: How can we help? (Figma 4529:12874) — the L3 sheet as drawn: L3 header, rows of L3 list cells (12 above
@@ -15484,7 +15506,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   // it (pause), a tap while it shows pauses; paused, it stays (play). It fades out 2.5 s after the last tap.
   const tapRing = () => {
     if (drag.moved()) return
-    if (s.paused) { togglePause(); setVeil(true); return }
+    if (s.paused) { togglePause(); setVeil(false); return } // plays on: the veil goes at once (23 Dec, the user)
     if (!veil) { setVeil(true); return }
     togglePause()
   }
@@ -16085,8 +16107,24 @@ export function EsignStoppedSheet({ onPick, onRetry }: { onPick?: () => void; on
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
 }
 .top, .bottom { position: absolute; left: 0; right: 0; display: flex; padding: 16px; transition: opacity 300ms ease; }
-.top { top: 24px; justify-content: space-between; align-items: center; }
+.top { top: 0; justify-content: space-between; align-items: center; } /* 16 under the status bar, as the welcome's row */
+/* The welcome's two shades (login-live WelcomeNext .topShade / .dockShade), always dark: solid under the status bar, 80%
+   at 60%, clear below the row; and the same rising from the navigation bar behind the caption. */
+.topShade, .bottomShade { position: absolute; left: 0; right: 0; transition: opacity 300ms ease; }
+.pitch > .topShade, .pitch > .bottomShade { pointer-events: none; }
+.topShade {
+  top: 0;
+  height: calc(var(--l3-spacing-16) + var(--l3-size-32) + var(--l3-spacing-04) + var(--l3-spacing-12) + var(--l3-spacing-40));
+  background: linear-gradient(var(--l3-surface-default), color-mix(in srgb, var(--l3-surface-default) 80%, transparent) 60%, transparent);
+}
+.bottomShade {
+  bottom: 0;
+  height: calc(var(--l3-size-128) + var(--l3-size-56));
+  background: linear-gradient(transparent, color-mix(in srgb, var(--l3-surface-primary) 80%, transparent) 60%, var(--l3-surface-primary));
+}
+.bars { display: none; --status-fill: var(--l3-surface-default); } /* names the status bar's colour (preview) */
 .bottom { bottom: 0; justify-content: center; padding-bottom: 40px; }
+.pitch[data-phase='shrink'] .topShade, .pitch[data-phase='shrink'] .bottomShade,
 .pitch[data-phase='shrink'] .top, .pitch[data-phase='shrink'] .bottom { opacity: 0; }
 /* Captions and tags sit on a dark band so they read over any video. */
 .band {
@@ -16098,7 +16136,7 @@ export function EsignStoppedSheet({ onPick, onRetry }: { onPick?: () => void; on
 }
 /* The invite pill, as on the login page (login-live InviteBadge, V2 · Anshul): surface primary, a 1px border-light
    ring (Figma stroke weight has no variable), no shadow; his 28 face, 4 from every side, with a verified tick; the name in label 12 over SEBI RA in description 10,
-   content secondary. Always light, like the login page's. */
+   content secondary. Dark over his video, like the login page's. */
 .invite {
   display: inline-flex;
   align-items: center;
@@ -16122,10 +16160,19 @@ export function EsignStoppedSheet({ onPick, onRetry }: { onPick?: () => void; on
 .inviteLines { display: flex; flex-direction: column; }
 .inviteName { font: var(--l3-text-label-12); color: var(--l3-content-primary); white-space: nowrap; }
 .inviteSub { font: var(--l3-text-description-10); color: var(--l3-content-secondary); white-space: nowrap; }
-.skip { border: 0; padding: 6px 12px; border-radius: 16px; background: rgb(0 0 0 / 0.72); cursor: pointer; }
+/* Skip: the chip's own look (surface, ring) and height, so the two read as one row. */
+.skip {
+  min-height: calc(var(--l3-size-32) + var(--l3-spacing-04));
+  padding: 0 var(--l3-spacing-16);
+  border: 0;
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--l3-border-light);
+  cursor: pointer;
+}
 .count { display: inline-block; min-width: 1ch; animation: pitchCount 400ms ease-out both; }
 @keyframes pitchCount { from { opacity: 0; transform: scale(1.6); } }
-@media (prefers-reduced-motion: reduce) { .video, .top, .bottom { transition: none; } .count { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .video, .top, .bottom, .topShade, .bottomShade { transition: none; } .count { animation: none; } }
 ```
 
 ### `src/flows/kyc-live/v2/Pitch.tsx`
@@ -16189,9 +16236,13 @@ export function Pitch({ onDone, onPhase, bottom = ABOVE_FOOTER }: { onDone?: () 
       <div className={styles.video}>
         <GuideClip className={styles.videoPhoto} />
       </div>
-      <div className={styles.top}>
+      {/* As the welcome's video (23 Dec, the user): dark shades at the top and bottom, and dark system bars, until he shrinks. */}
+      <span className={styles.topShade} data-product="lm" data-mode="dark" aria-hidden />
+      <span className={styles.bottomShade} data-product="lm" data-mode="dark" aria-hidden />
+      {phase !== 'shrink' && <span className={styles.bars} data-product="lm" data-mode="dark" data-status-fill="" data-system-bars="dark" aria-hidden />}
+      <div className={styles.top} data-product="lm" data-mode="dark">
         {/* The login page's invite pill (18 Dec, the user: match it): his face, "Invited by Rohit Nair" over "SEBI RA". */}
-        <div className={styles.invite} data-product="lm" data-mode="light" aria-label={t('v2.pitch.badge', { name: guide.name, badge: guide.badge })}>
+        <div className={styles.invite} aria-label={t('v2.pitch.badge', { name: guide.name, badge: guide.badge })}>
           <span className={styles.inviteFace} aria-hidden>
             <img src={guide.photo} alt="" draggable={false} />
             <span className={styles.inviteTick}><Icon icon={msVerifiedFill} size={12} /></span>
