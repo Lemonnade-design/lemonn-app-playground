@@ -52,14 +52,14 @@ every `context.appColors.<name>` as `--app-<kebab-name>`, light and dark, genera
 
 The same real screens plus the influencer who brought the user (sample: Rohit Nair, RN, SEBI RA; his recorded video in the real
 app) as a round bubble that takes the place of the "Talk to Agent" button, speaks only at set moments, and a help flow. Files:
-`flow.v2.tsx`, `v2/` (Guide, Pitch, HelpSheets, Waiting), `copy.v2.json` (`v2.*`). Each screen renders the existing screen exactly as
+`flow.v2.tsx`, `v2/` (Guide, Pitch, HelpSheets), `copy.v2.json` (`v2.*`). Each screen renders the existing screen exactly as
 the base screens do, wrapped in `GuideOverlay` (bubble `bottom` = footer height + 12). No bubble, sheet or toast on third-party
 pages (Google 181, Digio 198, Onemoney 203): he speaks before the handoff (180, 197, 202) and after the return (199).
 Optional props added to existing screens (default = today's): `stepText` (KycProgress, StepCard, Pan, Email, AddBankDetails),
 `hideTalkToAgent` (ConfirmDetails), `skipShown` (OnboardingEmail), `prep` / `ms` (EsignRedirectSheet).
 Chain: 180 email → 181 Google → 182 pitch (3-2-1, shrinks into the bubble) → 183 PAN (→ 184 stuck → 185 / 186 / 187 help) → 188 fetching →
 189 confirm (bubble → 209 agent) → 190 bank → 191 slow → 197 e-sign get-ready → 198 Digio (199 where did it stop → 200 / 201 help) →
-202 income line → 203 Onemoney (204 statement didn't come) → 205 congrats → 206 wait (207 late) · 208 coming back at PAN ·
+202 income line → 203 Onemoney (204 statement didn't come) → 205 congrats → Home · 208 coming back at PAN ·
 192 name mismatch → 193 / 194 / 195 help · 196 second failure → agent.
 
 #### V2 · how to play it, and his voice (15 Dec)
@@ -107,6 +107,8 @@ His video in every refined version is the shared `GuideClip` (it moves only whil
   "Where did it stop?" (199) and open the help for that step; if not, the user picks it as in the prototype.
 
 ### Changelog
+- 2026-12-28 · Removed the “being verified” wait page (kyc-live-206, 207; the user: not needed): Congrats (205) goes to Home. Prod has no such page either (its KycStatusBottomSheet and the Home “KYC under review” card stay).
+- 2026-12-28 · Activate F&O loading (kyc-live-110, CAMS) in L3: same content and order as the dev code (headline, description, bar with %, CAMSFinserv line), centred, a bank ⇢ Lemonn spot on top, L3 Progress bar, the CAMSFinserv line as a flat note with a lock; dotted background dropped.
 - 2026-12-28 · Being verified (kyc-live-206, 207) in L3, less text: the same order (title, the promise, While you wait, Go to home); the trade-ready time is the one big number (struck through, with a Running late tag, when it has passed); an L3 Steps tracker (KYC submitted → Verifying your account, live → Ready to trade: stocks, mutual funds and F&O) replaces the two sentences; While you wait is L3 card rows. His line is spoken from his floating guide, no longer printed in the card. Still a V2 concept: prod has no such page (its Home card and status sheet say 24-48 hours).
 - 2026-12-28 · The V2 help sheets (stuck, finding help, agent ready, ticket, name mismatch, statement failed, e-sign stopped) and the Are You Sure? exit sheet are now L3 bottom sheets with the large header (components/L3Sheet.tsx): surface/primary, 64 icon, heading, description, then the content (KeyValueList card, card ListCells) and an L3 ButtonGroup. Layout as before: Do It Later / Continue side by side, extra text buttons under them. Guide Version 4: while his strip lies on an open sheet, the sheet's top corners are square, so the two read as one (other versions keep the 24 radius).
 - 2026-12-28 · The guide's widget, voice, video and drag moved to `src/shared/guide` so other flows can use him (F&O's Zing intro, fno-131/132). Nothing changes on the KYC; his settings (Guide style, Transcript, Guide voice, Stuck somewhere) stay here and also show on fno-01/131/132.
@@ -116,6 +118,9 @@ His video in every refined version is the shared `GuideClip` (it moves only whil
 - 17 Dec: Guide style · Anshul · Help in header: ✕ closes him; "Help ?" on the header opens Get video help / Contact support.
 - 18 Dec: Quick settings · "Restart from login" (every login-live and kyc-live screen): back to the welcome (login-live-01), the welcome from the top, the guide shown, playing and with sound on.
 - 28 Dec (the user): **He is never inside the UI.** On every V2 screen he stays in his floating guide, in whichever Guide style is picked, also over a sheet: the guide floats 12 above the sheet's top edge, above the scrim (Version 4's strip lies on the sheet), and says the sheet's line himself. Removed from the sheets: his line card (name mismatch, ₹1 check slow, finding help, agent ready, statement didn't come, e-sign prep) and his face as the sheet icon (finding help → loader, ticket → check, e-sign stopped → warning). The wait screens (206, 207) drop his face from the card; the floating guide says the line.
+- 28 Dec (the user): no guide on the Fetching details loading screen (188): his video isn't shown while the details load (his "details are in" line is no longer said there).
+- 28 Dec (the user): **Drag to close** (prototype switch, KYC settings): Versions 1, 2 and 3 can be dragged onto the × ring at the bottom (the bottom darkens) to close him, as Version 1.1 always does; he fades out there and his tab comes into the header (on the F&O home: gone for good). Not Version 4 (it lies on the dock).
+- 28 Dec (the user): Guide style Version 2 · Box archived (back with "Show archived versions"; gone from the phone's quick switch). Email page (180) in the guide journey: Skip on the top left, so the closed guide's tab has the top right, on Skip's row, where a header would put it.
 - 28 Dec (the user): Guide style offers Versions 1–4 only (V1 Floating widget, V1.1 Drag to close, V2 Box, V3 Circle with name, V4 Docked strip). Every "Others" style (Card, Circle, Rectangle, the Anshul and Figma ones) is archived: hidden, read as V1, back with "Show archived versions" (option field `archivedValues`).
 - 20 Dec: Help in header · help sheet header: "How can we help?" in Heading/18 (L3 sm: 16) and a 1px border/light line under it (L3: 0.5; L3 has no border-subtle token); 16 above and below the divider between the rows; option titles Label/14 (ListCell labelSize 14), subtitles Description/12.
 - 20 Dec: Help in header · the help sheet uses L3 ListCell rows (plain, edge to edge, a border-light divider between the two) instead of grey custom cards; his row reads "Rohit will help you to complete KYC" and his face carries a verified tick (no play icon).
@@ -2935,7 +2940,8 @@ export { KycPage } from './KycPage'
   "fno.sms.message.sample": "Dear Customer, 482915 is the OTP to login. Please do not share this with anyone else. aB3dEf7GhJk - Onemoney",
   "fno.sms.deny": "Deny",
   "fno.sms.allow": "Allow",
-  "fno.sms.google": "Google"
+  "fno.sms.google": "Google",
+  "fno.aa.progressLabel": "Fetching your bank statement"
 }
 ```
 
@@ -3537,22 +3543,6 @@ export const t = makeCopy('kyc-live', { ...kit, ...identity, ...bank, ...fno, ..
   "v2.esignStop.other": "Something else",
   "v2.esignStop.retry": "Try e-sign again",
   "v2.esignStop.actionsLabel": "E-sign stopped",
-  "v2.wait.title": "Your account is being verified",
-  "v2.wait.description": "Stocks, mutual funds and F&O open together once it's done.",
-  "v2.wait.promise": "You'll be trade-ready by {time}",
-  "v2.wait.promiseSay": "I'm keeping an eye on it, and I'll let you know the moment it's done.",
-  "v2.wait.late": "This is taking longer than I said",
-  "v2.wait.lateSay": "I've told the Lemonn team, they're on it. I'll let you know as soon as it's done.",
-  "v2.wait.lateTag": "Past {time}",
-  "v2.wait.whileLabel": "While you wait",
-  "v2.wait.task.dash": "Write your first DASH rule",
-  "v2.wait.task.dashDescription": "In plain words, DASH understands",
-  "v2.wait.task.watchlist": "Add NIFTY 50 to your watchlist",
-  "v2.wait.task.watchlistDescription": "The index {name} trades most",
-  "v2.wait.task.clips": "Watch {name}'s clips",
-  "v2.wait.task.clipsDescription": "How he sets a stop, and why",
-  "v2.wait.home": "Go to home",
-  "v2.wait.actionsLabel": "Verification",
   "v2.help.reasonPan": "You've been on the PAN step for a while.",
   "v2.agent.wherePan": "PAN",
   "v2.say.second": "The same problem twice. {agent} is free right now, so I'm connecting you straight away.",
@@ -3622,18 +3612,7 @@ export const t = makeCopy('kyc-live', { ...kit, ...identity, ...bank, ...fno, ..
   "v2.main.supportSub": "Dedicated customer agent will speak to you",
   "v2.main.more": "More help",
   "v2.main.moreSub": "Read more about the app",
-  "v2.main.supportSubject": "Help with my KYC",
-  "v2.wait.readyBy": "Trade-ready by",
-  "v2.wait.promisedBy": "Promised by",
-  "v2.wait.lateTagShort": "Running late",
-  "v2.wait.stepsLabel": "Account verification",
-  "v2.wait.step.submitted": "KYC submitted",
-  "v2.wait.step.submittedDescription": "Details, documents and e-sign",
-  "v2.wait.step.verifying": "Verifying your account",
-  "v2.wait.step.verifyingDescription": "Usually 24-48 hours",
-  "v2.wait.step.verifyingLate": "Ticket {ticket} raised, the team is on it",
-  "v2.wait.step.ready": "Ready to trade",
-  "v2.wait.step.readyDescription": "Stocks, mutual funds and F&O, together"
+  "v2.main.supportSubject": "Help with my KYC"
 }
 ```
 
@@ -4332,7 +4311,6 @@ import { GuideOverlay } from './v2/Guide'
 import { AgentReadySheet, EsignStoppedSheet, FindingHelpSheet, NameMismatchSheet, StatementFailedSheet, TicketRaisedSheet, VerifyingSlowSheet } from './v2/HelpSheets'
 import { Pitch, type PitchPhase } from './v2/Pitch'
 import { Say, SaySeq, useVoiceLang } from './v2/Voice'
-import { Waiting } from './v2/Waiting'
 
 const v = (n: number) => `kyc-live-${n}`
 type Def = Omit<FlowScreen, 'id' | 'figma' | 'render'> & { n: number; render: (go: Go) => ReactElement }
@@ -4394,10 +4372,8 @@ export const v2Screens: FlowScreen[] = [
   screen({ n: 185, section: 'guideHelp', over: v(184), name: 'V2 · Help · finding someone (PAN)', note: 'In hours. The problem and the step are already with the team; the app says someone is there only once an agent accepts.', render: (go) => panPage(go, { say: <Say k="v2.help.say" />, sheet: <FindingHelpSheet reason={t('v2.help.reasonPan')} next={v(186)} onWhatsApp={() => go(v(186))} onClose={() => go(v(183))} /> }) }),
   screen({ n: 186, section: 'guideHelp', over: v(184), name: 'V2 · Help · agent ready (PAN)', render: (go) => panPage(go, { say: <Say k="v2.agent.say" />, sheet: <AgentReadySheet where={t('v2.agent.wherePan')} onCall={() => go(v(183))} onWhatsApp={() => go(v(183))} onClose={() => go(v(183))} /> }) }),
   screen({ n: 187, section: 'guideHelp', over: v(184), stateOf: v(185), name: 'V2 · Help · outside hours, ticket (PAN)', note: 'Nobody free: the ticket (error, step, masked PAN) is raised before the app says so. When it’s picked: a push with his face, deep-linked to this step.', render: (go) => panPage(go, { sheet: <TicketRaisedSheet problem={t('v2.ticket.problemPan')} step={t('v2.ticket.stepPan')} onDone={() => go(v(183))} /> }) }),
-  screen({ n: 188, section: 'guideKyc', name: 'V2 · Fetching details', note: 'When the government database replies the app knows their name: from here on he calls them by it. The bubble sits 24 above the screen end (no footer on this page).', render: (go) => (
-    <GuideOverlay say={<Say k="v2.say.detailsIn" vars={{ name: first }} />} bottom={NO_FOOTER}>
-      <Fetching onDone={() => go(v(189))} />
-    </GuideOverlay>
+  screen({ n: 188, section: 'guideKyc', name: 'V2 · Fetching details', note: 'A loading state: no guide here (28 Dec, the user: his video isn’t shown while the details load). From the next page on, the app knows their name.', render: (go) => (
+    <Fetching onDone={() => go(v(189))} />
   ) }),
   screen({ n: 189, section: 'guideKyc', name: 'V2 · Confirm details', note: '2.3 (as shipped). Almost nobody drops here (49,884 of 52,089), so he stays quiet: a small bubble with a tick, no words, in place of the floating “Talk to Agent” button (hidden here). Tap the bubble: the agent (next help screen). Confirm skips the F&O / nominee / risk sheets of the live page (kyc-live-24…26, unchanged).', render: (go) => (
     <GuideOverlay mood="done" onTap={() => go(v(209))}>
@@ -4438,11 +4414,9 @@ export const v2Screens: FlowScreen[] = [
       <AaSdk stage="accounts" sheet={<StatementFailedSheet onBroker={() => go('kyc-live-125')} onWhatsApp={() => go(v(205))} onLater={() => go(v(205))} />} />
     </GuideOverlay>
   ) }),
-  screen({ n: 205, section: 'guideWait', name: 'V2 · Congrats', note: 'The live “Congrats” page (kyc-live-44), unchanged; then the wait (next).', render: (go) => <ProcessingKyc stage="congrats" onDone={() => go(v(206))} /> }),
+  screen({ n: 205, section: 'guideWait', name: 'V2 · Congrats', note: 'The live “Congrats” page (kyc-live-44), unchanged; then Home. (The “being verified” wait page, 206 / 207, was removed on 28 Dec: not needed.)', render: (go) => <ProcessingKyc stage="congrats" onDone={() => go(IDS.home)} /> }),
 
   // ── The wait, coming back ────────────────────────────────────────────────────────────────────────────────────────
-  screen({ n: 206, section: 'guideWait', name: 'V2 · Being verified · promised time', note: '4.1. One card in his voice with a real date and time replaces the three yellow cards on Home. The time comes from the back-office batch and measured e-sign → trade-ready times. Push 1: in verification; push 2: trade-ready.', render: (go) => <GuideOverlay say={t('v2.wait.promiseSay')}><Waiting onHome={() => go(IDS.home)} /></GuideOverlay> }),
-  screen({ n: 207, section: 'guideWait', stateOf: v(206), name: 'V2 · Being verified · past the promised time', note: 'The promised time passed: a ticket is raised and he says so.', render: (go) => <GuideOverlay say={t('v2.wait.lateSay')}><Waiting late onHome={() => go(IDS.home)} /></GuideOverlay> }),
   screen({ n: 208, section: 'guideWait', group: 'v2-pan', name: 'V2 · Coming back · stopped at PAN', note: 'On any return: where you are, what’s happening, what to do now, keyed to the real KYC state and said once per state. One push with his face after 48 h away mid-KYC.', render: (go) => panPage(go, { say: <Say k="v2.say.returnPan" />, sayMs: 8000 }) }),
   screen({ n: 209, section: 'guideHelp', over: v(189), name: 'V2 · Help · agent ready (Confirm details)', note: 'The bubble tapped on Confirm details: asked for, so the agent comes straight away in hours.', render: (go) => (
     <GuideOverlay say={<Say k="v2.agent.say" />}>
@@ -4509,7 +4483,7 @@ import { fnoScreens } from './flow.fno'
 import { identityScreens } from './flow.identity'
 import { v2Screens } from './flow.v2'
 import { VOICE_OPTION } from './v2/Voice'
-import { GUIDE_CIRCLE_OPTION, GUIDE_CIRCLE_SIZES, GUIDE_STUCK_OPTION, GUIDE_STYLE_OPTION, GUIDE_TRANSCRIPT_OPTION } from './v2/data'
+import { GUIDE_CIRCLE_OPTION, GUIDE_CIRCLE_SIZES, GUIDE_DRAG_CLOSE_OPTION, GUIDE_STUCK_OPTION, GUIDE_STYLE_OPTION, GUIDE_TRANSCRIPT_OPTION } from './v2/data'
 
 /**
  * "Journey" switch: Live = today's KYC; Influencer guide = the V2 journey (kyc-live-180…209). It shows beside the phone
@@ -4521,7 +4495,7 @@ const JOURNEY = 'journey'
 const id = (n: number) => `kyc-live-${String(n).padStart(2, '0')}`
 
 /** A live screen's step in the guide's journey, by its section. */
-const GUIDE_STEP: Record<string, number> = { basic: 180, details: 189, nominee: 189, review: 189, bank: 190, esign: 198, fno: 202, status: 206 }
+const GUIDE_STEP: Record<string, number> = { basic: 180, details: 189, nominee: 189, review: 189, bank: 190, esign: 198, fno: 202, status: 205 }
 const toGuide = (s: FlowScreen) => (s.id === 'kyc-live-151' ? id(181) : id(GUIDE_STEP[s.section ?? 'basic'] ?? 180))
 
 /** A guide screen's step in today's journey. */
@@ -4642,12 +4616,12 @@ export const kycLive: Flow = {
       ],
       picker: 'dropdown',
       // Versions 1–4 only (28 Dec, the user): every "Others" style is archived — back with "Show archived versions".
-      archivedValues: ['card', 'circle', 'rect', 'card2', 'circle2', 'pill', 'edge', 'bubble', 'help', 'figRing', 'figGold', 'figCard'],
+      // Version 2 · Box archived too (28 Dec, the user).
+      archivedValues: ['v2Box', 'card', 'circle', 'rect', 'card2', 'circle2', 'pill', 'edge', 'bubble', 'help', 'figRing', 'figGold', 'figCard'],
       // Phone app mode (21 Dec, the user): floating one-tap switches while playing — style, transcript, stuck.
       quickSwitch: { on: v2Screens.map((s) => s.id), alongside: true, spot: { side: 'left', y: 0.3 }, values: [
         { value: 'v1Float', label: 'Version 1 · Floating widget', short: 'V1' },
         { value: 'v1Drag', label: 'Version 1.1 · Drag to close', short: 'V1.1' },
-        { value: 'v2Box', label: 'Version 2 · Box', short: 'V2' },
         { value: 'v3Circle', label: 'Version 3 · Circle with name', short: 'V3' },
         { value: 'v4Dock', label: 'Version 4 · Docked strip', short: 'V4' },
       ] },
@@ -4678,6 +4652,20 @@ export const kycLive: Flow = {
         { value: 'hide', label: 'Transcript off', short: 'Text' },
         { value: 'show', label: 'Transcript on', short: 'Text✓' },
       ] },
+    },
+    {
+      // Drag to close (28 Dec, the user): every floating style can be dragged onto the × ring at the bottom (the bottom
+      // darkens), as Version 1.1 does. Not for Version 1.1 (always on) or Version 4 (it lies on the dock, no drag).
+      id: GUIDE_DRAG_CLOSE_OPTION,
+      label: 'Drag to close',
+      picker: 'toggle',
+      showIf: { [GUIDE_STYLE_OPTION]: ['v1Float', 'v2Box', 'v3Circle'] },
+      values: [
+        { value: 'off', label: 'Off' },
+        { value: 'on', label: 'On' },
+      ],
+      default: 'off',
+      floatOn: [...v2Screens.map((s) => s.id), ...ZING_GUIDE_SCREENS],
     },
     {
       // Versions 1–4 (21 Dec, the user, Figma 4529:13583): pop "Stuck somewhere?" over him now, as if the user had been
@@ -6240,6 +6228,57 @@ export function ProgressContinueButton({ title, onDone, ms = 2000 }: { title: st
 }
 ```
 
+### `src/flows/kyc-live/screens/fno/AaLoading.module.css`
+
+```css
+/* kyc-live-110 · Activate F&O loading (CAMS), in L3 (28 Dec). L3 tokens only. */
+.page { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--l3-surface-default); }
+
+/* Spot, words and bar, centred in the page. */
+.main {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--l3-spacing-32);
+  padding: var(--l3-spacing-24) var(--l3-spacing-24) 0;
+}
+
+/* Your bank ⇢ Lemonn: two spots, three dots running between them while it connects. */
+.link { display: flex; align-items: center; gap: var(--l3-spacing-12); }
+.spot {
+  display: flex; align-items: center; justify-content: center;
+  width: 56px; height: 56px; border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-secondary); color: var(--l3-content-primary);
+}
+.dots { display: flex; gap: var(--l3-spacing-06); }
+.dots i {
+  width: 6px; height: 6px; border-radius: var(--l3-radius-full);
+  background: var(--l3-content-accent-success-default); opacity: 0.25;
+  animation: run 1.2s var(--l3-motion-easing-standard) infinite;
+}
+.dots i:nth-child(2) { animation-delay: 0.2s; }
+.dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes run { 0%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dots i { animation: none; opacity: 0.6; } }
+
+.text { display: flex; flex-direction: column; align-items: center; gap: var(--l3-spacing-08); text-align: center; }
+.title { margin: 0; font: var(--l3-text-heading-24); color: var(--l3-content-primary); text-wrap: balance; }
+.description { margin: 0; font: var(--l3-text-description-14); color: var(--l3-content-secondary); text-wrap: pretty; }
+
+/* L3 Progress bar (Medium) with its % under it, shown after 10 % (as prod); the row keeps its height before that. */
+.progress { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: var(--l3-spacing-08); }
+.percent { font: var(--l3-text-label-12); color: var(--l3-content-secondary); font-variant-numeric: tabular-nums; visibility: hidden; }
+.percent[data-on] { visibility: visible; }
+
+/* CAMSFinserv: a flat note at the foot (information, not a button). */
+.note {
+  display: flex; align-items: flex-start; gap: var(--l3-spacing-12);
+  margin: var(--l3-spacing-24) var(--l3-spacing-16) var(--app-body-end);
+  padding: var(--l3-spacing-12) var(--l3-spacing-16); border-radius: var(--l3-radius-12);
+  background: var(--l3-surface-secondary);
+}
+.noteIcon { flex: none; color: var(--l3-content-secondary); }
+.noteText { margin: 0; font: var(--l3-text-description-12); color: var(--l3-content-secondary); }
+```
+
 ### `src/flows/kyc-live/screens/fno/AaPages.tsx`
 
 ```tsx
@@ -6248,7 +6287,9 @@ export function ProgressContinueButton({ title, onDone, ms = 2000 }: { title: st
 import { Stack } from '@l3/components/Stack'
 import { useEffect, useState, type ReactNode } from 'react'
 import { LivePage, LiveText } from '../../components/Live'
+import { BrandLogo } from '@l3/components/BrandLogo'
 import { Button } from '@l3/components/Button'
+import { ProgressBar } from '@l3/components/ProgressBar'
 import { KycDock } from '../../components/kit'
 import { t } from '../../copy'
 import { AA_LOADING_BAR_SECONDS, AA_LOADING_PROTOTYPE_MS, OM_APPROVED_PROTOTYPE_MS, OM_SEARCH_PROTOTYPE_MS, OM_SMS_PROTOTYPE_MS } from '../../data.fno'
@@ -6256,14 +6297,25 @@ import { usePreview, useAutoAdvance } from '../../../../shared/prototype'
 import { AppBar, V2 } from './parts'
 import { OmAccounts, OmApproved, OmSearching, OmVerify } from './Onemoney'
 import styles from './Fno.module.css'
+import aa from './AaLoading.module.css'
 
 /** Curves.easeInOutCubic. */
 const easeInOutCubic = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
 
+/** Material "account_balance" and "lock" (24 × 24). */
+const AA_ICON = {
+  bank: 'M4 10h3v7H4zm6.5 0h3v7h-3zM2 19h20v3H2zm15-9h3v7h-3zm-5-9L2 6v2h20V6z',
+  lock: 'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1v2z',
+} as const
+const AaSvg = ({ d, size = 24 }: { d: string; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden style={{ display: 'block' }}><path d={d} fill="currentColor" /></svg>
+
 /**
- * kyc-live-110 · AaLoadingScreen: Scaffold shimmerBackground over a DottedPattern (dots r 1.2 every 24, gridColor 0.18). A
- * Column [Spacer 2, Expanded 2 (padding 32): headline (headlineMedium w800) · 40 · bar 8 tall + % (after 10 %), footer text
- * (padding 32 / 20)]. The bar fills over 30 s (easeInOutCubic); the prototype moves on to `next` after a few seconds.
+ * kyc-live-110 · AaLoadingScreen (dev code 28 Dec: lib/features/kyc/presentation/views/aa_loading_screen.dart). Prod: a
+ * dotted shimmer page, the headline and description, a 4-tall bar that fills over the wait (easeInOutCubic) with its % under
+ * it after 10 %, and the CAMSFinserv line at the foot; it submits by itself, then the aggregator page.
+ * In L3 since 28 Dec (the user: "looks very bad"): the same content and order, centred instead of sitting in the lower half;
+ * a bank ⇢ Lemonn spot on top (what is happening: your bank, linked to Lemonn), L3 Progress bar (Medium) with the % under
+ * it, and the CAMSFinserv line as a flat note with a lock. The dotted background is dropped (L3 has no pattern).
  */
 export function AaLoading({ next }: { next?: string }) {
   const { interactive } = usePreview()
@@ -6281,28 +6333,28 @@ export function AaLoading({ next }: { next?: string }) {
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [interactive])
+  const percent = Math.round(progress * 100)
   return (
     <LivePage>
-      <div className={styles.aaLoading}>
-        <div className={styles.aaDots} aria-hidden />
-        <div className={styles.aaContent}>
-          <Stack gap="40">
-            <Stack gap="12">
-              <LiveText variant="headlineMedium" weight={800} color="app:text-white" align="center">{t('fno.aa.title')}</LiveText>
-              <LiveText variant="bodyLarge" color="app:text-black-white02" align="center">{t('fno.aa.description')}</LiveText>
-            </Stack>
-            <Stack gap="16">
-              <div className={styles.aaBar} role="progressbar" aria-valuenow={Math.round(progress * 100)}>
-                <div className={styles.aaBarFill} style={{ width: `${progress * 100}%` }} />
-              </div>
-              {progress > 0.1 && (
-                <LiveText variant="bodySmall" weight={600} color="app:text-black-white02" style={{ alignSelf: 'center' }}>{`${Math.round(progress * 100)}%`}</LiveText>
-              )}
-            </Stack>
-          </Stack>
+      <div className={aa.page} data-surface>
+        <div className={aa.main}>
+          <div className={aa.link} aria-hidden>
+            <span className={aa.spot}><AaSvg d={AA_ICON.bank} size={28} /></span>
+            <span className={aa.dots}><i /><i /><i /></span>
+            <span className={aa.spot}><BrandLogo brand="lemonn" variant="icon" size={32} decorative /></span>
+          </div>
+          <div className={aa.text}>
+            <h1 className={aa.title}>{t('fno.aa.title')}</h1>
+            <p className={aa.description}>{t('fno.aa.description')}</p>
+          </div>
+          <div className={aa.progress}>
+            <ProgressBar value={percent} size="md" label={t('fno.aa.progressLabel')} />
+            <span className={aa.percent} data-on={progress > 0.1 || undefined}>{`${percent}%`}</span>
+          </div>
         </div>
-        <div className={styles.aaFooter}>
-          <LiveText variant="bodySmall" color="app:text-black-white02" align="center">{t('fno.aa.cams')}</LiveText>
+        <div className={aa.note}>
+          <span className={aa.noteIcon}><AaSvg d={AA_ICON.lock} size={20} /></span>
+          <p className={aa.noteText}>{t('fno.aa.cams')}</p>
         </div>
       </div>
     </LivePage>
@@ -6737,6 +6789,7 @@ export function BrokerSubmitted({ broker, onNext }: { broker: Broker; onNext?: (
  * Manrope, as the recording shows. The page ignores the app's light / dark theme.
  */
 .om {
+  isolation: isolate; /* its own layer: the top bar's z-index (its shadow over the page) stays under a sheet's scrim */
   /* Onemoney hard-coded colours (recording) */
   --om-page: #fafafa;
   --om-card: #ffffff;
@@ -9703,9 +9756,11 @@ export function OnboardingEmail({ onGoogle, onSkip, loading, skipShown }: { onGo
       {/* 15 Dec, the user: L3 surface/default behind it (not the shimmer grey), the content 16 from the sides. */}
       <div className={`${styles.stack} ${styles.surfaceDefault}`} data-status-surface>
         <Decorations />
-        <button type="button" className={styles.skip} data-ready={ready || undefined} aria-label={t('id.onboarding.skip')} onClick={ready ? onSkip : undefined}>
-          {/* data-guide-below: this page has no header, so the closed video guide waits under Skip (v2/GuidePlus). */}
-          <span className={styles.skipPill} data-guide-below="" style={{ opacity: ready ? 1 : 0 }}>
+        {/* V2 (28 Dec, the user): Skip on the left, so the closed guide's face tab has the top right to itself, at the
+            same spot as on the pages with a header (shared/guide/GuidePlus: closedSpot, data-guide-row). */}
+        <button type="button" className={styles.skip} data-left={skipShown || undefined} data-ready={ready || undefined} aria-label={t('id.onboarding.skip')} onClick={ready ? onSkip : undefined}>
+          {/* data-guide-row: this page has no header, so the closed video guide waits on Skip's row, at the right edge. */}
+          <span className={styles.skipPill} data-guide-row="" style={{ opacity: ready ? 1 : 0 }}>
             <LiveText variant="labelMedium" weight={600} color="app:white" as="span">{t('id.onboarding.skip')}</LiveText>
           </span>
           <span className={styles.skipRing} style={{ opacity: ready ? 0 : 1 }}>
@@ -10796,6 +10851,10 @@ button.googleCta[data-size] { --btn-height: var(--l3-size-56); }
 /* Skip: GestureDetector > Container(min 48, margin 8) > Stack[pill, ring] */
 .skip { position: absolute; top: 4px; right: 8px; min-width: 48px; min-height: 48px; margin: 8px; display: flex; align-items: center; justify-content: center; background: none; border: 0; padding: 0; cursor: default; }
 .skip[data-ready] { cursor: pointer; }
+/* V2 · influencer guide: Skip at the top left (its pill starts 16 from the edge), centred 28 below the status bar — the
+   middle of where a 56 Actionbar would be, so the closed guide's tab on the right lines up with it. */
+.skip[data-left] { top: 4px; right: auto; left: 16px; margin: 0; justify-content: flex-start; }
+.skip[data-left] .skipPill, .skip[data-left] .skipRing { left: 0; }
 .skipPill { position: absolute; padding: 4px 16px; border-radius: 40px; background: rgb(0 0 0 / 0.7); border: 1px solid rgb(255 255 255 / 0.3); transition: opacity 300ms; }
 .skipRing { position: absolute; width: 27px; height: 27px; border-radius: 50%; background: rgb(0 0 0 / 0.5); transition: opacity 300ms; }
 
@@ -14487,156 +14546,17 @@ export function SaySeq({ keys }: { keys: string[] }) {
 }
 ```
 
-### `src/flows/kyc-live/v2/Waiting.module.css`
-
-```css
-/* V2 · the wait for trade-ready, in L3 (28 Dec). L3 tokens only. */
-.page { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--l3-surface-default); }
-.scroll {
-  flex: 1; min-height: 0; overflow-y: auto;
-  padding: var(--l3-spacing-24) var(--l3-spacing-16) var(--l3-spacing-24);
-  display: flex; flex-direction: column; gap: var(--l3-spacing-24);
-}
-
-/* Title, with a status spot above it (verifying: neutral; late: warning). */
-.head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--l3-spacing-16); }
-.spot {
-  display: flex; align-items: center; justify-content: center;
-  width: 48px; height: 48px; border-radius: var(--l3-radius-full);
-  background: var(--l3-surface-accent-success-light); color: var(--l3-content-accent-success-default);
-}
-.spot[data-late] { background: var(--l3-surface-accent-warning-light); color: var(--l3-content-accent-warning-default); }
-.title { margin: 0; font: var(--l3-text-heading-24); color: var(--l3-content-primary); }
-
-/* The promise: a flat block (info only: surface colour, no border or shadow). */
-.promise {
-  display: flex; flex-direction: column; gap: var(--l3-spacing-16);
-  padding: var(--l3-spacing-16); border-radius: var(--l3-radius-16);
-  background: var(--l3-surface-secondary);
-}
-.when { display: flex; flex-direction: column; gap: var(--l3-spacing-04); }
-.whenLabel { display: flex; align-items: center; gap: var(--l3-spacing-08); font: var(--l3-text-description-14); color: var(--l3-content-secondary); }
-.whenTime { font: var(--l3-text-heading-24); color: var(--l3-content-primary); font-variant-numeric: tabular-nums; }
-.whenTime[data-late] { color: var(--l3-content-secondary); text-decoration: line-through; text-decoration-thickness: 1px; }
-.rule { height: 1px; background: var(--l3-border-light); }
-
-/* While you wait: section header at heading 16 (memory: section headings 16; an L3 gap — SectionHeader has no size). */
-.tasks { display: flex; flex-direction: column; gap: var(--l3-spacing-12); }
-.sectionHeader h2 { font: var(--l3-text-heading-16); }
-.list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--l3-spacing-12); }
-.taskIcon {
-  display: flex; align-items: center; justify-content: center;
-  width: 40px; height: 40px; border-radius: var(--l3-radius-12);
-  background: var(--l3-surface-secondary); color: var(--l3-content-primary);
-}
-```
-
-### `src/flows/kyc-live/v2/Waiting.tsx`
-
-```tsx
-// V2 · the screen the live KYC doesn't have: the wait for trade-ready (replaces the Home's "under review" cards).
-// In L3 since 28 Dec (the user: "text-heavy, plain text"): same order — title, the promise, while you wait, Go to home —
-// with the promised time as the one big thing, an L3 Steps tracker where the sentences were, and L3 card rows. His
-// line ("I'm keeping an eye on it…") is no longer printed on the page: he says it from his floating guide.
-import { Button } from '@l3/components/Button'
-import { ListCell } from '@l3/components/ListCell'
-import { SectionHeader } from '@l3/components/SectionHeader'
-import { Steps } from '@l3/components/Steps'
-import { Tag } from '@l3/components/Tag'
-import { KycDock } from '../components/kit'
-import { LivePage } from '../components/Live'
-import { t } from '../copy'
-import { guide, helpAgent, tradeReadyBy, waitTasks } from './data'
-import styles from './Waiting.module.css'
-
-/** Material "text_fields", "bookmark_add", "play_circle", "chevron_right" and "hourglass_top" (24 × 24). */
-const ICON = {
-  dash: 'M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z',
-  watchlist: 'M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z',
-  clips: 'M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z',
-  chevron: 'M9.29 6.71a1 1 0 0 0 0 1.41L13.17 12l-3.88 3.88a1 1 0 1 0 1.42 1.41l4.59-4.59a1 1 0 0 0 0-1.41L10.7 6.7a1 1 0 0 0-1.41.01z',
-  hourglass: 'M6 2v6h.01L6 8.01 10 12l-4 4 .01.01H6V22h12v-5.99h-.01L18 16l-4-4 4-3.99-.01-.01H18V2H6zm10 14.5V20H8v-3.5l4-4 4 4zm-4-5l-4-4V4h8v3.5l-4 4z',
-} as const
-const Svg = ({ d, size = 24 }: { d: string; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden style={{ display: 'block' }}><path d={d} fill="currentColor" /></svg>
-
-/** 4.1 · Account under verification: the promised date and time, where it's at, and three things to do while waiting. `late`: the promised time has passed (a ticket is raised). */
-export function Waiting({ late = false, onHome }: { late?: boolean; onHome?: () => void }) {
-  return (
-    <LivePage>
-      <div className={styles.page}>
-        <div className={styles.scroll}>
-          <div className={styles.head}>
-            <span className={styles.spot} data-late={late || undefined}><Svg d={ICON.hourglass} size={28} /></span>
-            <h1 className={styles.title}>{t('v2.wait.title')}</h1>
-          </div>
-
-          {/* The promise: one big time, then where it's at (static, flat: information, not a button). */}
-          <section className={styles.promise} aria-label={t('v2.wait.actionsLabel')}>
-            <div className={styles.when}>
-              <span className={styles.whenLabel}>
-                {late ? t('v2.wait.promisedBy') : t('v2.wait.readyBy')}
-                {late && <Tag variant="tertiary" color="warning" size="sm">{t('v2.wait.lateTagShort')}</Tag>}
-              </span>
-              <span className={styles.whenTime} data-late={late || undefined}>{tradeReadyBy}</span>
-            </div>
-            <div className={styles.rule} />
-            <Steps
-              label={t('v2.wait.stepsLabel')}
-              steps={[
-                { label: t('v2.wait.step.submitted'), description: t('v2.wait.step.submittedDescription'), state: 'done' },
-                {
-                  label: t('v2.wait.step.verifying'),
-                  description: late ? t('v2.wait.step.verifyingLate', { ticket: helpAgent.ticket }) : t('v2.wait.step.verifyingDescription'),
-                  state: 'current',
-                  live: true,
-                },
-                { label: t('v2.wait.step.ready'), description: t('v2.wait.step.readyDescription'), state: 'todo' },
-              ]}
-            />
-          </section>
-
-          <section className={styles.tasks}>
-            <SectionHeader title={t('v2.wait.whileLabel')} className={styles.sectionHeader} />
-            <ul className={styles.list}>
-              {waitTasks.map((id) => (
-                <li key={id}>
-                  <ListCell
-                    variant="card"
-                    label={t(`v2.wait.task.${id}`, { name: guide.first })}
-                    description={t(`v2.wait.task.${id}Description`, { name: guide.first })}
-                    iconLeft={<span className={styles.taskIcon}><Svg d={ICON[id]} size={20} /></span>}
-                    iconRight={<Svg d={ICON.chevron} size={24} />}
-                    onClick={() => {}}
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-        <KycDock><Button size="lg" fullWidth onClick={onHome}>{t('v2.wait.home')}</Button></KycDock>
-      </div>
-    </LivePage>
-  )
-}
-```
-
 ### `src/flows/kyc-live/v2/data.ts`
 
 ```ts
 // V2 · Influencer guide on the live KYC: sample data (fictional influencer; his recorded videos play in the real app).
-export { guide, GUIDE_STYLE_OPTION, GUIDE_CIRCLE_OPTION, GUIDE_TRANSCRIPT_OPTION, GUIDE_STUCK_OPTION, GUIDE_CIRCLE_SIZES, type GuideStyle } from '../../../shared/guide/data'
+export { guide, GUIDE_STYLE_OPTION, GUIDE_CIRCLE_OPTION, GUIDE_TRANSCRIPT_OPTION, GUIDE_DRAG_CLOSE_OPTION, GUIDE_STUCK_OPTION, GUIDE_CIRCLE_SIZES, type GuideStyle } from '../../../shared/guide/data'
 
 /** The name the bank returned for the account (penny drop), shown beside the PAN name when they don't match. */
 export const bankNameOnFile = 'ROHAN K MEHTA'
 
 /** Help, by the clock: an agent is free (in hours), or a ticket for a callback (outside hours). */
 export const helpAgent = { name: 'Priya', ticket: 'LM-48213', callbackFrom: '9:00 AM' }
-
-/** The promised trade-ready time (from the back-office batch and measured e-sign to trade-ready times). */
-export const tradeReadyBy = 'Tuesday, 9 Dec, 2:00 PM'
-
-/** Three things to do while the account is verified. */
-export const waitTasks = ['dash', 'watchlist', 'clips'] as const
 
 /** Where e-sign stopped, when Digio doesn't tell us. */
 export const esignStops = ['otp', 'selfie', 'other'] as const
@@ -15833,8 +15753,8 @@ import { msClose, msChevronLeft, msChevronRight, msHelp, msKeyboardArrowDown, ms
 import { setFlowOption, useFlowOption } from '../prototype'
 import { emailSupport } from '../support'
 import { t } from './copy'
-import { guide, GUIDE_FLOW, GUIDE_STUCK_OPTION, GUIDE_TRANSCRIPT_OPTION, type GuideStyle } from './data'
-import { GuideClip, holdVoice, setVoiceMuted, VOICE_OPTION } from './Voice'
+import { guide, GUIDE_DRAG_CLOSE_OPTION, GUIDE_FLOW, GUIDE_STUCK_OPTION, GUIDE_TRANSCRIPT_OPTION, type GuideStyle } from './data'
+import { GuideClip, holdVoice, pauseVoice, setVoiceMuted, VOICE_OPTION } from './Voice'
 import starGold from './assets/guide-star-gold.svg'
 import styles from './GuidePlus.module.css'
 
@@ -15878,18 +15798,26 @@ type Props = {
   stuckSay?: ReactNode
   /** What he helps with, under his name on the strip (default: the KYC's "He can help you to complete KYC"). */
   about?: string
+  /**
+   * Closing him (×, or dropped on the close ring) dismisses him for good on this page instead of tucking him into the
+   * header's tab (28 Dec, the user: on the F&O home, once closed he's gone). The page decides what "gone" means.
+   */
+  onDismiss?: () => void
 }
 
-/** Where the closed guide waits on a page: the middle of its header, or, on a page without one (the email page), just
- *  under the element marked `data-guide-below` (its Skip). In screen px; `height` is the item's own height there. */
+/** Where the closed guide waits on a page: the middle of its header, or, on a page without one (the email page), on the
+ *  row of the element marked `data-guide-row` (its Skip, on the left), at the right edge — or just under one marked
+ *  `data-guide-below`. In screen px; `height` is the item's own height there. */
 function closedSpot(page: HTMLElement, height: number, k: number): { right: number; y: number } | null {
   const header = page.querySelector('header')?.getBoundingClientRect()
   if (header) return { right: header.right, y: header.top + header.height / 2 }
+  const row = page.querySelector('[data-guide-row]')?.getBoundingClientRect()
+  if (row) return { right: page.getBoundingClientRect().right, y: row.top + row.height / 2 }
   const above = page.querySelector('[data-guide-below]')?.getBoundingClientRect()
   return above ? { right: page.getBoundingClientRect().right, y: above.bottom + 16 * k + height / 2 } : null
 }
 
-export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, drag, stuckSay, about }: Props) {
+export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, drag, stuckSay, about, onDismiss }: Props) {
   const s = useGuideState()
   // Ring + name: the pause / play veil shows on a tap (see tapRing below). Up here: hooks before any early return.
   const [veil, setVeil] = useState(false)
@@ -15931,6 +15859,10 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   // Version 1: the language sheet. Picked but not yet confirmed (Continue).
   const voice = useFlowOption(GUIDE_FLOW, VOICE_OPTION, 'en')
   const transcript = useFlowOption(GUIDE_FLOW, GUIDE_TRANSCRIPT_OPTION, 'hide') === 'show'
+  // Drag to close: Version 1.1 always; the other floating versions when the prototype switch is on (28 Dec, the user).
+  // Version 4 lies on the dock and doesn't drag.
+  const dragCloseOn = useFlowOption(GUIDE_FLOW, GUIDE_DRAG_CLOSE_OPTION, 'off') === 'on'
+  const dragClose = style === 'v1Drag' || (dragCloseOn && MAIN_STYLES.includes(style) && style !== 'v4Dock')
   const lang: Lang = s.lang ?? (voice === 'hi' ? 'hi' : 'en')
   const [langOpen, setLangOpen] = useState(false)
   const [langPick, setLangPick] = useState<Lang>(lang)
@@ -15943,20 +15875,23 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   const togglePause = () => { if (drag.moved()) return; const p = !s.paused; holdVoice(p); set({ paused: p }) }
   const toggleMute = () => { const m = !s.muted; setVoiceMuted(m); set({ muted: m }) }
   const tuck = () => (style === 'edge' ? setEdgeOut(false) : set({ place: 'tucked' }))
-  const closeGuide = () => { holdVoice(true); set({ place: 'closed', paused: true }) }
+  const closeGuide = () => {
+    if (onDismiss) { pauseVoice(); onDismiss(); return }
+    holdVoice(true); set({ place: 'closed', paused: true })
+  }
   const close = closeGuide
   // Bubble · drag to close: is the dragged circle over the close target?
   const dockRef = useRef<HTMLDivElement>(null)
   const target = useRef<HTMLSpanElement>(null)
   const [near, setNear] = useState(false)
   useEffect(() => {
-    if ((style !== 'bubble' && style !== 'v1Drag') || !drag.dragging) { setNear(false); return }
+    if ((style !== 'bubble' && !dragClose) || !drag.dragging) { setNear(false); return }
     const c = dockRef.current?.querySelector('[data-guide-target]')?.getBoundingClientRect()
     const z = target.current?.getBoundingClientRect()
     if (!c || !z) return
     const d = Math.hypot(c.left + c.width / 2 - (z.left + z.width / 2), c.top + c.height / 2 - (z.top + z.height / 2))
     setNear(d < z.width * 1.2)
-  }, [style, drag.dragging, drag.at.x, drag.at.y])
+  }, [style, dragClose, drag.dragging, drag.at.x, drag.at.y])
   const bringBack = () => { holdVoice(false); set({ place: 'out', paused: false }); if (style === 'edge') setEdgeOut(true) }
 
   // ── Main versions: leaving for the header and coming back from it. ──
@@ -15966,6 +15901,13 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   const leaving = useRef(false)
   const leaveMain = () => {
     if (fly || leaving.current || drag.moved()) return
+    leave()
+  }
+  // Every close — the × or a drop on the drag-to-close ring — flies him to the top right, where he waits, so the user sees
+  // where he went (28 Dec, the user). On a page that dismisses him for good (onDismiss: the F&O home) he still flies
+  // there and fades out.
+  const leave = () => {
+    if (onDismiss) { flyToHeader(); return }
     if (V1_STYLES.includes(style) && s.open) {
       leaving.current = true
       setHint(false)
@@ -16007,8 +15949,9 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     const spot = page && closedSpot(page, 38 * k, k) // 38: the tab's height (28 face, 4 round it, its stroke)
     if (!wrap || !page || !spot) { closeGuide(); set({ open: false }); return }
     const wr = wrap.getBoundingClientRect()
-    // Where he lands: Version 3 into its Help button; Version 1 · 2 into the tab at the header's right edge.
-    const help = HELP_STYLES.includes(style) ? helpBtn.current?.getBoundingClientRect() : null
+    // Where he lands: Version 3 into its Help button; Version 1 · 2 into the tab at the header's right edge (and every
+    // version, when he's dismissed for good: the top right, where he fades out).
+    const help = HELP_STYLES.includes(style) && !onDismiss ? helpBtn.current?.getBoundingClientRect() : null
     const to = help
       ? { x: help.left + help.width / 2, y: help.top + help.height / 2 }
       : { x: spot.right - (V1_STYLES.includes(style) ? 22 : 37) * k, y: spot.y }
@@ -16431,12 +16374,15 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   // Version 4 doesn't drag: it lies on the button dock (its bottom is the dock's height, measured).
   const dockStyle = style === 'v4Dock' ? { bottom: dockH === null ? bottom : dockH - 1 } : { bottom, transform: `translate(${drag.at.x}px, ${drag.at.y}px)` }
   const onUp = (e: PointerEvent<HTMLDivElement>) => {
-    const shut = (style === 'bubble' || style === 'v1Drag') && near
+    const shut = (style === 'bubble' || dragClose) && near
     drag.handlers.onPointerUp(e)
-    if (shut && style === 'v1Drag') {
-      // Version 1.1: let go on the ring — he fades out there (as Version 1's ×), then his tab comes into the header.
-      setNear(false); setHint(false); setFly({ x: 0, y: 0 }); lastFly.current = null
-      window.setTimeout(() => { setFly(null); drag.reset(); closeGuide(); set({ open: false }) }, 460) // --app-guide-move
+    if (shut && dragClose) {
+      // Version 1.1 (and any version with Drag to close on): let go on the ring — he flies from there to the top right,
+      // as the × does (28 Dec, the user: "user should be able to see where it went"). His drag offset is cleared once
+      // he has landed, so he comes back at his own spot.
+      setNear(false); setHint(false)
+      leave()
+      window.setTimeout(() => drag.reset(), 940) // after the fold (V1 open) and the flight
       return
     }
     if (shut) { drag.reset(); setNear(false); closeGuide() }
@@ -16451,8 +16397,9 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     )}
     {/* Version 1.1 (Figma 4544:9877): while he's dragged, the bottom darkens (transparent → surface/inverted) and a 48
         white ring waits there; dropped on it, he closes. */}
-    {style === 'v1Drag' && drag.dragging && (
-      <div className={styles.dragShade} aria-hidden>
+    {/* data-os-nav: the phone's navigation bar goes the shade's colour while it's there (28 Dec, the user). */}
+    {dragClose && drag.dragging && (
+      <div className={styles.dragShade} data-os-nav="inverted" aria-hidden>
         <span ref={target} className={styles.dragRing} data-near={near || undefined}><Icon icon={msClose} size={20} /></span>
       </div>
     )}
@@ -16854,6 +16801,9 @@ export const GUIDE_CIRCLE_OPTION = 'guideCircle'
 /** Flow setting "Transcript" (16 Dec, the user): Hide drops his line's bubble; his voice, the video and any buttons stay. */
 export const GUIDE_TRANSCRIPT_OPTION = 'guideTranscript'
 /** Version 1: show "Stuck somewhere?" now (21 Dec, the user: a switch in the settings to pop it on demand). */
+/** Drag to close (28 Dec, the user): every floating style can be dragged onto a × ring at the bottom to close him, as
+ *  Version 1.1 does. A prototype switch; Version 1.1 always has it, Version 4 doesn't drag (it lies on the dock). */
+export const GUIDE_DRAG_CLOSE_OPTION = 'guideDragClose'
 export const GUIDE_STUCK_OPTION = 'guideStuck'
 /** card / circle / rect: the first versions; card2 · circle2 · pill · edge · bubble: refined versions with pause,
  *  mute, hide and close (GuidePlus.tsx, 16 Dec). */

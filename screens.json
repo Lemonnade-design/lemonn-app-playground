@@ -41,7 +41,7 @@
    "title": "KYC · live app",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live",
-   "screens": 189
+   "screens": 187
   },
   {
    "id": "login-live",
@@ -4846,21 +4846,6 @@
    "defined": "src/flows/kyc-live/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-205",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
-  },
-  "kyc-live-206": {
-   "flow": "kyc-live",
-   "name": "V2 · Being verified · promised time",
-   "defined": "src/flows/kyc-live/index.tsx (built in code)",
-   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-206",
-   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
-  },
-  "kyc-live-207": {
-   "flow": "kyc-live",
-   "name": "V2 · Being verified · past the promised time",
-   "defined": "src/flows/kyc-live/index.tsx (built in code)",
-   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-207",
-   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
-   "stateOf": "kyc-live-206"
   },
   "kyc-live-208": {
    "flow": "kyc-live",

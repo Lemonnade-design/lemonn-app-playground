@@ -1190,8 +1190,12 @@ home; on the F&O home the influencer (Rohit Nair, SEBI RA, sample) gives a short
   ("Each card is one live signal…"), its trade line ("…Buy Call 23950, and the rule that says when to get out"), then
   View ("Tap View to see it in full. Signals are ideas, not advice: you decide every trade."). He floats 12 above the
   sheet. Closing the sheet lands on the plain F&O home.
+- **Closing him (×) dismisses him for good** on the F&O home: he and the tour are gone at once (no tuck into the
+  header's face tab, as on the KYC), and the F&O home stays plain on every later visit. The real app has no way to bring
+  him back there; in the prototype the setting below goes Off when he's closed, and switching it On brings him back.
 - **Setting "Zing tour on F&O home"** (F&O settings, Influencer guide): On (each visit) plays it every time the F&O home
-  opens on the influencer journey; Off never.
+  opens on the influencer journey, until he's closed; Off never. fno-131 / fno-132 always show him (they are the spec
+  screens).
 - **Voice:** each line has a clip in English and Hindi (`src/shared/guide/voice/<en|hi>/zing.*.m4a`), AI stand-ins
   (Microsoft neural en-IN Prabhat / hi-IN Madhur, as his KYC clips) until his own recordings. The script is
   `scripts/guide-voice/zing-lines.json` (caption + the spoken form); `scripts/guide-voice/make.py` remakes the clips.
@@ -1201,6 +1205,7 @@ home; on the F&O home the influencer (Rohit Nair, SEBI RA, sample) gives a short
   presenting his own signals).
 
 ### Changelog
+- 2026-12-28 · Closing the guide on the F&O home dismisses him for good (no header face tab); the "Zing tour on F&O home" setting goes Off.
 - 2026-12-28 · Zing intro is a tour: a spotlight on the Zing card, then on the first signal card, its trade line and View, moving with his lines; his video keeps playing; voice clips in English and Hindi; setting "Zing tour on F&O home" (On each visit / Off).
 - 2026-12-28 · Influencer guide · Zing intro (fno-131, 132): on the influencer journey, the first F&O home has him telling the user about Zing; tapping Zing opens the signals sheet with him floating above it, explaining. fno-01 plays it once.
 - 2026-12-24 · Day-1 recap V4 cohort 3: the opening "A tough first day" in caps like "We've recovered", Label/18 (was Heading/32).
@@ -14707,13 +14712,16 @@ function useRecapEntry(go: Go): Pick<HomeOptions, 'feedStart' | 'sheet'> {
 // spotlight moves with his lines, and his video keeps playing. Tapping Zing opens the Zing signals sheet, and the tour
 // goes on over the sheet: the first signal card, its trade line, then View.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { useFlowOption } from '../../../shared/prototype'
-import { GuidePlus } from '../../../shared/guide/GuidePlus'
+import { setFlowOption, useFlowOption } from '../../../shared/prototype'
+import { GuidePlus, resetGuidePlus } from '../../../shared/guide/GuidePlus'
 import { useGuideDrag } from '../../../shared/guide/drag'
 import { KeepGuideMoving, SayLine, SaySequence, useVoiceLang } from '../../../shared/guide/Voice'
 import { GUIDE_FLOW, GUIDE_JOURNEY_OPTION, GUIDE_STYLE_OPTION, MAIN_GUIDE_STYLES, type GuideStyle } from '../../../shared/guide/data'
 import { t } from '../copy'
 import styles from './ZingGuide.module.css'
+
+/** F&O setting "Zing tour on F&O home": on (each visit) / off. */
+export const ZING_TOUR_OPTION = 'zingGuide'
 
 /** The user came from an influencer's link (KYC · live app's Journey: Influencer guide). */
 export const useInfluencerJourney = () => useFlowOption(GUIDE_FLOW, GUIDE_JOURNEY_OPTION, 'live') === 'guide'
@@ -14756,11 +14764,18 @@ export function ZingGuide({ step, children, onTarget }: { step: keyof typeof TOU
   const bottom = useBottomEdge(stage)
   const [line, setLine] = useState(0)
   const [touring, setTouring] = useState(true)
+  // A fresh guide on the F&O home: out and playing, whatever state the KYC left him in (closed into its header there).
+  useState(() => { resetGuidePlus(); return null })
+  // Closed (×): he and his tour are gone, and the F&O home stays plain from then on — the "Zing tour on F&O home"
+  // setting goes Off (the real app: dismissed for good; the prototype setting brings him back).
+  const [dismissed, setDismissed] = useState(false)
+  const dismiss = () => { setDismissed(true); setFlowOption('fno', ZING_TOUR_OPTION, 'on', 'off') }
   // Each step starts with him in his own spot (12 above the sheet / navbar): a place he was dragged to on the home
   // could be off the screen once the sheet is up.
   useEffect(() => { setLine(0); setTouring(true); drag.reset() }, [step]) // eslint-disable-line react-hooks/exhaustive-deps
   const tour = TOUR[step]
   const lang = useVoiceLang()
+  if (dismissed) return <>{children}</>
   return (
     <KeepGuideMoving.Provider value={touring}>
       <div ref={stage} className={styles.stage}>
@@ -14775,6 +14790,7 @@ export function ZingGuide({ step, children, onTarget }: { step: keyof typeof TOU
           bottom={bottom}
           drag={drag}
           about={t('zingGuide.about')}
+          onDismiss={dismiss}
         />
       </div>
     </KeepGuideMoving.Provider>
@@ -54966,8 +54982,8 @@ import { msClose, msChevronLeft, msChevronRight, msHelp, msKeyboardArrowDown, ms
 import { setFlowOption, useFlowOption } from '../prototype'
 import { emailSupport } from '../support'
 import { t } from './copy'
-import { guide, GUIDE_FLOW, GUIDE_STUCK_OPTION, GUIDE_TRANSCRIPT_OPTION, type GuideStyle } from './data'
-import { GuideClip, holdVoice, setVoiceMuted, VOICE_OPTION } from './Voice'
+import { guide, GUIDE_DRAG_CLOSE_OPTION, GUIDE_FLOW, GUIDE_STUCK_OPTION, GUIDE_TRANSCRIPT_OPTION, type GuideStyle } from './data'
+import { GuideClip, holdVoice, pauseVoice, setVoiceMuted, VOICE_OPTION } from './Voice'
 import starGold from './assets/guide-star-gold.svg'
 import styles from './GuidePlus.module.css'
 
@@ -55011,18 +55027,26 @@ type Props = {
   stuckSay?: ReactNode
   /** What he helps with, under his name on the strip (default: the KYC's "He can help you to complete KYC"). */
   about?: string
+  /**
+   * Closing him (×, or dropped on the close ring) dismisses him for good on this page instead of tucking him into the
+   * header's tab (28 Dec, the user: on the F&O home, once closed he's gone). The page decides what "gone" means.
+   */
+  onDismiss?: () => void
 }
 
-/** Where the closed guide waits on a page: the middle of its header, or, on a page without one (the email page), just
- *  under the element marked `data-guide-below` (its Skip). In screen px; `height` is the item's own height there. */
+/** Where the closed guide waits on a page: the middle of its header, or, on a page without one (the email page), on the
+ *  row of the element marked `data-guide-row` (its Skip, on the left), at the right edge — or just under one marked
+ *  `data-guide-below`. In screen px; `height` is the item's own height there. */
 function closedSpot(page: HTMLElement, height: number, k: number): { right: number; y: number } | null {
   const header = page.querySelector('header')?.getBoundingClientRect()
   if (header) return { right: header.right, y: header.top + header.height / 2 }
+  const row = page.querySelector('[data-guide-row]')?.getBoundingClientRect()
+  if (row) return { right: page.getBoundingClientRect().right, y: row.top + row.height / 2 }
   const above = page.querySelector('[data-guide-below]')?.getBoundingClientRect()
   return above ? { right: page.getBoundingClientRect().right, y: above.bottom + 16 * k + height / 2 } : null
 }
 
-export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, drag, stuckSay, about }: Props) {
+export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, drag, stuckSay, about, onDismiss }: Props) {
   const s = useGuideState()
   // Ring + name: the pause / play veil shows on a tap (see tapRing below). Up here: hooks before any early return.
   const [veil, setVeil] = useState(false)
@@ -55064,6 +55088,10 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   // Version 1: the language sheet. Picked but not yet confirmed (Continue).
   const voice = useFlowOption(GUIDE_FLOW, VOICE_OPTION, 'en')
   const transcript = useFlowOption(GUIDE_FLOW, GUIDE_TRANSCRIPT_OPTION, 'hide') === 'show'
+  // Drag to close: Version 1.1 always; the other floating versions when the prototype switch is on (28 Dec, the user).
+  // Version 4 lies on the dock and doesn't drag.
+  const dragCloseOn = useFlowOption(GUIDE_FLOW, GUIDE_DRAG_CLOSE_OPTION, 'off') === 'on'
+  const dragClose = style === 'v1Drag' || (dragCloseOn && MAIN_STYLES.includes(style) && style !== 'v4Dock')
   const lang: Lang = s.lang ?? (voice === 'hi' ? 'hi' : 'en')
   const [langOpen, setLangOpen] = useState(false)
   const [langPick, setLangPick] = useState<Lang>(lang)
@@ -55076,20 +55104,23 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   const togglePause = () => { if (drag.moved()) return; const p = !s.paused; holdVoice(p); set({ paused: p }) }
   const toggleMute = () => { const m = !s.muted; setVoiceMuted(m); set({ muted: m }) }
   const tuck = () => (style === 'edge' ? setEdgeOut(false) : set({ place: 'tucked' }))
-  const closeGuide = () => { holdVoice(true); set({ place: 'closed', paused: true }) }
+  const closeGuide = () => {
+    if (onDismiss) { pauseVoice(); onDismiss(); return }
+    holdVoice(true); set({ place: 'closed', paused: true })
+  }
   const close = closeGuide
   // Bubble · drag to close: is the dragged circle over the close target?
   const dockRef = useRef<HTMLDivElement>(null)
   const target = useRef<HTMLSpanElement>(null)
   const [near, setNear] = useState(false)
   useEffect(() => {
-    if ((style !== 'bubble' && style !== 'v1Drag') || !drag.dragging) { setNear(false); return }
+    if ((style !== 'bubble' && !dragClose) || !drag.dragging) { setNear(false); return }
     const c = dockRef.current?.querySelector('[data-guide-target]')?.getBoundingClientRect()
     const z = target.current?.getBoundingClientRect()
     if (!c || !z) return
     const d = Math.hypot(c.left + c.width / 2 - (z.left + z.width / 2), c.top + c.height / 2 - (z.top + z.height / 2))
     setNear(d < z.width * 1.2)
-  }, [style, drag.dragging, drag.at.x, drag.at.y])
+  }, [style, dragClose, drag.dragging, drag.at.x, drag.at.y])
   const bringBack = () => { holdVoice(false); set({ place: 'out', paused: false }); if (style === 'edge') setEdgeOut(true) }
 
   // ── Main versions: leaving for the header and coming back from it. ──
@@ -55099,6 +55130,13 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   const leaving = useRef(false)
   const leaveMain = () => {
     if (fly || leaving.current || drag.moved()) return
+    leave()
+  }
+  // Every close — the × or a drop on the drag-to-close ring — flies him to the top right, where he waits, so the user sees
+  // where he went (28 Dec, the user). On a page that dismisses him for good (onDismiss: the F&O home) he still flies
+  // there and fades out.
+  const leave = () => {
+    if (onDismiss) { flyToHeader(); return }
     if (V1_STYLES.includes(style) && s.open) {
       leaving.current = true
       setHint(false)
@@ -55140,8 +55178,9 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     const spot = page && closedSpot(page, 38 * k, k) // 38: the tab's height (28 face, 4 round it, its stroke)
     if (!wrap || !page || !spot) { closeGuide(); set({ open: false }); return }
     const wr = wrap.getBoundingClientRect()
-    // Where he lands: Version 3 into its Help button; Version 1 · 2 into the tab at the header's right edge.
-    const help = HELP_STYLES.includes(style) ? helpBtn.current?.getBoundingClientRect() : null
+    // Where he lands: Version 3 into its Help button; Version 1 · 2 into the tab at the header's right edge (and every
+    // version, when he's dismissed for good: the top right, where he fades out).
+    const help = HELP_STYLES.includes(style) && !onDismiss ? helpBtn.current?.getBoundingClientRect() : null
     const to = help
       ? { x: help.left + help.width / 2, y: help.top + help.height / 2 }
       : { x: spot.right - (V1_STYLES.includes(style) ? 22 : 37) * k, y: spot.y }
@@ -55564,12 +55603,15 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   // Version 4 doesn't drag: it lies on the button dock (its bottom is the dock's height, measured).
   const dockStyle = style === 'v4Dock' ? { bottom: dockH === null ? bottom : dockH - 1 } : { bottom, transform: `translate(${drag.at.x}px, ${drag.at.y}px)` }
   const onUp = (e: PointerEvent<HTMLDivElement>) => {
-    const shut = (style === 'bubble' || style === 'v1Drag') && near
+    const shut = (style === 'bubble' || dragClose) && near
     drag.handlers.onPointerUp(e)
-    if (shut && style === 'v1Drag') {
-      // Version 1.1: let go on the ring — he fades out there (as Version 1's ×), then his tab comes into the header.
-      setNear(false); setHint(false); setFly({ x: 0, y: 0 }); lastFly.current = null
-      window.setTimeout(() => { setFly(null); drag.reset(); closeGuide(); set({ open: false }) }, 460) // --app-guide-move
+    if (shut && dragClose) {
+      // Version 1.1 (and any version with Drag to close on): let go on the ring — he flies from there to the top right,
+      // as the × does (28 Dec, the user: "user should be able to see where it went"). His drag offset is cleared once
+      // he has landed, so he comes back at his own spot.
+      setNear(false); setHint(false)
+      leave()
+      window.setTimeout(() => drag.reset(), 940) // after the fold (V1 open) and the flight
       return
     }
     if (shut) { drag.reset(); setNear(false); closeGuide() }
@@ -55584,8 +55626,9 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     )}
     {/* Version 1.1 (Figma 4544:9877): while he's dragged, the bottom darkens (transparent → surface/inverted) and a 48
         white ring waits there; dropped on it, he closes. */}
-    {style === 'v1Drag' && drag.dragging && (
-      <div className={styles.dragShade} aria-hidden>
+    {/* data-os-nav: the phone's navigation bar goes the shade's colour while it's there (28 Dec, the user). */}
+    {dragClose && drag.dragging && (
+      <div className={styles.dragShade} data-os-nav="inverted" aria-hidden>
         <span ref={target} className={styles.dragRing} data-near={near || undefined}><Icon icon={msClose} size={20} /></span>
       </div>
     )}
@@ -55987,6 +56030,9 @@ export const GUIDE_CIRCLE_OPTION = 'guideCircle'
 /** Flow setting "Transcript" (16 Dec, the user): Hide drops his line's bubble; his voice, the video and any buttons stay. */
 export const GUIDE_TRANSCRIPT_OPTION = 'guideTranscript'
 /** Version 1: show "Stuck somewhere?" now (21 Dec, the user: a switch in the settings to pop it on demand). */
+/** Drag to close (28 Dec, the user): every floating style can be dragged onto a × ring at the bottom to close him, as
+ *  Version 1.1 does. A prototype switch; Version 1.1 always has it, Version 4 doesn't drag (it lies on the dock). */
+export const GUIDE_DRAG_CLOSE_OPTION = 'guideDragClose'
 export const GUIDE_STUCK_OPTION = 'guideStuck'
 /** card / circle / rect: the first versions; card2 · circle2 · pill · edge · bubble: refined versions with pause,
  *  mute, hide and close (GuidePlus.tsx, 16 Dec). */

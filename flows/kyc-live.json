@@ -71,6 +71,7 @@
     "src/flows/kyc-live/screens/bank/PennyDrop.tsx",
     "src/flows/kyc-live/screens/bank/parts.module.css",
     "src/flows/kyc-live/screens/bank/parts.tsx",
+    "src/flows/kyc-live/screens/fno/AaLoading.module.css",
     "src/flows/kyc-live/screens/fno/AaPages.tsx",
     "src/flows/kyc-live/screens/fno/BrokerPages.tsx",
     "src/flows/kyc-live/screens/fno/Fno.module.css",
@@ -127,8 +128,6 @@
     "src/flows/kyc-live/v2/Pitch.module.css",
     "src/flows/kyc-live/v2/Pitch.tsx",
     "src/flows/kyc-live/v2/Voice.tsx",
-    "src/flows/kyc-live/v2/Waiting.module.css",
-    "src/flows/kyc-live/v2/Waiting.tsx",
     "src/flows/kyc-live/v2/data.ts"
   ],
   "shared": [
