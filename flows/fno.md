@@ -54548,7 +54548,7 @@ export const INR_WITHDRAWABLE = 48210.75
   gap: var(--l3-spacing-08);
   padding: var(--l3-spacing-12);
   border: 2px solid transparent;
-  border-radius: var(--l3-radius-12);
+  border-radius: var(--l3-radius-16); /* 12 + 4 (28 Dec, the user) */
   background:
     linear-gradient(var(--l3-surface-inverted), var(--l3-surface-inverted)) padding-box,
     linear-gradient(180deg, var(--l3-border-light), var(--l3-base-hue-brand-lemonn-200)) border-box;
@@ -54578,9 +54578,10 @@ export const INR_WITHDRAWABLE = 48210.75
 .hintClose { position: relative; display: inline-flex; padding: 0; border: 0; background: none; color: var(--l3-content-inverted); cursor: pointer; }
 .hintClose::before { content: ''; position: absolute; inset: calc(-1 * var(--l3-spacing-12)); }
 .hintCta {
-  align-self: flex-end;
+  align-self: stretch; /* full width (28 Dec, the user) */
   min-height: var(--l3-size-20);
-  padding: var(--l3-spacing-06) var(--l3-spacing-12);
+  padding: var(--l3-spacing-08) var(--l3-spacing-16);
+  text-align: center;
   border: 0;
   border-radius: var(--l3-radius-full);
   background: var(--l3-surface-secondary);
@@ -54588,7 +54589,36 @@ export const INR_WITHDRAWABLE = 48210.75
   color: var(--l3-content-primary);
   cursor: pointer;
 }
-@media (prefers-reduced-motion: reduce) { .v1, .v1::before, .v1Face, .v1Veil, .v1Text, .v1End { transition: none; } .hint { animation: none; } }
+/* Calling (28 Dec; roomier the same day, the user: "feels congested"): wider than the Stuck tip, 16 inside; a 32 ringing
+   phone beside the title and line; a hairline, then the note and "Call me now" on one row. The button is held (disabled)
+   for the first 5 s while the automatic call goes out. */
+.hint[data-calling] {
+  width: calc(var(--app-guide-hint-w) + var(--l3-spacing-32));
+  gap: var(--l3-spacing-12);
+  padding: var(--l3-spacing-16);
+}
+.callHead { display: flex; align-items: flex-start; gap: var(--l3-spacing-12); }
+.callText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--l3-spacing-04); }
+.callBody { margin: 0; font: var(--l3-text-description-12); color: var(--l3-content-inverted-secondary); text-wrap: pretty; }
+.callIcon {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--l3-size-32); height: var(--l3-size-32); border-radius: var(--l3-radius-full);
+  background: var(--l3-content-accent-success-default); color: var(--l3-static-white);
+  animation: ring 1.2s var(--l3-motion-easing-standard) infinite;
+}
+@keyframes ring {
+  0%, 60%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--l3-content-accent-success-default) 60%, transparent); }
+  30% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--l3-content-accent-success-default) 0%, transparent); }
+}
+.callRow {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--l3-spacing-12);
+  padding-top: var(--l3-spacing-12);
+  border-top: 1px solid color-mix(in srgb, var(--l3-content-inverted) 12%, transparent);
+}
+.callRow .hintCta { align-self: auto; flex: none; padding: var(--l3-spacing-08) var(--l3-spacing-16); }
+.callNote { font: var(--l3-text-description-12); color: var(--l3-content-inverted-secondary); font-variant-numeric: tabular-nums; }
+.hintCta:disabled { background: color-mix(in srgb, var(--l3-surface-secondary) 24%, transparent); color: var(--l3-content-inverted-secondary); cursor: default; }
+@media (prefers-reduced-motion: reduce) { .v1, .v1::before, .v1Face, .v1Veil, .v1Text, .v1End { transition: none; } .hint { animation: none; } .callIcon { animation: none; } }
 
 /* Version 2 · Box: 78 × 96, a 3 lime border, radius 12; his first name (Heading/10, white) on a fade to surface/inverted;
    a 16 dark × at the top right. */
@@ -54978,11 +55008,11 @@ import { ListCell } from '@l3/components/ListCell'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
 import { Radio } from '@l3/components/Checkbox'
 import { Tag } from '@l3/components/Tag'
-import { msClose, msChevronLeft, msChevronRight, msHelp, msKeyboardArrowDown, msSupportAgent, msPause, msPlayArrow, msTranslateIndic, msVerifiedFill, msVolumeOff, msVolumeUp } from '@l3/icons/material'
+import { msCallFill, msClose, msChevronLeft, msChevronRight, msHelp, msKeyboardArrowDown, msSupportAgent, msPause, msPlayArrow, msTranslateIndic, msVerifiedFill, msVolumeOff, msVolumeUp } from '@l3/icons/material'
 import { setFlowOption, useFlowOption } from '../prototype'
 import { emailSupport } from '../support'
 import { t } from './copy'
-import { guide, GUIDE_DRAG_CLOSE_OPTION, GUIDE_FLOW, GUIDE_STUCK_OPTION, GUIDE_TRANSCRIPT_OPTION, type GuideStyle } from './data'
+import { aiCaller, guide, GUIDE_DRAG_CLOSE_OPTION, GUIDE_FLOW, GUIDE_STUCK_OPTION, GUIDE_TRANSCRIPT_OPTION, type GuideStyle } from './data'
 import { GuideClip, holdVoice, pauseVoice, setVoiceMuted, VOICE_OPTION } from './Voice'
 import starGold from './assets/guide-star-gold.svg'
 import styles from './GuidePlus.module.css'
@@ -55077,7 +55107,18 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     setHint(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [main, ghost, stuck, s.place, s.open])
-  const endHint = () => { setHint(false); setHintDone(true); if (stuck) setFlowOption(GUIDE_FLOW, GUIDE_STUCK_OPTION, 'off', 'off') }
+  const endHint = () => { setHint(false); setHintDone(true); setCallAt(null); if (stuck) setFlowOption(GUIDE_FLOW, GUIDE_STUCK_OPTION, 'off', 'off') }
+  // Get help (28 Dec, the user): the AI calling assistant rings the user at once, so the tip turns into "Ria is calling
+  // you". If the call didn't come, "Call me now" asks again — held for the first 5 s (the auto call goes out then).
+  const [callAt, setCallAt] = useState<number | null>(null)
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (callAt === null) return
+    const id = window.setInterval(() => setNow(Date.now()), 250)
+    return () => window.clearInterval(id)
+  }, [callAt])
+  const callWait = callAt === null ? 0 : Math.max(0, Math.ceil((callAt + aiCaller.retryAfterMs - now) / 1000))
+  const startCall = () => { const at = Date.now(); setCallAt(at); setNow(at) }
   useEffect(() => {
     if (stuck) return
     setHint(false)
@@ -55509,7 +55550,25 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
 
   // ── Main versions (21 Dec, Figma 4522:10538). ──
   // The tip (Figma 4529:13583) sits over whichever version is out, its point at his photo (21 Dec: all four).
-  const hintEl = hint && (
+  const hintEl = hint && (callAt !== null ? (
+    // Calling: who is calling and what to do (pick up), then a way to ask again if the call didn't come.
+    <div className={styles.hint} data-style={style} data-calling="" role="status" data-no-drag="">
+      <div className={styles.callHead}>
+        <span className={styles.callIcon} aria-hidden><Icon icon={msCallFill} size={16} /></span>
+        <div className={styles.callText}>
+          <p className={styles.hintTitle}>{t('v2.main.callingTitle', { name: aiCaller.name })}</p>
+          <p className={styles.callBody}>{t('v2.main.callingBody')}</p>
+        </div>
+        <button type="button" className={styles.hintClose} onClick={endHint} aria-label={t('v2.main.hintClose')}>
+          <Icon icon={msClose} size={16} />
+        </button>
+      </div>
+      <div className={styles.callRow}>
+        <span className={styles.callNote} aria-live="polite">{callWait > 0 ? t('v2.main.callWait', { seconds: callWait }) : t('v2.main.callMissed')}</span>
+        <button type="button" className={styles.hintCta} disabled={callWait > 0} onClick={startCall}>{t('v2.main.callAgain')}</button>
+      </div>
+    </div>
+  ) : (
     <div className={styles.hint} data-style={style} role="status" data-no-drag="">
       <div className={styles.hintHead}>
         <p className={styles.hintTitle}>{t('v2.main.hintTitle')}</p>
@@ -55520,9 +55579,9 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
       <p className={styles.hintBody}>{t('v2.main.hintBody')}</p>
       {/* Popped by the Stuck somewhere switch, he says it too (21 Dec, the user: the stuck line only then). */}
       {stuck && stuckSay && <span className={styles.srOnly}>{stuckSay}</span>}
-      <button type="button" className={styles.hintCta} onClick={() => { endHint(); emailSupport(t('v2.main.hintSubject')) }}>{t('v2.main.hintCta')}</button>
+      <button type="button" className={styles.hintCta} onClick={startCall}>{t('v2.main.hintCta')}</button>
     </div>
-  )
+  ))
   const mainWidget = (() => {
     // Version 4 (Figma 4533:14640): a strip laid on the button dock, the page's width — a brand-light top line,
     // surface/primary → brand light, his video in a 64 lime-framed square (radius 12), name · SEBI RA and the line under,
@@ -55947,6 +56006,11 @@ export function holdVoice(on: boolean) { held = on; heldListeners.forEach((f) =>
   "v2.bubble.label": "{name}, your guide. Tap for help",
   "v2.fig.sebi": "SEBI VERIFIED RA",
   "v2.fig.sebiCard": "Sebi verified RA",
+  "v2.main.callAgain": "Call me now",
+  "v2.main.callMissed": "Didn’t get the call?",
+  "v2.main.callWait": "Calling… ask again in {seconds}s",
+  "v2.main.callingBody": "Our AI assistant is calling your phone now. Pick up to get help with this step.",
+  "v2.main.callingTitle": "{name} is calling you",
   "v2.main.collapse": "Fold {name} back into the circle",
   "v2.main.expand": "Open {name}'s help",
   "v2.main.hintBody": "You can get help from our dedicated customer support team",
@@ -56014,6 +56078,10 @@ import poster from './guide-poster.jpg'
 export const guide = { name: 'Rohit Nair', first: 'Rohit', initials: 'RN', badge: 'SEBI RA', photo, video, poster }
 
 /** The flow that owns the guide settings (Guide style, Transcript, Stuck somewhere, Guide voice). */
+/** The AI calling assistant (28 Dec, the user): "Get help" on the Stuck tip has her call the user at once; "Call me now"
+ *  asks again, held for the first `retryAfterMs` while the automatic call goes out. Prototype name. */
+export const aiCaller = { name: 'Ria', retryAfterMs: 5000 }
+
 export const GUIDE_FLOW = 'kyc-live'
 /** The KYC journey setting: 'guide' = the user came from an influencer's link and he guides them. */
 export const GUIDE_JOURNEY_OPTION = 'journey'

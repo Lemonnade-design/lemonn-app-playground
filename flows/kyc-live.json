@@ -14,6 +14,8 @@
   "screens": [],
   "files": [
     "src/flows/kyc-live/README.md",
+    "src/flows/kyc-live/assets/lemon-cheering.png",
+    "src/flows/kyc-live/assets/lemon-searching.svg",
     "src/flows/kyc-live/components/L3Sheet.tsx",
     "src/flows/kyc-live/components/Live.module.css",
     "src/flows/kyc-live/components/Live.tsx",
@@ -95,6 +97,7 @@
     "src/flows/kyc-live/screens/identity/Mascot.tsx",
     "src/flows/kyc-live/screens/identity/Nsdl.tsx",
     "src/flows/kyc-live/screens/identity/Onboarding.tsx",
+    "src/flows/kyc-live/screens/identity/Pan.module.css",
     "src/flows/kyc-live/screens/identity/Pan.tsx",
     "src/flows/kyc-live/screens/identity/PersonalEdit.tsx",
     "src/flows/kyc-live/screens/identity/Status.tsx",
