@@ -4,7 +4,7 @@
   "description": "Equity F&O home: P&L, indices, chart metrics, watchlists, Smart Options, Futures Heatmap and Smart Futures.",
   "designSystem": {
     "name": "Lemonnade V3 (L3)",
-    "commit": "c56598f0",
+    "commit": "c56598f",
     "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
   },
   "prototype": {
@@ -62,6 +62,7 @@
       "goesTo": [
         "kyc-01",
         "deposit-01",
+        "fno-17",
         "dash-20"
       ],
       "figmaUrl": ""
@@ -74,6 +75,7 @@
       "goesTo": [
         "kyc-01",
         "deposit-01",
+        "fno-17",
         "dash-20"
       ],
       "figmaUrl": ""
@@ -86,18 +88,114 @@
       "goesTo": [
         "kyc-01",
         "deposit-01",
+        "fno-17",
         "dash-20"
       ],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-139",
+      "name": "Scalper · Positions, averaged",
+      "figma": "",
+      "note": "The Positions / Orders sheet, from Positions in the tool row (live app: scalper_orders_positions_bottom_sheet.dart, 28 Dec 2026): Total P&L with Realised and Unrealised, then Positions · Open Orders · Closed Orders. New here: a contract bought more than once shows as the final average card (as fno-129) instead of the live app’s one plain row: its orders latest first, Realised and Unrealised under the separator, Set TP and Exit per order, Exit All. It is the same position as the chart’s pills: an exit here changes the chart and the dock.",
+      "goesTo": [
+        "kyc-01",
+        "deposit-01",
+        "fno-17",
+        "dash-20"
+      ],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-140",
+      "name": "Scalper · Positions, one order",
+      "figma": "",
+      "note": "A contract bought once: the live app’s row (name and chart button, Qty | P&L, Exit). Exited ones stay, marked Exited.",
+      "goesTo": [
+        "kyc-01",
+        "deposit-01",
+        "fno-17",
+        "dash-20"
+      ],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-133",
+      "name": "Scalper · Positions, six orders",
+      "figma": "",
+      "note": "The compact position row with Exit All, and “6 orders in this position” at its foot: three, then View more.",
+      "goesTo": [
+        "kyc-01",
+        "deposit-01",
+        "fno-17",
+        "dash-20"
+      ],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-134",
+      "name": "Scalper · Open Orders",
+      "figma": "",
+      "note": "From Orders in the tool row. Limit, trigger and Set TP orders waiting for their price; Cancel takes one back.",
+      "goesTo": [
+        "kyc-01",
+        "deposit-01",
+        "fno-17",
+        "dash-20"
+      ],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-135",
+      "name": "Scalper · Closed Orders",
+      "figma": "",
+      "note": "Every order filled or cancelled today, newest first.",
+      "goesTo": [
+        "kyc-01",
+        "deposit-01",
+        "fno-17",
+        "dash-20"
+      ],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-136",
+      "name": "Scalper · Limit/Trigger order",
+      "figma": "",
+      "note": "Limit/Trigger picked in the dock: a bar “✕ At Price ⠿” on the option chart, dragged to the price. Under the last price the buttons read Buy Lmt / Sell Trg, over it Buy Trg / Sell Lmt. Buy or Sell places the order: it waits on the chart and in Open Orders.",
+      "goesTo": [
+        "kyc-01",
+        "deposit-01",
+        "fno-17",
+        "dash-20"
+      ],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-137",
+      "name": "Scalper · averaged position, orders on the chart",
+      "figma": "",
+      "note": "An averaged position (6 buys) as it opens: the position’s row as in the live app, SL and TP not set, and a small box with the number of orders beside its pill. Each order is a number stuck to the price axis, with a faint blue dashed line at its buy price. Tap one, or the layers box → fno-138. Versions V9 (the user’s Figma: each order a circle above or below the candle it was bought in, setting “Order circles”; tap the position for SL and TP), V8 (default), V7 (opens lanes; setting “Order numbers”), V5 (a tab on the pill), V6 (an icon in the chart’s header turns the orders on and off; off = the averaged position alone), V1–V4: setting “Orders on chart”.",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-138",
+      "name": "Scalper · averaged position, orders open",
+      "figma": "",
+      "note": "The orders open (V8 · Orders in boxes): the averaged position keeps its quantity and P&L, with the blue “6 ✕” beside it, and every order branches out from there. Each order is a box like the position’s, with its quantity and live P&L. Tap one to bring it into focus: setting “Selected order” says what the others do (A fade, B leave, C become numbers beside the profit zone); its ✕, all are visible. The one in focus has Exit and the green TP button: drag it, or tap (4.5% over the last price); then its TP at its price, joined to its box by a straight line: drag it, or ✕. Tap “6 ✕” → back to the averaged position. V9: the same boxes in the user’s Figma look, the latest order active with Exit, ✕ and TP, the others and the position faded. V7 shows the orders as lanes.",
+      "goesTo": [],
       "figmaUrl": ""
     },
     {
       "id": "fno-123",
       "name": "Add more strategies (sheet)",
       "figma": "",
-      "note": "From “Add more strategies +” at the end of the tab bar. Rebuilt from the real app (prod IndicatorSelectionBottomSheet, strategies, side panel hidden): Zing Trades (ⓘ → About strategies; search icon); Markets | Strategies (2) | Favourites. Markets: Equity | Commodities switch with its filter pills in one row (Equity: All · Popular · Nifty · Sensex; Commodities: Popular · Crude Oil · Gold · Natural Gas · Silver), contracts as cards (commodities with Per Lot). Strategies: Nifty · Sensex · Bank Nifty · FnO Stocks; strategy cards with Signal notification, Last week, Avg. trades, Win rate, ☆ · Learn in 30 secs · Apply; the Note: disclaimer. Apply adds the strategy as a tab and closes the sheet; Remove takes it off. The Intraday Stocks pill (only when the backend serves it) isn’t here.",
+      "note": "From “Add more strategies +” at the end of the tab bar. Rebuilt from the real app (prod IndicatorSelectionBottomSheet, strategies, side panel hidden): DASH Signals (ⓘ → About strategies; search icon); Markets | Strategies 2 NEW | Favourites. Markets: Equity | Commodities switch with its filter pills in one row (Equity: All · Popular · Nifty · Sensex; Commodities: Popular · Crude Oil · Gold · Natural Gas · Silver), contracts as cards (commodities with Per Lot). Strategies: Nifty · Sensex · Bank Nifty · FnO Stocks; strategy cards with Signal notification, Last week, Avg. trades, Win rate, ☆ · Learn in 30 secs · Apply; the Note: disclaimer. Apply adds the strategy as a tab and closes the sheet; Remove takes it off. The Intraday Stocks pill (only when the backend serves it) isn’t here.",
       "goesTo": [
         "kyc-01",
         "deposit-01",
+        "fno-17",
         "dash-20"
       ],
       "figmaUrl": ""
@@ -110,6 +208,7 @@
       "goesTo": [
         "kyc-01",
         "deposit-01",
+        "fno-17",
         "dash-20"
       ],
       "figmaUrl": ""
@@ -122,6 +221,7 @@
       "goesTo": [
         "kyc-01",
         "deposit-01",
+        "fno-17",
         "dash-20"
       ],
       "figmaUrl": ""
@@ -130,10 +230,11 @@
       "id": "fno-35",
       "name": "Break Even · position + breakeven line",
       "figma": "11756:78739",
-      "note": "Version C (Boxed chip): an open position on the option chart — TP pill (drag ⠿ to move, ✕ removes), entry row (Exit · +65 · live P&L), SL pill (+ Add Trail), and the solid warning-light breakeven line with a boxed “Breakeven ⓘ” tag on it, 8 left of the price axis (Figma’s “B/E 105.55”: spelled out, no price — designer’s call; the label still reads the price) (tap → How breakeven works). Breakeven = entry + round-trip charges per unit (data.ts breakevenPrice). Buy at Mkt on fno-05 opens a position the same way; the first buy also opens How breakeven works. Exit buttons are 24 tall to sit on the pills (Figma), not Large.",
+      "note": "An open position on the option chart, as the live app (28 Dec 2026): a pill each at the TP, the entry and the SL, one selected at a time (the entry to begin with). Entry: “+65” and the live P&L, Exit to its left; SL / TP buttons to its right for the ones not set. TP / SL selected: ✕ and the drag handle. Add Trail hangs under the SL. The solid breakeven line carries “Breakeven ⓘ”, 8 left of the axis (tap → How breakeven works). Breakeven = entry + round-trip charges per unit (data.ts breakevenPrice). Buy again and the pill reads the average of all the buys.",
       "goesTo": [
         "kyc-01",
         "deposit-01",
+        "fno-17",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11756-78739"
@@ -146,6 +247,7 @@
       "goesTo": [
         "kyc-01",
         "deposit-01",
+        "fno-17",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11783-5569"
@@ -154,118 +256,128 @@
       "id": "fno-37",
       "name": "Break Even · chart settings (breakeven line)",
       "figma": "11754:69563",
-      "note": "The chart-tools sheet on Settings: Auto TP/SL (animated mark, Applied), Chart type (Candles / Heikin Ashi / Line), Stop Loss Preference (radio), View on chart (Breakeven line ⓘ New, Buy/Sell executions, Sync Charts). Changes are a draft: Apply keeps them (unticking Breakeven line hides the B/E line and chip), Cancel or closing drops them. Figma’s rail (Bolt, Indicators, Drawings, Settings) is the live app’s six groups here.",
+      "note": "The chart-tools sheet on Settings, as the live app: Auto TP/SL, Chart type (Candle / Heikin Ashi / Line), Layout selection, Stop Loss Preference, View on chart (Breakeven line ⓘ New, Buy/Sell executions, Sync Charts, Show P&L / Points / Percentage Change: what the chart’s pills read). Every change applies at once; Figma’s Cancel / Apply dock is gone. The other groups: Range, DASH Signals, Indicators, Drawings, Templates.",
       "goesTo": [
         "kyc-01",
         "deposit-01",
+        "fno-17",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11754-69563"
     },
     {
       "id": "fno-39",
-      "name": "Zing signals · All signals",
+      "name": "DASH signals · All signals",
       "figma": "6900:23855",
-      "note": "From the Active chip at the tool row’s right end (Zing). Figma: file 9r61YQp7QQZAQovDyz8hLF (Enrich signal filter), old Lemonn design system, rebuilt in L3. Top row: filter button | All Signals (4) · Win rate ≥ 50% · Commodity · Nifty · Sensex (L3 pill tabs, Small; counts are worked out from the signals). Active signals (n) with Total P&L, then a card per signal: avatar, strategy, market + win rate tags (or a P&L tag), View; under a line Buy Call 23950 • RR • the rule. A chip with no signals shows the L3 empty state. Filter → fno-40.",
+      "note": "From the Active chip at the tool row’s right end (DASH). Figma: file 9r61YQp7QQZAQovDyz8hLF (Enrich signal filter), old Lemonn design system, rebuilt in L3. Top row: filter button | All Signals (4) · Win rate ≥ 50% · Commodity · Nifty · Sensex (L3 pill tabs, Small; counts are worked out from the signals). Active signals (n) with Total P&L, then a card per signal: avatar, strategy, market + win rate tags (or a P&L tag), View; under a line Buy Call 23950 • RR • the rule. A chip with no signals shows the L3 empty state. Call and Put chips, a count on every chip, and Signal Notification / Alert sound under the list as in the live app. Before KYC the cards are locked (Complete KYC). Filter → fno-40.",
       "goesTo": [
         "kyc-01",
         "deposit-01",
+        "fno-17",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-23855"
     },
     {
       "id": "fno-40",
-      "name": "Zing signals · Filter · Indices",
+      "name": "DASH signals · Filter · Indices",
       "figma": "6900:26203",
       "note": "The filter takes the signals sheet over in place, in the Scalper’s Settings sheet look: L3 Side nav Indices · Win rate · Call/Put · Strategies, the white panel with its Heading/16 title row and Clear All, card rows with a checkbox (Indices, Strategies) or radio (Win rate, Call/Put; the chosen one tinted blue), the picks as pills over Cancel / Apply (primary). Cancel or a scrim tap brings the signals back; Apply saves them as Your filter (→ fno-45).",
       "goesTo": [
         "kyc-01",
         "deposit-01",
+        "fno-17",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-26203"
     },
     {
       "id": "fno-41",
-      "name": "Zing signals · Filter · Indices picked",
+      "name": "DASH signals · Filter · Indices picked",
       "figma": "6900:29666",
       "note": "NIFTY 50 and SENSEX ticked (All Indices unticks itself; untick both and it’s back). The side tab shows how many it picked (Figma: a red 1 — L3 Side nav’s corner flag, in blue). The picks sit as chips over Cancel / Apply; ✕ takes one off.",
       "goesTo": [
         "kyc-01",
         "deposit-01",
+        "fno-17",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-29666"
     },
     {
       "id": "fno-42",
-      "name": "Zing signals · Filter · Win rate",
+      "name": "DASH signals · Filter · Win rate",
       "figma": "6900:27042",
-      "note": "Win rate: All · ≥ 50% · ≥ 30% (pick one).",
+      "note": "Win rate: All · ≥ 50% · ≥ 45% · ≥ 40% (pick one).",
       "goesTo": [
         "kyc-01",
         "deposit-01",
+        "fno-17",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-27042"
     },
     {
       "id": "fno-43",
-      "name": "Zing signals · Filter · Call/Put",
+      "name": "DASH signals · Filter · Call/Put",
       "figma": "6900:27889",
       "note": "Call/Put: All · Call · Put (pick one).",
       "goesTo": [
         "kyc-01",
         "deposit-01",
+        "fno-17",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-27889"
     },
     {
       "id": "fno-44",
-      "name": "Zing signals · Filter · Strategies",
+      "name": "DASH signals · Filter · Strategies",
       "figma": "6900:28736",
-      "note": "Strategies: one row per Zing strategy with its picture (L3 Avatar 24), pick several. A long name is cut at 140 in its chip (Figma dev note).",
+      "note": "Strategies: one row per DASH strategy with its picture (L3 Avatar 24), pick several. A long name is cut at 140 in its chip (Figma dev note).",
       "goesTo": [
         "kyc-01",
         "deposit-01",
+        "fno-17",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-28736"
     },
     {
       "id": "fno-45",
-      "name": "Zing signals · Your filter saved (tip)",
+      "name": "DASH signals · Your filter saved (tip)",
       "figma": "6900:30528",
       "note": "Right after Apply: Your filter (n) comes in first, selected, with ✕ to remove it; the filter button gets a red dot; a blue tooltip “Filter applied & saved for quick access” with ✕ points at it once (Figma’s colour on the L3 tooltip). Figma keeps All Signals selected; here the saved filter is, so the list shows what it picked.",
       "goesTo": [
         "kyc-01",
         "deposit-01",
+        "fno-17",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-30528"
     },
     {
       "id": "fno-46",
-      "name": "Zing signals · Your filter saved",
+      "name": "DASH signals · Your filter saved",
       "figma": "6900:24637",
       "note": "The same without the tip: next time the sheet opens, Your filter is one tap away.",
       "goesTo": [
         "kyc-01",
         "deposit-01",
+        "fno-17",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-24637"
     },
     {
       "id": "fno-47",
-      "name": "Zing signals · All Signals (plain)",
+      "name": "DASH signals · All Signals (plain)",
       "figma": "6900:25420",
       "note": "Figma’s plain look: an “All Signals” header and every signal. Figma’s ← back is left out: L3 gives the first sheet over a screen no back button.",
       "goesTo": [
         "kyc-01",
         "deposit-01",
+        "fno-17",
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=6900-25420"
@@ -966,6 +1078,7 @@
     "src/flows/fno/assets/downtrend.svg",
     "src/flows/fno/assets/equity-tab.svg",
     "src/flows/fno/assets/equity.svg",
+    "src/flows/fno/assets/multi-order.svg",
     "src/flows/fno/assets/option-chain.svg",
     "src/flows/fno/assets/referral.svg",
     "src/flows/fno/assets/scalppro.svg",
@@ -1049,6 +1162,8 @@
     "src/flows/fno/commodities/sheets/TrendInfoSheet.tsx",
     "src/flows/fno/components/AutoTpSlIcon.module.css",
     "src/flows/fno/components/AutoTpSlIcon.tsx",
+    "src/flows/fno/components/AveragedOrders.module.css",
+    "src/flows/fno/components/AveragedOrders.tsx",
     "src/flows/fno/components/BannerCarousel.module.css",
     "src/flows/fno/components/BannerCarousel.tsx",
     "src/flows/fno/components/BreakevenExplainer.module.css",
@@ -1071,10 +1186,19 @@
     "src/flows/fno/components/HomeTopV2.module.css",
     "src/flows/fno/components/HomeTopV2.tsx",
     "src/flows/fno/components/KycCard.tsx",
+    "src/flows/fno/components/LimitBar.tsx",
+    "src/flows/fno/components/OrderBoxes.module.css",
+    "src/flows/fno/components/OrderBoxes.tsx",
+    "src/flows/fno/components/OrderDots.module.css",
+    "src/flows/fno/components/OrderDots.tsx",
+    "src/flows/fno/components/OrderLanes.module.css",
+    "src/flows/fno/components/OrderLanes.tsx",
     "src/flows/fno/components/Overview.tsx",
     "src/flows/fno/components/PositionOverlay.module.css",
     "src/flows/fno/components/PositionOverlay.tsx",
     "src/flows/fno/components/ReturnOfferCard.tsx",
+    "src/flows/fno/components/SignalCard.module.css",
+    "src/flows/fno/components/SignalCard.tsx",
     "src/flows/fno/components/TopBarHide.module.css",
     "src/flows/fno/components/TradingChart.tsx",
     "src/flows/fno/components/TradingPane.module.css",
@@ -1082,6 +1206,8 @@
     "src/flows/fno/components/TrendBadge.tsx",
     "src/flows/fno/components/useChartGestures.ts",
     "src/flows/fno/components/useLiveInstrument.ts",
+    "src/flows/fno/components/useOrderTp.ts",
+    "src/flows/fno/components/useScalperBook.ts",
     "src/flows/fno/copy.json",
     "src/flows/fno/copy.ts",
     "src/flows/fno/data.ts",
@@ -1157,6 +1283,7 @@
     "src/flows/fno/sheets/BreakevenSheet.module.css",
     "src/flows/fno/sheets/BreakevenSheet.tsx",
     "src/flows/fno/sheets/ChartSettingsPanel.tsx",
+    "src/flows/fno/sheets/ChartToolsPanels.tsx",
     "src/flows/fno/sheets/ChartToolsSheet.module.css",
     "src/flows/fno/sheets/ChartToolsSheet.tsx",
     "src/flows/fno/sheets/HomeSheets.tsx",
@@ -1164,6 +1291,8 @@
     "src/flows/fno/sheets/IndicatorDetailsSheet.tsx",
     "src/flows/fno/sheets/KycBlockedSheet.module.css",
     "src/flows/fno/sheets/KycBlockedSheet.tsx",
+    "src/flows/fno/sheets/ScalperBookSheet.module.css",
+    "src/flows/fno/sheets/ScalperBookSheet.tsx",
     "src/flows/fno/sheets/SignalStrip.module.css",
     "src/flows/fno/sheets/SignalStrip.tsx",
     "src/flows/fno/sheets/SignalsSheet.module.css",
