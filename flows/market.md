@@ -1,6 +1,6 @@
 # Flow: Market (`market`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f0` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 The Market tab — Indian and US stock lists (all, gainers, losers, under 100 / 500) and Filters.
 
@@ -27917,8 +27917,20 @@ export const EXACT = linkParams.has('exact')
  * switch (preview.showArchived) is on — then they all come back as they were set. A link's `o=` still sets one.
  */
 const archivedDefaults = new Map<string, string>()
-export function registerArchived(owners: { id: string; options?: { id: string; default: string; archived?: boolean }[] }[]) {
-  owners.forEach((owner) => (owner.options ?? []).forEach((o) => { if (o.archived) archivedDefaults.set(`${owner.id}.${o.id}`, o.default) }))
+// Archived values of a live option (28 Dec, the user): `archivedValues` hides those values from every list (its `values`
+// become a getter) and a picked archived value reads the default, until "Show archived versions" is on.
+const archivedValueSets = new Map<string, { values: Set<string>; fallback: string }>()
+type ArchivableOption = { id: string; default: string; archived?: boolean; archivedValues?: string[]; values?: { value: string }[] }
+export function registerArchived(owners: { id: string; options?: ArchivableOption[] }[]) {
+  owners.forEach((owner) => (owner.options ?? []).forEach((o) => {
+    if (o.archived) archivedDefaults.set(`${owner.id}.${o.id}`, o.default)
+    if (o.archivedValues?.length && o.values) {
+      const hidden = new Set(o.archivedValues)
+      const all = o.values
+      archivedValueSets.set(`${owner.id}.${o.id}`, { values: hidden, fallback: o.default })
+      Object.defineProperty(o, 'values', { configurable: true, enumerable: true, get: () => (showArchivedNow() ? all : all.filter((v) => !hidden.has(v.value))) })
+    }
+  }))
 }
 export const SHOW_ARCHIVED = { flow: 'preview', option: 'showArchived', fallback: 'off' } as const
 export const showArchivedNow = () => (picked(SHOW_ARCHIVED.flow, SHOW_ARCHIVED.option, SHOW_ARCHIVED.fallback) ?? 'off') === 'on'
@@ -27926,7 +27938,10 @@ const picked = (flow: string, option: string, fallback: string): string | null =
   const id = `${flow}.${option}`
   if (archivedDefaults.has(id) && !linkOptions.has(id) && !showArchivedNow()) return archivedDefaults.get(id)!
   const key = optionKey(flow, option, fallback)
-  return linkOptions.get(`${flow}.${option}`) ?? memory.get(key) ?? (EXACT ? null : readOption(key))
+  const value = linkOptions.get(id) ?? memory.get(key) ?? (EXACT ? null : readOption(key))
+  const hiddenValues = archivedValueSets.get(id)
+  if (value && hiddenValues?.values.has(value) && !linkOptions.has(id) && !showArchivedNow()) return hiddenValues.fallback
+  return value
 }
 
 /** An option's value right now, outside React (the preview's state link). */

@@ -4,7 +4,7 @@
   "description": "Equity F&O home: P&L, indices, chart metrics, watchlists, Smart Options, Futures Heatmap and Smart Futures.",
   "designSystem": {
     "name": "Lemonnade V3 (L3)",
-    "commit": "c56598f",
+    "commit": "c56598f0",
     "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
   },
   "prototype": {
@@ -381,6 +381,24 @@
       "figma": "",
       "note": "NIFTY 25600 Put bought six times, then Order 6 exited in profit (+₹971.25) and Order 5 at a loss (-₹176.25). Above the orders: Realised +₹795.00, Unrealised +₹1,230.00 (the four open orders), together the card’s Returns, +₹2,025.00. Exiting an order, in profit or loss, moves its P&L from Unrealised to Realised (the amount pops once); Returns doesn’t change at that moment. The page’s Total Returns follows. Final (22 Dec): a separator under “4 orders in this position”, then Realised left and Unrealised right on one line, right above the orders; the other four versions are archived (Show archived versions). The latest buy is listed first. Not in Figma.",
       "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-131",
+      "name": "Zing intro · F&O home",
+      "figma": "",
+      "note": "From an influencer’s link (KYC · live app → Journey: Influencer guide), after KYC: the first time the user opens the F&O home (fno-01 shows this each visit while the “Zing tour on F&O home” setting is On), he tells them about Zing, at the top of the page, from his floating guide — the same widget and Guide style as on the KYC (Versions 1–4), over the page, never in it. Two lines, then quiet. Tap the Zing card (or him): the Zing signals sheet (fno-132).",
+      "goesTo": [],
+      "figmaUrl": ""
+    },
+    {
+      "id": "fno-132",
+      "name": "Zing intro · Zing signals sheet",
+      "figma": "",
+      "note": "The Zing signals sheet (as fno-39) over the F&O home; he floats 12 above the sheet’s top edge, over the scrim (Version 4’s strip lies on the sheet), and explains it in three lines: what a card is, the trade and its exit rule, View — and that signals are ideas, not advice. Closing the sheet ends the tour and lands on the plain F&O home; the next visit to the F&O home plays it again while the “Zing tour on F&O home” setting is On (Off: never).",
+      "goesTo": [
+        "fno-01"
+      ],
       "figmaUrl": ""
     },
     {
@@ -1069,6 +1087,8 @@
     "src/flows/fno/data.ts",
     "src/flows/fno/flatCards.module.css",
     "src/flows/fno/index.tsx",
+    "src/flows/fno/influencer/ZingGuide.module.css",
+    "src/flows/fno/influencer/ZingGuide.tsx",
     "src/flows/fno/option-chain/components/OrderDock.module.css",
     "src/flows/fno/option-chain/components/OrderDock.tsx",
     "src/flows/fno/option-chain/data.ts",
@@ -1180,6 +1200,17 @@
     "src/shared/data/usStocks.ts",
     "src/shared/data/user.ts",
     "src/shared/data/wallet.ts",
+    "src/shared/guide/GuidePlus.module.css",
+    "src/shared/guide/GuidePlus.tsx",
+    "src/shared/guide/Voice.tsx",
+    "src/shared/guide/assets/guide-star-gold.svg",
+    "src/shared/guide/copy.json",
+    "src/shared/guide/copy.ts",
+    "src/shared/guide/data.ts",
+    "src/shared/guide/drag.ts",
+    "src/shared/guide/guide-face.jpg",
+    "src/shared/guide/guide-poster.jpg",
+    "src/shared/guide/guide-video.mp4",
     "src/shared/marketStatus.ts",
     "src/shared/money.module.css",
     "src/shared/money.tsx",

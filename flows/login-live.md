@@ -1,6 +1,6 @@
 # Flow: Login · live app (`login-live`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f0` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 
 
@@ -100,6 +100,7 @@ Components and layout deliberately aren't L3 (a pixel copy). Colours are all L3 
 
 ### Changelog
 
+- 28 Dec (the user): **Anshul's influencer onboarding is the default.** From an influencer's link the welcome opens with V2 · Anshul · one row and plays Stories V2 (title cards first, his Part 1 script). The Welcome header and His welcome switches are archived: V1 · Logo over badge, Video (+ feature slides) and Stories V1 stay in the code, shown with "Show archived versions". The KYC guide already defaults to Anshul's Version 1 · Floating widget.
 - 23 Dec: Stories V2, title cards are short, about 3 seconds each (the user): his opening lines are cut to one or two short sentences, English and Hindi (they ran 3–14 s, up to 24 s in Hindi; the script's longer wording is dropped), and the card leaves on his last word.
 - 23 Dec: Zing story (V1, V2), the user: no live signals sheet in the phone; one simple card pops out instead (`StoryCards`, `signals`): "Live signals", three rows with who and their win rate, his own first, outlined, then tapped.
 - 23 Dec: The "Invited by" pill, the user: no shadow; his photo is 28 (was 24), 4 from the left, top and bottom; a verified tick on its bottom right, as on the KYC's Help tab. The KYC intro's pill matches.
@@ -24622,7 +24623,7 @@ import styles from './Influencer.module.css'
 /** Did the user come from an influencer's link (flow option `influencer`). */
 export const useInvited = () => useFlowOption('login-live', 'influencer', 'off') === 'on'
 /** Anshul's welcome header (setting "Welcome header": V2 · one row). */
-export const useAnshulHeader = () => useFlowOption('login-live', 'influencerHeader', 'v1') === 'anshul'
+export const useAnshulHeader = () => useFlowOption('login-live', 'influencerHeader', 'anshul') === 'anshul'
 /** Whether the feature slides follow his video (off: his video is the whole welcome; he explains the features). */
 export const useInfluencerFeatures = () => useFlowOption('login-live', 'influencerFeatures', 'off') === 'on'
 /** His voice: English, Hindi or off (captions in English). */
@@ -25193,9 +25194,9 @@ import reel from './Influencer.module.css'
 import styles from './InfluencerStories.module.css'
 
 /** Is his welcome played as stories (flow option `influencerWelcome`). */
-export const useInfluencerStories = () => useFlowOption('login-live', 'influencerWelcome', 'video') !== 'video'
+export const useInfluencerStories = () => useFlowOption('login-live', 'influencerWelcome', 'storiesIntro') !== 'video'
 /** V2: a line of big text introduces each feature before he explains it. */
-const useStoryIntros = () => useFlowOption('login-live', 'influencerWelcome', 'video') === 'storiesIntro'
+const useStoryIntros = () => useFlowOption('login-live', 'influencerWelcome', 'storiesIntro') === 'storiesIntro'
 
 const clips = import.meta.glob('../assets/voice/*/{story,script}.*.m4a', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 /** A press this long is a hold (pause), not a tap. */
@@ -26271,12 +26272,14 @@ import { AmountKeypad } from '../../../shared/ui/AmountEntry'
  * NumPad (live app: num_pad.dart, a 4 × 3 grid of hairline cells), now the key-box pad of the first-deposit sheet
  * (shared AmountKeypad `boxes`, 15 Dec, the user): grey key boxes on the page's colour. Keys send '0'–'9' or 'clear';
  * while `loading` the keys don't respond.
+ * Prototype (28 Dec, the user): with `fill`, one tap on any digit types the rest of `fill` at once (sent as one key
+ * string), so the number, OTP and PIN take one tap instead of ten.
  */
-export function NumPad({ onKey, loading, hide, className }: { onKey?: (key: string) => void; loading?: boolean; hide?: boolean; className?: string }) {
+export function NumPad({ onKey, loading, hide, className, fill, typed = '' }: { onKey?: (key: string) => void; loading?: boolean; hide?: boolean; className?: string; /** One tap types the rest of this value. */ fill?: string; /** What's typed so far (for `fill`). */ typed?: string }) {
   if (hide) return null
   return (
     <div className={[styles.pad, className].filter(Boolean).join(' ')} inert={loading || undefined}>
-      <AmountKeypad boxes onKey={(k) => onKey?.(k === 'Backspace' ? 'clear' : k)} />
+      <AmountKeypad boxes onKey={(k) => onKey?.(k === 'Backspace' ? 'clear' : fill && typed.length < fill.length ? fill.slice(typed.length) : k)} />
     </div>
   )
 }
@@ -27297,11 +27300,13 @@ export const loginLive: Flow = {
     // shows the feature slides after it again.
     // Anshul's welcome header (16 Dec): the logo left and a two-line "Invited by Rohit Nair / SEBI RA" pill right in one
     // row, his progress bars right under it, a dark shade at the top like the dock's. V1 keeps the logo over the badge.
-    { id: 'influencerHeader', group: 'Influencer', label: 'Welcome header', showIf: { influencer: ['on'] }, values: [{ value: 'v1', label: 'V1 · Logo over badge' }, { value: 'anshul', label: 'V2 · Anshul · one row' }], default: 'v1', floatOn: ['login-live-01', 'login-live-02', 'login-live-06', 'login-live-07'] },
+    // 28 Dec (the user): Anshul's designs are the latest — V2 · Anshul · one row and Stories V2 are the defaults; both
+    // switches are archived (the user's V1 header and Video welcome come back with "Show archived versions").
+    { id: 'influencerHeader', archived: true, group: 'Influencer', label: 'Welcome header', showIf: { influencer: ['on'] }, values: [{ value: 'v1', label: 'V1 · Logo over badge' }, { value: 'anshul', label: 'V2 · Anshul · one row' }], default: 'anshul', floatOn: ['login-live-01', 'login-live-02', 'login-live-06', 'login-live-07'] },
     // Stories (22 Dec, the user): his welcome plays as stories — him full screen, then the app's phone comes in and he
     // explains each feature from a small circle. V2 (after the product team's DASH reel): before each feature, one line of
     // big text says what it is, then he explains it. Replaces the feature slides. components/InfluencerStories.tsx.
-    { id: 'influencerWelcome', group: 'Influencer', label: 'His welcome', showIf: { influencer: ['on'] }, values: [{ value: 'video', label: 'Video' }, { value: 'stories', label: 'Stories V1 · he shows the app' }, { value: 'storiesIntro', label: 'Stories V2 · intro text first' }], default: 'video', floatOn: ['login-live-01', 'login-live-02', 'login-live-06', 'login-live-07'] },
+    { id: 'influencerWelcome', archived: true, group: 'Influencer', label: 'His welcome', showIf: { influencer: ['on'] }, values: [{ value: 'video', label: 'Video' }, { value: 'stories', label: 'Stories V1 · he shows the app' }, { value: 'storiesIntro', label: 'Stories V2 · intro text first' }], default: 'storiesIntro', floatOn: ['login-live-01', 'login-live-02', 'login-live-06', 'login-live-07'] },
     { id: 'influencerFeatures', group: 'Influencer', label: 'Feature slides after his video', picker: 'toggle', showIf: { influencer: ['on'], influencerWelcome: ['video'] }, values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off', floatOn: ['login-live-01', 'login-live-02', 'login-live-06', 'login-live-07'] },
     { id: 'guideVoice', group: 'Influencer', label: 'His voice', showIf: { influencer: ['on'] }, values: [{ value: 'en', label: 'English' }, { value: 'hi', label: 'हिंदी' }, { value: 'off', label: 'Off' }], default: 'en', floatOn: ['login-live-01', 'login-live-02', 'login-live-06', 'login-live-07'] },
     // V6 is final (16 Dec, the user): the switch is archived, reads V6; "Show archived versions" brings every version back.
@@ -27541,7 +27546,7 @@ export function ForgotPinOtpPage({
           </Button>
         </div>
         <div style={{ height: 16 }} />
-        <NumPad onKey={onKey} loading={loading} />
+        <NumPad onKey={onKey} loading={loading} fill="482913" typed={otp} />
       </div>
       {toast && <LiveToast type="error">{toast}</LiveToast>}
     </LivePage>
@@ -27676,7 +27681,7 @@ export function OtpPage({
           </LiveButton>
         </div>
         <div style={{ height: 16 }} />
-        <NumPad onKey={onKey} loading={loading} />
+        <NumPad onKey={onKey} loading={loading} fill="482913" typed={otp} />
       </div>
       {shownToast && <LiveToast type={sentToast ? 'action' : toastType}>{shownToast}</LiveToast>}
     </LivePage>
@@ -28008,7 +28013,7 @@ export function OtpSheet({
           <p className={styles.resendRow} aria-live="polite">{message}</p>
         </section>
         {/* The app's number pad (grey key boxes) on the sheet's white. */}
-        <NumPad className={styles.keys} onKey={onKey} loading={ok || locked} />
+        <NumPad className={styles.keys} onKey={onKey} loading={ok || locked} fill="482913" typed={code} />
         </div>
       </div>
     </LivePage>
@@ -28127,7 +28132,7 @@ export function PhonePage({
           </LiveButton>
         </div>
         <div style={{ height: 16 }} />
-        <NumPad onKey={onKey} loading={loading} />
+        <NumPad onKey={onKey} loading={loading} fill="9876543210" typed={digits} />
       </div>
       {toast && <LiveToast type="error">{toast}</LiveToast>}
     </LivePage>
@@ -28362,7 +28367,7 @@ export function ChoosePin({ initial = '', onDone }: { initial?: string; onDone?:
             </div>
           </div>
         </div>
-        <NumPad onKey={onKey} />
+        <NumPad onKey={onKey} fill="1234" typed={pin} />
       </div>
     </LivePage>
   )
@@ -28440,7 +28445,7 @@ export function ConfirmPin({
             />
           </Inset>
         )}
-        <NumPad onKey={onKey} />
+        <NumPad onKey={onKey} fill={chosenPin} typed={pin} />
       </div>
     </LivePage>
   )
@@ -28540,7 +28545,7 @@ export function EnterPin({
           </button>
         </div>
         <div className={styles.sp2} />
-        <NumPad onKey={onKey} />
+        <NumPad onKey={onKey} fill="1234" typed={pin} />
       </div>
       <Toast toast={toast} />
     </LivePage>
@@ -54970,8 +54975,20 @@ export const EXACT = linkParams.has('exact')
  * switch (preview.showArchived) is on — then they all come back as they were set. A link's `o=` still sets one.
  */
 const archivedDefaults = new Map<string, string>()
-export function registerArchived(owners: { id: string; options?: { id: string; default: string; archived?: boolean }[] }[]) {
-  owners.forEach((owner) => (owner.options ?? []).forEach((o) => { if (o.archived) archivedDefaults.set(`${owner.id}.${o.id}`, o.default) }))
+// Archived values of a live option (28 Dec, the user): `archivedValues` hides those values from every list (its `values`
+// become a getter) and a picked archived value reads the default, until "Show archived versions" is on.
+const archivedValueSets = new Map<string, { values: Set<string>; fallback: string }>()
+type ArchivableOption = { id: string; default: string; archived?: boolean; archivedValues?: string[]; values?: { value: string }[] }
+export function registerArchived(owners: { id: string; options?: ArchivableOption[] }[]) {
+  owners.forEach((owner) => (owner.options ?? []).forEach((o) => {
+    if (o.archived) archivedDefaults.set(`${owner.id}.${o.id}`, o.default)
+    if (o.archivedValues?.length && o.values) {
+      const hidden = new Set(o.archivedValues)
+      const all = o.values
+      archivedValueSets.set(`${owner.id}.${o.id}`, { values: hidden, fallback: o.default })
+      Object.defineProperty(o, 'values', { configurable: true, enumerable: true, get: () => (showArchivedNow() ? all : all.filter((v) => !hidden.has(v.value))) })
+    }
+  }))
 }
 export const SHOW_ARCHIVED = { flow: 'preview', option: 'showArchived', fallback: 'off' } as const
 export const showArchivedNow = () => (picked(SHOW_ARCHIVED.flow, SHOW_ARCHIVED.option, SHOW_ARCHIVED.fallback) ?? 'off') === 'on'
@@ -54979,7 +54996,10 @@ const picked = (flow: string, option: string, fallback: string): string | null =
   const id = `${flow}.${option}`
   if (archivedDefaults.has(id) && !linkOptions.has(id) && !showArchivedNow()) return archivedDefaults.get(id)!
   const key = optionKey(flow, option, fallback)
-  return linkOptions.get(`${flow}.${option}`) ?? memory.get(key) ?? (EXACT ? null : readOption(key))
+  const value = linkOptions.get(id) ?? memory.get(key) ?? (EXACT ? null : readOption(key))
+  const hiddenValues = archivedValueSets.get(id)
+  if (value && hiddenValues?.values.has(value) && !linkOptions.has(id) && !showArchivedNow()) return hiddenValues.fallback
+  return value
 }
 
 /** An option's value right now, outside React (the preview's state link). */
