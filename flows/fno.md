@@ -222,7 +222,8 @@ The other F&O navbar items open a sheet explaining that those destinations are o
     (US-stock blue tint) and chart tools, the option panel has chart tools only;
   - each chart (`components/TradingPane`): candles, a 50-wide price axis with round steps and the last price tagged in
     the up colour (dashed line to it), the session high / low marked with value · dot · line, zoom in / out against the
-    axis, a time axis every 50 minutes (12:15 … 15:25 / 12:25 … 15:35) and "5m ▾" in the corner;
+    axis, a time axis every 25 minutes as it opens (18:30, 18:55, 19:20 …; the user, 28 Dec; labels at least 44 apart, so zooming
+    changes the step) and "5m ▾" in the corner;
   - order dock: Market / Limit-Trigger (L3 pill group, outlined), Buy at Mkt (brand) · quantity in lots (L3 Stepper
     Large, steps of one lot = 65) · Sell at Mkt (secondary), the margin each needs and the funds under the stepper.
   Values and candles are illustrative (`data.ts`, traced from the screenshot, high / low pinned to its markers); no
@@ -286,8 +287,12 @@ stay and still fill, and the Positions sheet still lists the orders. On, they're
 the price in blue there (`BuyLine`). It never bends and the tag never moves. V8's list has one from every box; a box moved from its price by its
 neighbours meets it at its side. The live price's tag stands over every other tag on the axis (`TradingPane` `liveOnTop`).
 
-**V8 and V9, the live price's line** (`ownLiveLine`): it is behind the candles and the cards (`LiveLine`,
-`liveFrom`), and starts after the position's row when level with it, or after the active order's card.
+**V8 and V9, the live price's line** (`ownLiveLine`): from the running candle to the axis in one piece (the user), behind the
+candles and the cards (`LiveLine`). Level with the position's row or the active order's card, it stops before it and goes on after it.
+
+**V8 A and V9, the active order's box never leaves its buy price** (the user: the blue line and the price meet its middle). The faded ones make room:
+the position's row steps up or down just clear of it (its branches with it, `stepAside`), and the other orders that don't fit under or over it go to the
+next free part (`around`). Only a take-profit dragged right beside its own order moves the box.
 
 **V8 and V9, the open chart's scale** fits every buy, the last price and the active order's take-profit; the others' (not shown) don't count.
 **The active order's box** is as wide as its quantity, P&L and ✕, 4 between them (the user, 28 Dec).
@@ -309,22 +314,24 @@ The user's own design (28 Dec), four screens of *Lm → F&O · Dev handoff*: `12
   - **C · At its price:** on the candle, at the buy price, no line (the Figma); one that would touch a card or another circle moves just clear.
 - **✕ closes, Exit sells** (the user, 28 Dec): no ✕ on a box ever sells. (On a TP or SL pill it removes that level, as in the live app.)
 - **Closed:** `Exit · +650 +₹1,397 · ⧉ 6`, 8 from the left. Solid blue tag, light-blue edge; Exit is black.
-  The design has no SL / TP buttons in the row, so **a tap on the position brings them out** (and hides them); the breakeven tag makes way.
+  The design has no SL / TP buttons in the row, so with “Parent TP / SL” on In the row **a tap on the position brings them out** (and hides them) and the breakeven tag makes way;
+  on Above and below (default) they stand over and under the position.
 - **Position's TP and SL set:** pills in line with the position's, `⠿ +13 +₹8,450 ✕` and `⠿ SL 10 -₹6,500 ✕` (points from the entry), each
   joined to it by a straight 1 px line, middle to middle, green or red at the position and light at the level.
 - **Tap ⧉ 6 → every order opens as a box, where V8 has them, the latest one active** (the user, 28 Dec: "all the positions should be open at the
   place like V8"); tap a circle → the same, with that one active. The circles give way to the boxes (`OrderBoxes` with `figma`), and the chart zooms
   and slides as in V8. The position's Exit goes, its pill is 20 tall at the chart's left edge, the box reads `⧉ 6 orders ✕`: a blue outline with blue
   text, not filled (the user: "too much blue"). ✕ → closed, the circles are back.
-- **The active order**: `Exit · +65 +₹100 ✕ · TP`, 20 tall, solid blue tag, blue edge, at its price. **Everything else fades to 55%** (the user): the other
+- **The active order**: `Exit · +65 +₹100 ✕ · TP`, 20 tall, solid blue tag, blue edge, at its price. **Everything else fades to 40%** (the user): the other
   orders' boxes, their branches, and the position's pill. Tap another box → that one is active. **Exit sells this order**, and the latest one left takes
   over. **✕, or a tap on the box → none active, all of them clear.**
-- **Everyone has room** (`around`): the active one is at its price, 24 clear of the position's row; the others keep their price order over and under it, clear
-  of its take-profit. It stands 8 further left than in V8, so the line up to its take-profit passes beside the others.
+- **Everyone has room** (`around`): the active one is at its price; the position's row steps aside for it and for its take-profit; the others keep their price order over and under it, clear
+  of its take-profit. It stands far enough left that its take-profit's pill and the line up to it are clear of the others' column (as V8 A).
 - **Lines:** a dashed blue branch (3 – 3) from `⧉ 6 orders ✕` to every order, the active one's strong; a dashed blue line from every box straight to its
   buy price, the active one's tagged in blue on the axis.
 - **TP button:** the live app's, green with a double arrow over and under it (the user), on the active order. Drag it, or tap (4.5% over the last price).
-- **Its take-profit:** `⠿ TP +₹318 ✕` at its price, over the box, joined to it by the straight green line; a green line and a black tag on
+- **Its take-profit:** `⠿ TP +₹318 ✕` at its price, ending 6 before the others' column (the user, 28 Dec: it was over them), joined to the box by
+  the straight green line, up the middle of what the two share; a green line and a black tag on
   the axis. **The profit is shaded green from that straight line to the axis** (the user), red when it's under the buy, behind the candles.
   When the two would touch, the box moves, never the take-profit. The button is gone until ✕.
 - **Differences from the design**, beyond the user's changes above: the TP pill has ₹ (`+140.2` there), its price is on the axis, a loss is red
@@ -335,7 +342,7 @@ The user's own design (28 Dec), four screens of *Lm → F&O · Dev handoff*: `12
 V7 with a box per order in place of the lanes (the user, 28 Dec: "1 2 3 4 5 6 is not telling me how many lots I have purchased … a simple
 box structure just like … the parent position"). The sample's six buys are 1, 2, 1, 3, 2 and 1 lots (+650).
 
-- **Closed: exactly V7** (the user): the position's row with its layers box, and 1 – 6 as blue tabs stuck to the price axis, with their
+- **Closed: exactly V7** (the user): the position's row with its layers box (a 12 icon and the number, 8 before and after; the user, 29 Dec), and 1 – 6 as blue tabs stuck to the price axis, with their
   faint blue lines (V7's placement A; the Order numbers setting is V7's only).
 - **The row starts 8 from the left edge** (the user), not the live app's 24, so Breakeven has room after TP. V8's averaged position only.
 - **Tap the layers box, or a number → open:** the position keeps its pill (`+650 +₹1,852`), which slides into Exit's place as Exit, SL,
@@ -346,18 +353,21 @@ box structure just like … the parent position"). The sample's six buys are 1, 
 - **No take-profits in the list** (the user): every box is quantity and P&L alone. An order's TP comes with a tap on it.
 - **Nothing is in focus until an order is tapped** (the user): opened from the layers box, all of them show alike, each with a thin
   accent-blue edge, no Exit and nothing about take-profits. Tap one → it's in focus, with a black edge, and **everything else steps back**: the
-  other orders, their branches, and the position's own pill fade to 55% with a light-blue edge (solid behind, so no
+  other orders, their branches, and the position's own pill fade to 40% (the user: more than the 55% it was) with a light-blue edge (solid behind, so no
   candle shows through). Tap another → it takes over; **the ✕ in its box (or a tap anywhere on it) → none, all visible** (the user). Exiting it leaves none in focus. A number
   tapped while closed brings its own order into focus.
 - **The order in focus is a position of its own:** Exit before its box (this order alone, all its lots), and a dashed blue line from
   its box to its buy price, in blue on the axis. **Only it shows the take-profit it has** (the user): a green dashed line **always at its price**, `✕ TP +₹793 ⠿` on
-  it, right over the order's box, the price in black on the axis, and **a straight line from the middle of the box to the middle of the pill**
+  it, right over the order's box, the price in black on the axis, and **a straight line from the middle of the box to the middle of the pill**. The dashed line is only right of that one, to the axis, never left of it (the user)
   (the user, as in their Figma): 1 px, `border-accent-indicator-up-default` at the box to `border-accent-success-light` at the pill. Drag the
   pill (or ↑ / ↓, Shift ×20); ✕ removes it. The other orders' stay set, unseen.
 - **Not set:** the live app's green **TP** button with its double arrow up, after the box. **Drag it** and the take-profit follows the finger;
   tap it → 4.5% over the last price. Up only: a take-profit is always over the last price.
 - **What the others do then: setting "Selected order"** (to compare, the user; A / B / C on the prototype's switch):
-  - **A · Line at its price:** the others stay in their column, faded; the line runs across the chart.
+  - **A · Line at its price:** the others stay in their column, faded, and make room (`around`, as in V9): none touches another or the
+    take-profit's pill. **The take-profit is up front and clear of them** (the user): its pill ends 6 before their
+    column, so only its dashed line passes between them; the line up to it runs in the middle of what the box and the pill share. **The profit is
+    shaded** from that line to the axis, as in C.
   - **B · Only this order (default):** the others leave. The order's box moves to its own buy price and its take-profit is straight over
     it, so the distance between them is the profit. When the two would touch, the box moves, never the take-profit.
   - **C · Profit zone:** as B, with the space between buy and take-profit shaded green (red when it's under the buy), from the dotted line that comes
@@ -450,6 +460,20 @@ tools in the option chart's header, from the second buy on, so it never moves wi
 **Masking:** everything laid over a chart is clipped to its plot (`.overlay`), so a TP, SL or order scrolled or zoomed off the price
 range no longer shows over the other chart, the header or the time axis.
 
+**Off the chart (`OffChart`), as the live app** (`candle_chart_of_the_view_orders_positions_indicatore.dart`): when the position's price is scrolled or
+zoomed off its chart, its card leaves and a bar hangs on the side it went, top or foot, 8 from the left: "Positions (1)", a double arrow, the live P&L
+(solid green / red). Ours adds how many orders are in it (the layers icon and 6; the user, 28 Dec), only when there's more than one. A tap scrolls the
+prices until the entry is in the middle (`scale.bring`, 0.3 s). Every version (V1–V9) and a plain position have it. While the bar is at the foot, Refresh
+steps 32 right. V8 and V9: an order whose price is off the chart leaves too (box, branch, number or circle); while the orders are open and the position
+is still in view, a blue-edged bar counts them: "2 orders ⌄ +₹812", and a tap brings the nearest back. Boxes keep up with their prices under the
+finger. Not built: the live app's "Orders (n)" in the same bar, for limit and trigger orders that are off the chart.
+
+**Exit on a card (`SoldCard`)** (the user, 28 Dec): the card itself says what was booked. Exit goes, the card gives a small jump (1 → 1.1 → 1) and its
+text turns into ✓ Profit +₹299 (all green, green edge) or ✓ Loss −₹91 (tick and word in the text colour, amount and edge red); ✓ Exited ₹0 at no gain.
+It stays 1.8 s where it stood, then fades. The amount is the one the card showed at the tap. V8 and V9: every order, with the others faded and in
+place until it leaves. All versions: the position's own Exit. V1–V7 orders, a take-profit that fills and exits from the Positions sheet keep the "booked"
+note at the last price, or nothing, as before.
+
 #### Scalper chart gestures (both panes)
 
 Each chart pane takes touch like the live app (`components/useChartGestures.ts`, the same model as DASH AI's chart):
@@ -490,12 +514,26 @@ Figma: "Scalper screen · C · Boxed chip" (the yellow chip version; A / B are n
 
 - **A position on the option chart** (`components/PositionOverlay`, laid over `TradingPane` via its `overlay` prop,
   which hands it the pane's price ↔ pixel scale):
-  - dashed lines across the plot at TP (up colour), entry (content/primary) and SL (down colour); the entry price is
-    tagged on the axis (inverted), the last price keeps its own tag;
+  - a dashed line across the plot at the entry (content/primary); the entry price is tagged on the axis (inverted), the last
+    price keeps its own tag;
+  - **TP and SL are joined to the position** (the user, 28 Dec; Figma 12738:16328, 12746:16375): a 2px vertical line from the
+    middle of the position's pill up to TP and down to SL, edge to edge. Its gradient is `border-accent-indicator-up-default`
+    (SL: `-down-default`) at the position, fading to `gradient-stop-0-accent-success-light` (SL: `-error-default`), which is
+    see-through, at the level; then a dashed line (up / down colour)
+    from there right to the axis. Nothing to the left. With the orders open (V5–V9) only their tags on the axis stay;
   - one pill is selected at a time (the entry first); the others show a chevron, a tap selects them;
-  - **TP / SL pill** (from 64 in): Tag "TP" / "SL" · the P&L if it fills; selected: ✕ (removes it) and ⠿;
-  - **entry row** (from 12 in): Exit (while selected) · blue Tag "+65" · live P&L, (last − entry) × qty; SL / TP buttons for
-    the ones not set, put 10 from the price. **Add Trail** hangs under the SL pill ("Trailing" when on);
+  - **TP / SL pill** (centred over / under the position's pill; V9: starts where it does): Tag "TP" / "SL" · the P&L if it fills; selected: ✕ (removes it) and ⠿;
+  - **entry row** (from 12 in): Exit · blue Tag "+65" · live P&L, (last − entry) × qty; SL / TP buttons for the ones not
+    set. One set, the other button and Exit stay (as the live app; the user, 28 Dec), whichever pill is selected. **Drag a
+    button** to its price: the pill leads under the finger and the buttons step back (40%) until it's let go; a tap puts it
+    10 from the price. The level just set is the selected one. **Add Trail** stands 4 right of the SL pill (the user, 29 Dec;
+    the live app hangs it under). Trailing, the pill's tag is **TSL** (also on the axis while the orders are open) and Add Trail becomes
+    "✎ Trail 1.0 pts" (or %) with a red bin: a tap changes the trail, the bin stops it. While another pill is selected it reads "1.0 pts" alone;
+  - **Averaged position: where TP and SL wait — setting "Parent TP / SL"** (`parentTpSl`, the user, 29 Dec): **Above and below (default)**: the
+    TP button is 42 over the middle of the pill and the SL button 42 under it, each on a solid 2px line from the pill (up / down
+    default), TP with its arrows up only, SL down only, both edged in the chart's own colour so they read over the candles. Drag or tap
+    them as in the row; once set, the pill and its gradient line take over. V9 shows them without a tap. Near the chart's top or
+    bottom, the one with no room goes back to the row. **In the row**: as the live app. A position with one order is always in the row;
   - **dragging** a ⠿ (or focusing it and ↑ / ↓, Shift = ×20) moves TP / SL in ₹0.05 ticks. TP stays above the last
     price and SL below it, both at least 30 px clear of the entry row and 12 px inside the plot. The P&L updates live;
   - **the breakeven line**: solid 1px `border-accent-warning-light` at the breakeven price (Figma 11756:79330), with the
@@ -513,6 +551,12 @@ Figma: "Scalper screen · C · Boxed chip" (the yellow chip version; A / B are n
   would run away), and the option pane takes 3 parts of the height to the spot pane's 2.
 - **First buy** → How breakeven works opens by itself, once (prototype: remembered in this browser,
   `fno.breakevenIntroSeen`; in the app, per user).
+- **Trailing stop loss** (`sheets/TrailSheet`, the live app, 28 Dec 2026): opened by the first Add Trail and by a tap on the trail; after
+  that Add Trail takes the last value without asking. Large Stepper (starts at 1.0; ±1 in points, ±0.5 in %), the app keypad, "Trail will
+  move in Points ⇕" (a tap switches to Percentage and back, each keeping its value), the checkbox "Make Trailing SL as your default
+  stop loss" (every new SL then trails from the start), Apply (off outside ₹0.05–999999 on the tick, or 0.1–20%). Each time the price
+  rises by the trail, the stop loss rises by the same; it never comes down by itself. Dragging it keeps the trail, from the new place.
+  Unlike the live app: Apply is in the button dock, not on the keypad.
 - **How breakeven works** (`sheets/BreakevenSheet`, fno-36): L3 sheet, heading only. The example card ("Example:
   Bought 1 lot at ₹100") plays the explainer once and stops on the finished chart; a tap on it plays it again from the start (`components/BreakevenExplainer`), copied from the
   designer's screen recording (Figma's own export holds only the intro), plus a charges breakdown before the B/E line
@@ -1474,6 +1518,16 @@ home; on the F&O home the influencer (Rohit Nair, SEBI RA, sample) gives a short
 - 2026-12-28 · Averaged orders on the option chart (the user: see one averaged position, or every order in it with its own TP): numbers at each buy price, tap to open, tap the position to fold; four versions (fno-137, 138, setting “Orders on chart”). TP / SL and order pills are masked to their own chart.
 - 2026-12-28 · Scalper look matched to the live app's code (the user: "The UI is not matching with the current live code"): sizes, corners, type, icons and colours of the main screen, Positions / Orders, chart tools, settings and DASH Signals; see "Live sizes". Rotate and ▲ / ▼ are back, Undo / Redo gone.
 - 2026-12-28 · Scalper brought up to the live app (snapshot of 28 Dec): the Positions / Orders sheet with the final average card in it (fno-133 … 135, 139, 140), Limit/Trigger orders on the chart (fno-136), the live pills, chart headers, tool-row counts, chart tools groups, DASH signals dock and chips. See "Scalper as the live app".
+- 29 Dec: Scalper position (the user): Add Trail right of the SL, not under it; trailing as the live app: the TSL tag, the trail with ✎ and a bin, and the Trailing stop loss sheet. The stop loss now follows the price. V9 still has no Add Trail.
+- 29 Dec: Averaged position (the user): setting “Parent TP / SL”: its TP and SL buttons over and under its pill on a vertical line (default), or in its row. CEO link: add `fno.parentTpSl` to `present`.
+- 29 Dec: Averaged orders V6 – V9 (the user): the layers box is lighter: its icons 12 (were 16), 8 at both sides (were 4).
+- 28 Dec: Averaged orders V8 A, V9 (the user): the take-profit's pill stands left of the other orders, no longer over them.
+- 28 Dec: Scalper chart (the user): the parent's TP and SL vertical lines are 2px gradients, fading out toward the level.
+- 28 Dec: Scalper chart (the user): a time every 25 minutes; the parent's TP and SL joined to its pill by a vertical line, dotted only to the right.
+- 28 Dec: Scalper chart (the user): the parent's SL and TP drag straight from their buttons; with one set, the other button and Exit stay.
+- 28 Dec: Scalper chart (the user): a position scrolled off the chart leaves a bar at the top or foot with its P&L and number of orders (live app + ours). Exit turns the card itself into ✓ Profit / ✓ Loss with the amount.
+- 28 Dec: V8 A and V9 (the user): the active order's box is always on its buy price, so its blue line and price meet its middle; the position's row and the other orders make room. V8 and V9: the live price's line starts at the running candle again, unbroken.
+- 28 Dec: V8 A (the user): the take-profit and its line are in front, clear of the other orders; the profit is shaded; the take-profit's dashed line is right of the vertical one only (B too). V8 and V9: everything out of focus fades to 40% (was 55%).
 - 28 Dec: **CEO link, one page only** (the user): `?page=fno-137&present=fno.ordersOnChart,fno.orderCircles,fno.orderFocus,fno.orderMarks&o=fno.ordersOnChart:dots`. Only the scalper loads and taps never leave it. On a phone one floating button opens **Filters**, a bottom sheet: version, that version's own setting, Dark mode, Restart and Done. V9 is named “Circles on candles”.
 - 28 Dec: V9: open, every order is a box where V8 has them, one active with Exit, the others and the position faded. V8 and V9: no gap before the active box's ✕; another order's far-off take-profit no longer flattens the chart.
 - 28 Dec: V9: setting “Order circles”: two rows clear of the candles (default), by its candle, at its price. All versions: a straight blue dotted line from the order to its price on the axis, whose tag stays put under the live price's. V8 and V9: the live price's line keeps off the cards. The orders icon is the Figma's in V5 – V9.
@@ -12248,6 +12302,145 @@ export function OpenOrderLines({ scale, orders, onCancel }: { scale: PaneScale; 
 }
 ```
 
+### `src/flows/fno/components/OffChart.module.css`
+
+```css
+/* 8 from the chart's left edge, as the position's own row, 8 from its top or foot (inline). */
+.bar {
+  position: absolute;
+  z-index: 3;
+  left: var(--l3-spacing-08);
+  display: flex;
+  gap: var(--l3-spacing-04);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--l3-text-heading-10);
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  animation: arrive 0.2s ease-out;
+}
+
+.bar[data-off-chart='above'] { --from: calc(-1 * var(--l3-spacing-08)); }
+.bar[data-off-chart='below'] { --from: var(--l3-spacing-08); }
+
+/* The tap area: 44 tall. */
+.bar::after {
+  position: absolute;
+  inset: calc(-1 * var(--l3-spacing-10)) calc(-1 * var(--l3-spacing-04));
+  content: '';
+}
+
+.bar:focus-visible {
+  border-radius: var(--l3-radius-04);
+  outline: 2px solid var(--l3-border-accent-discover-default);
+  outline-offset: 2px;
+}
+
+/* The live app's: black in both themes. */
+.position,
+.orders {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-02);
+  height: var(--l3-size-24);
+  padding: 0 var(--l3-spacing-04) 0 var(--l3-spacing-06);
+  border-radius: var(--l3-radius-04);
+}
+
+.position {
+  background: var(--l3-static-black);
+  box-shadow: inset 0 0 0 0.5px var(--l3-base-neutral-charcoal-400), var(--l3-shadow-elevation-medium);
+  color: var(--l3-static-white);
+}
+
+/* The orders' box, as beside the position's card. */
+.orders {
+  padding-right: var(--l3-spacing-06);
+  background: var(--l3-surface-default);
+  box-shadow: inset 0 0 0 1px var(--l3-border-accent-discover-default), var(--l3-shadow-elevation-medium);
+  color: var(--l3-content-accent-discover-default);
+}
+
+@keyframes arrive {
+  from { opacity: 0; translate: 0 var(--from); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar { animation: none; }
+}
+```
+
+### `src/flows/fno/components/OffChart.tsx`
+
+```tsx
+import { Icon } from '@l3/components/Icon'
+import { Tag } from '@l3/components/Tag'
+import { msKeyboardDoubleArrowDown, msKeyboardDoubleArrowUp } from '@l3/icons/material'
+import multiOrder from '../assets/multi-order.svg'
+import { t } from '../copy'
+import { rupees } from './PositionOverlay'
+import { offPlot, type PaneScale } from './TradingPane'
+import overlayStyles from './PositionOverlay.module.css'
+import styles from './OffChart.module.css'
+
+type OffChartProps = {
+  scale: PaneScale
+  entry: number
+  quantity: number
+  last: number
+  /** How many orders the position is averaged from; under 2: a plain position. */
+  count: number
+  /** The orders with a card of their own on the chart now (none while they're folded into the position). */
+  orders: { id: string; price: number; quantity: number }[]
+}
+
+/** The bar is 24 tall, 8 from the chart's edge; the position's card, 24 too, gets 4 between them. */
+const EDGE = 8
+const CLEAR = 16
+
+/**
+ * What has been scrolled or zoomed off the chart, as in the live app (28 Dec: "Positions (1) ⌄ −19.50"): the position's card leaves
+ * with its price, and a small bar hangs at the top or the foot of the chart, on the side it went. Ours says how many orders are in
+ * it, too (the user, 28 Dec). The position still in view but some of its open orders not: a bar for those, with their P&L.
+ * A tap brings the price back to the middle of the chart.
+ */
+export function OffChart({ scale, entry, quantity, last, count, orders }: OffChartProps) {
+  const { y, plotW, plotH, axis, open, bring } = scale
+  const position = offPlot(y(entry), plotH)
+  return (
+    <div className={overlayStyles.overlay} style={{ width: plotW + axis, height: plotH }}>
+      {(['above', 'below'] as const).map((side) => {
+        // While the chart is still moving in on the orders, none of them has left it.
+        const gone = open === 1 ? orders.filter((o) => offPlot(y(o.price), plotH) === side) : []
+        const whole = position === side
+        if (!whole && !gone.length) return null
+        // The position's card is still at that edge: the bar for its orders stands inside of it.
+        const away = side === 'above' ? y(entry) : plotH - y(entry)
+        const inset = !whole && away > 0 && away < EDGE + 24 + CLEAR ? away + CLEAR : EDGE
+        const amount = whole ? (last - entry) * quantity : gone.reduce((sum, o) => sum + (last - o.price) * o.quantity, 0)
+        // Orders alone: the nearest one comes back.
+        const prices = gone.map((o) => o.price)
+        const target = whole ? entry : side === 'above' ? Math.min(...prices) : Math.max(...prices)
+        const arrow = <Icon icon={side === 'above' ? msKeyboardDoubleArrowUp : msKeyboardDoubleArrowDown} size={12} />
+        const pnl = <Tag variant="primary" color={amount < 0 ? 'loss' : 'profit'} size="sm">{rupees(amount)}</Tag>
+        const ordersText = t(gone.length === 1 ? 'offChart.order' : 'chartOrders.count', { count: gone.length })
+        const name = whole ? (count > 1 ? 'offChart.positionLabel' : 'offChart.plainLabel') : 'offChart.ordersLabel'
+        return (
+          <button key={side} type="button" className={styles.bar} data-off-chart={side} style={side === 'above' ? { top: inset } : { bottom: inset }} onClick={() => bring(target)}
+            aria-label={t(name, { count, orders: ordersText, amount: rupees(amount), side: t(side === 'above' ? 'offChart.above' : 'offChart.below') })}>
+            {whole && <span className={styles.position}>{t('offChart.positions', { count: 1 })}{arrow}{pnl}</span>}
+            {whole && count > 1 && <span className={styles.orders}><Icon icon={multiOrder} size={12} />{count}</span>}
+            {!whole && <span className={styles.orders}><Icon icon={multiOrder} size={12} />{ordersText}{arrow}{pnl}</span>}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+```
+
 ### `src/flows/fno/components/OrderBoxes.module.css`
 
 ```css
@@ -12274,7 +12467,7 @@ export function OpenOrderLines({ scale, orders, onCancel }: { scale: PaneScale; 
 .row[data-away] * { pointer-events: none; }
 
 /* The others' numbers, stepped back. */
-.aside.aside { opacity: 0.55; }
+.aside.aside { opacity: var(--l3-opacity-40); }
 
 /* The position's pill: the quantity in a tag as wide in every box, the P&L right after it (4), so both line up down the column
    (the user, 28 Dec). */
@@ -12289,6 +12482,9 @@ export function OpenOrderLines({ scale, orders, onCancel }: { scale: PaneScale; 
   justify-content: center;
   width: var(--quantity-width);
 }
+
+/* Sold: ✓ Profit / Loss alone. */
+.box[data-tone] > :first-child { width: auto; }
 
 /* ✕, at the end. */
 .box > :nth-child(3) { margin-left: auto; }
@@ -12317,16 +12513,19 @@ export function OpenOrderLines({ scale, orders, onCancel }: { scale: PaneScale; 
   min-width: 0;
 }
 
-/* The TP pill of the order in focus, on its line, always at its price, over the middle of its box. */
+/* The TP pill of the order in focus, on its line, always at its price: over the middle of its box, or ending before the other
+   orders' column (data-beside). */
 .tpRow.tpRow {
   z-index: 3;
   translate: -50% -50%;
 }
 
+.tpRow.tpRow[data-beside] { translate: 0 -50%; }
+
 /* The branches from the layers box to every order. All start at one point, so their dashes fall together on the shared trunk. */
 .branches path[data-focused] { stroke-width: 1.5; }
 .branches path { transition: opacity 0.2s ease-out; }
-.branches[data-picked] path:not([data-focused]) { opacity: 0.5; }
+.branches[data-picked] path:not([data-focused]) { opacity: var(--l3-opacity-40); }
 
 /* V9, the user's Figma: 20 tall, solid tags, a blue edge on the one in focus. */
 .row[data-figma] > :is(.box, .exit, .tp) { height: var(--l3-size-20); }
@@ -12346,17 +12545,19 @@ import { Tag } from '@l3/components/Tag'
 import { t } from '../copy'
 import { heldQty, type FnoPosition, type PositionOrder } from '../positions/data'
 import { nearest, park, useBooked } from './OrderLanes'
-import { AddArrows, BuyLine, LevelPill, Link, liveFrom, Profit, rupees } from './PositionOverlay'
-import { LiveLine, type PaneScale } from './TradingPane'
+import { AddArrows, BuyLine, LevelPill, Link, Profit, rupees } from './PositionOverlay'
+import { LiveLine, offPlot, type PaneScale } from './TradingPane'
+import { placeIn, SoldFace, toneOf, soldClass, type Place, type Sold } from './SoldCard'
 import { useOrderTp } from './useOrderTp'
 import overlayStyles from './PositionOverlay.module.css'
 import laneStyles from './OrderLanes.module.css'
 import styles from './OrderBoxes.module.css'
 
 /** With an order in focus (the user, 28 Dec: its take-profit is always at its price) —
- *   line: the take-profit's line runs across the chart, its pill over the candles; the other orders fade;
+ *   line: its take-profit up front, over its box and clear of the other orders, which stay in their column, faded; the profit between
+ *     the two shaded;
  *   solo: only this order, at its buy price, and its take-profit over it; the others leave;
- *   zone: as solo, with the profit between the two shaded and the others as small numbers on the axis. */
+ *   zone: as solo, with the profit shaded too and the others as small numbers on the axis. */
 export type OrderFocusView = 'line' | 'solo' | 'zone'
 
 type OrderBoxesProps = {
@@ -12374,11 +12575,16 @@ type OrderBoxesProps = {
   tps: Record<string, number>
   positionTp: number | null
   positionSl: number | null
+  /** …and it trails: its label is TSL. */
+  slTrails?: boolean
   /** The order in focus while the orders are open; null: none, all of them show alike. */
   focus: string | null
   onFocus: (orderId: string | null) => void
   onTp: (orderId: string, price: number | null) => void
-  onExit: (orderId: string) => void
+  /** …and where its card stands. */
+  onExit: (orderId: string, place: Place) => void
+  /** The order just sold here: its card stays a moment, still in focus, and says what it booked. */
+  sold?: Sold | null
 }
 
 /** A box, the position's own pill: "+130 +₹205", as tight as that one. All are as wide as the widest (measured, from this up). */
@@ -12397,15 +12603,22 @@ const ARROWS = 8
 const INSIDE = 21
 /** The take-profit's pill, at least this far inside the plot. */
 const PILL_TOP = 16
-/** V9: from the position's row to the order in focus, at least; and from box to box when they're short of room. */
-const ROW_GAP = 24
+/** From box to box when they're short of room, and from the order in focus to the position's row (V8's boxes are 4 taller). */
 const TIGHT = 22
+/** The order in focus is on its price right up to the plot's edges, but for this much. */
+const EDGE_Y = 13
+/** A card is level with the last price's line within this much of its middle. */
+const LEVEL = 14
+/** From the line up to a take-profit to the other orders' boxes beside it. */
+const BESIDE = 6
 /** A line meets a box's side within this much of its middle. */
 const BOX_HALF = 9
 /** Closed, V7's tabs: 13 wide, one every 14, around the breakeven tag (half of it, with half a tab). */
 const TAB = 13
 const TAB_GAP = 14
 const TAG_ROW = 19
+/** The position's row among the boxes' places. */
+const ROW = 'row'
 /** How round a branch's turn is. */
 const TURN = 6
 /** How long a line's bend is, from the order's price to its box (moved apart from its neighbours). */
@@ -12419,41 +12632,59 @@ export const BOXES_WIDTH = 80 + CLOSE + TP + EXIT + 20
  *
  * Closed, they're V7's numbers, tabs stuck to the price axis. Open (`scale.open` 0 → 1, with the chart's own zoom), each number
  * gives way to its box: quantity and P&L, no take-profits. The order in focus has a ✕ (every order back), Exit, and the TP button:
- * dragged, or tapped (4.5% over the last price). Its take-profit, once set: a line at its price, with its pill right over the order's box, joined to it by a straight green line (`view`: how the others make room).
+ * dragged, or tapped (4.5% over the last price). Its take-profit, once set: a line at its price, with its pill over the order's box, joined to it by a straight green line (`view`: how the others make room).
  */
-export function OrderBoxes({ view, figma = false, from, scale, position, last, tps, positionTp, positionSl, focus, onFocus, onTp, onExit }: OrderBoxesProps) {
+export function OrderBoxes({ view, figma = false, from, scale, position, last, tps, positionTp, positionSl, slTrails = false, focus: picked, onFocus, onTp, onExit, sold = null }: OrderBoxesProps) {
   const { y, price, plotW, plotH, axis, open } = scale
   const root = useRef<HTMLDivElement>(null)
   const [boxW, setBoxW] = useState(80)
   /** The box of the order in focus is as wide as what's in it: quantity, P&L and ✕, 4 between them (the user, 28 Dec). */
   const [focusW, setFocusW] = useState(80 + CLOSE)
   const { pulled, drag, pull } = useOrderTp({ root, scale, last, tps, onTp, onFocus })
-  const orders = position.orders ?? []
+  const left = position.orders ?? []
+  const orders = sold?.order ? [...left.filter((o) => o.id !== sold.order!.id), sold.order] : left
+  const focus = sold?.order ? sold.order.id : picked
   const pnl = (o: PositionOrder, at: number) => (at - o.price) * heldQty(position, o)
   const focused = orders.find((o) => o.id === focus)
   /** Only the order in focus has a take-profit to set (the user, 28 Dec): the list of them stays quiet. */
-  const hasButton = (o: PositionOrder) => o.id === focus && (tps[o.id] === undefined || pulled === o.id)
-  /** V9: the one in focus a little further left, so the line up to its take-profit passes beside the others. */
-  const aloof = figma ? 8 : 0
+  const hasButton = (o: PositionOrder) => o.id === focus && !sold && (tps[o.id] === undefined || pulled === o.id)
+  /** The others stay beside it: the one in focus stands further left, so the line up to its take-profit, from the middle of its box,
+   * passes beside them (the user, 28 Dec: the take-profit up front). */
+  const aloof = view === 'line' ? Math.max(8, Math.ceil(boxW + BESIDE - TP - 4 - focusW / 2)) : 0
   /** The one in focus is wider, for its ✕, and stands clear of its TP button; the others end 8 from the axis. */
   const rightOf = (o: PositionOrder) => plotW - EDGE - (o.id === focus ? TP + 4 + aloof : 0)
   /** The quantity's tag, the same in every box: "+195" fits in 36, each figure more takes 7. */
   const quantityW = 36 + 7 * Math.max(0, ...orders.map((o) => `+${heldQty(position, o)}`.length - 4))
 
   const mid = y(position.buyPrice)
-  const closed = park(orders.map((o) => ({ id: o.id, y: y(o.price) })), plotH, TAB_GAP, [{ from: mid - TAG_ROW, to: mid + TAG_ROW }])
+  /** Its price is scrolled off the chart: it leaves, with its line and its branch (OffChart counts it). */
+  const isOff = (o: PositionOrder) => offPlot(y(o.price), plotH) !== null
+  const inView = orders.filter((o) => !isOff(o))
+  const closed = park(inView.map((o) => ({ id: o.id, y: y(o.price) })), plotH, TAB_GAP, [{ from: mid - TAG_ROW, to: mid + TAG_ROW }])
   // The TP button has its arrow over it: up only, a take-profit is always over the last price.
-  const sorted = [...orders].sort((a, b) => b.price - a.price)
+  const sorted = [...inView].sort((a, b) => b.price - a.price)
   const offsets = sorted.reduce<number[]>((at, o, i) => [...at, i ? at[i - 1] + GAP + (hasButton(o) ? ARROWS : 0) : 0], [])
+  const focusOn = focused !== undefined && !isOff(focused)
   const focusTp = focused && tps[focused.id]
-  const tpY = (p: number) => Math.max(PILL_TOP, y(p))
+  /** Whole at the top of the chart; scrolled off it, gone. */
+  const tpY = (p: number) => (y(p) > 0 ? Math.max(PILL_TOP, y(p)) : y(p))
   /** The order in focus has the chart to itself. */
   const alone = focused !== undefined && view !== 'line'
   const opened = spread(sorted.map((o) => y(o.price)), offsets, INSIDE, plotH - INSIDE)
   const places = Object.fromEntries(sorted.map((o, i) => [o.id, alone && o.id === focus ? ownPlace(y(o.price), focusTp === undefined ? null : tpY(focusTp), INSIDE, plotH - INSIDE) : opened[i]]))
-  if (figma && focused) Object.assign(places, around(sorted, focused, places, { y, tp: focusTp === undefined ? null : tpY(focusTp), row: mid, height: plotH }))
-  const openY = useGlide(places, open === 1, plotH)
-  const at = (o: PositionOrder) => (figma ? openY[o.id] : closed[o.id] + (openY[o.id] - closed[o.id]) * open)
+  const tight = figma ? TIGHT : TIGHT + 3
+  if (view === 'line' && focused && focusOn) {
+    Object.assign(places, around(sorted, focused, places, { tight, arrows: figma, y, tp: focusTp === undefined ? null : tpY(focusTp), height: plotH }))
+    // The position's row, faded, makes room for it and for its take-profit's pill: neither leaves its price for it.
+    places[ROW] = offPlot(mid, plotH) ? mid : stepAside(mid, [places[focused.id], ...(focusTp === undefined || tpY(focusTp) <= 0 ? [] : [tpY(focusTp)])], tight + 2, plotH)
+  } else places[ROW] = mid
+  // They glide apart, not with the chart: under a finger that drags it, every box keeps up with its price.
+  const prices: Record<string, number> = { [ROW]: mid, ...Object.fromEntries(orders.map((o) => [o.id, y(o.price)])) }
+  const moved = useGlide(Object.fromEntries(Object.entries(prices).map(([id, v]) => [id, (places[id] ?? v) - v])), open === 1, plotH)
+  const openY = Object.fromEntries(Object.entries(prices).map(([id, v]) => [id, v + (moved[id] ?? 0)]))
+  /** The position's row: at its price, or moved aside. */
+  const rowY = mid + (openY[ROW] - mid) * open
+  const at = (o: PositionOrder) => (figma || isOff(o) ? openY[o.id] : closed[o.id] + (openY[o.id] - closed[o.id]) * open)
   /** Closed: from the left, along the order's buy price, to its number (as V7). */
   const line = (o: PositionOrder) => `M0,${y(o.price)} H${plotW - TAB - BEND} L${plotW - TAB},${closed[o.id]}`
   // Open: every branch leaves the layers box, runs down or up one trunk and turns into its order. The box is as wide as the
@@ -12463,7 +12694,7 @@ export function OrderBoxes({ view, figma = false, from, scale, position, last, t
   useLayoutEffect(() => {
     // The widest box as its quantity and P&L need it (4 between and around them, as the position's pill), in steps of 4 and slow
     // to shrink, so the column doesn't twitch with every price.
-    const need = Math.max(BOX_MIN, ...[...root.current!.querySelectorAll<HTMLElement>('[data-box]')].map((b) => [...b.children].slice(0, 2).reduce((sum, c) => sum + (c as HTMLElement).offsetWidth, 12)))
+    const need = Math.max(BOX_MIN, ...[...root.current!.querySelectorAll<HTMLElement>('[data-box]:not([data-tone])')].map((b) => [...b.children].slice(0, 2).reduce((sum, c) => sum + (c as HTMLElement).offsetWidth, 12)))
     const next = Math.ceil(need / 4) * 4
     if (next > boxW || next < boxW - 4) setBoxW(next)
     // Slow to shrink, so Exit before it doesn't twitch with every price.
@@ -12477,54 +12708,71 @@ export function OrderBoxes({ view, figma = false, from, scale, position, last, t
     if (box && row) {
       setStem(row.offsetLeft + box.offsetLeft + box.offsetWidth)
       setRowRight(row.offsetLeft + row.offsetWidth)
+      row.style.setProperty('--row-aside', `${rowY - mid}px`)
     }
   })
+  useEffect(() => {
+    const row = from.current?.offsetParent as HTMLElement | null
+    return () => { row?.style.removeProperty('--row-aside') }
+  }, [from])
   /** Where the branches turn up or down, right after the layers box. */
   const trunk = Math.min(stem + 6, plotW - EDGE - TP - 4 - aloof - focusW - EXIT - 4 - 3)
   const branch = (o: PositionOrder) => {
-    const end = o.id === focus ? rightOf(o) - focusW - EXIT - 4 : rightOf(o) - boxW
+    const end = o.id === focus ? rightOf(o) - focusW - (sold ? 0 : EXIT + 4) : rightOf(o) - boxW
     const to = at(o)
-    const turn = Math.min(TURN, Math.abs(to - mid) / 2, Math.max(0, end - trunk))
-    if (turn < 1) return `M${stem},${mid} H${end}`
-    const down = to > mid ? 1 : -1
-    return `M${stem},${mid} H${trunk} V${to - turn * down} Q${trunk},${to} ${trunk + turn},${to} H${end}`
+    const turn = Math.min(TURN, Math.abs(to - rowY) / 2, Math.max(0, end - trunk))
+    if (turn < 1) return `M${stem},${rowY} H${end}`
+    const down = to > rowY ? 1 : -1
+    return `M${stem},${rowY} H${trunk} V${to - turn * down} Q${trunk},${to} ${trunk + turn},${to} H${end}`
   }
 
-  // The take-profit of the order in focus: a dashed line at its price, its pill over the middle of the order's box, and a straight
-  // line from one to the other (the user, 28 Dec, as in their Figma).
+  // The take-profit of the order in focus: a dashed line at its price, its pill, and a straight line from the order's box to it (the
+  // user, 28 Dec, as in their Figma).
   const boxRight = plotW - EDGE - TP - 4 - aloof
-  /** The profit is shaded, and the take-profit's line starts at the order. */
-  const shaded = view === 'zone' || figma
+  const shaded = view !== 'solo'
   const boxMid = boxRight - focusW / 2
+  /** With the others in their column, the pill ends before it (the user, 28 Dec: it was over them), so only its dashed line passes
+   * between them; alone, it stands over the middle of the box. */
+  const pillRight = view === 'line' ? plotW - EDGE - boxW - BESIDE : null
+  /** The line up to it: from the middle of what the box and the pill share. */
+  const linkX = pillRight === null ? boxMid : (boxRight - focusW + pillRight) / 2
   /** `zone`: the others' numbers on the axis, clear of this order's box and of its take-profit. */
-  const others = alone && view === 'zone' ? orders.filter((o) => o.id !== focus) : []
-  const aside = focused ? park(others.map((o) => ({ id: o.id, y: y(o.price) })), plotH, TAB_GAP, [places[focused.id], ...(focusTp === undefined ? [] : [tpY(focusTp)])].sort((a, b) => a - b).map((v) => ({ from: v - TAG_ROW, to: v + TAG_ROW }))) : {}
-  const booked = useBooked(orders, (o) => pnl(o, last))
+  const others = alone && view === 'zone' ? inView.filter((o) => o.id !== focus) : []
+  const aside = focused ? park(others.map((o) => ({ id: o.id, y: y(o.price) })), plotH, TAB_GAP, [at(focused), ...(focusTp === undefined ? [] : [tpY(focusTp)])].sort((a, b) => a - b).map((v) => ({ from: v - TAG_ROW, to: v + TAG_ROW }))) : {}
+  /** The rows the last price's line would run through: it stops before one and goes on after it. */
+  const levelWithLast: [number, number][] = [
+    ...(Math.abs(y(last) - rowY) < LEVEL ? [[0, rowRight] as [number, number]] : []),
+    ...(focused && open > 0 && Math.abs(y(last) - at(focused)) < LEVEL ? [[boxRight - focusW - 4 - (sold ? 0 : EXIT + 4), boxRight + (hasButton(focused) ? TP + 4 : 0)] as [number, number]] : []),
+  ]
+  // A sold card has said it itself: only what a take-profit sold rises from the price.
+  const said = useRef<string | null>(null)
+  if (sold?.order) said.current = sold.order.id
+  const booked = useBooked(orders, (o) => pnl(o, last)).filter((b) => b.id !== said.current)
 
   return (
     <div ref={root} className={overlayStyles.overlay} style={{ width: plotW + axis, height: plotH }}>
-      {focused && focusTp !== undefined && shaded && <Profit left={boxMid} right={axis} buy={y(focused.price)} tp={tpY(focusTp)} opacity={open} under />}
-      <LiveLine from={liveFrom(scale, last, position.buyPrice, rowRight, focused && open > 0 ? boxRight + (hasButton(focused) ? TP + 4 : 0) : null)} last={last} scale={scale} />
+      {focused && focusTp !== undefined && shaded && <Profit left={linkX} right={axis} buy={y(focused.price)} tp={tpY(focusTp)} opacity={open} under />}
+      <LiveLine cards={levelWithLast} last={last} scale={scale} />
       {open < 1 && !figma && (
         <svg className={laneStyles.guides} data-under width={plotW} height={plotH} style={{ opacity: 1 - open }} aria-hidden="true">
-          {orders.map((o) => <path key={o.id} d={line(o)} />)}
+          {inView.map((o) => <path key={o.id} d={line(o)} />)}
         </svg>
       )}
       {open > 0 && stem > 0 && (
         <svg className={`${laneStyles.guides} ${styles.branches}`} data-picked={focused !== undefined || undefined} width={plotW} height={plotH} style={{ opacity: open }} aria-hidden="true">
           {/* The one in focus last, over the trunk it shares. */}
-          {orders.filter((o) => !alone || o.id === focus).sort((a, b) => Number(a.id === focus) - Number(b.id === focus)).map((o) => <path key={o.id} data-focused={o.id === focus || undefined} d={branch(o)} />)}
+          {inView.filter((o) => !alone || o.id === focus).sort((a, b) => Number(a.id === focus) - Number(b.id === focus)).map((o) => <path key={o.id} data-focused={o.id === focus || undefined} d={branch(o)} />)}
         </svg>
       )}
 
       {/* The position's own TP and SL, on the axis; the SL waits at the foot when it's under the prices shown. */}
       {open > 0 && positionTp !== null && <span className={laneStyles.level} data-kind="tp" style={{ top: Math.max(10, y(positionTp)), left: plotW, width: axis, opacity: open }}>{t('position.tpShort')} {positionTp.toFixed(1)}</span>}
-      {open > 0 && positionSl !== null && <span className={laneStyles.level} data-kind="sl" style={{ top: Math.min(plotH - 10, y(positionSl)), left: plotW, width: axis, opacity: open }}>{t('position.slShort')} {positionSl.toFixed(1)}</span>}
+      {open > 0 && positionSl !== null && <span className={laneStyles.level} data-kind="sl" style={{ top: Math.min(plotH - 10, y(positionSl)), left: plotW, width: axis, opacity: open }}>{t(slTrails ? 'position.tslShort' : 'position.slShort')} {positionSl.toFixed(1)}</span>}
 
       {/* Every other box, too: a dotted line from it to the axis, straight at its buy price (or as near as the box is). */}
       {open > 0 && !alone && (
         <svg className={overlayStyles.buyLine} data-faded={focused !== undefined || undefined} width={plotW} height={plotH} style={{ opacity: open }} aria-hidden="true">
-          {orders.filter((o) => o.id !== focus).map((o) => <path key={o.id} d={`M${rightOf(o)},${Math.min(Math.max(y(o.price), at(o) - BOX_HALF), at(o) + BOX_HALF)} H${plotW}`} />)}
+          {inView.filter((o) => o.id !== focus).map((o) => <path key={o.id} d={`M${rightOf(o)},${Math.min(Math.max(y(o.price), at(o) - BOX_HALF), at(o) + BOX_HALF)} H${plotW}`} />)}
         </svg>
       )}
 
@@ -12533,15 +12781,15 @@ export function OrderBoxes({ view, figma = false, from, scale, position, last, t
       {focused && focusTp !== undefined && (
         <>
           <span className={overlayStyles.axisTag} style={{ top: Math.max(10, y(focusTp)), left: plotW, width: axis, opacity: open }} aria-hidden="true">{focusTp.toFixed(2)}</span>
-          <span className={overlayStyles.line} data-kind="tp" style={{ top: tpY(focusTp), left: shaded ? boxMid : 0, width: shaded ? plotW - boxMid : plotW, opacity: open }} aria-hidden="true" />
-          <Link kind="tp" x={boxMid} from={at(focused)} to={tpY(focusTp)} opacity={open} />
-          <div className={`${overlayStyles.row} ${styles.tpRow}`} style={{ top: tpY(focusTp), left: boxMid, opacity: open }}>
+          <span className={overlayStyles.line} data-kind="tp" style={{ top: tpY(focusTp), left: linkX, width: plotW - linkX, opacity: open }} aria-hidden="true" />
+          <Link front kind="tp" x={linkX} from={at(focused)} to={tpY(focusTp)} opacity={open} />
+          <div className={`${overlayStyles.row} ${styles.tpRow}`} data-beside={pillRight !== null || undefined} style={{ top: tpY(focusTp), ...(pillRight === null ? { left: boxMid } : { left: 'auto', right: plotW + axis - pillRight }), opacity: open }}>
             <LevelPill kind="tp" selected closeLast={figma} label={t('chartOrders.moveTp', { order: focused.label, price: focusTp.toFixed(2) })} amount={pnl(focused, focusTp)} text={rupees(pnl(focused, focusTp))} drag={drag(focused)} onRemove={() => onTp(focused.id, null)} />
           </div>
         </>
       )}
 
-      {open < 0.5 && !figma && orders.map((o) => (
+      {open < 0.5 && !figma && inView.map((o) => (
         <button key={o.id} type="button" className={laneStyles.number} data-mark="tabs" style={{ left: plotW - TAB / 2, top: at(o), opacity: 1 - open * 2 }} onClick={(e) => onFocus(nearest(e, root.current, closed, o.id))}
           aria-label={t('chartOrders.open', { order: o.label, price: o.price.toFixed(2) })}>
           {o.label.replace(/\D/g, '')}
@@ -12559,24 +12807,27 @@ export function OrderBoxes({ view, figma = false, from, scale, position, last, t
         const now = pnl(o, last)
         const quantity = heldQty(position, o)
         const isFocus = o.id === focus
+        const isSold = isFocus && !!sold
         /** Another one is in focus: this one steps back, and a tap still brings it forward. */
         const faded = focused !== undefined && !isFocus
         return (
-          <div key={o.id} className={styles.row} data-figma={figma || undefined} data-focused={isFocus || undefined} data-faded={faded || undefined} data-away={(faded && alone) || undefined} inert={faded && alone} style={{ top: at(o), right: axis + EDGE + (isFocus ? aloof : 0), opacity: open, translate: `${(1 - open) * (boxW / 2)}px -50%` }}>
+          <div key={o.id} className={styles.row} data-figma={figma || undefined} data-focused={isFocus || undefined} data-faded={faded || undefined} data-away={(faded && alone) || isOff(o) || undefined} inert={(faded && alone) || isOff(o)} style={{ top: at(o), right: axis + EDGE + (isFocus ? aloof : 0), opacity: open, translate: `${(1 - open) * (boxW / 2)}px -50%` }}>
             {/* What's left of a part-sold order goes with Exit All only (positions/data.ts). */}
-            {isFocus && position.residue?.order !== o.label && (
-              <Button variant="secondary" size="sm" className={`${overlayStyles.exit} ${overlayStyles.exitEntry} ${styles.exit}`} aria-label={t('chartOrders.exitOf', { order: o.label })} onClick={() => onExit(o.id)}>{t('position.exit')}</Button>
+            {isFocus && !sold && position.residue?.order !== o.label && (
+              <Button variant="secondary" size="sm" className={`${overlayStyles.exit} ${overlayStyles.exitEntry} ${styles.exit}`} aria-label={t('chartOrders.exitOf', { order: o.label })} onClick={(e) => onExit(o.id, placeIn(root.current!, e.currentTarget.parentElement!.querySelector<HTMLElement>('[data-box]')!))}>{t('position.exit')}</Button>
             )}
-            <button type="button" className={`${overlayStyles.pill} ${styles.box}`} data-faded={faded || undefined} aria-pressed={isFocus} data-box style={{ width: isFocus ? focusW : boxW, '--quantity-width': `${quantityW}px` } as CSSProperties} onClick={() => onFocus(isFocus ? null : o.id)}
+            <button type="button" className={`${overlayStyles.pill} ${styles.box} ${isSold ? soldClass : ''}`} data-tone={isSold ? toneOf(sold.amount) : undefined} data-faded={faded || undefined} aria-pressed={isFocus} data-box style={{ width: isFocus ? focusW : boxW, '--quantity-width': `${quantityW}px` } as CSSProperties} onClick={() => onFocus(isFocus ? null : o.id)}
               aria-label={t(isFocus ? 'chartOrders.boxClose' : 'chartOrders.box', { order: o.label, quantity, price: o.price.toFixed(2), amount: rupees(now) })}>
-              <Tag variant="primary" color="discover" size="sm" className={figma ? undefined : overlayStyles.quantity}>{`+${quantity}`}</Tag>
-              <span className={styles.pnl} data-tone={now < 0 ? 'down' : 'up'}>{rupees(now)}</span>
-              {/* Lets it go: every order is back (the whole box does, too). */}
-              {isFocus && <Icon icon={msClose} size={figma ? 12 : 16} />}
+              {isSold ? <SoldFace amount={sold.amount} /> : <>
+                <Tag variant="primary" color="discover" size="sm" className={figma ? undefined : overlayStyles.quantity}>{`+${quantity}`}</Tag>
+                <span className={styles.pnl} data-tone={now < 0 ? 'down' : 'up'}>{rupees(now)}</span>
+                {/* Lets it go: every order is back (the whole box does, too). */}
+                {isFocus && <Icon icon={msClose} size={figma ? 12 : 16} />}
+              </>}
             </button>
             {/* Its take-profit set, the button's place stays empty, so the box stays where it is. */}
             {hasButton(o)
-              ? <Button variant="secondary" size="sm" className={`${overlayStyles.exit} ${overlayStyles.add} ${styles.tp}`} data-kind="tp" data-pulled={pulled === o.id || undefined} aria-label={t('chartOrders.setTpOf', { order: o.label })} {...pull(o)}><AddArrows up={!figma} />{t('position.tpShort')}</Button>
+              ? <Button variant="secondary" size="sm" className={`${overlayStyles.exit} ${overlayStyles.add} ${styles.tp}`} data-kind="tp" data-pulled={pulled === o.id || undefined} aria-label={t('chartOrders.setTpOf', { order: o.label })} {...pull(o)}><AddArrows only={figma ? undefined : 'up'} />{t('position.tpShort')}</Button>
               : isFocus && <span style={{ width: TP }} />}
           </div>
         )
@@ -12615,39 +12866,46 @@ export function ownPlace(buy: number, tp: number | null, lo: number, hi: number)
   return (own >= tp && down <= hi) || up < lo ? down : up
 }
 
-/** V9: the order in focus at its price, clear of the position's row and of its take-profit; the others over and under it, in the order of
- * their prices, each as near to its own as the take-profit's pill and the rest let it be. */
-function around(sorted: PositionOrder[], focused: PositionOrder, was: Record<string, number>, { y, tp, row, height }: { y: (price: number) => number; tp: number | null; row: number; height: number }): Record<string, number> {
-  const lo = INSIDE
-  const hi = height - INSIDE
-  const index = sorted.indexOf(focused)
-  const clear = GAP + (tp === null ? ARROWS : 0) // its TP button has arrows over and under it
-  // Never so high or low that the others don't fit over or under it (when all the prices are close together).
-  const top = index ? (tp === null ? lo : Math.max(lo, tp + GAP)) + (index - 1) * TIGHT + clear : lo
-  const foot = sorted.length - 1 - index
-  const bottom = foot ? hi - (foot - 1) * TIGHT - clear : hi
-  const fits = (v: number) => Math.max(top - v, v - bottom, 0)
-  let own = Math.min(Math.max(ownPlace(y(focused.price), tp, lo, hi), Math.min(top, bottom)), bottom)
-  if (Math.abs(own - row) < ROW_GAP) {
-    const sides = own <= row ? [row - ROW_GAP, row + ROW_GAP] : [row + ROW_GAP, row - ROW_GAP]
-    own = sides.sort((a, b) => fits(a) - fits(b))[0]
-  }
-  own = ownPlace(own, tp, lo, hi)
+/** The others in their column (V8 A, V9). The order in focus is at its price, always (the user, 28 Dec: its blue line and price meet the
+ * middle of its box); only a take-profit right beside it moves it. The others keep the order of their prices over the take-profit's
+ * pill, between the two, and under the box, each as near to its own price as the rest let it be; when one part is full, the nearest
+ * goes to the next. */
+function around(sorted: PositionOrder[], focused: PositionOrder, was: Record<string, number>, { tight, arrows, y, tp, height }: { /** From box to box when they're short of room. */ tight: number; /** The TP button has an arrow under it, too. */ arrows: boolean; y: (price: number) => number; tp: number | null; height: number }): Record<string, number> {
+  const [lo, hi] = [EDGE_Y, height - EDGE_Y]
+  const own = ownPlace(y(focused.price), tp, lo, hi)
+  const others = sorted.filter((o) => o !== focused)
+  const [upper, lower] = tp === null ? [null, own] : tp < own ? [tp, own] : [own, tp]
+  const over = lower - tight - (tp === null ? ARROWS : 0)
+  const under = lower + tight + (tp === null && arrows ? ARROWS : 0)
+  const parts = [...(upper === null ? [] : [[lo, upper - tight], [upper + tight, over]]), ...(upper === null ? [[lo, over]] : []), [under, hi]]
+  const room = parts.map(([from, to]) => Math.max(0, Math.floor((to - from) / tight) + 1))
+  // Which part each belongs to by its price, then on to the next one where that part is full.
+  const split = parts.map((_, i) => others.filter((o) => partOf(y(o.price), upper, lower) === i).length)
+  for (let i = split.length - 1; i > 0; i -= 1) { const extra = Math.max(0, split[i] - room[i]); split[i] -= extra; split[i - 1] += extra }
+  for (let i = 0; i < split.length - 1; i += 1) { const extra = Math.max(0, split[i] - room[i]); split[i] -= extra; split[i + 1] += extra }
   const out = { ...was, [focused.id]: own }
-  const place = (list: PositionOrder[], from: number, to: number) => {
-    if (!list.length) return
-    spread(list.map((o) => y(o.price)), list.map((_, i) => i * GAP), from, Math.max(from, to)).forEach((v, i) => { out[list[i].id] = v })
-  }
-  const over = sorted.slice(0, index)
-  if (tp !== null && tp < own) {
-    // Over the take-profit only what costs more than it, and only as many as fit there.
-    const room = Math.max(0, Math.floor((tp - GAP - lo) / GAP) + 1)
-    const above = Math.min(room, over.filter((o) => y(o.price) < tp).length)
-    place(over.slice(0, above), lo, tp - GAP)
-    place(over.slice(above), tp + GAP, own - clear)
-  } else place(over, lo, own - clear)
-  place(sorted.slice(index + 1), own + clear, hi)
+  let first = 0
+  split.forEach((n, i) => {
+    const list = others.slice(first, first + n)
+    first += n
+    if (!n) return
+    const [from, to] = parts[i]
+    const gap = Math.max(tight, Math.min(GAP, (to - from) / Math.max(1, n - 1)))
+    spread(list.map((o) => y(o.price)), list.map((_, k) => k * gap), from, Math.max(from, to)).forEach((v, k) => { out[list[k].id] = v })
+  })
   return out
+}
+
+/** Which part of the plot a price is in: over the upper card, between the two, or under the lower one. */
+const partOf = (at: number, upper: number | null, lower: number) => (upper === null ? Number(at > lower) : at < upper ? 0 : at <= lower ? 1 : 2)
+
+/** The position's row at `row`, moved just clear of the cards at `cards` (the order in focus, its take-profit): to the nearest place
+ * inside the plot. */
+function stepAside(row: number, cards: number[], gap: number, height: number): number {
+  const clear = (at: number) => cards.every((c) => Math.abs(c - at) >= gap - 0.01)
+  if (clear(row)) return row
+  const places = cards.flatMap((c) => [c - gap, c + gap]).filter((at) => at >= EDGE_Y && at <= height - EDGE_Y && clear(at))
+  return places.sort((a, b) => Math.abs(a - row) - Math.abs(b - row))[0] ?? row
 }
 
 /** The boxes' places, gliding to new ones (0.2 s) with their branches, which are drawn from the same numbers. Not while the chart
@@ -12752,7 +13010,7 @@ import { useLayoutEffect, useState, type RefObject } from 'react'
 import { t } from '../copy'
 import { heldQty, type FnoPosition, type PositionOrder } from '../positions/data'
 import { rupees } from './PositionOverlay'
-import type { PaneScale } from './TradingPane'
+import { offPlot, type PaneScale } from './TradingPane'
 import styles from './OrderDots.module.css'
 
 /**
@@ -12796,7 +13054,8 @@ const BE_TAG = 86
  */
 export function OrderDots({ circles, from, scale, position, last, positionTp, positionSl, breakeven, onOpen }: OrderDotsProps) {
   const { x, y, candle, plotW, plotH, open } = scale
-  const orders = position.orders ?? []
+  // One whose price is scrolled off the chart goes with it.
+  const orders = (position.orders ?? []).filter((o) => offPlot(y(o.price), plotH) === null)
   const mid = y(position.buyPrice)
   const [rowRight, setRowRight] = useState(0)
   useLayoutEffect(() => {
@@ -13204,7 +13463,7 @@ function clear(x: number, y: number, taken: Rect[], height: number): number {
   align-items: center;
   gap: var(--l3-spacing-02);
   height: var(--l3-size-24);
-  padding: 0 var(--l3-spacing-04);
+  padding: 0 var(--l3-spacing-08);
   margin-inline: calc(-1 * var(--l3-spacing-04)); /* 4 from the pill and from SL (the row's gap is 8), so TP ends before the breakeven tag */
   border: 0;
   border-radius: var(--l3-radius-04);
@@ -13224,6 +13483,7 @@ function clear(x: number, y: number, taken: Rect[], height: number): number {
 }
 
 .box[aria-expanded='true'] {
+  padding: 0 var(--l3-spacing-04);
   margin-inline: 0;
   gap: var(--l3-spacing-04);
   background: var(--l3-base-hue-blue-500);
@@ -13235,10 +13495,9 @@ function clear(x: number, y: number, taken: Rect[], height: number): number {
   margin-left: calc(-1 * var(--l3-spacing-04)); /* 4 from the pill, as while it's off */
 }
 
-/* V9 (the user's Figma): 8 from the pill, 6 inside, a full blue edge; open, as tall as the pill beside it. */
+/* V9 (the user's Figma): 8 from the pill, a full blue edge; open, as tall as the pill beside it. */
 .box[data-dots] {
   margin-inline: 0;
-  padding: 0 var(--l3-spacing-06);
   box-shadow: inset 0 0 0 1px var(--l3-border-accent-discover-default), var(--l3-shadow-elevation-medium);
 }
 
@@ -13285,6 +13544,8 @@ type OrderLanesProps = {
   tps: Record<string, number>
   positionTp: number | null
   positionSl: number | null
+  /** …and it trails: its label is TSL. */
+  slTrails?: boolean
   /** The order in focus while the lanes are open; null while they're folded. */
   focus: string | null
   onFocus: (orderId: string) => void
@@ -13336,7 +13597,7 @@ export const lanesWidth = (count: number) => pitchFor(count) * count + 16
  * ever leaves with its candle (28 Dec, the user). Opening (`scale.open` 0 → 1, with the chart's own zoom) carries each number
  * from there to its lane, and the lane grows from it.
  */
-export function OrderLanes({ scale, position, last, marks, guides = false, tps, positionTp, positionSl, focus, onFocus, onTp, onExit }: OrderLanesProps) {
+export function OrderLanes({ scale, position, last, marks, guides = false, tps, positionTp, positionSl, slTrails = false, focus, onFocus, onTp, onExit }: OrderLanesProps) {
   const { y, price, plotW, plotH, axis, open } = scale
   const root = useRef<HTMLDivElement>(null)
   /** The take-profit under the finger; it's set when let go. `price` null: back with the position's. */
@@ -13423,7 +13684,7 @@ export function OrderLanes({ scale, position, last, marks, guides = false, tps, 
 
       {/* The position's own TP and SL, on the axis; the SL waits at the foot when it's under the prices shown. */}
       {open > 0 && positionTp !== null && <span className={styles.level} data-kind="tp" style={{ top: Math.max(10, y(positionTp)), left: plotW, width: axis, opacity: open }}>{t('position.tpShort')} {positionTp.toFixed(1)}</span>}
-      {open > 0 && positionSl !== null && <span className={styles.level} data-kind="sl" style={{ top: Math.min(plotH - 10, y(positionSl)), left: plotW, width: axis, opacity: open }}>{t('position.slShort')} {positionSl.toFixed(1)}</span>}
+      {open > 0 && positionSl !== null && <span className={styles.level} data-kind="sl" style={{ top: Math.min(plotH - 10, y(positionSl)), left: plotW, width: axis, opacity: open }}>{t(slTrails ? 'position.tslShort' : 'position.slShort')} {positionSl.toFixed(1)}</span>}
 
       {orders.map((o, i) => {
         // Each lane starts a little after the one before it.
@@ -13497,9 +13758,9 @@ function OrderCard({ order, qty, pnl, own, atTp, positionTp, style, onRemove, on
 export function OrdersBox({ count, open, onClick, beside = false, dots = false, anchor }: { count: number; open: boolean; onClick: () => void; /** V9: "6 orders ✕", 20 tall, while they're on. */ dots?: boolean; /** On, the position's pill stays before it: the number alone (V8). */ beside?: boolean; anchor?: Ref<HTMLButtonElement> }) {
   return (
     <button ref={anchor} type="button" className={styles.box} data-beside={beside || undefined} data-dots={dots || undefined} aria-expanded={open} aria-label={t(open ? 'chartOrders.fold' : 'chartOrders.unfold', { count })} onClick={onClick}>
-      <Icon icon={multiOrder} size={dots ? 12 : 16} />
+      <Icon icon={multiOrder} size={12} />
       {open && !beside ? t('chartOrders.count', { count }) : count}
-      {open && <Icon icon={msClose} size={dots ? 12 : 16} />}
+      {open && <Icon icon={msClose} size={12} />}
     </button>
   )
 }
@@ -13715,12 +13976,19 @@ export function MarketIndices({ onDestination, items = indices, zingIntro, signa
   translate: 0 -50%;
 }
 
+/* TP and SL, over and under the middle of the position's pill. */
+.row[data-centred] { translate: -50% -50%; }
+
+/* Its price is off the chart: the card leaves, and OffChart's bar hangs at that edge. */
+.row[data-off] { visibility: hidden; }
+
 .row[data-kind='entry'],
 .row[data-kind='order'] {
   left: var(--l3-spacing-24);
 }
 
-.row[data-kind='entry'] { transition: left 0.3s ease-out; }
+/* --row-aside: how far it makes room for the order in focus (OrderBoxes sets it). */
+.row[data-kind='entry'] { translate: 0 calc(-50% + var(--row-aside, 0px)); transition: left 0.3s ease-out; }
 .row[data-kind='entry'][data-near] { left: var(--l3-spacing-08); }
 
 .row[data-kind='limit'] {
@@ -13776,7 +14044,7 @@ button.pill { cursor: pointer; }
 /* Stepped back while another is in focus: what's in it fades and its edge goes light; still solid, so no candle shows through. */
 .pill > * { transition: opacity 0.2s ease-out; }
 .pill[data-faded] { --pill-edge: var(--l3-border-accent-discover-light); }
-.pill[data-faded] > * { opacity: 0.55; }
+.pill[data-faded] > * { opacity: var(--l3-opacity-40); }
 
 /* The limit bar being placed: a discover edge (live app). */
 .pill[data-armed] {
@@ -13878,7 +14146,15 @@ button.pill { cursor: pointer; }
   --btn-surface: var(--l3-base-hue-red-500);
   width: var(--l3-size-28);
   box-shadow: none;
+  touch-action: none; /* it can be dragged from here */
+  cursor: ns-resize;
 }
+
+/* TP or SL is being dragged out: both step back, so its pill leads. */
+.add.add[data-pulling] { opacity: var(--l3-opacity-40); }
+/* Over or under the pill: an edge in the chart's own colour, so it stands off the candles behind it. */
+.row[data-centred] > .add { box-shadow: 0 0 0 1.5px var(--l3-surface-default), var(--l3-shadow-elevation-medium); }
+.row[data-centred] > .add[data-pulled] { opacity: 0; } /* over or under the pill, its own pill passes right over it */
 
 .add.add[data-kind='tp'] { --btn-surface: var(--l3-base-hue-green-600); }
 
@@ -13892,16 +14168,21 @@ button.pill { cursor: pointer; }
 .addArrow[data-side='up'] { bottom: 100%; }
 .addArrow[data-side='down'] { top: 100%; }
 
-/* Add Trail hangs under the SL pill, further in while the pill is open. */
+/* Add Trail, right of the SL pill (the user, 29 Dec; the live app hangs it under). Out of the row's width, so the pill keeps its
+   middle on the line that joins it to the position. Trailing: a red edge and no shadow. */
 .trail.trail {
   position: absolute;
-  top: calc(100% + var(--l3-spacing-02));
-  left: var(--l3-spacing-28);
+  left: calc(100% + var(--l3-spacing-04));
 }
 
-.trail.trail[data-selected] { left: calc(var(--l3-size-80) + var(--l3-spacing-08)); }
+.trail[data-trailing] {
+  gap: var(--l3-spacing-06);
+  padding: 0 var(--l3-spacing-08);
+  box-shadow: inset 0 0 0 0.5px var(--pill-edge);
+}
 
-.trail.trail[aria-pressed='true'] { box-shadow: inset 0 0 0 0.5px var(--l3-base-hue-red-500), var(--l3-shadow-elevation-medium); }
+.trail[data-trailing] .grip { gap: var(--l3-spacing-02); }
+.bin { color: var(--l3-base-hue-red-500); }
 
 /* "B/E 105.55 ⓘ" — Figma 11756:79332: warning-light box, edged top / bottom / left only, flush to the price axis,
    left corners rounded 4, padding 2 4 2 6, Label/10 in warning, a 12 ⓘ, gap 2. */
@@ -13946,6 +14227,22 @@ button.pill { cursor: pointer; }
   --at-level: var(--l3-border-accent-error-light);
 }
 
+/* The position's own TP and SL: 2 wide, from the default up / down border to nothing at the level (the user's Figma, 12738:16328, 12746:16375). */
+.link[data-own] {
+  --at-level: var(--l3-gradient-stop-0-accent-success-light);
+  width: var(--l3-spacing-02);
+}
+
+.link[data-own][data-kind='sl'] { --at-level: var(--l3-gradient-stop-0-accent-error-default); }
+
+.link[data-own][data-stem][data-kind] {
+  --at-level: var(--at-pill);
+  box-shadow: 0 0 0 1px var(--l3-surface-default);
+}
+
+/* Over the other orders' boxes, under the one it belongs to. */
+.link[data-front] { z-index: 2; }
+
 .link[data-up] { background: linear-gradient(to top, var(--at-pill), var(--at-level)); }
 
 /* From an order's buy to its take-profit: what it makes (red under the buy: a take-profit that still loses). */
@@ -13973,7 +14270,6 @@ button.pill { cursor: pointer; }
 
 /* V9 (the user's Figma): the entry's line is light grey, TP's and SL's half as strong; solid tags; Exit black, edged 1. */
 .overlay[data-dots] > .line[data-kind='entry'] { --line: var(--l3-border-intense); }
-.overlay[data-dots] > .line:is([data-kind='tp'], [data-kind='sl']) { opacity: 0.5; }
 .overlay[data-dots] .exitEntry { --btn-content: var(--l3-content-primary); box-shadow: inset 0 0 0 1px var(--l3-border-dark), var(--l3-shadow-elevation-medium); }
 .overlay[data-dots] .row[data-kind='entry'] > .pill { box-shadow: inset 0 0 0 1px var(--l3-border-accent-discover-light), var(--l3-shadow-elevation-medium); }
 .overlay[data-dots] .row[data-kind='entry'] .pnl { font: var(--l3-text-label-10); }
@@ -13990,16 +14286,17 @@ button.pill { cursor: pointer; }
 ### `src/flows/fno/components/PositionOverlay.tsx`
 
 ```tsx
-import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { Button } from '@l3/components/Button'
 import { Icon } from '@l3/components/Icon'
 import { MaskIcon } from '@l3/components/MaskIcon'
 import { Tag } from '@l3/components/Tag'
-import { msChevronRight, msClose, msDragIndicator, msKeyboardDoubleArrowDown, msKeyboardDoubleArrowUp } from '@l3/icons/material'
+import { msChevronRight, msClose, msDelete, msDragIndicator, msEdit, msKeyboardDoubleArrowDown, msKeyboardDoubleArrowUp } from '@l3/icons/material'
 import infoOutline from '../assets/breakeven-info.svg'
 import { t } from '../copy'
-import { OPTION_TICK, SCALPER_TP_SL_GAP, type ChartSettings, type ScalperPosition } from '../data'
-import type { PaneScale } from './TradingPane'
+import { OPTION_TICK, SCALPER_TP_SL_GAP, trailText, type ChartSettings, type ScalperPosition, type Trail } from '../data'
+import { placeIn, type Place } from './SoldCard'
+import { offPlot, type PaneScale } from './TradingPane'
 import styles from './PositionOverlay.module.css'
 
 type PositionOverlayProps = {
@@ -14012,8 +14309,11 @@ type PositionOverlayProps = {
   /** What the pills read (Settings → View on chart): P&L, points, %. None: the labels alone. */
   show: Pick<ChartSettings, 'showPnl' | 'showPoints' | 'showPercent'>
   onChange: (position: ScalperPosition) => void
+  /** Add Trail beside the SL (the first time it asks how much), or its trail tapped to change it. */
+  onTrail: (edit: boolean) => void
   /** Exit (or the entry pill's ✕): sell the whole position at market. */
-  onExit: () => void
+  /** …and where its pill stands. */
+  onExit: (place: Place) => void
   /** The ⓘ on the breakeven chip: How breakeven works. */
   onBreakevenInfo: () => void
   /** The averaged position's orders are open on the chart (AveragedOrders): this one steps back — no pill selected, TP and
@@ -14039,6 +14339,8 @@ type PositionOverlayProps = {
   /** V9, the user's Figma (12737:8935 …): solid tags, ✕ on every pill, TP and SL in line with the position and joined to it, the
    *  breakeven always there. Tap the position for the SL / TP buttons. */
   dots?: boolean
+  /** The TP and SL not set yet stand over and under the pill, joined to it by a vertical line, not in its row (the user, 29 Dec). */
+  stacked?: boolean
 }
 
 type Item = 'entry' | 'tp' | 'sl'
@@ -14047,45 +14349,63 @@ type Item = 'entry' | 'tp' | 'sl'
 const MIN_GAP = 30
 /** …nor closer than this to the plot's top or bottom edge (px). */
 const EDGE = 12
+/** Stacked: from the entry row to its TP and SL buttons, and what a button and its arrows take beyond that. */
+const STACK = 42
+const STACK_ROOM = 26
 
 /**
  * A position on the option chart, as the live app (28 Dec 2026): a dashed line and a pill at the entry, the TP and the SL.
  * One pill is selected at a time (tap it; the entry to begin with); the others are read-only, with a chevron —
- * - entry: "+65" (the quantity, averaged buys together) and the live P&L; selected: Exit to its left, and TP / SL to its
- *   right for the ones not set (tap to set it);
+ * - entry: "+65" (the quantity, averaged buys together) and the live P&L; Exit to its left, and SL / TP to its right for the
+ *   ones not set, whichever pill is selected: drag one to its price, or tap it (10 away);
  * - TP / SL: the label and the P&L if it fills; selected: ✕ (removes it) and the drag handle;
- * - under the SL: Add Trail (the stop-loss follows the price up).
+ * - right of the SL: Add Trail. Trailing, its label is TSL and this reads "✎ Trail 1.0 pts" (tap to change) with a bin (stops it);
+ *   while another pill is selected, "1.0 pts" alone (tap: selects the SL).
  * Drag a pill (or focus it and use ↑ / ↓) to move TP or SL: they stay on their side of the price and clear of the
  * entry row, in ₹0.05 steps. The breakeven line (solid, warning-light) carries the "Breakeven ⓘ" tag, 8 left of the
  * axis; tapping it opens How breakeven works.
  */
-export function PositionOverlay({ scale, position, last, breakeven, show, onChange, onExit, onBreakevenInfo, folded = false, clear = false, inset = 0, tab, after, hides = false, keeps = false, near = false, faded = false, onUnfold, dots = false }: PositionOverlayProps) {
+export function PositionOverlay({ scale, position, last, breakeven, show, onChange, onTrail, onExit, onBreakevenInfo, folded = false, clear = false, inset = 0, tab, after, hides = false, keeps = false, near = false, faded = false, onUnfold, dots = false, stacked = false }: PositionOverlayProps) {
   const { y, price, plotW, plotH, axis } = scale
-  const { entry, quantity, takeProfit, stopLoss, trailing } = position
+  const { entry, quantity, takeProfit, stopLoss, trail } = position
   const root = useRef<HTMLDivElement>(null)
   const [picked, setPicked] = useState<Item>('entry')
-  const selected = folded ? null : picked
+  /** TP or SL on its way out of its button, under the finger. */
+  const [pulled, setPulled] = useState<'tp' | 'sl' | null>(null)
+  const press = useRef({ at: 0, moved: false })
+  const selected = folded ? null : pulled ?? picked
   const gone = folded && hides
   /** The pill alone, beside `after`. */
   const kept = folded && keeps
   const setSelected = (item: Item) => { setPicked(item); onUnfold?.() }
   /** V9: the SL / TP buttons are out (a tap on the position). */
   const [adding, setAdding] = useState(false)
-  const canAdd = dots ? adding && !folded : selected === 'entry'
+  const canAdd = !folded && (!dots || adding)
+  const isSet = (kind: 'tp' | 'sl') => (kind === 'tp' ? takeProfit : stopLoss) !== null
+  /** Over or under the pill: always there while it isn't set. Where the plot ends too soon for one, it stays in the row. */
+  const isStacked = (kind: 'tp' | 'sl') => stacked && !folded && offPlot(y(entry), plotH) === null && (kind === 'tp' ? y(entry) - STACK >= STACK_ROOM : y(entry) + STACK <= plotH - STACK_ROOM)
+  /** The one not set yet stays while the other is, and the one being dragged out stays under the finger until it's let go. */
+  const buttons = (['sl', 'tp'] as const).filter((kind) => pulled === kind || (!isSet(kind) && (canAdd || isStacked(kind))))
   /** …and reach to where the breakeven tag stands. */
-  const tagInWay = clear || (dots && canAdd && (takeProfit === null || stopLoss === null))
-  /** V9: TP and SL line up with the position's pill, wherever Exit leaves it. */
-  const pill = useRef<HTMLDivElement>(null)
+  const tagInWay = clear || buttons.some((kind) => dots && !isStacked(kind))
+  /** TP and SL line up with the position's pill, wherever Exit leaves it. */
+  const pill = useRef<HTMLElement>(null)
   const [lane, setLane] = useState({ left: 59, width: 100 })
   useLayoutEffect(() => {
     const el = pill.current
-    const row = el?.offsetParent as HTMLElement | null
-    if (!el || !row || folded) return
-    const next = { left: row.offsetLeft + el.offsetLeft, width: el.offsetWidth }
-    if (next.left !== lane.left || next.width !== lane.width) setLane(next)
+    if (!el || folded) return
+    const { left, width } = placeIn(root.current!, el)
+    if (!Number.isFinite(left) || !width) return // the chart has no size yet, or is hidden: nothing to measure
+    const next = { left: Math.round(left), width: Math.round(width) }
+    // Not for a digit more or less in the P&L: the line and the pills would twitch with every price.
+    if (next.left !== lane.left || Math.abs(next.width - lane.width) >= 4) setLane(next)
   })
   const middle = lane.left + lane.width / 2
-  const inLane = dots ? { left: lane.left } : undefined
+  /** Their pills: in V9 they start where the position's does; else they stand over and under its middle. */
+  const inLane = dots ? { left: lane.left } : { left: middle }
+  /** TP or SL at its price: dotted from the line that joins it to the position to the axis, never to the left of it (the user,
+   * 28 Dec). With the orders open there's nothing to join it to: its tag on the axis is enough (V5–V9). */
+  const levelLine = (kind: 'tp' | 'sl', at: number) => !(folded && clear) && <span className={styles.line} data-kind={kind} style={{ top: y(at), left: middle, width: plotW - middle }} aria-hidden="true" />
 
   /** Keep a dragged price on its side of the market, clear of the entry row and inside the plot, on the tick. */
   const clampTp = (p: number) => tick(Math.min(Math.max(p, last + OPTION_TICK, price(y(entry) - MIN_GAP)), price(EDGE)))
@@ -14114,6 +14434,37 @@ export function PositionOverlay({ scale, position, last, breakeven, show, onChan
     },
   })
 
+  /** The SL / TP button: dragged, the level follows the finger from there; tapped, it goes to its usual place. */
+  const pull = (kind: 'tp' | 'sl') => {
+    const place = (p: number) => onChange(kind === 'tp' ? { ...position, takeProfit: clampTp(p) } : { ...position, stopLoss: clampSl(p) })
+    return {
+      onPointerDown: (e: PointerEvent<HTMLButtonElement>) => {
+        e.currentTarget.setPointerCapture(e.pointerId)
+        press.current = { at: e.clientY, moved: false }
+      },
+      onPointerMove: (e: PointerEvent<HTMLButtonElement>) => {
+        if (!e.currentTarget.hasPointerCapture(e.pointerId) || !root.current) return
+        if (!press.current.moved && Math.abs(e.clientY - press.current.at) < 4) return // a tap, so far
+        press.current.moved = true
+        setPulled(kind)
+        const box = root.current.getBoundingClientRect()
+        place(price((e.clientY - box.top) / (box.height / (root.current.offsetHeight || box.height))))
+      },
+      // The click that ends a drag comes right after this, if the button is still there: only that one is skipped.
+      onPointerUp: () => {
+        if (press.current.moved) setSelected(kind)
+        setPulled(null)
+        setTimeout(() => { press.current.moved = false })
+      },
+      onPointerCancel: () => { setPulled(null); press.current.moved = false },
+      onClick: () => {
+        if (press.current.moved) return
+        place(kind === 'tp' ? Math.max(last, entry) + SCALPER_TP_SL_GAP : Math.min(last, entry) - SCALPER_TP_SL_GAP)
+        setSelected(kind)
+      },
+    }
+  }
+
   const pnl = (exit: number) => (exit - entry) * quantity
   const live = pnl(last)
   const tagPrice = (selected === 'tp' ? takeProfit : selected === 'sl' ? stopLoss : null) ?? entry
@@ -14126,36 +14477,48 @@ export function PositionOverlay({ scale, position, last, breakeven, show, onChan
   return (
     <div ref={root} className={styles.overlay} data-folded={folded || undefined} data-dots={dots || undefined} style={{ width: plotW + axis, height: plotH }}>
       {/* Lines first, so every pill sits above every line. */}
-      {takeProfit !== null && <span className={styles.line} data-kind="tp" style={{ top: y(takeProfit), width: plotW }} aria-hidden="true" />}
+      {takeProfit !== null && levelLine('tp', takeProfit)}
       {!gone && !kept && <span className={styles.line} data-kind="entry" style={{ top: y(entry), width: plotW }} aria-hidden="true" />}
-      {stopLoss !== null && <span className={styles.line} data-kind="sl" style={{ top: y(stopLoss), width: plotW }} aria-hidden="true" />}
+      {stopLoss !== null && levelLine('sl', stopLoss)}
       {breakeven !== null && !clear && <span className={styles.line} data-kind="be" style={{ top: y(breakeven), width: plotW }} aria-hidden="true" />}
 
       {/* The selected line's price on the axis (the last price keeps its own green / red tag). */}
       {(!folded || (dots && !clear)) && <span className={styles.axisTag} style={{ top: y(tagPrice), left: plotW, width: axis }} aria-hidden="true">{tagPrice.toFixed(2)}</span>}
 
       {folded && !clear && !dots && takeProfit !== null && <FoldedLevel kind="tp" top={y(takeProfit)} axis={axis} price={takeProfit} onClick={() => setSelected('tp')} />}
-      {folded && !clear && !dots && stopLoss !== null && <FoldedLevel kind="sl" top={y(stopLoss)} axis={axis} price={stopLoss} onClick={() => setSelected('sl')} />}
+      {folded && !clear && !dots && stopLoss !== null && <FoldedLevel kind="sl" top={y(stopLoss)} axis={axis} trailing={trail !== null} price={stopLoss} onClick={() => setSelected('sl')} />}
 
-      {dots && !folded && takeProfit !== null && <Link kind="tp" x={middle} from={y(entry)} to={y(takeProfit)} />}
-      {dots && !folded && stopLoss !== null && <Link kind="sl" x={middle} from={y(entry)} to={y(stopLoss)} />}
+      {!folded && takeProfit !== null && <Link own kind="tp" x={middle} from={y(entry)} to={y(takeProfit)} />}
+      {!folded && stopLoss !== null && <Link own kind="sl" x={middle} from={y(entry)} to={y(stopLoss)} />}
       {!folded && takeProfit !== null && (
-        <div className={styles.row} style={{ top: y(takeProfit), ...inLane }}>
+        <div className={styles.row} data-centred={!dots || undefined} style={{ top: y(takeProfit), ...inLane }}>
           <LevelPill kind="tp" selected={dots || selected === 'tp'} tag={dots ? `+${trim(takeProfit - entry)}` : undefined} closeLast={dots} label={t('position.moveTp', { price: takeProfit.toFixed(2) })} amount={pnl(takeProfit)} text={text(takeProfit)} drag={drag('tp')}
             onRemove={() => { onChange({ ...position, takeProfit: null }); setSelected('entry') }} />
         </div>
       )}
 
-      <div className={styles.row} data-kind="entry" data-near={near || undefined} style={{ top: y(entry) }}>
+      {buttons.filter(isStacked).map((kind) => {
+        const at = y(entry) + (kind === 'tp' ? -STACK : STACK)
+        return (
+          <Fragment key={kind}>
+            {!isSet(kind) && <Link own stem kind={kind} x={middle} from={y(entry)} to={at} />}
+            <div className={styles.row} data-centred style={{ top: at, left: middle }}>
+              <Button variant="secondary" size="sm" className={`${styles.exit} ${styles.add}`} data-kind={kind} data-pulling={pulled !== null || undefined} data-pulled={pulled === kind || undefined} aria-label={t(kind === 'tp' ? 'position.addTp' : 'position.addSl')} {...pull(kind)}><AddArrows only={kind === 'tp' ? 'up' : 'down'} />{t(kind === 'tp' ? 'position.tpShort' : 'position.slShort')}</Button>
+            </div>
+          </Fragment>
+        )
+      })}
+
+      <div className={styles.row} data-kind="entry" data-near={near || undefined} data-off={offPlot(y(entry), plotH) !== null || undefined} style={{ top: y(entry) }}>
         {/* Kept, the pill slides into Exit's place as Exit folds away, and back. */}
-        {(dots || selected === 'entry' || (kept && picked === 'entry')) && (
+        {(dots || !folded || kept) && (
           <span className={keeps ? styles.leaving : styles.tabbed} data-gone={kept || undefined} inert={kept}>
-            <Button variant="secondary" size="sm" onClick={onExit} className={`${styles.exit} ${styles.exitEntry}`}>{t('position.exit')}</Button>
+            <Button variant="secondary" size="sm" onClick={(e) => onExit(placeIn(root.current!, e.currentTarget.closest('[data-kind]')!.querySelector<HTMLElement>('[data-card]')!))} className={`${styles.exit} ${styles.exitEntry}`}>{t('position.exit')}</Button>
           </span>
         )}
         {/* The tab stands on the pill, whatever is before it in the row. */}
         {dots && (
-          <div ref={pill} className={styles.pill} data-kept={kept || undefined} data-faded={faded || undefined}>
+          <div ref={(el) => { pill.current = el }} data-card className={styles.pill} data-kept={kept || undefined} data-faded={faded || undefined}>
             <button type="button" className={styles.grip} data-plain aria-expanded={kept ? undefined : adding} aria-label={t('position.livePnl', { amount: rupees(live) })} onClick={() => { if (!kept) setAdding(!adding); setSelected('entry') }}>
               <Tag variant="primary" color="discover" size="sm">{`+${quantity}`}</Tag>
               {text(last) && <span className={styles.pnl} data-tone={tone(live)}>{text(last)}</span>}
@@ -14163,28 +14526,25 @@ export function PositionOverlay({ scale, position, last, breakeven, show, onChan
           </div>
         )}
         {!gone && !dots && <span className={styles.tabbed}>{tab}
-        <button type="button" className={styles.pill} data-faded={faded || undefined} aria-pressed={selected === 'entry'} aria-label={t('position.livePnl', { amount: rupees(live) })} onClick={() => setSelected('entry')}>
+        <button type="button" ref={(el) => { pill.current = el }} data-card className={styles.pill} data-faded={faded || undefined} aria-pressed={selected === 'entry'} aria-label={t('position.livePnl', { amount: rupees(live) })} onClick={() => setSelected('entry')}>
           <Tag variant="primary" color="discover" size="sm" className={styles.quantity}>{`+${quantity}`}</Tag>
           {text(last) && <span className={styles.pnl} data-tone={tone(live)}>{text(last)}</span>}
           {selected !== 'entry' && !kept && <Icon icon={msChevronRight} size={16} />}
         </button>
         </span>}
         {after}
-        {canAdd && stopLoss === null && (
-          <Button variant="secondary" size="sm" className={`${styles.exit} ${styles.add}`} data-kind="sl" aria-label={t('position.addSl')} onClick={() => { onChange({ ...position, stopLoss: clampSl(Math.min(last, entry) - SCALPER_TP_SL_GAP), trailing: false }); setSelected('sl') }}><AddArrows />{t('position.slShort')}</Button>
-        )}
-        {canAdd && takeProfit === null && (
-          <Button variant="secondary" size="sm" className={`${styles.exit} ${styles.add}`} data-kind="tp" aria-label={t('position.addTp')} onClick={() => { onChange({ ...position, takeProfit: clampTp(Math.max(last, entry) + SCALPER_TP_SL_GAP) }); setSelected('tp') }}><AddArrows />{t('position.tpShort')}</Button>
-        )}
+        {buttons.filter((kind) => !isStacked(kind)).map((kind) => (
+          <Button key={kind} variant="secondary" size="sm" className={`${styles.exit} ${styles.add}`} data-kind={kind} data-pulling={pulled !== null || undefined} aria-label={t(kind === 'tp' ? 'position.addTp' : 'position.addSl')} {...pull(kind)}><AddArrows />{t(kind === 'tp' ? 'position.tpShort' : 'position.slShort')}</Button>
+        ))}
       </div>
 
       {!folded && stopLoss !== null && (
-        <div className={styles.row} style={{ top: y(stopLoss), ...inLane }}>
-          <LevelPill kind="sl" selected={dots || selected === 'sl'} tag={dots ? t('position.slPoints', { points: trim(Math.abs(entry - stopLoss)) }) : undefined} closeLast={dots} label={t('position.moveSl', { price: stopLoss.toFixed(2) })} amount={pnl(stopLoss)} text={text(stopLoss)} drag={drag('sl')}
-            onRemove={() => { onChange({ ...position, stopLoss: null, trailing: false }); setSelected('entry') }} />
-          {!dots && <Button variant="secondary" size="sm" aria-pressed={trailing} onClick={() => onChange({ ...position, trailing: !trailing })} data-selected={selected === 'sl' || undefined} className={`${styles.exit} ${styles.trail}`}>
-            {trailing ? t('position.trailing') : t('position.addTrail')}
-          </Button>}
+        <div className={styles.row} data-centred={!dots || undefined} style={{ top: y(stopLoss), ...inLane }}>
+          <LevelPill kind="sl" selected={dots || selected === 'sl'} tag={dots ? t(trail ? 'position.tslPoints' : 'position.slPoints', { points: trim(Math.abs(entry - stopLoss)) }) : trail ? t('position.tslShort') : undefined} closeLast={dots} label={t(trail ? 'position.moveTsl' : 'position.moveSl', { price: stopLoss.toFixed(2) })} amount={pnl(stopLoss)} text={text(stopLoss)} drag={drag('sl')}
+            onRemove={() => { onChange({ ...position, stopLoss: null, trail: null }); setSelected('entry') }} />
+          {!dots && (trail
+            ? <TrailPill trail={trail} selected={selected === 'sl'} onSelect={() => setSelected('sl')} onEdit={() => onTrail(true)} onRemove={() => onChange({ ...position, trail: null })} />
+            : <Button variant="secondary" size="sm" onClick={() => { setSelected('sl'); onTrail(false) }} className={`${styles.exit} ${styles.trail}`}>{t('position.addTrail')}</Button>)}
         </div>
       )}
 
@@ -14200,20 +14560,34 @@ export function PositionOverlay({ scale, position, last, breakeven, show, onChan
 }
 
 /** The live app's double arrows over and under SL / TP: they can be dragged up or down. */
-export const AddArrows = ({ up = false }: { /** Only the ones over it. */ up?: boolean }) => (
+export const AddArrows = ({ only }: { /** Only the ones over it, or under it. */ only?: 'up' | 'down' }) => (
   <>
-    <span className={styles.addArrow} data-side="up"><Icon icon={msKeyboardDoubleArrowUp} size={12} /></span>
-    {!up && <span className={styles.addArrow} data-side="down"><Icon icon={msKeyboardDoubleArrowDown} size={12} /></span>}
+    {only !== 'down' && <span className={styles.addArrow} data-side="up"><Icon icon={msKeyboardDoubleArrowUp} size={12} /></span>}
+    {only !== 'up' && <span className={styles.addArrow} data-side="down"><Icon icon={msKeyboardDoubleArrowDown} size={12} /></span>}
   </>
 )
 
 /** The position's TP or SL while its orders are open: its label, 8 in from the axis. */
-function FoldedLevel({ kind, top, axis, price, onClick }: { kind: 'tp' | 'sl'; top: number; axis: number; price: number; onClick: () => void }) {
+function FoldedLevel({ kind, top, axis, price, onClick, trailing = false }: { trailing?: boolean; kind: 'tp' | 'sl'; top: number; axis: number; price: number; onClick: () => void }) {
   return (
     <div className={styles.row} data-folded style={{ top, '--folded-right': `calc(${axis}px + var(--l3-spacing-08))` } as CSSProperties}>
       <button type="button" className={styles.pill} data-kind={kind} aria-label={t(kind === 'tp' ? 'chartOrders.positionTp' : 'chartOrders.positionSl', { price: price.toFixed(2) })} onClick={onClick}>
-        <Tag variant="primary" color={kind === 'tp' ? 'profit' : 'loss'} size="sm">{t(kind === 'tp' ? 'position.tpShort' : 'position.slShort')}</Tag>
+        <Tag variant="primary" color={kind === 'tp' ? 'profit' : 'loss'} size="sm">{t(kind === 'tp' ? 'position.tpShort' : trailing ? 'position.tslShort' : 'position.slShort')}</Tag>
       </button>
+    </div>
+  )
+}
+
+/** Beside a trailing SL: by how much it trails. Selected, a tap changes it and the bin stops it (the live app). */
+function TrailPill({ trail, selected, onSelect, onEdit, onRemove }: { trail: Trail; selected: boolean; onSelect: () => void; onEdit: () => void; onRemove: () => void }) {
+  const by = t(trail.unit === 'percent' ? 'position.trailPercent' : 'position.trailPoints', { value: trailText(trail.value) })
+  return (
+    <div className={`${styles.pill} ${styles.trail}`} data-kind="sl" data-trailing>
+      <button type="button" className={styles.grip} data-plain aria-label={selected ? t('position.editTrail', { trail: by }) : undefined} onClick={selected ? onEdit : onSelect}>
+        {selected && <Icon icon={msEdit} size={12} />}
+        {selected ? t('position.trailBy', { trail: by }) : by}
+      </button>
+      {selected && <button type="button" className={`${styles.close} ${styles.bin}`} aria-label={t('position.removeTrail')} onClick={onRemove}><Icon icon={msDelete} size={16} /></button>}
     </div>
   )
 }
@@ -14237,8 +14611,11 @@ export function LevelPill({ kind, selected, label, amount, text, drag, onRemove,
 
 /** What joins a take-profit or stop-loss to the pill it belongs to: straight up or down, middle to middle, the full colour at that
  * pill (`from`) fading to the light one at the level (`to`). */
-export function Link({ kind, x, from, to, opacity }: { kind: 'tp' | 'sl'; x: number; from: number; to: number; opacity?: number }) {
-  return <span className={styles.link} data-kind={kind} data-up={to < from || undefined} style={{ left: x, top: Math.min(from, to), height: Math.abs(to - from), opacity }} aria-hidden="true" />
+/** Half a pill: the position's own lines show from pill edge to pill edge, so their whole gradient is seen. */
+const HALF_PILL = 12
+
+export function Link({ kind, x, from, to, opacity, front = false, own = false, stem = false }: { /** …to its button, while it isn't set: one colour, on an edge of the chart's own, so it reads over the candles. */ stem?: boolean; /** The position's own TP or SL: 2 wide, fading out toward the level. */ own?: boolean; /** Over the other orders' boxes. */ front?: boolean; kind: 'tp' | 'sl'; x: number; from: number; to: number; opacity?: number }) {
+  return <span className={styles.link} data-kind={kind} data-up={to < from || undefined} data-front={front || undefined} data-own={own || undefined} data-stem={stem || undefined} style={{ left: x, top: Math.min(from, to) + (own ? HALF_PILL : 0), height: Math.max(0, Math.abs(to - from) - (own ? 2 * HALF_PILL : 0)), opacity }} aria-hidden="true" />
 }
 
 /** What an order makes between its buy price and its take-profit (red when that's a loss), from the line that joins the two to the
@@ -14257,10 +14634,6 @@ export function BuyLine({ from, buy, scale: { y, plotW, plotH, axis }, opacity =
     </>
   )
 }
-
-/** Where the last price's line may start, in px: after the open order's row, or after the position's own when the price is level
- * with it, so it never runs through a card (the user, 28 Dec). */
-export const liveFrom = ({ y }: PaneScale, last: number, entry: number, rowRight: number, orderRight: number | null) => orderRight ?? (Math.abs(y(last) - y(entry)) < 24 ? rowRight : 0)
 
 /** Round to the option tick (₹0.05), clear of float noise. */
 const tick = (p: number) => Math.round(Math.round(p / OPTION_TICK) * OPTION_TICK * 100) / 100
@@ -14473,6 +14846,117 @@ export function SignalCard({ scale, signal, onTrade }: { scale: PaneScale; signa
       </div>
     </div>
   )
+}
+```
+
+### `src/flows/fno/components/SoldCard.module.css`
+
+```css
+/* A card that has just been sold: it gives a little jump as its text turns into ✓ Profit / Loss, stays to be read, and leaves. */
+.sold.sold {
+  --pill-edge: var(--l3-border-dark);
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+  transition: width 0.2s ease-out;
+  animation: sold 1.8s ease-out forwards;
+}
+
+.sold.sold[data-tone='profit'] { --pill-edge: var(--l3-base-hue-green-500); }
+.sold.sold[data-tone='loss'] { --pill-edge: var(--l3-base-hue-red-500); }
+
+.card {
+  position: absolute;
+  z-index: 3;
+  translate: 0 -50%;
+}
+
+.face {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-04);
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-10);
+  white-space: nowrap;
+  animation: face 0.3s ease-out both;
+}
+
+/* Profit: all green. Loss: the tick and the word stay black, the amount is red (the user). */
+.face[data-tone='profit'] { color: var(--l3-base-hue-green-500); }
+.face[data-tone='loss'] .amount { color: var(--l3-base-hue-red-500); }
+
+@keyframes sold {
+  0% { scale: 1; }
+  9% { scale: 1.1; }
+  18% { scale: 1; }
+  86% { scale: 1; opacity: 1; }
+  100% { scale: 0.92; opacity: 0; }
+}
+
+@keyframes face {
+  from { translate: 0 var(--l3-spacing-10); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sold.sold { transition: none; animation: none; }
+  .face { animation: none; }
+}
+```
+
+### `src/flows/fno/components/SoldCard.tsx`
+
+```tsx
+import { Icon } from '@l3/components/Icon'
+import { msCheck } from '@l3/icons/material'
+import { t } from '../copy'
+import type { PositionOrder } from '../positions/data'
+import { rupees } from './PositionOverlay'
+import type { PaneScale } from './TradingPane'
+import overlayStyles from './PositionOverlay.module.css'
+import styles from './SoldCard.module.css'
+
+/** Where a card stands on the chart, in the chart's own px. */
+export type Place = { left: number; width: number }
+
+/** What was just sold from its card on the chart: one order, or (no `order`) the whole position. */
+export type Sold = { order: PositionOrder | null; price: number; amount: number; place: Place }
+
+/** How long the sold card stays; SoldCard.module.css runs as long. */
+export const SOLD_MS = 1800
+
+export const toneOf = (amount: number) => (Math.round(amount) === 0 ? 'even' : amount > 0 ? 'profit' : 'loss')
+
+/** What a card says once it's sold (the user, 28 Dec): a tick, Profit or Loss, and the amount it booked. */
+export function SoldFace({ amount }: { amount: number }) {
+  const tone = toneOf(amount)
+  return (
+    <span className={styles.face} data-tone={tone} role="status">
+      <Icon icon={msCheck} size={12} />
+      <span>{t(tone === 'even' ? 'sold.even' : tone === 'profit' ? 'sold.profit' : 'sold.loss')}</span>
+      <span className={styles.amount}>{rupees(amount)}</span>
+    </span>
+  )
+}
+
+/** The sold card where it stood, when nothing else on the chart carries it any more: the position, or the last but one of its orders. */
+export function SoldCard({ scale: { y, plotW, plotH, axis }, sold }: { scale: PaneScale; sold: Sold }) {
+  return (
+    <div className={overlayStyles.overlay} style={{ width: plotW + axis, height: plotH }}>
+      <div className={`${overlayStyles.pill} ${styles.card} ${styles.sold}`} data-tone={toneOf(sold.amount)} style={{ left: sold.place.left, top: Math.min(Math.max(y(sold.price), 13), plotH - 13), minWidth: sold.place.width }}>
+        <SoldFace amount={sold.amount} />
+      </div>
+    </div>
+  )
+}
+
+export const soldClass = styles.sold
+
+/** `el`'s place in `root`. The chart may be scaled (the Scalper's fixed 392 layout): back to its own px. */
+export function placeIn(root: HTMLElement, el: HTMLElement): Place {
+  const box = root.getBoundingClientRect()
+  const own = el.getBoundingClientRect()
+  const k = box.width / (root.offsetWidth || box.width)
+  return { left: (own.left - box.left) / k, width: own.width / k }
 }
 ```
 
@@ -14788,8 +15272,12 @@ export type TradingPaneProps = {
 /** `open` runs 0 → 1 as `zoomTo` opens. */
 /** `x(time)`: the middle of the candle that was running at "14:45". */
 /** `candle(time, reach)`: that candle's high and low, and the highest and lowest of the ones within `reach` px of it. */
+/** `bring(price)`: scrolls the prices until this one is in the middle of the plot. */
 /** `live`: where the last price's line starts (after its candle), and whether that candle is up. */
-export type PaneScale = { open: number; live: { x: number; up: boolean }; candle: (time: string, reach: number) => { high: number; low: number; top: number; bottom: number }; x: (time: string) => number; y: (price: number) => number; price: (y: number) => number; plotW: number; plotH: number; axis: number }
+export type PaneScale = { bring: (price: number) => void; open: number; live: { x: number; up: boolean }; candle: (time: string, reach: number) => { high: number; low: number; top: number; bottom: number }; x: (time: string) => number; y: (price: number) => number; price: (y: number) => number; plotW: number; plotH: number; axis: number }
+
+/** Where something at `at` px has gone when it isn't on the plot any more. */
+export const offPlot = (at: number, plotH: number) => (at <= 0 ? 'above' : at >= plotH ? 'below' : null)
 
 // Geometry in CSS px, measured on the live app's screenshot (392 wide).
 const AXIS = 50 // the price axis on the right, past its separator line
@@ -14798,9 +15286,10 @@ const PAD_TOP = 26 // the session high sits this far under the top
 const SLOT = 12.25 // one candle and its gap as the chart opens (live app: 8 + 2, a little zoomed in)
 const PAD_BOTTOM = 34 // …and the low this far above the time axis
 const EMPTY_SLOTS = 3 // room after the last candle
+const BRING_MS = 300 // a price scrolled off the chart comes back
 const BODY = 0.7 // the candle's share of its slot
 const TAG = 27 // the last price's tag: the price, the time left in the candle; centred on the price
-const TIME_EVERY = 10 // a time label every 10 candles (50 minutes)
+const TIME_GAP = 44 // from one time label to the next, at least: every 25 minutes as the chart opens
 const ZOOM_MS = 520 // moving in on `zoomTo`
 const MARKER = 18 // the high / low marker's line length
 
@@ -14829,7 +15318,11 @@ export function TradingPane({ candles, start, minutes, label, lines = [], includ
   // It opens on the newest candles at the live app's candle width; the older ones are a drag away.
   const plotW = Math.max(0, size.w - AXIS)
   const fit: ChartView = { end: total, count: Math.min(total, (slots ?? Math.floor(plotW / SLOT)) - room), yScale: 1, yShift: 0 }
-  const [view, setView] = useState<ChartView | null>(null) // null = as it opened
+  const [view, show] = useState<ChartView | null>(null) // null = as it opened
+  const bringing = useRef(0)
+  /** Any other move of the chart ends the one `bring` has running. */
+  const setView = (next: ChartView | null) => { cancelAnimationFrame(bringing.current); show(next) }
+  useEffect(() => () => cancelAnimationFrame(bringing.current), [])
   const v = clampView(view ?? fit, total)
   const first = v.end - v.count
   const shown = candles.slice(first, v.end)
@@ -14849,7 +15342,7 @@ export function TradingPane({ candles, start, minutes, label, lines = [], includ
   const shift = near ? near.shift * open : 0
   // It opens on the newest candles, wherever the chart had been dragged to.
   const zoomed = zoomTo !== null
-  useEffect(() => { if (zoomed) setView(null) }, [zoomed])
+  useEffect(() => { if (zoomed) setView(null) }, [zoomed]) // eslint-disable-line react-hooks/exhaustive-deps
   const mid = (fitHi + fitLo) / 2 + v.yShift
   const half = ((fitHi - fitLo) / 2) * v.yScale
   const hi = mid + half
@@ -14860,6 +15353,18 @@ export function TradingPane({ candles, start, minutes, label, lines = [], includ
   const y = (p: number) => PAD_TOP + ((hi - p) / (hi - lo || 1)) * (plotH - PAD_TOP - PAD_BOTTOM)
   const span = plotH - PAD_TOP - PAD_BOTTOM
   const price = (py: number) => hi - ((py - PAD_TOP) / (span || 1)) * (hi - lo)
+  const bring = (to: number) => {
+    const by = to - price(plotH / 2)
+    setView({ ...v, yShift: v.yShift + by })
+    if (document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    show(v)
+    const began = performance.now()
+    bringing.current = requestAnimationFrame(function step(now) {
+      const k = Math.min(1, Math.max(0, (now - began) / BRING_MS))
+      show({ ...v, yShift: v.yShift + by * (1 - (1 - k) ** 3) })
+      if (k < 1) bringing.current = requestAnimationFrame(step)
+    })
+  }
   const last = candles[total - 1]
   const tagY = Math.min(plotH - TAG / 2, Math.max(TAG / 2, y(last.close))) // kept inside the axis column
   const at = (time: string) => Math.floor((inMinutes(time) - inMinutes(start)) / minutes)
@@ -14874,7 +15379,7 @@ export function TradingPane({ candles, start, minutes, label, lines = [], includ
   const hiIndex = first + highs.indexOf(candleHi)
   const loIndex = first + lows.indexOf(candleLo)
   const fmt = (p: number) => p.toFixed(2)
-  const every = [1, 2, 5, 10, 20, 50].find((n) => n * 5 >= v.count) ?? TIME_EVERY // about five time labels
+  const every = [1, 2, 5, 10, 20, 50].find((n) => n * slot >= TIME_GAP) ?? 100
   const times = shown.map((_, k) => first + k).filter((i) => (i + 1) % every === 0 && x(i) > 14 && x(i) < plotW - 14)
   const gestures = useChartGestures(v, setView, { total, slot, plotW, plotH, span, range: fitHi - fitLo }, () => setView(null))
   const zoom = (by: number) => setView(clampView({ ...v, count: v.count / by }, total))
@@ -14943,7 +15448,7 @@ export function TradingPane({ candles, start, minutes, label, lines = [], includ
           ))}
         </svg>
       )}
-      {size.w > 0 && overlay?.({ open, live, candle, x: (time) => x(at(time)), y, price, plotW, plotH, axis: AXIS })}
+      {size.w > 0 && overlay?.({ bring, open, live, candle, x: (time) => x(at(time)), y, price, plotW, plotH, axis: AXIS })}
       {size.w > 0 && liveOnTop && <svg className={styles.liveTag} width={size.w} height={plotH} aria-hidden="true">{tag}</svg>}
       <div className={styles.zoom} style={{ right: AXIS - 6, height: plotH, opacity: 1 - open, visibility: open === 1 ? 'hidden' : undefined }}>
         <Button variant="ghost" size="sm" iconLeft={<Icon icon={msZoomIn} />} aria-label={t('scalper.zoomIn')} className={styles.zoomButton} onClick={() => zoom(1.5)} />
@@ -15034,11 +15539,19 @@ function useCandleCountdown(minutes: number) {
   return left
 }
 
-/** The last price's dashed line, for an overlay that keeps it off its cards: it starts at `from`, behind everything else. */
-export function LiveLine({ from, last, scale: { y, live, plotW, plotH } }: { from: number; last: number; scale: PaneScale }) {
+/** The last price's dashed line, for an overlay that keeps it off its cards: from the running candle to the axis, behind everything
+ * else, and not drawn along `cards` (the rows level with it, left to right, in px). */
+export function LiveLine({ cards, last, scale: { y, live, plotW, plotH } }: { cards: [from: number, to: number][]; last: number; scale: PaneScale }) {
+  let start = live.x
+  const parts: [number, number][] = []
+  for (const [from, to] of cards) {
+    if (from > start) parts.push([start, from])
+    start = Math.max(start, to)
+  }
+  parts.push([start, plotW])
   return (
     <svg className={styles.liveLine} width={plotW} height={plotH} data-tone={live.up ? 'up' : 'down'} aria-hidden="true">
-      <line className={styles.lastLine} x1={Math.max(live.x, from)} y1={y(last)} x2={plotW} y2={y(last)} />
+      {parts.map(([from, to], i) => <line key={i} className={styles.lastLine} x1={from} y1={y(last)} x2={to} y2={y(last)} />)}
     </svg>
   )
 }
@@ -15396,7 +15909,7 @@ const tick = (p: number) => Math.round(Math.round(p / OPTION_TICK) * OPTION_TICK
 // the orders. One reducer, so the dock, the chart's pills and the Positions / Orders sheet always agree. Prototype: the
 // real app reads positions and orders from the server.
 import { useEffect, useReducer } from 'react'
-import { SCALPER_LOT, SCALPER_TP_SL_GAP, scalperEarlier, scalperEarlierOrders, type ScalperPosition } from '../data'
+import { SCALPER_LOT, SCALPER_TP_SL_GAP, scalperEarlier, scalperEarlierOrders, type ScalperPosition, type Trail } from '../data'
 import { bookedReturns, heldQty, exitAll, exitOrder, netReturns, positionReturns, sellLots, type FnoPosition, type PositionOrder } from '../positions/data'
 
 /** An exited position and the P&L it booked (worked out before its prices are averaged and rounded). */
@@ -15413,10 +15926,14 @@ export type ScalperOrder = {
   /** tp: the order of the position it sells. */
   target?: string
 }
-export type Levels = Pick<ScalperPosition, 'takeProfit' | 'stopLoss' | 'trailing'>
+export type Levels = Pick<ScalperPosition, 'takeProfit' | 'stopLoss' | 'trail'>
 export type Buy = { quantity: number; price: number; /** "14:45", the chart's time. */ at?: string }
 
-type Book = { held: FnoPosition | null; levels: Levels; closed: ClosedPosition[]; orders: ScalperOrder[]; seq: number }
+type Book = { held: FnoPosition | null; levels: Levels; closed: ClosedPosition[]; orders: ScalperOrder[]; seq: number
+  /** The price the stop-loss last trailed at (null: from the next one). */
+  trailedAt: number | null
+  /** The trail set last: the next Add Trail takes it (null: never set, so it asks). `always`: a new stop-loss trails from the start. */
+  savedTrail: Trail | null; always: boolean }
 type Action =
   | { type: 'buy'; quantity: number; ltp: number; at: string }
   | { type: 'sell'; quantity: number; ltp: number }
@@ -15428,9 +15945,10 @@ type Action =
   | { type: 'orderTp'; id: string; price: number | null; ltp: number }
   | { type: 'cancel'; id: string }
   | { type: 'levels'; levels: Levels }
+  | { type: 'trail'; trail: Trail; always: boolean }
   | { type: 'price'; ltp: number; at: string }
 
-const NO_LEVELS: Levels = { takeProfit: null, stopLoss: null, trailing: false }
+const NO_LEVELS: Levels = { takeProfit: null, stopLoss: null, trail: null }
 export const HELD_NAME = 'NIFTY 27OCT 22750 Call'
 const round2 = (v: number) => Math.round(v * 100) / 100
 
@@ -15456,7 +15974,7 @@ const afterSale = (s: Book, before: FnoPosition, next: FnoPosition): Book => dro
   : { ...s, held: null, levels: NO_LEVELS, seq: s.seq + 1, closed: [{ ...next, id: `closed-${s.seq}`, pnl: netReturns(before) }, ...s.closed] })
 
 const addBuy = (s: Book, quantity: number, price: number, at: string): Book => {
-  if (!s.held) return { ...s, held: opened([{ quantity, price, at }]), levels: { takeProfit: round2(price + SCALPER_TP_SL_GAP), stopLoss: round2(price - SCALPER_TP_SL_GAP), trailing: false } }
+  if (!s.held) return { ...s, held: opened([{ quantity, price, at }]), levels: { takeProfit: round2(price + SCALPER_TP_SL_GAP), stopLoss: round2(price - SCALPER_TP_SL_GAP), trail: s.always ? s.savedTrail : null }, trailedAt: null }
   // Orders keep their number for good, so the next one counts the exited ones too.
   const numbers = [...(s.held.orders ?? []), ...(s.held.exited ?? [])].map((o) => Number(o.label.replace(/\D/g, '')))
   const n = Math.max(0, ...numbers) + 1
@@ -15464,6 +15982,18 @@ const addBuy = (s: Book, quantity: number, price: number, at: string): Book => {
   const left = s.held.residue
   const sums = averaged(orders.map((o) => (left && o.label === left.order ? { ...o, qty: left.qty } : o)))
   return { ...s, held: { ...s.held, ...sums, orders } }
+}
+
+/** The stop-loss follows the price up: a trail's worth for each trail's worth it rose. It never goes down. */
+const trailed = (s: Book, ltp: number): Book => {
+  const { stopLoss, trail } = s.levels
+  if (stopLoss === null || !trail) return s
+  const from = s.trailedAt ?? ltp
+  const step = trail.unit === 'percent' ? (from * trail.value) / 100 : trail.value
+  const steps = Math.floor((ltp - from) / step + 1e-9)
+  if (steps < 1) return s.trailedAt === null ? { ...s, trailedAt: from } : s
+  const rise = steps * step
+  return { ...s, trailedAt: from + rise, levels: { ...s.levels, stopLoss: round2(Math.round((stopLoss + rise) * 20) / 20) } }
 }
 
 function reduce(s: Book, a: Action): Book {
@@ -15508,8 +16038,14 @@ function reduce(s: Book, a: Action): Book {
       const held = s.held && target ? { ...s.held, orders: s.held.orders?.map((o) => (o.id === target ? { ...o, limitPct: undefined } : o)) } : s.held
       return { ...s, held, orders: s.orders.map((o) => (o.id === a.id ? { ...o, status: 'cancelled' as const } : o)) }
     }
-    case 'levels': return { ...s, levels: a.levels }
+    case 'levels': {
+      const isNew = s.levels.stopLoss === null && a.levels.stopLoss !== null
+      const moved = a.levels.stopLoss !== s.levels.stopLoss || a.levels.trail !== s.levels.trail
+      return { ...s, levels: isNew && s.always ? { ...a.levels, trail: s.savedTrail } : a.levels, trailedAt: moved ? null : s.trailedAt }
+    }
+    case 'trail': return { ...s, levels: { ...s.levels, trail: a.trail }, trailedAt: null, savedTrail: a.trail, always: a.always }
     case 'price': {
+      s = trailed(s, a.ltp)
       // One order at a time: the next price takes the next. Buy Lmt and Sell Trg fill at or under their price, the others at or over.
       const hit = s.orders.find((o) => o.status === 'open' && ((o.side === 'buy') === (o.kind !== 'trigger') ? a.ltp <= o.price : a.ltp >= o.price))
       if (!hit) return s
@@ -15527,7 +16063,7 @@ function reduce(s: Book, a: Action): Book {
 type Start = { /** The day already has an exited trade (journey: trading). */ earlier: boolean; buys?: Buy[]; levels?: Levels; pending?: Omit<ScalperOrder, 'id' | 'name'>[]; /** Take-profits already set on the buys, by their number (1 = the first), and the price now. */ orderTps?: Record<number, number>; ltp: number }
 
 const begin = ({ earlier, buys = [], levels, pending = [], orderTps = {}, ltp }: Start): Book => {
-  let s: Book = { held: buys.length ? opened(buys) : null, levels: levels ?? NO_LEVELS, closed: earlier ? [{ ...scalperEarlier, pnl: positionReturns(scalperEarlier) }] : [], orders: earlier ? scalperEarlierOrders : [], seq: 1 }
+  let s: Book = { held: buys.length ? opened(buys) : null, levels: levels ?? NO_LEVELS, closed: earlier ? [{ ...scalperEarlier, pnl: positionReturns(scalperEarlier) }] : [], orders: earlier ? scalperEarlierOrders : [], seq: 1, trailedAt: null, savedTrail: null, always: false }
   for (const b of buys) s = record(s, { side: 'buy', qty: b.quantity, kind: 'market', price: b.price, status: 'executed' })
   for (const o of pending) s = record(s, o)
   for (const [n, price] of Object.entries(orderTps)) s = reduce(s, { type: 'orderTp', id: `s-o${n}`, price, ltp })
@@ -15538,13 +16074,13 @@ const begin = ({ earlier, buys = [], levels, pending = [], orderTps = {}, ltp }:
 export function useScalperBook(start: Omit<Start, 'ltp'>, ltp: number, now: string) {
   const [book, dispatch] = useReducer(reduce, { ...start, ltp }, begin)
   useEffect(() => dispatch({ type: 'price', ltp, at: now }), [ltp]) // eslint-disable-line react-hooks/exhaustive-deps
-  const { levels, closed, orders } = book
+  const { levels, closed, orders, savedTrail, always } = book
   // TP / SL cover the whole position: the average card's button then reads "TP/SL : 195/195".
   const held = book.held && { ...book.held, ltp, tp: levels.takeProfit ?? undefined, tsl: levels.stopLoss ?? undefined }
   const realised = closed.reduce((sum, p) => sum + p.pnl, 0) + (held ? bookedReturns(held) : 0)
   const unrealised = held ? positionReturns(held) : 0
   const position: ScalperPosition | null = held && { ...levels, entry: held.buyPrice, quantity: held.qty }
-  return { held, position, closed, orders, realised, unrealised, dispatch }
+  return { held, position, closed, orders, realised, unrealised, savedTrail, alwaysTrail: always, dispatch }
 }
 ```
 
@@ -16094,7 +16630,22 @@ export function useScalperBook(start: Omit<Start, 'ltp'>, ltp: number, now: stri
   "position.addTp": "Set take-profit",
   "position.addSl": "Set stop-loss",
   "position.addTrail": "Add Trail",
-  "position.trailing": "Trailing",
+  "position.tslShort": "TSL",
+  "position.tslPoints": "TSL {points}",
+  "position.moveTsl": "Trailing stop-loss at ₹{price}. Drag or use the arrow keys to move it",
+  "position.trailPoints": "{value} pts",
+  "position.trailPercent": "{value} %",
+  "position.trailBy": "Trail {trail}",
+  "position.editTrail": "Trail {trail}. Change it",
+  "position.removeTrail": "Remove trail",
+  "trail.title": "Trailing stop loss",
+  "trail.value": "Trail",
+  "trail.movesIn": "Trail will move in",
+  "trail.points": "Points",
+  "trail.percent": "Percentage",
+  "trail.unitLabel": "{unit}. Change the unit",
+  "trail.always": "Make Trailing SL as your default stop loss",
+  "trail.apply": "Apply",
   "chartOrders.open": "{order}, bought at ₹{price}. Show the orders in this position",
   "chartOrders.order": "{order}, bought at ₹{price}, P&L {amount}",
   "chartOrders.box": "{order}, {quantity} qty, bought at ₹{price}, P&L {amount}",
@@ -16107,6 +16658,16 @@ export function useScalperBook(start: Omit<Start, 'ltp'>, ltp: number, now: stri
   "chartOrders.dragHint": "Drag TP to set a target",
   "chartOrders.booked": "{amount} booked",
   "chartOrders.count": "{count} orders",
+  "sold.profit": "Profit",
+  "sold.loss": "Loss",
+  "sold.even": "Exited",
+  "offChart.positions": "Positions ({count})",
+  "offChart.order": "{count} order",
+  "offChart.above": "above",
+  "offChart.below": "below",
+  "offChart.positionLabel": "Position with {count} orders, P&L {amount}, {side} the chart. Tap to bring it back",
+  "offChart.plainLabel": "Position, P&L {amount}, {side} the chart. Tap to bring it back",
+  "offChart.ordersLabel": "{orders} {side} the chart, P&L {amount}. Tap to scroll back",
   "chartOrders.unfold": "Show the {count} orders in this position",
   "chartOrders.fold": "Back to one averaged position",
   "chartOrders.setTpOf": "Set take-profit, {order}",
@@ -17045,18 +17606,24 @@ export const lemonnIndicators = ['5 EMA Sell - Power Of Stocks', '5/20 EMA by Ab
 
 /**
  * A position on the Scalper's option chart: bought `quantity` units at `entry` (the average price). Take-profit and
- * stop-loss are exit prices (null = not set). `trailing`: the stop-loss follows the price up (Add Trail).
+ * stop-loss are exit prices (null = not set). `trail`: the stop-loss follows the price up (Add Trail), null when it stays put.
  */
 export type ScalperPosition = {
   entry: number
   quantity: number
   takeProfit: number | null
   stopLoss: number | null
-  trailing: boolean
+  trail: Trail | null
 }
 
+/** Trailing stop loss: each time the price rises by this much, the stop loss rises by the same; it never comes back down. */
+export type Trail = { value: number; unit: 'points' | 'percent' }
+
+/** 1.0, 1.5, 10: as the live app writes a trail. */
+export const trailText = (v: number) => (Number.isInteger(v) ? v.toFixed(v >= 10 ? 0 : 1) : String(Number(v.toFixed(2))))
+
 /** The sample open position (fno-35): 1 lot bought at ₹104.60 a little earlier, TP and SL set. */
-export const scalperPosition: ScalperPosition = { entry: 104.6, quantity: 65, takeProfit: 115.2, stopLoss: 96.4, trailing: false }
+export const scalperPosition: ScalperPosition = { entry: 104.6, quantity: 65, takeProfit: 115.2, stopLoss: 96.4, trail: null }
 
 /** NIFTY's lot in the Scalper. */
 export const SCALPER_LOT = 65
@@ -17509,6 +18076,10 @@ export const fno: Flow = {
       quickSwitch: { on: ['fno-137', 'fno-138'], values: [{ value: 'rows', label: 'Two rows', short: 'A' }, { value: 'each', label: 'By its candle', short: 'B' }, { value: 'price', label: 'At its price', short: 'C' }], alongside: true, spot: { side: 'right', y: 0.28 } } },
     { id: 'orderMarks', group: 'Scalper', label: 'Order numbers', showIf: { ordersOnChart: ['box'] }, values: [{ value: 'tabs', label: 'A · Tabs on the axis' }, { value: 'tags', label: 'B · Price tags' }, { value: 'right', label: 'C · Circles, right' }, { value: 'left', label: 'D · Circles, left' }], default: 'tabs', floatOn: ['fno-137', 'fno-138'],
       quickSwitch: { on: ['fno-137', 'fno-138'], values: [{ value: 'tabs', label: 'Tabs on the axis', short: 'A' }, { value: 'tags', label: 'Price tags', short: 'B' }, { value: 'right', label: 'Circles, right', short: 'C' }, { value: 'left', label: 'Circles, left', short: 'D' }], alongside: true, spot: { side: 'right', y: 0.28 } } },
+    // The averaged position's TP and SL while they're not set (29 Dec, the user): over and under its pill, on the vertical line that joins
+    // them to it (default), or in its row, as the live app has them.
+    { id: 'parentTpSl', group: 'Scalper', label: 'Parent TP / SL', values: [{ value: 'stacked', label: 'Above and below' }, { value: 'row', label: 'In the row' }], default: 'stacked', floatOn: ['fno-137', 'fno-138'],
+      quickSwitch: { on: ['fno-137', 'fno-138'], values: [{ value: 'stacked', label: 'Above and below', short: '↕' }, { value: 'row', label: 'In the row', short: '↔' }], alongside: true, spot: { side: 'left', y: 0.28 } } },
     { id: 'breakevenSheet', group: 'Scalper', label: 'Breakeven sheet', values: [{ value: 'v1', label: 'Version 1' }, { value: 'v2', label: 'Version 2' }], default: 'v2', floatOn: ['fno-36'] },
     // Avg position card (22 Dec, the user; V2 is final, V1 archived): V1 = the orders open inside the card, above the buttons; V2 = they open under the
     // "3 orders in this position" strip, the buttons and the strip stay put; three at most, then View more.
@@ -27680,7 +28251,11 @@ export function Home({ equityHint, product = 'equity', segment = 'equity', picke
   position: absolute;
   bottom: calc(var(--l3-spacing-36) + var(--l3-spacing-02));
   left: calc(50% - var(--app-scalper-icon-26) / 2);
+  transition: translate 0.2s ease-out;
 }
+
+/* The off-chart position's bar at the foot (OffChart) reaches the middle: Refresh steps right of it. */
+.chart:has([data-off-chart='below']) .refresh { translate: var(--l3-spacing-32) 0; }
 
 /* Between the panes: a 16 band on the page colour with a 42 × 4 drag handle. */
 .split {
@@ -27969,6 +28544,8 @@ import { OrderDots, type OrderCircles } from '../components/OrderDots'
 import { LanesToggle, lanesWidth, marksInset, OrderLanes, OrdersBox, type OrderMarks } from '../components/OrderLanes'
 import { LimitBar, OpenOrderLines } from '../components/LimitBar'
 import { PositionOverlay } from '../components/PositionOverlay'
+import { OffChart } from '../components/OffChart'
+import { SOLD_MS, SoldCard, type Sold } from '../components/SoldCard'
 import { TradingPane, type PaneLine, type TradingPaneProps } from '../components/TradingPane'
 import { useLiveInstrument } from '../components/useLiveInstrument'
 import { useScalperBook, type Buy, type ScalperOrder } from '../components/useScalperBook'
@@ -27976,9 +28553,10 @@ import { t } from '../copy'
 import { breakevenPrice, defaultChartSettings, OPTION_TICK, SCALPER_LOT as LOT, scalperBuys, scalperOption, scalperSpot, scalperZingSignals, strategySignal, type ChartSettings, type ScalperInstrument, type ScalperPosition } from '../data'
 import type { ExitLabel } from '../positions/components/AvgPositionCard'
 import { ExitOptionsSheet } from '../positions/components/ExitOptionsSheet'
-import type { PositionOrder } from '../positions/data'
+import { heldQty, type PositionOrder } from '../positions/data'
 import { AddStrategiesSheet, type StrategyList } from '../sheets/AddStrategiesSheet'
 import { BreakevenSheet } from '../sheets/BreakevenSheet'
+import { TrailSheet } from '../sheets/TrailSheet'
 import { ChartToolsSheet, type ToolsSection } from '../sheets/ChartToolsSheet'
 import { ScalperBookSheet, type BookTab } from '../sheets/ScalperBookSheet'
 import { SignalsSheet, type SignalsSheetState } from '../sheets/SignalsSheet'
@@ -28081,7 +28659,7 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
   const last = option.price
   const candleNow = clockAfter(option.start, (option.candles.length - 1) * option.minutes)
   /** The position, its orders and today's P&L: one book behind the dock, the chart and the Positions / Orders sheet. */
-  const { held, position, closed, orders, realised, unrealised, dispatch } = useScalperBook({
+  const { held, position, closed, orders, realised, unrealised, savedTrail, alwaysTrail, dispatch } = useScalperBook({
     earlier: journey === 'trading',
     buys: initialBuys ?? (initialPosition && [{ quantity: initialPosition.quantity, price: initialPosition.entry, at: scalperBuys[0].at }]),
     levels: initialPosition,
@@ -28096,6 +28674,8 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
   const [bookExpanded, setBookExpanded] = useState(initialBook === 'positions')
   /** Set TP on one order of an averaged position: Exit options, in place of the sheet it came from. */
   const [tpFor, setTpFor] = useState<PositionOrder | null>(null)
+  /** Trailing stop loss: how much, asked by the first Add Trail and by a tap on the trail. After that Add Trail takes the last one. */
+  const [trailOpen, setTrailOpen] = useState(false)
   /** The option chart's scale takes in the TP / SL as they were set when the position opened (not while one is being
    * dragged — the scale would run away with it; dragging stays inside the chart). */
   const [scaleFor, setScaleFor] = useState<number[]>(() => tpSl(position))
@@ -28106,6 +28686,8 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
   const ordersView = useFlowOption('fno', 'ordersOnChart', 'lots') as OrdersView
   const orderMarks = useFlowOption('fno', 'orderMarks', 'tabs') as OrderMarks
   const orderCircles = useFlowOption('fno', 'orderCircles', 'rows') as OrderCircles
+  /** The averaged position's TP / SL buttons: over and under its pill, or in its row (the live app). */
+  const parentTpSl = useFlowOption('fno', 'parentTpSl', 'stacked')
   const orderFocusView = useFlowOption('fno', 'orderFocus', 'solo') as OrderFocusView
   const hasOrders = held !== null && (held.orders?.length ?? 0) > 1
   /** …and they're shown: chart Settings → Average positions. Off, only the position is on the chart; its orders' TPs still fill. */
@@ -28115,6 +28697,13 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
   /** The orders are on the chart. V8 opens them with none in focus: one is picked, and let go, by a tap on it (the user, 28 Dec). */
   const ordersOpen = orderFocus !== null || (averaged && (ordersView === 'lots' || ordersView === 'dots') && orderPicked === ALL_ORDERS)
   const openOn = () => (ordersView === 'lots' ? ALL_ORDERS : held?.orders?.at(-1)?.id ?? null)
+  /** Exit on a card on the chart: the card itself says what it booked, then leaves (the user, 28 Dec). */
+  const [sold, setSold] = useState<Sold | null>(null)
+  useEffect(() => {
+    if (!sold) return
+    const timer = setTimeout(() => setSold(null), SOLD_MS)
+    return () => clearTimeout(timer)
+  }, [sold])
   const orderTps = Object.fromEntries(openOrders.filter((o) => o.kind === 'tp').map((o) => [o.target!, o.price]))
   /** The order in focus was exited (or its TP filled) and others are left: the latest of them takes over (V8: none). */
   useEffect(() => {
@@ -28140,12 +28729,12 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
   const orderIds = held?.orders?.map((o) => o.id).join() ?? ''
   useEffect(() => {
     if (!lanes || !ordersOpen) { setLanesZoom(null); return }
-    const buys = held!.orders!.map((o) => o.price)
+    const buys = [...held!.orders!.map((o) => o.price), ...(sold?.order ? [sold.price] : [])]
     // V8 and V9 show the take-profit of the order in focus only: another one's, far off, mustn't flatten the chart.
     const shownTps = withLots || withDots ? (orderFocus && orderTps[orderFocus] !== undefined ? [orderTps[orderFocus]] : []) : Object.values(orderTps)
     const targets = [...shownTps, last * 1.045, ...(position!.takeProfit !== null && position!.takeProfit < last * 1.15 ? [position!.takeProfit] : [])]
     setLanesZoom({ lo: Math.min(...buys, last), hi: Math.max(...targets) })
-  }, [lanes, ordersOpen, orderIds, tpCount, position?.takeProfit, orderFocus, withBox]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [lanes, ordersOpen, orderIds, tpCount, position?.takeProfit, orderFocus, withBox, sold]) // eslint-disable-line react-hooks/exhaustive-deps
   const laneCount = held?.orders?.length ?? 0
   /** Opens on the latest order (V8: on all of them); folds back to the one averaged position. */
   const toggleOrders = () => setOrderPicked(ordersOpen ? null : openOn())
@@ -28325,6 +28914,9 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
           />
         ) : breakevenOpen ? (
           <BreakevenSheet onClose={() => setBreakevenOpen(false)} />
+        ) : trailOpen && position?.stopLoss != null ? (
+          <TrailSheet trail={position.trail ?? savedTrail ?? { value: 1, unit: 'points' }} always={alwaysTrail} onClose={() => setTrailOpen(false)}
+            onApply={(trail, always) => { dispatch({ type: 'trail', trail, always }); setTrailOpen(false) }} />
         ) : tpFor && held ? (
           <ExitOptionsSheet position={held} order={tpFor} onClose={() => setTpFor(null)} onSet={(pct) => { dispatch({ type: 'setTp', id: tpFor.id, pct, ltp: last }); setTpFor(null) }} />
         ) : bookTab ? (
@@ -28395,7 +28987,7 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
         orders={lanes && withIcon ? { count: laneCount, on: ordersOpen, onToggle: toggleOrders } : undefined}
         dimmed={orderFocus !== null && (ordersView === 'fan' || ordersView === 'big')}
         onTools={openTools}
-        overlay={position || limitOn || openOrders.length > 0 ? (scale) => (
+        overlay={position || sold || limitOn || openOrders.length > 0 ? (scale) => (
           <>
             {position && (
               <PositionOverlay
@@ -28405,12 +28997,17 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
                 breakeven={settings.breakevenLine ? breakeven : null}
                 show={settings}
                 onChange={(levels) => dispatch({ type: 'levels', levels })}
-                onExit={() => dispatch({ type: 'exitAll', ltp: last })}
+                onTrail={(edit) => (edit || !savedTrail ? setTrailOpen(true) : dispatch({ type: 'trail', trail: savedTrail, always: alwaysTrail }))}
+                onExit={(place) => {
+                  setSold({ order: null, price: position.entry, amount: (last - position.entry) * position.quantity, place })
+                  dispatch({ type: 'exitAll', ltp: last })
+                }}
                 onBreakevenInfo={() => setBreakevenOpen(true)}
                 folded={ordersOpen}
-                faded={(withLots || withDots) && orderFocus !== null}
+                faded={(withLots || withDots) && (orderFocus !== null || !!sold?.order)}
                 clear={lanes && (!withDots || ordersOpen)}
                 dots={lanes && withDots}
+                stacked={averaged && parentTpSl === 'stacked'}
                 onUnfold={() => setOrderPicked(null)}
                 inset={lanes && !withLots && !withDots ? marksInset(marks) : 0}
                 hides={withBox && !withLots && !withDots}
@@ -28424,10 +29021,15 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
               <OrderBoxes
                 view={withDots ? 'line' : orderFocusView} figma={withDots}
                 from={ordersBox}
-                scale={scale} position={held} last={last} tps={orderTps} positionTp={position!.takeProfit} positionSl={position!.stopLoss}
-                focus={orderFocus} onFocus={(id) => setOrderPicked(id ?? ALL_ORDERS)}
+                scale={scale} position={held} last={last} tps={orderTps} positionTp={position!.takeProfit} positionSl={position!.stopLoss} slTrails={position!.trail !== null}
+                focus={orderFocus} onFocus={(id) => { setSold(null); setOrderPicked(id ?? ALL_ORDERS) }}
                 onTp={(id, price) => dispatch({ type: 'orderTp', id, price, ltp: last })}
-                onExit={(id) => dispatch({ type: 'exitOrder', id, ltp: last })}
+                sold={sold?.order ? sold : null}
+                onExit={(id, place) => {
+                  const order = held!.orders!.find((o) => o.id === id)!
+                  setSold({ order, price: order.price, amount: (last - order.price) * heldQty(held!, order), place })
+                  dispatch({ type: 'exitOrder', id, ltp: last })
+                }}
               />
             )}
             {lanes && withDots && (
@@ -28441,7 +29043,7 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
             )}
             {lanes && !withLots && !withDots && (
               <OrderLanes
-                scale={scale} position={held} last={last} tps={orderTps} positionTp={position!.takeProfit} positionSl={position!.stopLoss}
+                scale={scale} position={held} last={last} tps={orderTps} positionTp={position!.takeProfit} positionSl={position!.stopLoss} slTrails={position!.trail !== null}
                 marks={marks} guides={withBox}
                 focus={orderFocus} onFocus={setOrderPicked}
                 onTp={(id, price) => dispatch({ type: 'orderTp', id, price, ltp: last })}
@@ -28454,6 +29056,14 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
                 focus={orderFocus} onFocus={setOrderPicked}
                 onTp={(id, price) => dispatch({ type: 'orderTp', id, price, ltp: last })}
                 onExit={(id) => dispatch({ type: 'exitOrder', id, ltp: last })}
+              />
+            )}
+            {/* The position's own card, or the last order beside it: nothing else carries them now. */}
+            {sold && !(sold.order && lanes && (withLots || withDots)) && <SoldCard scale={scale} sold={sold} />}
+            {position && (
+              <OffChart
+                scale={scale} entry={position.entry} quantity={position.quantity} last={last} count={laneCount}
+                orders={lanes && ordersOpen && (withLots || withDots) ? held!.orders!.filter((o) => !withLots || orderFocusView !== 'solo' || orderFocus === null || o.id === orderFocus).map((o) => ({ id: o.id, price: o.price, quantity: heldQty(held!, o) })) : []}
               />
             )}
             {/* A TP on one of the averaged orders shows with that order, not as a line of its own. */}
@@ -31713,6 +32323,101 @@ export function StrategySheetCard({ strategy, notify, onNotify, favourite, onFav
         </Stack>
       </Stack>
     </Card>
+  )
+}
+```
+
+### `src/flows/fno/sheets/TrailSheet.module.css`
+
+```css
+/* "Trail will move in Points ⇕": the caption, with the unit as a button in it. */
+.unit {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-04);
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-label-14);
+}
+
+.always {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  color: var(--l3-content-primary);
+  font: var(--l3-text-label-14);
+  cursor: pointer;
+}
+```
+
+### `src/flows/fno/sheets/TrailSheet.tsx`
+
+```tsx
+// Trailing stop loss (the live app, 28 Dec 2026): the first Add Trail, and a tap on "Trail 1.0 pts", open this sheet. How far the
+// price has to rise for the stop loss to follow it up by the same: in points or %, with − / + or the keypad.
+import { useId, useState } from 'react'
+import { BottomSheetHeader } from '@l3/components/BottomSheet'
+import { Button } from '@l3/components/Button'
+import { ButtonGroup } from '@l3/components/ButtonGroup'
+import { Checkbox } from '@l3/components/Checkbox'
+import { Icon } from '@l3/components/Icon'
+import { Stack } from '@l3/components/Stack'
+import { Stepper } from '@l3/components/Stepper'
+import { msUnfoldMore } from '@l3/icons/material'
+import { Keyboard } from '../../../shared/ui/Keyboard'
+import { Sheet } from '../../../shared/ui/Sheet'
+import { t } from '../copy'
+import { OPTION_TICK, trailText, type Trail } from '../data'
+import styles from './TrailSheet.module.css'
+
+/** Points are rupees, on the option's tick; a % is the same for every contract. */
+const LIMITS = { points: { min: OPTION_TICK, max: 999999, step: 1 }, percent: { min: 0.1, max: 20, step: 0.5 } }
+
+type Props = {
+  trail: Trail
+  /** Every new stop loss trails from the start. */
+  always: boolean
+  onApply: (trail: Trail, always: boolean) => void
+  onClose: () => void
+}
+
+export function TrailSheet({ trail, always: initialAlways, onApply, onClose }: Props) {
+  const id = useId()
+  const [unit, setUnit] = useState(trail.unit)
+  /** What is typed in each unit: switching there and back keeps both. */
+  const [typed, setTyped] = useState({ points: '1.0', percent: '1.0', [trail.unit]: trailText(trail.value) })
+  const [always, setAlways] = useState(initialAlways)
+  const { min, max, step } = LIMITS[unit]
+  const text = typed[unit]
+  const value = Number(text) || 0
+  const onTick = Math.abs(value / OPTION_TICK - Math.round(value / OPTION_TICK)) < 1e-6
+  const valid = value >= min && value <= max && (unit === 'percent' || onTick)
+
+  const set = (next: string) => setTyped({ ...typed, [unit]: next })
+  const onKey = (key: string) => {
+    if (key === 'Backspace') return set(text.slice(0, -1))
+    if (key === '.' && (text === '' || text.includes('.'))) return
+    const next = (text === '0' && key !== '.' ? '' : text) + key
+    if (/^\d{1,6}(\.\d{0,2})?$/.test(next)) set(next)
+  }
+
+  return (
+    <Sheet labelledBy={id} onClose={onClose}
+      header={<BottomSheetHeader headingId={id} heading={t('trail.title')} />}
+      footer={<ButtonGroup aria-label={t('trail.title')}><Button size="lg" fullWidth disabled={!valid} onClick={() => onApply({ value, unit }, always)}>{t('trail.apply')}</Button></ButtonGroup>}
+      utility={<Keyboard decimal onKey={onKey} />}>
+      <Stack gap="16" align="center">
+        <Stepper size="lg" label={t('trail.value')} value={value} min={0} max={max} step={step} editable={false} format={() => text || '0'}
+          onChange={(v) => set(trailText(Math.max(v, min)))} />
+        <span className={styles.unit}>
+          {t('trail.movesIn')}
+          <Button variant="ghost" size="sm" aria-label={t('trail.unitLabel', { unit: t(`trail.${unit}`) })} iconRight={<Icon icon={msUnfoldMore} size={16} />} onClick={() => setUnit(unit === 'points' ? 'percent' : 'points')}>{t(`trail.${unit}`)}</Button>
+        </span>
+        <label className={styles.always}>
+          <Checkbox checked={always} onChange={(e) => setAlways(e.target.checked)} />
+          {t('trail.always')}
+        </label>
+      </Stack>
+    </Sheet>
   )
 }
 ```
