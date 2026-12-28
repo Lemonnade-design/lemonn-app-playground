@@ -120,6 +120,7 @@
     "src/flows/kyc-live/sheets/identity/DobSheet.tsx",
     "src/flows/kyc-live/sheets/identity/ErrorSheet.tsx",
     "src/flows/kyc-live/sheets/identity/KraSheets.tsx",
+    "src/flows/kyc-live/sheets/identity/PanConfirmSheet.module.css",
     "src/flows/kyc-live/sheets/identity/PanConfirmSheet.tsx",
     "src/flows/kyc-live/sheets/identity/PickerSheet.tsx",
     "src/flows/kyc-live/sheets/identity/RiskSheet.module.css",

@@ -118,6 +118,8 @@ His video in every refined version is the shared `GuideClip` (it moves only whil
 - 17 Dec: Guide style · Anshul · Help in header: ✕ closes him; "Help ?" on the header opens Get video help / Contact support.
 - 18 Dec: Quick settings · "Restart from login" (every login-live and kyc-live screen): back to the welcome (login-live-01), the welcome from the top, the guide shown, playing and with sound on.
 - 28 Dec (the user): **He is never inside the UI.** On every V2 screen he stays in his floating guide, in whichever Guide style is picked, also over a sheet: the guide floats 12 above the sheet's top edge, above the scrim (Version 4's strip lies on the sheet), and says the sheet's line himself. Removed from the sheets: his line card (name mismatch, ₹1 check slow, finding help, agent ready, statement didn't come, e-sign prep) and his face as the sheet icon (finding help → loader, ticket → check, e-sign stopped → warning). The wait screens (206, 207) drop his face from the card; the floating guide says the line.
+- 28 Dec (the user): **when the PAN confirm sheet opens** — as prod (`kyc_basic_details_pan_page.dart` initState): every time the PAN page opens and the account holds a valid fetched PAN, it is prefilled and the sheet opens at once; no PAN, no sheet and an empty field. **Use This PAN** now saves right in the sheet (the button spins 1.4 s, the other button is off) and goes on — no separate PAN · submitting page. I'll enter manually, or a tap outside, clears the field (kyc-live-04). V2 gets it too: new screen **210 · PAN · confirm the fetched PAN** between the pitch (182) and the PAN page (183); he stays quiet under the sheet; Use → Fetching details (188), manual → 183 with an empty field (183–187 no longer prefilled).
+- 28 Dec (the user): **PAN confirm sheet (kyc-live-07) in L3**: the L3 bottom sheet with the large header (an ID-card spot, "Hi {NAME}! Please confirm your PAN", "We found it in the details linked to your mobile number"), the full PAN in a filled box (not masked as the Dart's `_maskPan` does), then Use This PAN (primary) over I'll enter manually (secondary). The sample name now fills {name} (it was empty, "Hi !").
 - 28 Dec (the user): **the lemon illustrations come from the dev code.** Fetching details (kyc-live-29, V2 188) plays the live Lottie `assets/lottie/LemonSearchEmotions.json`, converted to an animated SVG (`assets/lemon-searching.svg`, 2 s loop) by `scripts/lottie2svg.py` (no Lottie player in the prototype; Flutter uses the Lottie itself). Congrats (kyc-live-44, V2 205) shows the live image `assets/lemonn_processing_kyc_icon.png` from the asset CDN (`assets/lemon-cheering.png`). The hand-drawn stand-ins are gone.
 - 28 Dec (the user): **where a prefilled PAN comes from.** Prod fills the PAN from `bkUserDetails.pan` in the KYC details response: the details already saved against the user's mobile number (with the "Hi {name}! Please confirm your PAN" sheet). A line under the field now says so — a small green tick and "Auto-filled from details linked to your mobile number" — while the value is still the fetched one (gone once edited, or on an invalid PAN). On kyc-live-07 and the V2 PAN screens (183–187, the pitch under 182). Not in prod: a new line.
 - 28 Dec (the user): no guide on the Income proof loading page (202, the CAMS fetch); his income line is no longer said there.
@@ -3504,7 +3506,8 @@ export { KycPage } from './KycPage'
   "id.pan.invalid": "Invalid PAN format",
   "id.pan.submit": "Submit",
   "id.pan.submitFailed": "Couldn't submit your PAN details. Please try again.",
-  "id.pan.confirmTitle": "Hi {name} ! Please confirm your PAN",
+  "id.pan.confirmTitle": "Hi {name}!\nPlease confirm your PAN",
+  "id.pan.confirmFrom": "We found it in the details linked to your mobile number",
   "id.pan.confirmUse": "Use This PAN",
   "id.pan.confirmManual": "I'll enter manually",
   "id.pan.confirmImage": "PAN",
@@ -4756,7 +4759,7 @@ export const identityScreens: FlowScreen[] = [
   { id: 'kyc-live-04', section: 'basic', name: 'PAN', figma: '', note: 'Step 1/3. Upper case, letters and digits only, 10 characters. Submit turns on for five letters, four digits, one letter. Email already verified → saves the profile → Fetching details; not verified → the email page (here).', render: (go) => <Pan onSubmit={() => go('kyc-live-11')} onDoItLater={() => go(IDS.home)} /> },
   { id: 'kyc-live-05', stateOf: 'kyc-live-04', section: 'basic', name: 'PAN · typed', figma: '', render: (go) => <Pan initial={PAN} onSubmit={() => go('kyc-live-11')} onDoItLater={() => go(IDS.home)} /> },
   { id: 'kyc-live-06', stateOf: 'kyc-live-04', section: 'basic', name: 'PAN · invalid', figma: '', note: 'Ten characters that don’t match the pattern: “Invalid PAN format”, Submit off.', render: (go) => <Pan initial="ABCDE12345" onDoItLater={() => go(IDS.home)} /> },
-  { id: 'kyc-live-07', stateOf: 'kyc-live-04', section: 'basic', name: 'PAN · confirm sheet', figma: '', note: 'When the account already holds a valid PAN: prefilled, with this sheet over it. Use this PAN continues; I’ll enter manually clears the field.', render: (go) => <Pan initial={PAN} fetched sheet={<PanConfirmSheet pan={PAN} name="" onUse={() => go('kyc-live-08')} onManual={() => go('kyc-live-04')} onClose={() => go('kyc-live-05')} />} /> },
+  { id: 'kyc-live-07', stateOf: 'kyc-live-04', section: 'basic', name: 'PAN · confirm sheet', figma: '', note: 'Every time the PAN page opens and the account already holds a valid PAN (bkUserDetails.pan): prefilled, with this sheet over it. Use This PAN saves it here (the button spins, no submitting page) and goes on; I’ll enter manually, or a tap outside, clears the field.', render: (go) => <Pan initial={PAN} fetched sheet={<PanConfirmSheet pan={PAN} name={sample.name} onUse={() => go('kyc-live-29')} onManual={() => go('kyc-live-04')} onClose={() => go('kyc-live-04')} />} /> },
   { id: 'kyc-live-08', stateOf: 'kyc-live-05', section: 'basic', name: 'PAN · submitting', figma: '', note: 'Email already verified: the profile is being saved; moves on to Fetching details by itself.', render: (go) => <Pan initial={PAN} loading autoNext={() => go('kyc-live-29')} /> },
   { id: 'kyc-live-09', stateOf: 'kyc-live-05', section: 'basic', name: 'PAN · error sheet', figma: '', note: 'Save failed with a server error (duplicate PAN, PAN not matched, government check failed …): the server’s display error sheet when it has one.', render: (go) => <Pan initial={PAN} sheet={<SampleErrorSheet onClose={() => go('kyc-live-05')} onSupport={support} onResume={() => go('kyc-live-05')} />} /> },
   { id: 'kyc-live-10', stateOf: 'kyc-live-05', section: 'basic', name: 'PAN · error toast', figma: '', note: 'Saved but the status isn’t PASS, or no error sheet came back.', render: (go) => <Pan initial={PAN} toast={{ type: 'error', text: t('id.pan.submitFailed') }} onSubmit={() => go('kyc-live-11')} onDoItLater={() => go(IDS.home)} /> },
@@ -4836,6 +4839,7 @@ import { ConfirmDetails } from './screens/identity/Confirm'
 import { Fetching } from './screens/identity/Fetching'
 import { OnboardingEmail } from './screens/identity/Onboarding'
 import { Pan } from './screens/identity/Pan'
+import { PanConfirmSheet } from './sheets/identity/PanConfirmSheet'
 import { ProcessingKyc } from './screens/identity/Status'
 import { DigioHandoff, GoogleConsent } from './screens/identity/ThirdParty'
 import { EsignRedirectSheet } from './sheets/bank/BankSheets'
@@ -4874,9 +4878,9 @@ function StuckAdvance({ next, ms }: { next: string; ms: number }) {
 }
 
 /** The PAN page, as Pan does: 15 s without a submit and he offers help (V2 · PAN · stuck). */
-const panPage = (go: Go, opts: { say?: ReactNode; actions?: ReactNode; sayMs?: number; stuckAt?: number; sheet?: ReactNode; hidden?: boolean; onTap?: () => void }) => (
+const panPage = (go: Go, opts: { say?: ReactNode; actions?: ReactNode; sayMs?: number; stuckAt?: number; sheet?: ReactNode; hidden?: boolean; onTap?: () => void; initial?: string }) => (
   <GuideOverlay say={opts.say} actions={opts.actions} sayMs={opts.sayMs} hidden={opts.hidden} onTap={opts.onTap ?? (() => go(v(185)))}>
-    <Pan initial={PAN} fetched stepText={stepText(1)} sheet={opts.sheet} onSubmit={() => go(v(188))} onDoItLater={() => go(IDS.home)} />
+    <Pan initial={opts.initial ?? ''} fetched stepText={stepText(1)} sheet={opts.sheet} onSubmit={() => go(v(188))} onDoItLater={() => go(IDS.home)} />
     {opts.stuckAt && <StuckAdvance next={v(184)} ms={opts.stuckAt} />}
   </GuideOverlay>
 )
@@ -4897,7 +4901,8 @@ export const v2Screens: FlowScreen[] = [
   ) }),
   screen({ n: 181, section: 'guideKyc', group: 'v2-email', name: 'V2 · Google · Sign in to lemonn', stateOf: v(180), note: 'Third party — Google: the app can\'t draw over this page (no guide bubble, no overlay). The same page as kyc-live-151; Continue goes on to his pitch instead of the live 3-2-1.', render: (go) => <GoogleConsent onCancel={() => go(v(180))} onContinue={() => go(v(182))} /> }),
   screen({ n: 182, section: 'guideKyc', name: 'V2 · Pitch · KYC starts in 3, 2, 1', note: '1.3 (WOW). Plays over the live app’s own 3-2-1 moment (kyc-live-150): his video full screen (a still photo stands in), “Invited by Rohit · SEBI RA”, then “KYC starts in 3, 2, 1”; on “1” the video shrinks into the corner bubble while the PAN page is already under it. One motion, no cut; the video turns into the guide. The live prefilled-PAN sheet (07) is skipped: the bubble can’t sit on a sheet.', render: (go) => <PitchScreen go={go} /> }),
-  screen({ n: 183, section: 'guideKyc', group: 'v2-pan', enter: 'fade', name: 'V2 · PAN', note: '2.2. His line, then how to fill it in (Five letters, four numbers, one letter; then Submit — 21 Dec), then quiet (the card goes away, the bubble stays). The step card reads “Step 1/3 to your first trade with Rohit”. Prefilled when Gmail had the PAN. After 15 s without a submit he offers help (next screen). Tap the bubble: the help flow.', render: (go) => panPage(go, { say: <SaySeq keys={['v2.say.pan', 'v2.say.panHow']} />, sayMs: 16000, stuckAt: 20000 }) }),
+  screen({ n: 210, section: 'guideKyc', group: 'v2-pan', enter: 'fade', name: 'V2 · PAN · confirm the fetched PAN', note: 'As the live app (kyc-live-07): every time the PAN page opens with a valid fetched PAN (bkUserDetails.pan, the details linked to the mobile number), it is prefilled and the L3 confirm sheet opens at once; he stays quiet under it. Use This PAN saves it here (the button spins) and goes on to Fetching details; I’ll enter manually, or a tap outside, clears the field (next screen). No PAN fetched: straight to the next screen. (28 Dec, the user.)', render: (go) => panPage(go, { initial: PAN, sheet: <PanConfirmSheet pan={PAN} name={sample.name} onUse={() => go(v(188))} onManual={() => go(v(183))} onClose={() => go(v(183))} /> }) }),
+  screen({ n: 183, section: 'guideKyc', group: 'v2-pan', name: 'V2 · PAN', note: '2.2. His line, then how to fill it in (Five letters, four numbers, one letter; then Submit — 21 Dec), then quiet (the card goes away, the bubble stays). The step card reads “Step 1/3 to your first trade with Rohit”. The field is empty: no PAN was fetched, or I’ll enter manually on the confirm sheet (210). After 15 s without a submit he offers help (next screen). Tap the bubble: the help flow.', render: (go) => panPage(go, { say: <SaySeq keys={['v2.say.pan', 'v2.say.panHow']} />, sayMs: 16000, stuckAt: 20000 }) }),
   screen({ n: 184, section: 'guideHelp', group: 'v2-pan', stateOf: v(183), name: 'V2 · PAN · stuck', note: 'Nothing submitted for 15 s (a placeholder until measured): he offers help. Get help starts the help flow with this step attached; I’m fine goes back.', render: (go) => panPage(go, {
     say: <Say k="v2.say.stuck" />,
     actions: <><LiveButton variant="primary" radius={12} paddingY={10} background="green01" textColor="black" onClick={() => go(v(185))}>{t('v2.say.getHelp')}</LiveButton><LiveButton variant="secondary" radius={12} paddingY={10} background="app:transparent" onClick={() => go(v(183))}>{t('v2.say.dismiss')}</LiveButton></>,
@@ -4971,7 +4976,7 @@ function PitchScreen({ go }: { go: Go }) {
     // straight into that spot.
     <GuideOverlay ghost say={<GhostLine k="v2.say.pan" />}>
       <Pan initial={PAN} fetched stepText={stepText(1)} />
-      <Pitch onPhase={setPhase} onDone={() => go(v(183))} />
+      <Pitch onPhase={setPhase} onDone={() => go(v(210))} />
     </GuideOverlay>
   )
 }
@@ -10354,7 +10359,7 @@ export function AutoRedirect({ subscription, toast, onDone }: { subscription?: b
 import { Stack } from '@l3/components/Stack'
 import { Icon } from '@l3/components/Icon'
 import { msVerifiedFill } from '@l3/icons/material'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { LiveText } from '../../components/Live'
 import styles from './Pan.module.css'
 import { KycInputField, KycLabelRow, KycPage } from '../../components/kit'
@@ -10381,6 +10386,8 @@ type Props = {
 
 export function Pan({ initial = '', loading, toast, sheet, onSubmit, autoNext, onDoItLater, stepText, fetched }: Props) {
   const [pan, setPan] = useState(initial)
+  // The same page can switch screens in place (V2 210 → 183, I'll enter manually): a new initial value resets the field.
+  useEffect(() => setPan(initial), [initial])
   useLater(autoNext, 1400)
   const valid = PAN_PATTERN.test(pan)
   // _onPanChanged: the error shows for any non-empty value that isn't a PAN. Formatters: upper case, A–Z / 0–9 only, no spaces.
@@ -10404,7 +10411,7 @@ export function Pan({ initial = '', loading, toast, sheet, onSubmit, autoNext, o
         ariaLabel={`${t('id.pan.enterYour')} ${t('id.pan.panNumber')}`}
         onChange={(v) => setPan(v.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
       />
-      {fetched && pan === initial && !showError && (
+      {fetched && initial !== '' && pan === initial && !showError && (
         <div className={styles.source}>
           <Icon icon={msVerifiedFill} size={16} />
           <LiveText variant="bodySmall" color="app:text-black07">{t('id.pan.fetched')}</LiveText>
@@ -13564,37 +13571,85 @@ export function AadhaarSheet({ onContinue, onClose, children }: { onContinue?: (
 }
 ```
 
+### `src/flows/kyc-live/sheets/identity/PanConfirmSheet.module.css`
+
+```css
+/* PAN confirm sheet in L3 (28 Dec): the header's 64 spot and the masked PAN, in L3 tokens. */
+.spot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--l3-size-64);
+  height: var(--l3-size-64);
+  border-radius: var(--l3-radius-full);
+  background: var(--l3-surface-accent-success-light);
+  color: var(--l3-content-accent-success-default);
+}
+.pan {
+  margin: 0 var(--l3-spacing-16);
+  padding: var(--l3-spacing-16);
+  border-radius: var(--l3-radius-12);
+  background: var(--l3-surface-secondary);
+  font: var(--l3-text-heading-24);
+  color: var(--l3-content-primary);
+  text-align: center;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+/* L3 Icon tops out at 24; the spot's glyph is 32, as in the other KYC sheets' spots. */
+.spotIcon { --icon-size: var(--l3-size-32) !important; }
+/* "Hi NAME!" on its own line, "Please confirm your PAN" under it (28 Dec, the user): the copy carries a line break,
+   and L3's heading is a string, so it keeps the break here. */
+.sheet { display: contents; }
+.sheet h2 { white-space: pre-line; }
+```
+
 ### `src/flows/kyc-live/sheets/identity/PanConfirmSheet.tsx`
 
 ```tsx
-// Copies lib/features/kyc/presentation/widgets/bottomsheets/kyc_pan_confirmation_bottomsheet.dart (KycPanConfirmationBottomsheet):
-// showModalBottomSheet (0.54 barrier) of a lightBackground Container, 24 top radius, padding 20 / 32.
-import { Stack } from '@l3/components/Stack'
-import { LiveButton, LiveText } from '../../components/Live'
-import { LiveSheet } from '../../components/LiveSheet'
+// Copies lib/features/kyc/presentation/widgets/bottomsheets/kyc_pan_confirmation_bottomsheet.dart (KycPanConfirmationBottomsheet),
+// in L3 (28 Dec, the user: "use L3 sheet"): the L3 bottom sheet with the large header — an ID-card spot, "Hi {name}! Please
+// confirm your PAN" and where it came from (bkUserDetails: the details saved against the mobile number) — the full PAN (28 Dec,
+// the user: not masked as in the Dart's _maskPan)
+// in a filled box, then Use This PAN (primary, on top) and I'll enter manually (secondary). The live sheet's remote image
+// (panConfirmationImage, blank in the recording) becomes the header's 64 spot.
+import { useEffect, useState } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { msIdCard } from '@l3/icons/material'
+import { L3Sheet } from '../../components/L3Sheet'
 import { t } from '../../copy'
+import styles from './PanConfirmSheet.module.css'
 
-/** _maskPan: ABCDE1234F → ABCDE****F. */
-export const maskPan = (pan: string) => (pan.length === 10 ? `${pan.slice(0, 5)}****${pan.slice(9)}` : pan)
+/** How long Use This PAN spins (the PAN is saved, then the next step opens), prototype only. */
+const SAVE_MS = 1400
 
 export function PanConfirmSheet({ pan, name, onUse, onManual, onClose }: { pan: string; name: string; onUse?: () => void; onManual?: () => void; onClose?: () => void }) {
+  // Use This PAN saves it right here: the button spins (28 Dec, the user: no separate submitting page), then onUse.
+  const [saving, setSaving] = useState(false)
+  useEffect(() => {
+    if (!saving) return
+    const id = window.setTimeout(() => onUse?.(), SAVE_MS)
+    return () => window.clearTimeout(id)
+  }, [saving, onUse])
   return (
-    <LiveSheet bare onDismiss={onClose}>
-      <Stack gap="16" align="center" style={{ padding: '32px 20px' }}>
-        <Stack align="center">
-          {/* ImageWidget panConfirmationImage is remote: the recording shows it blank (not loaded), so only its box is kept (120 high) */}
-          <div aria-label={t('id.pan.confirmImage')} style={{ width: 120, height: 120 }} />
-          <LiveText variant="titleLarge" weight={700} align="center" style={{ fontSize: 16 }}>{t('id.pan.confirmTitle', { name })}</LiveText>
-          <div style={{ marginTop: 6 /* not an L3 spacing step */, padding: '6px 10px', background: 'var(--app-white-black01)', borderRadius: 8 }}>
-            <LiveText variant="headlineMedium" weight={800} align="center" style={{ fontSize: 22 }}>{maskPan(pan)}</LiveText>
-          </div>
-        </Stack>
-        <Stack gap="12" style={{ alignSelf: 'stretch' }}>
-          <LiveButton variant="primary" radius={12} background="green01" textColor="black" onClick={onUse}>{t('id.pan.confirmUse')}</LiveButton>
-          <LiveButton variant="secondary" radius={12} background="app:transparent" onClick={onManual}>{t('id.pan.confirmManual')}</LiveButton>
-        </Stack>
-      </Stack>
-    </LiveSheet>
+    // The wrapper only scopes the heading's line break ("Hi NAME!" / "Please confirm your PAN"); display: contents.
+    <div className={styles.sheet}>
+    <L3Sheet
+      onDismiss={saving ? undefined : onClose}
+      icon={<span className={styles.spot}><Icon icon={msIdCard} size={24} className={styles.spotIcon} /></span>}
+      heading={t('id.pan.confirmTitle', { name: name.toUpperCase() })}
+      description={t('id.pan.confirmFrom')}
+      buttons={(
+        <>
+          <Button variant="primary" size="lg" fullWidth loading={saving} onClick={() => setSaving(true)}>{t('id.pan.confirmUse')}</Button>
+          <Button variant="secondary" size="lg" fullWidth disabled={saving} onClick={onManual}>{t('id.pan.confirmManual')}</Button>
+        </>
+      )}
+    >
+      <div className={styles.pan} aria-label={t('id.pan.confirmImage')}>{pan}</div>
+    </L3Sheet>
+    </div>
   )
 }
 ```
