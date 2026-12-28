@@ -23,6 +23,7 @@
     "src/flows/kyc-live/components/LiveCheckbox.tsx",
     "src/flows/kyc-live/components/LiveSheet.module.css",
     "src/flows/kyc-live/components/LiveSheet.tsx",
+    "src/flows/kyc-live/components/SheetPresence.tsx",
     "src/flows/kyc-live/components/appColors.module.css",
     "src/flows/kyc-live/components/kit/DisplayErrorSheet.tsx",
     "src/flows/kyc-live/components/kit/ExitSheet.tsx",
@@ -31,6 +32,7 @@
     "src/flows/kyc-live/components/kit/KycFields.module.css",
     "src/flows/kyc-live/components/kit/KycFields.tsx",
     "src/flows/kyc-live/components/kit/KycFooter.tsx",
+    "src/flows/kyc-live/components/kit/KycHeader.module.css",
     "src/flows/kyc-live/components/kit/KycHeader.tsx",
     "src/flows/kyc-live/components/kit/KycPage.module.css",
     "src/flows/kyc-live/components/kit/KycPage.tsx",
@@ -153,9 +155,13 @@
     "src/shared/support.ts",
     "src/shared/ui/AmountEntry.module.css",
     "src/shared/ui/AmountEntry.tsx",
+    "src/shared/ui/Keyboard.module.css",
+    "src/shared/ui/Keyboard.tsx",
     "src/shared/ui/Reveal.module.css",
     "src/shared/ui/Reveal.tsx",
     "src/shared/ui/Sheet.module.css",
-    "src/shared/ui/Sheet.tsx"
+    "src/shared/ui/Sheet.tsx",
+    "src/shared/ui/TextKeyboard.module.css",
+    "src/shared/ui/TextKeyboard.tsx"
   ]
 }

@@ -65319,7 +65319,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'Backspace']
 export function Keyboard({ onKey, decimal }: { onKey?: (key: string) => void; /** Show "." in the bottom-left key (amounts in $, fractional shares). */ decimal?: boolean }) {
   const keys = decimal ? KEYS.map((k) => (k === '' ? '.' : k)) : KEYS
   return (
-    <div className={styles.keyboard} role="group" aria-label="Number keypad" data-surface="default">
+    <div className={styles.keyboard} role="group" aria-label="Number keypad" data-surface="default" data-keyboard="">
       {keys.map((k) =>
         k === '' ? <span key="blank" /> : (
           <button key={k} type="button" className={styles.key} data-kind={k === 'Backspace' ? 'fn' : 'digit'} aria-label={k === 'Backspace' ? 'Delete' : k === '.' ? 'Decimal point' : undefined} onPointerDown={keepFocus} onClick={() => onKey?.(k)}>

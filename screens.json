@@ -41,7 +41,7 @@
    "title": "KYC · live app",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live",
-   "screens": 188
+   "screens": 190
   },
   {
    "id": "login-live",
@@ -3503,10 +3503,18 @@
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-04"
   },
+  "kyc-live-212": {
+   "flow": "kyc-live",
+   "name": "PAN · entering manually",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:74",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-212",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-04"
+  },
   "kyc-live-08": {
    "flow": "kyc-live",
    "name": "PAN · submitting",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:74",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:75",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-08",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-05"
@@ -3514,7 +3522,7 @@
   "kyc-live-09": {
    "flow": "kyc-live",
    "name": "PAN · error sheet",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:75",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:76",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-09",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-05"
@@ -3522,7 +3530,7 @@
   "kyc-live-10": {
    "flow": "kyc-live",
    "name": "PAN · error toast",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:76",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:77",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-10",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-05"
@@ -3530,21 +3538,21 @@
   "kyc-live-11": {
    "flow": "kyc-live",
    "name": "Email",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:77",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:78",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-11",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-12": {
    "flow": "kyc-live",
    "name": "Email · different mail",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:78",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:79",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-12",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-13": {
    "flow": "kyc-live",
    "name": "Email · invalid",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:79",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:80",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-13",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-12"
@@ -3552,14 +3560,14 @@
   "kyc-live-14": {
    "flow": "kyc-live",
    "name": "Email · OTP",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:80",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:81",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-14",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-15": {
    "flow": "kyc-live",
    "name": "Email · invalid OTP",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:81",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:82",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-15",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-14"
@@ -3567,14 +3575,14 @@
   "kyc-live-16": {
    "flow": "kyc-live",
    "name": "Email · verified",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:82",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:83",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-16",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-17": {
    "flow": "kyc-live",
    "name": "Name and date of birth",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:83",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:84",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-17",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-11"
@@ -3582,7 +3590,7 @@
   "kyc-live-18": {
    "flow": "kyc-live",
    "name": "Name and date of birth · date picker",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:84",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:85",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-18",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-17"
@@ -3590,21 +3598,21 @@
   "kyc-live-19": {
    "flow": "kyc-live",
    "name": "PAN details",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:85",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:86",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-19",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-20": {
    "flow": "kyc-live",
    "name": "Confirm details",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:86",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:87",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-20",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-21": {
    "flow": "kyc-live",
    "name": "Confirm details · expanded",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:87",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:88",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-21",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-20"
@@ -3612,7 +3620,7 @@
   "kyc-live-22": {
    "flow": "kyc-live",
    "name": "Confirm details · nominee added",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:88",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:89",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-22",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-20"
@@ -3620,7 +3628,7 @@
   "kyc-live-23": {
    "flow": "kyc-live",
    "name": "Confirm details · commodities on",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:89",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:90",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-23",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-20"
@@ -3628,35 +3636,35 @@
   "kyc-live-24": {
    "flow": "kyc-live",
    "name": "Enable F&O sheet",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:90",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:91",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-24",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-25": {
    "flow": "kyc-live",
    "name": "No nominee sheet",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:91",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:92",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-25",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-26": {
    "flow": "kyc-live",
    "name": "Risk disclosure sheet",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:92",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:93",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-26",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-27": {
    "flow": "kyc-live",
    "name": "Personal details",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:93",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:94",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-27",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-28": {
    "flow": "kyc-live",
    "name": "Personal details · delay alert",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:94",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:95",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-28",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-27"
@@ -3664,14 +3672,14 @@
   "kyc-live-29": {
    "flow": "kyc-live",
    "name": "Fetching details",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:95",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:96",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-29",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-30": {
    "flow": "kyc-live",
    "name": "KRA details",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:96",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:97",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-30",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-29"
@@ -3679,7 +3687,7 @@
   "kyc-live-31": {
    "flow": "kyc-live",
    "name": "KRA details · delay alert",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:97",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:98",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-31",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-30"
@@ -3687,7 +3695,7 @@
   "kyc-live-32": {
    "flow": "kyc-live",
    "name": "KRA details · CKYC not done",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:98",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:99",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-32",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-29"
@@ -3695,21 +3703,21 @@
   "kyc-live-33": {
    "flow": "kyc-live",
    "name": "Rewards · Free AMC",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:99",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:100",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-33",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-34": {
    "flow": "kyc-live",
    "name": "Additional details",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:100",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:101",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-34",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-35": {
    "flow": "kyc-live",
    "name": "Additional details · name errors",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:101",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:102",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-35",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-34"
@@ -3717,7 +3725,7 @@
   "kyc-live-36": {
    "flow": "kyc-live",
    "name": "Additional details · mother same as name",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:102",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:103",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-36",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-34"
@@ -3725,21 +3733,21 @@
   "kyc-live-37": {
    "flow": "kyc-live",
    "name": "Rewards · Zero maintenance fee",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:103",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:104",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-37",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-38": {
    "flow": "kyc-live",
    "name": "Consent details",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:104",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:105",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-38",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-39": {
    "flow": "kyc-live",
    "name": "PAN details · mismatch toast",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:105",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:106",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-39",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-19"
@@ -3747,21 +3755,21 @@
   "kyc-live-40": {
    "flow": "kyc-live",
    "name": "E-sign · Digio",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:106",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:107",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-40",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-41": {
    "flow": "kyc-live",
    "name": "Aadhaar verification · Digio",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:107",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:108",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-41",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-42": {
    "flow": "kyc-live",
    "name": "Digio · cancelled",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:108",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:109",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-42",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-41"
@@ -3769,7 +3777,7 @@
   "kyc-live-43": {
    "flow": "kyc-live",
    "name": "Digio · failed",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:109",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:110",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-43",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-41"
@@ -3777,28 +3785,28 @@
   "kyc-live-44": {
    "flow": "kyc-live",
    "name": "Processing KYC · congrats",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:110",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:111",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-44",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-45": {
    "flow": "kyc-live",
    "name": "Processing KYC",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:111",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:112",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-45",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-46": {
    "flow": "kyc-live",
    "name": "Express KYC · processing",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:112",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:113",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-46",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-47": {
    "flow": "kyc-live",
    "name": "Express KYC failed · PAN mismatch",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:113",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:114",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-47",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-46"
@@ -3806,7 +3814,7 @@
   "kyc-live-48": {
    "flow": "kyc-live",
    "name": "Express KYC failed · selfie",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:114",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:115",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-48",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-46"
@@ -3814,7 +3822,7 @@
   "kyc-live-49": {
    "flow": "kyc-live",
    "name": "PAN–Aadhaar not linked",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:115",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:116",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-49",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-29"
@@ -3822,7 +3830,7 @@
   "kyc-live-50": {
    "flow": "kyc-live",
    "name": "Wait screen",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:116",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:117",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-50",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-29"
@@ -3830,14 +3838,14 @@
   "kyc-live-51": {
    "flow": "kyc-live",
    "name": "KRA verification · on hold",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:117",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:118",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-51",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-52": {
    "flow": "kyc-live",
    "name": "Error screen",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:118",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:119",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-52",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-29"
@@ -3845,7 +3853,7 @@
   "kyc-live-53": {
    "flow": "kyc-live",
    "name": "Error screen · from the server",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:119",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:120",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-53",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-29"
@@ -3853,7 +3861,7 @@
   "kyc-live-54": {
    "flow": "kyc-live",
    "name": "Contact support",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:120",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:121",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-54",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-29"
@@ -3861,14 +3869,14 @@
   "kyc-live-55": {
    "flow": "kyc-live",
    "name": "Account status sheets",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:121",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:122",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-55",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
   },
   "kyc-live-56": {
    "flow": "kyc-live",
-   "name": "Exit sheet (Are you sure?)",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:122",
+   "name": "Exit sheet (Leave KYC for now?)",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:123",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-56",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-04"
@@ -3876,7 +3884,7 @@
   "kyc-live-57": {
    "flow": "kyc-live",
    "name": "Digio · permission denied",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:123",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:124",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-57",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-41"
@@ -3884,7 +3892,7 @@
   "kyc-live-58": {
    "flow": "kyc-live",
    "name": "Express KYC failed · PAN mismatch, no retry",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:124",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:125",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-58",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-46"
@@ -3892,7 +3900,7 @@
   "kyc-live-59": {
    "flow": "kyc-live",
    "name": "Express KYC failed · selfie, retry",
-   "defined": "src/flows/kyc-live/flow.identity.tsx:125",
+   "defined": "src/flows/kyc-live/flow.identity.tsx:126",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-59",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
    "stateOf": "kyc-live-46"
@@ -4692,6 +4700,14 @@
    "defined": "src/flows/kyc-live/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-183",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md"
+  },
+  "kyc-live-211": {
+   "flow": "kyc-live",
+   "name": "V2 · PAN · entering manually",
+   "defined": "src/flows/kyc-live/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/kyc-live-211",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/kyc-live.md",
+   "stateOf": "kyc-live-183"
   },
   "kyc-live-184": {
    "flow": "kyc-live",

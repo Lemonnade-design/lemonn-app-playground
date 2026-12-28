@@ -29229,7 +29229,7 @@ export function TextKeyboard({ onKey }: { onKey?: (key: string) => void }) {
   const [held, setHeld] = useState<string | null>(null)
   const release = () => setHeld(null)
   return (
-    <div className={styles.keyboard} role="group" aria-label="Keyboard" data-surface="secondary">
+    <div className={styles.keyboard} role="group" aria-label="Keyboard" data-surface="secondary" data-keyboard="">
       {ROWS.map((row, i) => (
         <div key={i} className={styles.row} data-row={i}>
           {row.map((k, j) => (

@@ -118,7 +118,16 @@ His video in every refined version is the shared `GuideClip` (it moves only whil
 - 17 Dec: Guide style · Anshul · Help in header: ✕ closes him; "Help ?" on the header opens Get video help / Contact support.
 - 18 Dec: Quick settings · "Restart from login" (every login-live and kyc-live screen): back to the welcome (login-live-01), the welcome from the top, the guide shown, playing and with sound on.
 - 28 Dec (the user): **He is never inside the UI.** On every V2 screen he stays in his floating guide, in whichever Guide style is picked, also over a sheet: the guide floats 12 above the sheet's top edge, above the scrim (Version 4's strip lies on the sheet), and says the sheet's line himself. Removed from the sheets: his line card (name mismatch, ₹1 check slow, finding help, agent ready, statement didn't come, e-sign prep) and his face as the sheet icon (finding help → loader, ticket → check, e-sign stopped → warning). The wait screens (206, 207) drop his face from the card; the floating guide says the line.
-- 28 Dec (the user): **when the PAN confirm sheet opens** — as prod (`kyc_basic_details_pan_page.dart` initState): every time the PAN page opens and the account holds a valid fetched PAN, it is prefilled and the sheet opens at once; no PAN, no sheet and an empty field. **Use This PAN** now saves right in the sheet (the button spins 1.4 s, the other button is off) and goes on — no separate PAN · submitting page. I'll enter manually, or a tap outside, clears the field (kyc-live-04). V2 gets it too: new screen **210 · PAN · confirm the fetched PAN** between the pitch (182) and the PAN page (183); he stays quiet under the sheet; Use → Fetching details (188), manual → 183 with an empty field (183–187 no longer prefilled).
+- 28 Dec (the user): **the exit sheet revamped** (every KYC page's back / ✕): an unfinished-task spot (warning tone) replaces the gift box; "Leave KYC for now?" / "Your progress is saved. Finish the last few steps to get zero account maintenance fee." (was "Are You Sure?" / "You are just few steps away to win zero account maintenance fee."); buttons stacked: Continue KYC (primary) over Finish later (secondary); with manual bank upload: Manual Upload over Continue KYC, Finish later as a text button. New copy, not in prod: needs a PM's OK.
+- 28 Dec (the user): with the keyboard up (the PAN field focused), the floating guide sits above the keyboard (the same distance above the dock as without it), never over the keys. Shared keyboards carry `data-keyboard` so a floating part can measure them.
+- 28 Dec (the user): **sheet motion**: every KYC sheet (LiveSheet / L3Sheet) rises from the bottom as its scrim fades in, and slides down as the scrim fades out when it closes (tap outside, a button), over a page that stays put. That covers KycPage sheets, the F&O pages' sheets and the V2 sheet screens laid over a page (preview: data-sheet-leaving / data-sheet-motion).
+- 28 Dec (the user): the Journey setting is a switch, **From the influencer** (off = the live app, on = the influencer guide), in the panel and the floating settings.
+- 28 Dec (the user): Confirm Details' Talk to Agent button sits 16 from the right and 16 above the dock (was over the dock's top edge).
+- 28 Dec (the user): **I'll enter manually** opens the PAN page with the field empty and focused (Typing) and the keyboard up: kyc-live-212, V2 211. The keyboard is drawn (shared TextKeyboard, OS chrome); the field uses `keypad` (inputmode none, read-only on touch screens), so the phone's own keyboard never opens when the prototype runs on a phone. Tapping the field brings the keyboard back; Enter submits a valid PAN.
+- 28 Dec (the user): the email onboarding page's Skip (and the 5 s ring before it) is on the left in the live journey too, as in the influencer guide: the base screens are the same in both journeys; the guide only adds the floating video and its few pages of its own.
+- 28 Dec (the user): **moving between KYC pages slides only the content**: the header (× and title) and the button dock stay put; the step card and the page body slide side by side: forward, the old content leaves to the left as the new comes in from the right; back, the reverse. Pages that aren't a KycPage (loading, Digio, video) still push whole. Preview: `data-push-content` marks the part that moves.
+- 28 Dec (the user): **a × instead of the back arrow wherever back leaves KYC**: every KYC page whose back opened the exit sheet (Basic Verification / PAN, Confirm Details and the rest: 14 of 16 pages) now shows a ×, which opens the same exit sheet. Pages whose back just steps back (edit personal details, add nominee) keep the arrow. L3 gap: the Actionbar has no close button, so `KycHeader close` swaps the arrow's mask for Material "close". Closing a sheet (tap outside, Continue KYC) slides it down over the same page; the page no longer slides.
+- 28 Dec (the user): **when the PAN confirm sheet opens** — as prod (`kyc_basic_details_pan_page.dart` initState): every time the PAN page opens and the account holds a valid fetched PAN, it is prefilled and the sheet opens at once; no PAN, no sheet and an empty field. **Use This PAN** now saves right in the sheet (the button spins 1.4 s, the other button is off) and goes on — no separate PAN · submitting page. I'll enter manually, or a tap outside, clears the field (kyc-live-04). V2 gets it too: new screen **210 · PAN · confirm the fetched PAN** between the pitch (182) and the PAN page (183); no guide while the sheet is up; Use → Fetching details (188), manual → 183 with an empty field (183–187 no longer prefilled).
 - 28 Dec (the user): **PAN confirm sheet (kyc-live-07) in L3**: the L3 bottom sheet with the large header (an ID-card spot, "Hi {NAME}! Please confirm your PAN", "We found it in the details linked to your mobile number"), the full PAN in a filled box (not masked as the Dart's `_maskPan` does), then Use This PAN (primary) over I'll enter manually (secondary). The sample name now fills {name} (it was empty, "Hi !").
 - 28 Dec (the user): **the lemon illustrations come from the dev code.** Fetching details (kyc-live-29, V2 188) plays the live Lottie `assets/lottie/LemonSearchEmotions.json`, converted to an animated SVG (`assets/lemon-searching.svg`, 2 s loop) by `scripts/lottie2svg.py` (no Lottie player in the prototype; Flutter uses the Lottie itself). Congrats (kyc-live-44, V2 205) shows the live image `assets/lemonn_processing_kyc_icon.png` from the asset CDN (`assets/lemon-cheering.png`). The hand-drawn stand-ins are gone.
 - 28 Dec (the user): **where a prefilled PAN comes from.** Prod fills the PAN from `bkUserDetails.pan` in the KYC details response: the details already saved against the user's mobile number (with the "Hi {name}! Please confirm your PAN" sheet). A line under the field now says so — a small green tick and "Auto-filled from details linked to your mobile number" — while the value is still the fetched one (gone once edited, or on an invalid PAN). On kyc-live-07 and the V2 PAN screens (183–187, the pitch under 182). Not in prod: a new line.
@@ -1191,6 +1200,23 @@ export function LiveCheckbox({ checked, borderColor, onChange, label }: { checke
 
 /* l3: the child is an L3 bottom sheet surface (L3Sheet), which draws the fill, top border, radius and shadow. */
 .l3 { padding: 0; border-top: 0; background: transparent; border-radius: 0; }
+
+/* Closing (SheetPresence): the sheet slides down off the screen and the scrim fades; the page under it stays. */
+@keyframes sheet-down { to { transform: translateY(100%); } }
+@keyframes scrim-out { to { opacity: 0; } }
+
+/* Opening: the sheet rises from the bottom (slowing down) and the scrim fades in, over the page that stays put. A sheet
+   that swaps for another one on the same page stays mounted, so only its content changes. */
+.sheet { animation: sheet-up var(--l3-motion-duration-long) var(--l3-motion-easing-decelerate) both; }
+.scrim { animation: scrim-in var(--l3-motion-duration-medium) ease-out both; }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes scrim-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sheet, .scrim { animation: none; } }
+
+/* Closing comes last so it wins over the opening animation. */
+:global([data-sheet-leaving]) .sheet { animation: sheet-down var(--l3-motion-duration-medium) var(--l3-motion-easing-accelerate, ease-in) forwards; }
+:global([data-sheet-leaving]) .scrim { animation: scrim-out var(--l3-motion-duration-medium) ease-in forwards; }
+@media (prefers-reduced-motion: reduce) { :global([data-sheet-leaving]) .sheet, :global([data-sheet-leaving]) .scrim { animation-duration: 1ms; } }
 ```
 
 ### `src/flows/kyc-live/components/LiveSheet.tsx`
@@ -1216,11 +1242,40 @@ export function LiveSheet({
   return (
     <LivePage className={styles.root} style={{ background: 'transparent' }}>
       <div className={styles.scrim} style={scrim !== undefined ? { background: `rgb(0 0 0 / ${scrim})` } : bare ? { background: 'rgb(0 0 0 / 0.54)' } : undefined} onClick={onDismiss} />
-      <div className={[styles.sheet, bare ? styles.bare : '', flush ? styles.flush : '', l3 ? styles.l3 : ''].filter(Boolean).join(' ')} style={{ ...(bare && !l3 ? { background } : {}), ...(radius !== undefined ? { borderRadius: `${radius}px ${radius}px 0 0` } : {}) }} data-surface data-live-sheet>
+      <div className={[styles.sheet, bare ? styles.bare : '', flush ? styles.flush : '', l3 ? styles.l3 : ''].filter(Boolean).join(' ')} style={{ ...(bare && !l3 ? { background } : {}), ...(radius !== undefined ? { borderRadius: `${radius}px ${radius}px 0 0` } : {}) }} data-surface data-live-sheet data-sheet-motion>
         <div className={[styles.content, bare || l3 ? styles.contentBare : ''].filter(Boolean).join(' ')}>{children}</div>
       </div>
     </LivePage>
   )
+}
+```
+
+### `src/flows/kyc-live/components/SheetPresence.tsx`
+
+```tsx
+// A sheet that closes slides down (and its scrim fades) over the same page, instead of vanishing (28 Dec, the user).
+// Keeps the last sheet on screen for the length of the exit, marked data-sheet-leaving; LiveSheet's CSS animates it.
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+
+/** = --l3-motion-duration-medium (the exit's length in LiveSheet.module.css). */
+const EXIT_MS = 250
+
+export function SheetPresence({ children }: { children: ReactNode }) {
+  const last = useRef<ReactNode>(null)
+  const [leaving, setLeaving] = useState<ReactNode>(null)
+  const open = children != null && children !== false
+  useEffect(() => {
+    if (open) { last.current = children; setLeaving(null); return }
+    if (last.current == null) return
+    setLeaving(last.current)
+    last.current = null
+    const id = window.setTimeout(() => setLeaving(null), EXIT_MS)
+    return () => window.clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, children])
+  if (open) return <>{children}</>
+  if (leaving == null) return null
+  return <div data-sheet-leaving="" style={{ display: 'contents' }} inert>{leaving}</div>
 }
 ```
 
@@ -2166,31 +2221,34 @@ export function DisplayErrorSheet({
 ### `src/flows/kyc-live/components/kit/ExitSheet.tsx`
 
 ```tsx
-// Copies lib/features/kyc/presentation/widgets/bottomsheets/kyc_back_confirmation_bottomsheet.dart (the "Are You Sure?"
-// sheet KycUtils.kycBackPressHandler opens on back / hardware back of every KYC page). In L3 since 28 Dec (the user: "update
-// to L3 but keep the layout"): the L3 bottom sheet with the large header (the gift, heading, line) and the same buttons.
+// Copies lib/features/kyc/presentation/widgets/bottomsheets/kyc_back_confirmation_bottomsheet.dart (the sheet
+// KycUtils.kycBackPressHandler opens on back / ✕ / hardware back of every KYC page), revamped in L3 (28 Dec, the user):
+// the L3 bottom sheet with the large header — an unfinished-task spot (was a gift box: the sheet is about leaving, not a
+// reward), "Leave KYC for now?" and a line that keeps prod's promise (zero account maintenance fee) — and the buttons
+// stacked, the way back in first.
+import type { CSSProperties } from 'react'
 import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
 import { Stack } from '@l3/components/Stack'
+import { msPendingActions } from '@l3/icons/material'
 import { L3Sheet } from '../L3Sheet'
 import { t } from '../../copy'
+import sheets from './Sheets.module.css'
 
-/** ImageWidget `kyc_confirmation_light.png` (remote, 60 × 60): drawn as a stand-in (a gift in a circle). */
+/** The header's 64 spot: an unfinished task (prod: the remote `kyc_confirmation_light.png`, a gift). */
 export function RewardsImage() {
-  return (
-    <svg width="60" height="60" viewBox="0 0 60 60" role="img" aria-label={t('kit.exit.image')} style={{ display: 'block' }}>
-      <circle cx="30" cy="30" r="30" fill="var(--app-text-grey03)" />
-      <rect x="16" y="26" width="28" height="18" rx="3" fill="var(--app-green01)" />
-      <rect x="14" y="20" width="32" height="8" rx="2" fill="var(--app-blue)" />
-      <rect x="28" y="20" width="4" height="24" fill="var(--app-black1)" opacity="0.7" />
-      <path d="M30 20c-3-7-10-6-9-2 .7 2.600 5 2 9 2zM30 20c3-7 10-6 9-2-.7 2.600-5 2-9 2z" fill="none" stroke="var(--app-blue)" strokeWidth="2" />
-    </svg>
-  )
+  const spot: CSSProperties = {
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+    width: 'var(--l3-size-64)', height: 'var(--l3-size-64)', borderRadius: 'var(--l3-radius-full)',
+    background: 'var(--l3-surface-accent-warning-light)', color: 'var(--l3-content-accent-warning-default)',
+  }
+  return <span style={spot} role="img" aria-label={t('kit.exit.image')}><Icon icon={msPendingActions} size={24} className={sheets.spotIcon} /></span>
 }
 
 /**
- * Default: [Do It Later (secondary)] [Continue (primary)]. With `showManualBankUpload`: [Continue (secondary)]
- * [Manual Upload (primary)] and, if `showDoItLater`, a Do It Later tertiary text button below. `skipButton` adds
- * "Skip F&O" (tertiary). Buttons: radius 12 (SizeVariant.b6), 12 apart. Sits on a 0.54 black barrier.
+ * Stacked (vertical dock): Continue KYC (primary) over Finish later (secondary). With `showManualBankUpload`: Manual
+ * Upload (primary) over Continue KYC (secondary) and, if `showDoItLater`, Finish later as a tertiary button below.
+ * `skipButton` adds "Skip F&O" (tertiary).
  */
 export function ExitSheet({
   onContinue, onDoItLater, onManualUpload, onSkipFno, onDismiss,
@@ -2216,16 +2274,15 @@ export function ExitSheet({
       icon={<RewardsImage />}
       heading={t('kit.exit.title')}
       description={t('kit.exit.subtitle')}
-      direction="horizontal"
       buttons={showManualBankUpload ? (
         <>
-          <Button variant="secondary" size="lg" fullWidth onClick={onContinue}>{t('kit.exit.continue')}</Button>
           <Button variant="primary" size="lg" fullWidth onClick={onManualUpload}>{t('kit.exit.manualUpload')}</Button>
+          <Button variant="secondary" size="lg" fullWidth onClick={onContinue}>{t('kit.exit.continue')}</Button>
         </>
       ) : (
         <>
-          <Button variant="secondary" size="lg" fullWidth onClick={onDoItLater}>{t('kit.exit.doItLater')}</Button>
           <Button variant="primary" size="lg" fullWidth onClick={onContinue}>{t('kit.exit.continue')}</Button>
+          <Button variant="secondary" size="lg" fullWidth onClick={onDoItLater}>{t('kit.exit.doItLater')}</Button>
         </>
       )}
       utility={extras ? (
@@ -2325,6 +2382,7 @@ export function KycDock({ children, direction = 'vertical', label }: {
 import type { CSSProperties, ReactNode } from 'react'
 import { LiveText, liveColor, type LiveColor, type PaletteColor, type TextVariant } from '../Live'
 import styles from './KycFields.module.css'
+import { keypadFieldProps } from '../../../../shared/ui/Keyboard'
 
 type Colour = LiveColor | PaletteColor
 
@@ -2336,7 +2394,7 @@ type Colour = LiveColor | PaletteColor
 export function KycInputField({
   value, onChange, placeholder, label = '', errorText, isRequired = false, isDisabled = false, height = 60, fontSize = 16,
   suffix, backgroundColor, borderColor, textColor, placeholderColor, labelColor, inputMode, type = 'text', maxLength,
-  autoFocus, onFocus, onBlur, ariaLabel,
+  autoFocus, onFocus, onBlur, ariaLabel, keypad = false,
 }: {
   value: string
   onChange?: (value: string) => void
@@ -2367,7 +2425,10 @@ export function KycInputField({
   onFocus?: () => void
   onBlur?: () => void
   ariaLabel?: string
+  /** Typed with the drawn keyboard under the page (prototype): never opens the phone's own keyboard (keypadFieldProps). */
+  keypad?: boolean
 }) {
+  const pad = keypad ? keypadFieldProps() : null
   const bg = backgroundColor ? liveColor(backgroundColor) : 'var(--app-light-background)'
   const vars = {
     '--kif-bg': bg,
@@ -2394,11 +2455,11 @@ export function KycInputField({
         <input
           className={styles.input}
           type={type}
-          inputMode={inputMode}
+          inputMode={pad ? pad.inputMode : inputMode}
           value={value}
           maxLength={maxLength}
           placeholder={placeholder}
-          readOnly={isDisabled}
+          readOnly={isDisabled || !!pad?.readOnly}
           disabled={isDisabled}
           autoFocus={autoFocus}
           aria-label={ariaLabel ?? (label || placeholder)}
@@ -2497,18 +2558,29 @@ export function KycFooter({
 }
 ```
 
+### `src/flows/kyc-live/components/kit/KycHeader.module.css`
+
+```css
+/* close: the Actionbar's back arrow drawn as a × (L3 gap: the Actionbar has no close button). The wrapper adds no box. */
+.close { display: contents; }
+.close button[aria-label='Close'] > span { --mask-src: var(--kyc-close-icon) !important; }
+```
+
 ### `src/flows/kyc-live/components/kit/KycHeader.tsx`
 
 ```tsx
 // The live app's KycHeader (lib/features/kyc/presentation/widgets/kyc_header.dart on GenericHeader), now drawn as the
 // L3 Actionbar: back, the title (L2: Heading/14) and the optional right text ("Help", "Edit", "Save") as a Tertiary Small
 // button. Was a brand0532 card with a 32 bottom radius and a drop shadow, an 18px centred title.
+import type { CSSProperties } from 'react'
 import { Actionbar } from '@l3/components/Actionbar'
 import { Button } from '@l3/components/Button'
+import { msClose } from '@l3/icons/material'
+import styles from './KycHeader.module.css'
 import { t } from '../../copy'
 
 export function KycHeader({
-  title, onBack, showRightText = false, rightText, onRightTextClick, backLoading = false,
+  title, onBack, showRightText = false, rightText, onRightTextClick, backLoading = false, close = false,
 }: {
   /** KycHeader.title (empty → "Basic Verification"). */
   title?: string
@@ -2521,17 +2593,22 @@ export function KycHeader({
   onRightTextClick?: () => void
   /** GenericHeader.isBackButtonLoading: back taps are ignored (L3's back button has no loading state: an L3 gap). */
   backLoading?: boolean
+  /** A × in place of the back arrow: the page's way out, not a step back (Confirm Details, 28 Dec, the user). L3's
+   *  Actionbar has only the back arrow (an L3 gap), so the arrow's mask is swapped for Material "close" here. */
+  close?: boolean
 }) {
-  return (
+  const bar = (
     <Actionbar
       title={title || t('kit.header.title')}
-      backLabel={t('kit.header.back')}
+      backLabel={close ? t('kit.header.close') : t('kit.header.back')}
       onBack={() => { if (!backLoading) onBack?.() }}
       actions={showRightText ? (
         <Button size="sm" variant="tertiary" onClick={onRightTextClick}>{rightText ?? t('kit.header.help')}</Button>
       ) : undefined}
     />
   )
+  if (!close) return bar
+  return <div className={styles.close} style={{ '--kyc-close-icon': `url("${msClose}")` } as CSSProperties}>{bar}</div>
 }
 ```
 
@@ -2558,9 +2635,9 @@ export function KycHeader({
 }
 .body[data-flat] { border-radius: 0; }
 /* KycHeader + the step card under it: Padding(horizontal 16, vertical 4) */
-.headerProgress { flex: none; padding: 16px 16px 8px; } /* 16 under the header (all KYC bodies start 16 under the bar), 8 below, horizontal b8 = 16 */
+.headerProgress { flex: none; padding: 16px 16px 8px; background: var(--app-black1); } /* 16 under the header (all KYC bodies start 16 under the bar), 8 below, horizontal b8 = 16 */
 /* Expanded(Stack[child, 20-tall shade]) */
-.area { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.area { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--app-black1); } /* its own fill: it slides alone between KYC pages */
 /* Expanded(SingleChildScrollView(padding horizontal 16, Column crossAxisAlignment start)) */
 .scroll {
   flex: 1;
@@ -2601,6 +2678,7 @@ import { KycHeader } from './KycHeader'
 import { KycProgress } from './KycProgress'
 import { KycFooter } from './KycFooter'
 import { ExitSheet } from './ExitSheet'
+import { SheetPresence } from '../SheetPresence'
 import styles from './KycPage.module.css'
 
 type ProgressProps = ComponentProps<typeof KycProgress>
@@ -2615,13 +2693,16 @@ type ProgressProps = ComponentProps<typeof KycProgress>
  * top spacer; it puts its content in ONE root Stack and takes the spacing from that Stack's gap.
  */
 export function KycPage({
-  title, onBack, backLoading, showRightText, rightText, onHelp,
+  title, onBack, backLoading, showRightText, rightText, onHelp, closeButton,
   progress, progressIn = 'body', footer, footerAbove, toast, sheet, below, scroll = true,
   removeBottomGradient = false, removeBottomRadius = false,
   onDoItLater, exitSheet, children,
 }: {
   /** KycHeader title (empty → "Basic Verification"). */
   title?: string
+  /** The header shows a × instead of the back arrow. Default: a × whenever back leaves KYC (no `onBack`: it opens the
+   *  exit sheet), the arrow when back just steps back (28 Dec, the user). */
+  closeButton?: boolean
   /** Back tap. Omitted → the page opens the exit sheet (KycUtils.kycBackPressHandler); pass it for pages whose back just pops (`backButton: true`). */
   onBack?: () => void
   backLoading?: boolean
@@ -2663,15 +2744,17 @@ export function KycPage({
           <KycHeader
             title={title}
             backLoading={backLoading}
+            close={closeButton ?? !onBack}
             onBack={onBack ?? (() => setExitOpen(true))}
             showRightText={showRightText}
             rightText={rightText}
             onRightTextClick={onHelp}
           />
           {progress && progressIn === 'header' && (
-            <div className={styles.headerProgress}><KycProgress {...progress} /></div>
+            <div className={styles.headerProgress} data-push-content><KycProgress {...progress} /></div>
           )}
-          <div className={styles.area}>
+          {/* data-push-content: moving to another KYC page slides only this part; the header and dock stay (preview). */}
+          <div className={styles.area} data-push-content>
             {scroll ? (
               <div className={styles.scroll}>
                 {progress && progressIn === 'body' && (
@@ -2690,15 +2773,16 @@ export function KycPage({
         {below}
       </div>
       {toast && <LiveToast type={toast.type}>{toast.text}</LiveToast>}
-      {sheet}
-      {exitOpen && !sheet && (
-        <ExitSheet
-          {...exitSheet}
-          onContinue={() => setExitOpen(false)}
-          onDismiss={() => setExitOpen(false)}
-          onDoItLater={() => { setExitOpen(false); onDoItLater?.() }}
-        />
-      )}
+      <SheetPresence>
+        {sheet ?? (exitOpen ? (
+          <ExitSheet
+            {...exitSheet}
+            onContinue={() => setExitOpen(false)}
+            onDismiss={() => setExitOpen(false)}
+            onDoItLater={() => { setExitOpen(false); onDoItLater?.() }}
+          />
+        ) : null)}
+      </SheetPresence>
     </LivePage>
   )
 }
@@ -2933,6 +3017,9 @@ export function CircularProgressWithLabel({
   color: var(--appv2-text-tertiary);
 }
 .footerStrong { font-weight: 700; color: var(--appv2-text-primary); }
+
+/* The exit sheet's spot glyph at 32 (L3 Icon tops out at 24), as the other KYC sheets' spots. */
+.spotIcon { --icon-size: var(--l3-size-32) !important; }
 ```
 
 ### `src/flows/kyc-live/components/kit/appColorsV2.module.css`
@@ -3958,6 +4045,7 @@ export { KycPage } from './KycPage'
   "kit.header.title": "Basic Verification",
   "kit.header.help": "Help",
   "kit.header.back": "Back",
+  "kit.header.close": "Close",
   "kit.footer.submit": "Submit",
   "kit.dock.label": "KYC actions",
   "kit.progress.step": "Step {currentStep}/{totalSteps}",
@@ -3965,11 +4053,11 @@ export { KycPage } from './KycPage'
   "kit.progress.gift1": "Progress Gift 1",
   "kit.progress.gift2": "Progress Gift 2",
   "kit.progress.badge": "Progress Badge",
-  "kit.exit.image": "BackConfirm",
-  "kit.exit.title": "Are You Sure?",
-  "kit.exit.subtitle": "You are just few steps away to win zero account maintenance fee.",
-  "kit.exit.continue": "Continue",
-  "kit.exit.doItLater": "Do It Later",
+  "kit.exit.image": "Unfinished KYC",
+  "kit.exit.title": "Leave KYC for now?",
+  "kit.exit.subtitle": "Your progress is saved. Finish the last few steps to get zero account maintenance fee.",
+  "kit.exit.continue": "Continue KYC",
+  "kit.exit.doItLater": "Finish later",
   "kit.exit.manualUpload": "Manual Upload",
   "kit.exit.skipFno": "Skip F&O",
   "kit.error.close": "Close",
@@ -4759,7 +4847,8 @@ export const identityScreens: FlowScreen[] = [
   { id: 'kyc-live-04', section: 'basic', name: 'PAN', figma: '', note: 'Step 1/3. Upper case, letters and digits only, 10 characters. Submit turns on for five letters, four digits, one letter. Email already verified → saves the profile → Fetching details; not verified → the email page (here).', render: (go) => <Pan onSubmit={() => go('kyc-live-11')} onDoItLater={() => go(IDS.home)} /> },
   { id: 'kyc-live-05', stateOf: 'kyc-live-04', section: 'basic', name: 'PAN · typed', figma: '', render: (go) => <Pan initial={PAN} onSubmit={() => go('kyc-live-11')} onDoItLater={() => go(IDS.home)} /> },
   { id: 'kyc-live-06', stateOf: 'kyc-live-04', section: 'basic', name: 'PAN · invalid', figma: '', note: 'Ten characters that don’t match the pattern: “Invalid PAN format”, Submit off.', render: (go) => <Pan initial="ABCDE12345" onDoItLater={() => go(IDS.home)} /> },
-  { id: 'kyc-live-07', stateOf: 'kyc-live-04', section: 'basic', name: 'PAN · confirm sheet', figma: '', note: 'Every time the PAN page opens and the account already holds a valid PAN (bkUserDetails.pan): prefilled, with this sheet over it. Use This PAN saves it here (the button spins, no submitting page) and goes on; I’ll enter manually, or a tap outside, clears the field.', render: (go) => <Pan initial={PAN} fetched sheet={<PanConfirmSheet pan={PAN} name={sample.name} onUse={() => go('kyc-live-29')} onManual={() => go('kyc-live-04')} onClose={() => go('kyc-live-04')} />} /> },
+  { id: 'kyc-live-07', stateOf: 'kyc-live-04', section: 'basic', name: 'PAN · confirm sheet', figma: '', note: 'Every time the PAN page opens and the account already holds a valid PAN (bkUserDetails.pan): prefilled, with this sheet over it. Use This PAN saves it here (the button spins, no submitting page) and goes on; I’ll enter manually, or a tap outside, clears the field.', render: (go) => <Pan initial={PAN} fetched sheet={<PanConfirmSheet pan={PAN} name={sample.name} onUse={() => go('kyc-live-29')} onManual={() => go('kyc-live-212')} onClose={() => go('kyc-live-04')} />} /> },
+  { id: 'kyc-live-212', stateOf: 'kyc-live-04', section: 'basic', name: 'PAN · entering manually', figma: '', note: 'From the confirm sheet’s I’ll enter manually: the field is empty and focused (Typing), the keyboard up. The keyboard is drawn (OS chrome); the field never opens the phone’s own keyboard, so it holds together on a phone (28 Dec, the user).', render: (go) => <Pan typing onSubmit={() => go('kyc-live-11')} onDoItLater={() => go(IDS.home)} /> },
   { id: 'kyc-live-08', stateOf: 'kyc-live-05', section: 'basic', name: 'PAN · submitting', figma: '', note: 'Email already verified: the profile is being saved; moves on to Fetching details by itself.', render: (go) => <Pan initial={PAN} loading autoNext={() => go('kyc-live-29')} /> },
   { id: 'kyc-live-09', stateOf: 'kyc-live-05', section: 'basic', name: 'PAN · error sheet', figma: '', note: 'Save failed with a server error (duplicate PAN, PAN not matched, government check failed …): the server’s display error sheet when it has one.', render: (go) => <Pan initial={PAN} sheet={<SampleErrorSheet onClose={() => go('kyc-live-05')} onSupport={support} onResume={() => go('kyc-live-05')} />} /> },
   { id: 'kyc-live-10', stateOf: 'kyc-live-05', section: 'basic', name: 'PAN · error toast', figma: '', note: 'Saved but the status isn’t PASS, or no error sheet came back.', render: (go) => <Pan initial={PAN} toast={{ type: 'error', text: t('id.pan.submitFailed') }} onSubmit={() => go('kyc-live-11')} onDoItLater={() => go(IDS.home)} /> },
@@ -4808,7 +4897,7 @@ export const identityScreens: FlowScreen[] = [
   { id: 'kyc-live-53', stateOf: 'kyc-live-29', section: 'status', name: 'Error screen · from the server', figma: '', note: 'Task firebase_error_screen: the server sends the image, title and message.', render: (go) => <ErrorScreen server onButton={support} /> },
   { id: 'kyc-live-54', stateOf: 'kyc-live-29', section: 'status', name: 'Contact support', figma: '', note: 'Task review_customer_support: a title bar and two lines (the live copy mentions an authorized partner).', render: (go) => <ContactSupportPage onBack={() => go(IDS.home)} /> },
   { id: 'kyc-live-55', section: 'status', name: 'Account status sheets', figma: '', note: 'Prototype index of the Home KYC card’s states: NOT_STARTED, IN_PROGRESS, PROCESSING, REJECTED, ADDRESS_VERIFICATION_FAILED, FAILED, COMPLETED, plus the F&O / commodities variants. Each row opens that state’s sheet over this plain page; ON_HOLD opens the KRA page (account-51).', render: (go) => <StatusList onOnHold={() => go('kyc-live-51')} onTarget={(to) => statusTarget(go, to)} /> },
-  { id: 'kyc-live-56', stateOf: 'kyc-live-04', section: 'basic', name: 'Exit sheet (Are you sure?)', figma: '', note: 'Back on any KYC page: Continue stays, Do it later goes Home.', render: (go) => <Pan initial={PAN} sheet={<ExitSheet onContinue={() => go('kyc-live-05')} onDoItLater={() => go(IDS.home)} onDismiss={() => go('kyc-live-05')} />} /> },
+  { id: 'kyc-live-56', stateOf: 'kyc-live-04', section: 'basic', name: 'Exit sheet (Leave KYC for now?)', figma: '', note: 'Back (or ✕) on any KYC page: Continue KYC stays, Finish later goes Home.', render: (go) => <Pan initial={PAN} sheet={<ExitSheet onContinue={() => go('kyc-live-05')} onDoItLater={() => go(IDS.home)} onDismiss={() => go('kyc-live-05')} />} /> },
   { id: 'kyc-live-57', stateOf: 'kyc-live-41', section: 'esign', name: 'Digio · permission denied', figma: '', note: 'Third party — Digio: the app can\'t draw over this page (no guide bubble, no overlay). Result 1008: camera, microphone or location refused. Permanently denied opens the app settings.', render: (go) => <DigioHandoff flow="esign" toast={{ type: 'error', text: t('id.digio.permission') }} /> },
   { id: 'kyc-live-58', stateOf: 'kyc-live-46', section: 'esign', name: 'Express KYC failed · PAN mismatch, no retry', figma: '', render: (go) => <ExpressFailed reason="pan" retries={false} onSupport={support} onClose={() => go(IDS.home)} /> },
   { id: 'kyc-live-59', stateOf: 'kyc-live-46', section: 'esign', name: 'Express KYC failed · selfie, retry', figma: '', render: (go) => <ExpressFailed reason="selfie" retries onRetry={() => go('kyc-live-41')} onClose={() => go(IDS.home)} /> },
@@ -4878,9 +4967,9 @@ function StuckAdvance({ next, ms }: { next: string; ms: number }) {
 }
 
 /** The PAN page, as Pan does: 15 s without a submit and he offers help (V2 · PAN · stuck). */
-const panPage = (go: Go, opts: { say?: ReactNode; actions?: ReactNode; sayMs?: number; stuckAt?: number; sheet?: ReactNode; hidden?: boolean; onTap?: () => void; initial?: string }) => (
+const panPage = (go: Go, opts: { say?: ReactNode; actions?: ReactNode; sayMs?: number; stuckAt?: number; sheet?: ReactNode; hidden?: boolean; onTap?: () => void; initial?: string; typing?: boolean }) => (
   <GuideOverlay say={opts.say} actions={opts.actions} sayMs={opts.sayMs} hidden={opts.hidden} onTap={opts.onTap ?? (() => go(v(185)))}>
-    <Pan initial={opts.initial ?? ''} fetched stepText={stepText(1)} sheet={opts.sheet} onSubmit={() => go(v(188))} onDoItLater={() => go(IDS.home)} />
+    <Pan initial={opts.initial ?? ''} typing={opts.typing} fetched stepText={stepText(1)} sheet={opts.sheet} onSubmit={() => go(v(188))} onDoItLater={() => go(IDS.home)} />
     {opts.stuckAt && <StuckAdvance next={v(184)} ms={opts.stuckAt} />}
   </GuideOverlay>
 )
@@ -4901,8 +4990,9 @@ export const v2Screens: FlowScreen[] = [
   ) }),
   screen({ n: 181, section: 'guideKyc', group: 'v2-email', name: 'V2 · Google · Sign in to lemonn', stateOf: v(180), note: 'Third party — Google: the app can\'t draw over this page (no guide bubble, no overlay). The same page as kyc-live-151; Continue goes on to his pitch instead of the live 3-2-1.', render: (go) => <GoogleConsent onCancel={() => go(v(180))} onContinue={() => go(v(182))} /> }),
   screen({ n: 182, section: 'guideKyc', name: 'V2 · Pitch · KYC starts in 3, 2, 1', note: '1.3 (WOW). Plays over the live app’s own 3-2-1 moment (kyc-live-150): his video full screen (a still photo stands in), “Invited by Rohit · SEBI RA”, then “KYC starts in 3, 2, 1”; on “1” the video shrinks into the corner bubble while the PAN page is already under it. One motion, no cut; the video turns into the guide. The live prefilled-PAN sheet (07) is skipped: the bubble can’t sit on a sheet.', render: (go) => <PitchScreen go={go} /> }),
-  screen({ n: 210, section: 'guideKyc', group: 'v2-pan', enter: 'fade', name: 'V2 · PAN · confirm the fetched PAN', note: 'As the live app (kyc-live-07): every time the PAN page opens with a valid fetched PAN (bkUserDetails.pan, the details linked to the mobile number), it is prefilled and the L3 confirm sheet opens at once; he stays quiet under it. Use This PAN saves it here (the button spins) and goes on to Fetching details; I’ll enter manually, or a tap outside, clears the field (next screen). No PAN fetched: straight to the next screen. (28 Dec, the user.)', render: (go) => panPage(go, { initial: PAN, sheet: <PanConfirmSheet pan={PAN} name={sample.name} onUse={() => go(v(188))} onManual={() => go(v(183))} onClose={() => go(v(183))} /> }) }),
+  screen({ n: 210, section: 'guideKyc', group: 'v2-pan', enter: 'fade', name: 'V2 · PAN · confirm the fetched PAN', note: 'As the live app (kyc-live-07): every time the PAN page opens with a valid fetched PAN (bkUserDetails.pan, the details linked to the mobile number), it is prefilled and the L3 confirm sheet opens at once; no guide while the sheet is up (28 Dec, the user). Use This PAN saves it here (the button spins) and goes on to Fetching details; I’ll enter manually, or a tap outside, clears the field (next screen). No PAN fetched: straight to the next screen. (28 Dec, the user.)', render: (go) => panPage(go, { initial: PAN, hidden: true, sheet: <PanConfirmSheet pan={PAN} name={sample.name} onUse={() => go(v(188))} onManual={() => go(v(211))} onClose={() => go(v(183))} /> }) }),
   screen({ n: 183, section: 'guideKyc', group: 'v2-pan', name: 'V2 · PAN', note: '2.2. His line, then how to fill it in (Five letters, four numbers, one letter; then Submit — 21 Dec), then quiet (the card goes away, the bubble stays). The step card reads “Step 1/3 to your first trade with Rohit”. The field is empty: no PAN was fetched, or I’ll enter manually on the confirm sheet (210). After 15 s without a submit he offers help (next screen). Tap the bubble: the help flow.', render: (go) => panPage(go, { say: <SaySeq keys={['v2.say.pan', 'v2.say.panHow']} />, sayMs: 16000, stuckAt: 20000 }) }),
+  screen({ n: 211, section: 'guideKyc', group: 'v2-pan', stateOf: v(183), name: 'V2 · PAN · entering manually', note: 'From the confirm sheet’s I’ll enter manually: the field empty and focused, the keyboard up (drawn; the phone’s own never opens). The guide stays out of the way while typing (28 Dec, the user).', render: (go) => panPage(go, { typing: true, hidden: true }) }),
   screen({ n: 184, section: 'guideHelp', group: 'v2-pan', stateOf: v(183), name: 'V2 · PAN · stuck', note: 'Nothing submitted for 15 s (a placeholder until measured): he offers help. Get help starts the help flow with this step attached; I’m fine goes back.', render: (go) => panPage(go, {
     say: <Say k="v2.say.stuck" />,
     actions: <><LiveButton variant="primary" radius={12} paddingY={10} background="green01" textColor="black" onClick={() => go(v(185))}>{t('v2.say.getHelp')}</LiveButton><LiveButton variant="secondary" radius={12} paddingY={10} background="app:transparent" onClick={() => go(v(183))}>{t('v2.say.dismiss')}</LiveButton></>,
@@ -5071,6 +5161,8 @@ function InJourney({ journey, target, go, children }: { journey: 'live' | 'guide
   }, [interactive, picked, journey, target, go])
   return children
 }
+// Only a wrapper: the preview judges same page / sheet change on the screen inside it.
+InJourney.previewPassThrough = true
 const inJourney = (journey: 'live' | 'guide', to: (s: FlowScreen) => string) => (s: FlowScreen): FlowScreen => ({
   ...s,
   render: (go: Go) => <InJourney journey={journey} target={to(s)} go={go}>{s.render(go)}</InJourney>,
@@ -5098,7 +5190,9 @@ export const kycLive: Flow = {
     { id: 'restart', group: 'Prototype', label: 'Restart from login', picker: 'replay', values: [], default: '0', goTo: 'login-live-01', floatOn: ALL_IDS },
     {
       id: JOURNEY,
-      label: 'Journey',
+      // A switch (28 Dec, the user): off = the live app, on = the same screens with the influencer's guide.
+      label: 'From the influencer',
+      picker: 'toggle',
       values: [
         { value: 'live', label: 'Live' },
         { value: 'guide', label: 'Influencer guide' },
@@ -6836,6 +6930,7 @@ import { AppBar, V2 } from './parts'
 import { OmAccounts, OmApproved, OmSearching, OmVerify } from './Onemoney'
 import styles from './Fno.module.css'
 import aa from './AaLoading.module.css'
+import { SheetPresence } from '../../components/SheetPresence'
 
 /** Curves.easeInOutCubic. */
 const easeInOutCubic = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
@@ -6958,7 +7053,7 @@ export function AaSdk({
         {stage === 'accounts' && <OmAccounts onApprove={onApprove} onReject={onReject} />}
         {stage === 'approved' && <OmApproved />}
       </div>
-      {sheet}
+      <SheetPresence>{sheet}</SheetPresence>
     </LivePage>
   )
 }
@@ -7030,6 +7125,7 @@ import { D2Text, V2 } from './parts'
 import { D2FileCard } from '../../sheets/fno/D2Sheet'
 import { useEffect } from 'react'
 import styles from './Fno.module.css'
+import { SheetPresence } from '../../components/SheetPresence'
 
 /** Material arrow_back / close, 24, iconPrimary. */
 function Glyph({ d }: { d: string }) {
@@ -7084,7 +7180,7 @@ export function BrokerLogin({
           )}
         </div>
       </V2>
-      {sheet}
+      <SheetPresence>{sheet}</SheetPresence>
     </LivePage>
   )
 }
@@ -7123,7 +7219,7 @@ export function BrokerProgress({
           </div>
         </div>
       </V2>
-      {sheet}
+      <SheetPresence>{sheet}</SheetPresence>
     </LivePage>
   )
 }
@@ -7872,6 +7968,7 @@ import { t } from '../../copy'
 import { reviewData as sample, type ReviewData } from '../../data.fno'
 import { AppBar, GenericErrorPage } from './parts'
 import styles from './Fno.module.css'
+import { SheetPresence } from '../../components/SheetPresence'
 
 // ---- formatting (review_detail_page.dart _format…): the server's value → the l10n label ---------------------------------
 const OCCUPATIONS: Record<string, string> = { private_sector: 'fno.review.privateSector' }
@@ -8047,7 +8144,7 @@ export function ReviewPage({
           </div>
         )}
       </div>
-      {sheet}
+      <SheetPresence>{sheet}</SheetPresence>
       {exitOpen && !sheet && (
         <ExitSheet onContinue={() => setExitOpen(false)} onDismiss={() => setExitOpen(false)} onDoItLater={() => { setExitOpen(false); onDoItLater?.() }} />
       )}
@@ -10271,9 +10368,10 @@ export function OnboardingEmail({ onGoogle, onSkip, loading, skipShown }: { onGo
       {/* 15 Dec, the user: L3 surface/default behind it (not the shimmer grey), the content 16 from the sides. */}
       <div className={`${styles.stack} ${styles.surfaceDefault}`} data-status-surface>
         <Decorations />
-        {/* V2 (28 Dec, the user): Skip on the left, so the closed guide's face tab has the top right to itself, at the
-            same spot as on the pages with a header (shared/guide/GuidePlus: closedSpot, data-guide-row). */}
-        <button type="button" className={styles.skip} data-left={skipShown || undefined} data-ready={ready || undefined} aria-label={t('id.onboarding.skip')} onClick={ready ? onSkip : undefined}>
+        {/* Skip (and its 5 s ring) on the left in both journeys (28 Dec, the user): the base screen is the same with or
+            without the guide, and the closed guide's face tab keeps the top right (shared/guide/GuidePlus: closedSpot,
+            data-guide-row). */}
+        <button type="button" className={styles.skip} data-left data-ready={ready || undefined} aria-label={t('id.onboarding.skip')} onClick={ready ? onSkip : undefined}>
           {/* data-guide-row: this page has no header, so the closed video guide waits on Skip's row, at the right edge. */}
           <span className={styles.skipPill} data-guide-row="" style={{ opacity: ready ? 1 : 0 }}>
             <LiveText variant="labelMedium" weight={600} color="app:white" as="span">{t('id.onboarding.skip')}</LiveText>
@@ -10367,6 +10465,7 @@ import { t } from '../../copy'
 import { PAN_PATTERN, PROGRESS } from '../../data.identity'
 import { ScrollBody, StepCard } from './common'
 import { useLater } from './hooks'
+import { TextKeyboard } from '../../../../shared/ui/TextKeyboard'
 
 type Props = {
   initial?: string
@@ -10382,10 +10481,21 @@ type Props = {
   /** The PAN came prefilled from the account (prod: `bkUserDetails.pan`, the details saved against the user's mobile
    *  number): a line under the field says so while the value is still the fetched one (28 Dec, the user). */
   fetched?: boolean
+  /** Opened from "I'll enter manually": the field is focused (Typing state) with the keyboard up (28 Dec, the user). The
+   *  keyboard is drawn (OS chrome); the field never opens the phone's own, so the prototype holds together on a phone. */
+  typing?: boolean
 }
 
-export function Pan({ initial = '', loading, toast, sheet, onSubmit, autoNext, onDoItLater, stepText, fetched }: Props) {
+export function Pan({ initial = '', loading, toast, sheet, onSubmit, autoNext, onDoItLater, stepText, fetched, typing = false }: Props) {
   const [pan, setPan] = useState(initial)
+  // The keyboard is up while the field has focus (a tap on the field brings it back); its keys never take focus.
+  const [focused, setFocused] = useState(typing)
+  useEffect(() => setFocused(typing), [typing])
+  const onKey = (key: string) => {
+    if (key === 'Backspace') setPan((v) => v.slice(0, -1))
+    else if (key === 'Enter') { if (PAN_PATTERN.test(pan)) onSubmit?.(pan) }
+    else if (/^[A-Za-z0-9]$/.test(key)) setPan((v) => (v.length < 10 ? v + key.toUpperCase() : v))
+  }
   // The same page can switch screens in place (V2 210 → 183, I'll enter manually): a new initial value resets the field.
   useEffect(() => setPan(initial), [initial])
   useLater(autoNext, 1400)
@@ -10399,6 +10509,7 @@ export function Pan({ initial = '', loading, toast, sheet, onSubmit, autoNext, o
       toast={toast}
       sheet={sheet}
       onDoItLater={onDoItLater}
+      below={focused && !sheet ? <TextKeyboard onKey={onKey} /> : undefined}
     >
       <StepCard progress={PROGRESS.step1} title={t('id.title.basicVerification')} stepText={stepText} />
       <ScrollBody paddingTop="32">
@@ -10410,6 +10521,10 @@ export function Pan({ initial = '', loading, toast, sheet, onSubmit, autoNext, o
         errorText={showError ? t('id.pan.invalid') : null}
         ariaLabel={`${t('id.pan.enterYour')} ${t('id.pan.panNumber')}`}
         onChange={(v) => setPan(v.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
+        keypad
+        autoFocus={typing}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
       />
       {fetched && initial !== '' && pan === initial && !showError && (
         <div className={styles.source}>
@@ -11281,11 +11396,11 @@ export function ScrollBody({ children, paddingTop = '00' }: { children: ReactNod
 
 /**
  * "Talk to Agent" floating button (recording a015 / a016): a 50 white ring with a shadow around a 42 blue disc with a white
- * headset, 16 from the right, over the footer's edge; a black pill "Talk to Agent" (12, white) shows 10 above it once the page scrolls.
+ * headset, 16 from the right and 16 above the dock (28 Dec, the user: was over the dock's edge, 4 into it); a black pill "Talk to Agent" (12, white) shows 10 above it once the page scrolls.
  */
 export function TalkToAgent({ tip }: { tip?: boolean }) {
   return (
-    <div style={{ position: 'absolute', right: 16, bottom: -4, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 10, pointerEvents: 'none' }}>
+    <div style={{ position: 'absolute', right: 'var(--l3-spacing-16)', bottom: 'var(--l3-spacing-16)', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 10, pointerEvents: 'none' }}>
       {tip && (
         <div style={{ padding: '9px 12px', borderRadius: 8, background: 'var(--app-black01)', color: 'var(--app-white)', fontFamily: 'Manrope, sans-serif', fontSize: 12, fontWeight: 500, lineHeight: '14px' }}>{t('id.agent.tip')}</div>
       )}
@@ -14348,7 +14463,7 @@ function CloseButton({ onClick }: { onClick: () => void }) {
 }
 
 /** The height of a live sheet open on this page (LiveSheet marks it `data-live-sheet`), or 0: followed as it rises. */
-function useSheetHeight(probe: { current: HTMLElement | null }) {
+function useHeightOf(probe: { current: HTMLElement | null }, selector: string) {
   const [h, setH] = useState(0)
   useLayoutEffect(() => {
     const page = probe.current?.parentElement
@@ -14356,7 +14471,7 @@ function useSheetHeight(probe: { current: HTMLElement | null }) {
     let observed: HTMLElement | null = null
     const ro = new ResizeObserver(() => setH(observed?.offsetHeight ?? 0))
     const find = () => {
-      const sheet = page.querySelector<HTMLElement>('[data-live-sheet]')
+      const sheet = page.querySelector<HTMLElement>(selector)
       if (sheet === observed) return
       if (observed) ro.unobserve(observed)
       observed = sheet
@@ -14367,7 +14482,7 @@ function useSheetHeight(probe: { current: HTMLElement | null }) {
     const mo = new MutationObserver(find)
     mo.observe(page, { childList: true, subtree: true })
     return () => { ro.disconnect(); mo.disconnect() }
-  }, [probe])
+  }, [probe, selector])
   return h
 }
 
@@ -14409,8 +14524,11 @@ export function GuideOverlay({
   // Over a sheet (28 Dec, the user): he never moves into the sheet; his floating guide (whichever Guide style) stays on
   // top of it, 12 above the sheet's top edge, and says the sheet's line himself.
   const probe = useRef<HTMLSpanElement>(null)
-  const sheetH = useSheetHeight(probe)
-  const bottom = sheetH ? sheetH + 12 : pageBottom
+  const sheetH = useHeightOf(probe, '[data-live-sheet]')
+  // With the drawn keyboard up (a field being typed), the dock rides on top of it: he stays the same distance above the
+  // dock, i.e. above the keyboard, never over its keys (28 Dec, the user).
+  const keyboardH = useHeightOf(probe, '[data-keyboard]')
+  const bottom = sheetH ? sheetH + 12 : pageBottom + keyboardH
   const [spoken, setSpoken] = useState(false)
   useEffect(() => {
     if (!interactive || !sayMs) return
@@ -23563,6 +23681,161 @@ function groupDigits(value: string, currency: '₹' | '$') {
 }
 ```
 
+### `src/shared/ui/Keyboard.module.css`
+
+```css
+/* OS number keypad mock: 3 × 4 keys on a tray the colour of the button dock above it, so the two read as one
+   (24 Nov, the user's call); the keys take the grey. */
+.keyboard {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--app-space-key);
+  padding: var(--l3-spacing-12) var(--l3-spacing-12) var(--l3-spacing-24);
+  /* On a real phone, clear the home indicator (like the L3 button dock does). */
+  padding-bottom: calc(var(--l3-spacing-24) + env(safe-area-inset-bottom, var(--l3-spacing-00)));
+  /* The dock above sets --app-dock-surface when it isn't on surface-default (page docks are surface-default since 28 Nov; a sheet dock is surface-primary). */
+  background: var(--app-dock-surface, var(--l3-surface-default));
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--l3-spacing-04);
+  height: var(--app-size-key);
+  border: 0;
+  border-radius: var(--l3-radius-08);
+  background: var(--l3-surface-secondary);
+  color: var(--l3-content-primary);
+  font: var(--l3-text-description-18);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.key[data-kind='fn'] {
+  background: var(--l3-surface-tertiary);
+}
+
+
+.key:active {
+  transform: scale(var(--l3-motion-scale-press-default));
+}
+
+
+/* KeypadSlide: the wrapper's height is animated; the keypad stays pinned to its top and is clipped. */
+.slide { overflow: hidden; flex: none; }
+```
+
+### `src/shared/ui/Keyboard.tsx`
+
+```tsx
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { Icon } from '@l3/components/Icon'
+import { msBackspace } from '@l3/icons/material'
+import styles from './Keyboard.module.css'
+
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'Backspace']
+
+/**
+ * The phone's own number keypad (OS chrome, NOT part of the app or L3 — real apps get the system keyboard by setting
+ * the field's input type to number). Drawn so the phone / OTP / PIN screens read like the phone. In the prototype the
+ * keys type into the screen. `data-surface` tells the OS navigation bar below it to take the keypad's colour (the dock's).
+ */
+export function Keyboard({ onKey, decimal }: { onKey?: (key: string) => void; /** Show "." in the bottom-left key (amounts in $, fractional shares). */ decimal?: boolean }) {
+  const keys = decimal ? KEYS.map((k) => (k === '' ? '.' : k)) : KEYS
+  return (
+    <div className={styles.keyboard} role="group" aria-label="Number keypad" data-surface="default" data-keyboard="">
+      {keys.map((k) =>
+        k === '' ? <span key="blank" /> : (
+          <button key={k} type="button" className={styles.key} data-kind={k === 'Backspace' ? 'fn' : 'digit'} aria-label={k === 'Backspace' ? 'Delete' : k === '.' ? 'Decimal point' : undefined} onPointerDown={keepFocus} onClick={() => onKey?.(k)}>
+            {k === 'Backspace' ? <Icon icon={msBackspace} /> : k}
+          </button>
+        ),
+      )}
+    </div>
+  )
+}
+
+/** Like the OS keyboard, a key press doesn't take focus: the field being typed into keeps its Typing state. */
+const keepFocus = (e: PointerEvent) => e.preventDefault()
+
+/** Apply a keypad key to a digit string (max length). */
+export const typeKey = (value: string, key: string, max: number) =>
+  key === 'Backspace' ? value.slice(0, -1) : /^\d$/.test(key) && value.length < max ? value + key : value
+
+/**
+ * The drawn keypad IS the keyboard here, so the fields it types into must never open the phone's own keyboard:
+ * inputmode="none" (Android, desktop) and, on touch screens, read-only too (the only sure way on iPhone). They still
+ * take focus, so they show L3's Typing state. Real apps don't need this: the system keyboard is the keypad.
+ */
+export const keypadFieldProps = () => ({
+  inputMode: 'none' as const,
+  readOnly: typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches,
+})
+
+/**
+ * Prototype glue: the drawn keypad types into an L3 OtpInput, so focus follows the box being typed (the next empty
+ * one) — the Typing state moves along as it would with the phone's keyboard — and the boxes never open the phone's
+ * keyboard (keypadFieldProps). Put the ref on an element around the OtpInput.
+ */
+export function useKeypadFocus(value: string, length: number, enabled: boolean) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!enabled) return
+    const boxes = ref.current?.querySelectorAll('input')
+    const { inputMode, readOnly } = keypadFieldProps()
+    boxes?.forEach((box) => { box.inputMode = inputMode; box.readOnly = readOnly })
+    boxes?.[Math.min(value.length, length - 1)]?.focus({ preventScroll: true })
+  }, [value, length, enabled])
+  return ref
+}
+
+/**
+ * The keypad sliding in and out, like the phone's own keyboard: up from the bottom when `open` turns on (260 ms,
+ * ease-out), down to the bottom when it turns off (200 ms, ease-in), then gone. The wrapper's height runs between 0 and
+ * the keypad's with the keypad pinned to its top, so what sits above it (a dock, a sheet) moves with it. A reopen
+ * mid-close turns around from where it is; reduced motion skips the slide.
+ */
+export function KeypadSlide({ open, children }: { open: boolean; children: ReactNode }) {
+  const [mounted, setMounted] = useState(open)
+  const openRef = useRef(open)
+  openRef.current = open
+  const wrap = useRef<HTMLDivElement>(null)
+  const anim = useRef<Animation | null>(null)
+  const first = useRef(true)
+  if (open && !mounted) setMounted(true)
+  useLayoutEffect(() => {
+    if (first.current) { first.current = false; return }
+    const el = wrap.current
+    const midway = anim.current
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      midway?.cancel()
+      anim.current = null
+      if (!open) setMounted(false)
+      return
+    }
+    const from = open && !midway ? 0 : el.getBoundingClientRect().height
+    midway?.cancel()
+    const full = el.getBoundingClientRect().height
+    const run = el.animate(
+      [{ height: `${from}px` }, { height: `${open ? full : 0}px` }],
+      open
+        ? { duration: 260, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
+        : { duration: 200, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' },
+    )
+    anim.current = run
+    run.finished.then(() => {
+      if (anim.current !== run) return
+      anim.current = null
+      if (!openRef.current) setMounted(false)
+    }, () => {})
+  }, [open])
+  if (!mounted) return null
+  return <div ref={wrap} className={styles.slide} inert={!open}>{children}</div>
+}
+```
+
 ### `src/shared/ui/Reveal.module.css`
 
 ```css
@@ -23838,5 +24111,223 @@ export function StackedSheet({ open, onClose, header, children, footer, labelled
       {children}
     </BottomSheet>
   )
+}
+```
+
+### `src/shared/ui/TextKeyboard.module.css`
+
+```css
+/* OS text keyboard mock (Figma "L3: System keyboard", 260 tall at 360): 5 rows of 40 tall keys on a grey tray. */
+.keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--l3-spacing-08);
+  padding: var(--l3-spacing-12) var(--l3-spacing-06) var(--l3-spacing-16);
+  /* On a real phone, clear the home indicator (like the L3 button dock does). */
+  padding-bottom: calc(var(--l3-spacing-16) + env(safe-area-inset-bottom, var(--l3-spacing-00)));
+  background: var(--l3-surface-secondary);
+}
+
+.row {
+  display: flex;
+  gap: var(--l3-spacing-04);
+}
+
+/* The A–L row is inset by about half a key, like a phone keyboard. */
+.row[data-row='2'] {
+  padding-inline: var(--l3-spacing-16);
+}
+
+.key {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--l3-size-40);
+  padding: 0;
+  border: 0;
+  border-radius: var(--l3-radius-08);
+  background: var(--l3-surface-primary);
+  color: var(--l3-content-primary);
+  font: var(--l3-text-description-18);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.key[data-wide] {
+  flex-grow: 1.5;
+}
+
+.key[data-kind='space'] {
+  flex-grow: 5;
+  font: var(--l3-text-label-12);
+}
+
+.key[data-kind='fn'] {
+  background: var(--l3-surface-tertiary);
+  font: var(--l3-text-label-14);
+}
+
+/* The keyboard's action key (Search) — the phone's own accent, not an app colour. */
+.key[data-kind='go'] {
+  background: var(--l3-surface-accent-discover-default);
+  color: var(--l3-content-inverted);
+}
+
+.key :is(svg, span):not(.popup) {
+  width: var(--l3-icon-size-20);
+  height: var(--l3-icon-size-20);
+}
+
+/* Function keys (Shift, Delete, ?123, Space, Enter): pressed, they darken and give a little. */
+.key:not([data-kind='letter'])[data-held] {
+  background-image: linear-gradient(var(--l3-state-layer-dark-pressed), var(--l3-state-layer-dark-pressed));
+  transform: scale(var(--l3-motion-scale-press-default));
+}
+
+/*
+ * Letter keys: while held, a magnified bubble of the key pops up above it (Gboard / iPhone): the key's width plus a
+ * little, two keys tall, the character large near its top; it grows out of the key (120 ms). The key itself dims under
+ * it. Keys at a row's ends keep the bubble inside the keyboard's edge.
+ */
+.key {
+  position: relative;
+}
+
+.key[data-kind='letter'][data-held] {
+  background: var(--l3-surface-tertiary);
+}
+
+.popup {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+  width: calc(100% + var(--l3-spacing-12));
+  height: calc(var(--l3-size-40) * 2 + var(--l3-spacing-08));
+  padding-top: var(--l3-spacing-06);
+  border-radius: var(--l3-radius-12);
+  background: var(--l3-surface-primary);
+  box-shadow: var(--l3-shadow-elevation-high);
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-28);
+  pointer-events: none;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  animation: key-pop var(--l3-motion-duration-short) var(--l3-motion-easing-decelerate) both;
+}
+
+.key[data-edge='start'] .popup {
+  left: 0;
+  transform: none;
+  transform-origin: 0 100%;
+}
+
+.key[data-edge='end'] .popup {
+  right: 0;
+  left: auto;
+  transform: none;
+  transform-origin: 100% 100%;
+}
+
+@keyframes key-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .key:not([data-kind='letter'])[data-held] {
+    transform: none;
+  }
+
+  .popup {
+    animation: none;
+  }
+}
+```
+
+### `src/shared/ui/TextKeyboard.tsx`
+
+```tsx
+import { useState, type PointerEvent } from 'react'
+import { Icon } from '@l3/components/Icon'
+import { msArrowUpward, msBackspace, msKeyboardTab } from '@l3/icons/material'
+import styles from './TextKeyboard.module.css'
+
+type Key = { key: string; label?: string; kind?: 'letter' | 'fn' | 'space' | 'go'; wide?: boolean }
+
+const ROWS: Key[][] = [
+  '1234567890'.split('').map((k) => ({ key: k })),
+  'QWERTYUIOP'.split('').map((k) => ({ key: k })),
+  'ASDFGHJKL'.split('').map((k) => ({ key: k })),
+  [{ key: 'Shift', kind: 'fn', wide: true }, ...'ZXCVBNM'.split('').map((k) => ({ key: k })), { key: 'Backspace', kind: 'fn', wide: true }],
+  [{ key: '?123', kind: 'fn', wide: true }, { key: ',' }, { key: ' ', label: 'EN • LV', kind: 'space' }, { key: '.' }, { key: 'Enter', kind: 'go', wide: true }],
+]
+
+/**
+ * The phone's own text keyboard (OS chrome, NOT part of the app or L3 — Figma "L3: System keyboard", isNumeric =
+ * False). Drawn so search screens read like the phone; in the prototype the keys type into the screen. Real apps get the
+ * system keyboard by focusing the text field (search: `enterKeyHint="search"`). `data-surface` tells the OS navigation
+ * bar below it to take the keyboard's grey.
+ */
+export function TextKeyboard({ onKey }: { onKey?: (key: string) => void }) {
+  // The key being held: a letter / digit / punctuation key shows its pop-up (a magnified bubble above it, like Gboard and
+  // the iPhone keyboard) until the finger lifts; function keys just darken.
+  const [held, setHeld] = useState<string | null>(null)
+  const release = () => setHeld(null)
+  return (
+    <div className={styles.keyboard} role="group" aria-label="Keyboard" data-surface="secondary" data-keyboard="">
+      {ROWS.map((row, i) => (
+        <div key={i} className={styles.row} data-row={i}>
+          {row.map((k, j) => (
+            <button
+              key={k.key}
+              type="button"
+              className={styles.key}
+              data-kind={k.kind ?? 'letter'}
+              data-wide={k.wide || undefined}
+              data-held={held === k.key || undefined}
+              data-edge={j === 0 ? 'start' : j === row.length - 1 ? 'end' : undefined}
+              aria-label={label(k)}
+              onPointerDown={(e) => {
+                keepFocus(e)
+                setHeld(k.key)
+              }}
+              onPointerUp={release}
+              onPointerLeave={release}
+              onPointerCancel={release}
+              onClick={() => onKey?.(k.key)}
+            >
+              {k.key === 'Shift' ? <Icon icon={msArrowUpward} /> : k.key === 'Backspace' ? <Icon icon={msBackspace} /> : k.key === 'Enter' ? <Icon icon={msKeyboardTab} /> : (k.label ?? k.key)}
+              {(k.kind ?? 'letter') === 'letter' && held === k.key && (
+                <span className={styles.popup} aria-hidden="true">{k.label ?? k.key}</span>
+              )}
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+const label = (k: Key) =>
+  ({ Shift: 'Shift', Backspace: 'Delete', Enter: 'Search', ' ': 'Space', '?123': 'Numbers and symbols' } as Record<string, string>)[k.key]
+
+/** Like the OS keyboard, a key press doesn't take focus: the field being typed into keeps its Typing state. */
+const keepFocus = (e: PointerEvent) => e.preventDefault()
+
+/** Apply a keyboard key to a text value: letters, digits, space, comma, full stop and delete (Shift / ?123 do nothing here). */
+export const typeText = (value: string, key: string) => {
+  if (key === 'Backspace') return value.slice(0, -1)
+  if (key.length !== 1) return value
+  // Like a phone keyboard: the first letter is a capital, the rest lower case.
+  return value + (value === '' ? key.toUpperCase() : key.toLowerCase())
 }
 ```
