@@ -131,6 +131,7 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
 
 ### Changelog
 
+- 29 Dec (the user): **KYC summary agree tick**: the dock starts with only Next, which scrolls down to the agree tick; once it's in view the dock becomes Proceed to e-sign · Contact support. The agree line shows in full (tick on the left, text wrapping) instead of a cut-off list cell.
 - 29 Dec (the user): **Nominee in the journey** (240–249): the nominee card on Confirm details (the whole card is the tap target) opens the live Add nominee page, the listing, and back to Confirm with the nominee (243). Without one, Confirm runs the live checks: Enable F&O (244), No nominee (246, now lighter: the declaration as body, the three implications in a grey card in small type, the closing line as fine print, plus Add nominee as a secondary button), Risk disclosure (247), the skip OTP (245, 248, 249), then step 2. Before, Confirm with no nominee did nothing in the journey.
 - 29 Dec (the user): **Personal details card**: no chevron; a small full-width View all at the foot opens the rest (then Show less · Edit details).
 - 29 Dec (the user): **Bank options as cards**: Fetch via UPI ID and Enter bank details are each one card, the picked option's fields inside it (OptionCard).
@@ -560,7 +561,6 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.common.proceed": "Proceed",
   "bk.common.autoAdvance": "Moving on",
   "bk.common.linkManually": "Link bank account manually",
-
   "bk.bank.title": "Add bank details",
   "bk.bank.upiPanel": "Fetch via UPI ID",
   "bk.bank.faster": "Faster",
@@ -584,47 +584,39 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.bank.type.current": "Current",
   "bk.bank.noteLabel": "Note:",
   "bk.bank.note": "The bank account must belong to {name}.",
-
   "bk.confirmSheet.description": "We’ve found the below bank details for your account. You can proceed with the same for your Lemonn account or add a new one.",
   "bk.confirmSheet.list": "Bank details",
   "bk.confirmSheet.use": "Use this bank",
   "bk.confirmSheet.useIn": "Use this bank in {seconds} s",
   "bk.confirmSheet.other": "Select another bank",
-
   "bk.verifying.title": "Verifying bank account",
   "bk.verifying.v1": "We’re depositing ₹1 in your account to confirm bank details.",
   "bk.verifying.upi": "We’re fetching your bank details from your UPI ID.",
   "bk.verifying.v2": "We’re verifying your payment to confirm bank details.",
   "bk.verifying.slowTitle": "Taking longer than usual",
   "bk.verifying.slowMessage": "We’re still confirming your payment. You can keep waiting, or link your bank account manually instead.",
-
   "bk.error.mismatch.title": "Name mismatch found",
   "bk.error.mismatch.message": "The name on your bank account doesn’t match your registered KYC name.",
   "bk.error.duplicate.title": "Bank details already exist",
   "bk.error.duplicate.message": "The account might be associated with another user or a joint account, please try with a different account.",
   "bk.error.edit": "Edit bank details",
   "bk.error.subject": "Help with my bank details",
-
   "bk.linkUpi.title": "Link your bank account",
   "bk.linkUpi.description": "Use any UPI app to link your bank account securely.",
   "bk.linkUpi.send": "Send ₹1 and link account",
-
   "bk.pdv2.title": "Something went wrong",
   "bk.pdv2.message": "Link your bank account manually. Any debited amount will be refunded within 48 hours.",
   "bk.pdv2.fuzzyTitle": "Name mismatch found",
   "bk.pdv2.fuzzyMessage": "Verification has failed for your account linked to UPI.",
   "bk.pdv2.issues": "Facing any issues?",
-
   "bk.upiPage.bar": "Link your bank account",
   "bk.upiPage.title": "Pay ₹1 from UPI app to verify",
   "bk.upiPage.description": "We will verify and add your bank details using this. Don’t worry, this amount will be refunded to your source account within 48 hours.",
   "bk.upiPage.loading": "Finding UPI apps",
   "bk.upiPage.noApps": "No UPI apps found on your device",
   "bk.upiPage.manual": "Add bank account manually",
-
   "bk.loading.title": "Verifying payment status",
   "bk.loading.description": "We are verifying your payment of ₹{amount}. This might take up to {seconds} seconds.",
-
   "bk.pdError.default.title": "Something went wrong",
   "bk.pdError.default.message": "Please re-enter your details and try again. If your money is debited, it will be refunded within 48 hours.",
   "bk.pdError.default.cta": "Try again",
@@ -634,24 +626,20 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.pdError.duplicate.title": "Bank details already exist",
   "bk.pdError.duplicate.message": "Looks like you may have accidentally entered a bank account which does not belong to you.",
   "bk.pdError.duplicate.cta": "Enter bank details manually",
-
   "bk.confirm.bar": "Confirm bank details",
   "bk.confirm.title": "Confirm bank details",
   "bk.confirm.description": "You can now make deposits and withdrawals using this bank account.",
   "bk.confirm.ifsc": "IFSC code",
   "bk.confirm.upi": "UPI ID",
   "bk.toast.confirmFailed": "Bank confirmation failed, try again.",
-
   "bk.verified.title": "Bank verification done",
   "bk.verified.description": "Your bank account has been verified successfully.",
-
   "bk.aaFetch.title": "Bank verification is successful",
   "bk.aaFetch.steps": "Next steps",
   "bk.aaFetch.step1": "Bank verification is successful",
   "bk.aaFetch.step2": "Bank statement required",
   "bk.aaFetch.step2Description": "To activate your F&O, we require your bank statement",
   "bk.aaFetch.step3": "E-sign verification pending",
-
   "bk.declaration.title": "Nominee details",
   "bk.declaration.add": "Add nominee",
   "bk.declaration.continueWithout": "Continue without nominee",
@@ -667,13 +655,11 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.legacySkip.otp": "You can skip this flow now and add nominees later in the profile section.",
   "bk.legacySkip.cancel": "Cancel",
   "bk.legacySkip.skip": "Skip",
-
   "bk.relationship.mother": "Mother",
   "bk.relationship.father": "Father",
   "bk.relationship.daughter": "Daughter",
   "bk.relationship.son": "Son",
   "bk.relationship.spouse": "Spouse",
-
   "bk.nominee.title": "Add nominee",
   "bk.nominee.is": "Nominee is your",
   "bk.nominee.name": "Name",
@@ -705,10 +691,8 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.nominee.phoneInvalid": "Enter a valid 10-digit phone number",
   "bk.nominee.skip": "Skip",
   "bk.nominee.add": "Add",
-
   "bk.dob.title": "Date of birth",
   "bk.dob.label": "Nominee’s date of birth",
-
   "bk.list.viewTitle": "Nominee details",
   "bk.list.save": "Save",
   "bk.list.empty": "No nominee found",
@@ -717,7 +701,6 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.list.delete": "Remove {name}",
   "bk.list.withGuardian": "{relationship} · Guardian: {guardian} ({guardianRelationship})",
   "bk.list.viewNote": "In order to add or edit nominee, you need to contact support.",
-
   "bk.share.title": "% share for nominees",
   "bk.share.placeholder": "Enter percentage",
   "bk.share.invalid": "Please enter valid percentages between 0 and 100",
@@ -725,7 +708,6 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.share.max": "Max allocation is 100%",
   "bk.share.reduce": "Total share must be 100%. Please reduce share by {by}%",
   "bk.share.total": "Total percentage must equal 100%. Current total: {total}%",
-
   "bk.view.title": "Nominee details",
   "bk.view.description": "Please check the below nominee details",
   "bk.view.name": "Nominee’s name",
@@ -736,7 +718,6 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.view.guardianRelationship": "Guardian relationship",
   "bk.view.share": "Share %",
   "bk.view.add": "Add nominee",
-
   "bk.otp.title": "Verify skip nominee",
   "bk.otp.description": "Please enter the OTP sent to your mobile and email to proceed without a nominee.",
   "bk.otp.label": "Enter OTP",
@@ -746,28 +727,23 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.otp.sent": "OTP sent successfully!",
   "bk.otp.wrong": "Incorrect OTP. Please try again.",
   "bk.otp.verified": "OTP verified successfully!",
-
   "bk.fno.bar": "Activate F&O",
   "bk.fno.skip": "Skip",
-
   "bk.aa.title": "Please provide OTP consent to activate your F&O",
   "bk.aa.description": "We will fetch your bank statement through RBI registered account aggregator.",
   "bk.aa.progress": "Fetching your bank statement",
   "bk.aa.percent": "{percent}%",
   "bk.aa.cams": "Lemonn works with CAMSFinserv, an RBI registered account aggregator to securely fetch your data. You will be redirected to CAMSFinserv website to provide consent.",
-
   "bk.sdk.title": "Share your bank statement",
   "bk.sdk.description": "You are on CAMSFinserv’s account aggregator pages.",
   "bk.sdk.provider": "CAMSFinserv account aggregator",
   "bk.sdk.step1": "Enter the OTP sent to your mobile number",
   "bk.sdk.step2": "Choose your bank account",
   "bk.sdk.step3": "Approve sharing your statement with Lemonn",
-
   "bk.retry.title": "Oops! Unable to fetch data",
   "bk.retry.description": "Sorry for that, but you can always retry",
   "bk.retry.support": "Customer support",
   "bk.retry.subject": "Help with my F&O income proof",
-
   "bk.upload.title": "Upload income proof to activate F&O trading",
   "bk.upload.description": "Share one document that shows your income.",
   "bk.upload.label": "Upload income proof document",
@@ -784,18 +760,15 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.upload.doc.salary": "Salary slip",
   "bk.upload.doc.demat": "Demat statement",
   "bk.upload.doc.bank": "Bank statement with positive balance",
-
   "bk.uploadDone.title": "Document uploaded successfully",
   "bk.uploadDone.description": "We’ve received your bank statement.",
   "bk.uploadDone.cta": "Okay, got it",
-
   "bk.fallback.title": "Couldn’t get bank statement",
   "bk.fallback.description": "CAMS and Perfios couldn’t fetch your details. Choose another way to continue.",
   "bk.fallback.auto": "Fetch automatically from other broker",
   "bk.fallback.unsupported": "Don’t see your broker? Auto-fetch isn’t supported yet.",
   "bk.fallback.upload": "Upload it myself",
   "bk.fallback.uploadDescription": "ITR • Payslips • PDF",
-
   "bk.redirect.title": "Connect your {broker} account",
   "bk.redirect.description": "Sign in to {broker} to securely share your bank statement with Lemonn.",
   "bk.redirect.promise.one": "Lemonn reads only your income proof",
@@ -804,15 +777,12 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.redirect.promise.four": "You can stop at any time",
   "bk.redirect.open": "Open {broker}",
   "bk.redirect.leaves": "Opens the broker’s own sign-in page",
-
   "bk.broker.loginProvider": "{broker} sign-in",
   "bk.broker.step1": "Sign in to {broker}",
   "bk.broker.step2": "Lemonn opens your reports page",
   "bk.broker.step3": "Your statement is sent to Lemonn",
-
   "bk.fetching.title": "Fetching your income proof",
   "bk.fetching.description": "This will take only a minute",
-
   "bk.progress.getting": "Getting your statement",
   "bk.progress.submitting": "Submitting your statement",
   "bk.progress.wait": "This may take a few seconds",
@@ -820,7 +790,6 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.progress.fileNote": "Submitted as your F&O income proof",
   "bk.submitted.title": "Statement submitted",
   "bk.submitted.redirecting": "Redirecting in {seconds}",
-
   "bk.ready.title": "Fetching income proof",
   "bk.ready.description": "We will download your income proof from {broker} and upload to Lemonn post your consent.",
   "bk.ready.file": "Holdings statement",
@@ -831,13 +800,11 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.ready.consentThree": "I can withdraw this consent at any time",
   "bk.ready.more": "Read more",
   "bk.ready.less": "View less",
-
   "bk.fetchFailed.title": "Couldn’t get your statement from {broker}",
   "bk.fetchFailed.upload": "Upload manually",
   "bk.uploadFailed.title": "Couldn’t upload your statement",
   "bk.uploadFailed.message": "The statement is not readable. Please try again.",
   "bk.uploadFailed.leave": "Leave",
-
   "bk.emailFound.title": "We have found your income proof",
   "bk.emailFound.description": "{broker} will send income proof to your registered email address",
   "bk.emailForward.title": "Forward the email to Lemonn",
@@ -851,11 +818,9 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.emailConfirm.description": "Please confirm that you forwarded the bank statement email from {broker} to: {address}",
   "bk.emailConfirm.yes": "Yes, I forwarded it",
   "bk.emailConfirm.later": "I’ll do it later",
-
   "bk.noProof.title": "No income proof detected!",
   "bk.noProof.description": "We will reach out to you to help you with income proof verification",
   "bk.noProof.cta": "Redirecting back to Lemonn in {seconds}",
-
   "bk.rdd.activate": "Activate F&O",
   "bk.rdd.understood": "Understood",
   "bk.rdd.consentTitle": "Activate F&O",
@@ -866,7 +831,6 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.rdd.consent.both": "Choose what to activate",
   "bk.rdd.consent.commodity": "Are you sure that you wish to activate commodities? Please provide consent for the same.",
   "bk.rdd.consent.fno": "Are you sure that you wish to activate your F&O? Please provide consent for the same.",
-
   "bk.segment.both.title": "Trade beyond stocks",
   "bk.segment.both.subtitle": "Trade Nifty, Sensex, Gold, Silver & more, all from Lemonn app.",
   "bk.segment.commodity.title": "New markets. More opportunities.",
@@ -883,7 +847,6 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.segment.mcx": "Commodity",
   "bk.segmentName.fno": "F&O",
   "bk.segmentName.mcx": "Commodities",
-
   "bk.enable.title": "Trade without maintenance fee",
   "bk.enable.description": "Activate F&O to get free maintenance for lifetime!",
   "bk.ddpi.title": "Sell quicker with DDPI",
@@ -899,7 +862,6 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.risk.source": "Find the source",
   "bk.risk.here": "here",
   "bk.risk.accept": "I understand",
-
   "bk.review.title": "KYC summary",
   "bk.review.pan": "PAN",
   "bk.review.panName": "Name on PAN",
@@ -932,7 +894,6 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.review.refresh": "Refresh",
   "bk.review.failed": "Failed to submit KYC details, try again.",
   "bk.review.subject": "My KYC details are not correct",
-
   "bk.fnoDone.cams.title": "Fetch still in progress",
   "bk.fnoDone.cams.description": "We will notify you once complete",
   "bk.fnoDone.done": "Done",
@@ -941,7 +902,8 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.fnoDone.note": "Note: We will reach out in case of any failure",
   "bk.fnoDone.line.processing": "We’ll let you know once {segment} is activated.",
   "bk.fnoDone.line.proofReceived": "We’ve received your income proof for {segment}.",
-  "bk.fnoDone.line.failed": "We couldn’t activate {segment}. You can try again."
+  "bk.fnoDone.line.failed": "We couldn’t activate {segment}. You can try again.",
+  "bk.review.next": "Next"
 }
 ```
 
@@ -3776,7 +3738,7 @@ export function SkipNomineeOtp({ state = 'sending', next, onBack, onVerified, on
 ### `src/flows/account/screens/bank/Review.tsx`
 
 ```tsx
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@l3/components/Button'
 import { Card } from '@l3/components/Card'
 import { Checkbox } from '@l3/components/Checkbox'
@@ -3793,7 +3755,7 @@ import { KycPage } from '../../components/KycPage'
 import { Toast } from '../../components/Toast'
 import { t } from '../../copy'
 import { reviewSample as r } from '../../data.bank'
-import { ChoiceRow } from './parts'
+import acct from '../../components/Account.module.css'
 import styles from './Bank.module.css'
 
 type Props = {
@@ -3827,6 +3789,17 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
  */
 export function ReviewDetails({ state = 'ready', agreed = false, onBack, onProceed, onRefresh, sheet }: Props) {
   const [agree, setAgree] = useState(agreed)
+  // 29 Dec (the user: the agree tick sat below the fold, so people never saw it): until the tick has been seen the dock
+  // has only Next, which scrolls down to it (after the dock grows, so the tick ends up in view); once it's on screen the dock becomes Proceed to e-sign · Contact support.
+  const agreeRef = useRef<HTMLDivElement>(null)
+  const [reached, setReached] = useState(agreed)
+  useEffect(() => {
+    const el = agreeRef.current
+    if (!el || reached) return
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setReached(true) }, { threshold: 0.9 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [reached, state])
   if (state === 'loading' || state === 'error') {
     return (
       <Screen top={<Actionbar title={t('bk.review.title')} onBack={onBack} />}>
@@ -3844,9 +3817,11 @@ export function ReviewDetails({ state = 'ready', agreed = false, onBack, onProce
       title={t('bk.review.title')}
       onBack={onBack}
       toast={state === 'failed' ? <Toast kind="error" text={t('bk.review.failed')} /> : undefined}
-      ctas={[
+      ctas={reached ? [
         { label: t('bk.review.proceed'), disabled: !agree, onClick: onProceed },
         { label: t('common.contactSupport'), variant: 'secondary', onClick: () => emailSupport(t('bk.review.subject')) },
+      ] : [
+        { label: t('bk.review.next'), onClick: () => { setReached(true); setTimeout(() => agreeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), 60) } },
       ]}
     >
       <Section paddingBlock="24" paddingInline="16" gap="16">
@@ -3880,7 +3855,17 @@ export function ReviewDetails({ state = 'ready', agreed = false, onBack, onProce
         <Block title={t('bk.review.declarations')}>
           {r.declarations.map((d) => <KeyValueRow key={d.id} label={t(`bk.review.decl.${d.id}`)} value={d.value} />)}
         </Block>
-        <ChoiceRow label={t('bk.review.agree')} control={<Checkbox aria-label={t('bk.review.agree')} checked={agree} onChange={(e) => setAgree(e.target.checked)} />} />
+        {/* The whole line shows (a list cell cut it short): tick on the left, the text wrapping beside it. */}
+        <div ref={agreeRef}>
+          <Card>
+            <label className={acct.checkRow}>
+              <Stack direction="horizontal" gap="12" align="start">
+                <Checkbox checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+                <span className={acct.body}>{t('bk.review.agree')}</span>
+              </Stack>
+            </label>
+          </Card>
+        </div>
       </Section>
     </KycPage>
   )
