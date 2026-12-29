@@ -1,6 +1,6 @@
 # Flow: US Stocks (`us-stocks`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `ad9c4921` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `ad9c492` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 Activate US Stocks, add money to the USD wallet, buy and sell, withdraw (teammate import, under review).
 
@@ -932,7 +932,7 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 - 28 Dec: Holdings, every case the live app handles, in one Settings dropdown (Portfolio → Holdings case): product tags, TP/SL strip, Stocks / MTF filter, MTF long press and intro sheet, holdings notice, pledge banner, loading, error, maintenance, import portfolio (Lemonn / Overall and its states). US holdings empty state: Explore US Market opens Market on its US list; User status → US holdings empty.
 - 29 Dec: Wallet status bars: two or more (a deposit and a withdrawal both in progress, as in the live app) no longer stack above Deposit / Withdraw. They share one slot and slide left in turn every 4 s, looping, as rounded cards inside the 16 margins with the next one peeking in and a hairline above; a swipe moves them (`shared/ui/AerobarCarousel`, L3 gap: no carousel). New screen us-stocks-134. One bar alone shows as before.
 - 29 Dec: Stock page · Your Holdings follows US rules (prod's Indian card, asset_portfolio_section.dart, minus MTF / boosted / SIP / positions / which-holding-to-sell): stop loss only (no TP, no trailing), on whole shares only. No SL → "Protect your shares · Set stop loss ›" (fractional part: "Protect your 12 whole shares"); SL on → green strip ✓ "SL $147.58 (−6.00%)" · "Qty 8/12 ›"; under one whole share → "Stop loss isn't available on fractional shares", no button; shares in an open sell order → a line under the numbers. Settings → Stock page → Holding case (us-stocks-13 / 32). Full case list for developers: exports/us-asset-page-holdings-cases.md (jojo).
-- 29 Dec: Zing app (User status → App: Lemonn / Zing). Zing is a copy of the Lemonn app that opens some Lemonn parts as a web view. With Zing on, the wallet (both tabs) gets a slim 24 strip on top, on the pale brand colour, which the status bar above takes too: "Powered by" + the Lemonn logo at the text's scale, centred (`shared/ui/ZingWebViewBar`). The page below starts with rounded top corners (24, as L3 BottomSheet) with the strip's colour behind them, so it reads as laid over Zing; it's still a full page, not a sheet. The wallet itself is unchanged (back button, All Transactions, tabs), only pushed down. More Lemonn screens get the same strip as the user names them.
+- 29 Dec: Zing app (User status → App: Lemonn / Zing). Zing is a copy of the Lemonn app, end to end. With Zing on, every screen gets a slim strip under the status bar, drawn by the phone (`shared/ui/AppStatusbar`, passed to the preview's mockup in main.tsx), so no screen changes: "Powered by" + the Lemonn logo at the text's scale, centred, 24 + 4 tall; status bar and strip share one gradient (L3 surface primary → lemon 100, light in both themes). Every screen also gets 8 more space on top in its own colour, so its top bar isn't crammed. Rounded corners (24) are an A/B setting (App → Zing · rounded corners): Screen (default; the screen's top corners, lemon behind) or Strip (the strip's bottom corners, the screen's colour behind). The wallet's own strip from earlier the same day is gone.
 
 
 ## Source — this flow
@@ -52131,7 +52131,7 @@ import { Tabs } from '@l3/components/Tabs'
 import { Tag } from '@l3/components/Tag'
 import { Phone } from '../../components/Phone'
 import { useUsNav } from '../../nav'
-import { startAddBank, useBrokerageCredits, useInrJourney, useInrBalance, useInrWithdrawable, useKycPending, useLinkedBanks, useMtfFunded, useNewUser, usePledge, useZingApp } from '../../../../shared/userStatus'
+import { startAddBank, useBrokerageCredits, useInrJourney, useInrBalance, useInrWithdrawable, useKycPending, useLinkedBanks, useMtfFunded, useNewUser, usePledge } from '../../../../shared/userStatus'
 import { INR_BALANCE, INR_WITHDRAWABLE } from '../../../../shared/data/wallet'
 import { DepositClaimSheet } from '../../../../shared/ui/DepositClaimSheet'
 import { freeBrokerageFor, offerDefault, pickOfferAmount } from '../../../../shared/data/brokerageOffer'
@@ -52152,7 +52152,6 @@ import { chevronRightIcon } from './lib/icons'
 import { neighbour, useSwipeTabs } from './lib/swipeTabs'
 import { PendingBanner, type PendingBannerProps } from './PendingBanner'
 import { AerobarCarousel } from '../../../../shared/ui/AerobarCarousel'
-import { ZingWebViewBar } from '../../../../shared/ui/ZingWebViewBar'
 import styles from './WalletScreen.module.css'
 import { PageNoticeCard } from '../../../../shared/ui/AppMessages'
 import { useWalletNotice } from '../../../../shared/appMessages'
@@ -52321,12 +52320,7 @@ export function WalletScreen(props: WalletScreenProps) {
     if (figma && !backdrop) open(figma)
   }
 
-  // In the Zing app the wallet is Lemonn's, opened as a web view (29 Dec, the user): a slim "Powered by Lemonn" strip on
-  // top; the wallet itself stays as it is, just pushed down.
-  const zing = useZingApp()
   const header = (
-    <>
-    {zing && <ZingWebViewBar />}
     <Actionbar
       className={styles.actionbar}
       onBack={() => (backTo ? go(backTo) : back('5714:64982'))}
@@ -52360,7 +52354,6 @@ export function WalletScreen(props: WalletScreenProps) {
         </div>
       }
     />
-    </>
   )
 
   // No bank linked (User status → Bank accounts: None): money can't come in or go out yet. A bar above the dock asks to
@@ -84320,87 +84313,6 @@ export function UsBanner({ copy, onOpen, inset = true }: { copy: UsBannerCopy; o
 }
 ```
 
-### `src/shared/ui/ZingWebViewBar.module.css`
-
-```css
-/* Zing's strip over a Lemonn web view: 24 tall, pale brand colour, "Powered by" + the Lemonn logo centred. The page
-   under it starts with rounded top corners (as a full-height bottom sheet would, L3 BottomSheet's 24), the strip's colour
-   filling the corners behind them, so the Lemonn page reads as laid over Zing. It's still a full page, not a sheet. */
-.strip {
-  --strip-fill: var(--l3-surface-accent-brand-light);
-  --corner: var(--l3-radius-24);
-  position:relative;
-  z-index:1; /* the corners below paint over the page's top bar */
-  display:flex;
-  align-items:baseline;
-  justify-content:center;
-  gap:var(--l3-spacing-04);
-  height:var(--l3-size-24);
-  padding-top:var(--l3-spacing-04);
-  background:var(--strip-fill);
-  /* The OS status bar above takes the strip's colour too (29 Dec, the user), so lime runs from the top of the phone down
-     to the page's rounded corners. */
-  --status-fill: var(--strip-fill);
-}
-
-/* The two corners: the strip's colour outside a quarter circle, so the page below looks rounded. */
-.strip::before,
-.strip::after {
-  content:'';
-  position:absolute;
-  top:100%;
-  width:var(--corner);
-  height:var(--corner);
-  pointer-events:none;
-}
-
-.strip::before {
-  left:0;
-  background:radial-gradient(circle at 100% 100%, transparent calc(var(--corner) - 0.5px), var(--strip-fill) var(--corner));
-}
-
-.strip::after {
-  right:0;
-  background:radial-gradient(circle at 0 100%, transparent calc(var(--corner) - 0.5px), var(--strip-fill) var(--corner));
-}
-
-.text {
-  font:var(--l3-text-label-10);
-  color:var(--l3-content-secondary);
-}
-
-/* The logo at the text's scale (L3 BrandLogo stops at 24; 12 here so its letters sit with the 10 text): its bottom
-   edge is the wordmark's baseline, so it lines up with the text's baseline. */
-.strip .logo {
-  height:var(--l3-size-12);
-}
-```
-
-### `src/shared/ui/ZingWebViewBar.tsx`
-
-```tsx
-import { BrandLogo } from '@l3/components/BrandLogo'
-import styles from './ZingWebViewBar.module.css'
-
-/**
- * Zing app (App setting → Zing, 29 Dec, the user): Zing is a copy of the Lemonn app that opens some Lemonn parts (the
- * wallet first) as a web view. This slim strip on top says the page is Lemonn's: "Powered by" + the Lemonn logo, on a
- * pale brand colour, which the status bar above takes too. The page under it gets rounded top corners with the strip's colour behind
- * them, so it looks laid over Zing like a full-height bottom sheet (visual only: it's still a full page). Nothing else
- * changes: the page keeps its own top bar (back button, title, actions) and layout, only pushed down by the strip.
- *
- * Use it as the first thing in a screen's header, above the page's Actionbar: `{zing && <ZingWebViewBar />}`.
- */
-export function ZingWebViewBar() {
-  return (
-    <div className={styles.strip} data-status-fill>
-      <span className={styles.text}>Powered by</span>
-      <BrandLogo brand="lemonn" className={styles.logo} />
-    </div>
-  )
-}
-```
-
 ### `src/shared/ui/assets/app-update/playstore_dark.png`
 
 ```tsx
@@ -85199,15 +85111,25 @@ const STOCK_PAGE_SCREENS = ['stocks-32', 'stocks-33', 'stocks-34', 'stocks-50', 
 
 export const userStatusOptions: FlowOption[] = [
   {
-    // Which app the prototype plays as (29 Dec, the user): Zing is a new app, a copy of Lemonn end to end, that opens some
-    // Lemonn parts as a web view inside it. The wallet is one: in Zing it's the Lemonn wallet, with a slim "Powered by
-    // Lemonn" strip on top (shared/ui/ZingWebViewBar).
+    // Which app the prototype plays as (29 Dec, the user): Zing is a new app, a copy of Lemonn end to end. In Zing every
+    // screen has a slim "Powered by Lemonn" strip under the status bar (shared/ui/AppStatusbar, drawn by the phone).
     id: 'appBrand',
     group: 'App',
     label: 'App',
     values: [{ value: 'lemonn', label: 'Lemonn' }, { value: 'zing', label: 'Zing' }],
     default: 'lemonn',
-    floatOn: ['us-stocks-53', 'us-stocks-54', 'us-stocks-28', 'us-stocks-58', 'us-stocks-59', 'us-stocks-134'],
+    floatOn: ['stocks-01', 'fno-01', 'us-stocks-53', 'us-stocks-54'],
+  },
+  {
+    // A/B (29 Dec, the user): which part gets the rounded corners in Zing. Screen = the screen under the strip has
+    // rounded top corners with the strip's lemon behind them; Strip = the strip's bottom corners are rounded instead.
+    id: 'zingCorners',
+    group: 'App',
+    label: 'Zing · rounded corners',
+    showIf: { appBrand: ['zing'] },
+    values: [{ value: 'body', label: 'Screen' }, { value: 'strip', label: 'Strip' }],
+    default: 'body',
+    floatOn: ['stocks-01', 'fno-01', 'us-stocks-53', 'us-stocks-54'],
   },
   {
     // Where the Lemonn KYC is, under "Not active · KYC pending" (4 Dec, the user: every KYC case on the home). Prod's
@@ -85435,8 +85357,10 @@ export const userStatusOptions: FlowOption[] = [
 const option = (id: string) => userStatusOptions.find((o) => o.id === id)!
 const useStatus = (id: string) => useFlowOption(USER_STATUS, id, option(id).default)
 
-/** The prototype plays as the Zing app (App setting): Lemonn screens Zing opens as a web view say "Powered by Lemonn". */
+/** The prototype plays as the Zing app (App setting): every screen has the "Powered by Lemonn" strip on top. */
 export const useZingApp = () => useStatus('appBrand') === 'zing'
+/** Zing A/B: which part has the rounded corners, the screen under the strip ('body') or the strip ('strip'). */
+export const useZingCorners = () => useStatus('zingCorners') as 'body' | 'strip'
 
 /** The account state as a US Stocks step: "US Stocks coming soon" counts as not active. */
 const SOON_JOURNEY: Record<string, UsJourney> = { soon: 'activate', soonReview: 'review', soonActive: 'activated' }
