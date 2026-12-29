@@ -931,6 +931,7 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 - 18 Dec: Mutual Fund home (us-stocks-07): prod's "1 order in progress · Total ₹100 · View" card (OrderProgressSection), now a card ListCell under the shortcuts. View opens the MF order details sheet (prod's MfOrderDetailsBottomSheet) as an L3 BottomSheet: the fund logo (Avatar 48) beside its name (Heading 16, wraps), In progress (processing) and One time tags, Amount, and Order status as L3 Steps (Order created, Payment success, Units allocation pending = current). An OK button in the L3 dock closes it (prod has none while an order is in progress). The content uses the L3 sheet's own content slot (16 sides, 24 above the dock). Prod goes through MF Orders (Open / History) first; the prototype has no MF Orders page yet, so View opens the sheet directly. L3 wins on the pending step: L3 Steps' current dot replaces prod's orange one. Amount (and Reason) sit in an L3 card KeyValueList. A prototype setting, MF order state (floats on us-stocks-07), shows each state prod has: In progress; Completed (all steps done); Failed (a Reason row, a red step, Contact support (email) beside OK); Failed · refunded (reversed: Reason, no Contact support); Withdrawal (the AMC's 2–3 working days note as an inline L3 note). Reasons and dates are sample data; prod's come from the server.
 - 28 Dec: Holdings, every case the live app handles, in one Settings dropdown (Portfolio → Holdings case): product tags, TP/SL strip, Stocks / MTF filter, MTF long press and intro sheet, holdings notice, pledge banner, loading, error, maintenance, import portfolio (Lemonn / Overall and its states). US holdings empty state: Explore US Market opens Market on its US list; User status → US holdings empty.
 - 29 Dec: Wallet status bars: two or more (a deposit and a withdrawal both in progress, as in the live app) no longer stack above Deposit / Withdraw. They share one slot and slide left in turn every 4 s, looping, as rounded cards inside the 16 margins with the next one peeking in and a hairline above; a swipe moves them (`shared/ui/AerobarCarousel`, L3 gap: no carousel). New screen us-stocks-134. One bar alone shows as before.
+- 29 Dec: Stock page · Your Holdings follows US rules (prod's Indian card, asset_portfolio_section.dart, minus MTF / boosted / SIP / positions / which-holding-to-sell): stop loss only (no TP, no trailing), on whole shares only. No SL → "Protect your shares · Set stop loss ›" (fractional part: "Protect your 12 whole shares"); SL on → green strip ✓ "SL $147.58 (−6.00%)" · "Qty 8/12 ›"; under one whole share → "Stop loss isn't available on fractional shares", no button; shares in an open sell order → a line under the numbers. Settings → Stock page → Holding case (us-stocks-13 / 32). Full case list for developers: exports/us-asset-page-holdings-cases.md (jojo).
 
 
 ## Source — this flow
@@ -23389,6 +23390,25 @@ export const usStocks: Flow = {
       default: 'yes',
       floatOn: HOLDINGS,
     },
+    // Stock page → Your Holdings, the US cases (29 Dec, the user: "according to US stocks"): stop loss only, whole shares
+    // only. Read by the stock page's HoldingsSection (User status → US holdings, NVDA).
+    {
+      id: 'usHoldingCase',
+      group: 'Stock page',
+      label: 'Holding case',
+      picker: 'dropdown',
+      values: [
+        { value: 'whole', label: '12 shares · no stop loss' },
+        { value: 'slAll', label: 'Stop loss on all 12' },
+        { value: 'slPart', label: 'Stop loss on 8 of 12' },
+        { value: 'fractional', label: 'Fractional only (0.4521)' },
+        { value: 'mixed', label: '12.4521 shares · no stop loss' },
+        { value: 'mixedSl', label: '12.4521 · stop loss on the 12' },
+        { value: 'pendingSell', label: '4 of 12 in a sell order' },
+      ],
+      default: 'whole',
+      floatOn: ['us-stocks-13', 'us-stocks-32'],
+    },
     // Wallet → status bars above Deposit / Withdraw (29 Dec, the user): one bar (edge to edge) or several (rounded cards
     // sliding in turn). Read by WalletDepositAndWithdrawalScreen.
     {
@@ -24824,6 +24844,48 @@ export const screens: UsScreenMap = {
   gap: var(--l3-spacing-04);
   font: var(--l3-text-heading-12);
   display: inline-flex;
+}
+
+/* US holding card (29 Dec): a stop loss on → the green strip (the Indian card's TP/SL strip, stop loss alone). */
+.slStrip {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  padding: var(--l3-spacing-08) var(--l3-spacing-12);
+  background: var(--l3-surface-accent-success-light);
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-primary);
+  text-align: left;
+  border: 0;
+  cursor: pointer;
+}
+.slText {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  min-width: 0;
+}
+.slCheck {
+  color: var(--l3-content-accent-success-default);
+}
+/* Under one whole share: why there's no stop loss, in place of the strip. */
+.slUnavailable {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-08);
+  margin: 0;
+  padding: var(--l3-spacing-08) var(--l3-spacing-12);
+  background: var(--l3-surface-secondary);
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-secondary);
+}
+/* Shares tied up in an open sell order, under the numbers. */
+.holdingNote {
+  margin: 0;
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-secondary);
 }
 
 /* FLAG: hand-made row button (L3 ListCell) */
@@ -27579,6 +27641,10 @@ import { Tag } from '@l3/components/Tag'
 import { asset } from '../../asset'
 import { NVDA_HOLDING, openStock, plateFor, stockFor, type UsStock } from '../../data'
 import { useUsNav } from '../../nav'
+import { useFlowOption } from '../../../../shared/prototype'
+import { setPadMarket } from '../../../../shared/padMarket'
+import { SELL_PAD_HOLDING } from './ids'
+import { msCheckCircleFill } from '@l3/icons/material'
 import { usQuote } from '../../../../shared/data/usStocks'
 import { Usd, formatUsd, useUsd } from '../../../../shared/money'
 import { setCurrentEtf } from '../etf/currentEtf'
@@ -27619,13 +27685,42 @@ export function stockDayStats(stock: UsStock): [string, ReactNode][] {
 /** The sample holding (data.ts), shared with Portfolio's Holdings. */
 const HOLDING = NVDA_HOLDING
 
+/**
+ * The cases the US holding card has (29 Dec, the user: "according to US stocks"; prod's Indian card is
+ * asset_portfolio_section.dart). US Stocks are cash delivery only, so the Indian card's MTF strip, boosted view, SIP tag,
+ * intraday positions and "Which holding to sell?" never show. Protection is a stop loss only (no take profit, no
+ * trailing), and only on whole shares: a fractional part can't carry one. Settings → Stock page → Holding case.
+ */
+type HoldingCase = 'whole' | 'slAll' | 'slPart' | 'fractional' | 'mixed' | 'mixedSl' | 'pendingSell'
+type UsHolding = { qty: number; avg: number; /** Shares a stop loss covers. */ sl?: number; /** Shares in an open sell order. */ selling?: number }
+const CASES: Record<HoldingCase, UsHolding> = {
+  whole: { ...HOLDING },
+  slAll: { ...HOLDING, sl: HOLDING.qty },
+  slPart: { ...HOLDING, sl: 8 },
+  fractional: { qty: 0.4521, avg: HOLDING.avg },
+  mixed: { qty: 12.4521, avg: HOLDING.avg },
+  mixedSl: { qty: 12.4521, avg: HOLDING.avg, sl: 12 },
+  pendingSell: { ...HOLDING, selling: 4 },
+}
+/** The stop loss's trigger in the sample: 6% under today's price. */
+const SL_BELOW = 0.06
+
+/** Shares as the US pad shows them: whole numbers bare, fractions to 4 places without trailing zeros. */
+const shares = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(4).replace(/0+$/, ''))
+
 /** "Total Returns" / "1D Returns" (the Select switches between them). */
 export function HoldingsSection({ stock, dayChange }: { stock: UsStock; dayChange: number }) {
+  const { go } = useUsNav()
   const [daily, setDaily] = useState(false)
-  const current = HOLDING.qty * stock.price
-  const invested = HOLDING.qty * HOLDING.avg
-  const returns = daily ? HOLDING.qty * dayChange : current - invested
+  const pick = useFlowOption('us-stocks', 'usHoldingCase', 'whole') as HoldingCase
+  const holding = CASES[pick] ?? CASES.whole
+  const current = holding.qty * stock.price
+  const invested = holding.qty * holding.avg
+  const returns = daily ? holding.qty * dayChange : current - invested
   const returnsPct = daily ? stock.change : (returns / invested) * 100
+  // A stop loss can only cover whole shares that aren't already in a sell order.
+  const protectable = Math.floor(holding.qty) - (holding.selling ?? 0)
+  const openPad = () => { setPadMarket('us'); go(SELL_PAD_HOLDING) }
   return (
     <section className={styles.section}>
       <SectionTitle
@@ -27640,8 +27735,8 @@ export function HoldingsSection({ stock, dayChange }: { stock: UsStock; dayChang
       <div className={styles.holdingsCard}>
         <div className={styles.holdingStats}>
           <div className={styles.statRow}>
-            <Stat label="Quantity" value={String(HOLDING.qty)} />
-            <Stat label="Avg. Price" value={<Usd value={HOLDING.avg} />} />
+            <Stat label="Quantity" value={shares(holding.qty)} />
+            <Stat label="Avg. Price" value={<Usd value={holding.avg} />} />
             <div className={styles.stat} data-end="">
               <span className={styles.statLabel}>{daily ? '1D Returns %' : 'Returns %'}</span>
               <PriceChange value={returnsPct} size="sm" />
@@ -27653,14 +27748,39 @@ export function HoldingsSection({ stock, dayChange }: { stock: UsStock; dayChang
             <Stat label="Invested" value={<Usd value={invested} />} />
             <Stat label={daily ? '1D Returns' : 'Returns'} value={<Usd value={returns} sign align="end" />} end up={returns >= 0} />
           </div>
+          {holding.selling ? (
+            <p className={styles.holdingNote}>
+              {holding.selling} of {shares(holding.qty)} shares are in an open sell order
+            </p>
+          ) : null}
         </div>
-        <button type="button" className={styles.protect}>
-          <span>Protect your order</span>
-          <span className={styles.protectAction}>
-            Set TP/SL
-            <Icon icon={chevronRightIcon} size={16} />
-          </span>
-        </button>
+        {holding.sl ? (
+          // Stop loss on: the green strip (as the Indian card's TP/SL strip, with the stop loss alone).
+          <button type="button" className={styles.slStrip} onClick={openPad} aria-label={`Stop loss on ${holding.sl} of ${shares(holding.qty)} shares, manage`}>
+            <span className={styles.slText}>
+              <Icon icon={msCheckCircleFill} size={20} className={styles.slCheck} />
+              <span>SL <Usd value={stock.price * (1 - SL_BELOW)} layout="inline" /> (−{(SL_BELOW * 100).toFixed(2)}%)</span>
+            </span>
+            <span className={styles.protectAction}>
+              Qty {holding.sl}/{shares(holding.qty)}
+              <Icon icon={chevronRightIcon} size={16} />
+            </span>
+          </button>
+        ) : protectable >= 1 ? (
+          <button type="button" className={styles.protect} onClick={openPad}>
+            <span>{Number.isInteger(holding.qty) ? 'Protect your shares' : `Protect your ${protectable} whole shares`}</span>
+            <span className={styles.protectAction}>
+              Set stop loss
+              <Icon icon={chevronRightIcon} size={16} />
+            </span>
+          </button>
+        ) : (
+          // Under one whole share: nothing a stop loss can cover, so say why instead of offering it.
+          <p className={styles.slUnavailable}>
+            <Icon icon={infoIcon} size={16} />
+            Stop loss isn&apos;t available on fractional shares
+          </p>
+        )}
       </div>
       <button type="button" className={styles.orderHistory}>
         <Icon icon={historyIcon} size={20} />
@@ -80095,7 +80215,7 @@ export function emailSupport(subject: string) {
 /* AerobarCarousel: status cards sharing one slot, sliding left in turn, the next one peeking in on the right.
    FLAG (L3 gap): no L3 carousel; hand-made track as KycStateCard's. Tokens only. */
 .carousel {
-  padding-top: var(--l3-spacing-16);
+  /* No space above: the page already ends 16 above what's below it (29 Dec, the user: it doubled up). */
 }
 
 .viewport {
