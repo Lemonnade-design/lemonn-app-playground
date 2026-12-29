@@ -1,6 +1,6 @@
 # Flow: Login · live app (`login-live`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f0` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `8d7688fa` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 
 
@@ -30722,6 +30722,11 @@ export function OtpSheet({
   text-align: center;
 }
 .button { padding: 0 16px; }
+
+/* Slides on its own to the next keypad page (data-push-content, preview): paints its own background. */
+.middle[data-push-content] {
+  background: var(--l3-surface-default);
+}
 ```
 
 ### `src/flows/login-live/screens/PhonePage.tsx`
@@ -30774,7 +30779,8 @@ export function PhonePage({
           </div>
         </div>
         {/* The heading and number sit in the middle of the space between Help and Verify Number (15 Dec, the user). */}
-        <div className={styles.middle}>
+        {/* data-push-content (29 Dec, transition audit): on to Choose PIN only this heading part slides; the keypad stays. */}
+        <div className={styles.middle} data-push-content>
           <LiveText variant="headlineMedium" weight={800} as="h1">{t('phone.title')}</LiveText>
           <div style={{ height: 2 }} />
           <LiveText variant="labelLarge" weight={600} style={{ color: 'var(--l3-content-secondary)' }}>{t('phone.subtitle')}</LiveText>
@@ -30931,6 +30937,11 @@ export function PhonePage({
 /* No line under the back bar here: it floats over an empty page (15 Dec, the user). FLAG · L3 gap: Actionbar has no
    prop to hide its 1px border/light line. */
 .bar > header { box-shadow: none; }
+
+/* Slides on its own to the next keypad page (data-push-content, preview): paints its own background. */
+.middle[data-push-content] {
+  background: var(--l3-surface-default);
+}
 ```
 
 ### `src/flows/login-live/screens/Pin.tsx`
@@ -31040,7 +31051,7 @@ export function ChoosePin({ initial = '', biometricCard = false, onDone }: { ini
     <LivePage>
       <div className={styles.col}>
         {/* Like the mobile number page (15 Dec, the user): no logo, no grid, the heading centred above the keypad. */}
-        <div className={styles.middle}>
+        <div className={styles.middle} data-push-content>
           <div className={styles.headingTrack}>
             {leaving && (
               <div className={styles.headingOut} data-dir="back" aria-hidden onAnimationEnd={() => setLeaving(false)}>
@@ -31102,7 +31113,7 @@ export function ConfirmPin({
         <Actionbar backLabel={t('pinBack')} onBack={verifying ? undefined : () => { backFromConfirm = true; onBack?.() }} />
       </div>
       <div className={styles.col}>
-        <div className={styles.middle}>
+        <div className={styles.middle} data-push-content>
         <div className={styles.headingTrack}>
           {leaving && (
             <div className={styles.headingOut} aria-hidden onAnimationEnd={() => setLeaving(false)}>
@@ -32445,6 +32456,9 @@ export const useKycJourney = () => useFlowOption('login-live', 'kycNext', 'journ
 export function ByUser({ children }: { children: (signup: boolean) => ReactElement }) {
   return children(useSignup())
 }
+// The preview looks through it at the page it draws (29 Dec transition audit), so two states of one page (with or
+// without a sheet) aren't read as two pages.
+ByUser.previewUnwrap = (props: { children: (signup: boolean) => ReactElement }) => props.children(optionValue('login-live', 'user', 'new') === 'new')
 
 /** Change 6: which OTP the setting "OTP" picks: V2 · Sheet (default) or V1 · the live page. */
 /** Biometrics (15 Dec, the user): V2 = a checkbox card on Confirm PIN (no separate screen); V1 = the live Enable
@@ -58667,12 +58681,17 @@ export function Reveal({ show, appear = false, space = '00', align = 'stretch', 
 .screen.screen > [data-contained] {
   z-index: var(--app-layer-sheet);
 }
+
+/* A body that slides on its own between pages (pushContent) paints its own background. */
+.middle[data-push-content] {
+  background: var(--l3-surface-default);
+}
 ```
 
 ### `src/shared/ui/Screen.tsx`
 
 ```tsx
-import { Fragment, useState, type ReactNode } from 'react'
+import { createContext, Fragment, useContext, useState, type ReactNode } from 'react'
 import { usePreview } from '../prototype'
 import { SheetHost } from './Sheet'
 import styles from './Screen.module.css'
@@ -58693,6 +58712,9 @@ type ScreenProps = {
   children?: ReactNode
   /** A flow's own styling hook on the screen root (e.g. an experiment scoped to one flow). */
   className?: string
+  /** Pages of one flow that share a frame (the same top bar and dock, e.g. KYC): moving between two of them slides only
+   *  the body; the top bar and dock stay (preview, data-push-content). Another flow still pushes the whole page. */
+  pushContent?: boolean
 }
 
 /**
@@ -58703,7 +58725,17 @@ type ScreenProps = {
  * between two sheets). Mark a bottom part with data-surface="primary" | "secondary" if the navigation bar should take
  * its colour (the button dock and the bottom navbar are recognised already).
  */
-export function Screen({ top, bottom, toast, toastAt = 'bottom', sheet, children, className }: ScreenProps) {
+/** Every Screen inside slides only its body between pages of the flow (pushContent), e.g. a flow's KYC pages. */
+const PushContent = createContext(false)
+
+/** Wrap a flow's pages in it to turn pushContent on for every Screen inside. Only a wrapper for the preview. */
+export function PushContentPages({ children }: { children: ReactNode }) {
+  return <PushContent.Provider value>{children}</PushContent.Provider>
+}
+PushContentPages.previewPassThrough = true
+
+export function Screen({ top, bottom, toast, toastAt = 'bottom', sheet, children, className, pushContent: own }: ScreenProps) {
+  const pushContent = useContext(PushContent) || own
   const [el, setEl] = useState<HTMLDivElement | null>(null)
   const { screenId } = usePreview()
   return (
@@ -58712,7 +58744,7 @@ export function Screen({ top, bottom, toast, toastAt = 'bottom', sheet, children
         <div className={styles.page} data-part="page">
           {top}
           {toast && toastAt === 'top' && <div className={styles.toastTop}>{toast}</div>}
-          <div className={styles.middle} data-part="middle">
+          <div className={styles.middle} data-part="middle" data-push-content={pushContent ? '' : undefined}>
             <div className={styles.body}>{children}</div>
             {toast && toastAt === 'bottom' && <div className={styles.toast}>{toast}</div>}
           </div>

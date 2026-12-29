@@ -1,6 +1,6 @@
 # Flow: Account opening (live) (`account`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f0` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `8d7688fa` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 The live app’s KYC with every case — PAN, email, KRA, details, declarations, bank, nominee, F&O proof, review, e-sign.
 
@@ -131,6 +131,14 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
 
 ### Changelog
 
+- 29 Dec (the user): **L3 shipped and the pin moved** to 8d7688f (Stage bar numbered look, Steps large size, TextField floating label and filled success tick), so the numbered step bar, the hub's big circles, the V2 field and the filled tick show on the normal preview and the public site. The stop-gap casts in Journey.tsx and Hub.tsx are gone.
+- 29 Dec (the user): **Hub greeting on its own line**: "Hi Rohan," then "3 steps to start trading" (or "2 steps left" / "Just 1 step left") under it (copy journey.hub.greeting).
+- 29 Dec (the user, transition audit of KYC and login):
+  - **Inside the KYC, only the body slides.** Moving between two journey pages keeps the top bar, the step bar and the dock still; only the body slides (shared/ui/Screen `PushContentPages` around the framed journey pages). Third-party pages and another flow still push as whole pages (the preview marks a change of flow `data-flow-change`).
+  - **Nominee pages (240–249) are back in the journey frame.** They had been left out with `guide: null`, so they pushed as whole pages, and the no-nominee sheets drew over an unframed copy of Confirm details.
+  - **Sheets rise and drop.** Sheets over pages wrapped in the back guard (Guard), the KYC guide (GuideOverlay) or the login's user switch (ByUser) were read as new pages and slid in from the right; the preview now looks through those wrappers (`previewUnwrap` / `previewPassThrough`). Sheet screens closing back to their page slide down instead of vanishing. A page that arrives with its sheet already up slides in first, then the sheet rises.
+- 29 Dec (the user): **Help on the hub opens How can we help?** (Rohit's L3 sheet, now `HelpSheet` in shared/guide/GuidePlus): Get video help (with the influencer) brings him out playing · Contact support (email) · More help (no help section in the prototype yet: it closes the sheet).
+- 29 Dec (the user): **Rohit's minimised tab drags**: up and down its edge, or across to the left edge (it mirrors there), so it never covers Skip or another button; the spot is kept across pages. A tap still brings him out.
 - 29 Dec (the user): **KYC summary agree tick**: the dock starts with only Next, which scrolls down to the agree tick; once it's in view the dock becomes Proceed to e-sign · Contact support. The agree line shows in full (tick on the left, text wrapping) instead of a cut-off list cell.
 - 29 Dec (the user): **Nominee in the journey** (240–249): the nominee card on Confirm details (the whole card is the tap target) opens the live Add nominee page, the listing, and back to Confirm with the nominee (243). Without one, Confirm runs the live checks: Enable F&O (244), No nominee (246, now lighter: the declaration as body, the three implications in a grey card in small type, the closing line as fine print, plus Add nominee as a secondary button), Risk disclosure (247), the skip OTP (245, 248, 249), then step 2. Before, Confirm with no nominee did nothing in the journey.
 - 29 Dec (the user): **Personal details card**: no chevron; a small full-width View all at the foot opens the rest (then Show less · Edit details).
@@ -1243,9 +1251,9 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "journey.stage.sign": "Sign your account form",
   "journey.stage.fno": "Activate F&O",
   "journey.hub.bar": "Open your account",
-  "journey.hub.title": "Hi {name}, 3 steps to start trading",
-  "journey.hub.titleLeft2": "{name}, 2 steps left",
-  "journey.hub.titleLeft1": "{name}, just 1 step left",
+  "journey.hub.title": "3 steps to start trading",
+  "journey.hub.titleLeft2": "2 steps left",
+  "journey.hub.titleLeft1": "Just 1 step left",
   "journey.hub.description": "About 5 minutes. Keep your PAN and bank details handy.",
   "journey.hub.descriptionBack": "Your progress is saved. Pick up where you left off.",
   "journey.hub.steps": "Your account setup",
@@ -1318,7 +1326,8 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "journey.guide.hi.done": "बधाई हो, Rohan! Account तैयार होते ही हम आपको बता देंगे।",
   "journey.pan.fetchedTitle": "Confirm your PAN",
   "journey.pan.fetchedHelper": "Auto-fetched for {name}",
-  "journey.pan.confirm": "Confirm PAN"
+  "journey.pan.confirm": "Confirm PAN",
+  "journey.hub.greeting": "Hi {name},"
 }
 ```
 
@@ -2078,17 +2087,17 @@ export const journeyScreens: FlowScreen[] = [
   }),
   // ── Step 1 · Nominee (29 Dec, the user: the nominee flow was missing here) — the live screens (account-90…103) ──────
   screen({
-    n: 240, guide: null, group: 'journey-nominee-add', name: 'Step 1 · Add nominee',
+    n: 240, group: 'journey-nominee-add', name: 'Step 1 · Add nominee',
     note: 'The nominee card on Confirm details opens the live Add nominee page (account-90, task nominee_details) inside step 1. Add → the listing; Skip → the no-nominee sheet; back → Confirm details.',
     render: (go) => inStage(1, <AddNominee onBack={() => go(j(205))} onSkip={() => go(j(241))} onAdd={() => go(j(242))} />),
   }),
   screen({
-    n: 241, guide: null, group: 'journey-nominee-add', over: j(240), name: 'Step 1 · Add nominee · skip sheet',
+    n: 241, group: 'journey-nominee-add', over: j(240), name: 'Step 1 · Add nominee · skip sheet',
     note: 'Skip with no nominee: the live no-nominee declaration (account-98). Continue without nominee → the risk disclosure, then the skip OTP.',
     render: (go) => inStage(1, <AddNominee sheet={<NoNomineeSheet onClose={() => go(j(240))} onAdd={() => go(j(240))} onContinue={() => go(j(247))} />} />),
   }),
   screen({
-    n: 242, guide: null, name: 'Step 1 · Nominee listing',
+    n: 242, name: 'Step 1 · Nominee listing',
     note: 'The live listing (account-99): one nominee, 100 %. Add another → Add nominee; Continue → Confirm details with the nominee.',
     render: (go) => inStage(1, <NomineeListing nominees={[nomineeAdult]} onBack={() => go(j(240))} onAdd={() => go(j(240))} onDone={() => go(j(243))} />),
   }),
@@ -2098,31 +2107,31 @@ export const journeyScreens: FlowScreen[] = [
     render: (go) => inStage(1, confirm(go, { nominee: true })),
   }),
   screen({
-    n: 244, guide: null, over: j(205), name: 'Step 1 · Enable F&O sheet',
+    n: 244, over: j(205), name: 'Step 1 · Enable F&O sheet',
     note: 'No nominee and F&O unticked: Activate F&O or Do it later, then the no-nominee sheet (account-24).',
     render: (go) => inStage(1, confirm(go, { sheet: <EnableFnoSheet onActivate={() => go(j(246))} onLater={() => go(j(246))} onClose={() => go(j(205))} /> })),
   }),
   screen({
-    n: 246, guide: null, over: j(205), name: 'Step 1 · No nominee sheet',
+    n: 246, over: j(205), name: 'Step 1 · No nominee sheet',
     note: 'Confirm with no nominee: the user confirms they understand (account-25). Continue without nominee → risk disclosure.',
     render: (go) => inStage(1, confirm(go, { sheet: <NoNomineeSheet onContinue={() => go(j(247))} onAdd={() => go(j(240))} onClose={() => go(j(205))} /> })),
   }),
   screen({
-    n: 247, guide: null, over: j(205), name: 'Step 1 · Risk disclosure sheet',
+    n: 247, over: j(205), name: 'Step 1 · Risk disclosure sheet',
     note: 'F&O or Commodities ticked (account-26). With no nominee, I understand → the nominee-skip OTP.',
     render: (go) => inStage(1, confirm(go, { sheet: <RiskSheet onUnderstand={() => go(j(245))} onClose={() => go(j(205))} /> })),
   }),
   screen({
-    n: 245, guide: null, group: 'journey-nominee-otp', name: 'Step 1 · Skip nominee OTP',
+    n: 245, group: 'journey-nominee-otp', name: 'Step 1 · Skip nominee OTP',
     note: 'The live nominee-skip OTP (account-100…103) inside step 1: sends the code by itself; "000000" is the wrong code. Verified → step 2.',
     render: (go) => inStage(1, <SkipNomineeOtp state="sending" onBack={() => go(j(205))} onVerified={() => go(j(248))} onWrong={() => go(j(249))} />),
   }),
   screen({
-    n: 249, guide: null, group: 'journey-nominee-otp', stateOf: j(245), name: 'Step 1 · Skip nominee OTP · wrong code',
+    n: 249, group: 'journey-nominee-otp', stateOf: j(245), name: 'Step 1 · Skip nominee OTP · wrong code',
     render: (go) => inStage(1, <SkipNomineeOtp state="wrong" onBack={() => go(j(205))} onVerified={() => go(j(248))} onWrong={() => go(j(249))} />),
   }),
   screen({
-    n: 248, guide: null, group: 'journey-nominee-otp', stateOf: j(245), name: 'Step 1 · Skip nominee OTP · verified',
+    n: 248, group: 'journey-nominee-otp', stateOf: j(245), name: 'Step 1 · Skip nominee OTP · verified',
     note: 'Success, then step 2 (bank).',
     render: () => inStage(1, <SkipNomineeOtp state="verified" next={j(206)} />),
   }),
@@ -2250,6 +2259,7 @@ export const IDS = {
 ```tsx
 import type { Flow, FlowScreen } from '../types'
 import { KycFieldStyle } from '../../shared/ui/FieldStyle'
+import { PushContentPages } from '../../shared/ui/Screen'
 import { JourneyLayout } from './journey/Layout'
 import { bankScreens } from './flow.bank'
 import { identityScreens } from './flow.identity'
@@ -2266,7 +2276,9 @@ import { journeyScreens, journeyUnframed } from './flow.journey'
 const withKycSettings = (s: FlowScreen): FlowScreen => ({
   ...s,
   render: (go) => (
-    <KycFieldStyle>{journeyUnframed.includes(s.id) ? s.render(go) : <JourneyLayout>{s.render(go)}</JourneyLayout>}</KycFieldStyle>
+    // 29 Dec (the user, transition audit): moving between two KYC pages slides only the body; the top bar, step bar and
+    // dock stay. Third-party and account-setup pages (unframed) still push as whole pages.
+    <KycFieldStyle>{journeyUnframed.includes(s.id) ? s.render(go) : <PushContentPages><JourneyLayout>{s.render(go)}</JourneyLayout></PushContentPages>}</KycFieldStyle>
   ),
 })
 const screens = [...journeyScreens, ...identityScreens, ...bankScreens].map(withKycSettings)
@@ -2483,24 +2495,22 @@ function useBottomEdge(stageRef: { current: HTMLElement | null }, on: boolean) {
 ### `src/flows/account/journey/Hub.tsx`
 
 ```tsx
-import type { ComponentType, CSSProperties, ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Actionbar } from '@l3/components/Actionbar'
 import { Button } from '@l3/components/Button'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
 import { Section } from '@l3/components/Section'
-import { Steps, type StepItem, type StepsProps } from '@l3/components/Steps'
+import { Steps, type StepItem } from '@l3/components/Steps'
 import { msClose, msHelp } from '@l3/icons/material'
 import { user } from '../../../shared/data/user'
-import { emailSupport } from '../../../shared/support'
+import { HelpSheet, showGuidePlus } from '../../../shared/guide/GuidePlus'
 import { Intro } from '../../../shared/ui/Intro'
 import { Screen } from '../../../shared/ui/Screen'
 import { TopBarAction } from '../../../shared/ui/TopBarAction'
 import { t } from '../copy'
+import { useInfluencer } from './Guide'
 import styles from './Hub.module.css'
 
-/** L3 Steps 1.1 adds size="lg" (L3 repo, 29 Dec). Until vendor/lemonnade's pin moves to it, the pinned list ignores the
- *  prop and shows its dots; `npm run dev:local` shows the circles. Drop this cast after `l3:update`. */
-const BigSteps = Steps as ComponentType<StepsProps & { size?: 'md' | 'lg' }>
 
 /** How many of the three required steps are done (F&O, the optional 4th, never blocks). */
 export type HubDone = 0 | 1 | 2 | 3
@@ -2522,6 +2532,10 @@ export function Hub({ done = 0, back = false, onContinue, onBack, sheet, toast }
   toast?: ReactNode
 }) {
   const first = user.name.split(' ')[0]
+  // Help (?) opens How can we help? (29 Dec, the user: the guide's sheet), over this page. Was: straight to email.
+  const [helpOpen, setHelpOpen] = useState(false)
+  const [frame, setFrame] = useState<HTMLElement | null>(null)
+  const influencer = useInfluencer()
   const state = (i: number): StepItem['state'] => (i < done ? 'done' : i === done ? 'current' : 'todo')
   const steps: StepItem[] = [
     { label: done > 0 ? t('journey.hub.identityDone') : t('journey.hub.identity'), description: t('journey.hub.identityDesc'), state: state(0) },
@@ -2531,11 +2545,12 @@ export function Hub({ done = 0, back = false, onContinue, onBack, sheet, toast }
   ]
   const title = done === 0 ? t('journey.hub.title', { name: first }) : done === 1 ? t('journey.hub.titleLeft2', { name: first }) : t('journey.hub.titleLeft1', { name: first })
   return (
+    <div ref={(el) => setFrame(el?.firstElementChild as HTMLElement | null)} style={{ display: 'contents' }}>
     <Screen
       top={
         // × in place of the back arrow (L3 gap: the Actionbar has only the arrow, so its mask is swapped).
         <div className={styles.close} style={{ '--hub-close-icon': `url("${msClose}")` } as CSSProperties}>
-          <Actionbar title={t('journey.hub.bar')} onBack={onBack} backLabel={t('journey.hub.close')} actions={<TopBarAction icon={msHelp} label={t('page.help')} onClick={() => emailSupport('KYC help')} />} />
+          <Actionbar title={t('journey.hub.bar')} onBack={onBack} backLabel={t('journey.hub.close')} actions={<TopBarAction icon={msHelp} label={t('page.help')} onClick={() => setHelpOpen(true)} />} />
         </div>
       }
       sheet={sheet}
@@ -2547,11 +2562,15 @@ export function Hub({ done = 0, back = false, onContinue, onBack, sheet, toast }
       }
     >
       {/* Intro brings its own 24 top / 16 sides; the steps sit on the same 16 margin, 32 under it. */}
-      <Intro title={title} description={back ? t('journey.hub.descriptionBack') : t('journey.hub.description')} />
+      {/* The greeting on its own line, the count under it (29 Dec, the user). */}
+      <Intro title={<>{t('journey.hub.greeting', { name: first })}<br />{title}</>} description={back ? t('journey.hub.descriptionBack') : t('journey.hub.description')} />
       <Section paddingBlock="32" paddingInline="16">
-        <BigSteps size="lg" label={t('journey.hub.steps')} steps={steps} />
+        <Steps size="lg" label={t('journey.hub.steps')} steps={steps} />
       </Section>
     </Screen>
+    <HelpSheet open={helpOpen} onClose={() => setHelpOpen(false)} container={frame}
+      onVideoHelp={influencer ? () => { setHelpOpen(false); showGuidePlus() } : undefined} />
+    </div>
   )
 }
 ```
@@ -2564,12 +2583,7 @@ export function Hub({ done = 0, back = false, onContinue, onBack, sheet, toast }
 // in the Actionbar on every page of a step, a hub that opens the KYC and greets every return, a toast between steps
 // ("2 steps left"), and one hand-off sheet before every third-party page.
 import { createContext, useContext, type ReactNode } from 'react'
-import { StageBar, type StageBarProps } from '@l3/components/StageBar'
-import type { ComponentType } from 'react'
-
-/** L3 Stage bar 1.1 adds look="numbered" (L3 repo, 29 Dec). Until vendor/lemonnade's pin moves to it, the pinned bar
- *  ignores the prop and shows its segments; `npm run dev:local` shows the circles. Drop this cast after `l3:update`. */
-const Bar = StageBar as ComponentType<StageBarProps & { look?: 'segments' | 'numbered' }>
+import { StageBar as Bar } from '@l3/components/StageBar'
 import { msOpenInNew } from '@l3/icons/material'
 import { InfoSheet } from '../components/InfoSheet'
 import { Toast } from '../components/Toast'
@@ -4711,6 +4725,10 @@ export function Guard({ go, open = false, children }: { go: Go; /** Board state:
     sheet: shown ? <ExitSheet onStay={() => setShown(false)} onLater={() => go(IDS.home)} /> : undefined,
   })
 }
+
+// The preview looks through it at the page it draws (29 Dec transition audit), so moving between two states of one page
+// isn't read as a new page. Its own exit sheet is state inside the page, not a screen change.
+Guard.previewUnwrap = (props: { go: Go; children: (p: { onBack: () => void; sheet?: ReactNode }) => ReactElement }) => props.children({ onBack: () => {} })
 ```
 
 ### `src/flows/account/screens/identity/Identity.module.css`
@@ -7527,6 +7545,18 @@ export const MTF_FUNDED = 1_24_500
   border-top-left-radius: 0 !important;
   border-top-right-radius: 0 !important;
 }
+
+/* The minimised tab drags (29 Dec, the user): up and down its edge, or over to the left edge — there it mirrors (rounded
+   on the right, the face nearest the edge). */
+.helpBtnEdge .headTab { touch-action: none; }
+.helpBtnEdge[data-side='left'] { right: auto; left: 0; }
+.helpBtnEdge[data-side='left'] .headTab {
+  flex-direction: row-reverse;
+  padding: var(--l3-spacing-04) var(--l3-spacing-04) var(--l3-spacing-04) var(--l3-spacing-12);
+  border-right: 1px solid transparent;
+  border-left: 0;
+  border-radius: 0 var(--l3-radius-full) var(--l3-radius-full) 0;
+}
 ```
 
 ### `src/shared/guide/GuidePlus.tsx`
@@ -7613,6 +7643,51 @@ const set = (next: Partial<typeof state>) => { state = { ...state, ...next }; su
 const useGuideState = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => state)
 /** "Restart from login" (18 Dec): back to the start — out, playing, sound on. Called while the overlay renders, before
  *  this reads the state, so it only swaps the value (no one to tell yet). */
+/** Brings him out as the floating video, playing (Get video help from a page's own How can we help? sheet). */
+export function showGuidePlus() { holdVoice(false); set({ place: 'out', paused: false, open: false }) }
+
+/**
+ * How can we help? (Figma 4529:12874) — the L3 sheet as drawn: L3 header, rows of L3 list cells (12 above and below, a
+ * border/light line under each but the last), 32 icons: his face with a verified tick · support agent · help, in
+ * content/primary. Get video help (he comes back; only with the influencer) · Contact support (email) · More help.
+ * Version 3's Help button opens it, and so does a page's own Help (?) in its top bar (29 Dec, the user: the KYC hub).
+ */
+export function HelpSheet({ open, onClose, container, onVideoHelp, onMore }: {
+  open: boolean
+  onClose: () => void
+  container: HTMLElement | null
+  /** Get video help; leave out without the influencer (the row goes). */
+  onVideoHelp?: () => void
+  onMore?: () => void
+}) {
+  const heading = useId()
+  return (
+    <BottomSheet open={open} onClose={onClose} container={container} aria-labelledby={heading} className={styles.mainSheet}
+      header={<BottomSheetHeader headingId={heading} heading={t('v2.plus.helpTitle')} />}>
+      <div className={styles.sheetRows}>
+        {onVideoHelp && (
+          <ListCell as="button" multiline labelSize="14" className={styles.sheetRow} onClick={onVideoHelp}
+            iconLeft={<span className={styles.sheetFace} data-avatar=""><Avatar src={guide.photo} size={32} label={guide.name} /><span className={styles.sheetTick}><Icon icon={msVerifiedFill} size={12} /></span></span>}
+            label={t('v2.plus.videoHelp')} description={t('v2.plus.videoHelpSub', { name: guide.first })}
+            iconRight={<Icon icon={msChevronRight} />} />
+        )}
+        <ListCell as="button" multiline labelSize="14" className={styles.sheetRow} onClick={() => { onClose(); emailSupport(t('v2.main.supportSubject')) }}
+          iconLeft={<Avatar className={styles.sheetIcon} icon={<Icon icon={msSupportAgent} size={20} />} size={32} label={t('v2.plus.support')} />}
+          label={t('v2.plus.support')} description={t('v2.main.supportSub')}
+          iconRight={<Icon icon={msChevronRight} />} />
+        <ListCell as="button" multiline labelSize="14" className={styles.sheetRow} onClick={onMore ?? onClose}
+          iconLeft={<Avatar className={styles.sheetIcon} icon={<Icon icon={msHelp} size={20} />} size={32} label={t('v2.main.more')} />}
+          label={t('v2.main.more')} description={t('v2.main.moreSub')}
+          iconRight={<Icon icon={msChevronRight} />} />
+      </div>
+    </BottomSheet>
+  )
+}
+
+/** Where the minimised tab was dragged to (29 Dec, the user: up / down its edge, or over to the left edge, so it never
+ *  covers a button): kept across pages. y in page px from the top; null = its own spot (the header's middle). */
+let tabSpot: { y: number | null; side: 'right' | 'left' } = { y: null, side: 'right' }
+
 export function resetGuidePlus() { state = { place: 'out', paused: false, muted: false, open: false, lang: null } }
 
 type Props = {
@@ -7891,6 +7966,31 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   // draws its own header). Its sheet offers his video help back, or a person.
   const helpBtn = useRef<HTMLSpanElement>(null)
   const [helpTop, setHelpTop] = useState<number | null>(null)
+  // The minimised tab drags (29 Dec, the user): up and down its edge, or across to the other edge; a tap still opens him.
+  const [tab, setTab] = useState(tabSpot)
+  const tabDrag = useRef<{ x: number; y: number; top: number; moved: boolean } | null>(null)
+  const tabDragged = useRef(false)
+  const onTabDown = (e: PointerEvent<HTMLButtonElement>) => {
+    const el = helpBtn.current
+    if (!el) return
+    tabDrag.current = { x: e.clientX, y: e.clientY, top: el.offsetTop, moved: false }
+    tabDragged.current = false
+    try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* no live pointer (synthetic) */ }
+  }
+  const onTabMove = (e: PointerEvent<HTMLButtonElement>) => {
+    const d = tabDrag.current
+    const el = helpBtn.current
+    const page = el?.offsetParent as HTMLElement | null
+    if (!d || !el || !page) return
+    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return
+    d.moved = true
+    const pr = page.getBoundingClientRect()
+    const k = pr.width / (page.offsetWidth || 1) || 1
+    const y = Math.min(page.offsetHeight - el.offsetHeight - 8, Math.max(8, d.top + (e.clientY - d.y) / k))
+    tabSpot = { y, side: e.clientX < pr.left + pr.width / 2 ? 'left' : 'right' }
+    setTab(tabSpot)
+  }
+  const onTabUp = () => { tabDragged.current = Boolean(tabDrag.current?.moved); tabDrag.current = null }
   const [helpOpen, setHelpOpen] = useState(false)
   // Version 4: how tall the page's button dock (or bottom navbar, or open sheet) is, so the strip sits right on it.
   // On a sheet (28 Dec, the user) the sheet's top corners go square while the strip is out, so the two read as one.
@@ -7946,23 +8046,8 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   // and below, a border/light line under each but the last), 32 icons: his face with a verified tick · support agent ·
   // help, in content/primary. Get video help (he comes back) · Contact support (email) · More help (help flow).
   const mainSheet = HELP_STYLES.includes(style) && !ghost && (
-    <BottomSheet open={helpOpen} onClose={() => setHelpOpen(false)} container={sheetIn} aria-labelledby={helpHeading} className={styles.mainSheet}
-      header={<BottomSheetHeader headingId={helpHeading} heading={t('v2.plus.helpTitle')} />}>
-      <div className={styles.sheetRows}>
-        <ListCell as="button" multiline labelSize="14" className={styles.sheetRow} onClick={() => { setHelpOpen(false); bringBackMain() }}
-          iconLeft={<span className={styles.sheetFace} data-avatar=""><Avatar src={guide.photo} size={32} label={guide.name} /><span className={styles.sheetTick}><Icon icon={msVerifiedFill} size={12} /></span></span>}
-          label={t('v2.plus.videoHelp')} description={t('v2.plus.videoHelpSub', { name: guide.first })}
-          iconRight={<Icon icon={msChevronRight} />} />
-        <ListCell as="button" multiline labelSize="14" className={styles.sheetRow} onClick={() => { setHelpOpen(false); emailSupport(t('v2.main.supportSubject')) }}
-          iconLeft={<Avatar className={styles.sheetIcon} icon={<Icon icon={msSupportAgent} size={20} />} size={32} label={t('v2.plus.support')} />}
-          label={t('v2.plus.support')} description={t('v2.main.supportSub')}
-          iconRight={<Icon icon={msChevronRight} />} />
-        <ListCell as="button" multiline labelSize="14" className={styles.sheetRow} onClick={() => { setHelpOpen(false); onTap?.() }}
-          iconLeft={<Avatar className={styles.sheetIcon} icon={<Icon icon={msHelp} size={20} />} size={32} label={t('v2.main.more')} />}
-          label={t('v2.main.more')} description={t('v2.main.moreSub')}
-          iconRight={<Icon icon={msChevronRight} />} />
-      </div>
-    </BottomSheet>
+    <HelpSheet open={helpOpen} onClose={() => setHelpOpen(false)} container={sheetIn}
+      onVideoHelp={() => { setHelpOpen(false); bringBackMain() }} onMore={() => { setHelpOpen(false); onTap?.() }} />
   )
   // Version 3: Help (L3 Tertiary Small, headset) always sits at the header's right; he lands in it when closed.
   const v3Help = HELP_STYLES.includes(style) && !ghost && (
@@ -8026,8 +8111,10 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
           // Version 1 · 2 (Figma 4529:12670, 4527:10997): a tab on the header's right edge, rounded on the left only, a
           // border/light hairline, his 28 face with a verified tick. V1: surface/primary → brand light, medium elevation;
           // V2: white, "Help", high elevation. A tap brings him straight back as the floating video.
-          <span ref={helpBtn} className={[styles.helpBtn, styles.helpBtnEdge, helpTop !== null && styles.headSlide].filter(Boolean).join(' ')} style={{ top: helpTop ?? undefined, visibility: helpTop === null ? 'hidden' : undefined }}>
-            <button type="button" className={styles.headTab} data-style={style} onClick={bringBackMain} aria-label={t('v2.plus.show', { name })}>
+          <span ref={helpBtn} className={[styles.helpBtn, styles.helpBtnEdge, helpTop !== null && tab.y === null && styles.headSlide].filter(Boolean).join(' ')} data-side={tab.side} style={{ top: tab.y ?? helpTop ?? undefined, visibility: helpTop === null && tab.y === null ? 'hidden' : undefined }}>
+            <button type="button" className={styles.headTab} data-style={style} aria-label={t('v2.plus.show', { name })}
+              onPointerDown={onTabDown} onPointerMove={onTabMove} onPointerUp={onTabUp} onPointerCancel={onTabUp}
+              onClick={() => { if (tabDragged.current) { tabDragged.current = false; return } bringBackMain() }}>
               <span className={styles.headTabFace} aria-hidden>
                 <img className={styles.headPhoto} src={guide.photo} alt="" draggable={false} />
                 <span className={styles.headTick}><Icon icon={msVerifiedFill} size={12} /></span>
@@ -15134,12 +15221,17 @@ export function Reveal({ show, appear = false, space = '00', align = 'stretch', 
 .screen.screen > [data-contained] {
   z-index: var(--app-layer-sheet);
 }
+
+/* A body that slides on its own between pages (pushContent) paints its own background. */
+.middle[data-push-content] {
+  background: var(--l3-surface-default);
+}
 ```
 
 ### `src/shared/ui/Screen.tsx`
 
 ```tsx
-import { Fragment, useState, type ReactNode } from 'react'
+import { createContext, Fragment, useContext, useState, type ReactNode } from 'react'
 import { usePreview } from '../prototype'
 import { SheetHost } from './Sheet'
 import styles from './Screen.module.css'
@@ -15160,6 +15252,9 @@ type ScreenProps = {
   children?: ReactNode
   /** A flow's own styling hook on the screen root (e.g. an experiment scoped to one flow). */
   className?: string
+  /** Pages of one flow that share a frame (the same top bar and dock, e.g. KYC): moving between two of them slides only
+   *  the body; the top bar and dock stay (preview, data-push-content). Another flow still pushes the whole page. */
+  pushContent?: boolean
 }
 
 /**
@@ -15170,7 +15265,17 @@ type ScreenProps = {
  * between two sheets). Mark a bottom part with data-surface="primary" | "secondary" if the navigation bar should take
  * its colour (the button dock and the bottom navbar are recognised already).
  */
-export function Screen({ top, bottom, toast, toastAt = 'bottom', sheet, children, className }: ScreenProps) {
+/** Every Screen inside slides only its body between pages of the flow (pushContent), e.g. a flow's KYC pages. */
+const PushContent = createContext(false)
+
+/** Wrap a flow's pages in it to turn pushContent on for every Screen inside. Only a wrapper for the preview. */
+export function PushContentPages({ children }: { children: ReactNode }) {
+  return <PushContent.Provider value>{children}</PushContent.Provider>
+}
+PushContentPages.previewPassThrough = true
+
+export function Screen({ top, bottom, toast, toastAt = 'bottom', sheet, children, className, pushContent: own }: ScreenProps) {
+  const pushContent = useContext(PushContent) || own
   const [el, setEl] = useState<HTMLDivElement | null>(null)
   const { screenId } = usePreview()
   return (
@@ -15179,7 +15284,7 @@ export function Screen({ top, bottom, toast, toastAt = 'bottom', sheet, children
         <div className={styles.page} data-part="page">
           {top}
           {toast && toastAt === 'top' && <div className={styles.toastTop}>{toast}</div>}
-          <div className={styles.middle} data-part="middle">
+          <div className={styles.middle} data-part="middle" data-push-content={pushContent ? '' : undefined}>
             <div className={styles.body}>{children}</div>
             {toast && toastAt === 'bottom' && <div className={styles.toast}>{toast}</div>}
           </div>

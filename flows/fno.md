@@ -1,6 +1,6 @@
 # Flow: F&O (`fno`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f0` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `8d7688fa` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 Equity F&O home: P&L, indices, chart metrics, watchlists, Smart Options, Futures Heatmap and Smart Futures.
 
@@ -59633,6 +59633,18 @@ export const INR_WITHDRAWABLE = 48210.75
   border-top-left-radius: 0 !important;
   border-top-right-radius: 0 !important;
 }
+
+/* The minimised tab drags (29 Dec, the user): up and down its edge, or over to the left edge — there it mirrors (rounded
+   on the right, the face nearest the edge). */
+.helpBtnEdge .headTab { touch-action: none; }
+.helpBtnEdge[data-side='left'] { right: auto; left: 0; }
+.helpBtnEdge[data-side='left'] .headTab {
+  flex-direction: row-reverse;
+  padding: var(--l3-spacing-04) var(--l3-spacing-04) var(--l3-spacing-04) var(--l3-spacing-12);
+  border-right: 1px solid transparent;
+  border-left: 0;
+  border-radius: 0 var(--l3-radius-full) var(--l3-radius-full) 0;
+}
 ```
 
 ### `src/shared/guide/GuidePlus.tsx`
@@ -59719,6 +59731,51 @@ const set = (next: Partial<typeof state>) => { state = { ...state, ...next }; su
 const useGuideState = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => state)
 /** "Restart from login" (18 Dec): back to the start — out, playing, sound on. Called while the overlay renders, before
  *  this reads the state, so it only swaps the value (no one to tell yet). */
+/** Brings him out as the floating video, playing (Get video help from a page's own How can we help? sheet). */
+export function showGuidePlus() { holdVoice(false); set({ place: 'out', paused: false, open: false }) }
+
+/**
+ * How can we help? (Figma 4529:12874) — the L3 sheet as drawn: L3 header, rows of L3 list cells (12 above and below, a
+ * border/light line under each but the last), 32 icons: his face with a verified tick · support agent · help, in
+ * content/primary. Get video help (he comes back; only with the influencer) · Contact support (email) · More help.
+ * Version 3's Help button opens it, and so does a page's own Help (?) in its top bar (29 Dec, the user: the KYC hub).
+ */
+export function HelpSheet({ open, onClose, container, onVideoHelp, onMore }: {
+  open: boolean
+  onClose: () => void
+  container: HTMLElement | null
+  /** Get video help; leave out without the influencer (the row goes). */
+  onVideoHelp?: () => void
+  onMore?: () => void
+}) {
+  const heading = useId()
+  return (
+    <BottomSheet open={open} onClose={onClose} container={container} aria-labelledby={heading} className={styles.mainSheet}
+      header={<BottomSheetHeader headingId={heading} heading={t('v2.plus.helpTitle')} />}>
+      <div className={styles.sheetRows}>
+        {onVideoHelp && (
+          <ListCell as="button" multiline labelSize="14" className={styles.sheetRow} onClick={onVideoHelp}
+            iconLeft={<span className={styles.sheetFace} data-avatar=""><Avatar src={guide.photo} size={32} label={guide.name} /><span className={styles.sheetTick}><Icon icon={msVerifiedFill} size={12} /></span></span>}
+            label={t('v2.plus.videoHelp')} description={t('v2.plus.videoHelpSub', { name: guide.first })}
+            iconRight={<Icon icon={msChevronRight} />} />
+        )}
+        <ListCell as="button" multiline labelSize="14" className={styles.sheetRow} onClick={() => { onClose(); emailSupport(t('v2.main.supportSubject')) }}
+          iconLeft={<Avatar className={styles.sheetIcon} icon={<Icon icon={msSupportAgent} size={20} />} size={32} label={t('v2.plus.support')} />}
+          label={t('v2.plus.support')} description={t('v2.main.supportSub')}
+          iconRight={<Icon icon={msChevronRight} />} />
+        <ListCell as="button" multiline labelSize="14" className={styles.sheetRow} onClick={onMore ?? onClose}
+          iconLeft={<Avatar className={styles.sheetIcon} icon={<Icon icon={msHelp} size={20} />} size={32} label={t('v2.main.more')} />}
+          label={t('v2.main.more')} description={t('v2.main.moreSub')}
+          iconRight={<Icon icon={msChevronRight} />} />
+      </div>
+    </BottomSheet>
+  )
+}
+
+/** Where the minimised tab was dragged to (29 Dec, the user: up / down its edge, or over to the left edge, so it never
+ *  covers a button): kept across pages. y in page px from the top; null = its own spot (the header's middle). */
+let tabSpot: { y: number | null; side: 'right' | 'left' } = { y: null, side: 'right' }
+
 export function resetGuidePlus() { state = { place: 'out', paused: false, muted: false, open: false, lang: null } }
 
 type Props = {
@@ -59997,6 +60054,31 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   // draws its own header). Its sheet offers his video help back, or a person.
   const helpBtn = useRef<HTMLSpanElement>(null)
   const [helpTop, setHelpTop] = useState<number | null>(null)
+  // The minimised tab drags (29 Dec, the user): up and down its edge, or across to the other edge; a tap still opens him.
+  const [tab, setTab] = useState(tabSpot)
+  const tabDrag = useRef<{ x: number; y: number; top: number; moved: boolean } | null>(null)
+  const tabDragged = useRef(false)
+  const onTabDown = (e: PointerEvent<HTMLButtonElement>) => {
+    const el = helpBtn.current
+    if (!el) return
+    tabDrag.current = { x: e.clientX, y: e.clientY, top: el.offsetTop, moved: false }
+    tabDragged.current = false
+    try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* no live pointer (synthetic) */ }
+  }
+  const onTabMove = (e: PointerEvent<HTMLButtonElement>) => {
+    const d = tabDrag.current
+    const el = helpBtn.current
+    const page = el?.offsetParent as HTMLElement | null
+    if (!d || !el || !page) return
+    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return
+    d.moved = true
+    const pr = page.getBoundingClientRect()
+    const k = pr.width / (page.offsetWidth || 1) || 1
+    const y = Math.min(page.offsetHeight - el.offsetHeight - 8, Math.max(8, d.top + (e.clientY - d.y) / k))
+    tabSpot = { y, side: e.clientX < pr.left + pr.width / 2 ? 'left' : 'right' }
+    setTab(tabSpot)
+  }
+  const onTabUp = () => { tabDragged.current = Boolean(tabDrag.current?.moved); tabDrag.current = null }
   const [helpOpen, setHelpOpen] = useState(false)
   // Version 4: how tall the page's button dock (or bottom navbar, or open sheet) is, so the strip sits right on it.
   // On a sheet (28 Dec, the user) the sheet's top corners go square while the strip is out, so the two read as one.
@@ -60052,23 +60134,8 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   // and below, a border/light line under each but the last), 32 icons: his face with a verified tick · support agent ·
   // help, in content/primary. Get video help (he comes back) · Contact support (email) · More help (help flow).
   const mainSheet = HELP_STYLES.includes(style) && !ghost && (
-    <BottomSheet open={helpOpen} onClose={() => setHelpOpen(false)} container={sheetIn} aria-labelledby={helpHeading} className={styles.mainSheet}
-      header={<BottomSheetHeader headingId={helpHeading} heading={t('v2.plus.helpTitle')} />}>
-      <div className={styles.sheetRows}>
-        <ListCell as="button" multiline labelSize="14" className={styles.sheetRow} onClick={() => { setHelpOpen(false); bringBackMain() }}
-          iconLeft={<span className={styles.sheetFace} data-avatar=""><Avatar src={guide.photo} size={32} label={guide.name} /><span className={styles.sheetTick}><Icon icon={msVerifiedFill} size={12} /></span></span>}
-          label={t('v2.plus.videoHelp')} description={t('v2.plus.videoHelpSub', { name: guide.first })}
-          iconRight={<Icon icon={msChevronRight} />} />
-        <ListCell as="button" multiline labelSize="14" className={styles.sheetRow} onClick={() => { setHelpOpen(false); emailSupport(t('v2.main.supportSubject')) }}
-          iconLeft={<Avatar className={styles.sheetIcon} icon={<Icon icon={msSupportAgent} size={20} />} size={32} label={t('v2.plus.support')} />}
-          label={t('v2.plus.support')} description={t('v2.main.supportSub')}
-          iconRight={<Icon icon={msChevronRight} />} />
-        <ListCell as="button" multiline labelSize="14" className={styles.sheetRow} onClick={() => { setHelpOpen(false); onTap?.() }}
-          iconLeft={<Avatar className={styles.sheetIcon} icon={<Icon icon={msHelp} size={20} />} size={32} label={t('v2.main.more')} />}
-          label={t('v2.main.more')} description={t('v2.main.moreSub')}
-          iconRight={<Icon icon={msChevronRight} />} />
-      </div>
-    </BottomSheet>
+    <HelpSheet open={helpOpen} onClose={() => setHelpOpen(false)} container={sheetIn}
+      onVideoHelp={() => { setHelpOpen(false); bringBackMain() }} onMore={() => { setHelpOpen(false); onTap?.() }} />
   )
   // Version 3: Help (L3 Tertiary Small, headset) always sits at the header's right; he lands in it when closed.
   const v3Help = HELP_STYLES.includes(style) && !ghost && (
@@ -60132,8 +60199,10 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
           // Version 1 · 2 (Figma 4529:12670, 4527:10997): a tab on the header's right edge, rounded on the left only, a
           // border/light hairline, his 28 face with a verified tick. V1: surface/primary → brand light, medium elevation;
           // V2: white, "Help", high elevation. A tap brings him straight back as the floating video.
-          <span ref={helpBtn} className={[styles.helpBtn, styles.helpBtnEdge, helpTop !== null && styles.headSlide].filter(Boolean).join(' ')} style={{ top: helpTop ?? undefined, visibility: helpTop === null ? 'hidden' : undefined }}>
-            <button type="button" className={styles.headTab} data-style={style} onClick={bringBackMain} aria-label={t('v2.plus.show', { name })}>
+          <span ref={helpBtn} className={[styles.helpBtn, styles.helpBtnEdge, helpTop !== null && tab.y === null && styles.headSlide].filter(Boolean).join(' ')} data-side={tab.side} style={{ top: tab.y ?? helpTop ?? undefined, visibility: helpTop === null && tab.y === null ? 'hidden' : undefined }}>
+            <button type="button" className={styles.headTab} data-style={style} aria-label={t('v2.plus.show', { name })}
+              onPointerDown={onTabDown} onPointerMove={onTabMove} onPointerUp={onTabUp} onPointerCancel={onTabUp}
+              onClick={() => { if (tabDragged.current) { tabDragged.current = false; return } bringBackMain() }}>
               <span className={styles.headTabFace} aria-hidden>
                 <img className={styles.headPhoto} src={guide.photo} alt="" draggable={false} />
                 <span className={styles.headTick}><Icon icon={msVerifiedFill} size={12} /></span>
@@ -71103,12 +71172,17 @@ export function Reveal({ show, appear = false, space = '00', align = 'stretch', 
 .screen.screen > [data-contained] {
   z-index: var(--app-layer-sheet);
 }
+
+/* A body that slides on its own between pages (pushContent) paints its own background. */
+.middle[data-push-content] {
+  background: var(--l3-surface-default);
+}
 ```
 
 ### `src/shared/ui/Screen.tsx`
 
 ```tsx
-import { Fragment, useState, type ReactNode } from 'react'
+import { createContext, Fragment, useContext, useState, type ReactNode } from 'react'
 import { usePreview } from '../prototype'
 import { SheetHost } from './Sheet'
 import styles from './Screen.module.css'
@@ -71129,6 +71203,9 @@ type ScreenProps = {
   children?: ReactNode
   /** A flow's own styling hook on the screen root (e.g. an experiment scoped to one flow). */
   className?: string
+  /** Pages of one flow that share a frame (the same top bar and dock, e.g. KYC): moving between two of them slides only
+   *  the body; the top bar and dock stay (preview, data-push-content). Another flow still pushes the whole page. */
+  pushContent?: boolean
 }
 
 /**
@@ -71139,7 +71216,17 @@ type ScreenProps = {
  * between two sheets). Mark a bottom part with data-surface="primary" | "secondary" if the navigation bar should take
  * its colour (the button dock and the bottom navbar are recognised already).
  */
-export function Screen({ top, bottom, toast, toastAt = 'bottom', sheet, children, className }: ScreenProps) {
+/** Every Screen inside slides only its body between pages of the flow (pushContent), e.g. a flow's KYC pages. */
+const PushContent = createContext(false)
+
+/** Wrap a flow's pages in it to turn pushContent on for every Screen inside. Only a wrapper for the preview. */
+export function PushContentPages({ children }: { children: ReactNode }) {
+  return <PushContent.Provider value>{children}</PushContent.Provider>
+}
+PushContentPages.previewPassThrough = true
+
+export function Screen({ top, bottom, toast, toastAt = 'bottom', sheet, children, className, pushContent: own }: ScreenProps) {
+  const pushContent = useContext(PushContent) || own
   const [el, setEl] = useState<HTMLDivElement | null>(null)
   const { screenId } = usePreview()
   return (
@@ -71148,7 +71235,7 @@ export function Screen({ top, bottom, toast, toastAt = 'bottom', sheet, children
         <div className={styles.page} data-part="page">
           {top}
           {toast && toastAt === 'top' && <div className={styles.toastTop}>{toast}</div>}
-          <div className={styles.middle} data-part="middle">
+          <div className={styles.middle} data-part="middle" data-push-content={pushContent ? '' : undefined}>
             <div className={styles.body}>{children}</div>
             {toast && toastAt === 'bottom' && <div className={styles.toast}>{toast}</div>}
           </div>
