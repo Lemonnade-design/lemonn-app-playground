@@ -4,7 +4,7 @@
   "description": "Activate US Stocks, add money to the USD wallet, buy and sell, withdraw (teammate import, under review).",
   "designSystem": {
     "name": "Lemonnade V3 (L3)",
-    "commit": "ad9c4921",
+    "commit": "ad9c492",
     "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
   },
   "prototype": {
@@ -433,6 +433,8 @@
     "src/shared/ui/TransactionListCard.tsx",
     "src/shared/ui/UsBanner.module.css",
     "src/shared/ui/UsBanner.tsx",
+    "src/shared/ui/ZingWebViewBar.module.css",
+    "src/shared/ui/ZingWebViewBar.tsx",
     "src/shared/ui/assets/app-update/playstore_dark.png",
     "src/shared/ui/assets/app-update/playstore_light.png",
     "src/shared/ui/assets/floating-nav/fno-selected.svg",

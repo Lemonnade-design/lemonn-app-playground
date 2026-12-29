@@ -4,7 +4,7 @@
   "description": "Equity F&O home: P&L, indices, chart metrics, watchlists, Smart Options, Futures Heatmap and Smart Futures.",
   "designSystem": {
     "name": "Lemonnade V3 (L3)",
-    "commit": "ad9c4921",
+    "commit": "ad9c492",
     "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
   },
   "prototype": {
@@ -97,7 +97,7 @@
       "id": "fno-139",
       "name": "Scalper · Positions, averaged",
       "figma": "",
-      "note": "The Positions / Orders sheet, from Positions in the tool row (live app: scalper_orders_positions_bottom_sheet.dart, 28 Dec 2026): Total P&L with Realised and Unrealised, then Positions · Open Orders · Closed Orders. New here: a contract bought more than once shows as the final average card (as fno-129) instead of the live app’s one plain row: its orders latest first, Realised and Unrealised under the separator, Set TP and Exit per order, Exit All. It is the same position as the chart’s pills: an exit here changes the chart and the dock.",
+      "note": "The Positions / Orders sheet, from Positions in the tool row (live app: scalper_orders_positions_bottom_sheet.dart, 28 Dec 2026): Total P&L with Realised and Unrealised, then Positions · Open Orders · Closed Orders. New here: a contract bought more than once shows as the final average card (as fno-129) instead of the live app’s one plain row: its orders latest first, Realised and Unrealised under the separator, each one row with Qty | P&L and Exit, Exit All. It is the same position as the chart’s pills: an exit here changes the chart and the dock.",
       "goesTo": [
         "kyc-01",
         "deposit-01",
@@ -175,7 +175,7 @@
       "id": "fno-137",
       "name": "Scalper · averaged position, orders on the chart",
       "figma": "",
-      "note": "An averaged position (6 buys) as it opens: the position’s row as in the live app, SL and TP not set, and a small box with the number of orders beside its pill. Each order is a number stuck to the price axis, with a faint blue dashed line at its buy price. Tap one, or the layers box → fno-138. Versions V9 (the user’s Figma: each order a circle above or below the candle it was bought in, setting “Order circles”; tap the position for SL and TP), V8 (default), V7 (opens lanes; setting “Order numbers”), V5 (a tab on the pill), V6 (an icon in the chart’s header turns the orders on and off; off = the averaged position alone), V1–V4: setting “Orders on chart”.",
+      "note": "An averaged position (6 buys) as it opens: the position’s row as in the live app, SL and TP not set, and a small box with the number of orders beside its pill. Each order is a number stuck to the price axis, with a faint blue dashed line at its buy price. Tap one, or the layers box → fno-138. Versions V11 (an icon by chart tools: on, the position leaves and its orders stand at the left, one open or all: setting “Average positions”), V9 (the user’s Figma: each order a circle above or below the candle it was bought in, setting “Order circles”; tap the position for SL and TP), V8 (default), V7 (opens lanes; setting “Order numbers”), V5 (a tab on the pill), V6 (an icon in the chart’s header turns the orders on and off; off = the averaged position alone), V1–V4: setting “Orders on chart”.",
       "goesTo": [],
       "figmaUrl": ""
     },
