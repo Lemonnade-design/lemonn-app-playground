@@ -1,6 +1,6 @@
 # Flow: F&O (`fno`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `ad9c4921` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `bf82b9aa` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 Equity F&O home: P&L, indices, chart metrics, watchlists, Smart Options, Futures Heatmap and Smart Futures.
 
@@ -61147,8 +61147,8 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [main, ghost, stuck, s.place, s.open])
   const endHint = () => { setHint(false); setHintDone(true); setCallAt(null); setConnectAt(null); if (stuck) setFlowOption(stuckOption.flow, stuckOption.option, 'off', 'off') }
-  // Get help (28 Dec, the user): the AI calling assistant rings the user at once, so the tip turns into "Ria is calling
-  // you". If the call didn't come, "Call me now" asks again — held for the first 5 s (the auto call goes out then).
+  // Get help (28 Dec, the user): a call goes out at once, so the tip turns into "Our team is calling you" (29 Dec, the
+  // user: never say it's an AI assistant). If the call didn't come, "Call me now" asks again — held for the first 5 s (the auto call goes out then).
   const [callAt, setCallAt] = useState<number | null>(null)
   // Need help · V2 (auto): when he said he's asking someone to call (the call goes out CONNECT_MS later).
   const [connectAt, setConnectAt] = useState<number | null>(null)
@@ -61705,7 +61705,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
       <div className={styles.callHead}>
         <span className={styles.callIcon} aria-hidden><Icon icon={msCallFill} size={16} /></span>
         <div className={styles.callText}>
-          <p className={styles.hintTitle}>{t('v2.main.callingTitle', { name: aiCaller.name })}</p>
+          <p className={styles.hintTitle}>{t('v2.main.callingTitle')}</p>
           <p className={styles.callBody}>{t('v2.main.callingBody')}</p>
         </div>
         <button type="button" className={styles.hintClose} onClick={endHint} aria-label={t('v2.main.hintClose')}>
@@ -62176,8 +62176,8 @@ export function holdVoice(on: boolean) { held = on; heldListeners.forEach((f) =>
   "v2.main.callAgain": "Call me now",
   "v2.main.callMissed": "Didn’t get the call?",
   "v2.main.callWait": "Calling… ask again in {seconds}s",
-  "v2.main.callingBody": "Our AI assistant is calling your phone now. Pick up to get help with this step.",
-  "v2.main.callingTitle": "{name} is calling you",
+  "v2.main.callingBody": "Someone from our team is calling your phone now to sort out this step with you. Pick up to get help.",
+  "v2.main.callingTitle": "Our team is calling you",
   "v2.main.collapse": "Fold {name} back into the circle",
   "v2.main.expand": "Open {name}'s help",
   "v2.main.hintBody": "You can get help from our dedicated customer support team",

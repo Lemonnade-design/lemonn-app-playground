@@ -1,6 +1,6 @@
 # Flow: Account opening (live) (`account`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `ad9c4921` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `bf82b9aa` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 The live app’s KYC with every case — PAN, email, KRA, details, declarations, bank, nominee, F&O proof, review, e-sign.
 
@@ -133,6 +133,10 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
 ### Changelog
 
 - 29 Dec (the user): **The step bar moves on every page.** Each step's pages are dots on the line after its circle, and the line fills to the current one (growing from the page before): 1 PAN · your details · nominee, 2 add bank · verifying, 3 declarations · review · e-sign, 4 F&O · bank statement. A small end mark after the last circle keeps the circles in place. L3 Stage bar 1.2 sub-steps, shipped and pinned (1d943fc).
+- 29 Dec (the user): **The step bar's sub-steps have no dots**: the line after the current circle just fills a share per page (PAN · details · nominee: 25 %, 50 %, 75 %). L3 Stage bar `hideSubDots` (1.4, shipped bf82b9a); the pin moved to it.
+- 29 Dec (the user): **The help call says our team is calling**: "Our team is calling you" · "Someone from our team is calling your phone now to sort out this step with you. Pick up to get help." It never says it's an AI assistant (shared guide copy).
+- 29 Dec (the user): **Option card fields 8 from the top** (was 0), and **the UPI handle chips scroll to the card's edges** instead of stopping 16 short (the row takes back the card's side padding; the first chip still lines up with the field).
+- 29 Dec (the user): **The keyboard stays up for taps on the typing field's card** (its UPI handle chips, its choice row, empty space in it); a tap elsewhere on the page puts it away (shared FieldKeyboard).
 - 29 Dec (the user): **The top bar is the step**: every page of a step has "Step 2 of 3" as its Actionbar title (the same on all its pages; "Optional step" for F&O), since each page has its own heading. The step bar under it shows only the bar (L3 Stage bar `hideLabel`, 1.3, shipped ad9c4921).
 - 29 Dec (the user): **Bank options**: "Auto-fetch by UPI ID" with a Discover primary "Faster" tag, "Enter bank details manually"; the picked card has a border/dark border; the cards open and close with a slide (shared Reveal). L3 gap: Card `selected` is for clickable cards only, so OptionCard sets the same border itself.
 - 29 Dec (the user): **Nothing pops in**: what appears with the state slides (shared Reveal: Confirm details' View all, the email code boxes, the DDPI list, SEBI past actions, the periodic statement choice, the F&O PDF password); field errors and floating toasts come in animated (L3 Text field 1.8.1 and Aerobar 1.7.1, shipped ad9c4921); the step-done toast fades out.
@@ -285,6 +289,16 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
 
 @media (prefers-reduced-motion: reduce) {
   .shake { animation: none; }
+}
+
+/* The UPI handle chips scroll to the card's edges (29 Dec, the user: "overflow should be visible"), not 16 short of
+   them: the row takes back the option body's 16 side padding, less the card's border (the chips stay inside it, never
+   over it), and gives it back inside so the first chip lines up with the field. */
+.handles {
+  --handles-bleed: calc(var(--l3-spacing-16) - var(--l3-border-width-hairline));
+  margin-inline: calc(-1 * var(--handles-bleed));
+  padding-inline: var(--handles-bleed);
+  scroll-padding-inline: var(--handles-bleed);
 }
 ```
 
@@ -2962,6 +2976,8 @@ export function JourneyBar({ stage }: { stage: Stage }) {
       substeps={SUBSTEPS[stage]}
       substep={sub}
       substepFrom={from}
+      // Sub-steps as a plain fill, no dots (29 Dec, the user): 3 pages fill 25 %, 50 %, 75 % of the line.
+      hideSubDots
       stepText={stage === 4 ? t('journey.bar.optional') : t('journey.bar.step', { n: stage, total: 3 })}
       stage={STAGE_NAME[stage]}
       hideLabel
@@ -3169,6 +3185,7 @@ export function AddBankDetails({ initial, showErrors, upiEnabled = true, fromBan
                   helperText={(show('upi') && (upiBad || (showErrors && f.upi === ''))) ? t('bk.bank.upiInvalid') : undefined}
                 />
                 <Tabs
+                  className={styles.handles}
                   aria-label={t('bk.bank.handles')}
                   appearance="pill"
                   emphasis="secondary"
@@ -3304,9 +3321,9 @@ export function AddBankDetails({ initial, showErrors, upiEnabled = true, fromBan
 /* OptionCard: the picked option's fields, inside its card under the choice row — 16 from the card's sides and bottom
    (the row above brings its own space; L3 Inset has no bottom-only padding). */
 .optionBody {
-  /* No top padding (29 Dec, the user): the option row's own bottom padding is the space; the Reveal's overflow is
-     visible once it settles, so the floating label isn't cut. */
-  padding: 0 var(--l3-spacing-16) var(--l3-spacing-16);
+  /* 8 on top (29 Dec, the user; was 0): with the option row's own bottom padding it clears the floating label. The
+     Reveal's overflow is visible once it settles, so the label isn't cut. */
+  padding: var(--l3-spacing-08) var(--l3-spacing-16) var(--l3-spacing-16);
 }
 
 /* OptionCard picked: the card's border goes dark. */
@@ -8499,8 +8516,8 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [main, ghost, stuck, s.place, s.open])
   const endHint = () => { setHint(false); setHintDone(true); setCallAt(null); setConnectAt(null); if (stuck) setFlowOption(stuckOption.flow, stuckOption.option, 'off', 'off') }
-  // Get help (28 Dec, the user): the AI calling assistant rings the user at once, so the tip turns into "Ria is calling
-  // you". If the call didn't come, "Call me now" asks again — held for the first 5 s (the auto call goes out then).
+  // Get help (28 Dec, the user): a call goes out at once, so the tip turns into "Our team is calling you" (29 Dec, the
+  // user: never say it's an AI assistant). If the call didn't come, "Call me now" asks again — held for the first 5 s (the auto call goes out then).
   const [callAt, setCallAt] = useState<number | null>(null)
   // Need help · V2 (auto): when he said he's asking someone to call (the call goes out CONNECT_MS later).
   const [connectAt, setConnectAt] = useState<number | null>(null)
@@ -9057,7 +9074,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
       <div className={styles.callHead}>
         <span className={styles.callIcon} aria-hidden><Icon icon={msCallFill} size={16} /></span>
         <div className={styles.callText}>
-          <p className={styles.hintTitle}>{t('v2.main.callingTitle', { name: aiCaller.name })}</p>
+          <p className={styles.hintTitle}>{t('v2.main.callingTitle')}</p>
           <p className={styles.callBody}>{t('v2.main.callingBody')}</p>
         </div>
         <button type="button" className={styles.hintClose} onClick={endHint} aria-label={t('v2.main.hintClose')}>
@@ -9528,8 +9545,8 @@ export function holdVoice(on: boolean) { held = on; heldListeners.forEach((f) =>
   "v2.main.callAgain": "Call me now",
   "v2.main.callMissed": "Didn’t get the call?",
   "v2.main.callWait": "Calling… ask again in {seconds}s",
-  "v2.main.callingBody": "Our AI assistant is calling your phone now. Pick up to get help with this step.",
-  "v2.main.callingTitle": "{name} is calling you",
+  "v2.main.callingBody": "Someone from our team is calling your phone now to sort out this step with you. Pick up to get help.",
+  "v2.main.callingTitle": "Our team is calling you",
   "v2.main.collapse": "Fold {name} back into the circle",
   "v2.main.expand": "Open {name}'s help",
   "v2.main.hintBody": "You can get help from our dedicated customer support team",
@@ -15861,13 +15878,26 @@ export function useFieldKeyboard(enabled = true): { ref: (el: HTMLElement | null
     const onOut = (e: FocusEvent) => {
       const next = e.relatedTarget as Node | null
       if (next && isTextField(next) && root.contains(next)) return
+      // Focus moved to something on the same card (its choice row is a label, which focuses its radio): back to the field.
+      const left = e.target as Field
+      if (next && left.closest('[data-focus-anchor]')?.contains(next)) { window.setTimeout(() => left.focus({ preventScroll: true })); return }
       setField(null)
+    }
+    // A press anywhere on the typing field's own card (its chips, labels, empty space) keeps the field focused, so the
+    // keyboard stays up; only a press elsewhere on the page puts it away (29 Dec, the user). Taps still click.
+    const onPress = (e: MouseEvent) => {
+      const typing = fieldRef.current
+      const card = typing?.closest('[data-focus-anchor]')
+      const target = e.target as Node | null
+      if (!typing || !card || !target || !card.contains(target) || isTextField(target)) return
+      e.preventDefault()
     }
     root.addEventListener('focusin', onIn)
     root.addEventListener('focusout', onOut)
+    root.addEventListener('mousedown', onPress)
     // A field focused before the listener was there (autoFocus).
     if (isTextField(document.activeElement) && root.contains(document.activeElement)) onIn({ target: document.activeElement } as unknown as FocusEvent, false)
-    return () => { root.removeEventListener('focusin', onIn); root.removeEventListener('focusout', onOut) }
+    return () => { root.removeEventListener('focusin', onIn); root.removeEventListener('focusout', onOut); root.removeEventListener('mousedown', onPress) }
   }, [root, enabled, interactive])
   const keyboard = field ? <TextKeyboard onKey={(k) => fieldRef.current && typeInto(fieldRef.current, k)} /> : null
   return { ref: setRoot, keyboard }
