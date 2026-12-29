@@ -1,6 +1,6 @@
 # Flow: US Stocks (`us-stocks`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `8d7688fa` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `8d7688f` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 Activate US Stocks, add money to the USD wallet, buy and sell, withdraw (teammate import, under review).
 
@@ -223,6 +223,29 @@ Built from the production Flutter app (wallet, withdraw, transaction history). I
 - Differences from Figma (L3 wins): Sort and Refresh are L3 Ghost Small buttons (Label/12, primary text — Figma: blue
   Label/14). A US holding is a clickable L3 Card (raised, opens its stock page); Indian ones are static Cards, and every holding card has L3's soft shadow `--l3-shadow-elevation-soft` (from L3 on the clickable US cards; added locally on the static Indian ones — L3 gap: no shadow option on a static Card). The index
   cards' width comes from the shared Rail (1.85 visible). Orders' sheet ends 16 below its content (was 24).
+
+#### Holdings cases (28 Dec, every case the live app handles)
+
+Settings → Portfolio → **Holdings case** (floats beside us-stocks-05, 06, 77) shows one case at a time. From prod
+`holdings_page.dart`, `holdings_tab_content*.dart`, `holding_card.dart`, `tpsl_strip.dart`, `floating_pledge_banner.dart`
+and `import_portfolio/…`:
+
+| Case | What shows |
+|---|---|
+| Default | IN list: IRFC (TP/SL set), SUZLON (MTF · 4X, with "MTF holdings" on), NHPC (Regular SIP). Tags are L3 Tag tertiary under the qty. |
+| TP/SL | Prod shows it only on a protected holding: a green strip at the card's bottom, as the stock page's Your Holdings: ✓ "TP (+8.50%) • SL (−5.00%)" and "Qty 8/8 ›" (opens the stock page). "No TP/SL" hides it. |
+| Card on Stocks / MTF | The IN card's IN Holdings ⇄ Stocks ⇄ MTF switch now filters the list, under "Stocks holdings" / "MTF holdings"; an empty view says "No MTF holdings found" / "No stock holdings found". |
+| MTF long press | A long press on an MTF holding opens the Boost (MTF) breakup (prod onLongPress); a tap still opens the stock page. |
+| MTF "view got smarter" | Once on open for a user with MTF: old invested value (margin + Lemonn's share, struck) vs new (your margin only), Got it. |
+| Holdings notice | The holdings API's warning above the list (PageNoticeCard, sample text). |
+| Pledge banner | Brand button floating at the bottom of the IN list, "Get ₹1,200.20 instant balance". No pledge page in the prototype, so it goes nowhere. |
+| Loading | Skeletons in the card's and the list's shapes (prod: a spinner). |
+| Unable to fetch | L3 Empty state + Retry (Retry loads, then shows the holdings). |
+| Under maintenance | "Market is currently sleeping / We'll be back at 8:30 AM". |
+| Import portfolio | Lemonn / Overall tabs over the IN list. Not imported: the tab reads "Import portfolios", a tap starts the import → Importing (loader) → Overall. Overall: imported holdings with their brokers ("Zerodha +2") and the IN card on the overall totals. Consent expired: a warning Aerobar with Sync portfolio. No holdings → Sync again; Failed → Try again. |
+
+Not prototyped: pull to refresh (and prod's offline toast on it), the "Boosted (MTF 4X)" tag and margin-only values of
+prod's boosted view.
 
 ### Orders & Positions (`screens/orders/`, Portfolio's Orders and Positions tabs)
 
@@ -906,6 +929,8 @@ Every tap he wired is kept. The main path: FTUX sheet → Activate → Declarati
 - 16 Dec: Every wallet state and wallet sheet (US and INR tabs) is one page (group wallet): sheets open over the wallet instead of pushing. The V1 order pad's error grows into place (shared Reveal).
 - 16 Dec: INR wallet: the server notice moves from above Deposit / Withdraw to under the tabs, above the balance card (16 from both). The pending / failed status bar above the dock fades from its tint into surface/default, with no line between them. The Wallet notice setting also floats on us-stocks-121.
 - 18 Dec: Mutual Fund home (us-stocks-07): prod's "1 order in progress · Total ₹100 · View" card (OrderProgressSection), now a card ListCell under the shortcuts. View opens the MF order details sheet (prod's MfOrderDetailsBottomSheet) as an L3 BottomSheet: the fund logo (Avatar 48) beside its name (Heading 16, wraps), In progress (processing) and One time tags, Amount, and Order status as L3 Steps (Order created, Payment success, Units allocation pending = current). An OK button in the L3 dock closes it (prod has none while an order is in progress). The content uses the L3 sheet's own content slot (16 sides, 24 above the dock). Prod goes through MF Orders (Open / History) first; the prototype has no MF Orders page yet, so View opens the sheet directly. L3 wins on the pending step: L3 Steps' current dot replaces prod's orange one. Amount (and Reason) sit in an L3 card KeyValueList. A prototype setting, MF order state (floats on us-stocks-07), shows each state prod has: In progress; Completed (all steps done); Failed (a Reason row, a red step, Contact support (email) beside OK); Failed · refunded (reversed: Reason, no Contact support); Withdrawal (the AMC's 2–3 working days note as an inline L3 note). Reasons and dates are sample data; prod's come from the server.
+- 28 Dec: Holdings, every case the live app handles, in one Settings dropdown (Portfolio → Holdings case): product tags, TP/SL strip, Stocks / MTF filter, MTF long press and intro sheet, holdings notice, pledge banner, loading, error, maintenance, import portfolio (Lemonn / Overall and its states). US holdings empty state: Explore US Market opens Market on its US list; User status → US holdings empty.
+- 29 Dec: Wallet status bars: two or more (a deposit and a withdrawal both in progress, as in the live app) no longer stack above Deposit / Withdraw. They share one slot and slide left in turn every 4 s, looping, as rounded cards inside the 16 margins with the next one peeking in and a hairline above; a swipe moves them (`shared/ui/AerobarCarousel`, L3 gap: no carousel). New screen us-stocks-134. One bar alone shows as before.
 
 
 ## Source — this flow
@@ -22843,6 +22868,50 @@ export function UsMainNav({ value }: { value: Section }) {
   "portfolio.holding.invested": "Invested",
   "portfolio.holding.returns": "Returns",
   "portfolio.holding.open": "{name}, open its stock page",
+  "portfolio.holding.tag.mtf": "MTF · {x}",
+  "portfolio.holding.tag.sip": "Regular SIP",
+  "portfolio.holding.tpsl.tp": "TP ({pct})",
+  "portfolio.holding.tpsl.sl": "SL ({pct})",
+  "portfolio.holding.tpsl.manage": "Qty {qty}/{qty}",
+  "portfolio.holding.tpsl.label": "TP/SL on {name}",
+  "portfolio.holding.brokers": "{first} +{more}",
+  "portfolio.filter.title.stocks": "Stocks holdings",
+  "portfolio.filter.title.mtf": "MTF holdings",
+  "portfolio.filter.empty.stocks": "No stock holdings found",
+  "portfolio.filter.empty.mtf": "No MTF holdings found",
+  "portfolio.filter.showing": "Showing {view}",
+  "portfolio.state.loading": "Loading your holdings",
+  "portfolio.state.error.title": "Unable to fetch data",
+  "portfolio.state.error.text": "This usually doesn't happen. Give us some time and try again.",
+  "portfolio.state.error.button": "Retry",
+  "portfolio.state.maintenance.title": "Market is currently sleeping",
+  "portfolio.state.maintenance.text": "We'll be back at 8:30 AM. Your holdings are safe.",
+  "portfolio.pledge.banner": "Get {amount} instant balance",
+  "portfolio.pledge.label": "Pledge your holdings to get {amount} instant balance",
+  "portfolio.source.label": "Holdings source",
+  "portfolio.source.lemonn": "Lemonn",
+  "portfolio.source.overall": "Overall",
+  "portfolio.source.import": "Import portfolios",
+  "portfolio.import.importing.title": "Importing your portfolio",
+  "portfolio.import.importing.text": "This takes a few seconds. You can keep using the app.",
+  "portfolio.import.failed.title": "Couldn't import portfolio",
+  "portfolio.import.failed.text": "We couldn't sync your portfolio data right now.",
+  "portfolio.import.failed.button": "Try again",
+  "portfolio.import.empty.title": "No holdings found",
+  "portfolio.import.empty.text": "Imported successfully. No active holdings found.",
+  "portfolio.import.empty.button": "Sync again",
+  "portfolio.import.reconnect.title": "We couldn't find your consent",
+  "portfolio.import.reconnect.text": "Sync again to keep your other brokers' holdings up to date.",
+  "portfolio.import.reconnect.button": "Sync portfolio",
+  "portfolio.mtfIntro.title": "Your MTF view got smarter",
+  "portfolio.mtfIntro.changed": "What's changed?",
+  "portfolio.mtfIntro.old": "Old invested value",
+  "portfolio.mtfIntro.oldDesc": "Your margin + Lemonn's share",
+  "portfolio.mtfIntro.new": "New invested value",
+  "portfolio.mtfIntro.newDesc": "Your margin only",
+  "portfolio.mtfIntro.why": "Track accurate returns based on your investment margin only",
+  "portfolio.mtfIntro.button": "Got it",
+  "portfolio.mtf.longPress": "{name}, MTF. Long press for the Boost (MTF) breakup",
   "portfolio.usEmpty.kyc.title": "Complete your KYC",
   "portfolio.usEmpty.kyc.text": "Finish your Lemonn KYC to activate US Stocks",
   "portfolio.usEmpty.kyc.button": "Complete KYC",
@@ -23145,7 +23214,8 @@ export function UsMainNav({ value }: { value: Section }) {
   "wallet.pledged": "Pledge balance: {amount}",
   "wallet.pledgedHint": "Manage your pledged holdings",
   "wallet.mtf": "MTF Summary",
-  "wallet.mtfHint": "{amount} funded by Lemonn"
+  "wallet.mtfHint": "{amount} funded by Lemonn",
+  "portfolio.holding.tpsl.on": "TP/SL on"
 }
 ```
 
@@ -23278,6 +23348,9 @@ const ORDER_PAD_SCREEN_IDS = registry.filter((s) => s.figma in orderPads).map((s
 const DASH_RESULT_SCREEN_IDS = registry.filter((s) => s.figma === tradeIds.T14 || s.figma === tradeIds.T13).map((s) => s.id)
 registerOrderPadScreens(ORDER_PAD_SCREEN_IDS)
 
+/** Portfolio on Holdings (IN: us-stocks-05 / 06, US: us-stocks-77): where the holdings case dropdown floats. */
+const HOLDINGS = ['us-stocks-05', 'us-stocks-06', 'us-stocks-77']
+
 /** Floating-card rule (useFloatShown): only while the pad is the Indian one. */
 const indianPadOnly = useShownOnPadIn('india')
 
@@ -23314,7 +23387,50 @@ export const usStocks: Flow = {
         { value: 'no', label: 'No MTF' },
       ],
       default: 'yes',
-      floatOn: ['us-stocks-05'],
+      floatOn: HOLDINGS,
+    },
+    // Wallet → status bars above Deposit / Withdraw (29 Dec, the user): one bar (edge to edge) or several (rounded cards
+    // sliding in turn). Read by WalletDepositAndWithdrawalScreen.
+    {
+      id: 'walletBars',
+      group: 'Wallet',
+      label: 'Status bars',
+      values: [
+        { value: 'many', label: 'Multiple · cards slide in turn' },
+        { value: 'one', label: 'Single · full-width bar' },
+      ],
+      default: 'many',
+      floatOn: ['us-stocks-134'],
+    },
+    // Portfolio → Holdings, every case the live app handles (28 Dec, the user: "build all cases", then "one dropdown to
+    // view all the cases"; prod holdings_page.dart, holdings_tab_content*.dart, holding_card.dart). One pick shows one
+    // case; the US side's empty states follow User status, the IN empty state User status → Indian stocks.
+    {
+      id: 'holdingsCase',
+      group: 'Portfolio',
+      label: 'Holdings case',
+      picker: 'dropdown',
+      values: [
+        { value: 'default', label: 'Holdings · MTF / SIP tags, TP/SL' },
+        { value: 'noTpsl', label: 'No TP/SL on any holding' },
+        { value: 'viewStocks', label: 'Card on Stocks · list filtered' },
+        { value: 'viewMtf', label: 'Card on MTF · list filtered' },
+        { value: 'mtfBreakup', label: 'MTF long press · Boost breakup' },
+        { value: 'mtfIntro', label: 'MTF "view got smarter" sheet' },
+        { value: 'notice', label: 'Holdings notice (market note)' },
+        { value: 'pledge', label: 'Pledge banner' },
+        { value: 'loading', label: 'Loading' },
+        { value: 'error', label: 'Unable to fetch · Retry' },
+        { value: 'maintenance', label: 'Under maintenance' },
+        { value: 'importNone', label: 'Import portfolio · not imported' },
+        { value: 'importing', label: 'Import portfolio · importing' },
+        { value: 'imported', label: 'Import portfolio · Overall' },
+        { value: 'reconnect', label: 'Import portfolio · consent expired' },
+        { value: 'importEmpty', label: 'Import portfolio · no holdings' },
+        { value: 'importFailed', label: 'Import portfolio · failed' },
+      ],
+      default: 'default',
+      floatOn: HOLDINGS,
     },
     // "Orders by day" archived 30 Nov (the user's call): B · one card per day, its orders inside it kept; A · a plain row
     // between hairlines per date archived. OrderDateGroups (src/shared/ui) draws B; the A styles stay in its CSS.
@@ -23819,6 +23935,7 @@ export const registry: UsScreenEntry[] = [
   { figma: '5852:98736', id: 'us-stocks-66', group: 'wallet', section: 'wallet', name: 'W3 · Wallet · US tab · Withdrawal · sent to bank', note: "Withdrawal sent to the bank." },
   { figma: '5852:98677', id: 'us-stocks-67', group: 'wallet', section: 'wallet', name: 'W3 · Wallet · US tab · Withdrawal · credited', note: "Withdrawal credited to the bank." },
   { figma: '5852:98614', id: 'us-stocks-68', group: 'wallet', section: 'wallet', name: 'W3b · Wallet · US tab · Withdrawal · 2 pending', note: "Two or more withdrawals pending, grouped in one tracker." },
+  { figma: '9001:98', id: 'us-stocks-134', group: 'wallet', badge: 'new', badgeNote: "From the live app: a deposit and withdrawals in progress at once", section: 'wallet', name: 'Wallet · US tab · Deposit + withdrawals in progress', note: "Two status bars above Deposit / Withdraw share one slot and slide left in turn every 4 s, looping (rounded cards in the 16 margins, the next one peeking in; swipe to move them by hand). Deposit bar → why it takes 1–2 days; View → the withdrawal requests. One bar alone shows as before." },
   { figma: '5852:98522', id: 'us-stocks-69', group: 'wallet', section: 'wallet', name: 'W3c · Wallet · US tab · Withdrawal · requests sheet', note: "Sheet listing each pending withdrawal request." },
   { figma: '5852:98459', id: 'us-stocks-70', group: 'wallet', section: 'wallet', name: 'W3d · Wallet · US tab · Withdrawal · taking longer', note: "Transfer delayed: taking longer than usual." },
   { figma: '9001:73', id: 'us-stocks-109', group: 'wallet', badge: 'new', badgeNote: "Not in Figma: a withdrawal that failed because the money went into trades", section: 'wallet', name: 'Wallet · US tab · Withdrawal · failed · used for trades', note: "$100 withdrawal placed, then $480 of shares bought before it was processed: the wallet is down to $40.40 and the withdrawal didn't go through. Red bar \"$100 withdrawal didn't go through · You used it for trades · nothing left your wallet\"; tap → the sheet (us-stocks-110). Withdraw opens the retry (us-stocks-111)." },
@@ -30606,9 +30723,9 @@ const labels: Record<HoldingsMarket, { title: string; short: string; code: strin
 }
 
 /** A user with MTF holdings: the IN card's first label switches what the card shows, in this order. */
-type InView = 'all' | 'stocks' | 'mtf'
+export type InView = 'all' | 'stocks' | 'mtf'
 const inViews: InView[] = ['all', 'stocks', 'mtf']
-const inViewLabel: Record<InView, string> = { all: 'IN Holdings', stocks: 'Stocks', mtf: 'MTF' }
+export const inViewLabel: Record<InView, string> = { all: 'IN Holdings', stocks: 'Stocks', mtf: 'MTF' }
 
 /** '₹1,500.25' -> 1500.25 */
 const amountOf = (text: string) => Number(text.replace(/[^0-9.]/g, '')) || 0
@@ -30617,18 +30734,33 @@ export function HoldingsCards({
   market,
   onMarket,
   data,
+  inView: inViewProp,
+  onInView,
+  hasMtf: hasMtfProp,
 }: {
   market: HoldingsMarket
   onMarket: (market: HoldingsMarket) => void
   data: Record<HoldingsMarket, HoldingsSummary>
+  /** The IN card's view (IN Holdings / Stocks / MTF), when the page filters its list by it (28 Dec, the user). */
+  inView?: InView
+  onInView?: (view: InView) => void
+  /** Whether the IN card has the MTF switch; the page passes false on the Overall tab (imported holdings). */
+  hasMtf?: boolean
 }) {
   const railRef = useRef<HTMLDivElement>(null)
   const scrollingToPick = useRef(false)
   const [oneDay, setOneDay] = useState(false)
   const v2 = false as boolean // "P&L card" V2 archived 26 Nov (the user's call); its code is kept below
   // Portfolio → "MTF holdings" (24 Nov, user); a user with no Indian stocks (User status → Indian stocks: Empty) has none.
-  const hasMtf = useFlowOption('us-stocks', 'inMtf', 'yes') === 'yes' && !useInPortfolioEmpty()
-  const [inView, setInView] = useState<InView>('all')
+  const mtfOption = useFlowOption('us-stocks', 'inMtf', 'yes') === 'yes' && !useInPortfolioEmpty()
+  const hasMtf = hasMtfProp ?? mtfOption
+  const [ownInView, setOwnInView] = useState<InView>('all')
+  const inView = inViewProp ?? ownInView
+  const setInView = (next: (view: InView) => InView) => {
+    const value = next(inView)
+    setOwnInView(value)
+    onInView?.(value)
+  }
   const [showBreakup, setShowBreakup] = useState(false)
   // A $ amount in the currency showing ($, or ₹ with the switch on ₹); a ₹ amount as it is. Inline: no "≈ ₹" line.
   const usd = useUsd()
@@ -32006,7 +32138,11 @@ export const screens: UsScreenMap = {
 ```tsx
 import type { ReactNode } from 'react'
 import { Avatar } from '@l3/components/Avatar'
+import { Button } from '@l3/components/Button'
 import { Card } from '@l3/components/Card'
+import { Icon } from '@l3/components/Icon'
+import { Tag } from '@l3/components/Tag'
+import { msCheckCircleFill, msChevronRight } from '@l3/icons/material'
 import { Grid } from '@l3/components/Grid'
 import { Stack } from '@l3/components/Stack'
 import { Usd } from '../../../../../shared/money'
@@ -32026,20 +32162,61 @@ function Figure({ label, align = 'start', tone, children }: { label: string; ali
   )
 }
 
+/** The tag under the name: how it was bought (prod getTagText). Delivery has none. */
+function productTag(holding: Holding): string | null {
+  if (holding.product === 'mtf') return t('portfolio.holding.tag.mtf', { x: holding.leverage ?? '' })
+  if (holding.product === 'sip') return t('portfolio.holding.tag.sip')
+  return null
+}
+
+/** The brokers an imported holding sits with: "Zerodha", or "Zerodha +2". */
+function brokersLine(brokers: string[]): string {
+  return brokers.length > 1 ? t('portfolio.holding.brokers', { first: brokers[0], more: brokers.length - 1 }) : brokers[0]
+}
+
 /**
  * One holding (Indian or US): name, quantity and today's return (1D %) on top; current · invested · total returns
  * below. A clickable L3 Card that opens the stock page: the US stock page, or the Indian one (stocks-32, 24 Nov).
+ * Under the quantity: the product tag (MTF · 4X, Regular SIP) and, imported, the brokers it is held with.
+ * `tpsl` (prod TpslStrip, holdings): the card's green footer strip, ✓ "TP (+8.50%) • SL (−5.00%)" and "Qty 8/8 ›"; the footer sits
+ * beside the card's tap target (L3 Card footer), so the Qty button is its own.
  */
-export function HoldingCard({ holding, onOpen }: { holding: Holding; onOpen?: () => void }) {
+export function HoldingCard({ holding, onOpen, tpsl, onManageTpsl }: { holding: Holding; onOpen?: () => void; tpsl?: boolean; onManageTpsl?: () => void }) {
   const day = `${holding.day >= 0 ? '+' : '−'}${Math.abs(holding.day).toFixed(2)}%`
+  const tag = productTag(holding)
+  const strip = tpsl && holding.tpsl
+  const tpslText = strip
+    ? [holding.tpsl?.tp && t('portfolio.holding.tpsl.tp', { pct: holding.tpsl.tp }), holding.tpsl?.sl && t('portfolio.holding.tpsl.sl', { pct: holding.tpsl.sl })].filter(Boolean).join(' • ')
+    : ''
   return (
-    <Card surface="primary" className={styles.holding} onClick={onOpen} aria-label={onOpen ? t('portfolio.holding.open', { name: holding.name }) : undefined}>
+    <Card
+      surface="primary"
+      className={strip ? `${styles.holding} ${styles.tpslCard}` : styles.holding}
+      onClick={onOpen}
+      aria-label={onOpen ? t('portfolio.holding.open', { name: holding.name }) : undefined}
+      footerFilled={Boolean(strip)}
+      footer={strip ? (
+        // The stock page's Your Holdings strip (stocks StockOverview, 28 Dec, the user: "same as there"): green, a tick,
+        // TP • SL and the quantity covered as a ghost Small button.
+        <Stack direction="horizontal" align="center" justify="between" gap="08" className={styles.tpslRow} aria-label={t('portfolio.holding.tpsl.label', { name: holding.name })}>
+          <Stack direction="horizontal" align="center" gap="08">
+            <Icon icon={msCheckCircleFill} size={20} className={styles.tpslCheck} aria-label={t('portfolio.holding.tpsl.on')} />
+            <span className={styles.tpsl}>{tpslText}</span>
+          </Stack>
+          <Button variant="ghost" size="sm" iconRight={<Icon icon={msChevronRight} />} onClick={onManageTpsl}>{t('portfolio.holding.tpsl.manage', { qty: holding.qty })}</Button>
+        </Stack>
+      ) : undefined}
+    >
       <Stack gap="12">
         <Stack direction="horizontal" align="center" gap="12">
-          <Avatar src={holding.logo} initials={holding.name.slice(0, 1)} size={40} label={holding.name} />
-          <Stack className={styles.name}>
+          <Avatar src={holding.logo || undefined} initials={holding.name.slice(0, 1)} size={40} label={holding.name} />
+          <Stack className={styles.name} gap="04">
             <span className={styles.symbol}>{holding.name}</span>
-            <span className={styles.qty}>{t('portfolio.holding.qty', { qty: holding.qty })}</span>
+            <Stack direction="horizontal" align="center" gap="08">
+              <span className={styles.qty}>{t('portfolio.holding.qty', { qty: holding.qty })}</span>
+              {tag && <Tag variant="tertiary" size="sm">{tag}</Tag>}
+              {holding.brokers && <Tag variant="tertiary" size="sm">{brokersLine(holding.brokers)}</Tag>}
+            </Stack>
           </Stack>
           <Figure label={t('portfolio.holding.day')} align="end" tone={holding.day >= 0 ? 'up' : 'down'}>{day}</Figure>
         </Stack>
@@ -32058,24 +32235,34 @@ export function HoldingCard({ holding, onOpen }: { holding: Holding; onOpen?: ()
 ### `src/flows/us-stocks/screens/entry/portfolio/HoldingsTab.tsx`
 
 ```tsx
-import type { Ref } from 'react'
+import { useEffect, useRef, useState, type Ref } from 'react'
+import { Aerobar } from '@l3/components/Aerobar'
 import { Button } from '@l3/components/Button'
 import { EmptyState } from '@l3/components/EmptyState'
 import { Icon } from '@l3/components/Icon'
 import { Inset } from '@l3/components/Inset'
+import { Loader } from '@l3/components/Loader'
+import { Skeleton } from '@l3/components/Skeleton'
 import { Stack } from '@l3/components/Stack'
 import { Tabs } from '@l3/components/Tabs'
 import { asset } from '../../../asset'
 import { openStock, stockFor } from '../../../data'
 import { useUsNav } from '../../../nav'
 import { openStock as openInStock } from '../../../../../shared/data/openStock'
+import { handToMarket } from '../../../../../shared/data/marketHandoff'
 import { Flag } from '../../../../../shared/ui/Flag'
+import { PageNoticeCard } from '../../../../../shared/ui/AppMessages'
+import { PAGE_NOTICES } from '../../../../../shared/appMessages'
+import { useFlowOption } from '../../../../../shared/prototype'
+import { msAccountBalanceWallet, msWarning } from '@l3/icons/material'
 import { useInPortfolioEmpty, useUsJourney, type UsJourney } from '../../../../../shared/userStatus'
-import { HoldingsCards, type HoldingsMarket } from '../components/HoldingsCards'
+import { HoldingsCards, type HoldingsMarket, type InView } from '../components/HoldingsCards'
 import { t } from '../copy'
 import { ACTIVATE_US, KYC_START, STOCKS_HOME_ENTRY } from '../ids'
 import { sortIcon } from '../icons'
-import { holdingsSummary, sortedHoldings, usHoldingNow } from '../portfolioData'
+import { holdings, holdingsSummary, importedHoldings, importedSummary, inHoldingsSplit, mtfHolding, sortedHoldings, usHoldingNow, type Holding } from '../portfolioData'
+import { MtfBreakupSheet } from '../sheets/MtfBreakupSheet'
+import { MtfIntroSheet } from '../sheets/MtfIntroSheet'
 import type { SortValue } from '../sheets/SortSheet'
 import { HoldingCard } from './HoldingCard'
 import { PortfolioPage, SheetContent, SheetHeader } from './PortfolioPage'
@@ -32083,6 +32270,61 @@ import styles from './Portfolio.module.css'
 
 /** The IN P&L card when the user holds no Indian stocks. */
 const IN_EMPTY_SUMMARY = { pnl: '₹0.00', pct: '0.00%', up: true, invested: '₹0.00', current: '₹0.00' }
+
+/** "Explore US Market" (28 Dec, the user): the Market page, opened on its US Stocks list (handToMarket). */
+const US_MARKET = 'market-01'
+
+/** Pledge (prod FloatingPledgeBanner): the margin the user's pledgeable shares would give. Sample: the server's. */
+const PLEDGE_MARGIN = '₹1,200.20'
+
+type Load = 'ready' | 'loading' | 'error' | 'maintenance'
+type ImportState = 'off' | 'none' | 'importing' | 'imported' | 'reconnect' | 'empty' | 'failed'
+type Source = 'lemonn' | 'overall'
+
+/** Long press (prod: onLongPress on an MTF holding opens the Boost (MTF) breakup). A tap still opens the stock page. */
+function useLongPress(onLongPress: () => void) {
+  const timer = useRef<number | undefined>(undefined)
+  const fired = useRef(false)
+  const clear = () => window.clearTimeout(timer.current)
+  return {
+    onPointerDown: () => {
+      fired.current = false
+      timer.current = window.setTimeout(() => { fired.current = true; onLongPress() }, 500)
+    },
+    onPointerUp: clear,
+    onPointerLeave: clear,
+    onContextMenu: (e: { preventDefault: () => void }) => e.preventDefault(),
+    /** Swallow the click that ends a long press, so the stock page doesn't open too. */
+    onClickCapture: (e: { stopPropagation: () => void; preventDefault: () => void }) => {
+      if (fired.current) { e.stopPropagation(); e.preventDefault(); fired.current = false }
+    },
+  }
+}
+
+/** One MTF holding's list item, with the long press. */
+function MtfItem({ holding, onOpen, onBreakup }: { holding: Holding; onOpen: () => void; onBreakup: () => void }) {
+  const press = useLongPress(onBreakup)
+  return (
+    <li {...press} title={t('portfolio.mtf.longPress', { name: holding.name })}>
+      <HoldingCard holding={holding} onOpen={onOpen} />
+    </li>
+  )
+}
+
+/** While the holdings load (prod: a spinner in place of the page): the cards' and the list's shapes. */
+function LoadingList() {
+  return (
+    <Stack gap="16" aria-busy="true" aria-label={t('portfolio.state.loading')}>
+      <Stack direction="horizontal" align="center" justify="between">
+        <Skeleton shape="box" width="var(--l3-size-128)" height="var(--l3-size-40)" />
+        <Skeleton width="var(--l3-size-48)" />
+      </Stack>
+      {[0, 1, 2].map((key) => (
+        <Skeleton key={key} shape="box" height="var(--l3-size-128)" />
+      ))}
+    </Stack>
+  )
+}
 
 /** The US side of Holdings follows the user status (Settings → User status): which empty state, and where it leads. */
 function usEmpty(journey: UsJourney): { copy: 'kyc' | 'activate' | 'review' | 'failed' | 'none'; to: string } {
@@ -32093,11 +32335,11 @@ function usEmpty(journey: UsJourney): { copy: 'kyc' | 'activate' | 'review' | 'f
       return { copy: 'activate', to: ACTIVATE_US }
     case 'review':
     case 'support':
-      return { copy: 'review', to: STOCKS_HOME_ENTRY }
+      return { copy: 'review', to: US_MARKET }
     case 'failed':
       return { copy: 'failed', to: ACTIVATE_US }
     default:
-      return { copy: 'none', to: STOCKS_HOME_ENTRY }
+      return { copy: 'none', to: US_MARKET }
   }
 }
 
@@ -32113,12 +32355,55 @@ export function HoldingsTab({ market, onMarket, sort, onSort, sheetRef }: { mark
   const holdsUs = journey === 'holding'
   const empty = usEmpty(journey)
   const inEmpty = useInPortfolioEmpty()
-  const inSummary = inEmpty ? IN_EMPTY_SUMMARY : holdingsSummary.in
+  const hasMtf = useFlowOption('us-stocks', 'inMtf', 'yes') === 'yes' && !inEmpty
+
+  // Server / account states: Settings → Portfolio → Holdings case, one case at a time. Retry, Import and Sync move
+  // them on locally, as the app would.
+  const hcase = useFlowOption('us-stocks', 'holdingsCase', 'default')
+  const loadOption: Load = hcase === 'loading' || hcase === 'error' || hcase === 'maintenance' ? hcase : 'ready'
+  const importCase: Record<string, ImportState> = { importNone: 'none', importing: 'importing', imported: 'imported', reconnect: 'reconnect', importEmpty: 'empty', importFailed: 'failed' }
+  const importOption: ImportState = importCase[hcase] ?? 'off'
+  const tpslOn = hcase !== 'noTpsl'
+  const pledgeOn = hcase === 'pledge'
+  const mtfIntroOn = hcase === 'mtfIntro'
+  const notice = hcase === 'notice' ? PAGE_NOTICES.holdings : null
+  const viewOption: InView = hcase === 'viewMtf' ? 'mtf' : hcase === 'viewStocks' ? 'stocks' : 'all'
+  const [load, setLoad] = useState<Load>(loadOption)
+  const [importState, setImportState] = useState<ImportState>(importOption)
+  const [source, setSource] = useState<Source>('lemonn')
+  const [inView, setInView] = useState<InView>('all')
+  const [breakup, setBreakup] = useState(false)
+  const [intro, setIntro] = useState(false)
+  useEffect(() => setLoad(loadOption), [loadOption])
+  useEffect(() => { setImportState(importOption); setSource(importOption === 'off' || importOption === 'none' ? 'lemonn' : 'overall') }, [importOption])
+  useEffect(() => setInView(hasMtf ? viewOption : 'all'), [hasMtf, viewOption])
+  useEffect(() => setBreakup(hcase === 'mtfBreakup' && hasMtf), [hcase, hasMtf])
+  // The MTF sheet comes up once, a moment after the page opens (prod: post-frame, once per session).
+  useEffect(() => {
+    if (!mtfIntroOn || !hasMtf) return
+    const timer = window.setTimeout(() => setIntro(true), 400)
+    return () => window.clearTimeout(timer)
+  }, [mtfIntroOn, hasMtf])
+  // Retry / import / sync take a moment, then land.
+  const after = (ms: number, then: () => void) => window.setTimeout(then, ms)
+  const retry = () => { setLoad('loading'); after(1200, () => setLoad('ready')) }
+  const startImport = () => { setImportState('importing'); setSource('overall'); after(2500, () => setImportState('imported')) }
+
+  const importOn = importState !== 'off'
+  const onOverall = market === 'in' && importOn && source === 'overall'
+  const overallHasList = importState === 'imported' || importState === 'reconnect'
+
+  // The IN list: Lemonn's holdings (with the MTF one for a user with MTF), filtered by the card's view.
+  const lemonnList = hasMtf ? [...holdings, mtfHolding] : holdings
+  const filtered = lemonnList.filter((h) => inView === 'all' || (inView === 'mtf' ? h.product === 'mtf' : h.product !== 'mtf'))
+  const inList = sortedHoldings(sort, onOverall ? importedHoldings : filtered)
+  const inSummary = inEmpty ? IN_EMPTY_SUMMARY : onOverall && overallHasList ? importedSummary : hasMtf ? inHoldingsSplit.all : holdingsSummary.in
+
   // "Holdings market switch" archived 26 Nov (user): V2 · the IN / US pill group takes the heading's place, kept. The V1
   // code (underline tabs over the heading) stays below, unused.
   const pillSwitch = true
   // V2 tabs carry each market's holdings count in the label, "IN Stocks (2)" (26 Nov, user); none when it's empty.
-  const counts = { in: inEmpty ? 0 : sortedHoldings(sort).length, us: holdsUs ? 1 : 0 }
+  const counts = { in: inEmpty ? 0 : (onOverall ? (overallHasList ? importedHoldings.length : 0) : lemonnList.length), us: holdsUs ? 1 : 0 }
   const marketLabel = (market: HoldingsMarket) => {
     const label = t(`portfolio.market.${market}`)
     return pillSwitch && counts[market] > 0 ? t('portfolio.marketWithCount', { market: label, count: counts[market] }) : label
@@ -32128,10 +32413,101 @@ export function HoldingsTab({ market, onMarket, sort, onSort, sheetRef }: { mark
     { value: 'us', label: marketLabel('us'), iconLeft: <Flag code="us" /> },
   ]
   const sortButton = <Button variant="ghost" size="sm" className={styles.sortButton} iconLeft={<Icon icon={sortIcon} />} onClick={onSort}>{t('portfolio.sort')}</Button>
+  const openIn = (holding: Holding) => { openInStock(holding.name); go('stocks-32') }
+
+  // Lemonn / Overall (prod OverallPortfolioTabs): before the first import the second tab reads "Import portfolios" and
+  // a tap on it starts the import instead of switching.
+  const sourceTabs = market === 'in' && importOn && !inEmpty && (
+    <Tabs
+      appearance="pill"
+      behavior="tabs"
+      size="sm"
+      aria-label={t('portfolio.source.label')}
+      items={[
+        { value: 'lemonn', label: t('portfolio.source.lemonn') },
+        { value: 'overall', label: importState === 'none' ? t('portfolio.source.import') : t('portfolio.source.overall') },
+      ]}
+      value={source}
+      onChange={(value) => { if (value === 'overall' && importState === 'none') startImport(); else setSource(value as Source) }}
+    />
+  )
+
+  // The Overall tab's states (prod overall_holdings_*_state).
+  const overall = (() => {
+    if (importState === 'importing') {
+      return (
+        <Stack align="center" justify="center" gap="12" className={`${styles.grow} ${styles.centre}`} aria-live="polite">
+          <Loader size="lg" label={t('portfolio.import.importing.title')} />
+          <h2 className={styles.title}>{t('portfolio.import.importing.title')}</h2>
+          <p className={styles.stateText}>{t('portfolio.import.importing.text')}</p>
+        </Stack>
+      )
+    }
+    if (importState === 'failed' || importState === 'empty') {
+      return (
+        <EmptyState
+          className={styles.grow}
+          title={t(`portfolio.import.${importState}.title`)}
+          description={t(`portfolio.import.${importState}.text`)}
+          action={<Button variant="primary" size="sm" onClick={startImport}>{t(`portfolio.import.${importState}.button`)}</Button>}
+        />
+      )
+    }
+    return (
+      <>
+        {importState === 'reconnect' && (
+          <Aerobar floating placement="inline" type="warning" icon={<Icon icon={msWarning} size={20} />}
+            heading={t('portfolio.import.reconnect.title')} paragraph={t('portfolio.import.reconnect.text')}
+            action={{ label: t('portfolio.import.reconnect.button'), onClick: startImport }} />
+        )}
+        <Stack as="ul" gap="16" className={styles.list}>
+          {inList.map((holding) => (
+            <li key={holding.key}>
+              <HoldingCard holding={holding} onOpen={() => openIn(holding)} />
+            </li>
+          ))}
+        </Stack>
+      </>
+    )
+  })()
+
+  // The Lemonn IN list, filtered by the card's view; its own empty line when a view has nothing (prod).
+  const lemonnIn = (
+    <>
+      {inView !== 'all' && <h2 className={styles.title}>{t(`portfolio.filter.title.${inView}`)}</h2>}
+      {inList.length === 0 ? (
+        <EmptyState className={styles.grow} title={t(`portfolio.filter.empty.${inView === 'mtf' ? 'mtf' : 'stocks'}`)} />
+      ) : (
+        <Stack as="ul" gap="16" className={styles.list}>
+          {inList.map((holding) =>
+            holding.product === 'mtf' ? (
+              <MtfItem key={holding.key} holding={holding} onOpen={() => openIn(holding)} onBreakup={() => setBreakup(true)} />
+            ) : (
+              <li key={holding.key}>
+                {/* An Indian holding opens the Indian stock page (stocks-32) on that stock (24 Nov, user). Manage TP/SL
+                    opens it too: the stock page is where TP/SL is set in the prototype. */}
+                <HoldingCard holding={holding} onOpen={() => openIn(holding)} tpsl={tpslOn} onManageTpsl={() => openIn(holding)} />
+              </li>
+            ),
+          )}
+        </Stack>
+      )}
+    </>
+  )
+
+  // Prod FloatingPledgeBanner: over the bottom of the IN list while there are shares to pledge.
+  const pledge = pledgeOn && market === 'in' && !onOverall && !inEmpty && (
+    <div className={styles.pledge}>
+      <Button variant="brand" size="lg" iconLeft={<Icon icon={msAccountBalanceWallet} />} aria-label={t('portfolio.pledge.label', { amount: PLEDGE_MARGIN })}>
+        {t('portfolio.pledge.banner', { amount: PLEDGE_MARGIN })}
+      </Button>
+    </div>
+  )
 
   // The sheet's content: the header row (switch + Sort, or the V1 heading) and that market's holdings or empty state.
   const body = (
     <>
+    {notice && <PageNoticeCard notice={notice} />}
     {pillSwitch ? (
       <Stack direction="horizontal" align="center" justify="between">
         <Tabs
@@ -32148,12 +32524,13 @@ export function HoldingsTab({ market, onMarket, sort, onSort, sheetRef }: { mark
     ) : (
       <SheetHeader title={t('portfolio.holdings')} action={sortButton} />
     )}
+    {sourceTabs}
     {market === 'us' && !holdsUs ? (
       <EmptyState
           className={styles.grow}
         title={t(`portfolio.usEmpty.${empty.copy}.title`)}
         description={t(`portfolio.usEmpty.${empty.copy}.text`)}
-        action={<Button variant="primary" size="sm" onClick={() => go(empty.to)}>{t(`portfolio.usEmpty.${empty.copy}.button`)}</Button>}
+        action={<Button variant="primary" size="sm" onClick={() => { if (empty.to === US_MARKET) handToMarket({ market: 'us' }); go(empty.to) }}>{t(`portfolio.usEmpty.${empty.copy}.button`)}</Button>}
       />
     ) : market === 'in' && inEmpty ? (
       <EmptyState
@@ -32162,24 +32539,46 @@ export function HoldingsTab({ market, onMarket, sort, onSort, sheetRef }: { mark
         description={t('portfolio.inEmpty.text')}
         action={<Button variant="primary" size="sm" onClick={() => go(STOCKS_HOME_ENTRY)}>{t('portfolio.inEmpty.button')}</Button>}
       />
-    ) : (
+    ) : market === 'us' ? (
       <Stack as="ul" gap="16" className={styles.list}>
-        {market === 'us' ? (
-          <li>
-            <HoldingCard holding={us.holding} onOpen={() => openStock(go, stockFor(us.holding.name))} />
-          </li>
-        ) : (
-          sortedHoldings(sort).map((holding) => (
-            <li key={holding.key}>
-              {/* An Indian holding opens the Indian stock page (stocks-32) on that stock (24 Nov, user). */}
-              <HoldingCard holding={holding} onOpen={() => { openInStock(holding.name); go('stocks-32') }} />
-            </li>
-          ))
-        )}
+        <li>
+          <HoldingCard holding={us.holding} onOpen={() => openStock(go, stockFor(us.holding.name))} />
+        </li>
       </Stack>
+    ) : onOverall ? (
+      overall
+    ) : (
+      lemonnIn
     )}
+    {pledge}
     </>
   )
+
+  // Loading, error, maintenance (prod holdings_page.dart): the whole page, P&L cards included, waits on the holdings API.
+  if (load !== 'ready') {
+    return (
+      <PortfolioPage
+        sheetRef={sheetRef}
+        padded
+        top={load === 'loading' ? (
+          <Inset paddingInline="16" paddingBlock="24" className={styles.cardsInset} data-pill-switch="">
+            <Skeleton shape="box" height="var(--l3-size-128)" />
+          </Inset>
+        ) : undefined}
+      >
+        {load === 'loading' ? (
+          <LoadingList />
+        ) : (
+          <EmptyState
+            className={styles.grow}
+            title={t(`portfolio.state.${load}.title`)}
+            description={t(`portfolio.state.${load}.text`)}
+            action={load === 'error' ? <Button variant="primary" size="sm" onClick={retry}>{t('portfolio.state.error.button')}</Button> : undefined}
+          />
+        )}
+      </PortfolioPage>
+    )
+  }
 
   return (
     <PortfolioPage
@@ -32187,7 +32586,14 @@ export function HoldingsTab({ market, onMarket, sort, onSort, sheetRef }: { mark
       padded={pillSwitch}
       top={
         <Inset paddingInline="16" paddingBlock="24" className={styles.cardsInset} data-pill-switch={pillSwitch || undefined}>
-          <HoldingsCards market={market} onMarket={onMarket} data={{ in: inSummary, us: holdsUs ? us.summary : holdingsSummary.us }} />
+          <HoldingsCards
+            market={market}
+            onMarket={onMarket}
+            data={{ in: inSummary, us: holdsUs ? us.summary : holdingsSummary.us }}
+            hasMtf={hasMtf && !onOverall}
+            inView={inView}
+            onInView={setInView}
+          />
         </Inset>
       }
     >
@@ -32209,6 +32615,8 @@ export function HoldingsTab({ market, onMarket, sort, onSort, sheetRef }: { mark
           <SheetContent>{body}</SheetContent>
         </>
       )}
+      <MtfBreakupSheet open={breakup} onClose={() => setBreakup(false)} />
+      <MtfIntroSheet open={intro} onClose={() => setIntro(false)} />
     </PortfolioPage>
   )
 }
@@ -32365,6 +32773,55 @@ export function HoldingsTab({ market, onMarket, sort, onSort, sheetRef }: { mark
 .ordersPage.ordersPage:has([data-sip-list]) {
   padding-top: var(--l3-spacing-16);
 }
+
+/* ---- Holdings states (28 Dec, every case the live app handles) ---- */
+
+/* TP/SL strip in the holding card's footer, as the stock page's Your Holdings strip (stocks StockPage.module.css
+   .tpslStrip): 8 × 12, success-light, a green tick, label 12 primary. FLAG (L3 gap): a filled Card footer is always
+   surface-secondary and 12 all round; the tint and the 8 come from here. */
+.tpslCard.tpslCard > :last-child {
+  padding: var(--l3-spacing-08) var(--l3-spacing-12);
+  background: var(--l3-surface-accent-success-light);
+}
+
+.tpslRow {
+  flex: 1;
+  min-width: 0;
+}
+
+.tpslCheck {
+  color: var(--l3-content-accent-success-default);
+}
+
+.tpsl {
+  min-width: 0;
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-primary);
+}
+
+/* Importing your portfolio: the loader and its lines, centred in the space left. */
+.centre {
+  text-align: center;
+}
+
+.stateText {
+  margin: 0;
+  font: var(--l3-text-label-14);
+  color: var(--l3-content-secondary);
+}
+
+/* Pledge banner (prod FloatingPledgeBanner): stays at the bottom of the view over the list while it scrolls, centred. */
+.pledge {
+  position: sticky;
+  bottom: var(--l3-spacing-16);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.pledge > * {
+  pointer-events: auto;
+}
 ```
 
 ### `src/flows/us-stocks/screens/entry/portfolio/PortfolioPage.tsx`
@@ -32498,6 +32955,7 @@ export function PositionsTab({ sheetRef }: { sheetRef?: Ref<HTMLElement> }) {
 import { asset } from '../../asset'
 import { NVDA, NVDA_HOLDING } from '../../data'
 import { formatUsd } from '../../../../shared/money'
+import { getCompany } from '../../../../shared/data/companies'
 import type { HoldingsMarket, HoldingsSummary } from './components/HoldingsCards'
 import type { SortValue } from './sheets/SortSheet'
 
@@ -32524,13 +32982,41 @@ export type Holding = {
   day: number
   up: boolean
   logo: string
+  /** How it was bought (prod HoldingsUIState.productType / isSip): delivery (no tag), MTF (margin, "MTF · 4X") or SIP. */
+  product?: 'delivery' | 'mtf' | 'sip'
+  /** MTF only: the leverage, as the tag shows it. */
+  leverage?: string
+  /** TP/SL set on it (prod tpSlDetails): the strip under the card shows how far each sits from the average price. */
+  tpsl?: { tp?: string; sl?: string }
+  /** Imported (Overall tab): the brokers it is held with. */
+  brokers?: string[]
 }
 
-/** Indian holdings (the US side is empty). */
+/** Indian holdings bought on Lemonn. IRFC has a TP/SL set; NHPC was bought by a SIP. */
 export const holdings: Holding[] = [
-  { key: 'irfc', name: 'IRFC', qty: 8, current: '₹1,105.60', invested: '₹979.20', returns: '+₹126.40', pct: '+12.91%', day: 1.42, up: true, logo: asset('assets/home/in-irfc.png') },
-  { key: 'nhpc', name: 'NHPC', qty: 5, current: '₹394.65', invested: '₹353.00', returns: '+₹41.65', pct: '+11.80%', day: -0.37, up: true, logo: asset('assets/home/in-nhpc.png') },
+  { key: 'irfc', name: 'IRFC', qty: 8, current: '₹1,105.60', invested: '₹979.20', returns: '+₹126.40', pct: '+12.91%', day: 1.42, up: true, logo: asset('assets/home/in-irfc.png'), product: 'delivery', tpsl: { tp: '+8.50%', sl: '−5.00%' } },
+  { key: 'nhpc', name: 'NHPC', qty: 5, current: '₹394.65', invested: '₹353.00', returns: '+₹41.65', pct: '+11.80%', day: -0.37, up: true, logo: asset('assets/home/in-nhpc.png'), product: 'sip' },
 ]
+
+/**
+ * The MTF holding of a user with MTF (Settings → MTF holdings): 40 SUZLON at 4X — ₹1,528.00 bought, ₹382.00 of it the
+ * user's money, now worth ₹1,596.00. The card shows the user's part (prod's new MTF view): ₹450.00 now, ₹382.00
+ * invested, +₹68.00. The same numbers as inHoldingsSplit.mtf and mtfBreakup.
+ */
+export const mtfHolding: Holding = {
+  key: 'suzlon', name: 'SUZLON', qty: 40, current: '₹450.00', invested: '₹382.00', returns: '+₹68.00', pct: '+17.80%', day: -1.24, up: true,
+  logo: getCompany('SUZLON')?.logoUrl ?? '', product: 'mtf', leverage: '4X',
+}
+
+/** Imported holdings (Import portfolio → Overall): what the user holds with other brokers, plus Lemonn's own. */
+export const importedHoldings: Holding[] = [
+  { key: 'x-irfc', name: 'IRFC', qty: 28, current: '₹3,869.60', invested: '₹3,412.00', returns: '+₹457.60', pct: '+13.41%', day: 1.42, up: true, logo: asset('assets/home/in-irfc.png'), brokers: ['Lemonn', 'Zerodha'] },
+  { key: 'x-hdfc', name: 'HDFCBANK', qty: 6, current: '₹11,406.00', invested: '₹10,212.00', returns: '+₹1,194.00', pct: '+11.69%', day: 0.62, up: true, logo: getCompany('HDFCBANK')?.logoUrl ?? '', brokers: ['Groww'] },
+  { key: 'x-tcs', name: 'TCS', qty: 2, current: '₹6,402.20', invested: '₹7,050.00', returns: '−₹647.80', pct: '−9.19%', day: -0.84, up: false, logo: getCompany('TCS')?.logoUrl ?? '', brokers: ['Zerodha', 'Groww', 'Upstox'] },
+]
+
+/** The IN card on the Overall tab: every imported holding. */
+export const importedSummary: HoldingsSummary = { pnl: '+₹1,003.80', pct: '4.82%', up: true, invested: '₹20,674.00', current: '₹21,677.80' }
 
 /** '+₹126.40' -> 126.4 ; '-0.37' -> -0.37 */
 const numberOf = (text: string) => Number(text.replace(/[^0-9.-]/g, '')) || 0
@@ -32546,8 +33032,8 @@ const sortValue: Record<SortValue['key'], (h: Holding) => number | string> = {
 }
 
 /** The holdings, sorted the way the sort sheet says. */
-export const sortedHoldings = (sort: SortValue): Holding[] =>
-  [...holdings].sort((a, b) => {
+export const sortedHoldings = (sort: SortValue, list: Holding[] = holdings): Holding[] =>
+  [...list].sort((a, b) => {
     const x = sortValue[sort.key](a)
     const y = sortValue[sort.key](b)
     const order = typeof x === 'string' ? x.localeCompare(y as string) : x - (y as number)
@@ -32560,10 +33046,11 @@ export const holdingsSummary: Record<HoldingsMarket, HoldingsSummary> = {
   us: { pnl: '$0.00', pct: '0.00%', up: true, invested: '$0.00', current: '$0.00' },
 }
 
-/** A user who bought on MTF (margin): the IN card's total split into delivery stocks and MTF, the two adding up to
- * holdingsSummary.in. API: GET /portfolio/holdings/summary?market=in → { total, stocks, mtf }. */
-export const inHoldingsSplit: { stocks: HoldingsSummary; mtf: HoldingsSummary } = {
-  stocks: { pnl: '+₹100.05', pct: '10.53%', up: true, invested: '₹950.20', current: '₹1,050.25' },
+/** A user who bought on MTF (margin): the IN card's total split into delivery stocks (IRFC + NHPC) and MTF (SUZLON).
+ * API: GET /portfolio/holdings/summary?market=in → { total, stocks, mtf }. */
+export const inHoldingsSplit: { all: HoldingsSummary; stocks: HoldingsSummary; mtf: HoldingsSummary } = {
+  all: { pnl: '+₹236.05', pct: '13.77%', up: true, invested: '₹1,714.20', current: '₹1,950.25' },
+  stocks: { pnl: '+₹168.05', pct: '12.61%', up: true, invested: '₹1,332.20', current: '₹1,500.25' },
   mtf: { pnl: '+₹68.00', pct: '17.80%', up: true, invested: '₹382.00', current: '₹450.00' },
 }
 
@@ -32853,6 +33340,68 @@ export function MtfBreakupSheet({ open, onClose }: { open: boolean; onClose: () 
         <KeyValueRow label={t('portfolio.mtf.breakup.pnl')} value={b.pnl} tone={b.pnlUp ? 'up' : 'down'} />
         <KeyValueRow label={t('portfolio.mtf.breakup.interest', { rate: b.interestRate })} value={b.interest} />
       </KeyValueList>
+    </BottomSheet>
+  )
+}
+```
+
+### `src/flows/us-stocks/screens/entry/sheets/MtfIntroSheet.module.css`
+
+```css
+/* "Your MTF view got smarter" (MtfIntroSheet). Layout is L3 Stack / Grid; this holds type and the two tiles. */
+.label { font: var(--l3-text-heading-16); color: var(--l3-content-primary); }
+.tile { padding: var(--l3-spacing-12); border-radius: var(--l3-radius-12); background: var(--l3-surface-secondary); }
+/* The new value is the one that counts now: a hairline ring marks it. */
+.tile[data-new] { box-shadow: inset 0 0 0 1px var(--l3-border-dark); }
+.tileLabel, .tileDesc { font: var(--l3-text-label-12); color: var(--l3-content-secondary); }
+.oldValue { font: var(--l3-text-heading-16); color: var(--l3-content-secondary); text-decoration: line-through; }
+.newValue { font: var(--l3-text-heading-16); color: var(--l3-content-primary); }
+.why { margin: 0; font: var(--l3-text-label-14); color: var(--l3-content-primary); }
+```
+
+### `src/flows/us-stocks/screens/entry/sheets/MtfIntroSheet.tsx`
+
+```tsx
+// "Your MTF view got smarter" (prod NewMtfCalculationsBottomSheet, 28 Dec): shown once on opening Holdings for a user
+// with MTF holdings, after the MTF invested value changed from the whole position (your margin + Lemonn's share) to
+// your margin only. Old vs new as two tiles with the user's own SUZLON numbers (mtfBreakup), then why, then Got it.
+import { BottomSheet, BottomSheetHeader } from '@l3/components/BottomSheet'
+import { Button } from '@l3/components/Button'
+import { ButtonGroup } from '@l3/components/ButtonGroup'
+import { Grid } from '@l3/components/Grid'
+import { Stack } from '@l3/components/Stack'
+import { useSheetLayer } from '../../../components/Phone'
+import { t } from '../copy'
+import { mtfBreakup as b } from '../portfolioData'
+import styles from './MtfIntroSheet.module.css'
+
+export function MtfIntroSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const layer = useSheetLayer()
+  return (
+    <BottomSheet
+      open={open}
+      onClose={onClose}
+      container={layer}
+      aria-labelledby="mtf-intro-title"
+      header={<BottomSheetHeader heading={t('portfolio.mtfIntro.title')} headingId="mtf-intro-title" />}
+      footer={<ButtonGroup aria-label={t('portfolio.mtfIntro.title')}><Button fullWidth size="lg" onClick={onClose}>{t('portfolio.mtfIntro.button')}</Button></ButtonGroup>}
+    >
+      <Stack gap="12">
+        <span className={styles.label}>{t('portfolio.mtfIntro.changed')}</span>
+        <Grid columns={2} gap="08">
+          <Stack gap="04" className={styles.tile}>
+            <span className={styles.tileLabel}>{t('portfolio.mtfIntro.old')}</span>
+            <span className={styles.oldValue}>{b.totalInvested}</span>
+            <span className={styles.tileDesc}>{t('portfolio.mtfIntro.oldDesc')}</span>
+          </Stack>
+          <Stack gap="04" className={styles.tile} data-new="">
+            <span className={styles.tileLabel}>{t('portfolio.mtfIntro.new')}</span>
+            <span className={styles.newValue}>{b.invested}</span>
+            <span className={styles.tileDesc}>{t('portfolio.mtfIntro.newDesc')}</span>
+          </Stack>
+        </Grid>
+        <p className={styles.why}>{t('portfolio.mtfIntro.why')}</p>
+      </Stack>
     </BottomSheet>
   )
 }
@@ -51162,12 +51711,17 @@ export type PendingBannerProps = {
   failed?: boolean
   /** The screen's styling hook (the wallet fades it into its dock). */
   className?: string
+  /** A rounded card inside the page margins (L3 floating + inline), not the edge-to-edge bar: two or more bars
+   *  sliding in turn (29 Dec, the user). */
+  card?: boolean
 }
 
-export function PendingBanner({ title, sub, action, onOpen, failed, className }: PendingBannerProps) {
+export function PendingBanner({ title, sub, action, onOpen, failed, className, card }: PendingBannerProps) {
   return (
     <Aerobar
       className={className}
+      floating={card}
+      placement={card ? 'inline' : undefined}
       type={failed ? 'danger' : 'warning'}
       icon={<Icon icon={failed ? msErrorFill : scheduleIcon} />}
       heading={title}
@@ -51426,6 +51980,12 @@ export const KIND_ICON: Record<TransactionKind, IconSource> = {
 .pending ~ .dock {
   box-shadow: none;
 }
+
+/* Two or more status bars slide in one slot as rounded cards inside the 16 margins (29 Dec, the user). They sit
+   outside the dock, 16 above it: the dock keeps its own hairline, between the cards and the buttons. */
+.pendingCarousel {
+  padding-bottom: var(--l3-spacing-16);
+}
 ```
 
 ### `src/flows/us-stocks/screens/wallet/WalletScreen.tsx`
@@ -51470,6 +52030,7 @@ import { bigAmount, useBigAmounts } from './lib/bigAmounts'
 import { chevronRightIcon } from './lib/icons'
 import { neighbour, useSwipeTabs } from './lib/swipeTabs'
 import { PendingBanner, type PendingBannerProps } from './PendingBanner'
+import { AerobarCarousel } from '../../../../shared/ui/AerobarCarousel'
 import styles from './WalletScreen.module.css'
 import { PageNoticeCard } from '../../../../shared/ui/AppMessages'
 import { useWalletNotice } from '../../../../shared/appMessages'
@@ -51526,9 +52087,11 @@ export type WalletScreenProps = {
   inr?: boolean
   /** Show the "Grow Wealth in Dollars" nudge. */
   nudge?: boolean
-  pending?: PendingBannerProps
+  /** The status bar above the dock. Two or more (a deposit and a withdrawal both in progress) share one slot and slide
+   *  in turn (29 Dec, the user), instead of stacking. */
+  pending?: PendingBannerProps | PendingBannerProps[]
   /** The INR tab's own status bar and sheet (an INR withdrawal that failed); otherwise the INR tab has none. */
-  inrPending?: PendingBannerProps
+  inrPending?: PendingBannerProps | PendingBannerProps[]
   inrSheet?: ReactNode
   /** The INR tab's balance card while it loads, or after it couldn't load (Retry → `onRetry`). 30 Nov. */
   inrBalance?: 'loading' | 'error'
@@ -51679,7 +52242,8 @@ export function WalletScreen(props: WalletScreenProps) {
   const mtfFunded = useMtfFunded()
   const walletNotice = useWalletNotice('wallet')
   const notice = inr ? walletNotice : null
-  const noBank = useLinkedBanks().length === 0 && dock?.primary === 'Deposit' && !pending
+  const bars = pending ? ([] as PendingBannerProps[]).concat(pending) : []
+  const noBank = useLinkedBanks().length === 0 && dock?.primary === 'Deposit' && !bars.length
   const depositTo = noBank ? (inr ? 'deposit-10' : moneyIds.noBank) : dock?.primaryTo
 
   const footer = dock && (
@@ -51690,7 +52254,12 @@ export function WalletScreen(props: WalletScreenProps) {
         </div>
       )}
       {/* The status bar fades from its tint into the dock (16 Dec, the user): no line between them. */}
-      {pending && <PendingBanner {...pending} className={styles.pending} />}
+      {bars.length === 1 && <PendingBanner {...bars[0]} className={styles.pending} />}
+      {bars.length > 1 && (
+        <AerobarCarousel label="Money in progress" still={backdrop} className={styles.pendingCarousel}>
+          {bars.map((bar, i) => <PendingBanner key={i} {...bar} card />)}
+        </AerobarCarousel>
+      )}
       {noBank && (
         <Aerobar
           placement="inline"
@@ -51841,6 +52410,7 @@ export function WalletScreen(props: WalletScreenProps) {
 // The wallet's Figma frames. Each one is the shared WalletScreen with different data.
 import { useEffect, useState } from 'react'
 import { useUsNav } from '../../nav'
+import { useFlowOption } from '../../../../shared/prototype'
 import { Usd, formatInr, formatUsd } from '../../../../shared/money'
 import { FIGMA, WITHDRAWAL_REQUESTS } from './data'
 import { WalletScreen, type WalletDock, type WalletScreenProps, type WalletTab } from './WalletScreen'
@@ -52054,6 +52624,40 @@ export function WalletTwoWithdrawalsScreen({ backdrop, openOn, sheet }: ScreenPr
         sub: 'Processed by 11 AM next day',
         action: { label: 'View', onClick: () => !backdrop && !sheet && go(FIGMA.withdrawalRequests) },
       }}
+    />
+  )
+}
+
+/**
+ * A deposit and withdrawals in progress at once (29 Dec, the user, from the live app, where the two bars stacked above
+ * the dock): both bars share one slot and slide in turn. Deposit bar → why it takes 1–2 days; View → the requests sheet.
+ */
+export function WalletDepositAndWithdrawalScreen({ backdrop, openOn }: ScreenProps) {
+  const { go } = useUsNav()
+  const [explaining, setExplaining] = useState(false)
+  const deposit = depositOnTheWay()
+  // Settings → Wallet → Status bars: Single shows only the deposit's bar, as one bar alone looks.
+  const single = useFlowOption('us-stocks', 'walletBars', 'many') === 'one'
+  return (
+    <WalletScreen
+      label="Wallet, USD, deposit and withdrawals in progress"
+      backdrop={backdrop}
+      tab={openOn}
+      {...WITH_BALANCE}
+      dock={DEPOSIT_ONLY}
+      pending={[
+        {
+          title: <><Usd value={deposit.usd} layout="inline" /> deposit in progress</>,
+          sub: `Arrives in your wallet ${deposit.eta} (or Fri)`,
+          onOpen: () => !backdrop && setExplaining(true),
+        },
+        {
+          title: <><Usd value={WITHDRAWAL_REQUESTS.reduce((sum, request) => sum + request.amount, 0)} layout="inline" /> Total withdrawal pending</>,
+          sub: 'Processed by 11 AM next day',
+          action: { label: 'View', onClick: () => !backdrop && go(FIGMA.withdrawalRequests) },
+        },
+      ].slice(0, single ? 1 : undefined)}
+      sheet={explaining && <DepositProgressSheet deposits={[deposit]} onClose={() => setExplaining(false)} onRetry={() => go(FIGMA.addMoney)} />}
     />
   )
 }
@@ -52574,6 +53178,7 @@ import {
   WalletTransferInProgressScreen,
   WalletMoneySentScreen,
   WalletTwoWithdrawalsScreen,
+  WalletDepositAndWithdrawalScreen,
   WalletUnderReviewScreen,
   WalletUsKycPendingScreen,
   WalletUsActivateScreen,
@@ -52637,6 +53242,7 @@ export const screens: UsScreenMap = {
   '5852:98736': WalletWithdrawalSentScreen,
   '5852:98677': WalletWithdrawalCreditedScreen,
   '5852:98614': WalletTwoWithdrawalsScreen,
+  '9001:98': WalletDepositAndWithdrawalScreen,
   '5852:98522': WalletWithdrawalRequestsScreen,
   '5852:98459': WalletWithdrawalDelayedScreen,
   [FIGMA.withdrawalFailed]: WalletWithdrawalFailedScreen,
@@ -53703,6 +54309,8 @@ export const PAGE_NOTICES = {
   marketUpdate: { kind: 'note', title: 'Market update', message: 'CRUDEOILM and CRUDEOIL options expiring today can be traded till 11:30 PM, post which new positions will be blocked' },
   // Prod's own banner (not the API's): a stock listed today, before 10 AM (showNewlyListedStockMessage). Prod's title is "Note:"; the message is prod's.
   newlyListed: { kind: 'note', title: 'Listed today', message: 'This stock has listed today. Trading will begin at 10:00 AM' },
+  // Holdings (prod MarketNoteCard from the holdings API's `warnings`, while isHoldingsWarningActive). Sample text.
+  holdings: { kind: 'note', title: 'Holdings update', message: 'Shares bought today will show in your holdings after T+1 settlement.' },
 } satisfies Record<string, PageNotice>
 
 const WALLET_PAGES = ['deposit-01', 'deposit-09', 'us-stocks-53', 'us-stocks-112', 'us-stocks-121']
@@ -79481,6 +80089,147 @@ export function emailSupport(subject: string) {
 }
 ```
 
+### `src/shared/ui/AerobarCarousel.module.css`
+
+```css
+/* AerobarCarousel: status cards sharing one slot, sliding left in turn, the next one peeking in on the right.
+   FLAG (L3 gap): no L3 carousel; hand-made track as KycStateCard's. Tokens only. */
+.carousel {
+  padding-top: var(--l3-spacing-16);
+}
+
+.viewport {
+  /* Each card: the slot's width minus the 16 margins and a 16 peek of the next card (behind an 08 gap). */
+  container-type: inline-size;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+/* Every card is as tall as the tallest, so the slot doesn't jump as they slide. */
+.track {
+  --card-w: calc(100cqw - var(--l3-spacing-16) * 3);
+  --card-gap: var(--l3-spacing-08);
+  display: flex;
+  gap: var(--card-gap);
+  padding-inline: var(--l3-spacing-16);
+  translate: calc(var(--i) * -1 * (var(--card-w) + var(--card-gap)) + var(--dx, 0px)) 0;
+  transition: translate 0.5s var(--l3-motion-easing-standard);
+}
+
+.track[data-snap] {
+  transition: none;
+}
+
+.slide {
+  display: flex;
+  flex: 0 0 var(--card-w);
+  min-width: 0;
+}
+
+.slide > * {
+  flex: 1;
+  min-width: 0;
+}
+```
+
+### `src/shared/ui/AerobarCarousel.tsx`
+
+```tsx
+// Two or more status bars in one place (29 Dec, the user: the wallet showed "Confirming payment" and "withdrawal
+// pending" stacked above its dock). Instead of a stack, the bars share one slot and slide left on their own, one at a
+// time, looping; a swipe moves them by hand. The bars are rounded cards (L3 Aerobar floating + inline) 16 in from every
+// edge, and the next one peeks in on the right, so it reads as more to see. One bar shows as itself.
+// FLAG (L3 gap): L3 has no carousel; hand-made track, as KycStateCard's.
+import { Children, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { useAutoSlide } from './useAutoSlide'
+import styles from './AerobarCarousel.module.css'
+
+type AerobarCarouselProps = {
+  /** The bars (L3 Aerobars), most important first. */
+  children: ReactNode
+  /** What the bars are about, for screen readers ("Money in progress"). */
+  label: string
+  /** Stop sliding (a still frame behind a sheet). */
+  still?: boolean
+  /** Ms each bar stays before the next slides in. */
+  every?: number
+  className?: string
+}
+
+/** How far a finger moves before it's a swipe, not a tap on the bar or its button. */
+const DRAG_START = 8
+const SWIPE = 32
+
+export function AerobarCarousel({ children, label, still, every = 4000, className }: AerobarCarouselProps) {
+  const bars = Children.toArray(children)
+  const [dragX, setDragX] = useState<number | null>(null)
+  const start = useRef<{ x: number; id: number } | null>(null)
+  const dragged = useRef(false)
+  const slider = useAutoSlide(bars.length, { every, slideMs: 500, still: still || dragX !== null })
+
+  if (bars.length < 2) return <div className={className}>{bars}</div>
+
+  // Taps reach the bar and its button; only a sideways move takes the pointer over as a swipe.
+  const onDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    start.current = { x: e.clientX, id: e.pointerId }
+    dragged.current = false
+  }
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!start.current) return
+    const dx = e.clientX - start.current.x
+    if (dragX === null && Math.abs(dx) < DRAG_START) return
+    if (dragX === null) e.currentTarget.setPointerCapture(start.current.id)
+    dragged.current = true
+    setDragX(dx)
+  }
+  const onUp = () => {
+    start.current = null
+    if (dragX === null) return
+    if (Math.abs(dragX) > SWIPE) slider.go(dragX < 0 ? 1 : -1)
+    setDragX(null)
+  }
+  // A swipe that ends over a bar isn't a tap on it.
+  const onClickCapture = (e: MouseEvent) => {
+    if (!dragged.current) return
+    dragged.current = false
+    e.stopPropagation()
+    e.preventDefault()
+  }
+  // One extra copy of the first bar at the end lets the track slide "forward" into the loop.
+  const track = [...bars, bars[0]]
+
+  return (
+    <div className={[styles.carousel, className].filter(Boolean).join(' ')} role="region" aria-roledescription="carousel" aria-label={label}>
+      <div
+        className={styles.viewport}
+        data-own-swipe
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        onClickCapture={onClickCapture}
+      >
+        <div className={styles.track} data-snap={slider.snap || dragX !== null || undefined} style={{ '--i': slider.pos, '--dx': `${dragX ?? 0}px` } as CSSProperties}>
+          {track.map((bar, i) => (
+            <div
+              key={i}
+              className={styles.slide}
+              aria-hidden={i !== slider.pos || undefined}
+              aria-roledescription="slide"
+              aria-label={`${(i % bars.length) + 1} of ${bars.length}`}
+              inert={i !== slider.pos || undefined}
+            >
+              {bar}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+```
+
 ### `src/shared/ui/AmountEntry.module.css`
 
 ```css
@@ -84133,6 +84882,60 @@ function horizontalRail(el: HTMLElement, body: HTMLElement): HTMLElement | null 
 }
 ```
 
+### `src/shared/ui/useAutoSlide.ts`
+
+```ts
+// Copied from stocks/components/us/useAutoSlide.ts for the shared KYC card (a shared part can't import a flow).
+import { useCallback, useEffect, useState } from 'react'
+
+/**
+ * Auto-advancing carousel position. `pos` counts up (the track has one extra copy of slide 0 at the end); when it reaches
+ * the copy, `snap` flips on for a frame while `pos` jumps back to 0 without animating. `index` is the visible slide.
+ * `go(1)` / `go(-1)` step by hand (a swipe) and restart the timer, so the next auto step waits a full `every`.
+ */
+export function useAutoSlide(count: number, { every = 3000, slideMs = 500, still = false }: { every?: number; slideMs?: number; still?: boolean } = {}) {
+  const [pos, setPos] = useState(0)
+  const [snap, setSnap] = useState(false)
+  const [restart, setRestart] = useState(0)
+
+  useEffect(() => {
+    if (still || count < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = window.setInterval(() => setPos((p) => p + 1), every)
+    return () => window.clearInterval(timer)
+  }, [count, every, still, restart])
+
+  useEffect(() => {
+    if (count < 2 || pos < count) return
+    const timer = window.setTimeout(() => {
+      setSnap(true)
+      setPos(0)
+    }, slideMs + 20)
+    return () => window.clearTimeout(timer)
+  }, [pos, count, slideMs])
+
+  useEffect(() => {
+    if (!snap) return
+    let inner = 0
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setSnap(false))
+    })
+    return () => {
+      cancelAnimationFrame(outer)
+      cancelAnimationFrame(inner)
+    }
+  }, [snap])
+
+  const go = useCallback((step: 1 | -1) => {
+    if (count < 2) return
+    // Back from the first slide runs across to the last one.
+    setPos((p) => (step === 1 ? Math.min(p + 1, count) : p % count === 0 ? count - 1 : p - 1))
+    setRestart((r) => r + 1)
+  }, [count])
+
+  return { pos, index: count ? pos % count : 0, snap, go }
+}
+```
+
 ### `src/shared/userStatus.ts`
 
 ```ts
@@ -84369,6 +85172,18 @@ export const userStatusOptions: FlowOption[] = [
     floatOn: STATUS_SCREENS,
   },
   {
+    // A toggle to see the US holdings empty state (28 Dec, the user): only with "Active · US holdings" picked; on, that
+    // user has no US holdings (the same as "Active · has money"), so Portfolio's US side shows its empty state and $0.
+    id: 'usHoldingsEmpty',
+    group: 'US Stocks',
+    label: 'US holdings empty',
+    picker: 'toggle',
+    showIf: { kycStep: ['done'], account: ['holding'] },
+    values: [{ value: 'off', label: 'No' }, { value: 'on', label: 'Empty state' }],
+    default: 'off',
+    floatOn: ['us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92', 'us-stocks-100'],
+  },
+  {
     // Money on the way, more than once: a US deposit takes 1–2 working days, so adding money again before the first one
     // lands means two or three on the way (20 Nov). The wallet's bar and Home's card add them up; their sheet shows each one.
     id: 'deposits',
@@ -84499,7 +85314,10 @@ export type UserStatus = { kycStep: KycStep; kyc: KycStatus; us: UsActivation; u
 
 /** The user status as picked (settings under one that's off keep their last pick). KYC comes from the activation list. */
 export function useUserStatus(): UserStatus {
-  const account = journeyOf(useAccount())
+  const picked = journeyOf(useAccount())
+  // "US holdings empty" on: a holding user with none — the same as money in the wallet, no holdings.
+  const holdingsEmpty = useStatus('usHoldingsEmpty') === 'on'
+  const account: UsJourney = picked === 'holding' && holdingsEmpty ? 'ready' : picked
   const step = useStatus('kycStep') as KycStep
   const kycStep: KycStep = account === 'kyc' ? step : 'completed'
   // Completed: the success card still shows (the Home stays on its KYC layout), but KYC counts as done everywhere else.

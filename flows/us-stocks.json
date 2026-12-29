@@ -4,7 +4,7 @@
   "description": "Activate US Stocks, add money to the USD wallet, buy and sell, withdraw (teammate import, under review).",
   "designSystem": {
     "name": "Lemonnade V3 (L3)",
-    "commit": "8d7688fa",
+    "commit": "8d7688f",
     "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
   },
   "prototype": {
@@ -194,6 +194,8 @@
     "src/flows/us-stocks/screens/entry/sheets/MfOrderSheet.tsx",
     "src/flows/us-stocks/screens/entry/sheets/MtfBreakupSheet.module.css",
     "src/flows/us-stocks/screens/entry/sheets/MtfBreakupSheet.tsx",
+    "src/flows/us-stocks/screens/entry/sheets/MtfIntroSheet.module.css",
+    "src/flows/us-stocks/screens/entry/sheets/MtfIntroSheet.tsx",
     "src/flows/us-stocks/screens/entry/sheets/SortSheet.module.css",
     "src/flows/us-stocks/screens/entry/sheets/SortSheet.tsx",
     "src/flows/us-stocks/screens/entry/spxData.ts",
@@ -380,6 +382,8 @@
     "src/shared/padMarket.ts",
     "src/shared/prototype.ts",
     "src/shared/support.ts",
+    "src/shared/ui/AerobarCarousel.module.css",
+    "src/shared/ui/AerobarCarousel.tsx",
     "src/shared/ui/AmountEntry.module.css",
     "src/shared/ui/AmountEntry.tsx",
     "src/shared/ui/AppMessages.copy.json",
@@ -446,6 +450,7 @@
     "src/shared/ui/dash/assets/orb-fill.svg",
     "src/shared/ui/dash/assets/orb-ring.svg",
     "src/shared/ui/scrollReveal.ts",
+    "src/shared/ui/useAutoSlide.ts",
     "src/shared/userStatus.ts"
   ]
 }

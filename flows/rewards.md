@@ -1,6 +1,6 @@
 # Flow: Brokerage rewards (`rewards`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `8d7688fa` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `8d7688f` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 First-login reward (₹0 brokerage on 100 orders), Lemonn vs other brokers, and the brokerage waiver — eight versions of the Brokerage page.
 
@@ -27192,6 +27192,18 @@ export const userStatusOptions: FlowOption[] = [
     floatOn: STATUS_SCREENS,
   },
   {
+    // A toggle to see the US holdings empty state (28 Dec, the user): only with "Active · US holdings" picked; on, that
+    // user has no US holdings (the same as "Active · has money"), so Portfolio's US side shows its empty state and $0.
+    id: 'usHoldingsEmpty',
+    group: 'US Stocks',
+    label: 'US holdings empty',
+    picker: 'toggle',
+    showIf: { kycStep: ['done'], account: ['holding'] },
+    values: [{ value: 'off', label: 'No' }, { value: 'on', label: 'Empty state' }],
+    default: 'off',
+    floatOn: ['us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92', 'us-stocks-100'],
+  },
+  {
     // Money on the way, more than once: a US deposit takes 1–2 working days, so adding money again before the first one
     // lands means two or three on the way (20 Nov). The wallet's bar and Home's card add them up; their sheet shows each one.
     id: 'deposits',
@@ -27322,7 +27334,10 @@ export type UserStatus = { kycStep: KycStep; kyc: KycStatus; us: UsActivation; u
 
 /** The user status as picked (settings under one that's off keep their last pick). KYC comes from the activation list. */
 export function useUserStatus(): UserStatus {
-  const account = journeyOf(useAccount())
+  const picked = journeyOf(useAccount())
+  // "US holdings empty" on: a holding user with none — the same as money in the wallet, no holdings.
+  const holdingsEmpty = useStatus('usHoldingsEmpty') === 'on'
+  const account: UsJourney = picked === 'holding' && holdingsEmpty ? 'ready' : picked
   const step = useStatus('kycStep') as KycStep
   const kycStep: KycStep = account === 'kyc' ? step : 'completed'
   // Completed: the success card still shows (the Home stays on its KYC layout), but KYC counts as done everywhere else.
