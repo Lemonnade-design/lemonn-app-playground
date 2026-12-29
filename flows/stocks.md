@@ -69216,11 +69216,15 @@ export const EXACT = linkParams.has('exact')
 const archivedDefaults = new Map<string, string>()
 // Archived values of a live option (28 Dec, the user): `archivedValues` hides those values from every list (its `values`
 // become a getter) and a picked archived value reads the default, until "Show archived versions" is on.
+// Retired values (29 Dec, the user: the shared CEO link must open another version): `retiredValues` are values an option no longer
+// has; a link or a browser that still carries one reads the default.
+const retiredValueSets = new Map<string, Set<string>>()
 const archivedValueSets = new Map<string, { values: Set<string>; fallback: string }>()
-type ArchivableOption = { id: string; default: string; archived?: boolean; archivedValues?: string[]; values?: { value: string }[] }
+type ArchivableOption = { id: string; default: string; archived?: boolean; archivedValues?: string[]; retiredValues?: string[]; values?: { value: string }[] }
 export function registerArchived(owners: { id: string; options?: ArchivableOption[] }[]) {
   owners.forEach((owner) => (owner.options ?? []).forEach((o) => {
     if (o.archived) archivedDefaults.set(`${owner.id}.${o.id}`, o.default)
+    if (o.retiredValues?.length) retiredValueSets.set(`${owner.id}.${o.id}`, new Set(o.retiredValues))
     if (o.archivedValues?.length && o.values) {
       const hidden = new Set(o.archivedValues)
       const all = o.values
@@ -69236,6 +69240,7 @@ const picked = (flow: string, option: string, fallback: string): string | null =
   if (archivedDefaults.has(id) && !linkOptions.has(id) && !showArchivedNow()) return archivedDefaults.get(id)!
   const key = optionKey(flow, option, fallback)
   const value = linkOptions.get(id) ?? memory.get(key) ?? (EXACT ? null : readOption(key))
+  if (value && retiredValueSets.get(id)?.has(value)) return fallback
   const hiddenValues = archivedValueSets.get(id)
   if (value && hiddenValues?.values.has(value) && !linkOptions.has(id) && !showArchivedNow()) return hiddenValues.fallback
   return value

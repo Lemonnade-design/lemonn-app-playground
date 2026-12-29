@@ -306,7 +306,8 @@ The user's own design (28 Dec), four screens of *Lm → F&O · Dev handoff*: `12
 `12738:10710` open, `12738:15715` open with a take-profit. A version beside V8, which stays the default.
 
 - **Each order is a 16 px blue circle with its number, over the candle it was bought in** (`PositionOrder.boughtAt`, the chart's time;
-  `scale.x(time)` finds the candle, `scale.candle(time, reach)` its high and low). When its candle has scrolled off, it waits at the chart's edge.
+  `scale.x(time)` finds the candle, `scale.candle(time, reach)` its high and low). **It never leaves that candle** (the user, 29 Dec): the chart
+  keeps every candle since the first buy in view, getting narrower as new ones come (`keep`, 72 candles at most), and a candle scrolled off takes its circle with it.
   Where it stands is the setting **"Order circles"** (the user, 28 Dec: off the candles):
   - **A · Two rows (default):** bought over the average price → one row above the candles, under it → one row below, each with a dotted blue
     line straight down (or up) to the end of its candle. Orders of one candle, or of two side by side, stack outwards.
@@ -1196,7 +1197,7 @@ The source uses old D2 controls alongside L3; their code equivalents are L3 comp
 - The explainer card's stage keeps the sheet's 24 gap (L3 Stack has no 20; Figma 20).
 - Figma's entry tag reads 119.20 and B/E 13.86 (placeholder numbers); here they're worked out from the sample position.
 - The charts tick (prototype): every second the last candle's close steps (a random walk pulled back to the sample
-  price), its high / low stretch, and every 15 steps a new candle opens and the oldest drops off (`useLiveInstrument`).
+  price), its high / low stretch, and every 15 steps a new candle opens (`useLiveInstrument`; 52 at most in the prototype). The older ones stay, a drag back away.
   The header price, change, %, the last-price tag (green up / red down) and the entry pill's live P&L follow. In the
   app this is the market feed.
 - Candles are at most 4 wide, however few there are. With a position open the option chart shows the 19 candles since
@@ -1518,6 +1519,8 @@ home; on the F&O home the influencer (Rohit Nair, SEBI RA, sample) gives a short
 - 2026-12-28 · Averaged orders on the option chart (the user: see one averaged position, or every order in it with its own TP): numbers at each buy price, tap to open, tap the position to fold; four versions (fno-137, 138, setting “Orders on chart”). TP / SL and order pills are masked to their own chart.
 - 2026-12-28 · Scalper look matched to the live app's code (the user: "The UI is not matching with the current live code"): sizes, corners, type, icons and colours of the main screen, Positions / Orders, chart tools, settings and DASH Signals; see "Live sizes". Rotate and ▲ / ▼ are back, Undo / Redo gone.
 - 2026-12-28 · Scalper brought up to the live app (snapshot of 28 Dec): the Positions / Orders sheet with the final average card in it (fno-133 … 135, 139, 140), Limit/Trigger orders on the chart (fno-136), the live pills, chart headers, tool-row counts, chart tools groups, DASH signals dock and chips. See "Scalper as the live app".
+- 29 Dec: **V9: the circles stay on the candles the orders were bought in** (the user), however long the chart runs; old candles are kept and can be dragged back to. The averaged position's TP, SL and every order's price stay on the chart as it moves on (every version), and TP comes closer when there's little room above.
+- 29 Dec: **The CEO link opens V8** (the user). Same address: its `ordersOnChart:dots` is a retired value now and reads the default; V9's value is `circles`.
 - 29 Dec: Scalper position (the user): Add Trail right of the SL, not under it; trailing as the live app: the TSL tag, the trail with ✎ and a bin, and the Trailing stop loss sheet. The stop loss now follows the price. V9 still has no Add Trail.
 - 29 Dec: Averaged position (the user): setting “Parent TP / SL”: its TP and SL buttons over and under its pill on a vertical line (default), or in its row. CEO link: add `fno.parentTpSl` to `present`.
 - 29 Dec: Averaged orders V6 – V9 (the user): the layers box is lighter: its icons 12 (were 16), 8 at both sides (were 4).
@@ -9399,11 +9402,11 @@ import overlayStyles from './PositionOverlay.module.css'
 import styles from './AveragedOrders.module.css'
 
 /** How an averaged position opens into its orders on the chart (flow option "Orders on chart"). */
-export type OrdersView = 'lanes' | 'fan' | 'one' | 'strip' | 'big' | 'icon' | 'box' | 'lots' | 'dots'
+export type OrdersView = 'lanes' | 'fan' | 'one' | 'strip' | 'big' | 'icon' | 'box' | 'lots' | 'circles'
 
 type AveragedOrdersProps = {
   scale: PaneScale
-  view: Exclude<OrdersView, 'lanes' | 'icon' | 'box' | 'lots' | 'dots'>
+  view: Exclude<OrdersView, 'lanes' | 'icon' | 'box' | 'lots' | 'circles'>
   /** The averaged position: more than one order. */
   position: FnoPosition
   last: number
@@ -13044,29 +13047,40 @@ const AIR = 2
 /** From the end of a candle to the middle of its circle: a few px of dotted line between the two. */
 const OFF = 22
 const STACK = DOT + AIR
+/** A TP / SL button of the position, and its double arrow. */
+const ADD = 28
+const ARROW = 12
 /** The breakeven tag, 8 left of the axis. */
 const BE_TAG = 86
 
 /**
  * An averaged position's orders on the candles they were bought in (V9, the user's Figma, 28 Dec: 12737:8935), while they're closed:
- * each a blue circle with its number, clear of the position's row, of the tags and of each other. A candle that has scrolled away
- * leaves its circle at the chart's left edge. Open (`scale.open` 0 → 1), they give way to the orders' boxes (OrderBoxes, `figma`).
+ * each a blue circle with its number, clear of the position's row, of the tags and of each other. A circle
+ * never leaves its candle: scrolled off the chart, the two go together (the user, 29 Dec). Open (`scale.open` 0 → 1), they give way to the orders' boxes (OrderBoxes, `figma`).
  */
 export function OrderDots({ circles, from, scale, position, last, positionTp, positionSl, breakeven, onOpen }: OrderDotsProps) {
   const { x, y, candle, plotW, plotH, open } = scale
-  // One whose price is scrolled off the chart goes with it.
-  const orders = (position.orders ?? []).filter((o) => offPlot(y(o.price), plotH) === null)
+  // One whose candle or price is scrolled off the chart goes with it.
+  const dotX = (o: PositionOrder) => (o.boughtAt ? x(o.boughtAt) : plotW - DOT / 2 - 4)
+  const orders = (position.orders ?? []).filter((o) => offPlot(y(o.price), plotH) === null && dotX(o) > 0 && dotX(o) < plotW)
   const mid = y(position.buyPrice)
   const [rowRight, setRowRight] = useState(0)
+  /** The position's TP / SL buttons over and under it (`data-centred`), and the arrows past them. */
+  const [stack, setStack] = useState<Rect[]>([])
   useLayoutEffect(() => {
     const row = from.current?.offsetParent as HTMLElement | null
     if (row) setRowRight(row.offsetLeft + row.offsetWidth)
+    const next = [...(row?.parentElement?.querySelectorAll<HTMLElement>('[data-centred]') ?? [])].map((el) => {
+      const middle = el.offsetLeft
+      const at = el.offsetTop
+      return { left: middle - ADD / 2, right: middle + ADD / 2, top: at - ADD / 2 - (at < mid ? ARROW : 0), bottom: at + ADD / 2 + (at < mid ? 0 : ARROW) }
+    })
+    if (JSON.stringify(next) !== JSON.stringify(stack)) setStack(next)
   })
   if (open >= 0.5) return null
 
-  const dotX = (o: PositionOrder) => Math.min(Math.max(o.boughtAt ? x(o.boughtAt) : plotW, DOT / 2 + 4), plotW - DOT / 2 - 4)
   const isOver = (o: PositionOrder) => o.price >= position.buyPrice
-  const taken: Rect[] = [{ left: 0, right: rowRight, top: mid - 12, bottom: mid + 12 }]
+  const taken: Rect[] = [{ left: 0, right: rowRight, top: mid - 12, bottom: mid + 12 }, ...stack]
   if (breakeven !== null) taken.push({ left: plotW - BE_TAG, right: plotW, top: y(breakeven) - 8, bottom: y(breakeven) + 8 })
   for (const p of [positionTp, positionSl]) if (p !== null) taken.push({ left: 0, right: 180, top: y(p) - 12, bottom: y(p) + 12 })
   const dotY: Record<string, number> = {}
@@ -13100,11 +13114,13 @@ export function OrderDots({ circles, from, scale, position, last, positionTp, po
       {/* Each circle's dotted line, straight to its candle. */}
       {circles !== 'price' && (
         <svg className={styles.stems} width={plotW} height={plotH} aria-hidden="true">
-          {orders.filter((o) => o.boughtAt && dotX(o) === x(o.boughtAt)).map((o) => {
+          {orders.filter((o) => o.boughtAt).map((o) => {
             const c = candle(o.boughtAt!, 0)
-            const start = dotY[o.id] + (isOver(o) ? DOT / 2 : -DOT / 2)
-            const end = y(isOver(o) ? c.high : c.low)
-            return (isOver(o) ? end > start : end < start) && <path key={o.id} d={`M${dotX(o)},${start} V${end}`} />
+            // On the side the circle found room: down to the candle's high, or up to its low.
+            const above = dotY[o.id] < y((c.high + c.low) / 2)
+            const start = dotY[o.id] + (above ? DOT / 2 : -DOT / 2)
+            const end = y(above ? c.high : c.low)
+            return (above ? end > start : end < start) && <path key={o.id} d={`M${dotX(o)},${start} V${end}`} />
           })}
         </svg>
       )}
@@ -14352,6 +14368,8 @@ const EDGE = 12
 /** Stacked: from the entry row to its TP and SL buttons, and what a button and its arrows take beyond that. */
 const STACK = 42
 const STACK_ROOM = 26
+/** …where the plot ends sooner they come closer, down to this. */
+const STACK_MIN = 28
 
 /**
  * A position on the option chart, as the live app (28 Dec 2026): a dashed line and a pill at the entry, the TP and the SL.
@@ -14383,9 +14401,10 @@ export function PositionOverlay({ scale, position, last, breakeven, show, onChan
   const canAdd = !folded && (!dots || adding)
   const isSet = (kind: 'tp' | 'sl') => (kind === 'tp' ? takeProfit : stopLoss) !== null
   /** Over or under the pill: always there while it isn't set. Where the plot ends too soon for one, it stays in the row. */
-  const isStacked = (kind: 'tp' | 'sl') => stacked && !folded && offPlot(y(entry), plotH) === null && (kind === 'tp' ? y(entry) - STACK >= STACK_ROOM : y(entry) + STACK <= plotH - STACK_ROOM)
+  const reach = (kind: 'tp' | 'sl') => Math.min(STACK, (kind === 'tp' ? y(entry) : plotH - y(entry)) - STACK_ROOM)
+  const isStacked = (kind: 'tp' | 'sl') => stacked && !folded && offPlot(y(entry), plotH) === null && reach(kind) >= STACK_MIN
   /** The one not set yet stays while the other is, and the one being dragged out stays under the finger until it's let go. */
-  const buttons = (['sl', 'tp'] as const).filter((kind) => pulled === kind || (!isSet(kind) && (canAdd || isStacked(kind))))
+  const buttons = (['sl', 'tp'] as const).filter((kind) => pulled === kind || (!isSet(kind) && (canAdd || (stacked && !folded))))
   /** …and reach to where the breakeven tag stands. */
   const tagInWay = clear || buttons.some((kind) => dots && !isStacked(kind))
   /** TP and SL line up with the position's pill, wherever Exit leaves it. */
@@ -14498,7 +14517,7 @@ export function PositionOverlay({ scale, position, last, breakeven, show, onChan
       )}
 
       {buttons.filter(isStacked).map((kind) => {
-        const at = y(entry) + (kind === 'tp' ? -STACK : STACK)
+        const at = y(entry) + (kind === 'tp' ? -1 : 1) * reach(kind)
         return (
           <Fragment key={kind}>
             {!isSet(kind) && <Link own stem kind={kind} x={middle} from={y(entry)} to={at} />}
@@ -15260,6 +15279,8 @@ export type TradingPaneProps = {
   room?: number
   /** Candle slots across the plot as it opens, `room` included. Default: as many as fit at the live app's opening width. */
   slots?: number
+  /** "14:30": as it opens, the candles since then stay in view: they get narrower as new ones come (72 at most). */
+  keep?: string
   /** Move in on these prices, sliding the candles `shift` px left to free the space after them; null glides back. */
   zoomTo?: { lo: number; hi: number; shift: number } | null
   /** The last price's tag stands over every other tag on the axis. */
@@ -15286,6 +15307,8 @@ const PAD_TOP = 26 // the session high sits this far under the top
 const SLOT = 12.25 // one candle and its gap as the chart opens (live app: 8 + 2, a little zoomed in)
 const PAD_BOTTOM = 34 // …and the low this far above the time axis
 const EMPTY_SLOTS = 3 // room after the last candle
+const KEEP_MAX = 72 // the most candles `keep` brings together: under this they'd be too thin to read
+const KEEP_BEFORE = 3 // …and what stays free before the first of them
 const BRING_MS = 300 // a price scrolled off the chart comes back
 const BODY = 0.7 // the candle's share of its slot
 const TAG = 27 // the last price's tag: the price, the time left in the candle; centred on the price
@@ -15299,7 +15322,7 @@ const MARKER = 18 // the high / low marker's line length
  * Drawn at the pane's real size (it fills its parent), so the text never stretches. Colours are L3 tokens.
  * L3's Chart is a fixed 360 × 200 picture without high / low markers, zoom or a timeframe — listed as an L3 gap.
  */
-export function TradingPane({ candles, start, minutes, label, lines = [], include = [], overlay, room = EMPTY_SLOTS, slots, zoomTo = null, liveOnTop = false, ownLiveLine = false }: TradingPaneProps) {
+export function TradingPane({ candles, start, minutes, label, lines = [], include = [], overlay, room = EMPTY_SLOTS, slots, keep, zoomTo = null, liveOnTop = false, ownLiveLine = false }: TradingPaneProps) {
   const box = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 0, h: 0 })
   useLayoutEffect(() => {
@@ -15317,8 +15340,12 @@ export function TradingPane({ candles, start, minutes, label, lines = [], includ
   // What part of the candles is on screen (drag, pinch, wheel and the zoom buttons change it; double-tap resets).
   // It opens on the newest candles at the live app's candle width; the older ones are a drag away.
   const plotW = Math.max(0, size.w - AXIS)
-  const fit: ChartView = { end: total, count: Math.min(total, (slots ?? Math.floor(plotW / SLOT)) - room), yScale: 1, yShift: 0 }
-  const [view, show] = useState<ChartView | null>(null) // null = as it opened
+  const at = (time: string) => Math.floor((inMinutes(time) - inMinutes(start)) / minutes)
+  const opening = Math.min(total, (slots ?? Math.floor(plotW / SLOT)) - room)
+  const fit: ChartView = { end: total, count: Math.max(opening, keep ? Math.min(total, KEEP_MAX, total - at(keep) + KEEP_BEFORE) : 0), yScale: 1, yShift: 0 }
+  const [held, hold] = useState<(ChartView & { /** The newest candle was on screen: it stays there as more come. */ live: boolean }) | null>(null) // null = as it opened
+  const view = held?.live ? { ...held, end: total } : held
+  const show = (next: ChartView | null) => hold(next && { ...next, live: next.end >= total })
   const bringing = useRef(0)
   /** Any other move of the chart ends the one `bring` has running. */
   const setView = (next: ChartView | null) => { cancelAnimationFrame(bringing.current); show(next) }
@@ -15347,7 +15374,8 @@ export function TradingPane({ candles, start, minutes, label, lines = [], includ
   const half = ((fitHi - fitLo) / 2) * v.yScale
   const hi = mid + half
   const lo = mid - half
-  const slot = plotW / (v.count + (isLive ? room : 0))
+  // Zoomed out, the room after the last candle keeps its width: the tags standing there need it.
+  const slot = plotW / (v.count + (isLive ? room * Math.max(1, v.count / opening) : 0))
   const bodyW = Math.max(1, slot * BODY)
   const x = (i: number) => slot * (i - first + 0.5) - shift // i = index in all candles
   const y = (p: number) => PAD_TOP + ((hi - p) / (hi - lo || 1)) * (plotH - PAD_TOP - PAD_BOTTOM)
@@ -15367,7 +15395,6 @@ export function TradingPane({ candles, start, minutes, label, lines = [], includ
   }
   const last = candles[total - 1]
   const tagY = Math.min(plotH - TAG / 2, Math.max(TAG / 2, y(last.close))) // kept inside the axis column
-  const at = (time: string) => Math.floor((inMinutes(time) - inMinutes(start)) / minutes)
   const candle = (time: string, reach: number) => {
     const i = Math.min(total - 1, Math.max(0, at(time)))
     const n = Math.ceil((reach - bodyW / 2) / slot)
@@ -15520,7 +15547,7 @@ function inMinutes(time: string) {
 function clock(start: string, add: number) {
   const [h, m] = start.split(':').map(Number)
   const total = h * 60 + m + add
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
+  return `${Math.floor(total / 60) % 24}:${String(total % 60).padStart(2, '0')}`
 }
 
 /** Time left in the running candle, "mm:ss", ticking every second (the clock's next multiple of `minutes`). */
@@ -15770,29 +15797,33 @@ type LiveOptions = {
   pricesPerCandle?: number
 }
 
+/** The prototype's day ends this many candles on (13 minutes): prices keep moving in the last one. So however long it's left open,
+ * the candles an averaged position was bought in still fit on the chart, as a real 5-minute session's do (75 candles). */
+const NEW_CANDLES = 52
+
 /**
  * Makes a Scalper chart feel live (prototype): every second the last candle's close takes a small step, stretching its
- * high / low; every `pricesPerCandle` steps a new candle opens at that close and the oldest drops off, so the window
- * keeps its length and its time axis moves on. The steps lean back toward the sample price, so the chart stays around
+ * high / low; every `pricesPerCandle` steps a new candle opens at that close. The older ones all stay, a drag away (the chart
+ * itself follows the newest). The steps lean back toward the sample price, so the chart stays around
  * the design's numbers (and an open position's TP / SL stay on their sides). The header's price, change and % follow.
  * In the real app this is the market feed.
  */
 export function useLiveInstrument(base: ScalperInstrument, { tick, everyMs = 1000, pricesPerCandle = 15 }: LiveOptions): ScalperInstrument {
-  const [state, setState] = useState(() => ({ candles: base.candles, opened: 0, steps: 0 }))
+  const [state, setState] = useState(() => ({ candles: base.candles, steps: 0 }))
 
   useEffect(() => {
     const typicalRange = base.candles.reduce((sum, c) => sum + c.high - c.low, 0) / base.candles.length
     const id = window.setInterval(() => {
-      setState(({ candles, opened, steps }) => {
+      setState(({ candles, steps }) => {
         const last = candles[candles.length - 1]
         const pull = (base.price - last.close) * 0.08
         const close = snap(last.close + pull + (Math.random() - 0.5) * typicalRange * 0.12, tick)
         const updated: ChartCandle = { ...last, close, high: Math.max(last.high, close), low: Math.min(last.low, close) }
-        if ((steps + 1) % pricesPerCandle === 0) {
+        if ((steps + 1) % pricesPerCandle === 0 && candles.length < base.candles.length + NEW_CANDLES) {
           const next: ChartCandle = { open: close, high: close, low: close, close }
-          return { candles: [...candles.slice(1, -1), updated, next], opened: opened + 1, steps: steps + 1 }
+          return { candles: [...candles.slice(0, -1), updated, next], steps: steps + 1 }
         }
-        return { candles: [...candles.slice(0, -1), updated], opened, steps: steps + 1 }
+        return { candles: [...candles.slice(0, -1), updated], steps: steps + 1 }
       })
     }, everyMs)
     return () => window.clearInterval(id)
@@ -15804,7 +15835,6 @@ export function useLiveInstrument(base: ScalperInstrument, { tick, everyMs = 100
   return {
     ...base,
     candles: state.candles,
-    start: addMinutes(base.start, state.opened * base.minutes),
     price,
     change,
     percent: (change / previousClose) * 100,
@@ -15812,12 +15842,6 @@ export function useLiveInstrument(base: ScalperInstrument, { tick, everyMs = 100
 }
 
 const snap = (p: number, tick: number) => Math.round(Math.round(p / tick) * tick * 100) / 100
-
-function addMinutes(start: string, add: number) {
-  const [h, m] = start.split(':').map(Number)
-  const total = h * 60 + m + add
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
-}
 ```
 
 ### `src/flows/fno/components/useOrderTp.ts`
@@ -18067,12 +18091,13 @@ export const fno: Flow = {
     // filled to the live price; V6 = the same lanes behind an icon in the chart's header: on shows them, off leaves the averaged
     // position alone; V1 = every order a pill at its price; V2 = one at a time, the rest stay numbers; V3 = a row of
     // orders along the chart's foot; V4 = V1 with the index chart folded to its header, so the option chart gets the height.
-    { id: 'ordersOnChart', group: 'Scalper', label: 'Orders on chart', values: [{ value: 'dots', label: 'V9 · Circles on candles' }, { value: 'lots', label: 'V8 · Orders in boxes' }, { value: 'box', label: 'V7 · Box on the position' }, { value: 'lanes', label: 'V5 · Lanes' }, { value: 'icon', label: 'V6 · Icon on / off' }, { value: 'fan', label: 'V1 · All open' }, { value: 'one', label: 'V2 · One at a time' }, { value: 'strip', label: 'V3 · Bottom row' }, { value: 'big', label: 'V4 · Bigger chart' }], default: 'lots', floatOn: ['fno-137', 'fno-138', 'fno-131', 'fno-133', 'fno-35', 'fno-05'],
-      quickSwitch: { on: ['fno-137', 'fno-138'], values: [{ value: 'dots', label: 'Circles on candles', short: 'V9' }, { value: 'lots', label: 'Orders in boxes', short: 'V8' }, { value: 'box', label: 'Box on the position', short: 'V7' }, { value: 'lanes', label: 'Lanes', short: 'V5' }, { value: 'icon', label: 'Icon on / off', short: 'V6' }, { value: 'fan', label: 'All open', short: 'V1' }, { value: 'one', label: 'One at a time', short: 'V2' }, { value: 'strip', label: 'Bottom row', short: 'V3' }, { value: 'big', label: 'Bigger chart', short: 'V4' }], spot: { side: 'right', y: 0.44 } } },
+    // `dots` was V9's value in the links shared until 29 Dec: those links open the default, V8, now (the user).
+    { id: 'ordersOnChart', retiredValues: ['dots'], group: 'Scalper', label: 'Orders on chart', values: [{ value: 'circles', label: 'V9 · Circles on candles' }, { value: 'lots', label: 'V8 · Orders in boxes' }, { value: 'box', label: 'V7 · Box on the position' }, { value: 'lanes', label: 'V5 · Lanes' }, { value: 'icon', label: 'V6 · Icon on / off' }, { value: 'fan', label: 'V1 · All open' }, { value: 'one', label: 'V2 · One at a time' }, { value: 'strip', label: 'V3 · Bottom row' }, { value: 'big', label: 'V4 · Bigger chart' }], default: 'lots', floatOn: ['fno-137', 'fno-138', 'fno-131', 'fno-133', 'fno-35', 'fno-05'],
+      quickSwitch: { on: ['fno-137', 'fno-138'], values: [{ value: 'circles', label: 'Circles on candles', short: 'V9' }, { value: 'lots', label: 'Orders in boxes', short: 'V8' }, { value: 'box', label: 'Box on the position', short: 'V7' }, { value: 'lanes', label: 'Lanes', short: 'V5' }, { value: 'icon', label: 'Icon on / off', short: 'V6' }, { value: 'fan', label: 'All open', short: 'V1' }, { value: 'one', label: 'One at a time', short: 'V2' }, { value: 'strip', label: 'Bottom row', short: 'V3' }, { value: 'big', label: 'Bigger chart', short: 'V4' }], spot: { side: 'right', y: 0.44 } } },
     // V7: where the order numbers wait while the orders are off (28 Dec, the user: more versions; none may push the candles back).
     { id: 'orderFocus', group: 'Scalper', label: 'Selected order', showIf: { ordersOnChart: ['lots'] }, values: [{ value: 'line', label: 'A · Line at its price' }, { value: 'solo', label: 'B · Only this order' }, { value: 'zone', label: 'C · Profit zone' }], default: 'solo', floatOn: ['fno-137', 'fno-138'],
       quickSwitch: { on: ['fno-137', 'fno-138'], values: [{ value: 'line', label: 'Line at its price', short: 'A' }, { value: 'solo', label: 'Only this order', short: 'B' }, { value: 'zone', label: 'Profit zone', short: 'C' }], alongside: true, spot: { side: 'right', y: 0.28 } } },
-    { id: 'orderCircles', group: 'Scalper', label: 'Order circles', showIf: { ordersOnChart: ['dots'] }, values: [{ value: 'rows', label: 'A · Two rows' }, { value: 'each', label: 'B · By its candle' }, { value: 'price', label: 'C · At its price' }], default: 'rows', floatOn: ['fno-137', 'fno-138'],
+    { id: 'orderCircles', group: 'Scalper', label: 'Order circles', showIf: { ordersOnChart: ['circles'] }, values: [{ value: 'rows', label: 'A · Two rows' }, { value: 'each', label: 'B · By its candle' }, { value: 'price', label: 'C · At its price' }], default: 'rows', floatOn: ['fno-137', 'fno-138'],
       quickSwitch: { on: ['fno-137', 'fno-138'], values: [{ value: 'rows', label: 'Two rows', short: 'A' }, { value: 'each', label: 'By its candle', short: 'B' }, { value: 'price', label: 'At its price', short: 'C' }], alongside: true, spot: { side: 'right', y: 0.28 } } },
     { id: 'orderMarks', group: 'Scalper', label: 'Order numbers', showIf: { ordersOnChart: ['box'] }, values: [{ value: 'tabs', label: 'A · Tabs on the axis' }, { value: 'tags', label: 'B · Price tags' }, { value: 'right', label: 'C · Circles, right' }, { value: 'left', label: 'D · Circles, left' }], default: 'tabs', floatOn: ['fno-137', 'fno-138'],
       quickSwitch: { on: ['fno-137', 'fno-138'], values: [{ value: 'tabs', label: 'Tabs on the axis', short: 'A' }, { value: 'tags', label: 'Price tags', short: 'B' }, { value: 'right', label: 'Circles, right', short: 'C' }, { value: 'left', label: 'Circles, left', short: 'D' }], alongside: true, spot: { side: 'right', y: 0.28 } } },
@@ -28695,7 +28720,7 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
   const [orderPicked, setOrderPicked] = useState<string | null>(initialOrder ? (ordersView === 'lots' ? ALL_ORDERS : `s-o${initialOrder}`) : null)
   const orderFocus = averaged && held.orders!.some((o) => o.id === orderPicked) ? orderPicked : null
   /** The orders are on the chart. V8 opens them with none in focus: one is picked, and let go, by a tap on it (the user, 28 Dec). */
-  const ordersOpen = orderFocus !== null || (averaged && (ordersView === 'lots' || ordersView === 'dots') && orderPicked === ALL_ORDERS)
+  const ordersOpen = orderFocus !== null || (averaged && (ordersView === 'lots' || ordersView === 'circles') && orderPicked === ALL_ORDERS)
   const openOn = () => (ordersView === 'lots' ? ALL_ORDERS : held?.orders?.at(-1)?.id ?? null)
   /** Exit on a card on the chart: the card itself says what it booked, then leaves (the user, 28 Dec). */
   const [sold, setSold] = useState<Sold | null>(null)
@@ -28718,7 +28743,7 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
   /** V8 is V7 with boxes (lots and P&L) in place of the numbers and lanes. */
   const withLots = ordersView === 'lots'
   /** V9: the user's Figma — circles on the candles, the one in focus a box. */
-  const withDots = ordersView === 'dots'
+  const withDots = ordersView === 'circles'
   const withBox = ordersView === 'box' || withLots || withDots
   const ordersBox = useRef<HTMLButtonElement>(null)
   const lanes = averaged && (ordersView === 'lanes' || withIcon || withBox)
@@ -28736,6 +28761,10 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
     setLanesZoom({ lo: Math.min(...buys, last), hi: Math.max(...targets) })
   }, [lanes, ordersOpen, orderIds, tpCount, position?.takeProfit, orderFocus, withBox, sold]) // eslint-disable-line react-hooks/exhaustive-deps
   const laneCount = held?.orders?.length ?? 0
+  /** V9: the candles its circles stand on stay in view as the chart moves on (the user, 29 Dec). */
+  const firstBuy = held?.orders?.map((o) => o.boughtAt).find((at) => at !== undefined)
+  /** With each new candle: as the high and low ones scroll away, TP, SL and every order's price stay on the chart. */
+  useEffect(() => { if (hasPosition && !orderPicked) setScaleFor([...tpSl(position), ...(held?.orders ?? []).map((o) => o.price)]) }, [candleNow]) // eslint-disable-line react-hooks/exhaustive-deps
   /** Opens on the latest order (V8: on all of them); folds back to the one averaged position. */
   const toggleOrders = () => setOrderPicked(ordersOpen ? null : openOn())
   const [breakevenOpen, setBreakevenOpen] = useState(initialSheet === 'breakeven')
@@ -28976,9 +29005,10 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
       </div>
       <ChartPanel
         dash={<DashWatch phase={watch.phase} onDismiss={watch.dismiss} />}
-        instrument={position ? { ...option, ...recent(option, dense ? DENSE_CANDLES : POSITION_CANDLES) } : option}
+        instrument={option}
         room={dense ? DENSE_ROOM : position ? POSITION_ROOM : undefined}
-        slots={dense ? DENSE_CANDLES + DENSE_ROOM : undefined}
+        slots={dense ? DENSE_CANDLES + DENSE_ROOM : position ? POSITION_CANDLES + POSITION_ROOM : undefined}
+        keep={lanes && withDots ? firstBuy : undefined}
         include={position ? scaleFor : undefined}
         liveOnTop={lanes || !!position}
         ownLiveLine={lanes && (withLots || withDots)}
@@ -29050,7 +29080,7 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
                 onExit={(id) => dispatch({ type: 'exitOrder', id, ltp: last })}
               />
             )}
-            {averaged && ordersView !== 'lanes' && ordersView !== 'icon' && ordersView !== 'box' && ordersView !== 'lots' && ordersView !== 'dots' && (
+            {averaged && ordersView !== 'lanes' && ordersView !== 'icon' && ordersView !== 'box' && ordersView !== 'lots' && ordersView !== 'circles' && (
               <AveragedOrders
                 scale={scale} view={ordersView} position={held} last={last} tps={orderTps}
                 focus={orderFocus} onFocus={setOrderPicked}
@@ -29078,7 +29108,7 @@ export function Scalper({ dashWatch = false, onBack, createdIndicator, openIndic
 }
 
 /** One chart pane: the instrument (name ⇅, segment ⇅, link), its price and change, the pane's buttons, the chart. */
-function ChartPanel({ dash, instrument, lines, applied = 0, rotate, refresh, orders, folded, dimmed, onTools, overlay, include, room, slots, zoomTo, liveOnTop, ownLiveLine }: { slots?: number; /** Averaged orders: see TradingPane. */ liveOnTop?: boolean; ownLiveLine?: boolean; /** The icon that turns an averaged position's orders on and off (V6). */ orders?: { count: number; on: boolean; onToggle: () => void }; zoomTo?: TradingPaneProps['zoomTo']; /** Down to its header, so the other chart gets the room. */ folded?: boolean; /** The candles step back behind what's laid over them. */ dimmed?: boolean; /** Floats over this pane (the DASH watch intro). */ dash?: ReactNode; instrument: ScalperInstrument; lines?: PaneLine[]; overlay?: TradingPaneProps['overlay']; include?: number[]; room?: number; /** Indicators on this chart: "N ▾" at its top-left (opens the sheet). */ applied?: number; /** The first chart also has the swap button. */ rotate?: boolean; /** Undo · Refresh · Redo, bottom centre of the option chart. */ refresh?: boolean; onTools: () => void }) {
+function ChartPanel({ dash, instrument, lines, applied = 0, rotate, refresh, orders, folded, dimmed, onTools, overlay, include, room, slots, keep, zoomTo, liveOnTop, ownLiveLine }: { keep?: string; slots?: number; /** Averaged orders: see TradingPane. */ liveOnTop?: boolean; ownLiveLine?: boolean; /** The icon that turns an averaged position's orders on and off (V6). */ orders?: { count: number; on: boolean; onToggle: () => void }; zoomTo?: TradingPaneProps['zoomTo']; /** Down to its header, so the other chart gets the room. */ folded?: boolean; /** The candles step back behind what's laid over them. */ dimmed?: boolean; /** Floats over this pane (the DASH watch intro). */ dash?: ReactNode; instrument: ScalperInstrument; lines?: PaneLine[]; overlay?: TradingPaneProps['overlay']; include?: number[]; room?: number; /** Indicators on this chart: "N ▾" at its top-left (opens the sheet). */ applied?: number; /** The first chart also has the swap button. */ rotate?: boolean; /** Undo · Refresh · Redo, bottom centre of the option chart. */ refresh?: boolean; onTools: () => void }) {
   const { name, segment, side, price, change, percent } = instrument
   const [linked, setLinked] = useState(false)
   /** Refresh puts the chart back to how it opened (zoom and scroll). */
@@ -29122,7 +29152,7 @@ function ChartPanel({ dash, instrument, lines, applied = 0, rotate, refresh, ord
         </Stack>
       </div>
       <div className={styles.chart} data-dimmed={dimmed || undefined}>
-        <TradingPane key={reset} candles={instrument.candles} start={instrument.start} minutes={instrument.minutes} lines={lines} include={include} room={room} slots={slots} zoomTo={zoomTo} liveOnTop={liveOnTop} ownLiveLine={ownLiveLine} overlay={overlay} label={t('scalper.chartLabel', { name })} />
+        <TradingPane key={reset} candles={instrument.candles} start={instrument.start} minutes={instrument.minutes} lines={lines} include={include} room={room} slots={slots} keep={keep} zoomTo={zoomTo} liveOnTop={liveOnTop} ownLiveLine={ownLiveLine} overlay={overlay} label={t('scalper.chartLabel', { name })} />
         {applied > 0 && (
           <Button variant="ghost" size="sm" iconRight={<Icon icon={msKeyboardArrowDown} />} aria-label={t('scalper.indicatorCount', { count: applied })} onClick={onTools} className={styles.indicatorCount}>
             {applied}
@@ -29156,10 +29186,6 @@ const DENSE_CANDLES = 28
 const DENSE_ROOM = 10
 /** …which the order lanes already have (px, at the chart's opening candle width). */
 const LANES_ROOM = POSITION_ROOM * 12.25
-function recent(instrument: ScalperInstrument, count: number) {
-  const skip = Math.max(0, instrument.candles.length - count)
-  return { candles: instrument.candles.slice(skip), start: clockAfter(instrument.start, skip * instrument.minutes) }
-}
 
 /** "11:40" + 45 minutes → "12:25". */
 function clockAfter(time: string, add: number) {
@@ -68560,11 +68586,15 @@ export const EXACT = linkParams.has('exact')
 const archivedDefaults = new Map<string, string>()
 // Archived values of a live option (28 Dec, the user): `archivedValues` hides those values from every list (its `values`
 // become a getter) and a picked archived value reads the default, until "Show archived versions" is on.
+// Retired values (29 Dec, the user: the shared CEO link must open another version): `retiredValues` are values an option no longer
+// has; a link or a browser that still carries one reads the default.
+const retiredValueSets = new Map<string, Set<string>>()
 const archivedValueSets = new Map<string, { values: Set<string>; fallback: string }>()
-type ArchivableOption = { id: string; default: string; archived?: boolean; archivedValues?: string[]; values?: { value: string }[] }
+type ArchivableOption = { id: string; default: string; archived?: boolean; archivedValues?: string[]; retiredValues?: string[]; values?: { value: string }[] }
 export function registerArchived(owners: { id: string; options?: ArchivableOption[] }[]) {
   owners.forEach((owner) => (owner.options ?? []).forEach((o) => {
     if (o.archived) archivedDefaults.set(`${owner.id}.${o.id}`, o.default)
+    if (o.retiredValues?.length) retiredValueSets.set(`${owner.id}.${o.id}`, new Set(o.retiredValues))
     if (o.archivedValues?.length && o.values) {
       const hidden = new Set(o.archivedValues)
       const all = o.values
@@ -68580,6 +68610,7 @@ const picked = (flow: string, option: string, fallback: string): string | null =
   if (archivedDefaults.has(id) && !linkOptions.has(id) && !showArchivedNow()) return archivedDefaults.get(id)!
   const key = optionKey(flow, option, fallback)
   const value = linkOptions.get(id) ?? memory.get(key) ?? (EXACT ? null : readOption(key))
+  if (value && retiredValueSets.get(id)?.has(value)) return fallback
   const hiddenValues = archivedValueSets.get(id)
   if (value && hiddenValues?.values.has(value) && !linkOptions.has(id) && !showArchivedNow()) return hiddenValues.fallback
   return value
