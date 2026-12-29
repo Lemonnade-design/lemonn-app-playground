@@ -205,14 +205,14 @@
   },
   "account-245": {
    "flow": "account",
-   "name": "Step 1 · Skip nominee OTP",
+   "name": "Step 1 · Skip nominee OTP sheet",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-245",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
   },
   "account-249": {
    "flow": "account",
-   "name": "Step 1 · Skip nominee OTP · wrong code",
+   "name": "Step 1 · Skip nominee OTP sheet · wrong code",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-249",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
@@ -220,7 +220,7 @@
   },
   "account-248": {
    "flow": "account",
-   "name": "Step 1 · Skip nominee OTP · verified",
+   "name": "Step 1 · Skip nominee OTP sheet · verified",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-248",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
@@ -751,7 +751,7 @@
   },
   "account-56": {
    "flow": "account",
-   "name": "Exit sheet (Are you sure?)",
+   "name": "Exit sheet (exit the KYC?)",
    "defined": "src/flows/account/flow.identity.tsx:101",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-56",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
@@ -1092,14 +1092,14 @@
   },
   "account-100": {
    "flow": "account",
-   "name": "Skip nominee OTP",
+   "name": "Skip nominee OTP sheet",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-100",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
   },
   "account-101": {
    "flow": "account",
-   "name": "Skip nominee OTP · code typed",
+   "name": "Skip nominee OTP sheet · code typed",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-101",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
@@ -1107,17 +1107,19 @@
   },
   "account-102": {
    "flow": "account",
-   "name": "Skip nominee OTP · wrong code",
+   "name": "Skip nominee OTP sheet · wrong code",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-102",
-   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-100"
   },
   "account-103": {
    "flow": "account",
-   "name": "Skip nominee OTP · verified",
+   "name": "Skip nominee OTP sheet · verified",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-103",
-   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-100"
   },
   "account-104": {
    "flow": "account",

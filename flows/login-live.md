@@ -1,6 +1,6 @@
 # Flow: Login · live app (`login-live`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `8d7688f` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `1d943fcc` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 
 
@@ -213,6 +213,9 @@ of them. Build them in order.
 | 2 | PIN dots: an empty dot is an outline, a typed digit is filled | 14 Dec | Choose PIN, Confirm PIN, Enter PIN |
 | 3 | New Welcome, versions for an A/B test (V2 animated, V3 carousel, V4 real screens, V5 highlights); live stays V1 | 14 Dec | Welcome |
 | 4 | Terms sheet → L3 bottom sheet, one "agree to all" box | 15 Dec | Terms sheet (new number) |
+| 5 | Welcome from an influencer's link | 15 Dec | Welcome |
+| 6 | OTP as a sheet over the mobile number page | 15 Dec | OTP |
+| 7 | Only the heading slides between number, OTP and PIN; the OTP sheet becomes a shared widget | 29 Dec | Number → Choose PIN, OTP sheet |
 
 ---
 
@@ -618,6 +621,30 @@ From Minted's OTP sheet (15 Dec, the user): Minted's layout, Lemonn's colours an
 - [ ] The 6th digit verifies; a wrong code shakes red and clears; three wrong codes lock it.
 - [ ] A right code plays the check animation, then opens the next step.
 - [ ] Resend waits 30 s, works 3 times, then shows the limit message.
+
+---
+
+### Change 7 — Only the heading slides; the OTP sheet is shared
+
+29 Dec, from the transition audit (the user: "if it's part of the same flow … only the body should change") and the
+KYC's skip-nominee OTP (the user: "convert this whole thing into a bottom sheet similar to how we have the OTP login
+screen"). No change to copy, colours or logic.
+
+| Part | Today | New |
+|---|---|---|
+| Number (or OTP sheet) → Choose PIN | the whole page slides in from the right | the number pad and the logo stay; only the heading block (title + line under it) slides: the old one out to the left, the new one in from the right (page push, `--l3-motion-duration-medium`). Choose PIN ↔ Confirm PIN already move this way |
+| Welcome → Number, Enter PIN → Forgot PIN | whole page | unchanged: whole page (the layouts really differ) |
+| OTP sheet code | its own widget in the login feature | the same sheet as a shared widget (prototype: `src/shared/ui/OtpSheet.tsx`, login copy in `screens/OtpSheet.tsx`) that takes its strings, the page under it, the wrong-code rule and `onVerify` / `onClose`. The KYC's skip-nominee OTP uses it too (title "Verify skip nominee"). It is a modal dialog for screen readers (`role=dialog`, labelled by its title) |
+
+**Flutter:** move the OTP sheet (Change 6) to `lib/shared/widgets` with its copy passed in, so `kyc_otp_verification_page.dart`
+can open it as a bottom sheet over Confirm details instead of pushing its page. In the PIN flow, wrap only the heading in
+the slide (`AnimatedSwitcher` with a horizontal slide), not the route.
+
+**Done when**
+- [ ] Number → Choose PIN and Choose PIN ↔ Confirm PIN slide only the heading; the pad doesn't move.
+- [ ] Welcome → Number and Enter PIN → Forgot PIN still push the whole page.
+- [ ] The login OTP sheet looks and behaves exactly as in Change 6 after the move.
+- [ ] The KYC's skip-nominee OTP opens the same sheet with its own title and text.
 
 
 ## Source — this flow
@@ -30353,333 +30380,45 @@ export function OtpPage({
 }
 ```
 
-### `src/flows/login-live/screens/OtpSheet.module.css`
-
-```css
-/* Change 6 · the OTP sheet: Minted's layout, L3 colours and type. Boxes as L3 OtpInput: surface/primary, 1px
-   border/light and the input field's low lift; the box being typed → border/dark with a discover (blue) caret; wrong →
-   accent error; right → accent success. No glows (L3 has none). FLAG: drawn here, not L3 OtpInput — it takes focus and
-   has no 40-wide boxes or collapse motion; this one is driven by the number pad. */
-
-.under { position: absolute; inset: 0; }
-
-/* Over the page: the scrim above, then the sheet, docked on the number pad. */
-.layer {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-/* The scrim covers the whole screen, behind the sheet too, so the sheet's rounded corners show it (not the page). */
-.scrimArea { position: absolute; inset: 0; }
-/* Sheet + its number pad: one panel that rises from the bottom and drops back down when it closes. */
-.panel {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  animation: rise var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
-}
-.panel[data-closing] { animation: drop var(--l3-motion-duration-medium) var(--l3-motion-easing-standard) forwards; }
-@keyframes rise { from { transform: translateY(100%); } }
-@keyframes drop { to { transform: translateY(100%); } }
-
-.sheet {
-  position: relative;
-  padding: var(--l3-spacing-24) var(--l3-spacing-20) var(--l3-spacing-28);
-  border-top: 1px solid var(--l3-border-light);
-  border-radius: var(--l3-radius-24) var(--l3-radius-24) 0 0;
-  background: var(--l3-surface-primary);
-  text-align: center;
-}
-
-.titles { position: relative; }
-.title {
-  margin: 0;
-  font: var(--l3-text-heading-18);
-  color: var(--l3-content-primary);
-  transition: opacity 300ms, transform 350ms;
-}
-.titleOk { position: absolute; inset: 0; opacity: 0; transform: translateY(8px); }
-.sub {
-  margin: var(--l3-spacing-08) 0 0;
-  font: var(--l3-text-description-12);
-  color: var(--l3-content-secondary);
-  transition: opacity 300ms;
-}
-
-/* Six boxes, 40 × 48, 8 apart. */
-.row {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  gap: var(--l3-spacing-08);
-  height: var(--l3-size-48);
-  margin: var(--l3-spacing-28) auto 0;
-  transition: opacity 300ms;
-}
-.box {
-  --dx: calc((2.5 - var(--i)) * (var(--l3-size-40) + var(--l3-spacing-08)));
-  --box-border: var(--l3-border-intense);
-  flex: none;
-  box-sizing: border-box;
-  display: grid;
-  place-items: center;
-  width: var(--l3-size-40);
-  height: var(--l3-size-48);
-  border-radius: var(--l3-radius-12);
-  background: var(--l3-surface-primary);
-  box-shadow: inset 0 0 0 1px var(--box-border), var(--l3-shadow-elevation-low);
-  font: var(--l3-text-label-18);
-  font-variant-numeric: tabular-nums;
-  color: var(--l3-content-primary);
-  transition: box-shadow 200ms, transform 450ms cubic-bezier(0.6, 0, 0.2, 1), opacity 350ms;
-}
-/* L3 Active: the box being typed has a dark border and a blinking blue caret. */
-.box[data-current] { --box-border: var(--l3-border-dark); }
-.box[data-current]::after {
-  content: '';
-  width: 1.5px;
-  height: 20px;
-  background: var(--l3-content-accent-discover-default);
-  animation: caret 1s steps(1) infinite;
-}
-@keyframes caret { 50% { opacity: 0; } }
-
-/* Wrong code: red borders and a shake. */
-.sheet[data-state='bad'] .box {
-  --box-border: var(--l3-border-accent-error-default);
-  animation: shake 400ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
-}
-@keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
-/* Locked: the boxes dim. */
-.sheet[data-locked] .row { opacity: 0.4; }
-
-/* Right code: each box turns green in turn (70 ms apart), then they gather into the middle and fade, and one green check
-   tile pops in and its tick draws. The title cross-fades to "Verified successfully". */
-.sheet[data-state='ok'] .box {
-  animation:
-    green 300ms ease-out calc(var(--i) * 70ms) forwards,
-    gather 500ms cubic-bezier(0.6, 0, 0.2, 1) calc(560ms + var(--i) * 25ms) forwards;
-}
-@keyframes green { to { box-shadow: inset 0 0 0 1px var(--l3-border-accent-success-default), var(--l3-shadow-elevation-low); } }
-@keyframes gather {
-  to { transform: translateX(var(--dx)) scale(0.92) rotate(calc((var(--i) - 2.5) * 4deg)); opacity: 0; }
-}
-.check {
-  position: absolute;
-  top: calc(-1 * var(--l3-spacing-04));
-  left: 50%;
-  box-sizing: border-box;
-  display: grid;
-  place-items: center;
-  width: var(--l3-size-56);
-  height: var(--l3-size-56);
-  margin-left: calc(var(--l3-size-56) / -2);
-  border-radius: var(--l3-radius-16);
-  background: var(--l3-surface-accent-success-default);
-  opacity: 0;
-  transform: scale(0.6);
-  pointer-events: none;
-}
-.check svg {
-  width: 28px;
-  height: 28px;
-  fill: none;
-  stroke: var(--l3-content-inverted);
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 24;
-  stroke-dashoffset: 24;
-}
-.sheet[data-state='ok'] .check { animation: pop 550ms cubic-bezier(0.2, 0.9, 0.25, 1.3) 950ms forwards; }
-.sheet[data-state='ok'] .check svg { animation: draw 350ms ease-out 1.25s forwards; }
-@keyframes pop { to { opacity: 1; transform: none; } }
-@keyframes draw { to { stroke-dashoffset: 0; } }
-.sheet[data-state='ok'] .title:not(.titleOk) { opacity: 0; transform: translateY(-6px); transition-delay: 550ms; }
-.sheet[data-state='ok'] .titleOk { opacity: 1; transform: none; transition: opacity 350ms 700ms, transform 400ms 700ms; }
-.sheet[data-state='ok'] .sub,
-.sheet[data-state='ok'] .resendRow { opacity: 0; transition-delay: 450ms; }
-
-.resendRow {
-  margin: var(--l3-spacing-20) 0 0;
-  font: var(--l3-text-description-12);
-  color: var(--l3-content-secondary);
-  transition: opacity 300ms;
-}
-.timer { font: var(--l3-text-label-12); font-variant-numeric: tabular-nums; color: var(--l3-content-primary); }
-.resend {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: var(--l3-text-label-12);
-  color: var(--l3-content-accent-discover-default);
-  cursor: pointer;
-}
-.error { font: var(--l3-text-label-12); color: var(--l3-content-accent-error-default); }
-
-@media (prefers-reduced-motion: reduce) {
-  .sheet, .box, .check, .check svg, .box[data-current]::after { animation: none !important; }
-  .sheet[data-state='ok'] .box { opacity: 0; }
-  .sheet[data-state='ok'] .check { opacity: 1; transform: none; }
-  .sheet[data-state='ok'] .check svg { stroke-dashoffset: 0; }
-}
-
-/* The number pad sits on the sheet's surface/primary (its keys: components/NumPad, the shared key boxes). */
-.keys.keys { background: var(--l3-surface-primary); }
-```
-
 ### `src/flows/login-live/screens/OtpSheet.tsx`
 
 ```tsx
 // Change 6 (15 Dec, the user, from Minted's OTP sheet): the OTP is a sheet over the mobile number page, docked on the number
 // pad, instead of its own page. Minted's layout, Lemonn's colours and type (the user: "keep the layout same, only update
-// the colors and text"): the boxes take L3 OTP input's look (surface, light border, the typed box dark with a blue caret,
-// error red, success green). The 6th digit verifies by itself (no Verify button). A wrong code shakes the boxes red; a
-// right one turns them green in turn, gathers them into one check tile, and the title becomes "Verified successfully"
-// before the next step (≈ 2.6 s). Resend unlocks after 30 s, 3 resends at most; 3 wrong codes lock the code (boxes dim,
-// keys do nothing). Prototype: any 6 digits are right, 000000 is wrong.
-import { useEffect, useState, type CSSProperties } from 'react'
-import { Overlay } from '@l3/components/Overlay'
-import { usePreview } from '../../../shared/prototype'
+// the colors and text"). The sheet itself (boxes, shake, verified tile, resend, lock) is shared/ui/OtpSheet since 29 Dec
+// (Change 7), so the KYC's skip-nominee OTP is the same sheet; this file gives it the login copy and the number page.
+import { OtpSheet as SharedOtpSheet, type OtpSheetState } from '../../../shared/ui/OtpSheet'
 import { LivePage } from '../components/Live'
-import { NumPad } from '../components/NumPad'
 import { t } from '../copy'
 import { PhonePage } from './PhonePage'
-import styles from './OtpSheet.module.css'
 
-/** The sheet sliding down when it closes (= --l3-motion-duration-medium). */
-const CLOSE_MS = 250
-
-const LENGTH = 6
-const RESEND_AFTER_S = 30
-const MAX_RESENDS = 3
-const MAX_TRIES = 3
-/** Right code: from the 6th digit to the next step. Wrong code: how long the red shake stays before the boxes clear. */
-const VERIFIED_MS = 2600
-const WRONG_MS = 1500
-const WRONG_CODE = '000000'
+export type { OtpSheetState }
 
 const formatPhone = (n: string) => `${n.slice(0, 5)} ${n.slice(5)}`
 
-export type OtpSheetState = {
-  /** Digits already typed. */
-  initial?: string
-  /** Seconds left before Resend unlocks (0: Resend shows now). */
-  resendIn?: number
-  /** Resends used so far. */
-  resends?: number
-  /** Wrong codes so far (MAX_TRIES locks it). */
-  tries?: number
-  /** Show the wrong-code state (red shake, message). */
-  wrong?: boolean
-  /** Show the verified state (the check tile). */
-  verified?: boolean
-}
-
-export function OtpSheet({
-  phone = '9876543210', initial = '', resendIn = RESEND_AFTER_S, resends = 0, tries = 0, wrong = false, verified = false,
-  onVerify, onEdit,
-}: OtpSheetState & { phone?: string; onVerify?: () => void; onEdit?: () => void }) {
-  const { interactive } = usePreview()
-  const [code, setCode] = useState(initial)
-  const [triesUsed, setTries] = useState(tries)
-  const [bad, setBad] = useState(wrong)
-  const [ok, setOk] = useState(verified)
-  const [left, setLeft] = useState(resendIn)
-  const [resent, setResent] = useState(resends)
-  // Closing (a tap on the scrim): the sheet and its pad slide down first, then the mobile number page is back.
-  const [closing, setClosing] = useState(false)
-  const close = () => { if (closing) return; setClosing(true); window.setTimeout(() => onEdit?.(), CLOSE_MS) }
-  const locked = triesUsed >= MAX_TRIES
-
-  // The resend countdown ticks while the sheet is open (not while red or verified).
-  useEffect(() => {
-    if (!interactive || left <= 0 || ok) return
-    const id = window.setTimeout(() => setLeft((s) => s - 1), 1000)
-    return () => window.clearTimeout(id)
-  }, [interactive, left, ok])
-
-  // A wrong code clears itself after the shake.
-  useEffect(() => {
-    if (!interactive || !bad || locked) return
-    const id = window.setTimeout(() => { setBad(false); setCode('') }, WRONG_MS)
-    return () => window.clearTimeout(id)
-  }, [interactive, bad, locked])
-
-  // Verified: on to the next step.
-  useEffect(() => {
-    if (!interactive || !ok) return
-    const id = window.setTimeout(() => onVerify?.(), VERIFIED_MS)
-    return () => window.clearTimeout(id)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [interactive, ok])
-
-  const onKey = (key: string) => {
-    if (ok || locked || bad) return
-    if (key === 'clear') { setCode((c) => c.slice(0, -1)); return }
-    if (code.length >= LENGTH) return
-    const next = code + key
-    setCode(next)
-    if (next.length === LENGTH) {
-      if (next === WRONG_CODE) { setTries((n) => n + 1); setBad(true) }
-      else setOk(true)
-    }
-  }
-  const resend = () => { setResent((n) => n + 1); setLeft(RESEND_AFTER_S); setCode('') }
-
-  const triesLeft = MAX_TRIES - triesUsed
-  const message = locked
-    ? <span className={styles.error}>{t('otpSheet.locked')}</span>
-    : bad
-      ? <span className={styles.error}>{triesLeft === 1 ? t('otpSheet.wrongOne') : t('otpSheet.wrong', { n: triesLeft })}</span>
-      : resent >= MAX_RESENDS
-        ? t('otpSheet.resendLimit')
-        : left > 0
-          ? <>{t('otpSheet.didNotReceive')} {t('otpSheet.resendIn')} <b className={styles.timer}>{`0:${String(left).padStart(2, '0')}`}</b></>
-          : <>{t('otpSheet.didNotReceive')} <button type="button" className={styles.resend} onClick={resend}>{t('otpSheet.resend')}</button></>
-
+export function OtpSheet({ phone = '9876543210', onVerify, onEdit, ...state }: OtpSheetState & { phone?: string; onVerify?: () => void; onEdit?: () => void }) {
   return (
     <LivePage>
-      {/* The mobile number page stays under the sheet, with the number typed. */}
-      <div className={styles.under} aria-hidden inert>
-        <PhonePage initial={phone} focused={false} />
-      </div>
-      <div className={styles.layer}>
-        <div className={styles.scrimArea}>
-          <Overlay open={!closing} onClick={ok ? undefined : close} />
-        </div>
-        <div className={styles.panel} data-closing={closing || undefined}>
-        <section className={styles.sheet} data-state={ok ? 'ok' : bad || locked ? 'bad' : undefined} data-locked={locked || undefined} aria-labelledby="otp-sheet-title">
-          <div className={styles.titles}>
-            <h2 id="otp-sheet-title" className={styles.title}>{t('otpSheet.title')}</h2>
-            <h2 className={[styles.title, styles.titleOk].join(' ')} aria-hidden={!ok}>{t('otpSheet.verified')}</h2>
-          </div>
-          <p className={styles.sub}>{t('otpSheet.sentTo', { phone: formatPhone(phone) })}</p>
-          <div className={styles.row} role="group" aria-label={t('otpSheet.boxesLabel')}>
-            {Array.from({ length: LENGTH }, (_, i) => (
-              <span
-                key={i}
-                className={styles.box}
-                data-filled={i < code.length || undefined}
-                data-current={(i === code.length && !ok && !locked) || undefined}
-                style={{ '--i': i } as CSSProperties}
-              >
-                {code[i] ?? ''}
-              </span>
-            ))}
-            <span className={styles.check} aria-hidden>
-              <svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg>
-            </span>
-          </div>
-          <p className={styles.resendRow} aria-live="polite">{message}</p>
-        </section>
-        {/* The app's number pad (grey key boxes) on the sheet's white. */}
-        <NumPad className={styles.keys} onKey={onKey} loading={ok || locked} fill="482913" typed={code} />
-        </div>
-      </div>
+      <SharedOtpSheet
+        {...state}
+        // The mobile number page stays under the sheet, with the number typed.
+        under={<PhonePage initial={phone} focused={false} />}
+        onVerify={onVerify}
+        onClose={onEdit}
+        copy={{
+          title: t('otpSheet.title'),
+          verified: t('otpSheet.verified'),
+          sub: t('otpSheet.sentTo', { phone: formatPhone(phone) }),
+          didNotReceive: t('otpSheet.didNotReceive'),
+          resendIn: t('otpSheet.resendIn'),
+          resend: t('otpSheet.resend'),
+          resendLimit: t('otpSheet.resendLimit'),
+          wrong: (n) => t('otpSheet.wrong', { n }),
+          wrongOne: t('otpSheet.wrongOne'),
+          locked: t('otpSheet.locked'),
+          boxesLabel: t('otpSheet.boxesLabel'),
+        }}
+      />
     </LivePage>
   )
 }
@@ -58447,6 +58186,363 @@ export function KycStateCard({ tone, title, subtitle, icon, progress, lockLine, 
         </div>
       )}
     </section>
+  )
+}
+```
+
+### `src/shared/ui/OtpSheet.module.css`
+
+```css
+/* The OTP sheet (login-live Change 6, shared since 29 Dec: login + the KYC's skip-nominee OTP): Minted's layout, L3 colours and type. Boxes as L3 OtpInput: surface/primary, 1px
+   border/light and the input field's low lift; the box being typed → border/dark with a discover (blue) caret; wrong →
+   accent error; right → accent success. No glows (L3 has none). FLAG: drawn here, not L3 OtpInput — it takes focus and
+   has no 40-wide boxes or collapse motion; this one is driven by the number pad. */
+
+.under { position: absolute; inset: 0; }
+
+/* Over the page: the scrim above, then the sheet, docked on the number pad. */
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+/* The scrim covers the whole screen, behind the sheet too, so the sheet's rounded corners show it (not the page). */
+.scrimArea { position: absolute; inset: 0; }
+/* Sheet + its number pad: one panel that rises from the bottom and drops back down when it closes. */
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  animation: rise var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+.panel[data-closing] { animation: drop var(--l3-motion-duration-medium) var(--l3-motion-easing-standard) forwards; }
+@keyframes rise { from { transform: translateY(100%); } }
+@keyframes drop { to { transform: translateY(100%); } }
+
+.sheet {
+  position: relative;
+  padding: var(--l3-spacing-24) var(--l3-spacing-20) var(--l3-spacing-28);
+  border-top: 1px solid var(--l3-border-light);
+  border-radius: var(--l3-radius-24) var(--l3-radius-24) 0 0;
+  background: var(--l3-surface-primary);
+  text-align: center;
+}
+
+.titles { position: relative; }
+.title {
+  margin: 0;
+  font: var(--l3-text-heading-18);
+  color: var(--l3-content-primary);
+  transition: opacity 300ms, transform 350ms;
+}
+.titleOk { position: absolute; inset: 0; opacity: 0; transform: translateY(8px); }
+.sub {
+  margin: var(--l3-spacing-08) 0 0;
+  font: var(--l3-text-description-12);
+  color: var(--l3-content-secondary);
+  transition: opacity 300ms;
+}
+
+/* Six boxes, 40 × 48, 8 apart. */
+.row {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: var(--l3-spacing-08);
+  height: var(--l3-size-48);
+  margin: var(--l3-spacing-28) auto 0;
+  transition: opacity 300ms;
+}
+.box {
+  --dx: calc((2.5 - var(--i)) * (var(--l3-size-40) + var(--l3-spacing-08)));
+  --box-border: var(--l3-border-intense);
+  flex: none;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-40);
+  height: var(--l3-size-48);
+  border-radius: var(--l3-radius-12);
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--box-border), var(--l3-shadow-elevation-low);
+  font: var(--l3-text-label-18);
+  font-variant-numeric: tabular-nums;
+  color: var(--l3-content-primary);
+  transition: box-shadow 200ms, transform 450ms cubic-bezier(0.6, 0, 0.2, 1), opacity 350ms;
+}
+/* L3 Active: the box being typed has a dark border and a blinking blue caret. */
+.box[data-current] { --box-border: var(--l3-border-dark); }
+.box[data-current]::after {
+  content: '';
+  width: 1.5px;
+  height: 20px;
+  background: var(--l3-content-accent-discover-default);
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+
+/* Wrong code: red borders and a shake. */
+.sheet[data-state='bad'] .box {
+  --box-border: var(--l3-border-accent-error-default);
+  animation: shake 400ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+/* Locked: the boxes dim. */
+.sheet[data-locked] .row { opacity: 0.4; }
+
+/* Right code: each box turns green in turn (70 ms apart), then they gather into the middle and fade, and one green check
+   tile pops in and its tick draws. The title cross-fades to "Verified successfully". */
+.sheet[data-state='ok'] .box {
+  animation:
+    green 300ms ease-out calc(var(--i) * 70ms) forwards,
+    gather 500ms cubic-bezier(0.6, 0, 0.2, 1) calc(560ms + var(--i) * 25ms) forwards;
+}
+@keyframes green { to { box-shadow: inset 0 0 0 1px var(--l3-border-accent-success-default), var(--l3-shadow-elevation-low); } }
+@keyframes gather {
+  to { transform: translateX(var(--dx)) scale(0.92) rotate(calc((var(--i) - 2.5) * 4deg)); opacity: 0; }
+}
+.check {
+  position: absolute;
+  top: calc(-1 * var(--l3-spacing-04));
+  left: 50%;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-56);
+  height: var(--l3-size-56);
+  margin-left: calc(var(--l3-size-56) / -2);
+  border-radius: var(--l3-radius-16);
+  background: var(--l3-surface-accent-success-default);
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+}
+.check svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: var(--l3-content-inverted);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+}
+.sheet[data-state='ok'] .check { animation: pop 550ms cubic-bezier(0.2, 0.9, 0.25, 1.3) 950ms forwards; }
+.sheet[data-state='ok'] .check svg { animation: draw 350ms ease-out 1.25s forwards; }
+@keyframes pop { to { opacity: 1; transform: none; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.sheet[data-state='ok'] .title:not(.titleOk) { opacity: 0; transform: translateY(-6px); transition-delay: 550ms; }
+.sheet[data-state='ok'] .titleOk { opacity: 1; transform: none; transition: opacity 350ms 700ms, transform 400ms 700ms; }
+.sheet[data-state='ok'] .sub,
+.sheet[data-state='ok'] .resendRow { opacity: 0; transition-delay: 450ms; }
+
+.resendRow {
+  margin: var(--l3-spacing-20) 0 0;
+  font: var(--l3-text-description-12);
+  color: var(--l3-content-secondary);
+  transition: opacity 300ms;
+}
+.timer { font: var(--l3-text-label-12); font-variant-numeric: tabular-nums; color: var(--l3-content-primary); }
+.resend {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-accent-discover-default);
+  cursor: pointer;
+}
+.error { font: var(--l3-text-label-12); color: var(--l3-content-accent-error-default); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .box, .check, .check svg, .box[data-current]::after { animation: none !important; }
+  .sheet[data-state='ok'] .box { opacity: 0; }
+  .sheet[data-state='ok'] .check { opacity: 1; transform: none; }
+  .sheet[data-state='ok'] .check svg { stroke-dashoffset: 0; }
+}
+
+/* The number pad (the shared key boxes, AmountKeypad `boxes`) on the sheet's surface/primary, as wide as the screen. */
+.keys {
+  flex: none;
+  align-self: stretch;
+  background: var(--l3-surface-primary);
+}
+```
+
+### `src/shared/ui/OtpSheet.tsx`
+
+```tsx
+// The OTP sheet, docked on the number pad, over the page it was opened from (login-live Change 6, from Minted's OTP
+// sheet; shared since 29 Dec so the KYC's skip-nominee OTP is the same sheet). Lemonn's colours and type: the boxes take
+// L3 OTP input's look (surface, light border, the typed box dark with a blue caret, error red, success green). The 6th
+// digit verifies by itself (no Verify button). A wrong code shakes the boxes red; a right one turns them green in turn,
+// gathers them into one check tile, and the title becomes the verified title before `onVerify` (≈ 2.6 s). Resend unlocks
+// after 30 s, 3 resends at most; 3 wrong codes lock the code (boxes dim, keys do nothing). Prototype: any 6 digits are
+// right, `wrongCode` (000000) is wrong, and one tap on the pad types the rest of `fill`.
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { Overlay } from '@l3/components/Overlay'
+import { usePreview } from '../prototype'
+import { AmountKeypad } from './AmountEntry'
+import styles from './OtpSheet.module.css'
+
+/** The sheet sliding down when it closes (= --l3-motion-duration-medium). */
+const CLOSE_MS = 250
+const LENGTH = 6
+const RESEND_AFTER_S = 30
+const MAX_RESENDS = 3
+const MAX_TRIES = 3
+/** Right code: from the 6th digit to the next step. Wrong code: how long the red shake stays before the boxes clear. */
+const VERIFIED_MS = 2600
+const WRONG_MS = 1500
+
+/** Every string the sheet shows (each flow passes its own copy). */
+export type OtpSheetCopy = {
+  title: string
+  verified: string
+  /** The line under the title (where the code went). */
+  sub: ReactNode
+  didNotReceive: string
+  resendIn: string
+  resend: string
+  resendLimit: string
+  /** Wrong code with `n` attempts left (n > 1). */
+  wrong: (n: number) => string
+  wrongOne: string
+  locked: string
+  boxesLabel: string
+}
+
+export type OtpSheetState = {
+  /** Digits already typed. */
+  initial?: string
+  /** Seconds left before Resend unlocks (0: Resend shows now). */
+  resendIn?: number
+  /** Resends used so far. */
+  resends?: number
+  /** Wrong codes so far (3 locks it). */
+  tries?: number
+  /** Show the wrong-code state (red shake, message). */
+  wrong?: boolean
+  /** Show the verified state (the check tile). */
+  verified?: boolean
+}
+
+export function OtpSheet({
+  copy, under, initial = '', resendIn = RESEND_AFTER_S, resends = 0, tries = 0, wrong = false, verified = false,
+  wrongCode = '000000', fill = '482913', onVerify, onClose,
+}: OtpSheetState & {
+  copy: OtpSheetCopy
+  /** The page under the sheet (drawn inert, behind the scrim). Leave out when the sheet is a Screen's `sheet`. */
+  under?: ReactNode
+  wrongCode?: string
+  /** Prototype: one tap types the rest of this code. */
+  fill?: string
+  onVerify?: () => void
+  /** A tap on the scrim: the sheet drops, then this runs. */
+  onClose?: () => void
+}) {
+  const { interactive } = usePreview()
+  const [code, setCode] = useState(initial)
+  const [triesUsed, setTries] = useState(tries)
+  const [bad, setBad] = useState(wrong)
+  const [ok, setOk] = useState(verified)
+  const [left, setLeft] = useState(resendIn)
+  const [resent, setResent] = useState(resends)
+  // Closing (a tap on the scrim): the sheet and its pad slide down first, then the page under it is back.
+  const [closing, setClosing] = useState(false)
+  const close = () => { if (closing) return; setClosing(true); window.setTimeout(() => onClose?.(), CLOSE_MS) }
+  const locked = triesUsed >= MAX_TRIES
+
+  // The resend countdown ticks while the sheet is open (not while red or verified).
+  useEffect(() => {
+    if (!interactive || left <= 0 || ok) return
+    const id = window.setTimeout(() => setLeft((s) => s - 1), 1000)
+    return () => window.clearTimeout(id)
+  }, [interactive, left, ok])
+
+  // A wrong code clears itself after the shake.
+  useEffect(() => {
+    if (!interactive || !bad || locked) return
+    const id = window.setTimeout(() => { setBad(false); setCode('') }, WRONG_MS)
+    return () => window.clearTimeout(id)
+  }, [interactive, bad, locked])
+
+  // Verified: on to the next step.
+  useEffect(() => {
+    if (!interactive || !ok) return
+    const id = window.setTimeout(() => onVerify?.(), VERIFIED_MS)
+    return () => window.clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [interactive, ok])
+
+  const onKey = (raw: string) => {
+    if (ok || locked || bad) return
+    if (raw === 'Backspace') { setCode((c) => c.slice(0, -1)); return }
+    if (code.length >= LENGTH) return
+    const key = fill && code.length < fill.length ? fill.slice(code.length) : raw
+    const next = (code + key).slice(0, LENGTH)
+    setCode(next)
+    if (next.length === LENGTH) {
+      if (next === wrongCode) { setTries((n) => n + 1); setBad(true) }
+      else setOk(true)
+    }
+  }
+  const resend = () => { setResent((n) => n + 1); setLeft(RESEND_AFTER_S); setCode('') }
+
+  const triesLeft = MAX_TRIES - triesUsed
+  const message = locked
+    ? <span className={styles.error}>{copy.locked}</span>
+    : bad
+      ? <span className={styles.error}>{triesLeft === 1 ? copy.wrongOne : copy.wrong(triesLeft)}</span>
+      : resent >= MAX_RESENDS
+        ? copy.resendLimit
+        : left > 0
+          ? <>{copy.didNotReceive} {copy.resendIn} <b className={styles.timer}>{`0:${String(left).padStart(2, '0')}`}</b></>
+          : <>{copy.didNotReceive} <button type="button" className={styles.resend} onClick={resend}>{copy.resend}</button></>
+
+  return (
+    <>
+      {under && <div className={styles.under} aria-hidden inert>{under}</div>}
+      <div className={styles.layer} data-sheet-motion="">
+        <div className={styles.scrimArea}>
+          <Overlay open={!closing} onClick={ok ? undefined : close} />
+        </div>
+        {/* A modal dialog (sheet + its pad), so the guide and screen readers treat it as the open sheet. */}
+        <div className={styles.panel} data-closing={closing || undefined} role="dialog" aria-modal="true" aria-labelledby="otp-sheet-title">
+          <section className={styles.sheet} data-state={ok ? 'ok' : bad || locked ? 'bad' : undefined} data-locked={locked || undefined}>
+            <div className={styles.titles}>
+              <h2 id="otp-sheet-title" className={styles.title}>{copy.title}</h2>
+              <h2 className={[styles.title, styles.titleOk].join(' ')} aria-hidden={!ok}>{copy.verified}</h2>
+            </div>
+            <p className={styles.sub}>{copy.sub}</p>
+            <div className={styles.row} role="group" aria-label={copy.boxesLabel}>
+              {Array.from({ length: LENGTH }, (_, i) => (
+                <span
+                  key={i}
+                  className={styles.box}
+                  data-filled={i < code.length || undefined}
+                  data-current={(i === code.length && !ok && !locked) || undefined}
+                  style={{ '--i': i } as CSSProperties}
+                >
+                  {code[i] ?? ''}
+                </span>
+              ))}
+              <span className={styles.check} aria-hidden>
+                <svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg>
+              </span>
+            </div>
+            <p className={styles.resendRow} aria-live="polite">{message}</p>
+          </section>
+          {/* The app's number pad (grey key boxes) on the sheet's white. */}
+          <div className={styles.keys} inert={ok || locked || undefined}>
+            <AmountKeypad boxes onKey={onKey} />
+          </div>
+        </div>
+      </div>
+    </>
   )
 }
 ```

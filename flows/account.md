@@ -1,6 +1,6 @@
 # Flow: Account opening (live) (`account`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `8d7688f` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `1d943fcc` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 The live app’s KYC with every case — PAN, email, KRA, details, declarations, bank, nominee, F&O proof, review, e-sign.
 
@@ -36,7 +36,7 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/account · 
    Typical order: KRA details or Confirm details → (Rewards) → Additional details → (Rewards) → Declarations → bank
    (+ ₹1 penny drop) → nominee → F&O income proof (CAMS account aggregator, broker fallback, manual upload) → review →
    e-sign (Digio) → processing. A `digio_flip_enabled` user does e-sign before CAMS.
-3. **Back** on any KYC page opens "Are you sure?" (Do it later → home). Server errors arrive as a `display_error`
+3. **Back** on any KYC page opens "Are you sure you want to exit the KYC?" (Continue KYC stays, Do it later → home). Server errors arrive as a `display_error`
    sheet (badge, title, bullets, Chat with us / Contact support, optional Continue KYC) or a toast.
 
 ### Screens (ids)
@@ -52,7 +52,7 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/account · 
 | `account-40…50, 57…59` | E-sign | Digio hand-offs (e-sign, Aadhaar), cancelled, failed, permission denied; Processing → Congrats; Express processing / failed (PAN, selfie; retry or support); PAN–Aadhaar not linked; Wait |
 | `account-51…56` | Status | KRA on hold, error screens, contact support, every account-status sheet (NOT_STARTED … COMPLETED), exit sheet |
 | `account-60…87` | Bank | Add bank (UPI / manual, every error, flag off), confirmation sheet (± countdown), verifying V1 / V2 (± slow), name mismatch, duplicate, UPI link V1 / V2, penny-drop errors, confirm bank, bank verified, bank-statement-required sheet |
-| `account-88…109` | Nominee | Declaration sheet, add nominee (errors, DOB, minor → guardian, other contact details), no-nominee declaration, listing (1, several, max, edit), % share sheet (+ errors), view sheet, skip-nominee OTP |
+| `account-88…109` | Nominee | Declaration sheet, add nominee (errors, DOB, minor → guardian, other contact details), no-nominee declaration, listing (1, several, max, edit), % share sheet (+ errors), view sheet, skip-nominee OTP sheet (the login OTP sheet) |
 | `account-110…139, 146…149` | F&O proof | CAMS loading + hand-off, exit with manual upload, AA retry, manual upload (every state) + success, broker fallback (login, fetching, submitted, email delivery, failures, no income proof), RDD page, segment intro + RDD consent sheets, Enable F&O, DDPI, Risk |
 | `account-140…145` | Review | Review details (+ loading, error), F&O request results with segment status lines |
 
@@ -123,14 +123,21 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
 
 ### L3 gaps
 
-- Waiting on the L3 pin (in the L3 repo, not pushed): Steps `size="lg"`, TextField `labelStyle="floating"` + its context, Stage bar `look="numbered"`. Until then the pinned L3 shows the old dots / label above / segments; `npm run dev:local` shows the new ones. Figma needs: Steps Size, input field Label style, Stage bar Look.
-- KYC · one journey: the numbered step circles are added to L3 (Stage bar `look="numbered"`, in the L3 repo, not yet pushed or pinned here); the Figma Stage bar still needs a Look property.
+- Figma still needs: Steps Size (Medium · Large), the input field's Label style (Stacked · Floating), the Stage bar's Look (Segments · Numbered). All three are in L3 code and pinned here (8d7688f).
+- Figma needs the Stage bar's sub-steps too (L3 1.2, in code and pinned here, 1d943fc).
+- ListCell `multiline` wraps only the description, never the label: a long choice ("Use address, email and phone number same as yours") ended in "…". The choice rows wrap their label locally (`.wrapLabel` in Bank.module.css) until L3 wraps it too.
 
 - No illustrations (`Spot` slots), countdown ring, collapsible card, form dropdown field, dashed upload area,
   error-coloured text, or marquee carousel — local stand-ins, listed in the screens' notes and CSS comments.
 
 ### Changelog
 
+- 29 Dec (the user): **The step bar moves on every page.** Each step's pages are dots on the line after its circle, and the line fills to the current one (growing from the page before): 1 PAN · your details · nominee, 2 add bank · verifying, 3 declarations · review · e-sign, 4 F&O · bank statement. A small end mark after the last circle keeps the circles in place. L3 Stage bar 1.2 sub-steps, shipped and pinned (1d943fc).
+- 29 Dec (the user): **Verifying bank account sheet** is one centred big header: the loader in the icon's place, then "Verifying bank account" and the text. No body under it (InfoSheet `art`).
+- 29 Dec (the user): **Rohit speaks on the email page** (200): "Hi Rohan, I'm Rohit. Add your email with Google first. It makes opening your account quicker." (EN + HI, AI stand-in voice like his other lines; new copy, needs PM / influencer OK).
+- 29 Dec (the user): **Skip-nominee OTP is a sheet** (account-100…103, journey 245/248/249). The step is in the dev code (`kyc_otp_verification_page.dart`, "Verify skip nominee"), so it stays, but as the login's OTP sheet (now `shared/ui/OtpSheet`) over the page it opened from: Confirm details in the journey, Bank verified in the bank flow. Six boxes on the number pad, the 6th digit verifies by itself (no Verify OTP button), Resend after 30 s, three wrong codes lock it, the check tile then the next step; a tap on the scrim goes back. Difference from the dev code: a sheet, not a page; the toasts are replaced by the sheet's own messages (copy from the login sheet; needs PM OK).
+- 29 Dec (the user): **Exit sheet copy** (Back on any KYC page): "Are you sure you want to exit the KYC?" · "Your progress is saved. Finish the last few steps to get zero account maintenance fee." · **Continue KYC** (primary) over **Do it later** (secondary). Taken from the kyc-live exit sheet; no version switch, it replaces "Are you sure?" / Continue. New copy: needs PM OK.
+- 29 Dec (the user): **Choice rows show their full text** (e.g. the nominee's "Use address, email and phone number same as yours"): the label wraps onto a second line instead of ending in "…".
 - 29 Dec (the user): **L3 shipped and the pin moved** to 8d7688f (Stage bar numbered look, Steps large size, TextField floating label and filled success tick), so the numbered step bar, the hub's big circles, the V2 field and the filled tick show on the normal preview and the public site. The stop-gap casts in Journey.tsx and Hub.tsx are gone.
 - 29 Dec (the user): **Hub greeting on its own line**: "Hi Rohan," then "3 steps to start trading" (or "2 steps left" / "Just 1 step left") under it (copy journey.hub.greeting).
 - 29 Dec (the user, transition audit of KYC and login):
@@ -346,6 +353,8 @@ import type { Cta } from './KycPage'
 type Props = {
   icon?: string
   tone?: SpotTone
+  /** Something else in the big header's illustration slot instead of the icon spot (e.g. the verifying loader). */
+  art?: ReactNode
   title: string
   description?: string
   children?: ReactNode
@@ -364,7 +373,7 @@ type Props = {
  * Every KYC bottom sheet: optional illustration slot + heading + text (L3 BottomSheetHeader, lg when there's art),
  * a body, and the button dock. Non-dismissible when `onClose` is left out.
  */
-export function InfoSheet({ icon, tone = 'discover', title, description, children, ctas = [], ctasHorizontal, onClose, next, nextAfter = 2400, utility }: Props) {
+export function InfoSheet({ icon, art, tone = 'discover', title, description, children, ctas = [], ctasHorizontal, onClose, next, nextAfter = 2400, utility }: Props) {
   const id = useId()
   useAutoAdvance(next, nextAfter)
   return (
@@ -372,7 +381,7 @@ export function InfoSheet({ icon, tone = 'discover', title, description, childre
       labelledBy={id}
       onClose={onClose}
       utility={utility}
-      header={<BottomSheetHeader size={icon ? 'lg' : undefined} headingId={id} icon={icon ? <Spot icon={icon} tone={tone} size="md" /> : undefined} heading={title} description={description} />}
+      header={<BottomSheetHeader size={icon || art ? 'lg' : undefined} headingId={id} icon={art ?? (icon ? <Spot icon={icon} tone={tone} size="md" /> : undefined)} heading={title} description={description} />}
       footer={ctas.length ? (
         <ButtonGroup direction={ctasHorizontal ? 'horizontal' : undefined} aria-label={t('common.actions')}>
           {ctas.map((c) => <Button key={c.label} variant={c.variant} disabled={c.disabled} loading={c.loading} onClick={c.onClick}>{c.label}</Button>)}
@@ -728,13 +737,8 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.view.add": "Add nominee",
   "bk.otp.title": "Verify skip nominee",
   "bk.otp.description": "Please enter the OTP sent to your mobile and email to proceed without a nominee.",
-  "bk.otp.label": "Enter OTP",
-  "bk.otp.hint": "Sent to {mobile}",
+  "bk.otp.label": "6-digit code",
   "bk.otp.resend": "Resend",
-  "bk.otp.verify": "Verify OTP",
-  "bk.otp.sent": "OTP sent successfully!",
-  "bk.otp.wrong": "Incorrect OTP. Please try again.",
-  "bk.otp.verified": "OTP verified successfully!",
   "bk.fno.bar": "Activate F&O",
   "bk.fno.skip": "Skip",
   "bk.aa.title": "Please provide OTP consent to activate your F&O",
@@ -911,7 +915,14 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.fnoDone.line.processing": "We’ll let you know once {segment} is activated.",
   "bk.fnoDone.line.proofReceived": "We’ve received your income proof for {segment}.",
   "bk.fnoDone.line.failed": "We couldn’t activate {segment}. You can try again.",
-  "bk.review.next": "Next"
+  "bk.review.next": "Next",
+  "bk.otp.verifiedTitle": "Verified successfully",
+  "bk.otp.didNotReceive": "Didn't receive the code?",
+  "bk.otp.resendIn": "Resend in",
+  "bk.otp.resendLimit": "Resend limit reached. Try again after 30 minutes.",
+  "bk.otp.wrongLeft": "Incorrect OTP. {n} attempts left",
+  "bk.otp.wrongOne": "Incorrect OTP. 1 attempt left",
+  "bk.otp.locked": "Too many incorrect attempts. Try again after 30 minutes."
 }
 ```
 
@@ -1296,6 +1307,7 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "journey.google.cancel": "Cancel",
   "journey.google.continue": "Continue",
   "journey.hub.close": "Close",
+  "journey.guide.email": "Hi Rohan, I'm Rohit. Add your email with Google first. It makes opening your account quicker.",
   "journey.guide.hub": "Hi Rohan! Let's set up your trading account so you can start trading. Just three quick steps.",
   "journey.guide.hubBack1": "Welcome back, Rohan. Your identity is done. Two steps to go.",
   "journey.guide.hubBack2": "Welcome back. Just one step left. Let's finish it.",
@@ -1310,6 +1322,7 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "journey.guide.fno": "That's it, your account is on its way! Want to trade F&O like me? Add a bank statement now.",
   "journey.guide.fnoHandoff": "Onemoney shares your bank statement safely. It takes a minute.",
   "journey.guide.done": "Congrats, Rohan! We'll tell you the moment your account is ready.",
+  "journey.guide.hi.email": "नमस्ते Rohan, मैं Rohit हूँ। पहले Google से अपना email जोड़िए, इससे account जल्दी खुलेगा।",
   "journey.guide.hi.hub": "नमस्ते Rohan! चलिए आपका trading account सेट करते हैं, ताकि आप आराम से trading शुरू कर सकें। बस तीन छोटे steps।",
   "journey.guide.hi.hubBack1": "वापसी पर स्वागत है, Rohan। आपकी पहचान verify हो गई। बस दो steps बाकी हैं।",
   "journey.guide.hi.hubBack2": "वापसी पर स्वागत है। बस एक step बाकी है, चलिए पूरा करते हैं।",
@@ -1343,7 +1356,6 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "stage.declarations": "Declarations",
   "stage.bank": "Bank details",
   "stage.nominee": "Nominee",
-
   "common.submit": "Submit",
   "common.continue": "Continue",
   "common.confirm": "Confirm",
@@ -1356,16 +1368,13 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "common.edit": "Edit",
   "common.or": "OR",
   "common.actions": "Actions",
-
   "toast.generic": "Something went wrong. Please try again.",
-
-  "exit.title": "Are you sure?",
-  "exit.description": "You are just few steps away to win zero account maintenance fee.",
+  "exit.title": "Are you sure you want to exit the KYC?",
+  "exit.description": "Your progress is saved. Finish the last few steps to get zero account maintenance fee.",
   "exit.later": "Do it later",
-  "exit.continue": "Continue",
+  "exit.continue": "Continue KYC",
   "exit.manualUpload": "Manual upload",
   "exit.skipFno": "Skip F&O",
-
   "displayError.badge": "KYC on hold",
   "displayError.title": "We couldn’t verify your PAN",
   "displayError.point1": "The PAN you entered is linked to another account.",
@@ -1683,7 +1692,7 @@ import {
 import { AddBankDetails, type BankForm } from './screens/bank/AddBank'
 import { BankVerified, ConfirmBankPage, PennyDropError, PennyDropLoading, PennyDropUpiPage } from './screens/bank/BankPages'
 import { AaLoading, AaRetry, AaSdk, BrokerLogin, BrokerProgress, BrokerSubmitted, FnoSuccess, ManualUpload, RddPage, UploadSuccess } from './screens/bank/Fno'
-import { AddNominee, NomineeListing, SkipNomineeOtp, type NomineeForm } from './screens/bank/Nominee'
+import { AddNominee, NomineeListing, SkipNomineeOtpSheet, type NomineeForm } from './screens/bank/Nominee'
 import { ReviewDetails } from './screens/bank/Review'
 import { AaAutoFetchSheet, BankConfirmationSheet, BankErrorSheet, LinkViaUpiSheet, PennyErrorSheetV2, VerifyingSheet } from './sheets/bank/BankSheets'
 import {
@@ -1779,10 +1788,11 @@ export const bankScreens: FlowScreen[] = [
   screen({ n: 97, section: 'nominee', name: 'Add nominee · contact errors', group: 'nominee-add', stateOf: a(90), render: (go) => nomineeForm(go, { ...nomAdult, same: false, address: sampleNominee.address, city: sampleNominee.city, pincode: '4000', email: 'meera.mehta@', phone: '12345' }, { showErrors: true }) }),
   screen({ n: 98, section: 'nominee', name: 'No nominee declaration sheet', group: 'nominee-add', note: 'Skip with no nominee added. Closing stays on the page.', render: (go) => nomineeForm(go, undefined, { sheet: <NoNomineeSheet onClose={() => go(a(90))} onContinue={() => go(a(100))} /> }) }),
   screen({ n: 99, section: 'nominee', name: 'Nominee listing · one nominee', group: 'nominee-list', note: 'Task addNominee / addNomineeListing. A card per nominee, share badge; tap a card to set shares.', render: (go) => listing(go, [nomineeAdult]) }),
-  screen({ n: 100, section: 'nominee', name: 'Skip nominee OTP', group: 'nominee-otp', note: 'Sends the code by itself on entry. "000000" is the wrong code.', render: (go) => <SkipNomineeOtp state="sending" next={undefined} onBack={() => go(a(88))} onVerified={() => go(a(103))} onWrong={() => go(a(102))} /> }),
-  screen({ n: 101, section: 'nominee', name: 'Skip nominee OTP · code typed', group: 'nominee-otp', stateOf: a(100), render: (go) => <SkipNomineeOtp state="typing" onBack={() => go(a(88))} onVerified={() => go(a(103))} onWrong={() => go(a(102))} /> }),
-  screen({ n: 102, section: 'nominee', name: 'Skip nominee OTP · wrong code', group: 'nominee-otp', note: 'Incorrect OTP toast; the boxes clear.', render: (go) => <SkipNomineeOtp state="wrong" onBack={() => go(a(88))} onVerified={() => go(a(103))} onWrong={() => go(a(102))} /> }),
-  screen({ n: 103, section: 'nominee', name: 'Skip nominee OTP · verified', group: 'nominee-otp', note: 'Success toast, then the next task (F&O income proof).', render: () => <SkipNomineeOtp state="verified" next={a(110)} /> }),
+  // The skip-nominee OTP is the login's OTP sheet over Bank verified (29 Dec, the user); the dev code's page.
+  screen({ n: 100, section: 'nominee', name: 'Skip nominee OTP sheet', group: 'nominee-otp', note: 'The login OTP sheet over Bank verified: the 6th digit verifies by itself. "000000" is the wrong code. A tap on the scrim goes back to the declaration.', render: (go) => <BankVerified sheet={<SkipNomineeOtpSheet onVerified={() => go(a(110))} onClose={() => go(a(88))} />} /> }),
+  screen({ n: 101, section: 'nominee', name: 'Skip nominee OTP sheet · code typed', group: 'nominee-otp', stateOf: a(100), render: (go) => <BankVerified sheet={<SkipNomineeOtpSheet state="typing" onVerified={() => go(a(110))} onClose={() => go(a(88))} />} /> }),
+  screen({ n: 102, section: 'nominee', name: 'Skip nominee OTP sheet · wrong code', group: 'nominee-otp', stateOf: a(100), note: 'The boxes shake red, "2 attempts left", then clear.', render: (go) => <BankVerified sheet={<SkipNomineeOtpSheet state="wrong" onVerified={() => go(a(110))} onClose={() => go(a(88))} />} /> }),
+  screen({ n: 103, section: 'nominee', name: 'Skip nominee OTP sheet · verified', group: 'nominee-otp', stateOf: a(100), note: 'The check tile and "Verified successfully", then the next task (F&O income proof).', render: (go) => <BankVerified sheet={<SkipNomineeOtpSheet state="verified" onVerified={() => go(a(110))} />} /> }),
   screen({ n: 104, section: 'nominee', name: 'Nominee view sheet', group: 'nominee-list', stateOf: a(99), note: 'From account details (view only): Okay, and "Add nominee" while under 10. Editing needs Contact support.', render: (go) => listing(go, [nomineeAdult], { readOnly: true, sheet: <NomineeViewSheet nominee={nomineeAdult} count={1} onClose={() => go(a(99))} onAdd={() => go(a(90))} /> }) }),
   screen({ n: 105, section: 'nominee', name: 'Nominee listing · several', group: 'nominee-list', stateOf: a(99), note: 'Shares split evenly (floor of 100 / n, the remainder to the last).', render: (go) => listing(go) }),
   screen({ n: 106, section: 'nominee', name: 'Nominee listing · at the maximum', group: 'nominee-list', stateOf: a(99), note: 'Ten nominees (three if the limit flag is off): only Continue.', render: (go) => listing(go, nomineesMax) }),
@@ -1941,7 +1951,7 @@ export const identityScreens: FlowScreen[] = [
   { id: 'account-53', stateOf: 'account-29', section: 'status', name: 'Error screen · from the server', figma: '', note: 'Task firebase_error_screen: the server sends the image, title and message.', render: () => <ErrorScreen server /> },
   { id: 'account-54', stateOf: 'account-29', section: 'status', name: 'Contact support', figma: '', note: 'Task review_customer_support: a title bar and two lines (the live copy mentions an authorized partner).', render: (go) => <ContactSupportPage onBack={() => go(IDS.home)} /> },
   { id: 'account-55', section: 'status', name: 'Account status sheets', figma: '', note: 'Prototype index of the Home KYC card’s states: NOT_STARTED, IN_PROGRESS, PROCESSING, REJECTED, ADDRESS_VERIFICATION_FAILED, FAILED, COMPLETED, plus the F&O / commodities variants. Each row opens that state’s sheet over this plain page; ON_HOLD opens the KRA page (account-51).', render: (go) => <StatusList go={go} /> },
-  { id: 'account-56', over: 'account-04', stateOf: 'account-04', section: 'basic', name: 'Exit sheet (Are you sure?)', figma: '', note: 'Back on any KYC page: Continue stays, Do it later goes Home.', render: (go) => <Guard go={go} open>{(g) => <Pan initial={PAN} onBack={g.onBack} sheet={g.sheet} />}</Guard> },
+  { id: 'account-56', over: 'account-04', stateOf: 'account-04', section: 'basic', name: 'Exit sheet (exit the KYC?)', figma: '', note: 'Back on any KYC page: Continue KYC stays, Do it later goes Home. Copy from the kyc-live exit sheet (29 Dec, the user).', render: (go) => <Guard go={go} open>{(g) => <Pan initial={PAN} onBack={g.onBack} sheet={g.sheet} />}</Guard> },
   { id: 'account-57', stateOf: 'account-41', section: 'esign', name: 'Digio · permission denied', figma: '', note: 'Result 1008: camera, microphone or location refused. Permanently denied opens the app settings.', render: () => <DigioHandoff kind="express" toast={<Toast kind="error" text={t('id.digio.permission')} />} /> },
   { id: 'account-58', stateOf: 'account-46', section: 'esign', name: 'Express KYC failed · PAN mismatch, no retry', figma: '', render: (go) => <ExpressFailed reason="pan" retries={false} onClose={() => go(IDS.home)} /> },
   { id: 'account-59', stateOf: 'account-46', section: 'esign', name: 'Express KYC failed · selfie, retry', figma: '', render: (go) => <ExpressFailed reason="selfie" retries onRetry={() => go('account-41')} onClose={() => go(IDS.home)} /> },
@@ -1965,7 +1975,7 @@ import { nomineeAdult, sampleUpi } from './data.bank'
 import { sample } from './data.identity'
 import { AddBankDetails } from './screens/bank/AddBank'
 import { AaSdk } from './screens/bank/Fno'
-import { AddNominee, NomineeListing, SkipNomineeOtp } from './screens/bank/Nominee'
+import { AddNominee, NomineeListing, SkipNomineeOtpSheet } from './screens/bank/Nominee'
 import { EnableFnoSheet, NoNomineeSheet, RiskSheet } from './sheets/identity/DeclarationSheets'
 import { ReviewDetails } from './screens/bank/Review'
 import { Additional } from './screens/identity/Additional'
@@ -2011,7 +2021,8 @@ const screen = ({ n, guide, layout, render, ...rest }: Def): FlowScreen => {
 }
 
 /** A page inside a journey step: its step bar replaces the page's own step card. */
-const inStage = (stage: Stage, page: ReactNode) => <InStage stage={stage}>{page}</InStage>
+/** `sub`: which page of the step it is (the dots on the step bar's line; Journey.tsx SUBSTEPS). */
+const inStage = (stage: Stage, page: ReactNode, sub = 1) => <InStage stage={stage} sub={sub}>{page}</InStage>
 
 /** Confirm details in the journey, with the live nominee, F&O and risk steps wired to the journey's own screens. */
 const confirm = (go: Go, extra: { nominee?: boolean; sheet?: ReactNode; onBack?: () => void } = {}) => (
@@ -2029,7 +2040,7 @@ const hub = (go: Go, done: HubDone, next: string, back = false) => (
   <Guard go={go}>{(g) => <Hub done={done} back={back} onBack={g.onBack} sheet={g.sheet} onContinue={() => go(next)} />}</Guard>
 )
 
-const review = (go: Go) => inStage(3, <ReviewDetails onProceed={() => go(j(209))} />)
+const review = (go: Go) => inStage(3, <ReviewDetails onProceed={() => go(j(209))} />, 2)
 
 const fnoOffer = (go: Go, sheet?: ReactNode, toast?: ReactNode) => inStage(4,
   <StatusPage
@@ -2044,12 +2055,13 @@ const fnoOffer = (go: Go, sheet?: ReactNode, toast?: ReactNode) => inStage(4,
       { label: t('journey.fno.skip'), variant: 'secondary', onClick: () => go(j(214)) },
     ]}
   />,
+  sheet ? 2 : 1, // the hand-off to Onemoney is its second page
 )
 
 export const journeyScreens: FlowScreen[] = [
   // ── Account setup (no step bar): after Mobile → OTP → PIN ─────────────────────────────────────────────────────────
   screen({
-    n: 200, layout: false, group: 'journey-email', name: 'Add your email (account setup)',
+    n: 200, layout: false, guide: 'email', group: 'journey-email', name: 'Add your email (account setup)',
     note: 'The last account-setup screen, after Mobile → OTP → PIN (29 Dec, the user: Google sign-in stays optional, but as part of creating the account more people do it). No step bar: the KYC steps start on the hub. Continue with Google → Google\'s account sheet (234); Skip (Ghost Small) → the hub.',
     render: (go) => <OnboardingEmail skipShown onGoogle={() => go(j(234))} onSkip={() => go(j(201))} />,
   }),
@@ -2083,57 +2095,58 @@ export const journeyScreens: FlowScreen[] = [
   screen({
     n: 205, guide: 'details', name: 'Step 1 · Confirm details',
     note: 'Confirm details (account-20) as the last page of step 1. Its F&O, nominee and risk sheets open here as today. Confirm → step 2.',
-    render: (go) => <Guard go={go}>{(g) => inStage(1, confirm(go, { onBack: g.onBack, sheet: g.sheet }))}</Guard>,
+    render: (go) => <Guard go={go}>{(g) => inStage(1, confirm(go, { onBack: g.onBack, sheet: g.sheet }), 2)}</Guard>,
   }),
   // ── Step 1 · Nominee (29 Dec, the user: the nominee flow was missing here) — the live screens (account-90…103) ──────
   screen({
     n: 240, group: 'journey-nominee-add', name: 'Step 1 · Add nominee',
     note: 'The nominee card on Confirm details opens the live Add nominee page (account-90, task nominee_details) inside step 1. Add → the listing; Skip → the no-nominee sheet; back → Confirm details.',
-    render: (go) => inStage(1, <AddNominee onBack={() => go(j(205))} onSkip={() => go(j(241))} onAdd={() => go(j(242))} />),
+    render: (go) => inStage(1, <AddNominee onBack={() => go(j(205))} onSkip={() => go(j(241))} onAdd={() => go(j(242))} />, 3),
   }),
   screen({
     n: 241, group: 'journey-nominee-add', over: j(240), name: 'Step 1 · Add nominee · skip sheet',
     note: 'Skip with no nominee: the live no-nominee declaration (account-98). Continue without nominee → the risk disclosure, then the skip OTP.',
-    render: (go) => inStage(1, <AddNominee sheet={<NoNomineeSheet onClose={() => go(j(240))} onAdd={() => go(j(240))} onContinue={() => go(j(247))} />} />),
+    render: (go) => inStage(1, <AddNominee sheet={<NoNomineeSheet onClose={() => go(j(240))} onAdd={() => go(j(240))} onContinue={() => go(j(247))} />} />, 3),
   }),
   screen({
     n: 242, name: 'Step 1 · Nominee listing',
     note: 'The live listing (account-99): one nominee, 100 %. Add another → Add nominee; Continue → Confirm details with the nominee.',
-    render: (go) => inStage(1, <NomineeListing nominees={[nomineeAdult]} onBack={() => go(j(240))} onAdd={() => go(j(240))} onDone={() => go(j(243))} />),
+    render: (go) => inStage(1, <NomineeListing nominees={[nomineeAdult]} onBack={() => go(j(240))} onAdd={() => go(j(240))} onDone={() => go(j(243))} />, 3),
   }),
   screen({
     n: 243, guide: 'details', stateOf: j(205), name: 'Step 1 · Confirm details · nominee added',
     note: 'Back on Confirm details with the nominee in its card (tap → the listing). F&O unticked → Enable F&O sheet here; then the risk disclosure, then step 2.',
-    render: (go) => inStage(1, confirm(go, { nominee: true })),
+    render: (go) => inStage(1, confirm(go, { nominee: true }), 3),
   }),
   screen({
     n: 244, over: j(205), name: 'Step 1 · Enable F&O sheet',
     note: 'No nominee and F&O unticked: Activate F&O or Do it later, then the no-nominee sheet (account-24).',
-    render: (go) => inStage(1, confirm(go, { sheet: <EnableFnoSheet onActivate={() => go(j(246))} onLater={() => go(j(246))} onClose={() => go(j(205))} /> })),
+    render: (go) => inStage(1, confirm(go, { sheet: <EnableFnoSheet onActivate={() => go(j(246))} onLater={() => go(j(246))} onClose={() => go(j(205))} /> }), 2),
   }),
   screen({
     n: 246, over: j(205), name: 'Step 1 · No nominee sheet',
     note: 'Confirm with no nominee: the user confirms they understand (account-25). Continue without nominee → risk disclosure.',
-    render: (go) => inStage(1, confirm(go, { sheet: <NoNomineeSheet onContinue={() => go(j(247))} onAdd={() => go(j(240))} onClose={() => go(j(205))} /> })),
+    render: (go) => inStage(1, confirm(go, { sheet: <NoNomineeSheet onContinue={() => go(j(247))} onAdd={() => go(j(240))} onClose={() => go(j(205))} /> }), 3),
   }),
   screen({
     n: 247, over: j(205), name: 'Step 1 · Risk disclosure sheet',
     note: 'F&O or Commodities ticked (account-26). With no nominee, I understand → the nominee-skip OTP.',
-    render: (go) => inStage(1, confirm(go, { sheet: <RiskSheet onUnderstand={() => go(j(245))} onClose={() => go(j(205))} /> })),
+    render: (go) => inStage(1, confirm(go, { sheet: <RiskSheet onUnderstand={() => go(j(245))} onClose={() => go(j(205))} /> }), 3),
+  }),
+  // The skip-nominee OTP is the login's OTP sheet over Confirm details (29 Dec, the user), not a page.
+  screen({
+    n: 245, over: j(205), group: 'journey-nominee-otp', name: 'Step 1 · Skip nominee OTP sheet',
+    note: 'The login OTP sheet over Confirm details, with the dev code\'s "Verify skip nominee": the 6th digit verifies by itself; "000000" is the wrong code. A tap on the scrim goes back. Verified → step 2.',
+    render: (go) => inStage(1, confirm(go, { sheet: <SkipNomineeOtpSheet onVerified={() => go(j(206))} onClose={() => go(j(205))} /> }), 3),
   }),
   screen({
-    n: 245, group: 'journey-nominee-otp', name: 'Step 1 · Skip nominee OTP',
-    note: 'The live nominee-skip OTP (account-100…103) inside step 1: sends the code by itself; "000000" is the wrong code. Verified → step 2.',
-    render: (go) => inStage(1, <SkipNomineeOtp state="sending" onBack={() => go(j(205))} onVerified={() => go(j(248))} onWrong={() => go(j(249))} />),
+    n: 249, over: j(205), group: 'journey-nominee-otp', stateOf: j(245), name: 'Step 1 · Skip nominee OTP sheet · wrong code',
+    render: (go) => inStage(1, confirm(go, { sheet: <SkipNomineeOtpSheet state="wrong" onVerified={() => go(j(206))} onClose={() => go(j(205))} /> }), 3),
   }),
   screen({
-    n: 249, group: 'journey-nominee-otp', stateOf: j(245), name: 'Step 1 · Skip nominee OTP · wrong code',
-    render: (go) => inStage(1, <SkipNomineeOtp state="wrong" onBack={() => go(j(205))} onVerified={() => go(j(248))} onWrong={() => go(j(249))} />),
-  }),
-  screen({
-    n: 248, group: 'journey-nominee-otp', stateOf: j(245), name: 'Step 1 · Skip nominee OTP · verified',
-    note: 'Success, then step 2 (bank).',
-    render: () => inStage(1, <SkipNomineeOtp state="verified" next={j(206)} />),
+    n: 248, over: j(205), group: 'journey-nominee-otp', stateOf: j(245), name: 'Step 1 · Skip nominee OTP sheet · verified',
+    note: 'The check tile, then step 2 (bank).',
+    render: (go) => inStage(1, confirm(go, { sheet: <SkipNomineeOtpSheet state="verified" onVerified={() => go(j(206))} /> }), 3),
   }),
   // ── Step 2 · Bank ──────────────────────────────────────────────────────────────────────────────────────────────────
   screen({
@@ -2144,7 +2157,7 @@ export const journeyScreens: FlowScreen[] = [
   screen({
     n: 207, stateOf: j(206), name: 'Step 2 · Verifying bank',
     note: 'The ₹1 / UPI check runs in a sheet over the bank page, still in step 2 (account-70). When it passes → step 3; the live Bank verified and "Redirecting" pages are gone.',
-    render: () => inStage(2, <AddBankDetails initial={{ mode: 'upi', upi: sampleUpi }} sheet={<VerifyingSheet upi next={j(208)} />} />),
+    render: () => inStage(2, <AddBankDetails initial={{ mode: 'upi', upi: sampleUpi }} sheet={<VerifyingSheet upi next={j(208)} />} />, 2),
   }),
   // ── Step 3 · Sign ──────────────────────────────────────────────────────────────────────────────────────────────────
   screen({
@@ -2155,7 +2168,7 @@ export const journeyScreens: FlowScreen[] = [
   screen({
     n: 209, guide: 'handoff', over: j(208), stateOf: j(208), name: 'Step 3 · Before Digio',
     note: 'One hand-off sheet before every third-party page: who it is, what happens there, how long, and that the user comes back here. Continue → Digio.',
-    render: (go) => inStage(3, <ReviewDetails agreed sheet={<HandoffSheet to="esign" onContinue={() => go(j(210))} onClose={() => go(j(208))} />} onProceed={() => go(j(209))} />),
+    render: (go) => inStage(3, <ReviewDetails agreed sheet={<HandoffSheet to="esign" onContinue={() => go(j(210))} onClose={() => go(j(208))} />} onProceed={() => go(j(209))} />, 3),
   }),
   screen({
     n: 210, guide: null, name: 'Digio · e-sign (third party)',
@@ -2208,7 +2221,7 @@ export const journeyScreens: FlowScreen[] = [
   screen({
     n: 232, guide: 'fewDetails', name: 'Step 1 · A few details',
     note: 'Additional details (account-34) as the last page of step 1 on the DigiLocker path. Confirm → step 2 (bank).',
-    render: (go) => <Guard go={go}>{(g) => inStage(1, <Additional onBack={g.onBack} sheet={g.sheet} onConfirm={() => go(j(206))} />)}</Guard>,
+    render: (go) => <Guard go={go}>{(g) => inStage(1, <Additional onBack={g.onBack} sheet={g.sheet} onConfirm={() => go(j(206))} />, 2)}</Guard>,
   }),
   screen({
     n: 233, guide: 'declarations', name: 'Step 3 · Declarations',
@@ -2419,7 +2432,7 @@ export function useInfluencer() {
 
 /** His lines (copy journey.guide.<line>, Hindi journey.guide.hi.<line>), one per turn of the journey; voice
  *  src/shared/guide/voice/<en|hi>/journey.<line>.m4a (scripts/guide-voice/journey-lines.json; AI stand-ins). */
-const LINES = ['hub', 'hubBack1', 'hubBack2', 'pan', 'details', 'digilocker', 'fewDetails', 'identity', 'bank', 'declarations', 'handoff', 'fno', 'fnoHandoff', 'done'] as const
+const LINES = ['email', 'hub', 'hubBack1', 'hubBack2', 'pan', 'details', 'digilocker', 'fewDetails', 'identity', 'bank', 'declarations', 'handoff', 'fno', 'fnoHandoff', 'done'] as const
 export type GuideLine = (typeof LINES)[number]
 
 /**
@@ -2582,7 +2595,7 @@ export function Hub({ done = 0, back = false, onContinue, onBack, sheet, toast }
 // partner onboarding ("it feels small, although it's very big"). Three steps and an optional fourth, a step bar that stays
 // in the Actionbar on every page of a step, a hub that opens the KYC and greets every return, a toast between steps
 // ("2 steps left"), and one hand-off sheet before every third-party page.
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { StageBar as Bar } from '@l3/components/StageBar'
 import { msOpenInNew } from '@l3/icons/material'
 import { InfoSheet } from '../components/InfoSheet'
@@ -2599,14 +2612,26 @@ const STAGE_NAME: Record<Stage, string> = {
   4: t('journey.stage.fno'),
 }
 
+/** How many pages (sub-steps) each step has, shown as dots on the step bar's line (29 Dec, the user: "it should be
+ *  somewhere in the middle … if we have multiple substeps in a step, we should show them on the stepper"):
+ *  1 PAN · your details · nominee, 2 add bank · verify, 3 declarations · review · e-sign, 4 F&O · bank statement. */
+const SUBSTEPS: Record<Stage, number> = { 1: 3, 2: 2, 3: 3, 4: 2 }
+
 const StageContext = createContext<Stage | null>(null)
+const SubstepContext = createContext(1)
+/** The last step and sub-step a bar showed, so the next page's bar grows from there. */
+let lastSpot: { stage: Stage; sub: number } | null = null
 
 /**
  * Puts a page in a step of the journey: the page's own step card (the live "Step 1/3 · Basic verification") gives way to
  * the journey's step bar. KycPage, StatusPage and Fetching read it, so the existing L3 pages need no change.
  */
-export function InStage({ stage, children }: { stage: Stage; children: ReactNode }) {
-  return <StageContext.Provider value={stage}>{children}</StageContext.Provider>
+export function InStage({ stage, sub = 1, children }: { stage: Stage; /** Which page of the step (1 to SUBSTEPS[stage]). */ sub?: number; children: ReactNode }) {
+  return (
+    <StageContext.Provider value={stage}>
+      <SubstepContext.Provider value={sub}>{children}</SubstepContext.Provider>
+    </StageContext.Provider>
+  )
 }
 
 // Only a wrapper: the preview judges same page / sheet change on the page inside it.
@@ -2621,11 +2646,18 @@ export const useStage = () => useContext(StageContext)
  * never read as four. Numbered circles as in the recordings (Blinkit): L3 Stage bar's numbered look (the user, 29 Dec).
  */
 export function JourneyBar({ stage }: { stage: Stage }) {
+  const sub = useContext(SubstepContext)
+  // Grows from the sub-step shown before (same step), from the circle on a step's first page, still on a reload.
+  const [from] = useState(() => (lastSpot?.stage === stage ? lastSpot.sub : lastSpot ? 0 : sub))
+  useEffect(() => { lastSpot = { stage, sub } }, [stage, sub])
   return (
     <Bar
       look="numbered"
       stages={stage === 4 ? 4 : 3}
       current={stage}
+      substeps={SUBSTEPS[stage]}
+      substep={sub}
+      substepFrom={from}
       stepText={stage === 4 ? t('journey.bar.optional') : t('journey.bar.step', { n: stage, total: 3 })}
       stage={STAGE_NAME[stage]}
     />
@@ -2952,6 +2984,12 @@ export function AddBankDetails({ initial, showErrors, upiEnabled = true, fromBan
    (the row above brings its own space; L3 Inset has no bottom-only padding). */
 .optionBody {
   padding: 0 var(--l3-spacing-16) var(--l3-spacing-16);
+}
+
+/* A choice row's label wraps in full instead of ending in "…" (L3 ListCell `multiline` only wraps the description). */
+.wrapLabel {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 ```
 
@@ -3413,7 +3451,6 @@ import { Checkbox } from '@l3/components/Checkbox'
 import { EmptyState } from '@l3/components/EmptyState'
 import { Icon } from '@l3/components/Icon'
 import { ListCell } from '@l3/components/ListCell'
-import { OtpInput } from '@l3/components/OtpInput'
 import { Section } from '@l3/components/Section'
 import { SectionHeader } from '@l3/components/SectionHeader'
 import { Stack } from '@l3/components/Stack'
@@ -3421,17 +3458,13 @@ import { Tabs } from '@l3/components/Tabs'
 import { Tag } from '@l3/components/Tag'
 import { TextField } from '@l3/components/TextField'
 import { msCalendarMonth, msDelete } from '@l3/icons/material'
-import { phone } from '../../../../shared/data/format'
-import { useAutoAdvance, usePreview } from '../../../../shared/prototype'
-import { Intro } from '../../../../shared/ui/Intro'
-import { Keyboard, typeKey, useKeypadFocus } from '../../../../shared/ui/Keyboard'
+import { OtpSheet } from '../../../../shared/ui/OtpSheet'
 import { Reveal } from '../../../../shared/ui/Reveal'
 import { Screen } from '../../../../shared/ui/Screen'
 import { KycPage } from '../../components/KycPage'
-import { Toast } from '../../components/Toast'
 import { t } from '../../copy'
 import {
-  NOMINEE_MAX, NOMINEE_MIN_NAME, OTP_LENGTH, PHONE_PATTERN, WRONG_OTP, addedNomineeNames, dobError, formatDate, isMinor, parseDate, relationships, user,
+  NOMINEE_MAX, NOMINEE_MIN_NAME, PHONE_PATTERN, WRONG_OTP, addedNomineeNames, dobError, formatDate, isMinor, parseDate, relationships, user,
   type Nominee, type NomineeRelationship,
 } from '../../data.bank'
 import { DobSheet } from '../../sheets/bank/NomineeSheets'
@@ -3686,65 +3719,36 @@ export function NomineeListing({ nominees, editing = false, readOnly, sheet, toa
   )
 }
 
-type OtpProps = {
-  /** 'sending' (auto-sends on entry), 'typing' (6 digits typed), 'wrong' (error toast, boxes cleared), 'verified' (success toast). */
-  state?: 'sending' | 'typing' | 'wrong' | 'verified'
-  /** Prototype: where the verified state moves on to. */
-  next?: string
-  onBack?: () => void
-  onVerified?: () => void
-  onWrong?: () => void
-}
-
 /**
- * account-100…103 · Skip-nominee OTP (live kyc_otp_verification, add_nominee false): "Verify skip nominee", 6 digits, keypad,
- * Resend; sends by itself on entry; "000000" is the wrong code; success toast then on to the next task.
+ * account-100…103 · Skip-nominee OTP (live kyc_otp_verification_page, add_nominee false). In the dev code it's a page;
+ * here (29 Dec, the user) it's the login's OTP sheet (shared/ui/OtpSheet) over the page it opened from, with the dev
+ * code's title and text: 6 boxes docked on the number pad, the 6th digit verifies by itself, Resend after 30 s, 3 wrong
+ * codes lock it. "000000" is the wrong code. Verified: the tile, then `onVerified`. A tap on the scrim closes it.
  */
-export function SkipNomineeOtp({ state = 'sending', next, onBack, onVerified, onWrong }: OtpProps) {
-  const { interactive } = usePreview()
-  useAutoAdvance(next, 1600)
-  const [code, setCode] = useState(state === 'typing' || state === 'verified' ? '482913' : '')
-  const [busy, setBusy] = useState(state === 'verified')
-  const [sent, setSent] = useState(state === 'sending')
-  const boxes = useKeypadFocus(code, OTP_LENGTH, interactive && !busy)
-  const verify = () => {
-    if (!interactive || busy) return
-    setBusy(true)
-    window.setTimeout(() => (code === WRONG_OTP ? onWrong : onVerified)?.(), 900)
-  }
-  const toast =
-    state === 'wrong' ? <Toast kind="error" text={t('bk.otp.wrong')} />
-      : state === 'verified' ? <Toast kind="success" text={t('bk.otp.verified')} />
-        : sent && state === 'sending' ? <Toast kind="success" text={t('bk.otp.sent')} />
-          : undefined
+export function SkipNomineeOtpSheet({ state = 'sending', onVerified, onClose }: { state?: 'sending' | 'typing' | 'wrong' | 'verified'; onVerified?: () => void; onClose?: () => void }) {
   return (
-    <Screen
-      top={<Actionbar onBack={busy ? undefined : onBack} />}
-      toast={toast}
-      bottom={
-        <>
-          <ButtonGroup aria-label={t('common.actions')}>
-            <Button disabled={code.length < OTP_LENGTH} loading={busy} onClick={verify}>{busy ? t('common.processing') : t('bk.otp.verify')}</Button>
-          </ButtonGroup>
-          <Keyboard onKey={(k) => { if (!busy) { setSent(false); setCode((c) => typeKey(c, k, OTP_LENGTH)) } }} />
-        </>
-      }
-    >
-      <Intro title={t('bk.otp.title')} description={t('bk.otp.description')} />
-      <Section paddingBlock="24" paddingInline="16" gap="16" ref={boxes}>
-        <OtpInput
-          autoFocus={interactive}
-          length={OTP_LENGTH}
-          label={t('bk.otp.label')}
-          value={code}
-          onChange={setCode}
-          status={state === 'wrong' ? 'error' : undefined}
-          helperText={t('bk.otp.hint', { mobile: `+91 ${phone(user.mobile)}` })}
-          action={{ label: t('bk.otp.resend'), onClick: () => setSent(true) }}
-          disabled={busy}
-        />
-      </Section>
-    </Screen>
+    <OtpSheet
+      initial={state === 'typing' ? '4829' : state === 'wrong' ? WRONG_OTP : state === 'verified' ? '482913' : ''}
+      tries={state === 'wrong' ? 1 : 0}
+      wrong={state === 'wrong'}
+      verified={state === 'verified'}
+      wrongCode={WRONG_OTP}
+      onVerify={onVerified}
+      onClose={onClose}
+      copy={{
+        title: t('bk.otp.title'),
+        verified: t('bk.otp.verifiedTitle'),
+        sub: t('bk.otp.description'),
+        didNotReceive: t('bk.otp.didNotReceive'),
+        resendIn: t('bk.otp.resendIn'),
+        resend: t('bk.otp.resend'),
+        resendLimit: t('bk.otp.resendLimit'),
+        wrong: (n) => t('bk.otp.wrongLeft', { n }),
+        wrongOne: t('bk.otp.wrongOne'),
+        locked: t('bk.otp.locked'),
+        boxesLabel: t('bk.otp.label'),
+      }}
+    />
   )
 }
 ```
@@ -3928,14 +3932,15 @@ export function OptionCard({ label, control, bare, children }: { label: ReactNod
   if (bare) return open ? <Card>{children}</Card> : null
   return (
     <Card padding="none">
-      <ListCell as="label" multiline label={label} trailing={control} />
+      <ListCell as="label" multiline label={<span className={styles.wrapLabel}>{label}</span>} trailing={control} />
       {open && <div className={styles.optionBody}>{children}</div>}
     </Card>
   )
 }
 
 export function ChoiceRow({ label, description, control, onClick }: { label: ReactNode; description?: ReactNode; control: ReactNode; onClick?: () => void }) {
-  return <ListCell variant="card" as="label" multiline label={label} description={description} trailing={control} onClick={onClick} />
+  // L3 `multiline` wraps only the description; the span lets a long label wrap too (29 Dec, L3 gap).
+  return <ListCell variant="card" as="label" multiline label={<span className={styles.wrapLabel}>{label}</span>} description={description} trailing={control} onClick={onClick} />
 }
 
 /** Counts down once a second in the prototype (the board shows `from`). Calls `onZero` at 0. */
@@ -5497,7 +5502,8 @@ import { t } from '../copy'
 import styles from '../components/Account.module.css'
 
 /**
- * Back on any KYC page (live KycBackConfirmationBottomsheet). Default: Do it later (→ home) / Continue (stay).
+ * Back on any KYC page (live KycBackConfirmationBottomsheet). "Are you sure you want to exit the KYC?": Continue KYC (stay,
+ * primary) over Do it later (→ home, secondary). Copy from the kyc-live exit sheet, the default since 29 Dec (the user).
  * `manualUpload`: on the F&O pages, Continue + Manual upload (+ Do it later). `skipFno`: adds Skip F&O.
  */
 export function ExitSheet({ onLater, onStay, onManualUpload, onSkipFno }: { onLater?: () => void; onStay?: () => void; onManualUpload?: () => void; onSkipFno?: () => void }) {
@@ -5592,9 +5598,8 @@ export function VerifyingSheet({ version = 'v1', upi, slow, next, onManual }: { 
   }
   const description = version === 'v2' ? t('bk.verifying.v2') : upi ? t('bk.verifying.upi') : t('bk.verifying.v1')
   return (
-    <InfoSheet title={t('bk.verifying.title')} description={description} next={next} nextAfter={2600}>
-      <Stack align="center"><Loader size="lg" label={t('bk.verifying.title')} /></Stack>
-    </InfoSheet>
+    // One centred big header (29 Dec, the user): the loader in the icon's place, then the heading and the text. No body.
+    <InfoSheet art={<Loader size="lg" label={t('bk.verifying.title')} />} title={t('bk.verifying.title')} description={description} next={next} nextAfter={2600} />
   )
 }
 
@@ -14625,6 +14630,262 @@ export function emailSupport(subject: string) {
 }
 ```
 
+### `src/shared/ui/AmountEntry.module.css`
+
+```css
+/*
+ * Add-money amount entry (AmountEntry.tsx). FLAG: L3 has no big amount input and no in-app keypad — drawn here on L3
+ * tokens. The amount is Heading 36, centred, with a discover (blue) caret, as on L3's TextField (the field is always being typed into: L3's Typing
+ * state has no big-number version).
+ */
+.entry {
+  align-items: center;
+  padding: var(--l3-spacing-48) var(--l3-spacing-16) var(--l3-spacing-24);
+  text-align: center;
+}
+
+.amount {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-36);
+  font-variant-numeric: tabular-nums;
+}
+
+.amount[data-size='lg'] {
+  font: var(--app-text-amount-40); /* FLAG · L3 gap: 40, above heading 36 (local token) */
+}
+
+.amount[data-empty] {
+  color: var(--l3-content-tertiary);
+}
+
+.currency {
+  margin-right: var(--l3-spacing-02);
+}
+
+.amount[data-empty] .currency {
+  color: var(--l3-content-primary);
+}
+
+.caret {
+  width: 2px; /* the text caret */
+  height: var(--l3-size-40);
+  margin-left: var(--l3-spacing-04);
+  background: var(--l3-content-accent-discover-default); /* L3's typing caret colour (TextField --tf-caret) */
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
+}
+
+.below {
+  color: var(--l3-content-secondary);
+  font: var(--l3-text-description-12);
+}
+
+.below[data-error] {
+  color: var(--l3-content-accent-indicator-down-default);
+}
+
+/* The bottom: method row on a hairline, the keypad, the button dock. */
+.dock {
+  display: flex;
+  flex-direction: column;
+  background: var(--l3-surface-default);
+}
+
+.method {
+  padding: var(--l3-spacing-08) 0; /* the ListCell brings its own 16 sides */
+  border-top: 1px solid var(--l3-border-light); /* 1px hairline */
+  border-bottom: 1px solid var(--l3-border-light); /* 1px hairline */
+}
+
+/* FLAG: the app's own keypad — big digits straight on the page, as in Groww. */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 1fr; /* 12 equal keys, the empty one included */
+  padding: var(--l3-spacing-08) 0; /* no side padding: the keys use the full width (7 Dec, the user) */
+}
+
+.keypad:first-child {
+  border-top: 1px solid var(--l3-border-light); /* 1px hairline: a separator above the keypad when no method row brings one (7 Dec, the user) */
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--l3-size-56);
+  border: 0;
+  border-radius: var(--l3-radius-12);
+  background: none;
+  color: var(--l3-content-primary);
+  font: var(--l3-text-heading-24);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.key[data-empty] {
+  cursor: default;
+  pointer-events: none;
+}
+
+.key:active {
+  background: var(--l3-surface-secondary);
+}
+
+/* The key-box look (AmountKeypad boxes; 15 Dec, the user: the first-deposit sheet's keys, grey on the page's own colour):
+   16 at the sides and bottom, none on top, boxes 60 tall, 4 apart, 12 corners, label 18; pressed, a key shrinks a little
+   and darkens. FLAG · L3 gap: no L3 keypad; no size-60 token. */
+.keypad[data-look='boxes'] {
+  gap: var(--l3-spacing-04);
+  padding: 0 var(--l3-spacing-16) var(--l3-spacing-16);
+  border-top: 0;
+}
+.keypad[data-look='boxes'] > .key {
+  height: calc(var(--l3-size-56) + var(--l3-spacing-04));
+  background: var(--l3-surface-secondary);
+  font: var(--l3-text-label-18);
+  transition: transform var(--l3-motion-duration-short) var(--l3-motion-easing-standard), background-color var(--l3-motion-duration-short);
+}
+.keypad[data-look='boxes'] > .key[data-empty] { background: none; }
+/* Delete (the last key) has no box, matching the empty cell left of 0 (15 Dec, the user); pressed it still darkens and shrinks. */
+.keypad[data-look='boxes'] > .key:last-child { background: none; }
+.keypad[data-look='boxes'] > button.key:active { transform: scale(0.94); background: var(--l3-surface-tertiary); }
+@media (prefers-reduced-motion: reduce) { .keypad[data-look='boxes'] > button.key:active { transform: none; } }
+```
+
+### `src/shared/ui/AmountEntry.tsx`
+
+```tsx
+import type { PointerEvent, ReactNode } from 'react'
+import { Icon } from '@l3/components/Icon'
+import { Stack } from '@l3/components/Stack'
+import { msBackspace } from '@l3/icons/material'
+import { Reveal } from './Reveal'
+import styles from './AmountEntry.module.css'
+
+/**
+ * The add-money amount screen's body, shared by the Indian (₹) and the US ($) wallet — a clean, Groww-like entry:
+ * one big amount with a caret, a line under it (the limits, an error, or the ≈ conversion), optional quick-add chips,
+ * then, pinned at the bottom, the payment method row, the app's own number keypad and the dock button.
+ *
+ * Put the body in `<Screen>`'s children and the dock in its `bottom` (see `AmountDock`). The available balance goes in
+ * the Actionbar's description, not here.
+ *
+ * L3 gap: L3 has no big amount input and no in-app number keypad — both are drawn here (FLAG), on L3 tokens only.
+ */
+export function AmountEntry({ amount, currency, error = false, below, chips, size }: {
+  /** What's typed so far, as typed: digits and, for $, one "." with up to 2 decimals ("50", "50.", "50.5"). Empty → "0" in grey. */
+  amount: string
+  /** 'lg': the amount at 40 instead of 36 (the claim sheet, 7 Dec). */
+  size?: 'lg'
+  /** "₹" or "$". */
+  currency: '₹' | '$'
+  /** The amount is outside the limits: the line under it turns red. */
+  error?: boolean
+  /** The line under the amount: limits, the error, or the ≈ conversion (a button opening the breakdown, say). */
+  below?: ReactNode
+  /** Quick-add chips under the amount (L3 Button tertiary small, or Tabs pill actions). */
+  chips?: ReactNode
+}) {
+  const empty = amount === ''
+  return (
+    <Stack gap="24" className={styles.entry}>
+      <Stack gap="08">
+        <p className={styles.amount} data-empty={empty || undefined} data-size={size} aria-live="polite">
+          <span className={styles.currency}>{currency}</span>
+          {empty ? '0' : groupDigits(amount, currency)}
+          <span className={styles.caret} aria-hidden="true" />
+        </p>
+        {/* The line under the amount (a limit, an error) grows into place rather than pushing the chips down in one jump
+            (16 Dec, the user). */}
+        <Reveal show={!!below} space="08" align="center"><div className={styles.below} data-error={error || undefined}>{below}</div></Reveal>
+      </Stack>
+      {chips}
+    </Stack>
+  )
+}
+
+/**
+ * The bottom of the amount screen: the payment method row (a ListCell), the keypad and the button (a ButtonGroup).
+ * `data-surface="default"` so the OS navigation bar under it takes the same colour.
+ */
+export function AmountDock({ method, decimal = false, onKey, action }: {
+  method?: ReactNode
+  /** Show the "." key ($ amounts). */
+  decimal?: boolean
+  onKey: (key: string) => void
+  action: ReactNode
+}) {
+  return (
+    <div className={styles.dock} data-surface="default">
+      {method && <div className={styles.method}>{method}</div>}
+      <AmountKeypad decimal={decimal} onKey={onKey} />
+      {action}
+    </div>
+  )
+}
+
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'Backspace']
+
+/** The app's own number keypad (FLAG: L3 has none): big digits on the page, no key boxes, as in Groww. Always a 4 × 3
+ *  grid of equal keys: without the "." (₹ amounts) its cell is an empty key, not a gap (7 Dec, the user). */
+export function AmountKeypad({ decimal = false, onKey, className, boxes = false }: { decimal?: boolean; onKey: (key: string) => void; /** A screen's own look for the keys (the claim sheet V3: white key boxes). */ className?: string; /** The key-box look (15 Dec, the login and KYC number pads): grey boxes on the page, 4 apart, shrinking a little when pressed. */ boxes?: boolean }) {
+  return (
+    <div className={[styles.keypad, className].filter(Boolean).join(' ')} data-look={boxes ? 'boxes' : undefined} role="group" aria-label="Number keypad">
+      {KEYS.map((k) =>
+        k === '.' && !decimal ? <span key="blank" className={styles.key} data-empty aria-hidden="true" /> : (
+          <button key={k} type="button" className={styles.key} aria-label={k === 'Backspace' ? 'Delete' : k === '.' ? 'Decimal point' : undefined} onPointerDown={keepFocus} onClick={() => onKey(k)}>
+            {k === 'Backspace' ? <Icon icon={msBackspace} /> : k}
+          </button>
+        ),
+      )}
+    </div>
+  )
+}
+
+const keepFocus = (e: PointerEvent) => e.preventDefault()
+
+/**
+ * Apply a keypad key to the typed amount. `decimals` 0 for ₹ (whole rupees), 2 for $. `maxDigits` caps the whole part.
+ * No leading zeros ("0" then "5" → "5"); "." on an empty amount → "0.".
+ */
+export function typeAmount(value: string, key: string, { decimals = 0, maxDigits = 9 }: { decimals?: number; maxDigits?: number } = {}) {
+  if (key === 'Backspace') return value.slice(0, -1)
+  const [whole, fraction] = value.split('.')
+  if (key === '.') return decimals > 0 && fraction === undefined ? (value === '' ? '0.' : value + '.') : value
+  if (!/^\d$/.test(key)) return value
+  if (fraction !== undefined) return fraction.length < decimals ? value + key : value
+  if (whole === '0') return key
+  return whole.length < maxDigits ? value + key : value
+}
+
+/** The typed amount as a number (NaN-safe). */
+export const amountValue = (value: string) => Number(value) || 0
+
+/** Group the whole part as typed: Indian grouping for ₹ (1,00,000), thousands for $ (100,000). Keeps a trailing "." / decimals. */
+function groupDigits(value: string, currency: '₹' | '$') {
+  const [whole, fraction] = value.split('.')
+  const grouped = Number(whole || 0).toLocaleString(currency === '₹' ? 'en-IN' : 'en-US')
+  return fraction === undefined ? grouped : `${grouped}.${fraction}`
+}
+```
+
 ### `src/shared/ui/External.module.css`
 
 ```css
@@ -14988,6 +15249,363 @@ export function KeypadSlide({ open, children }: { open: boolean; children: React
   }, [open])
   if (!mounted) return null
   return <div ref={wrap} className={styles.slide} inert={!open}>{children}</div>
+}
+```
+
+### `src/shared/ui/OtpSheet.module.css`
+
+```css
+/* The OTP sheet (login-live Change 6, shared since 29 Dec: login + the KYC's skip-nominee OTP): Minted's layout, L3 colours and type. Boxes as L3 OtpInput: surface/primary, 1px
+   border/light and the input field's low lift; the box being typed → border/dark with a discover (blue) caret; wrong →
+   accent error; right → accent success. No glows (L3 has none). FLAG: drawn here, not L3 OtpInput — it takes focus and
+   has no 40-wide boxes or collapse motion; this one is driven by the number pad. */
+
+.under { position: absolute; inset: 0; }
+
+/* Over the page: the scrim above, then the sheet, docked on the number pad. */
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+/* The scrim covers the whole screen, behind the sheet too, so the sheet's rounded corners show it (not the page). */
+.scrimArea { position: absolute; inset: 0; }
+/* Sheet + its number pad: one panel that rises from the bottom and drops back down when it closes. */
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  animation: rise var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+.panel[data-closing] { animation: drop var(--l3-motion-duration-medium) var(--l3-motion-easing-standard) forwards; }
+@keyframes rise { from { transform: translateY(100%); } }
+@keyframes drop { to { transform: translateY(100%); } }
+
+.sheet {
+  position: relative;
+  padding: var(--l3-spacing-24) var(--l3-spacing-20) var(--l3-spacing-28);
+  border-top: 1px solid var(--l3-border-light);
+  border-radius: var(--l3-radius-24) var(--l3-radius-24) 0 0;
+  background: var(--l3-surface-primary);
+  text-align: center;
+}
+
+.titles { position: relative; }
+.title {
+  margin: 0;
+  font: var(--l3-text-heading-18);
+  color: var(--l3-content-primary);
+  transition: opacity 300ms, transform 350ms;
+}
+.titleOk { position: absolute; inset: 0; opacity: 0; transform: translateY(8px); }
+.sub {
+  margin: var(--l3-spacing-08) 0 0;
+  font: var(--l3-text-description-12);
+  color: var(--l3-content-secondary);
+  transition: opacity 300ms;
+}
+
+/* Six boxes, 40 × 48, 8 apart. */
+.row {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: var(--l3-spacing-08);
+  height: var(--l3-size-48);
+  margin: var(--l3-spacing-28) auto 0;
+  transition: opacity 300ms;
+}
+.box {
+  --dx: calc((2.5 - var(--i)) * (var(--l3-size-40) + var(--l3-spacing-08)));
+  --box-border: var(--l3-border-intense);
+  flex: none;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-40);
+  height: var(--l3-size-48);
+  border-radius: var(--l3-radius-12);
+  background: var(--l3-surface-primary);
+  box-shadow: inset 0 0 0 1px var(--box-border), var(--l3-shadow-elevation-low);
+  font: var(--l3-text-label-18);
+  font-variant-numeric: tabular-nums;
+  color: var(--l3-content-primary);
+  transition: box-shadow 200ms, transform 450ms cubic-bezier(0.6, 0, 0.2, 1), opacity 350ms;
+}
+/* L3 Active: the box being typed has a dark border and a blinking blue caret. */
+.box[data-current] { --box-border: var(--l3-border-dark); }
+.box[data-current]::after {
+  content: '';
+  width: 1.5px;
+  height: 20px;
+  background: var(--l3-content-accent-discover-default);
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+
+/* Wrong code: red borders and a shake. */
+.sheet[data-state='bad'] .box {
+  --box-border: var(--l3-border-accent-error-default);
+  animation: shake 400ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+/* Locked: the boxes dim. */
+.sheet[data-locked] .row { opacity: 0.4; }
+
+/* Right code: each box turns green in turn (70 ms apart), then they gather into the middle and fade, and one green check
+   tile pops in and its tick draws. The title cross-fades to "Verified successfully". */
+.sheet[data-state='ok'] .box {
+  animation:
+    green 300ms ease-out calc(var(--i) * 70ms) forwards,
+    gather 500ms cubic-bezier(0.6, 0, 0.2, 1) calc(560ms + var(--i) * 25ms) forwards;
+}
+@keyframes green { to { box-shadow: inset 0 0 0 1px var(--l3-border-accent-success-default), var(--l3-shadow-elevation-low); } }
+@keyframes gather {
+  to { transform: translateX(var(--dx)) scale(0.92) rotate(calc((var(--i) - 2.5) * 4deg)); opacity: 0; }
+}
+.check {
+  position: absolute;
+  top: calc(-1 * var(--l3-spacing-04));
+  left: 50%;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: var(--l3-size-56);
+  height: var(--l3-size-56);
+  margin-left: calc(var(--l3-size-56) / -2);
+  border-radius: var(--l3-radius-16);
+  background: var(--l3-surface-accent-success-default);
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+}
+.check svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: var(--l3-content-inverted);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+}
+.sheet[data-state='ok'] .check { animation: pop 550ms cubic-bezier(0.2, 0.9, 0.25, 1.3) 950ms forwards; }
+.sheet[data-state='ok'] .check svg { animation: draw 350ms ease-out 1.25s forwards; }
+@keyframes pop { to { opacity: 1; transform: none; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.sheet[data-state='ok'] .title:not(.titleOk) { opacity: 0; transform: translateY(-6px); transition-delay: 550ms; }
+.sheet[data-state='ok'] .titleOk { opacity: 1; transform: none; transition: opacity 350ms 700ms, transform 400ms 700ms; }
+.sheet[data-state='ok'] .sub,
+.sheet[data-state='ok'] .resendRow { opacity: 0; transition-delay: 450ms; }
+
+.resendRow {
+  margin: var(--l3-spacing-20) 0 0;
+  font: var(--l3-text-description-12);
+  color: var(--l3-content-secondary);
+  transition: opacity 300ms;
+}
+.timer { font: var(--l3-text-label-12); font-variant-numeric: tabular-nums; color: var(--l3-content-primary); }
+.resend {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--l3-text-label-12);
+  color: var(--l3-content-accent-discover-default);
+  cursor: pointer;
+}
+.error { font: var(--l3-text-label-12); color: var(--l3-content-accent-error-default); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .box, .check, .check svg, .box[data-current]::after { animation: none !important; }
+  .sheet[data-state='ok'] .box { opacity: 0; }
+  .sheet[data-state='ok'] .check { opacity: 1; transform: none; }
+  .sheet[data-state='ok'] .check svg { stroke-dashoffset: 0; }
+}
+
+/* The number pad (the shared key boxes, AmountKeypad `boxes`) on the sheet's surface/primary, as wide as the screen. */
+.keys {
+  flex: none;
+  align-self: stretch;
+  background: var(--l3-surface-primary);
+}
+```
+
+### `src/shared/ui/OtpSheet.tsx`
+
+```tsx
+// The OTP sheet, docked on the number pad, over the page it was opened from (login-live Change 6, from Minted's OTP
+// sheet; shared since 29 Dec so the KYC's skip-nominee OTP is the same sheet). Lemonn's colours and type: the boxes take
+// L3 OTP input's look (surface, light border, the typed box dark with a blue caret, error red, success green). The 6th
+// digit verifies by itself (no Verify button). A wrong code shakes the boxes red; a right one turns them green in turn,
+// gathers them into one check tile, and the title becomes the verified title before `onVerify` (≈ 2.6 s). Resend unlocks
+// after 30 s, 3 resends at most; 3 wrong codes lock the code (boxes dim, keys do nothing). Prototype: any 6 digits are
+// right, `wrongCode` (000000) is wrong, and one tap on the pad types the rest of `fill`.
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { Overlay } from '@l3/components/Overlay'
+import { usePreview } from '../prototype'
+import { AmountKeypad } from './AmountEntry'
+import styles from './OtpSheet.module.css'
+
+/** The sheet sliding down when it closes (= --l3-motion-duration-medium). */
+const CLOSE_MS = 250
+const LENGTH = 6
+const RESEND_AFTER_S = 30
+const MAX_RESENDS = 3
+const MAX_TRIES = 3
+/** Right code: from the 6th digit to the next step. Wrong code: how long the red shake stays before the boxes clear. */
+const VERIFIED_MS = 2600
+const WRONG_MS = 1500
+
+/** Every string the sheet shows (each flow passes its own copy). */
+export type OtpSheetCopy = {
+  title: string
+  verified: string
+  /** The line under the title (where the code went). */
+  sub: ReactNode
+  didNotReceive: string
+  resendIn: string
+  resend: string
+  resendLimit: string
+  /** Wrong code with `n` attempts left (n > 1). */
+  wrong: (n: number) => string
+  wrongOne: string
+  locked: string
+  boxesLabel: string
+}
+
+export type OtpSheetState = {
+  /** Digits already typed. */
+  initial?: string
+  /** Seconds left before Resend unlocks (0: Resend shows now). */
+  resendIn?: number
+  /** Resends used so far. */
+  resends?: number
+  /** Wrong codes so far (3 locks it). */
+  tries?: number
+  /** Show the wrong-code state (red shake, message). */
+  wrong?: boolean
+  /** Show the verified state (the check tile). */
+  verified?: boolean
+}
+
+export function OtpSheet({
+  copy, under, initial = '', resendIn = RESEND_AFTER_S, resends = 0, tries = 0, wrong = false, verified = false,
+  wrongCode = '000000', fill = '482913', onVerify, onClose,
+}: OtpSheetState & {
+  copy: OtpSheetCopy
+  /** The page under the sheet (drawn inert, behind the scrim). Leave out when the sheet is a Screen's `sheet`. */
+  under?: ReactNode
+  wrongCode?: string
+  /** Prototype: one tap types the rest of this code. */
+  fill?: string
+  onVerify?: () => void
+  /** A tap on the scrim: the sheet drops, then this runs. */
+  onClose?: () => void
+}) {
+  const { interactive } = usePreview()
+  const [code, setCode] = useState(initial)
+  const [triesUsed, setTries] = useState(tries)
+  const [bad, setBad] = useState(wrong)
+  const [ok, setOk] = useState(verified)
+  const [left, setLeft] = useState(resendIn)
+  const [resent, setResent] = useState(resends)
+  // Closing (a tap on the scrim): the sheet and its pad slide down first, then the page under it is back.
+  const [closing, setClosing] = useState(false)
+  const close = () => { if (closing) return; setClosing(true); window.setTimeout(() => onClose?.(), CLOSE_MS) }
+  const locked = triesUsed >= MAX_TRIES
+
+  // The resend countdown ticks while the sheet is open (not while red or verified).
+  useEffect(() => {
+    if (!interactive || left <= 0 || ok) return
+    const id = window.setTimeout(() => setLeft((s) => s - 1), 1000)
+    return () => window.clearTimeout(id)
+  }, [interactive, left, ok])
+
+  // A wrong code clears itself after the shake.
+  useEffect(() => {
+    if (!interactive || !bad || locked) return
+    const id = window.setTimeout(() => { setBad(false); setCode('') }, WRONG_MS)
+    return () => window.clearTimeout(id)
+  }, [interactive, bad, locked])
+
+  // Verified: on to the next step.
+  useEffect(() => {
+    if (!interactive || !ok) return
+    const id = window.setTimeout(() => onVerify?.(), VERIFIED_MS)
+    return () => window.clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [interactive, ok])
+
+  const onKey = (raw: string) => {
+    if (ok || locked || bad) return
+    if (raw === 'Backspace') { setCode((c) => c.slice(0, -1)); return }
+    if (code.length >= LENGTH) return
+    const key = fill && code.length < fill.length ? fill.slice(code.length) : raw
+    const next = (code + key).slice(0, LENGTH)
+    setCode(next)
+    if (next.length === LENGTH) {
+      if (next === wrongCode) { setTries((n) => n + 1); setBad(true) }
+      else setOk(true)
+    }
+  }
+  const resend = () => { setResent((n) => n + 1); setLeft(RESEND_AFTER_S); setCode('') }
+
+  const triesLeft = MAX_TRIES - triesUsed
+  const message = locked
+    ? <span className={styles.error}>{copy.locked}</span>
+    : bad
+      ? <span className={styles.error}>{triesLeft === 1 ? copy.wrongOne : copy.wrong(triesLeft)}</span>
+      : resent >= MAX_RESENDS
+        ? copy.resendLimit
+        : left > 0
+          ? <>{copy.didNotReceive} {copy.resendIn} <b className={styles.timer}>{`0:${String(left).padStart(2, '0')}`}</b></>
+          : <>{copy.didNotReceive} <button type="button" className={styles.resend} onClick={resend}>{copy.resend}</button></>
+
+  return (
+    <>
+      {under && <div className={styles.under} aria-hidden inert>{under}</div>}
+      <div className={styles.layer} data-sheet-motion="">
+        <div className={styles.scrimArea}>
+          <Overlay open={!closing} onClick={ok ? undefined : close} />
+        </div>
+        {/* A modal dialog (sheet + its pad), so the guide and screen readers treat it as the open sheet. */}
+        <div className={styles.panel} data-closing={closing || undefined} role="dialog" aria-modal="true" aria-labelledby="otp-sheet-title">
+          <section className={styles.sheet} data-state={ok ? 'ok' : bad || locked ? 'bad' : undefined} data-locked={locked || undefined}>
+            <div className={styles.titles}>
+              <h2 id="otp-sheet-title" className={styles.title}>{copy.title}</h2>
+              <h2 className={[styles.title, styles.titleOk].join(' ')} aria-hidden={!ok}>{copy.verified}</h2>
+            </div>
+            <p className={styles.sub}>{copy.sub}</p>
+            <div className={styles.row} role="group" aria-label={copy.boxesLabel}>
+              {Array.from({ length: LENGTH }, (_, i) => (
+                <span
+                  key={i}
+                  className={styles.box}
+                  data-filled={i < code.length || undefined}
+                  data-current={(i === code.length && !ok && !locked) || undefined}
+                  style={{ '--i': i } as CSSProperties}
+                >
+                  {code[i] ?? ''}
+                </span>
+              ))}
+              <span className={styles.check} aria-hidden>
+                <svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg>
+              </span>
+            </div>
+            <p className={styles.resendRow} aria-live="polite">{message}</p>
+          </section>
+          {/* The app's number pad (grey key boxes) on the sheet's white. */}
+          <div className={styles.keys} inert={ok || locked || undefined}>
+            <AmountKeypad boxes onKey={onKey} />
+          </div>
+        </div>
+      </div>
+    </>
+  )
 }
 ```
 

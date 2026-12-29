@@ -4,7 +4,7 @@
   "description": "The live app’s KYC with every case — PAN, email, KRA, details, declarations, bank, nominee, F&O proof, review, e-sign.",
   "designSystem": {
     "name": "Lemonnade V3 (L3)",
-    "commit": "8d7688f",
+    "commit": "1d943fcc",
     "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
   },
   "prototype": {
@@ -96,6 +96,8 @@
     "src/shared/guide/guide-video.mp4",
     "src/shared/prototype.ts",
     "src/shared/support.ts",
+    "src/shared/ui/AmountEntry.module.css",
+    "src/shared/ui/AmountEntry.tsx",
     "src/shared/ui/External.module.css",
     "src/shared/ui/External.tsx",
     "src/shared/ui/FieldKeyboard.tsx",
@@ -104,6 +106,8 @@
     "src/shared/ui/Intro.tsx",
     "src/shared/ui/Keyboard.module.css",
     "src/shared/ui/Keyboard.tsx",
+    "src/shared/ui/OtpSheet.module.css",
+    "src/shared/ui/OtpSheet.tsx",
     "src/shared/ui/Reveal.module.css",
     "src/shared/ui/Reveal.tsx",
     "src/shared/ui/Screen.module.css",
