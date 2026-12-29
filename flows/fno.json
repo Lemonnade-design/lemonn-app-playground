@@ -4,7 +4,7 @@
   "description": "Equity F&O home: P&L, indices, chart metrics, watchlists, Smart Options, Futures Heatmap and Smart Futures.",
   "designSystem": {
     "name": "Lemonnade V3 (L3)",
-    "commit": "1d943fcc",
+    "commit": "ad9c4921",
     "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
   },
   "prototype": {
@@ -1225,6 +1225,7 @@
     "src/flows/fno/components/useLiveInstrument.ts",
     "src/flows/fno/components/useOrderTp.ts",
     "src/flows/fno/components/useScalperBook.ts",
+    "src/flows/fno/components/useSpring.ts",
     "src/flows/fno/copy.json",
     "src/flows/fno/copy.ts",
     "src/flows/fno/data.ts",

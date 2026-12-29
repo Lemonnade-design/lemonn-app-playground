@@ -1,6 +1,6 @@
 # Flow: KYC · live app (`kyc-live`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `1d943fcc` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `ad9c4921` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 
 
@@ -16549,8 +16549,6 @@ type Place = 'out' | 'tucked' | 'closed'
 const AUTO_FOLD_MS = 1500
 /** The line he last folded himself after (null: he's out, or the user closed him — then he stays closed). */
 let autoFoldedFor: string | null = null
-/** The last line he folded after, kept when he's brought back, so he folds once per line. */
-let foldedOnce: string | null = null
 let state = { place: 'out' as Place, paused: false, muted: false, open: false, lang: null as Lang | null }
 const subs = new Set<() => void>()
 const set = (next: Partial<typeof state>) => { state = { ...state, ...next }; subs.forEach((f) => f()) }
@@ -16602,7 +16600,7 @@ export function HelpSheet({ open, onClose, container, onVideoHelp, onMore }: {
  *  covers a button): kept across pages. y in page px from the top; null = its own spot (the header's middle). */
 let tabSpot: { y: number | null; side: 'right' | 'left' } = { y: null, side: 'right' }
 
-export function resetGuidePlus() { autoFoldedFor = foldedOnce = null; state = { place: 'out', paused: false, muted: false, open: false, lang: null } }
+export function resetGuidePlus() { autoFoldedFor = null; state = { place: 'out', paused: false, muted: false, open: false, lang: null } }
 
 type Props = {
   style: PlusStyle
@@ -16816,12 +16814,13 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   useEffect(() => { setSpoke(false) }, [lineKey])
   useEffect(() => { if (voiceOn) setSpoke(true) }, [voiceOn])
   const lineEnded = Boolean(say) && spoke && !voiceOn
-  // Once his line has played in full (29 Dec, the user: "it's always there"), he folds to the edge tab by himself, once
-  // per line; the next step's line, or his voice starting again, brings him back out full size. Not held: a close by the
-  // user (which holds his voice) still keeps him closed.
+  // The rule (29 Dec, the user): while his line plays he's out as the bubble; when it isn't playing he folds to the edge
+  // tab (1.5 s after it ends). A tap on the tab brings him back and the line plays again from the start (folded, his
+  // line isn't drawn, so it starts afresh); the next step's line brings him out too. A close by the user (which holds
+  // his voice) keeps him closed.
   useEffect(() => {
-    if (!main || ghost || !lineEnded || s.place !== 'out' || s.open || hint || foldedOnce === lineKey) return
-    const id = window.setTimeout(() => { autoFoldedFor = foldedOnce = lineKey; set({ place: 'closed' }) }, AUTO_FOLD_MS)
+    if (!main || ghost || !lineEnded || s.place !== 'out' || s.open || hint) return
+    const id = window.setTimeout(() => { autoFoldedFor = lineKey; set({ place: 'closed' }) }, AUTO_FOLD_MS)
     return () => window.clearTimeout(id)
   }, [main, ghost, lineEnded, s.place, s.open, hint, lineKey])
   // Folded, he isn't drawn and his line doesn't play, so a new line (the next step) is what brings him out.

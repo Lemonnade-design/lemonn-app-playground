@@ -1,6 +1,6 @@
 # Flow: Account opening (live) (`account`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `1d943fcc` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `ad9c4921` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 The live app’s KYC with every case — PAN, email, KRA, details, declarations, bank, nominee, F&O proof, review, e-sign.
 
@@ -133,6 +133,17 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
 ### Changelog
 
 - 29 Dec (the user): **The step bar moves on every page.** Each step's pages are dots on the line after its circle, and the line fills to the current one (growing from the page before): 1 PAN · your details · nominee, 2 add bank · verifying, 3 declarations · review · e-sign, 4 F&O · bank statement. A small end mark after the last circle keeps the circles in place. L3 Stage bar 1.2 sub-steps, shipped and pinned (1d943fc).
+- 29 Dec (the user): **The top bar is the step**: every page of a step has "Step 2 of 3" as its Actionbar title (the same on all its pages; "Optional step" for F&O), since each page has its own heading. The step bar under it shows only the bar (L3 Stage bar `hideLabel`, 1.3, shipped ad9c4921).
+- 29 Dec (the user): **Bank options**: "Auto-fetch by UPI ID" with a Discover primary "Faster" tag, "Enter bank details manually"; the picked card has a border/dark border; the cards open and close with a slide (shared Reveal). L3 gap: Card `selected` is for clickable cards only, so OptionCard sets the same border itself.
+- 29 Dec (the user): **Nothing pops in**: what appears with the state slides (shared Reveal: Confirm details' View all, the email code boxes, the DDPI list, SEBI past actions, the periodic statement choice, the F&O PDF password); field errors and floating toasts come in animated (L3 Text field 1.8.1 and Aerobar 1.7.1, shipped ad9c4921); the step-done toast fades out.
+- 29 Dec (the user): **Digio is the whole walk-through again** (DigioWeb, from kyc-live): e-sign 210 = loading → selfie → photo tips → draw the signature → initializing → account form (Sign now) → finding the provider → Aadhaar → OTP → verified → F&O; DigiLocker 231 = steps → Meri Pehchaan → securing → photo tips. 260–264 open a page directly.
+- 29 Dec (the user): **No OTP to skip the nominee**: the skip-nominee OTP sheet (245, 248, 249 and the bank part's 100–103) is archived — kept in code, hidden from the list, nothing leads to it. No nominee → the risk sheet → step 2.
+- 29 Dec (the user): **Proceed to e-sign nudges to the consent tick**: it looks disabled until the box is ticked, but a tap still lands (KycPage `Cta.onBlocked`, a see-through catcher over the button): the page scrolls to the tick, the card shakes and a blue tooltip above the box says "Please give your consent to continue" (as Zing's community consent), until the box is ticked or a tap lands elsewhere. The box is centred against its two lines. Blue = L3 Tooltip `tone="discover"` (1.1, shipped ad9c4921; Figma needs a Tone property). L3 gap: no shake motion in L3.
+- 29 Dec (the user): **No step-done toasts**: "Identity verified · 2 steps left" and the others are gone from every step (StepDoneToast archived in journey/Journey.tsx).
+- 29 Dec (the user): **Rohit folds whenever he isn't playing**: out as the bubble while his line plays, at the edge 1.5 s after it ends — every time, not once per line (the paused bubble with the replay mark no longer stays). A tap on the edge tab plays him again; the next step's line brings him out.
+- 29 Dec (the user): **A tapped field scrolls its card up**: with the keyboard up, the field's option card (`data-focus-anchor`) slides to 16 below the top bar (shared FieldKeyboard). The option cards have no gap between the row and its fields and no top padding.
+- 29 Dec (the user): **Take screenshot archived** (preview card and the phone app's button): `SHOW_SCREENSHOT` in preview/PreviewTools brings it back.
+- 29 Dec (the user): **Previous / Next** in the card beside the phone (preview): the screen before / after in the flow's list.
 - 29 Dec (the user): **Every journey page has a heading in its body** (Intro, heading 24 + one line): Confirm your details, Add your bank account, Check before you sign, Add a nominee, Your nominees (PAN, Additional, Consent and the status pages already had one). New copy needs PM OK.
 - 29 Dec (the user): **Help is always top right** on every journey page (KycPage and StatusPage inside a stage): the Actionbar's Help opens "How can we help?" (journey/Help.tsx, the hub's sheet). The KYC summary's dock lost Contact support (it's in that sheet).
 - 29 Dec (the user): **The step-done toast goes after 3 s** (StepDoneToast; the board still shows it).
@@ -237,6 +248,36 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
   font: var(--l3-text-label-12);
   color: var(--l3-content-secondary);
   text-align: center;
+}
+
+/* KycPage: a disabled-looking button that still takes a tap (Cta.onBlocked): a see-through catcher over it. */
+.ctaWrap {
+  position: relative;
+  align-self: stretch;
+}
+
+.ctaCatch {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+/* The thing that needs doing, tapped past (e.g. the consent tick): shakes side to side, 4 each way, settling (L3's long
+   duration), as us-stocks Declarations. L3 gap: no shake / attention motion. */
+.shake {
+  animation: acct-shake var(--l3-motion-duration-long) var(--l3-motion-easing-standard);
+}
+
+@keyframes acct-shake {
+  15% { transform: translateX(calc(-1 * var(--l3-spacing-04))); }
+  35% { transform: translateX(var(--l3-spacing-04)); }
+  55% { transform: translateX(calc(-1 * var(--l3-spacing-04))); }
+  75% { transform: translateX(calc(var(--l3-spacing-04) / 2)); }
+  90% { transform: translateX(calc(-1 * var(--l3-spacing-04) / 2)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake { animation: none; }
 }
 ```
 
@@ -411,10 +452,20 @@ import { Screen } from '../../../shared/ui/Screen'
 import { useFieldKeyboard } from '../../../shared/ui/FieldKeyboard'
 import { TopBarAction } from '../../../shared/ui/TopBarAction'
 import { t } from '../copy'
+import acct from './Account.module.css'
 import { useJourneyHelp } from '../journey/Help'
-import { JourneyBar, useStage } from '../journey/Journey'
+import { JourneyBar, stageTitle, useStage } from '../journey/Journey'
 
-export type Cta = { label: string; onClick?: () => void; disabled?: boolean; loading?: boolean; variant?: 'primary' | 'secondary' | 'tertiary' | 'brand' }
+export type Cta = {
+  label: string
+  onClick?: () => void
+  disabled?: boolean
+  /** Looks disabled but still takes a tap, which calls this (e.g. scroll to the consent tick and shake it). A disabled
+   *  button gets no clicks, so a see-through catcher lies over it (as us-stocks Declarations, Zing's consent sheet). */
+  onBlocked?: () => void
+  loading?: boolean
+  variant?: 'primary' | 'secondary' | 'tertiary' | 'brand'
+}
 
 /** The live app's step card ("Step 1/3 · Basic verification" + progress). L3: StageBar in the Actionbar's bottom slot. */
 export type KycStep = { n: 1 | 2 | 3; label: string }
@@ -456,7 +507,7 @@ export function KycPage({ title, step, onBack, onHelp, ctas = [], ctasHorizontal
     <Screen
       top={
         <Actionbar
-          title={title}
+          title={stage ? stageTitle(stage) : title}
           onBack={onBack}
           actions={stage ? help.action : onHelp ? <TopBarAction icon={msHelp} label={t('page.help')} onClick={onHelp} /> : undefined}
           bottom={stage ? <JourneyBar stage={stage} /> : step ? <StageBar stages={3} current={step.n} stepText={t('page.step', { n: step.n, total: 3 })} stage={step.label} /> : undefined}
@@ -469,7 +520,12 @@ export function KycPage({ title, step, onBack, onHelp, ctas = [], ctasHorizontal
           <>
             {ctas.length > 0 && (
               <ButtonGroup direction={ctasHorizontal ? 'horizontal' : undefined} aria-label={t('common.actions')}>
-                {ctas.map((c) => (
+                {ctas.map((c) => c.disabled && c.onBlocked ? (
+                  <div key={c.label} className={acct.ctaWrap}>
+                    <Button variant={c.variant} disabled fullWidth>{c.label}</Button>
+                    <span className={acct.ctaCatch} aria-hidden="true" onClick={c.onBlocked} />
+                  </div>
+                ) : (
                   <Button key={c.label} variant={c.variant} disabled={c.disabled} loading={c.loading} onClick={c.onClick}>{c.label}</Button>
                 ))}
               </ButtonGroup>
@@ -503,7 +559,7 @@ import { Spot, type SpotTone } from '../../../shared/ui/Spot'
 import { t } from '../copy'
 import type { Cta } from './KycPage'
 import { useJourneyHelp } from '../journey/Help'
-import { JourneyBar, useStage } from '../journey/Journey'
+import { JourneyBar, stageTitle, useStage } from '../journey/Journey'
 import styles from './Account.module.css'
 
 type Props = {
@@ -536,7 +592,7 @@ export function StatusPage({ icon, tone = 'brand', title, description, children,
   const help = useJourneyHelp()
   return (
     <Screen
-      top={barTitle || onBack || stage ? <Actionbar title={barTitle} onBack={onBack} actions={stage ? help.action : undefined} bottom={stage ? <JourneyBar stage={stage} /> : undefined} /> : undefined}
+      top={barTitle || onBack || stage ? <Actionbar title={stage ? stageTitle(stage) : barTitle} onBack={onBack} actions={stage ? help.action : undefined} bottom={stage ? <JourneyBar stage={stage} /> : undefined} /> : undefined}
       toast={toast}
       sheet={sheet}
       bottom={ctas.length ? (
@@ -590,13 +646,13 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.common.autoAdvance": "Moving on",
   "bk.common.linkManually": "Link bank account manually",
   "bk.bank.title": "Add bank details",
-  "bk.bank.upiPanel": "Fetch via UPI ID",
+  "bk.bank.upiPanel": "Auto-fetch by UPI ID",
   "bk.bank.faster": "Faster",
   "bk.bank.upiLabel": "Enter UPI ID",
   "bk.bank.upiPlaceholder": "example@upi",
   "bk.bank.upiInvalid": "Enter valid UPI ID",
   "bk.bank.handles": "UPI handles",
-  "bk.bank.manualPanel": "Enter bank details",
+  "bk.bank.manualPanel": "Enter bank details manually",
   "bk.bank.account": "Account number",
   "bk.bank.accountPlaceholder": "Enter account number",
   "bk.bank.accountInvalid": "Please enter a valid account number",
@@ -911,6 +967,7 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.review.decl.ecn": "ECN consent",
   "bk.review.agree": "I hereby agree that all information shared above is correct",
   "bk.review.proceed": "Proceed to e-sign",
+  "bk.review.consent": "Please give your consent to continue",
   "bk.review.loading": "Loading your details",
   "bk.review.errorTitle": "Something went wrong",
   "bk.review.errorDescription": "We couldn’t load your details.",
@@ -1268,7 +1325,78 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "id.confirm.viewLess": "Show less",
   "id.noNominee.add": "Add nominee",
   "id.confirm.heading": "Confirm your details",
-  "id.confirm.sub": "These came from your PAN. Check them once, then tick the declarations."
+  "id.confirm.sub": "These came from your PAN. Check them once, then tick the declarations.",
+  "id.digio.label": "Starting e-sign process, please wait",
+  "id.tp.logo": "lemonn",
+  "id.tp.translate": "Translate",
+  "id.tp.close": "Close",
+  "id.tp.access": "Accessibility",
+  "id.tp.secured": "Secured by",
+  "id.tp.digio": "digio",
+  "id.tp.emudhra": "emudhra",
+  "id.tp.tile.lighting": "Adequate Lighting on the face",
+  "id.tp.tile.photo": "No Photo of Photo/ Video",
+  "id.tp.tile.hats": "No Hats, Masks or Glasses",
+  "id.tp.tile.clothing": "Wear Suitable Clothing",
+  "id.tp.smile": "Smile and take a selfie",
+  "id.tp.location.title": "To enable location access:",
+  "id.tp.location.allow": "Click 'Allow' when the request pops up.",
+  "id.tp.location.bar": "Check the address bar and click 'Allow'.",
+  "id.tp.location.denied": "If you accidentally denied access: open your browser settings, go to the Permissions section, find Location and enable access for the website.",
+  "id.tp.capture": "Capture Photo",
+  "id.tp.instructions": "Read Instructions",
+  "id.tp.rule.eyes": "Keep eyes open and face the camera straight",
+  "id.tp.rule.light": "Ensure good lighting from front",
+  "id.tp.rule.clothes": "Wear full-sleeve/half-sleeve clothes as required by business policies",
+  "id.tp.sign.title": "Draw Signature",
+  "id.tp.sign.rule1": "Make sure your e-sign matches the signature on your PAN card.",
+  "id.tp.sign.rule2": "Dots, lines, random shapes will not be accepted.",
+  "id.tp.draw": "Draw",
+  "id.tp.upload": "Upload",
+  "id.tp.sign.inside": "Please sign inside the box",
+  "id.tp.clear": "Clear Board",
+  "id.tp.sign.submit": "Submit Signature",
+  "id.tp.initializing": "Initializing document...",
+  "id.tp.kit": "APPLICATION KIT",
+  "id.tp.kit2": "EQUITY AND DEMAT",
+  "id.tp.viewDoc": "View full document",
+  "id.tp.agree": "By continuing, I agree to do eKyc using Aadhaar to eSign with one of ESPs (CVL or eMudhra or others) Digio is registered as ASP",
+  "id.tp.signNow": "Sign Now",
+  "id.tp.searching": "Searching for an available service provider right now.",
+  "id.tp.doNotPress": "Do not press back or refresh this page",
+  "id.tp.name": "Name:",
+  "id.tp.enterAadhaar": "Enter Aadhaar number here",
+  "id.tp.otpSent": "OTP will be sent to your Aadhaar-linked mobile number",
+  "id.tp.getOtp": "Get OTP",
+  "id.tp.enterOtp": "Enter the OTP sent to ********7029 and no email linked to Aadhaar",
+  "id.tp.otp.sample": "482915",
+  "id.tp.resend": "Didn't receive OTP? Resend OTP in",
+  "id.tp.resend2": "(It may take up to 60 seconds to receive the OTP)",
+  "id.tp.verifyOtp": "Verify OTP",
+  "id.tp.otpVerified": "OTP verified sucessfully",
+  "id.tp.digilocker": "DigiLocker",
+  "id.tp.steps": "Steps to securely fetch documents",
+  "id.tp.step.aadhaar": "Enter Aadhaar number",
+  "id.tp.step.otp": "Enter OTP and PIN (optional)",
+  "id.tp.step.docs": "Select requested documents:",
+  "id.tp.step.fetch": "Document fetch from DigiLocker",
+  "id.tp.consent": "I provide my consent to share my Aadhaar Number, Date of Birth and Name from my Aadhaar eKYC information with the Income Tax Department, for the purpose of fetching my PAN Verification Record into DigiLocker.",
+  "id.tp.proceed": "Proceed",
+  "id.tp.meri": "Meri Pehchaan",
+  "id.tp.link": "You are about to link your DigiLocker account with Digio application of Digiotech Solutions Pvt. Ltd.. You will be signed up for DigiLocker account if it does not exist.",
+  "id.tp.aadhaarOrVid": "Enter Aadhaar or VID Number*",
+  "id.tp.next": "Next",
+  "id.tp.returnDigio": "Return to Digio",
+  "id.tp.fetching": "Securely fetching documents",
+  "id.tp.doNotClose": "Please do not refresh or close the window",
+  "id.tp.google.signIn": "Sign in with Google",
+  "id.tp.google.title": "Sign in to lemonn",
+  "id.tp.google.share": "You'll share this info about you",
+  "id.tp.google.nameLine": "Name and profile picture",
+  "id.tp.google.emailLine": "Email address",
+  "id.tp.google.review": "Review lemonn's Privacy Policy and Terms of Service.",
+  "id.tp.google.cancel": "Cancel",
+  "id.tp.google.continue": "Continue"
 }
 ```
 
@@ -1361,7 +1489,8 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "journey.pan.fetchedTitle": "Confirm your PAN",
   "journey.pan.fetchedHelper": "Auto-fetched for {name}",
   "journey.pan.confirm": "Confirm PAN",
-  "journey.hub.greeting": "Hi {name},"
+  "journey.hub.greeting": "Hi {name},",
+  "journey.bar.optionalStep": "Optional step"
 }
 ```
 
@@ -1659,6 +1788,8 @@ export const PAST_ACTION_MIN = 4
 
 /** Sample values (fictional user: src/shared/data/user.ts). */
 export const sample = {
+  /** Digio's Aadhaar field (prototype: typed already). */
+  aadhaarMasked: '4821 5530 1177',
   panPrefilled: 'ABCPM1234K',
   address: 'B-402, Sea Breeze Apartments, Andheri West, Mumbai, Maharashtra 400053',
   income: '5 - 10 lakhs',
@@ -1797,7 +1928,7 @@ export const bankScreens: FlowScreen[] = [
   screen({ n: 87, section: 'bank', name: 'Bank statement required sheet', group: 'bank-add', stateOf: a(60), note: 'Task aa_auto_fetch after the bank (V2): 3-step timeline, Continue after 2 s.', render: (go) => bankForm(go, manualFilled, <AaAutoFetchSheet next={a(110)} onContinue={() => go(a(110))} />) }),
 
   // ---- Nominee -----------------------------------------------------------------------------------------------------
-  screen({ n: 88, section: 'nominee', name: 'Nominee declaration sheet', note: 'After Bank verified when ten nominees are allowed. Add → the add page; Continue without nominee → OTP.', render: (go) => <BankVerified sheet={<NomineeDeclarationSheet onAdd={() => go(a(90))} onContinue={() => go(a(100))} />} /> }),
+  screen({ n: 88, section: 'nominee', name: 'Nominee declaration sheet', note: 'After Bank verified when ten nominees are allowed. Add → the add page; Continue without nominee → the next task (F&O income proof; no OTP to skip the nominee, 29 Dec).', render: (go) => <BankVerified sheet={<NomineeDeclarationSheet onAdd={() => go(a(90))} onContinue={() => go(a(110))} />} /> }),
   screen({ n: 89, section: 'nominee', name: 'Skip nominee sheet · one-page KYC', group: 'nominee-add', stateOf: a(90), note: 'Legacy confirm (nominee limit flag off, one-page KYC). Skip → Confirm details.', render: (go) => nomineeForm(go, undefined, { sheet: <LegacySkipSheet onCancel={() => go(a(90))} onSkip={() => go(IDS.confirmDetails)} /> }) }),
   screen({ n: 90, section: 'nominee', name: 'Add nominee', group: 'nominee-add', note: 'Task nominee_details. Type a name equal to yours for "cannot be same as your name", fewer than 4 letters for the minimum, or a listed name for "already added". Parents must be older, children younger, a spouse within a gap (see the DOB errors).', render: (go) => nomineeForm(go) }),
   screen({ n: 91, section: 'nominee', name: 'Add nominee · filled', group: 'nominee-add', stateOf: a(90), render: (go) => nomineeForm(go, nomAdult) }),
@@ -1807,13 +1938,14 @@ export const bankScreens: FlowScreen[] = [
   screen({ n: 95, section: 'nominee', name: 'Add nominee · minor, guardian', group: 'nominee-add', stateOf: a(90), note: 'Under 18 and a son, daughter or spouse: guardian name and "Guardian is your" (tap again to clear); both or neither.', render: (go) => nomineeForm(go, { relationship: 'son', name: 'Aarav Mehta', dob: '04 Jun 2012' }) }),
   screen({ n: 96, section: 'nominee', name: 'Add nominee · other contact details', group: 'nominee-add', stateOf: a(90), note: 'The "same as yours" tick is on by default; unticked it opens address, city, pincode, email and phone (all optional).', render: (go) => nomineeForm(go, { ...nomAdult, same: false }) }),
   screen({ n: 97, section: 'nominee', name: 'Add nominee · contact errors', group: 'nominee-add', stateOf: a(90), render: (go) => nomineeForm(go, { ...nomAdult, same: false, address: sampleNominee.address, city: sampleNominee.city, pincode: '4000', email: 'meera.mehta@', phone: '12345' }, { showErrors: true }) }),
-  screen({ n: 98, section: 'nominee', name: 'No nominee declaration sheet', group: 'nominee-add', note: 'Skip with no nominee added. Closing stays on the page.', render: (go) => nomineeForm(go, undefined, { sheet: <NoNomineeSheet onClose={() => go(a(90))} onContinue={() => go(a(100))} /> }) }),
+  screen({ n: 98, section: 'nominee', name: 'No nominee declaration sheet', group: 'nominee-add', note: 'Skip with no nominee added. Closing stays on the page.', render: (go) => nomineeForm(go, undefined, { sheet: <NoNomineeSheet onClose={() => go(a(90))} onContinue={() => go(a(110))} /> }) }),
   screen({ n: 99, section: 'nominee', name: 'Nominee listing · one nominee', group: 'nominee-list', note: 'Task addNominee / addNomineeListing. A card per nominee, share badge; tap a card to set shares.', render: (go) => listing(go, [nomineeAdult]) }),
   // The skip-nominee OTP is the login's OTP sheet over Bank verified (29 Dec, the user); the dev code's page.
-  screen({ n: 100, section: 'nominee', name: 'Skip nominee OTP sheet', group: 'nominee-otp', note: 'The login OTP sheet over Bank verified: the 6th digit verifies by itself. "000000" is the wrong code. A tap on the scrim goes back to the declaration.', render: (go) => <BankVerified sheet={<SkipNomineeOtpSheet onVerified={() => go(a(110))} onClose={() => go(a(88))} />} /> }),
-  screen({ n: 101, section: 'nominee', name: 'Skip nominee OTP sheet · code typed', group: 'nominee-otp', stateOf: a(100), render: (go) => <BankVerified sheet={<SkipNomineeOtpSheet state="typing" onVerified={() => go(a(110))} onClose={() => go(a(88))} />} /> }),
-  screen({ n: 102, section: 'nominee', name: 'Skip nominee OTP sheet · wrong code', group: 'nominee-otp', stateOf: a(100), note: 'The boxes shake red, "2 attempts left", then clear.', render: (go) => <BankVerified sheet={<SkipNomineeOtpSheet state="wrong" onVerified={() => go(a(110))} onClose={() => go(a(88))} />} /> }),
-  screen({ n: 103, section: 'nominee', name: 'Skip nominee OTP sheet · verified', group: 'nominee-otp', stateOf: a(100), note: 'The check tile and "Verified successfully", then the next task (F&O income proof).', render: (go) => <BankVerified sheet={<SkipNomineeOtpSheet state="verified" onVerified={() => go(a(110))} />} /> }),
+  // ARCHIVED (29 Dec, the user): no OTP to skip the nominee. Kept in code; nothing leads here and the list hides it.
+  screen({ n: 100, hidden: true, section: 'nominee', name: 'Skip nominee OTP sheet', group: 'nominee-otp', note: 'The login OTP sheet over Bank verified: the 6th digit verifies by itself. "000000" is the wrong code. A tap on the scrim goes back to the declaration.', render: (go) => <BankVerified sheet={<SkipNomineeOtpSheet onVerified={() => go(a(110))} onClose={() => go(a(88))} />} /> }),
+  screen({ n: 101, hidden: true, section: 'nominee', name: 'Skip nominee OTP sheet · code typed', group: 'nominee-otp', stateOf: a(100), render: (go) => <BankVerified sheet={<SkipNomineeOtpSheet state="typing" onVerified={() => go(a(110))} onClose={() => go(a(88))} />} /> }),
+  screen({ n: 102, hidden: true, section: 'nominee', name: 'Skip nominee OTP sheet · wrong code', group: 'nominee-otp', stateOf: a(100), note: 'The boxes shake red, "2 attempts left", then clear.', render: (go) => <BankVerified sheet={<SkipNomineeOtpSheet state="wrong" onVerified={() => go(a(110))} onClose={() => go(a(88))} />} /> }),
+  screen({ n: 103, hidden: true, section: 'nominee', name: 'Skip nominee OTP sheet · verified', group: 'nominee-otp', stateOf: a(100), note: 'The check tile and "Verified successfully", then the next task (F&O income proof).', render: (go) => <BankVerified sheet={<SkipNomineeOtpSheet state="verified" onVerified={() => go(a(110))} />} /> }),
   screen({ n: 104, section: 'nominee', name: 'Nominee view sheet', group: 'nominee-list', stateOf: a(99), note: 'From account details (view only): Okay, and "Add nominee" while under 10. Editing needs Contact support.', render: (go) => listing(go, [nomineeAdult], { readOnly: true, sheet: <NomineeViewSheet nominee={nomineeAdult} count={1} onClose={() => go(a(99))} onAdd={() => go(a(90))} /> }) }),
   screen({ n: 105, section: 'nominee', name: 'Nominee listing · several', group: 'nominee-list', stateOf: a(99), note: 'Shares split evenly (floor of 100 / n, the remainder to the last).', render: (go) => listing(go) }),
   screen({ n: 106, section: 'nominee', name: 'Nominee listing · at the maximum', group: 'nominee-list', stateOf: a(99), note: 'Ten nominees (three if the limit flag is off): only Continue.', render: (go) => listing(go, nomineesMax) }),
@@ -1991,7 +2123,7 @@ import { IDS } from './ids'
 import { GoogleSheet } from './journey/GoogleSheet'
 import { JourneyGuide, type GuideLine } from './journey/Guide'
 import { Hub, type HubDone } from './journey/Hub'
-import { HandoffSheet, InStage, StepDoneToast, type Stage } from './journey/Journey'
+import { HandoffSheet, InStage, type Stage } from './journey/Journey'
 import { nomineeAdult, sampleUpi } from './data.bank'
 import { sample } from './data.identity'
 import { AddBankDetails } from './screens/bank/AddBank'
@@ -2002,7 +2134,7 @@ import { ReviewDetails } from './screens/bank/Review'
 import { Additional } from './screens/identity/Additional'
 import { ConfirmDetails } from './screens/identity/Confirm'
 import { Consent } from './screens/identity/Consent'
-import { DigioHandoff } from './screens/identity/Digio'
+import { DigioWeb } from './screens/identity/DigioWeb'
 import { Fetching } from './screens/identity/Fetching'
 import { Guard } from './screens/identity/Guard'
 import { OnboardingEmail } from './screens/identity/Onboarding'
@@ -2015,8 +2147,8 @@ import { VerifyingSheet } from './sheets/bank/BankSheets'
  * fourth, after the delivery-partner onboardings of Blinkit, Swiggy Instamart and Uber. Ids account-200…239.
  *
  * Express (found in the KRA): 200 email (account setup, no step bar) → 201 hub → 202 PAN → 204 fetching → 205 confirm
- * details → 206 bank (toast "Identity verified · 2 steps left") → 207 verifying → 208 review (toast "1 step left") →
- * 209 hand-off sheet → 210 Digio e-sign → 211 F&O, optional (toast) → 212 hand-off → 213 Onemoney → 214 done.
+ * details → 206 bank → 207 verifying → 208 review →
+ * 209 hand-off sheet → 210 Digio e-sign → 211 F&O, optional → 212 hand-off → 213 Onemoney → 214 done.
  * DigiLocker (not in the KRA): 204 fetching → 230 hand-off sheet → 231 DigiLocker on Digio → 232 a few details → 206
  * bank → … → 233 declarations (step 3) → 208 review → as above.
  * Coming back: 220 / 221 hub with the steps done so far.
@@ -2151,29 +2283,30 @@ export const journeyScreens: FlowScreen[] = [
   }),
   screen({
     n: 247, over: j(205), name: 'Step 1 · Risk disclosure sheet',
-    note: 'F&O or Commodities ticked (account-26). With no nominee, I understand → the nominee-skip OTP.',
-    render: (go) => inStage(1, confirm(go, { sheet: <RiskSheet onUnderstand={() => go(j(245))} onClose={() => go(j(205))} /> }), 3),
+    note: 'F&O or Commodities ticked (account-26). With no nominee, I understand → step 2 (no OTP to skip the nominee, 29 Dec).',
+    render: (go) => inStage(1, confirm(go, { sheet: <RiskSheet onUnderstand={() => go(j(206))} onClose={() => go(j(205))} /> }), 3),
   }),
-  // The skip-nominee OTP is the login's OTP sheet over Confirm details (29 Dec, the user), not a page.
+  // ARCHIVED (29 Dec, the user: "the user doesn't need to enter OTP for skipping nominee"): the skip-nominee OTP sheet
+  // stays in code but nothing leads to it and the list hides it. It was the login's OTP sheet over Confirm details.
   screen({
-    n: 245, over: j(205), group: 'journey-nominee-otp', name: 'Step 1 · Skip nominee OTP sheet',
+    n: 245, hidden: true, over: j(205), group: 'journey-nominee-otp', name: 'Step 1 · Skip nominee OTP sheet',
     note: 'The login OTP sheet over Confirm details, with the dev code\'s "Verify skip nominee": the 6th digit verifies by itself; "000000" is the wrong code. A tap on the scrim goes back. Verified → step 2.',
     render: (go) => inStage(1, confirm(go, { sheet: <SkipNomineeOtpSheet onVerified={() => go(j(206))} onClose={() => go(j(205))} /> }), 3),
   }),
   screen({
-    n: 249, over: j(205), group: 'journey-nominee-otp', stateOf: j(245), name: 'Step 1 · Skip nominee OTP sheet · wrong code',
+    n: 249, hidden: true, over: j(205), group: 'journey-nominee-otp', stateOf: j(245), name: 'Step 1 · Skip nominee OTP sheet · wrong code',
     render: (go) => inStage(1, confirm(go, { sheet: <SkipNomineeOtpSheet state="wrong" onVerified={() => go(j(206))} onClose={() => go(j(205))} /> }), 3),
   }),
   screen({
-    n: 248, over: j(205), group: 'journey-nominee-otp', stateOf: j(245), name: 'Step 1 · Skip nominee OTP sheet · verified',
+    n: 248, hidden: true, over: j(205), group: 'journey-nominee-otp', stateOf: j(245), name: 'Step 1 · Skip nominee OTP sheet · verified',
     note: 'The check tile, then step 2 (bank).',
     render: (go) => inStage(1, confirm(go, { sheet: <SkipNomineeOtpSheet state="verified" onVerified={() => go(j(206))} /> }), 3),
   }),
   // ── Step 2 · Bank ──────────────────────────────────────────────────────────────────────────────────────────────────
   screen({
     n: 206, guide: 'identity', name: 'Step 2 · Add bank account',
-    note: 'Add bank (account-60) as step 2, with "Identity verified · 2 steps left" as a toast on arrival (Instamart\'s "Just 1 step left"). Replaces the separate verified page.',
-    render: (go) => <Guard go={go}>{(g) => inStage(2, <AddBankDetails onBack={g.onBack} sheet={g.sheet} toast={<StepDoneToast done={1} />} onContinue={() => go(j(207))} />)}</Guard>,
+    note: 'Add bank (account-60) as step 2; the step-done toast is gone (29 Dec, the user: not needed) — was "Identity verified · 2 steps left" on arrival (Instamart\'s "Just 1 step left"). Replaces the separate verified page.',
+    render: (go) => <Guard go={go}>{(g) => inStage(2, <AddBankDetails onBack={g.onBack} sheet={g.sheet} onContinue={() => go(j(207))} />)}</Guard>,
   }),
   screen({
     n: 207, stateOf: j(206), name: 'Step 2 · Verifying bank',
@@ -2192,15 +2325,26 @@ export const journeyScreens: FlowScreen[] = [
     render: (go) => inStage(3, <ReviewDetails agreed sheet={<HandoffSheet to="esign" onContinue={() => go(j(210))} onClose={() => go(j(208))} />} onProceed={() => go(j(209))} />, 3),
   }),
   screen({
-    n: 210, guide: null, name: 'Digio · e-sign (third party)',
-    note: 'Third party — Digio (account-40). Unchanged: the app can\'t draw over it. Success → the F&O step.',
-    render: () => <DigioHandoff kind="esign" next={j(211)} />,
+    n: 210, guide: null, group: 'journey-esign', name: 'Digio · e-sign (third party)',
+    note: 'Third party — Digio\'s web view, the whole walk-through as in the recordings (29 Dec, the user: nothing missed, for real testing): loading → selfie → photo tips → draw the signature → initializing → the account form (Sign now) → finding the e-sign provider → Aadhaar number → OTP → verified. Unchanged: the app can\'t draw over it. Success → the F&O step.',
+    render: (go) => <DigioWeb flow="esign" onDone={() => go(j(211))} />,
   }),
+  // Each Digio page on its own, for the board and for testing a page directly.
+  ...([
+    [260, 'selfie', 'Digio · selfie'],
+    [261, 'sign', 'Digio · draw your signature'],
+    [262, 'kit', 'Digio · account form, Sign now'],
+    [263, 'aadhaar', 'Digio · Aadhaar number (eMudhra)'],
+    [264, 'otp', 'Digio · Aadhaar OTP (eMudhra)'],
+  ] as const).map(([n, start, name]) => screen({
+    n, guide: null, group: 'journey-esign', stateOf: j(210), name,
+    render: (go) => <DigioWeb flow="esign" start={start} onDone={() => go(j(211))} />,
+  })),
   // ── Step 4 · F&O (optional) ────────────────────────────────────────────────────────────────────────────────────────
   screen({
     n: 211, guide: 'fno', name: 'Step 4 · F&O (optional)',
-    note: 'The account is open for stocks; F&O is offered as the optional last step ("Account form signed · F&O is optional" toast). Activate → hand-off → Onemoney; Skip for now → done.',
-    render: (go) => fnoOffer(go, undefined, <StepDoneToast done={3} />),
+    note: 'The account is open for stocks; F&O is offered as the optional last step (no step-done toast since 29 Dec). Activate → hand-off → Onemoney; Skip for now → done.',
+    render: (go) => fnoOffer(go),
   }),
   screen({
     n: 212, guide: 'fnoHandoff', over: j(211), stateOf: j(211), name: 'Step 4 · Before Onemoney',
@@ -2236,8 +2380,8 @@ export const journeyScreens: FlowScreen[] = [
   }),
   screen({
     n: 231, guide: null, name: 'DigiLocker · Aadhaar and selfie (third party)',
-    note: 'Third party — Digio / DigiLocker (account-41): Aadhaar and the selfie. Unchanged. Success → a few details.',
-    render: () => <DigioHandoff kind="express" next={j(232)} />,
+    note: 'Third party — Digio / DigiLocker\'s web view, the whole walk-through (29 Dec, the user): DigiLocker steps → Meri Pehchaan (Aadhaar) → securing → loading → photo tips. Unchanged. Success → a few details.',
+    render: (go) => <DigioWeb flow="express" onDone={() => go(j(232))} />,
   }),
   screen({
     n: 232, guide: 'fewDetails', name: 'Step 1 · A few details',
@@ -2641,6 +2785,31 @@ export function Hub({ done = 0, back = false, onContinue, onBack, sheet, toast }
 }
 ```
 
+### `src/flows/account/journey/Journey.module.css`
+
+```css
+/* StepDoneToast: fades and drops 8 as it goes (L3 Aerobar brings it in). */
+.toast {
+  transition:
+    opacity var(--l3-motion-duration-medium) var(--l3-motion-easing-standard),
+    transform var(--l3-motion-duration-medium) var(--l3-motion-easing-standard);
+}
+
+.toast[data-leaving] {
+  opacity: 0;
+  transform: translateY(var(--l3-spacing-08));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transition: opacity var(--l3-motion-duration-short) linear;
+  }
+  .toast[data-leaving] {
+    transform: none;
+  }
+}
+```
+
 ### `src/flows/account/journey/Journey.tsx`
 
 ```tsx
@@ -2649,15 +2818,24 @@ export function Hub({ done = 0, back = false, onContinue, onBack, sheet, toast }
 // in the Actionbar on every page of a step, a hub that opens the KYC and greets every return, a toast between steps
 // ("2 steps left"), and one hand-off sheet before every third-party page.
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { StageBar as Bar } from '@l3/components/StageBar'
+import { StageBar } from '@l3/components/StageBar'
 import { usePreview } from '../../../shared/prototype'
 import { msOpenInNew } from '@l3/icons/material'
 import { InfoSheet } from '../components/InfoSheet'
 import { Toast } from '../components/Toast'
+import styles from './Journey.module.css'
 import { t } from '../copy'
 
 /** 1 Identity · 2 Bank · 3 Sign · 4 F&O (optional). */
 export type Stage = 1 | 2 | 3 | 4
+
+/** L3 Stage bar 1.3 adds `hideLabel` (in the L3 repo, not shipped yet). Drop this cast after `l3:update`. */
+
+/**
+ * The Actionbar title on every page of a step (29 Dec, the user): the step, the same on all its pages ("Step 2 of 3"),
+ * since each page has its own heading in the body. The step bar under it shows only the bar.
+ */
+export const stageTitle = (stage: Stage) => (stage === 4 ? t('journey.bar.optionalStep') : t('journey.bar.step', { n: stage, total: 3 }))
 
 const STAGE_NAME: Record<Stage, string> = {
   1: t('journey.stage.identity'),
@@ -2705,7 +2883,7 @@ export function JourneyBar({ stage }: { stage: Stage }) {
   const [from] = useState(() => (lastSpot?.stage === stage ? lastSpot.sub : lastSpot ? 0 : sub))
   useEffect(() => { lastSpot = { stage, sub } }, [stage, sub])
   return (
-    <Bar
+    <StageBar
       look="numbered"
       stages={stage === 4 ? 4 : 3}
       current={stage}
@@ -2714,24 +2892,30 @@ export function JourneyBar({ stage }: { stage: Stage }) {
       substepFrom={from}
       stepText={stage === 4 ? t('journey.bar.optional') : t('journey.bar.step', { n: stage, total: 3 })}
       stage={STAGE_NAME[stage]}
+      hideLabel
     />
   )
 }
 
 /** Between steps (Instamart's "Just 1 step left"): a success toast on the next step's first page. */
 const DONE_TEXT: Record<1 | 2 | 3, string> = { 1: t('journey.done.1'), 2: t('journey.done.2'), 3: t('journey.done.3') }
-/** It goes by itself after 3 s (29 Dec, the user: "it's always there"), like the live app's toasts; the board keeps it. */
+/** ARCHIVED (29 Dec, the user: "remove the success toast … in all steps"): no step shows it; kept for reference.
+ * It goes by itself after 3 s (29 Dec, the user: "it's always there"), fading out, like the live app's toasts; the board keeps it. */
 export function StepDoneToast({ done }: { done: 1 | 2 | 3 }) {
   const { interactive } = usePreview()
-  const [shown, setShown] = useState(true)
+  const [phase, setPhase] = useState<'shown' | 'leaving' | 'gone'>('shown')
   useEffect(() => {
     if (!interactive) return
-    const id = window.setTimeout(() => setShown(false), TOAST_MS)
-    return () => window.clearTimeout(id)
+    const leave = window.setTimeout(() => setPhase('leaving'), TOAST_MS)
+    const gone = window.setTimeout(() => setPhase('gone'), TOAST_MS + TOAST_OUT_MS)
+    return () => { window.clearTimeout(leave); window.clearTimeout(gone) }
   }, [interactive])
-  return shown ? <Toast kind="success" text={DONE_TEXT[done]} /> : null
+  if (phase === 'gone') return null
+  return <div className={styles.toast} data-leaving={phase === 'leaving' || undefined}><Toast kind="success" text={DONE_TEXT[done]} /></div>
 }
 const TOAST_MS = 3000
+/** --l3-motion-duration-medium */
+const TOAST_OUT_MS = 250
 
 const HANDOFF = {
   digilocker: { title: t('journey.handoff.digilocker.title'), description: t('journey.handoff.digilocker.description') },
@@ -2898,7 +3082,7 @@ export function AddBankDetails({ initial, showErrors, upiEnabled = true, fromBan
           <>
             {/* 29 Dec (the user: the fields felt apart from their option): each option is one card, its fields inside it. */}
             <OptionCard
-              label={<Stack direction="horizontal" gap="08" align="center">{t('bk.bank.upiPanel')}<Tag variant="tertiary" color="success">{t('bk.bank.faster')}</Tag></Stack>}
+              label={<Stack direction="horizontal" gap="08" align="center">{t('bk.bank.upiPanel')}<Tag variant="primary" color="discover">{t('bk.bank.faster')}</Tag></Stack>}
               control={<Radio name="bank-mode" aria-label={t('bk.bank.upiPanel')} checked={f.mode === 'upi'} onChange={() => set({ mode: 'upi' })} />}
             >
             {f.mode === 'upi' && (
@@ -3048,8 +3232,20 @@ export function AddBankDetails({ initial, showErrors, upiEnabled = true, fromBan
 /* OptionCard: the picked option's fields, inside its card under the choice row — 16 from the card's sides and bottom
    (the row above brings its own space; L3 Inset has no bottom-only padding). */
 .optionBody {
+  /* No top padding (29 Dec, the user): the option row's own bottom padding is the space; the Reveal's overflow is
+     visible once it settles, so the floating label isn't cut. */
   padding: 0 var(--l3-spacing-16) var(--l3-spacing-16);
 }
+
+/* OptionCard picked: the card's border goes dark. */
+.optionCard.optionCard {
+  gap: 0; /* 29 Dec, the user: the row and its fields with no extra gap (L3 Card's default is 8) */
+}
+
+.optionPicked.optionPicked {
+  --card-border: inset 0 0 0 var(--l3-border-width-hairline) var(--l3-border-dark); /* 1px, as L3 Card selected */
+}
+
 
 /* A choice row's label wraps in full instead of ending in "…" (L3 ListCell `multiline` only wraps the description). */
 .wrapLabel {
@@ -3234,6 +3430,7 @@ import { AA_LOADING_SECONDS, MAX_FILE_MB, brokers, sampleFile, validDocuments } 
 import { useCountdown } from './parts'
 import accountStyles from '../../components/Account.module.css'
 import styles from './Bank.module.css'
+import { Reveal } from '../../../../shared/ui/Reveal'
 
 /** A bar that fills over `seconds` with its percentage (prototype); half full on the board. */
 function RunBar({ seconds, label }: { seconds: number; label: string }) {
@@ -3372,7 +3569,7 @@ export function ManualUpload({ state = 'empty', skip, onBack, onSubmit, onSkip }
               onClick={filled ? undefined : pick}
             />
           </label>
-          {protectedFile && (
+          <Reveal show={protectedFile} space="12">
             <TextField
               label={t('bk.upload.password')}
               placeholder={t('bk.upload.passwordPlaceholder')}
@@ -3382,7 +3579,7 @@ export function ManualUpload({ state = 'empty', skip, onBack, onSubmit, onSkip }
               status={passwordMissing || s === 'serverError' ? 'error' : undefined}
               helperText={s === 'serverError' ? t('bk.upload.serverError') : passwordMissing ? t('bk.upload.passwordError') : undefined}
             />
-          )}
+          </Reveal>
         </Stack>
         <Stack gap="12">
           <SectionHeader title={t('bk.upload.valid')} />
@@ -3834,6 +4031,7 @@ import { Loader } from '@l3/components/Loader'
 import { Section } from '@l3/components/Section'
 import { SectionHeader } from '@l3/components/SectionHeader'
 import { Stack } from '@l3/components/Stack'
+import { Tooltip } from '@l3/components/Tooltip'
 import { Actionbar } from '@l3/components/Actionbar'
 import { Intro } from '../../../../shared/ui/Intro'
 import { Screen } from '../../../../shared/ui/Screen'
@@ -3855,6 +4053,23 @@ type Props = {
   onRefresh?: () => void
   /** A sheet over the page (KYC · one journey: the hand-off sheet before Digio). */
   sheet?: ReactNode
+}
+
+/** The longest a smooth scroll to the tick is waited for before shaking. */
+const SCROLL_FALLBACK_MS = 600
+
+/** The closest ancestor that scrolls (the page body). */
+function scrollParent(el: HTMLElement): HTMLElement | null {
+  let p = el.parentElement
+  while (p && !/(auto|scroll)/.test(getComputedStyle(p).overflowY)) p = p.parentElement
+  return p
+}
+
+/** Whether `el` is fully on screen inside `scroller`. */
+function inView(el: HTMLElement, scroller: HTMLElement) {
+  const r = el.getBoundingClientRect()
+  const s = scroller.getBoundingClientRect()
+  return r.top >= s.top && r.bottom <= s.bottom
 }
 
 /** One review card: a heading and its rows. */
@@ -3880,6 +4095,30 @@ export function ReviewDetails({ state = 'ready', agreed = false, onBack, onProce
   // has only Next, which scrolls down to it (after the dock grows, so the tick ends up in view); once it's on screen the dock becomes Proceed to e-sign · Contact support.
   const agreeRef = useRef<HTMLDivElement>(null)
   const [reached, setReached] = useState(agreed)
+  // 29 Dec (the user): Proceed to e-sign looks disabled until the tick, but a tap still lands: it scrolls to the tick,
+  // shakes the card and points at the box with a blue tooltip, "Please give your consent to continue" (as Zing's
+  // community consent). The tooltip stays until the box is ticked or a tap lands elsewhere. The count keys the shake,
+  // so every tap replays it.
+  const [asked, setAsked] = useState(0)
+  const [askShown, setAskShown] = useState(false)
+  useEffect(() => { if (asked) setAskShown(true) }, [asked])
+  // Scroll first, then shake: Chrome stops a smooth scroll while something inside it animates its transform.
+  const [taps, setTaps] = useState(0)
+  const askConsent = () => setTaps((n) => n + 1)
+  useEffect(() => {
+    const el = agreeRef.current
+    if (!taps || !el) return
+    const scroller = scrollParent(el)
+    const shake = () => setAsked((n) => n + 1)
+    if (!scroller || inView(el, scroller)) { shake(); return }
+    let done = false
+    // If the smooth scroll didn't get there (stopped, or no smooth scrolling), jump, so the tick is always in view.
+    const finish = () => { if (done) return; done = true; if (!inView(el, scroller)) el.scrollIntoView({ block: 'end' }); shake() }
+    scroller.addEventListener('scrollend', finish, { once: true })
+    const id = window.setTimeout(finish, SCROLL_FALLBACK_MS) // browsers without scrollend
+    el.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    return () => { scroller.removeEventListener('scrollend', finish); window.clearTimeout(id) }
+  }, [taps])
   useEffect(() => {
     const el = agreeRef.current
     if (!el || reached) return
@@ -3906,7 +4145,7 @@ export function ReviewDetails({ state = 'ready', agreed = false, onBack, onProce
       toast={state === 'failed' ? <Toast kind="error" text={t('bk.review.failed')} /> : undefined}
       ctas={reached ? [
         // Contact support moved to Help, top right (29 Dec, the user).
-        { label: t('bk.review.proceed'), disabled: !agree, onClick: onProceed },
+        { label: t('bk.review.proceed'), disabled: !agree, onBlocked: askConsent, onClick: onProceed },
       ] : [
         { label: t('bk.review.next'), onClick: () => { setReached(true); setTimeout(() => agreeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), 60) } },
       ]}
@@ -3945,10 +4184,12 @@ export function ReviewDetails({ state = 'ready', agreed = false, onBack, onProce
         </Block>
         {/* The whole line shows (a list cell cut it short): tick on the left, the text wrapping beside it. */}
         <div ref={agreeRef}>
-          <Card>
+          <Card key={asked} className={asked ? acct.shake : undefined}>
             <label className={acct.checkRow}>
-              <Stack direction="horizontal" gap="12" align="start">
-                <Checkbox checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+              <Stack direction="horizontal" gap="12" align="center">
+                <Tooltip tone="discover" placement="top" open={askShown && !agree} onOpenChange={(v) => { if (!v) setAskShown(false) }} content={t('bk.review.consent')}>
+                  <Checkbox checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+                </Tooltip>
                 <span className={acct.body}>{t('bk.review.agree')}</span>
               </Stack>
             </label>
@@ -3972,6 +4213,7 @@ import { ProgressBar } from '@l3/components/ProgressBar'
 import { SectionHeader } from '@l3/components/SectionHeader'
 import { Stack } from '@l3/components/Stack'
 import { usePreview } from '../../../../shared/prototype'
+import { Reveal } from '../../../../shared/ui/Reveal'
 import { t } from '../../copy'
 import { accountTypes, type AccountType } from '../../data.bank'
 import styles from './Bank.module.css'
@@ -3999,12 +4241,17 @@ export function AutoBar({ ms }: { ms: number }) {
  */
 export function OptionCard({ label, control, bare, children }: { label: ReactNode; control: ReactNode; bare?: boolean; children?: ReactNode }) {
   const open = Children.toArray(children).some(Boolean)
+  // Opening and closing slide (29 Dec, the user: "currently they're instant"), shared Reveal.
   if (bare) return open ? <Card>{children}</Card> : null
   return (
-    <Card padding="none">
-      <ListCell as="label" multiline label={<span className={styles.wrapLabel}>{label}</span>} trailing={control} />
-      {open && <div className={styles.optionBody}>{children}</div>}
-    </Card>
+    // Picked: border/dark, as L3 Card `selected` (which only clickable cards take; this card holds a radio row).
+    // data-focus-anchor: a tap on one of its fields scrolls the whole card to the top (shared FieldKeyboard).
+    <div data-focus-anchor="">
+      <Card padding="none" className={`${styles.optionCard}${open ? ` ${styles.optionPicked}` : ''}`}>
+        <ListCell as="label" multiline label={<span className={styles.wrapLabel}>{label}</span>} trailing={control} />
+        <Reveal show={open}><div className={styles.optionBody}>{children}</div></Reveal>
+      </Card>
+    </div>
   )
 }
 
@@ -4134,7 +4381,9 @@ import { user } from '../../../../shared/data/user'
 import { CardHeader } from '../../components/CardHeader'
 import { KycPage } from '../../components/KycPage'
 import { Intro } from '../../../../shared/ui/Intro'
+import { Reveal } from '../../../../shared/ui/Reveal'
 import { t } from '../../copy'
+import styles from './Identity.module.css'
 import { sample } from '../../data.identity'
 import { DdpiSheet, EnableFnoSheet, RiskSheet } from '../../sheets/identity/DeclarationSheets'
 import { Declarations, pastActionsValid, useDecl, type DeclState } from './Declarations'
@@ -4200,20 +4449,23 @@ export function ConfirmDetails({ expanded: openAtStart = false, declOpen, nomine
         <Card>
           <Stack gap="16">
             <CardHeader icon={msPerson} title={t('id.confirm.personal')} />
-            <KeyValueList aria-label={t('id.confirm.personal')}>
-              <KeyValueRow label={t('id.confirm.name')} value={user.name} />
-              <KeyValueRow label={t('id.confirm.occupation')} value={user.occupation} />
-              <KeyValueRow label={t('id.confirm.marital')} value={user.maritalStatus} />
-              <KeyValueRow label={t('id.confirm.father')} value={user.fatherName} />
-              {open && (
-                <>
-                  <KeyValueRow label={t('id.confirm.income')} value={sample.income} />
-                  <KeyValueRow label={t('id.confirm.experience')} value={sample.experience} />
-                  <KeyValueRow label={t('id.confirm.wealth')} value={sample.wealth} />
-                  <KeyValueRow layout="stacked" label={t('id.confirm.address')} value={sample.address} />
-                </>
-              )}
-            </KeyValueList>
+            {/* 29 Dec (the user): the rest slides open (shared Reveal), never pops in. */}
+            <div>
+              <KeyValueList aria-label={t('id.confirm.personal')}>
+                <KeyValueRow label={t('id.confirm.name')} value={user.name} />
+                <KeyValueRow label={t('id.confirm.occupation')} value={user.occupation} />
+                <KeyValueRow label={t('id.confirm.marital')} value={user.maritalStatus} />
+                <KeyValueRow label={t('id.confirm.father')} value={user.fatherName} />
+              </KeyValueList>
+              <Reveal show={open}>
+                <KeyValueList aria-label={t('id.confirm.personal')} className={styles.moreRows}>
+                    <KeyValueRow label={t('id.confirm.income')} value={sample.income} />
+                    <KeyValueRow label={t('id.confirm.experience')} value={sample.experience} />
+                    <KeyValueRow label={t('id.confirm.wealth')} value={sample.wealth} />
+                    <KeyValueRow layout="stacked" label={t('id.confirm.address')} value={sample.address} />
+                </KeyValueList>
+              </Reveal>
+            </div>
             {/* 29 Dec (the user): no chevron on the header; a full-width View all at the foot of the card opens the rest. */}
             {open ? (
               <Grid columns={2} gap="12">
@@ -4336,6 +4588,7 @@ import { t } from '../../copy'
 import { PAST_ACTION_MIN, capacityOptions, type Capacity } from '../../data.identity'
 import acct from '../../components/Account.module.css'
 import styles from './Identity.module.css'
+import { Reveal } from '../../../../shared/ui/Reveal'
 
 /** Everything the declarations hold (live KycConsentFormState). All ticked by default except the nominee-with-status radio. */
 export type DeclState = {
@@ -4443,13 +4696,13 @@ export function Declarations({ s, set, mcxEnabled, part = 'all' }: { s: DeclStat
               <Check checked={s.ddpi} onChange={(v) => (v ? set({ ddpi: true }) : set({ ddpiSheet: true }))}>{t('id.decl.ddpi')}</Check>
               <Button variant="ghost" size="sm" aria-expanded={s.ddpi && s.ddpiOpen} aria-label={t('id.decl.ddpiToggle')} iconLeft={<Icon icon={s.ddpiOpen ? msKeyboardArrowUp : msKeyboardArrowDown} />} onClick={() => set({ ddpiOpen: !s.ddpiOpen })} />
             </Stack>
-            {s.ddpiOpen && (
+            <Reveal show={s.ddpiOpen} space="12">
               <Stack gap="12" className={styles.nested}>
                 {(['ddpiTransfer', 'ddpiPledge', 'ddpiMf', 'ddpiTender'] as const).map((k) => (
                   <Check key={k} checked={s.ddpi} onChange={(v) => (v ? set({ ddpi: true }) : set({ ddpiSheet: true }))}>{t(`id.decl.${k}`)}</Check>
                 ))}
               </Stack>
-            )}
+            </Reveal>
           </Stack>
 
           <Check checked={s.bse} onChange={(v) => set({ bse: v })}>
@@ -4460,7 +4713,7 @@ export function Declarations({ s, set, mcxEnabled, part = 'all' }: { s: DeclStat
 
           <Stack gap="12">
             <Check checked={s.noPast} onChange={(v) => set({ noPast: v })}>{t('id.decl.noPast')}</Check>
-            {!s.noPast && (
+            <Reveal show={!s.noPast} space="12">
               <TextField
                 multiline
                 label={t('id.decl.pastLabel')}
@@ -4471,17 +4724,17 @@ export function Declarations({ s, set, mcxEnabled, part = 'all' }: { s: DeclStat
                 helperText={pastBad ? t('id.decl.pastError') : undefined}
                 onChange={(e) => set({ pastText: e.target.value })}
               />
-            )}
+            </Reveal>
           </Stack>
 
           <Stack gap="12">
             <Check checked={s.periodic} onChange={(v) => set({ periodic: v })}>{t('id.decl.periodic')}</Check>
-            {s.periodic && (
+            <Reveal show={s.periodic} space="12">
               <Stack gap="12" className={styles.nested} role="radiogroup" aria-label={t('id.decl.periodicGroup')}>
                 <Pick name="periodic" checked={s.periodicKind === 'name'} onChange={() => set({ periodicKind: 'name' })}>{t('id.decl.periodicWithName')}</Pick>
                 <Pick name="periodic" checked={s.periodicKind === 'status'} onChange={() => set({ periodicKind: 'status' })}>{t('id.decl.periodicWithStatus')}</Pick>
               </Stack>
-            )}
+            </Reveal>
           </Stack>
 
           {mcxEnabled && s.mcx && (
@@ -4543,6 +4796,260 @@ export function DigioHandoff({ kind, next, toast }: { kind: 'esign' | 'express';
 }
 ```
 
+### `src/flows/account/screens/identity/DigioWeb.tsx`
+
+```tsx
+// KYC journey (29 Dec, the user: "nothing should be missed from the KYC flow, even if it's a prototype for real testing"):
+// the whole Digio web view walk-through, copied from kyc-live (flows don't import each other).
+// Third-party pages the live app only hosts, redrawn from the screen recordings (Digio web view, DigiLocker / Meri Pehchaan,
+// eMudhra's Aadhaar e-sign). The app can't draw over them, so they carry no app colours: the hex values below are the
+// pages' own, read from the recordings (a022–a038, b001–b013, b034–b049). Data is fictional.
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { usePreview } from '../../../../shared/prototype'
+import { t } from '../../copy'
+import { sample } from '../../data.identity'
+
+/** Runs `fn` after `ms` in the prototype, again whenever `key` (the page shown) changes. */
+function useLater(fn: (() => void) | undefined, ms: number, key?: string) {
+  const { interactive } = usePreview()
+  useEffect(() => {
+    if (!interactive || !fn) return
+    const id = window.setTimeout(fn, ms)
+    return () => window.clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [interactive, ms, key])
+}
+
+const BLUE = '#0A58BE' // Digio buttons and links
+const BLUE_SOFT = '#B0CBEA' // Digio disabled button
+const INK = '#1F1F1F'
+const GREY = '#6B6B6B'
+const GREEN = '#2EA84A' // Meri Pehchaan buttons
+const FONT = 'Roboto, "Helvetica Neue", Arial, sans-serif'
+
+const page: CSSProperties = { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: '#FFFFFF', fontFamily: FONT, color: INK, overflow: 'hidden' }
+
+/** Digio's top bar: the customer's logo (faded), a translate disc, an accessibility disc, "Secured by digio". */
+function Bar({ close }: { close?: boolean }) {
+  const disc: CSSProperties = { width: 30, height: 30, borderRadius: '50%', border: `1px solid ${BLUE}`, color: BLUE, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700, background: '#fff', boxShadow: '0 1px 3px rgb(0 0 0 / 0.2)' }
+  return (
+    <div style={{ height: 49, flex: 'none', display: 'flex', alignItems: 'center', padding: '0 12px', gap: 8, borderBottom: '1px solid #E5E5E5', boxShadow: '0 1px 2px rgb(0 0 0 / 0.06)' }}>
+      <span style={{ flex: 1, fontSize: 15, color: '#D6D6D6', fontWeight: 700 }}>{t('id.tp.logo')}</span>
+      <span style={disc} aria-label={t('id.tp.translate')}>文A</span>
+      {close ? <span style={{ color: GREY, fontSize: 18 }} aria-label={t('id.tp.close')}>✕</span> : <span style={disc} aria-label={t('id.tp.access')}>♿</span>}
+      {!close && <span style={{ fontSize: 9, color: GREY, padding: '3px 6px', borderRadius: 8, background: '#F1F1F1' }}>{t('id.tp.secured')} <b style={{ color: BLUE }}>{t('id.tp.digio')}</b></span>}
+    </div>
+  )
+}
+
+const Btn = ({ children, onClick, soft, color = BLUE, outline }: { children: ReactNode; onClick?: () => void; soft?: boolean; color?: string; outline?: boolean }) => (
+  <button type="button" onClick={onClick} style={{ width: '100%', height: 42, border: outline ? `1px solid ${color}` : 0, borderRadius: 22, background: outline ? '#fff' : soft ? BLUE_SOFT : color, color: outline ? color : '#fff', fontFamily: FONT, fontSize: 14, fontWeight: 500, cursor: 'pointer' }}>{children}</button>
+)
+
+const Secured = ({ emudhra }: { emudhra?: boolean }) => (
+  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, padding: '10px 0 14px', fontSize: 9, color: GREY }}>
+    <span style={{ padding: '3px 8px', borderRadius: 8, background: '#F1F1F1' }}>{t('id.tp.secured')} <b style={{ color: BLUE }}>{t('id.tp.digio')}</b></span>
+    {emudhra && <span style={{ color: '#6A2C8F', fontWeight: 700, fontSize: 13, fontStyle: 'italic' }}>{t('id.tp.emudhra')}</span>}
+  </div>
+)
+
+/** The four-dot loader and its caption. */
+function Dots({ text }: { text: string }) {
+  return (
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22 }}>
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden><g fill={BLUE}><circle cx="20" cy="6" r="4" /><circle cx="6" cy="20" r="3.500" opacity=".8" /><circle cx="34" cy="20" r="3" opacity=".6" /><circle cx="20" cy="34" r="2.500" opacity=".4" /></g></svg>
+      <span style={{ fontSize: 11 }}>{text}</span>
+    </div>
+  )
+}
+
+/** Skeleton shimmer blocks of Digio's first paint. */
+const Skeleton = () => (
+  <div style={{ flex: 1, padding: '24px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+    {[['100%', 32], ['70%', 28], ['100%', 220]].map(([w, h], i) => <div key={i} style={{ width: w, height: h, borderRadius: 8, background: '#EEF1F6', alignSelf: 'center' }} />)}
+  </div>
+)
+
+/** The four tiles of "Read Instructions" (illustrations are Digio's own images: drawn as tinted panels). */
+function Tiles() {
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, padding: '0 4px' }}>
+      {(['lighting', 'photo', 'hats', 'clothing'] as const).map((k) => (
+        <div key={k} style={{ borderRadius: 14, overflow: 'hidden', background: '#FFF3EC' }}>
+          <div style={{ padding: '8px 10px', fontSize: 11, lineHeight: '13px', height: 32 }}>{t(`id.tp.tile.${k}`)}</div>
+          <div style={{ height: 78, background: 'linear-gradient(#E5E1D8, #D6D1C4)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+            <div style={{ width: 34, height: 66, borderRadius: '8px 8px 0 0', background: '#FFF', border: '2px solid #2A2A2A', borderBottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><div style={{ width: 18, height: 22, borderRadius: '50%', background: '#EAB2A0' }} /></div>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+type Step = 'skeleton' | 'selfie' | 'instructions' | 'sign' | 'init' | 'kit' | 'provider' | 'aadhaar' | 'otp' | 'verified' | 'locker' | 'meri' | 'securing'
+
+/** Order of the pages inside the Digio web view: `esign` after the bank (video 1, e-sign only), `express` for the DigiLocker route (video 2). */
+const ORDER: Record<'esign' | 'express', Step[]> = {
+  esign: ['skeleton', 'selfie', 'instructions', 'sign', 'init', 'kit', 'provider', 'aadhaar', 'otp', 'verified'],
+  express: ['locker', 'meri', 'securing', 'skeleton', 'instructions'],
+}
+
+export function DigioWeb({ flow = 'esign', start, onDone }: { flow?: 'esign' | 'express'; start?: Step; onDone?: () => void }) {
+  const steps = ORDER[flow]
+  const [i, setI] = useState(start ? Math.max(0, steps.indexOf(start)) : 0)
+  const step = steps[i]
+  const adv = () => (i + 1 < steps.length ? setI(i + 1) : onDone?.())
+  useLater(step === 'skeleton' || step === 'init' || step === 'provider' || step === 'verified' || step === 'securing' ? adv : undefined, 1400, step)
+  // Prototype: the sample Aadhaar number is already typed, so Get OTP / Next work at once (28 Dec, the user).
+  const [aadhaar, setAadhaar] = useState(() => sample.aadhaarMasked.replace(/\D/g, ''))
+  let body: ReactNode
+  switch (step) {
+    case 'skeleton':
+      body = <><Bar /><Skeleton /><div style={{ padding: 16 }}><div style={{ height: 40, borderRadius: 22, background: '#EEF1F6' }} /></div></>
+      break
+    case 'selfie':
+      body = (
+        <>
+          <Bar />
+          <div style={{ flex: 1, overflow: 'auto', padding: '16px 0 0', textAlign: 'center' }}>
+            <div style={{ fontSize: 14 }}>{t('id.tp.smile')}</div>
+            <svg width="180" height="110" viewBox="0 0 180 110" style={{ margin: '20px auto 12px', display: 'block' }} aria-hidden>
+              <rect x="66" y="0" width="48" height="84" rx="8" fill="#fff" stroke="#1B2A4A" strokeWidth="2" /><circle cx="90" cy="30" r="9" fill={BLUE} /><path d="M10 100 A80 80 0 0 1 170 100" fill="none" stroke="#1B2A4A" strokeWidth="2" /><rect x="70" y="60" width="40" height="40" fill={BLUE} />
+            </svg>
+            <div style={{ margin: '8px 12px', padding: 10, borderRadius: 8, background: '#E4EEFA', textAlign: 'left', fontSize: 12, fontWeight: 500 }}>{t('id.tp.location.title')}</div>
+            <ul style={{ margin: '0 12px', padding: '8px 8px 8px 24px', textAlign: 'left', fontSize: 10, lineHeight: '14px', border: '1px solid #E5E5E5', borderRadius: 8 }}>
+              {(['allow', 'bar', 'denied'] as const).map((k) => <li key={k}>{t(`id.tp.location.${k}`)}</li>)}
+            </ul>
+          </div>
+          <div style={{ padding: '0 16px 12px' }}><Btn onClick={adv}>{t('id.tp.capture')}</Btn></div>
+        </>
+      )
+      break
+    case 'instructions':
+      body = (
+        <>
+          <div style={{ flex: 1, background: '#E8E8E8' }} />
+          <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: 130, background: '#fff', borderRadius: '24px 24px 0 0', padding: '16px 12px 10px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 4px' }}><b style={{ fontSize: 20 }}>{t('id.tp.instructions')}</b><span style={{ fontSize: 18 }}>✕</span></div>
+            <ul style={{ margin: 0, padding: '12px 12px 12px 28px', borderRadius: 14, background: '#FFF3EC', fontSize: 12, lineHeight: '16px', color: GREY, listStyle: 'none' }}>
+              {(['eyes', 'light', 'clothes'] as const).map((k) => <li key={k} style={{ marginBottom: 6 }}>{t(`id.tp.rule.${k}`)}</li>)}
+            </ul>
+            <Tiles />
+            <div style={{ marginTop: 'auto' }}><Btn onClick={adv}>{t('id.tp.capture')}</Btn></div>
+          </div>
+        </>
+      )
+      break
+    case 'sign':
+      body = (
+        <>
+          <Bar />
+          <div style={{ flex: 1, padding: 14 }}>
+            <div style={{ textAlign: 'center', fontSize: 14, marginBottom: 12 }}>{t('id.tp.sign.title')}</div>
+            <ul style={{ margin: 0, padding: '0 0 0 14px', fontSize: 10, color: GREY }}><li>{t('id.tp.sign.rule1')}</li><li>{t('id.tp.sign.rule2')}</li></ul>
+            <div style={{ marginTop: 56, borderRadius: 8, background: '#E3ECF8', padding: 8, fontSize: 11 }}>
+              <div style={{ display: 'flex', gap: 14, padding: 6, background: '#D5E3F5', borderRadius: 4, color: BLUE }}><span>{t('id.tp.draw')}</span><span style={{ color: GREY }}>{t('id.tp.upload')}</span></div>
+              <div style={{ marginTop: 8, color: GREY }}>{t('id.tp.sign.inside')}</div>
+              <div style={{ margin: '14px 4px', height: 150, background: '#fff', border: '1px solid #8A8A8A' }} />
+              <div style={{ textAlign: 'right', color: BLUE }}>{t('id.tp.clear')}</div>
+            </div>
+          </div>
+          <div style={{ padding: '0 16px 12px' }}><Btn onClick={adv}>{t('id.tp.sign.submit')}</Btn></div>
+        </>
+      )
+      break
+    case 'init':
+      body = <><Bar /><Dots text={t('id.tp.initializing')} /></>
+      break
+    case 'kit':
+      body = (
+        <>
+          <Bar />
+          <div style={{ flex: 1, margin: '12px 14px 0', borderRadius: 10, background: '#CDE0F7', padding: 10 }}>
+            <div style={{ height: '100%', borderRadius: 6, background: '#16181F', color: '#fff', padding: 12, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <span style={{ alignSelf: 'flex-start', padding: '4px 10px', background: '#fff', color: INK, fontWeight: 700, fontSize: 16 }}>{t('id.tp.logo')}</span>
+              <span style={{ fontSize: 10, fontWeight: 700, fontStyle: 'italic' }}>{t('id.tp.kit')}<br />{t('id.tp.kit2')}</span>
+            </div>
+          </div>
+          <div style={{ textAlign: 'right', fontSize: 10, color: BLUE, padding: '6px 18px', textDecoration: 'underline' }}>{t('id.tp.viewDoc')}</div>
+          <div style={{ padding: '4px 14px', fontSize: 7, color: GREY, display: 'flex', gap: 6 }}><input type="checkbox" defaultChecked aria-label={t('id.tp.agree')} /><span>{t('id.tp.agree')}</span></div>
+          <div style={{ padding: '6px 16px 0' }}><Btn onClick={adv}>{t('id.tp.signNow')}</Btn></div>
+          <Secured />
+        </>
+      )
+      break
+    case 'provider':
+      body = <><div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, fontSize: 12, textAlign: 'center' }}><div style={{ width: 56, height: 40, background: '#E8F0FB', borderRadius: 4, marginBottom: 12 }} /><span>{t('id.tp.searching')}</span><span style={{ fontSize: 10, color: GREY }}>{t('id.tp.doNotPress')}</span></div></>
+      break
+    case 'aadhaar':
+    case 'otp':
+      body = (
+        <>
+          <Bar close />
+          <div style={{ flex: 1, margin: '12px 12px 0', borderRadius: 12, background: 'linear-gradient(#FFF3EA, #EAF7EA)', padding: 12, alignSelf: 'stretch', maxHeight: step === 'aadhaar' ? 170 : 150, opacity: step === 'otp' ? 0.6 : 1 }}>
+            <div style={{ height: 6, width: 100, background: '#F4A672', borderRadius: 3, marginBottom: 4 }} /><div style={{ height: 6, width: 120, background: '#6CC88D', borderRadius: 3 }} />
+            <div style={{ margin: '10px 0', fontSize: 11, color: GREY }}>{t('id.tp.name')} ● ● ● ● ● ●</div>
+            <label style={{ display: 'block', position: 'relative', border: `1px solid ${BLUE}`, borderRadius: 6, height: 38, background: '#fff', boxShadow: '0 1px 3px rgb(0 0 0 / 0.2)' }}>
+              <span style={{ position: 'absolute', top: -7, left: 8, padding: '0 3px', background: '#fff', fontSize: 9, color: BLUE }}>{t('id.tp.enterAadhaar')}</span>
+              <input value={step === 'aadhaar' ? aadhaar : sample.aadhaarMasked} readOnly={step === 'otp'} onChange={(e) => setAadhaar(e.target.value.replace(/\D/g, '').slice(0, 12))} inputMode="numeric" aria-label={t('id.tp.enterAadhaar')} style={{ width: '100%', height: '100%', border: 0, background: 'transparent', padding: '0 10px', fontSize: 14, letterSpacing: 2, outline: 0, boxSizing: 'border-box' }} />
+            </label>
+            <div style={{ marginTop: 10, fontSize: 9, color: GREY }}>{t('id.tp.otpSent')}</div>
+          </div>
+          {step === 'otp' && (
+            <div style={{ background: '#E9F0FA', padding: '12px 16px 4px', textAlign: 'center', fontSize: 11, borderRadius: '14px 14px 0 0' }}>
+              <div>{t('id.tp.enterOtp')}</div>
+              <div style={{ margin: '12px 0', height: 38, background: '#fff', borderRadius: 6, boxShadow: '0 1px 3px rgb(0 0 0 / 0.25)', letterSpacing: 6, lineHeight: '38px', fontSize: 15 }}>{t('id.tp.otp.sample')}</div>
+              <div style={{ fontSize: 10 }}>{t('id.tp.resend')} <span style={{ color: '#1B8A3A' }}>00:48</span></div>
+              <div style={{ fontSize: 8, color: GREY, margin: '2px 0 10px' }}>{t('id.tp.resend2')}</div>
+            </div>
+          )}
+          <div style={{ background: '#EEF3FA', padding: '8px 12px 0', borderRadius: '14px 14px 0 0' }}><Btn onClick={adv} soft={step === 'aadhaar' && aadhaar.length < 12}>{step === 'aadhaar' ? t('id.tp.getOtp') : t('id.tp.verifyOtp')}</Btn><Secured emudhra /></div>
+        </>
+      )
+      break
+    case 'verified':
+      body = <><Bar /><div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12 }}>{t('id.tp.otpVerified')}</div></>
+      break
+    case 'locker':
+      body = (
+        <>
+          <Bar />
+          <div style={{ flex: 1, padding: '10px 16px', overflow: 'auto', background: '#F7FAFE' }}>
+            <div style={{ textAlign: 'center', color: '#1F4FA8', fontWeight: 700, fontSize: 16 }}>{t('id.tp.digilocker')}</div>
+            <div style={{ textAlign: 'center', fontSize: 12, margin: '8px 0 16px' }}>{t('id.tp.steps')}</div>
+            {(['aadhaar', 'otp', 'docs', 'fetch'] as const).map((k) => (
+              <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', fontSize: 11 }}>
+                <span style={{ width: 28, height: 28, borderRadius: '50%', border: '1px solid #C8D3E6', background: '#fff', flex: 'none' }} />{t(`id.tp.step.${k}`)}
+              </div>
+            ))}
+            <div style={{ margin: '14px 0', padding: 8, fontSize: 7, color: GREY, background: '#EEF3FA', borderRadius: 4, lineHeight: '10px' }}>{t('id.tp.consent')}</div>
+          </div>
+          <div style={{ padding: '8px 16px 12px' }}><Btn onClick={adv}>{t('id.tp.proceed')}</Btn></div>
+        </>
+      )
+      break
+    case 'meri':
+      body = (
+        <div style={{ ...page, padding: '16px 14px', background: '#fff', position: 'relative' }}>
+          <div style={{ textAlign: 'center', fontWeight: 800, fontSize: 20, color: '#1F4FA8', margin: '14px 0 22px' }}>{t('id.tp.meri')}</div>
+          <div style={{ fontSize: 18, margin: '8px 0 16px' }}>{t('id.tp.digio')}</div>
+          <div style={{ fontSize: 11, color: GREY, lineHeight: '17px', marginBottom: 14 }}>{t('id.tp.link')}</div>
+          <input value={aadhaar} onChange={(e) => setAadhaar(e.target.value.replace(/\D/g, '').slice(0, 12))} placeholder={t('id.tp.aadhaarOrVid')} aria-label={t('id.tp.aadhaarOrVid')} style={{ height: 36, border: '1px solid #1F4FA8', fontSize: 12, padding: '0 8px', boxSizing: 'border-box', outline: 0 }} />
+          <div style={{ marginTop: 14 }}><Btn color={GREEN} onClick={adv}>{t('id.tp.next')}</Btn></div>
+          <div style={{ textAlign: 'center', color: BLUE, fontSize: 11, marginTop: 22 }}>{t('id.tp.returnDigio')}</div>
+        </div>
+      )
+      break
+    case 'securing':
+      body = <><Bar /><div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 10, color: GREY }}><div style={{ width: 64, height: 64, borderRadius: '50%', border: `2px solid ${BLUE}`, marginBottom: 14 }} /><span>{t('id.tp.fetching')}</span><span style={{ fontSize: 8 }}>{t('id.tp.doNotClose')}</span></div></>
+      break
+  }
+  return (
+    <div role="status" aria-label={t('id.digio.label')} style={{ ...page, position: 'relative' }}>{body}</div>
+  )
+}
+```
+
 ### `src/flows/account/screens/identity/Email.tsx`
 
 ```tsx
@@ -4563,6 +5070,7 @@ import { t } from '../../copy'
 import { EMAIL_PATTERN, OTP_LENGTH, RESEND_AFTER_S, WRONG_OTP } from '../../data.identity'
 import { useCountdown, useLater } from './hooks'
 import acct from '../../components/Account.module.css'
+import { Reveal } from '../../../../shared/ui/Reveal'
 
 type Props = {
   /** 'choose': Google or a different mail. 'manual': the email field (and, once the OTP is sent, the OTP block). */
@@ -4648,8 +5156,8 @@ export function Email({ mode = 'choose', email: initialEmail = '', otpSent, otp:
               helperText={emailBad ? t('id.email.invalid') : undefined}
               onChange={(e) => setEmail(e.target.value.trim())}
             />
-            {otpSent && (
-              <>
+            <Reveal show={Boolean(otpSent)} space="16">
+              <Stack gap="16">
                 <Stack direction="horizontal" justify="end"><Button variant="ghost" size="sm" onClick={onEdit}>{t('common.edit')}</Button></Stack>
                 <div ref={boxes}>
                   <OtpInput
@@ -4663,8 +5171,8 @@ export function Email({ mode = 'choose', email: initialEmail = '', otpSent, otp:
                     disabled={busy}
                   />
                 </div>
-              </>
-            )}
+              </Stack>
+            </Reveal>
           </>
         )}
       </Section>
@@ -4870,6 +5378,11 @@ Guard.previewUnwrap = (props: { go: Go; children: (p: { onBack: () => void; shee
 .countdown {
   font: var(--l3-text-label-12);
   color: var(--l3-content-secondary);
+}
+
+/* Confirm details: the rows View all opens, one list gap (12) under the first four (shared Reveal slides them). */
+.moreRows {
+  padding-top: var(--l3-spacing-12);
 }
 ```
 
@@ -7718,8 +8231,6 @@ type Place = 'out' | 'tucked' | 'closed'
 const AUTO_FOLD_MS = 1500
 /** The line he last folded himself after (null: he's out, or the user closed him — then he stays closed). */
 let autoFoldedFor: string | null = null
-/** The last line he folded after, kept when he's brought back, so he folds once per line. */
-let foldedOnce: string | null = null
 let state = { place: 'out' as Place, paused: false, muted: false, open: false, lang: null as Lang | null }
 const subs = new Set<() => void>()
 const set = (next: Partial<typeof state>) => { state = { ...state, ...next }; subs.forEach((f) => f()) }
@@ -7771,7 +8282,7 @@ export function HelpSheet({ open, onClose, container, onVideoHelp, onMore }: {
  *  covers a button): kept across pages. y in page px from the top; null = its own spot (the header's middle). */
 let tabSpot: { y: number | null; side: 'right' | 'left' } = { y: null, side: 'right' }
 
-export function resetGuidePlus() { autoFoldedFor = foldedOnce = null; state = { place: 'out', paused: false, muted: false, open: false, lang: null } }
+export function resetGuidePlus() { autoFoldedFor = null; state = { place: 'out', paused: false, muted: false, open: false, lang: null } }
 
 type Props = {
   style: PlusStyle
@@ -7985,12 +8496,13 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   useEffect(() => { setSpoke(false) }, [lineKey])
   useEffect(() => { if (voiceOn) setSpoke(true) }, [voiceOn])
   const lineEnded = Boolean(say) && spoke && !voiceOn
-  // Once his line has played in full (29 Dec, the user: "it's always there"), he folds to the edge tab by himself, once
-  // per line; the next step's line, or his voice starting again, brings him back out full size. Not held: a close by the
-  // user (which holds his voice) still keeps him closed.
+  // The rule (29 Dec, the user): while his line plays he's out as the bubble; when it isn't playing he folds to the edge
+  // tab (1.5 s after it ends). A tap on the tab brings him back and the line plays again from the start (folded, his
+  // line isn't drawn, so it starts afresh); the next step's line brings him out too. A close by the user (which holds
+  // his voice) keeps him closed.
   useEffect(() => {
-    if (!main || ghost || !lineEnded || s.place !== 'out' || s.open || hint || foldedOnce === lineKey) return
-    const id = window.setTimeout(() => { autoFoldedFor = foldedOnce = lineKey; set({ place: 'closed' }) }, AUTO_FOLD_MS)
+    if (!main || ghost || !lineEnded || s.place !== 'out' || s.open || hint) return
+    const id = window.setTimeout(() => { autoFoldedFor = lineKey; set({ place: 'closed' }) }, AUTO_FOLD_MS)
     return () => window.clearTimeout(id)
   }, [main, ghost, lineEnded, s.place, s.open, hint, lineKey])
   // Folded, he isn't drawn and his line doesn't play, so a new line (the next step) is what brings him out.
@@ -15069,6 +15581,22 @@ function typeInto(el: Field, key: string) {
   el.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
+/** Time for the keyboard to come up and the body to shrink before scrolling. */
+const KEYBOARD_SETTLE_MS = 80
+
+/**
+ * Scrolls a focused field's block to the top of the page that scrolls it, 16 below the top (the Actionbar stays): the
+ * closest `[data-focus-anchor]` (a card holding fields), else the field. Only that page scrolls, not the preview around it.
+ */
+function scrollToTop(field: HTMLElement) {
+  const anchor = (field.closest('[data-focus-anchor]') as HTMLElement | null) ?? field
+  let scroller = anchor.parentElement
+  while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement
+  if (!scroller) return
+  const top = anchor.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 16
+  scroller.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+}
+
 /**
  * The drawn phone keyboard for any text field on a page (29 Dec, the user: "when clicking on input field always show our
  * keyboard"). Tapping a field brings TextKeyboard up under the page's dock and its keys type into that field; Enter or
@@ -15083,10 +15611,12 @@ export function useFieldKeyboard(enabled = true): { ref: (el: HTMLElement | null
   fieldRef.current = field
   useEffect(() => {
     if (!root || !enabled || !interactive) return
-    const onIn = (e: FocusEvent) => {
+    const onIn = (e: FocusEvent, scroll = true) => {
       if (!isTextField(e.target) || e.target.readOnly || e.target.disabled) return
       e.target.setAttribute('inputmode', 'none')
       setField(e.target)
+      // Once the keyboard is up (the body is shorter), the field's card scrolls to the top of the page (29 Dec, the user).
+      if (scroll) { const el = e.target; window.setTimeout(() => scrollToTop(el), KEYBOARD_SETTLE_MS) }
     }
     const onOut = (e: FocusEvent) => {
       const next = e.relatedTarget as Node | null
@@ -15096,7 +15626,7 @@ export function useFieldKeyboard(enabled = true): { ref: (el: HTMLElement | null
     root.addEventListener('focusin', onIn)
     root.addEventListener('focusout', onOut)
     // A field focused before the listener was there (autoFocus).
-    if (isTextField(document.activeElement) && root.contains(document.activeElement)) onIn({ target: document.activeElement } as unknown as FocusEvent)
+    if (isTextField(document.activeElement) && root.contains(document.activeElement)) onIn({ target: document.activeElement } as unknown as FocusEvent, false)
     return () => { root.removeEventListener('focusin', onIn); root.removeEventListener('focusout', onOut) }
   }, [root, enabled, interactive])
   const keyboard = field ? <TextKeyboard onKey={(k) => fieldRef.current && typeInto(fieldRef.current, k)} /> : null

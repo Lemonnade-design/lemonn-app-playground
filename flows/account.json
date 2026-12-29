@@ -4,7 +4,7 @@
   "description": "The live app’s KYC with every case — PAN, email, KRA, details, declarations, bank, nominee, F&O proof, review, e-sign.",
   "designSystem": {
     "name": "Lemonnade V3 (L3)",
-    "commit": "1d943fcc",
+    "commit": "ad9c4921",
     "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
   },
   "prototype": {
@@ -40,6 +40,7 @@
     "src/flows/account/journey/Help.tsx",
     "src/flows/account/journey/Hub.module.css",
     "src/flows/account/journey/Hub.tsx",
+    "src/flows/account/journey/Journey.module.css",
     "src/flows/account/journey/Journey.tsx",
     "src/flows/account/journey/Layout.module.css",
     "src/flows/account/journey/Layout.tsx",
@@ -55,6 +56,7 @@
     "src/flows/account/screens/identity/Consent.tsx",
     "src/flows/account/screens/identity/Declarations.tsx",
     "src/flows/account/screens/identity/Digio.tsx",
+    "src/flows/account/screens/identity/DigioWeb.tsx",
     "src/flows/account/screens/identity/Email.tsx",
     "src/flows/account/screens/identity/Fetching.tsx",
     "src/flows/account/screens/identity/Fields.tsx",
