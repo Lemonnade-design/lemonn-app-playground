@@ -4,7 +4,7 @@
   "description": "KYC after login: PAN, details and declarations, nominee, bank account and F&O activation.",
   "designSystem": {
     "name": "Lemonnade V3 (L3)",
-    "commit": "c56598f",
+    "commit": "c56598f0",
     "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
   },
   "prototype": {
@@ -266,6 +266,7 @@
     "src/shared/prototype.ts",
     "src/shared/ui/External.module.css",
     "src/shared/ui/External.tsx",
+    "src/shared/ui/FieldStyle.tsx",
     "src/shared/ui/Intro.module.css",
     "src/shared/ui/Intro.tsx",
     "src/shared/ui/Screen.module.css",

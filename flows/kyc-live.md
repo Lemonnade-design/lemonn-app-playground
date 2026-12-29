@@ -1,6 +1,6 @@
 # Flow: KYC · live app (`kyc-live`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f0` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 
 
@@ -5144,7 +5144,7 @@ const toLive = (s: FlowScreen) => {
  * to that screen's journey; flipping the switch while on it opens the other journey's matching step.
  */
 function InJourney({ journey, target, go, children }: { journey: 'live' | 'guide'; target: string; go: Go; children: ReactElement }) {
-  const picked = useFlowOption('kyc-live', JOURNEY, 'live')
+  const picked = useFlowOption('kyc-live', JOURNEY, 'guide')
   const { interactive } = usePreview()
   const last = useRef<string | null>(null)
   useEffect(() => {
@@ -5156,7 +5156,7 @@ function InJourney({ journey, target, go, children }: { journey: 'live' | 'guide
     // Only on arrival does the screen set the switch to its journey. Later (e.g. while it slides out after the switch was
     // flipped) it must not: setting it back made the incoming screen jump back, and the two flipped each other forever
     // (16 Dec, the user: "when switching from influencer to live the prototype starts flickering").
-    if (arriving) setFlowOption('kyc-live', JOURNEY, 'live', journey)
+    if (arriving) setFlowOption('kyc-live', JOURNEY, 'guide', journey)
     else if (flipped) go(target)
   }, [interactive, picked, journey, target, go])
   return children
@@ -5179,6 +5179,8 @@ const ALL_IDS = [...liveScreens, ...guideScreens].map((s) => s.id)
 
 /** F&O's Zing intro (influencer journey): his settings show there too (they're his, wherever he is). */
 const ZING_GUIDE_SCREENS = ['fno-01', 'fno-131', 'fno-132']
+/** KYC · one journey (Account opening, account-200…233): the influencer switch and his style show there too (29 Dec). */
+const ONE_JOURNEY_SCREENS = [200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 211, 212, 214, 220, 221, 230, 232, 233].map((n) => `account-${n}`)
 export const kycLive: Flow = {
   id: 'kyc-live',
   title: 'KYC · live app',
@@ -5197,8 +5199,9 @@ export const kycLive: Flow = {
         { value: 'live', label: 'Live' },
         { value: 'guide', label: 'Influencer guide' },
       ],
-      default: 'live',
-      floatOn: [...ALL_IDS, ...ZING_GUIDE_SCREENS],
+      // On by default for now (29 Dec, the user). Every read of this switch passes the same default.
+      default: 'guide',
+      floatOn: [...ALL_IDS, ...ZING_GUIDE_SCREENS, ...ONE_JOURNEY_SCREENS],
     },
     {
       // His lines: English or Hindi (the user will pick in the app; here it's a prototype setting). Off = no sound.
@@ -5212,7 +5215,7 @@ export const kycLive: Flow = {
       default: 'en',
       floatOn: ['kyc-live-01', ...v2Screens.map((s) => s.id), ...ZING_GUIDE_SCREENS],
       // On the first screen only while it plays the guide's version.
-      useFloatShown: (id) => useFlowOption('kyc-live', JOURNEY, 'live') === 'guide' || id !== 'kyc-live-01',
+      useFloatShown: (id) => useFlowOption('kyc-live', JOURNEY, 'guide') === 'guide' || id !== 'kyc-live-01',
     },
     {
       // How he sits on the page, to test (16 Dec, the user): the card (his tile + his line beside it) or a draggable circle
@@ -5258,7 +5261,7 @@ export const kycLive: Flow = {
         { value: 'v4Dock', label: 'Version 4 · Docked strip', short: 'V4' },
       ] },
       default: 'v1Float',
-      floatOn: [...v2Screens.map((s) => s.id), ...ZING_GUIDE_SCREENS],
+      floatOn: [...v2Screens.map((s) => s.id), ...ZING_GUIDE_SCREENS, ...ONE_JOURNEY_SCREENS],
     },
     {
       id: GUIDE_CIRCLE_OPTION,
@@ -15962,6 +15965,19 @@ export const MTF_FUNDED = 1_24_500
   color: var(--l3-static-white);
   opacity: 0; /* gone at once when he plays on; only its coming in fades (23 Dec, the user) */
 }
+/* His line has ended: a light veil with ↺ on his face, so he reads as "play me again" (29 Dec, the user). */
+.replayMark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--l3-static-black) 40%, transparent);
+  color: var(--l3-static-white);
+  animation: replay-in var(--l3-motion-duration-short) var(--app-ease-ios) both;
+}
+@keyframes replay-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .replayMark { animation: none; } }
 .v1[data-open] .v1Veil { opacity: 1; transition: opacity var(--app-guide-move) var(--app-ease-ios); }
 .v1Text,
 .v1End {
@@ -16481,7 +16497,7 @@ export const MTF_FUNDED = 1_24_500
 //   How can we help? (V2, V3): Get video help (he comes back) · Contact support (email) · More help (the help flow).
 //   Coming and going move like iOS: he shrinks into the header along a curve (cubic-bezier 0.32 0.72 0 1) and the
 //   header item springs in; coming back he grows out of the header the same way.
-import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { isValidElement, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { Button } from '@l3/components/Button'
 import { BottomSheet, BottomSheetHeader } from '@l3/components/BottomSheet'
 import { Avatar } from '@l3/components/Avatar'
@@ -16490,12 +16506,12 @@ import { ListCell } from '@l3/components/ListCell'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
 import { Radio } from '@l3/components/Checkbox'
 import { Tag } from '@l3/components/Tag'
-import { msCallFill, msClose, msChevronLeft, msChevronRight, msHelp, msKeyboardArrowDown, msSupportAgent, msPause, msPlayArrow, msTranslateIndic, msVerifiedFill, msVolumeOff, msVolumeUp } from '@l3/icons/material'
+import { msCallFill, msClose, msChevronLeft, msChevronRight, msHelp, msKeyboardArrowDown, msSupportAgent, msPause, msPlayArrow, msReplay, msTranslateIndic, msVerifiedFill, msVolumeOff, msVolumeUp } from '@l3/icons/material'
 import { setFlowOption, useFlowOption } from '../prototype'
 import { emailSupport } from '../support'
 import { t } from './copy'
 import { aiCaller, guide, GUIDE_DRAG_CLOSE_OPTION, GUIDE_FLOW, GUIDE_STUCK_OPTION, GUIDE_TRANSCRIPT_OPTION, type GuideStyle } from './data'
-import { GuideClip, holdVoice, pauseVoice, setVoiceMuted, VOICE_OPTION } from './Voice'
+import { GuideClip, holdVoice, pauseVoice, setVoiceMuted, VOICE_OPTION, useVoiceTalking } from './Voice'
 import starGold from './assets/guide-star-gold.svg'
 import styles from './GuidePlus.module.css'
 
@@ -16724,6 +16740,14 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   }
   // Version 1: a tap on the circle opens the strip (his video holds: the strip shows play); a tap on his photo, the
   // strip's text or anywhere else on the page folds it back into the floating video, playing again.
+  // His line has ended (29 Dec, the user): a replay mark on his face says it can be played again — not a button; the
+  // tap still opens his strip, and closing it plays the line again from the start.
+  const voiceOn = useVoiceTalking()
+  const lineKey = isValidElement(say) ? String((say.props as { clip?: string; text?: string }).clip ?? (say.props as { text?: string }).text ?? '') : ''
+  const [spoke, setSpoke] = useState(false)
+  useEffect(() => { setSpoke(false) }, [lineKey])
+  useEffect(() => { if (voiceOn) setSpoke(true) }, [voiceOn])
+  const lineEnded = Boolean(say) && spoke && !voiceOn
   const expandV1 = () => { if (drag.moved()) return; setHintDone(true); holdVoice(true); set({ open: true, paused: true }) }
   const collapseV1 = () => { if (drag.moved()) return; holdVoice(false); set({ open: false, paused: false }) }
   useEffect(() => {
@@ -17095,6 +17119,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
           aria-label={s.open ? t('v2.main.collapse', { name }) : t('v2.main.expand', { name })}>
           <GuideClip className={styles.video} />
           <span className={styles.v1Veil} aria-hidden><Icon icon={s.paused ? msPlayArrow : msPause} size={20} /></span>
+          {lineEnded && !s.open && !s.paused && <span className={styles.replayMark} aria-hidden><Icon icon={msReplay} size={24} /></span>}
         </button>
         <button type="button" className={styles.v1Text} onClick={collapseV1} tabIndex={s.open ? undefined : -1}
           aria-hidden={!s.open || undefined} aria-label={t('v2.main.collapse', { name })}>

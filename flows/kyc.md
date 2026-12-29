@@ -1,6 +1,6 @@
 # Flow: Account setup (`kyc`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f0` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 KYC after login: PAN, details and declarations, nominee, bank account and F&O activation.
 
@@ -642,7 +642,8 @@ import { Aerobar } from '@l3/components/Aerobar'
 import { Icon } from '@l3/components/Icon'
 import { msCheckCircle } from '@l3/icons/material'
 import { user } from '../../shared/data/user'
-import type { Flow } from '../types'
+import type { Flow, FlowScreen } from '../types'
+import { KycFieldStyle } from '../../shared/ui/FieldStyle'
 import { t } from './copy'
 import { Bank } from './screens/Bank'
 import { Details } from './screens/Details'
@@ -664,6 +665,9 @@ const nomineeAdded = () => <Aerobar floating type="success" emphasis="primary" i
  * Account setup (KYC) — after Login: identity (PAN + government fetch), details & declarations, nominee, bank
  * (penny drop), F&O activation via the CAMSfinserv account aggregator, then "You're all set" → First deposit.
  */
+/** The KYC setting "Input field" (V1 / V2, Account opening's option) reaches this flow's L3 fields too. */
+const withFieldStyle = (s: FlowScreen): FlowScreen => ({ ...s, render: (go) => <KycFieldStyle>{s.render(go)}</KycFieldStyle> })
+
 export const kyc: Flow = {
   id: 'kyc',
   title: 'Account setup',
@@ -676,7 +680,7 @@ export const kyc: Flow = {
     { id: 'fno', title: 'Activate F&O' },
     { id: 'done', title: 'Done' },
   ],
-  screens: [
+  screens: ([
     { id: 'kyc-01', section: 'identity', name: 'Start', figma: '5436:7920', note: 'Arrives with the "Email verified" toast from Login.', render: (go) => <Start onStart={() => go('kyc-02')} /> },
     {
       id: 'kyc-02', section: 'identity', name: 'PAN found', figma: '5436:7921',
@@ -706,7 +710,7 @@ export const kyc: Flow = {
     { id: 'kyc-19', section: 'fno', name: 'Statement received', figma: '5436:7941', render: (go) => <FnoReceived onContinue={() => go('kyc-20')} /> },
 
     { id: 'kyc-20', section: 'done', name: 'You’re all set', figma: '5436:7951', note: 'Replaces the live "KYC already completed" web page. Add money → First deposit.', render: (go) => <Done onAddMoney={() => go('deposit-01')} onExplore={() => go('stocks-01')} /> },
-  ],
+  ] as FlowScreen[]).map(withFieldStyle),
 }
 ```
 
@@ -1945,6 +1949,33 @@ export function External({ provider, steps }: { provider: string; steps: string[
 }
 ```
 
+### `src/shared/ui/FieldStyle.tsx`
+
+```tsx
+import type { Context, ReactNode } from 'react'
+import * as L3TextField from '@l3/components/TextField'
+import { useFlowOption } from '../prototype'
+
+type LabelStyle = 'stacked' | 'floating'
+
+/** L3 TextField 1.7's default-label-style context. Missing on an older L3 pin: then the switch does nothing. */
+const LabelStyleContext = (L3TextField as unknown as { TextFieldLabelStyleContext?: Context<LabelStyle> }).TextFieldLabelStyleContext
+
+/** KYC setting "Input field" (Account opening's option, 29 Dec, the user): V1 label above (L3 today) · V2 floating
+ *  label (L3 TextField labelStyle="floating", testing). Every KYC flow built on L3 fields reads this one setting. */
+export const useKycFieldStyle = () => useFlowOption('account', 'fieldStyle', 'floating') as LabelStyle
+
+/** Gives every L3 TextField inside the picked label style (a field's own labelStyle still wins). */
+export function KycFieldStyle({ children }: { children: ReactNode }) {
+  const style = useKycFieldStyle()
+  if (!LabelStyleContext || style === 'stacked') return <>{children}</>
+  return <LabelStyleContext.Provider value={style}>{children}</LabelStyleContext.Provider>
+}
+
+// Only a wrapper: the preview judges same page / sheet change on the page inside it.
+KycFieldStyle.previewPassThrough = true
+```
+
 ### `src/shared/ui/Intro.module.css`
 
 ```css
@@ -2153,7 +2184,7 @@ export function Screen({ top, bottom, toast, toastAt = 'bottom', sheet, children
         <div className={styles.page} data-part="page">
           {top}
           {toast && toastAt === 'top' && <div className={styles.toastTop}>{toast}</div>}
-          <div className={styles.middle}>
+          <div className={styles.middle} data-part="middle">
             <div className={styles.body}>{children}</div>
             {toast && toastAt === 'bottom' && <div className={styles.toast}>{toast}</div>}
           </div>

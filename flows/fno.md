@@ -1,6 +1,6 @@
 # Flow: F&O (`fno`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `c56598f0` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 Equity F&O home: P&L, indices, chart metrics, watchlists, Smart Options, Futures Heatmap and Smart Futures.
 
@@ -18381,7 +18381,7 @@ import styles from './ZingGuide.module.css'
 export const ZING_TOUR_OPTION = 'zingGuide'
 
 /** The user came from an influencer's link (KYC · live app's Journey: Influencer guide). */
-export const useInfluencerJourney = () => useFlowOption(GUIDE_FLOW, GUIDE_JOURNEY_OPTION, 'live') === 'guide'
+export const useInfluencerJourney = () => useFlowOption(GUIDE_FLOW, GUIDE_JOURNEY_OPTION, 'guide') === 'guide'
 
 type Find = (stage: HTMLElement) => HTMLElement | null
 /** The Zing card: the first card of the indices row (Overview MarketIndices). */
@@ -59148,6 +59148,19 @@ export const INR_WITHDRAWABLE = 48210.75
   color: var(--l3-static-white);
   opacity: 0; /* gone at once when he plays on; only its coming in fades (23 Dec, the user) */
 }
+/* His line has ended: a light veil with ↺ on his face, so he reads as "play me again" (29 Dec, the user). */
+.replayMark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--l3-static-black) 40%, transparent);
+  color: var(--l3-static-white);
+  animation: replay-in var(--l3-motion-duration-short) var(--app-ease-ios) both;
+}
+@keyframes replay-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .replayMark { animation: none; } }
 .v1[data-open] .v1Veil { opacity: 1; transition: opacity var(--app-guide-move) var(--app-ease-ios); }
 .v1Text,
 .v1End {
@@ -59667,7 +59680,7 @@ export const INR_WITHDRAWABLE = 48210.75
 //   How can we help? (V2, V3): Get video help (he comes back) · Contact support (email) · More help (the help flow).
 //   Coming and going move like iOS: he shrinks into the header along a curve (cubic-bezier 0.32 0.72 0 1) and the
 //   header item springs in; coming back he grows out of the header the same way.
-import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { isValidElement, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { Button } from '@l3/components/Button'
 import { BottomSheet, BottomSheetHeader } from '@l3/components/BottomSheet'
 import { Avatar } from '@l3/components/Avatar'
@@ -59676,12 +59689,12 @@ import { ListCell } from '@l3/components/ListCell'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
 import { Radio } from '@l3/components/Checkbox'
 import { Tag } from '@l3/components/Tag'
-import { msCallFill, msClose, msChevronLeft, msChevronRight, msHelp, msKeyboardArrowDown, msSupportAgent, msPause, msPlayArrow, msTranslateIndic, msVerifiedFill, msVolumeOff, msVolumeUp } from '@l3/icons/material'
+import { msCallFill, msClose, msChevronLeft, msChevronRight, msHelp, msKeyboardArrowDown, msSupportAgent, msPause, msPlayArrow, msReplay, msTranslateIndic, msVerifiedFill, msVolumeOff, msVolumeUp } from '@l3/icons/material'
 import { setFlowOption, useFlowOption } from '../prototype'
 import { emailSupport } from '../support'
 import { t } from './copy'
 import { aiCaller, guide, GUIDE_DRAG_CLOSE_OPTION, GUIDE_FLOW, GUIDE_STUCK_OPTION, GUIDE_TRANSCRIPT_OPTION, type GuideStyle } from './data'
-import { GuideClip, holdVoice, pauseVoice, setVoiceMuted, VOICE_OPTION } from './Voice'
+import { GuideClip, holdVoice, pauseVoice, setVoiceMuted, VOICE_OPTION, useVoiceTalking } from './Voice'
 import starGold from './assets/guide-star-gold.svg'
 import styles from './GuidePlus.module.css'
 
@@ -59910,6 +59923,14 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   }
   // Version 1: a tap on the circle opens the strip (his video holds: the strip shows play); a tap on his photo, the
   // strip's text or anywhere else on the page folds it back into the floating video, playing again.
+  // His line has ended (29 Dec, the user): a replay mark on his face says it can be played again — not a button; the
+  // tap still opens his strip, and closing it plays the line again from the start.
+  const voiceOn = useVoiceTalking()
+  const lineKey = isValidElement(say) ? String((say.props as { clip?: string; text?: string }).clip ?? (say.props as { text?: string }).text ?? '') : ''
+  const [spoke, setSpoke] = useState(false)
+  useEffect(() => { setSpoke(false) }, [lineKey])
+  useEffect(() => { if (voiceOn) setSpoke(true) }, [voiceOn])
+  const lineEnded = Boolean(say) && spoke && !voiceOn
   const expandV1 = () => { if (drag.moved()) return; setHintDone(true); holdVoice(true); set({ open: true, paused: true }) }
   const collapseV1 = () => { if (drag.moved()) return; holdVoice(false); set({ open: false, paused: false }) }
   useEffect(() => {
@@ -60281,6 +60302,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
           aria-label={s.open ? t('v2.main.collapse', { name }) : t('v2.main.expand', { name })}>
           <GuideClip className={styles.video} />
           <span className={styles.v1Veil} aria-hidden><Icon icon={s.paused ? msPlayArrow : msPause} size={20} /></span>
+          {lineEnded && !s.open && !s.paused && <span className={styles.replayMark} aria-hidden><Icon icon={msReplay} size={24} /></span>}
         </button>
         <button type="button" className={styles.v1Text} onClick={collapseV1} tabIndex={s.open ? undefined : -1}
           aria-hidden={!s.open || undefined} aria-label={t('v2.main.collapse', { name })}>
@@ -71126,7 +71148,7 @@ export function Screen({ top, bottom, toast, toastAt = 'bottom', sheet, children
         <div className={styles.page} data-part="page">
           {top}
           {toast && toastAt === 'top' && <div className={styles.toastTop}>{toast}</div>}
-          <div className={styles.middle}>
+          <div className={styles.middle} data-part="middle">
             <div className={styles.body}>{children}</div>
             {toast && toastAt === 'bottom' && <div className={styles.toast}>{toast}</div>}
           </div>
