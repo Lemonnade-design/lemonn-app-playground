@@ -1,6 +1,6 @@
 # Flow: Account opening (live) (`account`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `ad9c492` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `ad9c4921` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 The live app’s KYC with every case — PAN, email, KRA, details, declarations, bank, nominee, F&O proof, review, e-sign.
 
@@ -138,6 +138,7 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
 - 29 Dec (the user): **Nothing pops in**: what appears with the state slides (shared Reveal: Confirm details' View all, the email code boxes, the DDPI list, SEBI past actions, the periodic statement choice, the F&O PDF password); field errors and floating toasts come in animated (L3 Text field 1.8.1 and Aerobar 1.7.1, shipped ad9c4921); the step-done toast fades out.
 - 29 Dec (the user): **Digio is the whole walk-through again** (DigioWeb, from kyc-live): e-sign 210 = loading → selfie → photo tips → draw the signature → initializing → account form (Sign now) → finding the provider → Aadhaar → OTP → verified → F&O; DigiLocker 231 = steps → Meri Pehchaan → securing → photo tips. 260–264 open a page directly.
 - 29 Dec (the user): **No OTP to skip the nominee**: the skip-nominee OTP sheet (245, 248, 249 and the bank part's 100–103) is archived — kept in code, hidden from the list, nothing leads to it. No nominee → the risk sheet → step 2.
+- 29 Dec (the user): **The review dock follows the tick**: Next (scrolls down to it) while the tick is off screen, Proceed to e-sign while it's on screen; scrolling back up brings Next back. Once ticked, Proceed stays.
 - 29 Dec (the user): **Proceed to e-sign nudges to the consent tick**: it looks disabled until the box is ticked, but a tap still lands (KycPage `Cta.onBlocked`, a see-through catcher over the button): the page scrolls to the tick, the card shakes and a blue tooltip above the box says "Please give your consent to continue" (as Zing's community consent), until the box is ticked or a tap lands elsewhere. The box is centred against its two lines. Blue = L3 Tooltip `tone="discover"` (1.1, shipped ad9c4921; Figma needs a Tone property). L3 gap: no shake motion in L3.
 - 29 Dec (the user): **No step-done toasts**: "Identity verified · 2 steps left" and the others are gone from every step (StepDoneToast archived in journey/Journey.tsx).
 - 29 Dec (the user): **Rohit folds whenever he isn't playing**: out as the bubble while his line plays, at the edge 1.5 s after it ends — every time, not once per line (the paused bubble with the replay mark no longer stays). A tap on the edge tab plays him again; the next step's line brings him out.
@@ -4091,10 +4092,13 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
  */
 export function ReviewDetails({ state = 'ready', agreed = false, onBack, onProceed, onRefresh, sheet }: Props) {
   const [agree, setAgree] = useState(agreed)
-  // 29 Dec (the user: the agree tick sat below the fold, so people never saw it): until the tick has been seen the dock
-  // has only Next, which scrolls down to it (after the dock grows, so the tick ends up in view); once it's on screen the dock becomes Proceed to e-sign · Contact support.
+  // 29 Dec (the user: the agree tick sat below the fold, so people never saw it): while the tick is off screen the dock
+  // has Next, which scrolls down to it.
   const agreeRef = useRef<HTMLDivElement>(null)
-  const [reached, setReached] = useState(agreed)
+  // The dock follows the tick (29 Dec, the user: scrolling back to the top brings Next back): Proceed to e-sign while
+  // the tick is on screen, or once it's ticked; Next otherwise.
+  const [tickOnScreen, setTickOnScreen] = useState(false)
+  const reached = agree || tickOnScreen
   // 29 Dec (the user): Proceed to e-sign looks disabled until the tick, but a tap still lands: it scrolls to the tick,
   // shakes the card and points at the box with a blue tooltip, "Please give your consent to continue" (as Zing's
   // community consent). The tooltip stays until the box is ticked or a tap lands elsewhere. The count keys the shake,
@@ -4121,11 +4125,11 @@ export function ReviewDetails({ state = 'ready', agreed = false, onBack, onProce
   }, [taps])
   useEffect(() => {
     const el = agreeRef.current
-    if (!el || reached) return
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setReached(true) }, { threshold: 0.9 })
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setTickOnScreen(e.isIntersecting), { threshold: 0.9 })
     io.observe(el)
     return () => io.disconnect()
-  }, [reached, state])
+  }, [state])
   if (state === 'loading' || state === 'error') {
     return (
       <Screen top={<Actionbar title={t('bk.review.title')} onBack={onBack} />}>
@@ -4147,7 +4151,7 @@ export function ReviewDetails({ state = 'ready', agreed = false, onBack, onProce
         // Contact support moved to Help, top right (29 Dec, the user).
         { label: t('bk.review.proceed'), disabled: !agree, onBlocked: askConsent, onClick: onProceed },
       ] : [
-        { label: t('bk.review.next'), onClick: () => { setReached(true); setTimeout(() => agreeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), 60) } },
+        { label: t('bk.review.next'), onClick: () => agreeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) },
       ]}
     >
       <Intro title={t('bk.review.heading')} description={t('bk.review.sub')} />

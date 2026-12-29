@@ -4,7 +4,7 @@
   "description": "First-login reward (₹0 brokerage on 100 orders), Lemonn vs other brokers, and the brokerage waiver — eight versions of the Brokerage page.",
   "designSystem": {
     "name": "Lemonnade V3 (L3)",
-    "commit": "ad9c492",
+    "commit": "ad9c4921",
     "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
   },
   "prototype": {
