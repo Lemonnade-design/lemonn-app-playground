@@ -1,6 +1,6 @@
 # Flow: Account opening (live) (`account`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `ad9c492` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `ad9c4921` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 The live app’s KYC with every case — PAN, email, KRA, details, declarations, bank, nominee, F&O proof, review, e-sign.
 
@@ -138,6 +138,12 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
 - 29 Dec (the user): **Nothing pops in**: what appears with the state slides (shared Reveal: Confirm details' View all, the email code boxes, the DDPI list, SEBI past actions, the periodic statement choice, the F&O PDF password); field errors and floating toasts come in animated (L3 Text field 1.8.1 and Aerobar 1.7.1, shipped ad9c4921); the step-done toast fades out.
 - 29 Dec (the user): **Digio is the whole walk-through again** (DigioWeb, from kyc-live): e-sign 210 = loading → selfie → photo tips → draw the signature → initializing → account form (Sign now) → finding the provider → Aadhaar → OTP → verified → F&O; DigiLocker 231 = steps → Meri Pehchaan → securing → photo tips. 260–264 open a page directly.
 - 29 Dec (the user): **No OTP to skip the nominee**: the skip-nominee OTP sheet (245, 248, 249 and the bank part's 100–103) is archived — kept in code, hidden from the list, nothing leads to it. No nominee → the risk sheet → step 2.
+- 29 Dec (the user): **Need help, A/B (setting "Need help")**: after 10 s with no tap or typing on a page (while the guide isn't talking), the need-help moment comes up. V2 · He calls for help (auto, the default): he comes out (from his tab, even if minimised) and says "Looks like you're stuck. Don't worry, I'm asking someone from our team to call you and sort it out", with "Calling you in 4s" and "I'm fine" to stop it; then the call card (Ria is calling you · Call me now). V1 · User taps Get help: the earlier "Stuck somewhere?" tip. His page line doesn't replay while the tip is up. Copy needs a PM's OK.
+- 29 Dec (the user): **The guide minimises to the side wall**: × (or a drop on the drag-to-close ring, now on by default) slides him straight to the nearest left / right wall at his own height, shrinking into the tab, which stays right there (it used to fade and reappear at the top right). After his line he folds the same way by himself, and the next step's line brings him back out of the tab along the same path; closed by the user, he stays closed (only the need-help moment brings him out).
+- 29 Dec (the user): **Stuck somewhere switch on the journey** (settings, group KYC, and the Stuck quick switch on the page): pops the guide's "Stuck somewhere?" need-help tip now, without waiting on the page. Turns itself off when the tip is closed or Get help is tapped. Needs the influencer on.
+- 29 Dec (the user): **Dev-code gaps built** (states the live Dart code has that no design had): Review · "Something not right?" row → Contact support (journey 250, account-54; live review_details_disagreed), Review · no data (account-156), Congrats → F&O home / Start investing (journey 251 / 252), F&O page failed to load (account-150, journey 254), broker couldn't open / login timed out toasts (account-151 / 152), broker risk-disclosure toast (account-153), upload no storage permission / no file (account-154 / 155). Contact support is now a KycPage (step bar in the journey, Contact support emails us). Not built: the autopay setup after Congrats (no subscription flow in the prototype).
+- 29 Dec (the user): **Same top bar on every step page**: back, "Step N of M", Help, also on Review and sign, F&O, Confirm details with a nominee, verifying the bank and the sheet states. Back opens the exit sheet; with a sheet up it closes the sheet.
+- 29 Dec (the user): **The whole agree card ticks the box**: a tap anywhere on the card (not only the box) ticks or unticks it.
 - 29 Dec (the user): **The review dock follows the tick**: Next (scrolls down to it) while the tick is off screen, Proceed to e-sign while it's on screen; scrolling back up brings Next back. Once ticked, Proceed stays.
 - 29 Dec (the user): **Proceed to e-sign nudges to the consent tick**: it looks disabled until the box is ticked, but a tap still lands (KycPage `Cta.onBlocked`, a see-through catcher over the button): the page scrolls to the tick, the card shakes and a blue tooltip above the box says "Please give your consent to continue" (as Zing's community consent), until the box is ticked or a tap lands elsewhere. The box is centred against its two lines. Blue = L3 Tooltip `tone="discover"` (1.1, shipped ad9c4921; Figma needs a Tone property). L3 gap: no shake motion in L3.
 - 29 Dec (the user): **No step-done toasts**: "Identity verified · 2 steps left" and the others are gone from every step (StepDoneToast archived in journey/Journey.tsx).
@@ -999,7 +1005,18 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.nominee.heading": "Add a nominee",
   "bk.nominee.sub": "The person who receives your holdings if something happens to you. You can add up to 10.",
   "bk.list.heading": "Your nominees",
-  "bk.list.sub": "Set how much each nominee receives. The shares add up to 100%."
+  "bk.list.sub": "Set how much each nominee receives. The shares add up to 100%.",
+  "bk.upload.noPermission": "Storage permission is required to upload files",
+  "bk.upload.noFile": "No file selected",
+  "bk.sdk.errorTitle": "Something went wrong",
+  "bk.sdk.errorDescription": "Please try again after some time.",
+  "bk.broker.missing": "We couldn’t open that broker. Please try again.",
+  "bk.broker.timedOut": "Login timed out. Please try again.",
+  "bk.broker.disclosure": "{broker} is showing a risk disclosure. Read it and tap its button. We’ll carry on after that.",
+  "bk.review.emptyTitle": "No details available",
+  "bk.review.emptyDescription": "We couldn’t find your details yet.",
+  "bk.review.wrong": "Something not right?",
+  "bk.review.wrongSub": "Tell us before you sign"
 }
 ```
 
@@ -1397,7 +1414,8 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "id.tp.google.emailLine": "Email address",
   "id.tp.google.review": "Review lemonn's Privacy Policy and Terms of Service.",
   "id.tp.google.cancel": "Cancel",
-  "id.tp.google.continue": "Continue"
+  "id.tp.google.continue": "Continue",
+  "id.support.cta": "Contact support"
 }
 ```
 
@@ -1836,6 +1854,7 @@ import type { FlowScreen, Go } from '../types'
 import { IDS } from './ids'
 import { InfoSheet } from './components/InfoSheet'
 
+import { Toast } from './components/Toast'
 import { t } from './copy'
 import { Loader } from '@l3/components/Loader'
 import { Stack } from '@l3/components/Stack'
@@ -1987,7 +2006,7 @@ export const bankScreens: FlowScreen[] = [
   screen({ n: 139, section: 'fno', name: 'Activate segments sheet · F&O only', group: 'rdd', stateOf: a(136), render: (go) => rddPage(go, <SegmentIntroSheet kase="fno" onActivate={() => go(a(146))} onClose={() => go(a(136))} />) }),
 
   // ---- Review & F&O result -----------------------------------------------------------------------------------------
-  screen({ n: 140, section: 'review', name: 'Review details', group: 'review', note: 'Task review_details. Contact support says the details are wrong (opens an email); Proceed to e-sign needs the tick.', render: (go) => <ReviewDetails onProceed={() => go(IDS.esign)} /> }),
+  screen({ n: 140, section: 'review', name: 'Review details', group: 'review', note: 'Task review_details. Something not right? says the details are wrong (live review_details_disagreed) and opens Contact support (account-54); Proceed to e-sign needs the tick.', render: (go) => <ReviewDetails onProceed={() => go(IDS.esign)} onDetailsWrong={() => go('account-54')} /> }),
   screen({ n: 141, section: 'review', name: 'Review details · loading', group: 'review', stateOf: a(140), render: (go) => <ReviewDetails state="loading" onProceed={() => go(IDS.esign)} /> }),
   screen({ n: 142, section: 'review', name: 'Review details · error', group: 'review', stateOf: a(140), render: (go) => <ReviewDetails state="error" onRefresh={() => go(a(140))} /> }),
   screen({ n: 143, section: 'review', name: 'F&O request · fetch in progress', note: 'FNO_ACTIVATION_CAMS. Done goes to the F&O tab.', render: (go) => <FnoSuccess source="cams" onDone={() => go(IDS.fnoHome)} /> }),
@@ -1999,6 +2018,14 @@ export const bankScreens: FlowScreen[] = [
   screen({ n: 147, section: 'fno', name: 'Enable F&O sheet', group: 'rdd', stateOf: a(136), note: 'From the KRA / consent pages: Activate F&O → risk disclosure (149) → DDPI (148).', render: (go) => rddPage(go, <EnableFnoSheet onActivate={() => go(a(149))} onLater={() => go(a(136))} />) }),
   screen({ n: 148, section: 'fno', name: 'DDPI sheet', group: 'rdd', stateOf: a(147), render: (go) => rddPage(go, <DdpiSheet onContinue={() => go(IDS.confirmDetails)} onCancel={() => go(IDS.confirmDetails)} />) }),
   screen({ n: 149, section: 'fno', name: 'Risk disclosure sheet', group: 'rdd', stateOf: a(147), render: (go) => rddPage(go, <RiskDisclosureSheet onAccept={() => go(a(148))} onClose={() => go(a(147))} />) }),
+  // ── Dev-code gaps (29 Dec): states the live Dart code has that no design had yet ─────────────────────────────────────
+  screen({ n: 150, section: 'fno', name: 'Activate F&O · page failed to load', stateOf: a(111), note: 'Live GenericErrorPage on aa_sdk_page: the webview\'s journey data failed. It retries by itself every 8 s for 40 s; Try again reloads.', render: (go) => <AaSdk error onRetry={() => go(a(111))} onSkip={() => go(a(112))} onBack={() => go(a(112))} /> }),
+  screen({ n: 151, section: 'fno', name: 'Activate F&O · couldn\u2019t open the broker', stateOf: a(111), note: 'Live broker_login_page: config unusable, unknown broker or its app not installed → this toast, back on the F&O page.', render: (go) => <AaSdk toast={<Toast kind="error" text={t('bk.broker.missing')} />} onSkip={() => go(a(112))} onBack={() => go(a(112))} /> }),
+  screen({ n: 152, section: 'fno', name: 'Activate F&O · broker login timed out', stateOf: a(111), note: 'Live broker_run_controller: no page activity for 5 min → the run ends with this toast, back on the F&O page.', render: (go) => <AaSdk toast={<Toast kind="error" text={t('bk.broker.timedOut')} />} onSkip={() => go(a(112))} onBack={() => go(a(112))} /> }),
+  screen({ n: 153, section: 'fno', name: 'Broker login · risk disclosure', group: 'broker', stateOf: a(125), note: 'The broker shows its own risk disclosure that Lemonn couldn\'t close (it tries I understand / Proceed / OK first): a toast asks the user to tap it; Lemonn waits up to 3 min.', render: (go) => <BrokerLogin disclosure onBack={() => go(a(111))} /> }),
+  screen({ n: 154, section: 'fno', name: 'Upload income proof · no storage permission', group: 'manual-upload', stateOf: a(115), note: 'The file picker\'s own error when storage access is refused.', render: (go) => <ManualUpload state="noPermission" onBack={() => go(a(111))} onSubmit={() => go(a(121))} /> }),
+  screen({ n: 155, section: 'fno', name: 'Upload income proof · no file selected', group: 'manual-upload', stateOf: a(115), note: 'The picker was closed without choosing a file.', render: (go) => <ManualUpload state="noFile" onBack={() => go(a(111))} onSubmit={() => go(a(121))} /> }),
+  screen({ n: 156, section: 'review', name: 'Review details · no data', group: 'review', stateOf: a(140), note: 'Live "No data available": the journey data came back empty.', render: (go) => <ReviewDetails state="empty" onRefresh={() => go(a(140))} /> }),
 ]
 ```
 
@@ -2140,7 +2167,7 @@ import { Fetching } from './screens/identity/Fetching'
 import { Guard } from './screens/identity/Guard'
 import { OnboardingEmail } from './screens/identity/Onboarding'
 import { Pan } from './screens/identity/Pan'
-import { ProcessingKyc } from './screens/identity/Status'
+import { ContactSupportPage, ProcessingKyc } from './screens/identity/Status'
 import { VerifyingSheet } from './sheets/bank/BankSheets'
 
 /**
@@ -2194,15 +2221,17 @@ const hub = (go: Go, done: HubDone, next: string, back = false) => (
   <Guard go={go}>{(g) => <Hub done={done} back={back} onBack={g.onBack} sheet={g.sheet} onContinue={() => go(next)} />}</Guard>
 )
 
-const review = (go: Go) => inStage(3, <ReviewDetails onProceed={() => go(j(209))} />, 2)
+// Every page inside a step has the same top bar: back, "Step N of M", Help (29 Dec, the user). Back on a page opens the
+// exit sheet (Guard); back on a page with a sheet up closes the sheet (goes to the page alone).
+const review = (go: Go) => <Guard go={go}>{(g) => inStage(3, <ReviewDetails onBack={g.onBack} sheet={g.sheet} onProceed={() => go(j(209))} onDetailsWrong={() => go(j(250))} />, 2)}</Guard>
 
-const fnoOffer = (go: Go, sheet?: ReactNode, toast?: ReactNode) => inStage(4,
+const fnoOffer = (go: Go, sheet?: ReactNode, onBack?: () => void) => inStage(4,
   <StatusPage
+    onBack={onBack}
     icon={msCandlestickChart}
     tone="discover"
     title={t('journey.fno.title')}
     description={t('journey.fno.description')}
-    toast={toast}
     sheet={sheet}
     ctas={[
       { label: t('journey.fno.activate'), onClick: () => go(j(212)) },
@@ -2260,7 +2289,7 @@ export const journeyScreens: FlowScreen[] = [
   screen({
     n: 241, group: 'journey-nominee-add', over: j(240), name: 'Step 1 · Add nominee · skip sheet',
     note: 'Skip with no nominee: the live no-nominee declaration (account-98). Continue without nominee → the risk disclosure, then the skip OTP.',
-    render: (go) => inStage(1, <AddNominee sheet={<NoNomineeSheet onClose={() => go(j(240))} onAdd={() => go(j(240))} onContinue={() => go(j(247))} />} />, 3),
+    render: (go) => inStage(1, <AddNominee onBack={() => go(j(205))} sheet={<NoNomineeSheet onClose={() => go(j(240))} onAdd={() => go(j(240))} onContinue={() => go(j(247))} />} />, 3),
   }),
   screen({
     n: 242, name: 'Step 1 · Nominee listing',
@@ -2270,38 +2299,38 @@ export const journeyScreens: FlowScreen[] = [
   screen({
     n: 243, guide: 'details', stateOf: j(205), name: 'Step 1 · Confirm details · nominee added',
     note: 'Back on Confirm details with the nominee in its card (tap → the listing). F&O unticked → Enable F&O sheet here; then the risk disclosure, then step 2.',
-    render: (go) => inStage(1, confirm(go, { nominee: true }), 3),
+    render: (go) => <Guard go={go}>{(g) => inStage(1, confirm(go, { nominee: true, onBack: g.onBack, sheet: g.sheet }), 3)}</Guard>,
   }),
   screen({
     n: 244, over: j(205), name: 'Step 1 · Enable F&O sheet',
     note: 'No nominee and F&O unticked: Activate F&O or Do it later, then the no-nominee sheet (account-24).',
-    render: (go) => inStage(1, confirm(go, { sheet: <EnableFnoSheet onActivate={() => go(j(246))} onLater={() => go(j(246))} onClose={() => go(j(205))} /> }), 2),
+    render: (go) => inStage(1, confirm(go, { onBack: () => go(j(205)), sheet: <EnableFnoSheet onActivate={() => go(j(246))} onLater={() => go(j(246))} onClose={() => go(j(205))} /> }), 2),
   }),
   screen({
     n: 246, over: j(205), name: 'Step 1 · No nominee sheet',
     note: 'Confirm with no nominee: the user confirms they understand (account-25). Continue without nominee → risk disclosure.',
-    render: (go) => inStage(1, confirm(go, { sheet: <NoNomineeSheet onContinue={() => go(j(247))} onAdd={() => go(j(240))} onClose={() => go(j(205))} /> }), 3),
+    render: (go) => inStage(1, confirm(go, { onBack: () => go(j(205)), sheet: <NoNomineeSheet onContinue={() => go(j(247))} onAdd={() => go(j(240))} onClose={() => go(j(205))} /> }), 3),
   }),
   screen({
     n: 247, over: j(205), name: 'Step 1 · Risk disclosure sheet',
     note: 'F&O or Commodities ticked (account-26). With no nominee, I understand → step 2 (no OTP to skip the nominee, 29 Dec).',
-    render: (go) => inStage(1, confirm(go, { sheet: <RiskSheet onUnderstand={() => go(j(206))} onClose={() => go(j(205))} /> }), 3),
+    render: (go) => inStage(1, confirm(go, { onBack: () => go(j(205)), sheet: <RiskSheet onUnderstand={() => go(j(206))} onClose={() => go(j(205))} /> }), 3),
   }),
   // ARCHIVED (29 Dec, the user: "the user doesn't need to enter OTP for skipping nominee"): the skip-nominee OTP sheet
   // stays in code but nothing leads to it and the list hides it. It was the login's OTP sheet over Confirm details.
   screen({
     n: 245, hidden: true, over: j(205), group: 'journey-nominee-otp', name: 'Step 1 · Skip nominee OTP sheet',
     note: 'The login OTP sheet over Confirm details, with the dev code\'s "Verify skip nominee": the 6th digit verifies by itself; "000000" is the wrong code. A tap on the scrim goes back. Verified → step 2.',
-    render: (go) => inStage(1, confirm(go, { sheet: <SkipNomineeOtpSheet onVerified={() => go(j(206))} onClose={() => go(j(205))} /> }), 3),
+    render: (go) => inStage(1, confirm(go, { onBack: () => go(j(205)), sheet: <SkipNomineeOtpSheet onVerified={() => go(j(206))} onClose={() => go(j(205))} /> }), 3),
   }),
   screen({
     n: 249, hidden: true, over: j(205), group: 'journey-nominee-otp', stateOf: j(245), name: 'Step 1 · Skip nominee OTP sheet · wrong code',
-    render: (go) => inStage(1, confirm(go, { sheet: <SkipNomineeOtpSheet state="wrong" onVerified={() => go(j(206))} onClose={() => go(j(205))} /> }), 3),
+    render: (go) => inStage(1, confirm(go, { onBack: () => go(j(205)), sheet: <SkipNomineeOtpSheet state="wrong" onVerified={() => go(j(206))} onClose={() => go(j(205))} /> }), 3),
   }),
   screen({
     n: 248, hidden: true, over: j(205), group: 'journey-nominee-otp', stateOf: j(245), name: 'Step 1 · Skip nominee OTP sheet · verified',
     note: 'The check tile, then step 2 (bank).',
-    render: (go) => inStage(1, confirm(go, { sheet: <SkipNomineeOtpSheet state="verified" onVerified={() => go(j(206))} /> }), 3),
+    render: (go) => inStage(1, confirm(go, { onBack: () => go(j(205)), sheet: <SkipNomineeOtpSheet state="verified" onVerified={() => go(j(206))} /> }), 3),
   }),
   // ── Step 2 · Bank ──────────────────────────────────────────────────────────────────────────────────────────────────
   screen({
@@ -2312,7 +2341,7 @@ export const journeyScreens: FlowScreen[] = [
   screen({
     n: 207, stateOf: j(206), name: 'Step 2 · Verifying bank',
     note: 'The ₹1 / UPI check runs in a sheet over the bank page, still in step 2 (account-70). When it passes → step 3; the live Bank verified and "Redirecting" pages are gone.',
-    render: () => inStage(2, <AddBankDetails initial={{ mode: 'upi', upi: sampleUpi }} sheet={<VerifyingSheet upi next={j(208)} />} />, 2),
+    render: (go) => inStage(2, <AddBankDetails initial={{ mode: 'upi', upi: sampleUpi }} onBack={() => go(j(206))} sheet={<VerifyingSheet upi next={j(208)} />} />, 2),
   }),
   // ── Step 3 · Sign ──────────────────────────────────────────────────────────────────────────────────────────────────
   screen({
@@ -2323,7 +2352,12 @@ export const journeyScreens: FlowScreen[] = [
   screen({
     n: 209, guide: 'handoff', over: j(208), stateOf: j(208), name: 'Step 3 · Before Digio',
     note: 'One hand-off sheet before every third-party page: who it is, what happens there, how long, and that the user comes back here. Continue → Digio.',
-    render: (go) => inStage(3, <ReviewDetails agreed sheet={<HandoffSheet to="esign" onContinue={() => go(j(210))} onClose={() => go(j(208))} />} onProceed={() => go(j(209))} />, 3),
+    render: (go) => inStage(3, <ReviewDetails agreed onBack={() => go(j(208))} sheet={<HandoffSheet to="esign" onContinue={() => go(j(210))} onClose={() => go(j(208))} />} onProceed={() => go(j(209))} />, 3),
+  }),
+  screen({
+    n: 250, name: 'Step 3 · Details not right · contact support',
+    note: 'Something not right? on Review and sign (live Contact Support: review_details_disagreed → review_customer_support). Contact support emails us; back → Review.',
+    render: (go) => inStage(3, <ContactSupportPage onBack={() => go(j(208))} />, 2),
   }),
   screen({
     n: 210, guide: null, group: 'journey-esign', name: 'Digio · e-sign (third party)',
@@ -2345,12 +2379,12 @@ export const journeyScreens: FlowScreen[] = [
   screen({
     n: 211, guide: 'fno', name: 'Step 4 · F&O (optional)',
     note: 'The account is open for stocks; F&O is offered as the optional last step (no step-done toast since 29 Dec). Activate → hand-off → Onemoney; Skip for now → done.',
-    render: (go) => fnoOffer(go),
+    render: (go) => <Guard go={go}>{(g) => fnoOffer(go, g.sheet, g.onBack)}</Guard>,
   }),
   screen({
     n: 212, guide: 'fnoHandoff', over: j(211), stateOf: j(211), name: 'Step 4 · Before Onemoney',
     note: 'The hand-off sheet before the account aggregator. Continue → Onemoney.',
-    render: (go) => fnoOffer(go, <HandoffSheet to="fno" onContinue={() => go(j(213))} onClose={() => go(j(211))} />),
+    render: (go) => fnoOffer(go, <HandoffSheet to="fno" onContinue={() => go(j(213))} onClose={() => go(j(211))} />, () => go(j(211))),
   }),
   screen({
     n: 213, guide: null, name: 'Onemoney · bank statement (third party)',
@@ -2358,9 +2392,26 @@ export const journeyScreens: FlowScreen[] = [
     render: (go) => <AaSdk next={j(214)} onSkip={() => go(j(214))} onBack={() => go(j(211))} />,
   }),
   screen({
+    n: 254, stateOf: j(213), guide: null, name: 'Onemoney · page failed to load',
+    note: 'Live GenericErrorPage (account-150): retries by itself every 8 s for 40 s; Try again reloads, Skip goes on without F&O.',
+    render: (go) => <AaSdk error onRetry={() => go(j(213))} onSkip={() => go(j(214))} onBack={() => go(j(211))} />,
+  }),
+  screen({
     n: 214, guide: 'done', name: 'Done',
     note: 'Processing → Congrats (account-44), then the first deposit.',
     render: () => <ProcessingKyc stage="congrats" next={IDS.deposit} />,
+  }),
+  // Where Congrats goes next (live processing_kyc_page): deposit before trading (above), the F&O home, or the home with
+  // Start investing (a KRA user whose income proof failed). The autopay setup (subscription opted in) isn't in the prototype.
+  screen({
+    n: 251, stateOf: j(214), guide: 'done', name: 'Done · then the F&O home',
+    note: 'No deposit before trading: Congrats → the F&O home.',
+    render: () => <ProcessingKyc stage="congrats" next={IDS.fnoHome} />,
+  }),
+  screen({
+    n: 252, stateOf: j(214), guide: 'done', name: 'Done · then Start investing',
+    note: 'KRA user whose income-proof fetch failed (start_investing_required): Congrats → Start investing.',
+    render: () => <ProcessingKyc stage="congrats" next={IDS.home} />,
   }),
   // ── Coming back ────────────────────────────────────────────────────────────────────────────────────────────────────
   screen({
@@ -2377,7 +2428,7 @@ export const journeyScreens: FlowScreen[] = [
   screen({
     n: 230, guide: 'digilocker', over: j(204), name: 'Step 1 · Before DigiLocker',
     note: 'Not found in the KRA: the hand-off sheet over the fetch, still in step 1. Continue → DigiLocker on Digio.',
-    render: (go) => inStage(1, <><Fetching at={1} /><HandoffSheet to="digilocker" onContinue={() => go(j(231))} /></>),
+    render: (go) => inStage(1, <><Fetching at={1} onBack={() => go(j(201))} /><HandoffSheet to="digilocker" onContinue={() => go(j(231))} /></>),
   }),
   screen({
     n: 231, guide: null, name: 'DigiLocker · Aadhaar and selfie (third party)',
@@ -2439,6 +2490,7 @@ export const IDS = {
 import type { Flow, FlowScreen } from '../types'
 import { KycFieldStyle } from '../../shared/ui/FieldStyle'
 import { PushContentPages } from '../../shared/ui/Screen'
+import { JOURNEY_NEED_HELP_OPTION, JOURNEY_STUCK_OPTION } from './journey/Guide'
 import { JourneyLayout } from './journey/Layout'
 import { bankScreens } from './flow.bank'
 import { identityScreens } from './flow.identity'
@@ -2463,6 +2515,8 @@ const withKycSettings = (s: FlowScreen): FlowScreen => ({
 const screens = [...journeyScreens, ...identityScreens, ...bankScreens].map(withKycSettings)
 const SCREEN_IDS = screens.map((s) => s.id)
 /** The older KYC flow (L3 fields too): the Input field switch floats there as well. */
+// Journey pages the guide floats on (not the third-party ones).
+const GUIDE_SCREEN_IDS = journeyScreens.map((s) => s.id).filter((id) => !journeyUnframed.includes(id))
 const KYC_SCREEN_IDS = Array.from({ length: 21 }, (_, i) => `kyc-${String(i + 1).padStart(2, '0')}`)
 export const account: Flow = {
   id: 'account',
@@ -2488,6 +2542,15 @@ export const account: Flow = {
     // Input field V2 (29 Dec, the user: Swiggy Instamart's field): the label inside the box, floating onto its border.
     // One setting for every KYC flow on L3 fields (this one and KYC); read by shared/ui/FieldStyle.
     { id: 'fieldStyle', group: 'KYC', label: 'Input field', values: [{ value: 'stacked', label: 'V1 · Label above' }, { value: 'floating', label: 'V2 · Floating label' }], default: 'floating', floatOn: [...SCREEN_IDS, ...KYC_SCREEN_IDS] },
+    // Need help A/B (29 Dec, the user): after 10 s with no tap or typing on a page, V1 shows "Stuck somewhere?" and the user
+    // taps Get help for the call; V2 has him notice ("Looks like you're stuck… I'm asking someone from our team to call
+    // you") and the call goes out by itself unless they say they're fine. The A/B keeps the one with the higher KYC success.
+    { id: JOURNEY_NEED_HELP_OPTION, group: 'KYC', label: 'Need help', values: [{ value: 'auto', label: 'V2 · He calls for help (auto)' }, { value: 'tap', label: 'V1 · User taps Get help' }], default: 'auto', floatOn: GUIDE_SCREEN_IDS },
+    // Need help (29 Dec, the user: "how to see the need help state"): pops the guide's "Stuck somewhere?" tip now, as if
+    // the user had been quiet on the page. Turns itself off when the tip is closed or Get help is tapped. Shows only
+    // with the influencer on (KYC · live app's "From the influencer", or the login's influencer link).
+    { id: JOURNEY_STUCK_OPTION, group: 'KYC', label: 'Stuck somewhere', picker: 'toggle', values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off', floatOn: GUIDE_SCREEN_IDS,
+      quickSwitch: { on: GUIDE_SCREEN_IDS, alongside: true, spot: { side: 'left', y: 0.5 }, values: [{ value: 'off', label: 'Stuck somewhere off', short: 'Stuck' }, { value: 'on', label: 'Stuck somewhere on', short: 'Stuck✓' }] } },
   ],
 }
 ```
@@ -2608,6 +2671,11 @@ export type GuideLine = (typeof LINES)[number]
  * and is quiet otherwise. Without the influencer the page is unchanged (Help stays in the top bar). Not on third-party
  * pages (Digio, DigiLocker, Onemoney): the app can't draw over them.
  */
+/** The journey's own "Stuck somewhere" switch (Account opening settings): pops the guide's need-help tip now. */
+export const JOURNEY_STUCK_OPTION = 'guideStuck'
+/** Need help A/B (Account opening settings): V1 'tap' = the user taps Get help; V2 'auto' = he asks the team to call. */
+export const JOURNEY_NEED_HELP_OPTION = 'needHelp'
+
 export function JourneyGuide({ line, children }: { line?: GuideLine; children: ReactNode }) {
   const on = useInfluencer()
   const picked = useFlowOption(GUIDE_FLOW, GUIDE_STYLE_OPTION, 'v1Float') as GuideStyle
@@ -2616,6 +2684,7 @@ export function JourneyGuide({ line, children }: { line?: GuideLine; children: R
   const stage = useRef<HTMLDivElement>(null)
   const bottom = useBottomEdge(stage, on)
   const lang = useVoiceLang()
+  const needHelp = useFlowOption('account', JOURNEY_NEED_HELP_OPTION, 'auto') === 'tap' ? 'tap' : 'auto'
   if (!on) return <>{children}</>
   return (
     <div ref={stage} className={styles.stage}>
@@ -2627,6 +2696,8 @@ export function JourneyGuide({ line, children }: { line?: GuideLine; children: R
         bottom={bottom}
         drag={drag}
         about={t('journey.guide.about')}
+        stuckOption={{ flow: 'account', option: JOURNEY_STUCK_OPTION }}
+        needHelp={needHelp}
       />
     </div>
   )
@@ -3408,6 +3479,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Actionbar } from '@l3/components/Actionbar'
 import { Button } from '@l3/components/Button'
 import { Card } from '@l3/components/Card'
+import { EmptyState } from '@l3/components/EmptyState'
 import { Icon } from '@l3/components/Icon'
 import { ListCell } from '@l3/components/ListCell'
 import { Loader } from '@l3/components/Loader'
@@ -3477,23 +3549,38 @@ export function AaLoading({ next, onBack }: { next?: string; onBack?: () => void
  * account-111 · AA SDK hand-off (live trigger_aa_sdk): CAMSfinserv / OneMoney's own pages in a webview (external, not built
  * by Lemonn). Back or Skip opens the exit sheet with Manual upload. Finishing there goes on to the next task.
  */
-export function AaSdk({ next, sheet, onSkip, onBack }: { next?: string; sheet?: ReactNode; onSkip?: () => void; onBack?: () => void }) {
+export function AaSdk({ next, sheet, toast, error, onSkip, onBack, onRetry }: {
+  next?: string
+  sheet?: ReactNode
+  /** e.g. the broker run came back with "Login timed out" (live broker_run_controller). */
+  toast?: ReactNode
+  /** The page couldn't load (live GenericErrorPage: retries by itself every 8 s for 40 s, and Try again). */
+  error?: boolean
+  onSkip?: () => void
+  onBack?: () => void
+  onRetry?: () => void
+}) {
   const { interactive, go } = usePreview()
   useEffect(() => {
-    if (!interactive || !next || sheet) return
+    if (!interactive || !next || sheet || error || toast) return
     const id = window.setTimeout(() => go(next), 3200)
     return () => window.clearTimeout(id)
-  }, [interactive, next, sheet, go])
+  }, [interactive, next, sheet, error, toast, go])
   return (
     <Screen
       top={<Actionbar title={t('bk.fno.bar')} onBack={onBack} actions={<Button size="sm" variant="tertiary" onClick={onSkip}>{t('bk.fno.skip')}</Button>} />}
       sheet={sheet}
+      toast={toast}
     >
       <Stack justify="center" className={accountStyles.fill}>
+        {error ? (
+          <EmptyState title={t('bk.sdk.errorTitle')} description={t('bk.sdk.errorDescription')} action={<Button size="sm" onClick={onRetry}>{t('common.tryAgain')}</Button>} />
+        ) : (
         <Section paddingBlock="24" paddingInline="16" gap="24">
           <Intro align="center" art={<Loader size="lg" label={null} />} title={t('bk.sdk.title')} description={t('bk.sdk.description')} />
           <External provider={t('bk.sdk.provider')} steps={[t('bk.sdk.step1'), t('bk.sdk.step2'), t('bk.sdk.step3')]} />
         </Section>
+        )}
       </Stack>
     </Screen>
   )
@@ -3518,7 +3605,8 @@ export function AaRetry({ retry, onPrimary, onLater }: { retry: boolean; onPrima
   )
 }
 
-export type UploadState = 'empty' | 'uploading' | 'uploaded' | 'password' | 'tooLarge' | 'serverError'
+/** `noPermission` / `noFile`: the file picker's own errors (live shared/utils/file_upload_utils). */
+export type UploadState = 'empty' | 'uploading' | 'uploaded' | 'password' | 'tooLarge' | 'serverError' | 'noPermission' | 'noFile'
 
 type UploadProps = {
   state?: UploadState
@@ -3546,13 +3634,17 @@ export function ManualUpload({ state = 'empty', skip, onBack, onSubmit, onSkip }
     window.setTimeout(() => setS('uploaded'), 1200)
   }
   const passwordMissing = protectedFile && password === ''
+  const pickerError = s === 'tooLarge' ? t('bk.upload.tooLarge', { mb: MAX_FILE_MB })
+    : s === 'noPermission' ? t('bk.upload.noPermission')
+    : s === 'noFile' ? t('bk.upload.noFile')
+    : undefined
   const ready = filled && !passwordMissing
   const cardTone = filled ? styles.dropFilled : ''
   return (
     <KycPage
       title={t('bk.fno.bar')}
       onBack={onBack}
-      toast={s === 'tooLarge' ? <Toast kind="error" text={t('bk.upload.tooLarge', { mb: MAX_FILE_MB })} /> : undefined}
+      toast={pickerError ? <Toast kind="error" text={pickerError} /> : undefined}
       ctas={[{ label: t('common.submit'), disabled: !ready, onClick: onSubmit }, ...(skip ? [{ label: t('bk.fno.skip'), variant: 'secondary' as const, onClick: onSkip }] : [])]}
     >
       <Intro title={t('bk.upload.title')} description={t('bk.upload.description')} />
@@ -3602,16 +3694,23 @@ export function UploadSuccess({ onNext }: { onNext?: () => void }) {
  * account-125 / 126 · Broker login (live kycBrokerLogin): the broker's own login page in a full-screen webview (external;
  * Lemonn never draws over the login). While Lemonn drives the broker's report pages, a sheet says "Fetching your income proof".
  */
-export function BrokerLogin({ brokerId = 'groww', sheet, onBack, next }: { brokerId?: string; sheet?: ReactNode; onBack?: () => void; next?: string }) {
+export function BrokerLogin({ brokerId = 'groww', sheet, disclosure, onBack, next }: {
+  brokerId?: string
+  sheet?: ReactNode
+  /** The broker shows its own risk disclosure that Lemonn couldn't close: a toast asks the user to tap it. */
+  disclosure?: boolean
+  onBack?: () => void
+  next?: string
+}) {
   const broker = brokers.find((b) => b.id === brokerId) ?? brokers[0]
   const { interactive, go } = usePreview()
   useEffect(() => {
-    if (!interactive || !next) return
+    if (!interactive || !next || disclosure) return
     const id = window.setTimeout(() => go(next), 3000)
     return () => window.clearTimeout(id)
-  }, [interactive, next, go])
+  }, [interactive, next, disclosure, go])
   return (
-    <Screen top={<Actionbar title={broker.name} onBack={onBack} />} sheet={sheet}>
+    <Screen top={<Actionbar title={broker.name} onBack={onBack} />} sheet={sheet} toast={disclosure ? <Toast kind="slow" text={t('bk.broker.disclosure', { broker: broker.name })} /> : undefined}>
       <Section paddingBlock="24" paddingInline="16" gap="24">
         <External provider={t('bk.broker.loginProvider', { broker: broker.name })} steps={[t('bk.broker.step1', { broker: broker.name }), t('bk.broker.step2'), t('bk.broker.step3')]} />
       </Section>
@@ -4027,13 +4126,17 @@ import { Button } from '@l3/components/Button'
 import { Card } from '@l3/components/Card'
 import { Checkbox } from '@l3/components/Checkbox'
 import { EmptyState } from '@l3/components/EmptyState'
+import { Inset } from '@l3/components/Inset'
+import { Icon } from '@l3/components/Icon'
 import { KeyValueList, KeyValueRow } from '@l3/components/KeyValueList'
+import { ListCell } from '@l3/components/ListCell'
 import { Loader } from '@l3/components/Loader'
 import { Section } from '@l3/components/Section'
 import { SectionHeader } from '@l3/components/SectionHeader'
 import { Stack } from '@l3/components/Stack'
 import { Tooltip } from '@l3/components/Tooltip'
 import { Actionbar } from '@l3/components/Actionbar'
+import { msChevronRight } from '@l3/icons/material'
 import { Intro } from '../../../../shared/ui/Intro'
 import { Screen } from '../../../../shared/ui/Screen'
 import { emailSupport } from '../../../../shared/support'
@@ -4046,7 +4149,9 @@ import styles from './Bank.module.css'
 
 type Props = {
   /** ready: all cards open; loading: spinner; error: the generic error page with Refresh; failed: the submit toast. */
-  state?: 'ready' | 'loading' | 'error' | 'failed'
+  state?: 'ready' | 'loading' | 'error' | 'empty' | 'failed'
+  /** "Something not right?": live Contact Support on this page (review_details_disagreed → the contact support page). */
+  onDetailsWrong?: () => void
   /** Board: start with the agree tick on. */
   agreed?: boolean
   onBack?: () => void
@@ -4090,7 +4195,7 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
  * nominee, trading segments, declarations — then "I hereby agree that all information shared above is correct".
  * Contact support (says the details are wrong) / Proceed to e-sign (needs the tick). Loading, error and submit-failed states.
  */
-export function ReviewDetails({ state = 'ready', agreed = false, onBack, onProceed, onRefresh, sheet }: Props) {
+export function ReviewDetails({ state = 'ready', agreed = false, onBack, onProceed, onRefresh, onDetailsWrong, sheet }: Props) {
   const [agree, setAgree] = useState(agreed)
   // 29 Dec (the user: the agree tick sat below the fold, so people never saw it): while the tick is off screen the dock
   // has Next, which scrolls down to it.
@@ -4130,13 +4235,15 @@ export function ReviewDetails({ state = 'ready', agreed = false, onBack, onProce
     io.observe(el)
     return () => io.disconnect()
   }, [state])
-  if (state === 'loading' || state === 'error') {
+  if (state === 'loading' || state === 'error' || state === 'empty') {
     return (
       <Screen top={<Actionbar title={t('bk.review.title')} onBack={onBack} />}>
         <Stack justify="center" align="center" className={styles.fillBody}>
           {state === 'loading'
             ? <Loader size="lg" label={t('bk.review.loading')} />
-            : <EmptyState title={t('bk.review.errorTitle')} description={t('bk.review.errorDescription')} action={<Button size="sm" onClick={onRefresh}>{t('bk.review.refresh')}</Button>} />}
+            : state === 'empty'
+              ? <EmptyState title={t('bk.review.emptyTitle')} description={t('bk.review.emptyDescription')} action={<Button size="sm" onClick={onRefresh}>{t('bk.review.refresh')}</Button>} />
+              : <EmptyState title={t('bk.review.errorTitle')} description={t('bk.review.errorDescription')} action={<Button size="sm" onClick={onRefresh}>{t('bk.review.refresh')}</Button>} />}
         </Stack>
       </Screen>
     )
@@ -4186,16 +4293,25 @@ export function ReviewDetails({ state = 'ready', agreed = false, onBack, onProce
         <Block title={t('bk.review.declarations')}>
           {r.declarations.map((d) => <KeyValueRow key={d.id} label={t(`bk.review.decl.${d.id}`)} value={d.value} />)}
         </Block>
+        {/* Live: Contact Support on this page tells the backend the details are wrong (review_details_disagreed) and opens
+            the contact support page. Here a row just above the agree tick (29 Dec, dev-code gap). */}
+        {onDetailsWrong && (
+          <ListCell variant="card" as="button" label={t('bk.review.wrong')} description={t('bk.review.wrongSub')} iconRight={<Icon icon={msChevronRight} />} onClick={onDetailsWrong} />
+        )}
         {/* The whole line shows (a list cell cut it short): tick on the left, the text wrapping beside it. */}
         <div ref={agreeRef}>
-          <Card key={asked} className={asked ? acct.shake : undefined}>
+          {/* The whole card is the tap target (29 Dec, the user): the label fills it (padding on the label, not the card),
+              so a tap anywhere on it ticks the box. Not an L3 clickable Card: that is a button and can't hold a checkbox. */}
+          <Card key={asked} padding="none" className={asked ? acct.shake : undefined}>
             <label className={acct.checkRow}>
-              <Stack direction="horizontal" gap="12" align="center">
-                <Tooltip tone="discover" placement="top" open={askShown && !agree} onOpenChange={(v) => { if (!v) setAskShown(false) }} content={t('bk.review.consent')}>
-                  <Checkbox checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-                </Tooltip>
-                <span className={acct.body}>{t('bk.review.agree')}</span>
-              </Stack>
+              <Inset padding="12">
+                <Stack direction="horizontal" gap="12" align="center">
+                  <Tooltip tone="discover" placement="top" open={askShown && !agree} onOpenChange={(v) => { if (!v) setAskShown(false) }} content={t('bk.review.consent')}>
+                    <Checkbox checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+                  </Tooltip>
+                  <span className={acct.body}>{t('bk.review.agree')}</span>
+                </Stack>
+              </Inset>
             </label>
           </Card>
         </div>
@@ -5835,6 +5951,7 @@ import { useAutoAdvance } from '../../../../shared/prototype'
 import { emailSupport } from '../../../../shared/support'
 import { Intro } from '../../../../shared/ui/Intro'
 import { Screen } from '../../../../shared/ui/Screen'
+import { KycPage } from '../../components/KycPage'
 import { StatusPage } from '../../components/StatusPage'
 import { t } from '../../copy'
 import acct from '../../components/Account.module.css'
@@ -5982,13 +6099,11 @@ export function ErrorScreen({ server }: { server?: boolean }) {
 
 /** account-54 · Contact support (live ContactSupportKyc, task review_customer_support): a title bar and two lines, no buttons. */
 export function ContactSupportPage({ onBack }: { onBack?: () => void }) {
+  // A KycPage, so inside the KYC journey it has the step bar like every step page; Contact support = email (app rule).
   return (
-    <Screen top={<Actionbar title={t('id.header.contactSupport')} onBack={onBack} />}>
-      <Section paddingBlock="24" paddingInline="16" gap="08">
-        <p className={acct.body}>{t('id.support.text')}</p>
-        <p className={acct.body}>{t('id.support.partner')}</p>
-      </Section>
-    </Screen>
+    <KycPage title={t('id.header.contactSupport')} onBack={onBack} ctas={[{ label: t('id.support.cta'), onClick: () => emailSupport(t('id.header.contactSupport')) }]}>
+      <Intro title={t('id.support.text')} description={t('id.support.partner')} />
+    </KycPage>
   )
 }
 
@@ -7577,6 +7692,12 @@ export const MTF_FUNDED = 1_24_500
 /* Version 2 the same (21 Dec): the box fades where it stands, then the header tab comes in. */
 .mainWrap[data-leaving][data-style='v2Box'] { transform-origin: 100% 50%; animation: v1Out var(--app-guide-move) var(--app-ease-ios) forwards; }
 @keyframes v1Out { to { opacity: 0; transform: scale(0.85); filter: blur(4px); } }
+/* Minimise to the wall (29 Dec, the user): Version 1 · 2 slide straight to the nearest side wall at their own height,
+   shrinking into the tab (which then slides out of that wall at the same spot); coming back, the same path reversed. */
+.mainWrap[data-leaving][data-wall] { transform-origin: var(--fly-ox) 50%; animation: toWall var(--app-guide-move) var(--app-ease-ios) forwards; }
+.mainWrap[data-enter][data-wall]:not([data-leaving]) { transform-origin: var(--fly-ox) 50%; animation-name: fromWall; }
+@keyframes toWall { 70% { opacity: 1; } to { opacity: 0; transform: translate(var(--fly-x), var(--fly-y)) scale(0.45); } }
+@keyframes fromWall { from { opacity: 0; transform: translate(var(--fly-x), var(--fly-y)) scale(0.45); } 30% { opacity: 1; } }
 /* The header item springs in once it's in place. */
 .headSpring { animation: headSpring var(--app-guide-move) var(--app-ease-ios-spring) both; }
 @keyframes headSpring { from { opacity: 0; transform: scale(0.4); } }
@@ -7948,10 +8069,14 @@ export const MTF_FUNDED = 1_24_500
 }
 /* The tab slides in from the screen's edge; Version 3's Help bumps as he lands in it. */
 .headSlide { animation: headSlide var(--app-guide-move) var(--app-ease-ios) both; }
+.wallIn { animation: wallIn var(--app-guide-move) var(--app-ease-ios) both; }
+.wallIn[data-side='left'] { animation-name: wallInLeft; }
+@keyframes wallIn { from { opacity: 0; transform: translateX(100%); } }
+@keyframes wallInLeft { from { opacity: 0; transform: translateX(-100%); } }
 @keyframes headSlide { from { opacity: 0; transform: translateX(100%); } }
 .headPulse { animation: headPulse var(--app-guide-move) var(--app-ease-ios-spring); }
 @keyframes headPulse { 40% { transform: scale(1.12); } }
-@media (prefers-reduced-motion: reduce) { .headSlide, .headPulse { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .headSlide, .headPulse, .wallIn { animation: none; } }
 
 /* The main sheets (Figma 4529:12440, 4529:13075): L3 header as is; content 8 top, 16 sides, 16 (help) or 4 (language)
    bottom; L3 list cells, 12 above and below, a border/light line under each but the last; 32 icons in content/primary. */
@@ -8236,6 +8361,13 @@ export const isPlus = (s: GuideStyle): s is PlusStyle => (PLUS_STYLES as readonl
 type Place = 'out' | 'tucked' | 'closed'
 /** After his line ends: how long he stays out before folding to the edge. */
 const AUTO_FOLD_MS = 1500
+/** Stuck (29 Dec, the user): no tap or typing on a page for this long (while he isn't talking) → the need-help tip. */
+const IDLE_MS = 10000
+/** Need help · V2 (auto): how long "I'm asking someone to call you" shows before the call goes out (time to say "I'm fine"). */
+const CONNECT_MS = 4000
+/** The minimised tab's height (28 face, 4 round it, its stroke) and its face's centre from the screen's edge. */
+const TAB_H = 38
+const TAB_FACE_IN = 22
 /** The line he last folded himself after (null: he's out, or the user closed him — then he stays closed). */
 let autoFoldedFor: string | null = null
 let state = { place: 'out' as Place, paused: false, muted: false, open: false, lang: null as Lang | null }
@@ -8306,6 +8438,14 @@ type Props = {
   drag: { at: { x: number; y: number }; dragging: boolean; reset: () => void; moved: () => boolean; handlers: { onPointerUp: (e: PointerEvent<HTMLDivElement>) => void } & Record<string, unknown> }
   /** His "Stuck somewhere?" line (the flow's own copy), spoken when the tip pops. */
   stuckSay?: ReactNode
+  /** Which prototype switch pops "Stuck somewhere?" now (default KYC · live app's). A flow with its own switch passes it. */
+  stuckOption?: { flow: string; option: string }
+  /**
+   * Need help, A/B (29 Dec, the user): 'tap' = V1, the "Stuck somewhere?" tip with Get help (the user asks for the call);
+   * 'auto' = V2, he notices and says he's asking someone from the team to call, and the call goes out by itself (with
+   * "I'm fine" to stop it). Either way after IDLE_MS without a tap or typing.
+   */
+  needHelp?: 'tap' | 'auto'
   /** What he helps with, under his name on the strip (default: the KYC's "He can help you to complete KYC"). */
   about?: string
   /**
@@ -8327,7 +8467,7 @@ function closedSpot(page: HTMLElement, height: number, k: number): { right: numb
   return above ? { right: page.getBoundingClientRect().right, y: above.bottom + 16 * k + height / 2 } : null
 }
 
-export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, drag, stuckSay, about, onDismiss }: Props) {
+export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, drag, stuckSay, stuckOption = { flow: GUIDE_FLOW, option: GUIDE_STUCK_OPTION }, needHelp = 'tap', about, onDismiss }: Props) {
   const s = useGuideState()
   // Ring + name: the pause / play veil shows on a tap (see tapRing below). Up here: hooks before any early return.
   const [veil, setVeil] = useState(false)
@@ -8351,38 +8491,43 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   // the "Stuck somewhere" switch on (he pops back out, folded, first); ✕ or Get help ends it (and turns the switch off).
   const [hint, setHint] = useState(false)
   const [hintDone, setHintDone] = useState(false)
-  const stuck = useFlowOption(GUIDE_FLOW, GUIDE_STUCK_OPTION, 'off') === 'on'
+  const stuck = useFlowOption(stuckOption.flow, stuckOption.option, 'off') === 'on'
   useEffect(() => {
     if (!main || ghost || !stuck) return
     if (s.place !== 'out' || s.open) { holdVoice(false); set({ place: 'out', open: false, paused: false }); return }
     setHint(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [main, ghost, stuck, s.place, s.open])
-  const endHint = () => { setHint(false); setHintDone(true); setCallAt(null); if (stuck) setFlowOption(GUIDE_FLOW, GUIDE_STUCK_OPTION, 'off', 'off') }
+  const endHint = () => { setHint(false); setHintDone(true); setCallAt(null); setConnectAt(null); if (stuck) setFlowOption(stuckOption.flow, stuckOption.option, 'off', 'off') }
   // Get help (28 Dec, the user): the AI calling assistant rings the user at once, so the tip turns into "Ria is calling
   // you". If the call didn't come, "Call me now" asks again — held for the first 5 s (the auto call goes out then).
   const [callAt, setCallAt] = useState<number | null>(null)
+  // Need help · V2 (auto): when he said he's asking someone to call (the call goes out CONNECT_MS later).
+  const [connectAt, setConnectAt] = useState<number | null>(null)
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
-    if (callAt === null) return
+    if (callAt === null && connectAt === null) return
     const id = window.setInterval(() => setNow(Date.now()), 250)
     return () => window.clearInterval(id)
-  }, [callAt])
+  }, [callAt, connectAt])
   const callWait = callAt === null ? 0 : Math.max(0, Math.ceil((callAt + aiCaller.retryAfterMs - now) / 1000))
-  const startCall = () => { const at = Date.now(); setCallAt(at); setNow(at) }
+  const startCall = () => { const at = Date.now(); setConnectAt(null); setCallAt(at); setNow(at) }
+  const connectWait = connectAt === null ? 0 : Math.max(1, Math.ceil((connectAt + CONNECT_MS - now) / 1000))
+  // V2 (auto): the tip opens on "I'm asking someone to call you"; unless the user says they're fine, the call goes out.
   useEffect(() => {
-    if (stuck) return
-    setHint(false)
-    if (!V1_STYLES.includes(style) || ghost || talking || hintDone || s.place !== 'out' || s.open) { setHint(false); return }
-    const id = window.setTimeout(() => setHint(true), 8000)
+    if (!hint || needHelp !== 'auto' || callAt !== null) return
+    const at = Date.now()
+    setConnectAt(at); setNow(at)
+    const id = window.setTimeout(startCall, CONNECT_MS)
     return () => window.clearTimeout(id)
-  }, [style, ghost, talking, hintDone, s.place, s.open, stuck])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hint, needHelp, callAt])
   // Version 1: the language sheet. Picked but not yet confirmed (Continue).
   const voice = useFlowOption(GUIDE_FLOW, VOICE_OPTION, 'en')
   const transcript = useFlowOption(GUIDE_FLOW, GUIDE_TRANSCRIPT_OPTION, 'hide') === 'show'
   // Drag to close: Version 1.1 always; the other floating versions when the prototype switch is on (28 Dec, the user).
   // Version 4 lies on the dock and doesn't drag.
-  const dragCloseOn = useFlowOption(GUIDE_FLOW, GUIDE_DRAG_CLOSE_OPTION, 'off') === 'on'
+  const dragCloseOn = useFlowOption(GUIDE_FLOW, GUIDE_DRAG_CLOSE_OPTION, 'on') === 'on' // on by default (29 Dec, the user)
   const dragClose = style === 'v1Drag' || (dragCloseOn && MAIN_STYLES.includes(style) && style !== 'v4Dock')
   const lang: Lang = s.lang ?? (voice === 'hi' ? 'hi' : 'en')
   const [langOpen, setLangOpen] = useState(false)
@@ -8464,7 +8609,46 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
       window.setTimeout(() => setLanded(false), 1800)
     }, 460) // --app-guide-move
   }
+  // Minimise (29 Dec, the user: "it randomly disappears and goes to the top"): Version 1 · 2 slide straight to the
+  // nearest side wall at his own height, shrinking into the tab, and the tab waits right there. `auto` = he folded
+  // himself after his line (the next line brings him back); otherwise the user closed him (he stays closed).
+  const wallOrigin = useRef(0)
+  const homeAt = useRef<{ x: number; y: number } | null>(null)
+  const ringDrop = useRef<{ x: number; y: number } | null>(null)
+  const toWall = (auto: boolean) => {
+    const face = dockRef.current?.querySelector('[data-guide-target]')
+    const wrap = dockRef.current?.querySelector('[data-main]')
+    const page = dockRef.current?.offsetParent as HTMLElement | null
+    const done = () => {
+      setFly(null); setWall(false)
+      if (auto) { autoFoldedFor = lineKey; set({ place: 'closed', open: false }) } else { closeGuide(); set({ open: false }) }
+    }
+    if (!face || !wrap || !page) { done(); return }
+    const pr = page.getBoundingClientRect()
+    const k = pr.width / (page.offsetWidth || 1) || 1
+    const fr = face.getBoundingClientRect()
+    const cx = fr.left + fr.width / 2, cy = fr.top + fr.height / 2
+    const side: 'left' | 'right' = cx < pr.left + pr.width / 2 ? 'left' : 'right'
+    const tx = side === 'right' ? pr.right - TAB_FACE_IN * k : pr.left + TAB_FACE_IN * k
+    // The tab: at his height, clear of the header and of the dock / sheet under him.
+    const header = page.querySelector('header')?.getBoundingClientRect()
+    const minY = header ? (header.bottom - pr.top) / k + 8 : 8
+    const maxY = page.offsetHeight - bottom - TAB_H
+    const y = Math.max(minY, Math.min(maxY, (cy - pr.top) / k - TAB_H / 2))
+    tabSpot = { y, side }
+    setTab(tabSpot)
+    homeAt.current = { x: (cx - pr.left) / k, y: (cy - pr.top) / k }
+    wallOrigin.current = (cx - wrap.getBoundingClientRect().left) / k
+    const v = { x: (tx - cx) / k, y: (pr.top + (y + TAB_H / 2) * k - cy) / k }
+    lastFly.current = v
+    setWall(true)
+    setFly(v)
+    setHint(false)
+    window.setTimeout(done, 460) // --app-guide-move
+  }
+  const [wall, setWall] = useState(false)
   const flyToHeader = () => {
+    if (!onDismiss && !HELP_STYLES.includes(style)) { toWall(false); return }
     const wrap = dockRef.current?.querySelector('[data-main]')
     const page = dockRef.current?.offsetParent as HTMLElement | null
     const k = page ? page.getBoundingClientRect().width / (page.offsetWidth || 1) || 1 : 1
@@ -8489,6 +8673,18 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   // Back from the header: he grows out of it along the same line, as the floating video, playing.
   const bringBackMain = () => {
     autoFoldedFor = null
+    // From the tab, where it is now (it may have been dragged): the vector from his own spot to the tab.
+    const tabEl = helpBtn.current
+    const page = tabEl?.offsetParent as HTMLElement | null
+    if (tabEl && page && homeAt.current && !HELP_STYLES.includes(style)) {
+      const pr = page.getBoundingClientRect(), k = pr.width / (page.offsetWidth || 1) || 1
+      const r = tabEl.getBoundingClientRect()
+      const home = ringDrop.current ? { x: homeAt.current.x - ringDrop.current.x, y: homeAt.current.y - ringDrop.current.y } : homeAt.current
+      const tcx = (tab.side === 'right' ? r.right - TAB_FACE_IN * k : r.left + TAB_FACE_IN * k)
+      lastFly.current = { x: (tcx - pr.left) / k - home.x, y: (r.top + r.height / 2 - pr.top) / k - home.y }
+      ringDrop.current = null
+      setWall(true)
+    }
     setEnterFrom(lastFly.current)
     holdVoice(false)
     set({ place: 'out', paused: false, open: false })
@@ -8509,7 +8705,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   // his voice) keeps him closed.
   useEffect(() => {
     if (!main || ghost || !lineEnded || s.place !== 'out' || s.open || hint) return
-    const id = window.setTimeout(() => { autoFoldedFor = lineKey; set({ place: 'closed' }) }, AUTO_FOLD_MS)
+    const id = window.setTimeout(() => { if (HELP_STYLES.includes(style)) { autoFoldedFor = lineKey; set({ place: 'closed' }) } else toWall(true) }, AUTO_FOLD_MS)
     return () => window.clearTimeout(id)
   }, [main, ghost, lineEnded, s.place, s.open, hint, lineKey])
   // Folded, he isn't drawn and his line doesn't play, so a new line (the next step) is what brings him out.
@@ -8519,6 +8715,22 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     bringBackMain()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [main, ghost, s.place, lineKey])
+  // Stuck (29 Dec, the user): no tap or typing for IDLE_MS on a page while he isn't talking → he comes out (from his tab
+  // if he's folded or was closed: help beats the close) with the need-help tip. Once a page; any input restarts the wait.
+  useEffect(() => {
+    if (!main || ghost || stuck || hint || hintDone || voiceOn || s.open || style === 'v4Dock') return
+    let id = 0
+    const fire = () => {
+      if (s.place !== 'out') bringBackMain()
+      setHint(true)
+    }
+    const wait = () => { window.clearTimeout(id); id = window.setTimeout(fire, IDLE_MS) }
+    wait()
+    const events = ['pointerdown', 'keydown', 'input'] as const
+    events.forEach((e) => document.addEventListener(e, wait, true))
+    return () => { window.clearTimeout(id); events.forEach((e) => document.removeEventListener(e, wait, true)) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [main, ghost, stuck, hint, hintDone, voiceOn, s.open, s.place, style])
   const expandV1 = () => { if (drag.moved()) return; setHintDone(true); holdVoice(true); set({ open: true, paused: true }) }
   const collapseV1 = () => { if (drag.moved()) return; holdVoice(false); set({ open: false, paused: false }) }
   useEffect(() => {
@@ -8730,7 +8942,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
           // Version 1 · 2 (Figma 4529:12670, 4527:10997): a tab on the header's right edge, rounded on the left only, a
           // border/light hairline, his 28 face with a verified tick. V1: surface/primary → brand light, medium elevation;
           // V2: white, "Help", high elevation. A tap brings him straight back as the floating video.
-          <span ref={helpBtn} className={[styles.helpBtn, styles.helpBtnEdge, helpTop !== null && tab.y === null && styles.headSlide].filter(Boolean).join(' ')} data-side={tab.side} style={{ top: tab.y ?? helpTop ?? undefined, visibility: helpTop === null && tab.y === null ? 'hidden' : undefined }}>
+          <span ref={helpBtn} className={[styles.helpBtn, styles.helpBtnEdge, helpTop !== null && tab.y === null && styles.headSlide, tab.y !== null && styles.wallIn].filter(Boolean).join(' ')} data-side={tab.side} style={{ top: tab.y ?? helpTop ?? undefined, visibility: helpTop === null && tab.y === null ? 'hidden' : undefined }}>
             <button type="button" className={styles.headTab} data-style={style} aria-label={t('v2.plus.show', { name })}
               onPointerDown={onTabDown} onPointerMove={onTabMove} onPointerUp={onTabUp} onPointerCancel={onTabUp}
               onClick={() => { if (tabDragged.current) { tabDragged.current = false; return } bringBackMain() }}>
@@ -8857,6 +9069,22 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
         <button type="button" className={styles.hintCta} disabled={callWait > 0} onClick={startCall}>{t('v2.main.callAgain')}</button>
       </div>
     </div>
+  ) : needHelp === 'auto' ? (
+    // V2 (auto): like someone sitting beside you who noticed — he says it, in his words, and is already getting help;
+    // the user only has to say if they're fine.
+    <div className={styles.hint} data-style={style} data-calling="" role="status" data-no-drag="">
+      <div className={styles.callHead}>
+        <span className={styles.callIcon} aria-hidden><Icon icon={msSupportAgent} size={16} /></span>
+        <div className={styles.callText}>
+          <p className={styles.hintTitle}>{t('v2.main.autoTitle')}</p>
+          <p className={styles.callBody}>{t('v2.main.autoBody')}</p>
+        </div>
+      </div>
+      <div className={styles.callRow}>
+        <span className={styles.callNote} aria-live="polite">{t('v2.main.autoConnecting', { seconds: connectWait })}</span>
+        <button type="button" className={styles.hintCta} onClick={endHint}>{t('v2.main.autoFine')}</button>
+      </div>
+    </div>
   ) : (
     <div className={styles.hint} data-style={style} role="status" data-no-drag="">
       <div className={styles.hintHead}>
@@ -8959,6 +9187,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
       // as the × does (28 Dec, the user: "user should be able to see where it went"). His drag offset is cleared once
       // he has landed, so he comes back at his own spot.
       setNear(false); setHint(false)
+      ringDrop.current = { ...drag.at }
       leave()
       window.setTimeout(() => drag.reset(), 940) // after the fold (V1 open) and the flight
       return
@@ -9066,15 +9295,15 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
         <div className={styles.mainCol} data-style={style}>
           {/* His line, and any buttons he offers (Get help · I'm fine), only with Transcript on (21 Dec, the user: they
               shouldn't come up at the start — the "Stuck somewhere?" tip offers help instead). Read out either way. */}
-          {(talking || ghost) && transcript && (
+          {(talking || ghost) && transcript && !hint && (
             <div className={styles.bubble} role="status">
               <p className={styles.line}>{say}</p>
               {actions && <div className={styles.actions} data-no-drag="">{actions}</div>}
             </div>
           )}
-          {(talking || ghost) && !transcript && <span className={styles.srOnly} role="status">{say}</span>}
-          <div data-main="" className={styles.mainWrap} data-style={style} data-leaving={fly ? '' : undefined} data-enter={enterFrom ? '' : undefined}
-            style={{ '--fly-x': `${(fly ?? enterFrom)?.x ?? 0}px`, '--fly-y': `${(fly ?? enterFrom)?.y ?? 0}px` } as CSSProperties}>
+          {(talking || ghost) && !transcript && !hint && <span className={styles.srOnly} role="status">{say}</span>}
+          <div data-main="" className={styles.mainWrap} data-style={style} data-leaving={fly ? '' : undefined} data-enter={enterFrom ? '' : undefined} data-wall={wall || undefined}
+            style={{ '--fly-x': `${(fly ?? enterFrom)?.x ?? 0}px`, '--fly-y': `${(fly ?? enterFrom)?.y ?? 0}px`, '--fly-ox': `${wallOrigin.current}px` } as CSSProperties}>
             {mainWidget}
             {hintEl}
           </div>
@@ -9337,7 +9566,11 @@ export function holdVoice(on: boolean) { held = on; heldListeners.forEach((f) =>
   "v2.plus.supportSub": "A dedicated customer agent will speak to you",
   "v2.plus.unmute": "Unmute his voice",
   "v2.plus.videoHelp": "Get video help",
-  "v2.plus.videoHelpSub": "{name} will help you to complete KYC"
+  "v2.plus.videoHelpSub": "{name} will help you to complete KYC",
+  "v2.main.autoTitle": "Looks like you’re stuck",
+  "v2.main.autoBody": "Don’t worry. I’m asking someone from our team to call you and sort it out.",
+  "v2.main.autoConnecting": "Calling you in {seconds}s",
+  "v2.main.autoFine": "I’m fine"
 }
 ```
 

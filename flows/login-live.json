@@ -4,7 +4,7 @@
   "description": "",
   "designSystem": {
     "name": "Lemonnade V3 (L3)",
-    "commit": "ad9c492",
+    "commit": "ad9c4921",
     "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
   },
   "prototype": {
@@ -22,6 +22,8 @@
     "src/flows/login-live/assets/feature-smart-invest.svg",
     "src/flows/login-live/assets/influencer-face.jpg",
     "src/flows/login-live/assets/influencer-poster.jpg",
+    "src/flows/login-live/assets/influencer-reel-poster.jpg",
+    "src/flows/login-live/assets/influencer-reel.mp4",
     "src/flows/login-live/assets/influencer-video.mp4",
     "src/flows/login-live/assets/lemonn.png",
     "src/flows/login-live/assets/lemonn_discover_focussed.svg",
@@ -169,6 +171,8 @@
     "src/flows/login-live/components/Highlights.tsx",
     "src/flows/login-live/components/Influencer.module.css",
     "src/flows/login-live/components/Influencer.tsx",
+    "src/flows/login-live/components/InfluencerOneScreen.module.css",
+    "src/flows/login-live/components/InfluencerOneScreen.tsx",
     "src/flows/login-live/components/InfluencerStories.module.css",
     "src/flows/login-live/components/InfluencerStories.tsx",
     "src/flows/login-live/components/L3Sheet.module.css",

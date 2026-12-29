@@ -4,7 +4,7 @@
   "description": "Equity F&O home: P&L, indices, chart metrics, watchlists, Smart Options, Futures Heatmap and Smart Futures.",
   "designSystem": {
     "name": "Lemonnade V3 (L3)",
-    "commit": "ad9c492",
+    "commit": "ad9c4921",
     "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
   },
   "prototype": {
@@ -251,6 +251,14 @@
         "dash-20"
       ],
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11783-5569"
+    },
+    {
+      "id": "fno-142",
+      "name": "Scalper · averaged position, final",
+      "figma": "",
+      "note": "The version the user made final (29 Dec), as fno-137 opens: V8 · orders in boxes, the latest three and View more, no order numbers on the open boxes, and the indicators used lately first in one list. Fixed here: only “Parent TP / SL” can be changed. The wallet always has ₹10,00,000, so after exiting an order or the whole position it can be bought and averaged again and again. The page of the CEO’s link: ?page=fno-142&present=fno.parentTpSl&o=fno.parentTpSl:stacked.",
+      "goesTo": [],
+      "figmaUrl": ""
     },
     {
       "id": "fno-141",
@@ -1220,6 +1228,8 @@
     "src/flows/fno/components/TradingChart.tsx",
     "src/flows/fno/components/TradingPane.module.css",
     "src/flows/fno/components/TradingPane.tsx",
+    "src/flows/fno/components/TrailKeypad.module.css",
+    "src/flows/fno/components/TrailKeypad.tsx",
     "src/flows/fno/components/TrendBadge.tsx",
     "src/flows/fno/components/useChartGestures.ts",
     "src/flows/fno/components/useLiveInstrument.ts",

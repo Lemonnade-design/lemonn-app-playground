@@ -1,6 +1,6 @@
 # Flow: KYC · live app (`kyc-live`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `ad9c492` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `ad9c4921` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 
 
@@ -107,6 +107,8 @@ His video in every refined version is the shared `GuideClip` (it moves only whil
   "Where did it stop?" (199) and open the help for that step; if not, the user picks it as in the prototype.
 
 ### Changelog
+
+- 29 Dec (the user): **Guide: drag to close on by default; minimises to the side wall** (the shared guide, src/shared/guide/GuidePlus): × or the drag-to-close ring slides him to the nearest wall at his own height, where the tab stays; he folds there himself after his line and comes back out for the next one. The stuck tip now waits for 10 s without a tap or typing (was 8 s on screen), on every page, not only quiet ones.
 - 2026-12-28 · Removed the “being verified” wait page (kyc-live-206, 207; the user: not needed): Congrats (205) goes to Home. Prod has no such page either (its KycStatusBottomSheet and the Home “KYC under review” card stay).
 - 2026-12-28 · Activate F&O loading (kyc-live-110, CAMS) in L3: same content and order as the dev code (headline, description, bar with %, CAMSFinserv line), centred, a bank ⇢ Lemonn spot on top, L3 Progress bar, the CAMSFinserv line as a flat note with a lock; dotted background dropped.
 - 2026-12-28 · Being verified (kyc-live-206, 207) in L3, less text: the same order (title, the promise, While you wait, Go to home); the trade-ready time is the one big number (struck through, with a Running late tag, when it has passed); an L3 Steps tracker (KYC submitted → Verifying your account, live → Ready to trade: stocks, mutual funds and F&O) replaces the two sentences; While you wait is L3 card rows. His line is spoken from his floating guide, no longer printed in the card. Still a V2 concept: prod has no such page (its Home card and status sheet say 24-48 hours).
@@ -5299,7 +5301,7 @@ export const kycLive: Flow = {
         { value: 'off', label: 'Off' },
         { value: 'on', label: 'On' },
       ],
-      default: 'off',
+      default: 'on', // on by default (29 Dec, the user: "always show the drag to dismiss")
       floatOn: [...v2Screens.map((s) => s.id), ...ZING_GUIDE_SCREENS],
     },
     {
@@ -15888,6 +15890,12 @@ export const MTF_FUNDED = 1_24_500
 /* Version 2 the same (21 Dec): the box fades where it stands, then the header tab comes in. */
 .mainWrap[data-leaving][data-style='v2Box'] { transform-origin: 100% 50%; animation: v1Out var(--app-guide-move) var(--app-ease-ios) forwards; }
 @keyframes v1Out { to { opacity: 0; transform: scale(0.85); filter: blur(4px); } }
+/* Minimise to the wall (29 Dec, the user): Version 1 · 2 slide straight to the nearest side wall at their own height,
+   shrinking into the tab (which then slides out of that wall at the same spot); coming back, the same path reversed. */
+.mainWrap[data-leaving][data-wall] { transform-origin: var(--fly-ox) 50%; animation: toWall var(--app-guide-move) var(--app-ease-ios) forwards; }
+.mainWrap[data-enter][data-wall]:not([data-leaving]) { transform-origin: var(--fly-ox) 50%; animation-name: fromWall; }
+@keyframes toWall { 70% { opacity: 1; } to { opacity: 0; transform: translate(var(--fly-x), var(--fly-y)) scale(0.45); } }
+@keyframes fromWall { from { opacity: 0; transform: translate(var(--fly-x), var(--fly-y)) scale(0.45); } 30% { opacity: 1; } }
 /* The header item springs in once it's in place. */
 .headSpring { animation: headSpring var(--app-guide-move) var(--app-ease-ios-spring) both; }
 @keyframes headSpring { from { opacity: 0; transform: scale(0.4); } }
@@ -16259,10 +16267,14 @@ export const MTF_FUNDED = 1_24_500
 }
 /* The tab slides in from the screen's edge; Version 3's Help bumps as he lands in it. */
 .headSlide { animation: headSlide var(--app-guide-move) var(--app-ease-ios) both; }
+.wallIn { animation: wallIn var(--app-guide-move) var(--app-ease-ios) both; }
+.wallIn[data-side='left'] { animation-name: wallInLeft; }
+@keyframes wallIn { from { opacity: 0; transform: translateX(100%); } }
+@keyframes wallInLeft { from { opacity: 0; transform: translateX(-100%); } }
 @keyframes headSlide { from { opacity: 0; transform: translateX(100%); } }
 .headPulse { animation: headPulse var(--app-guide-move) var(--app-ease-ios-spring); }
 @keyframes headPulse { 40% { transform: scale(1.12); } }
-@media (prefers-reduced-motion: reduce) { .headSlide, .headPulse { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .headSlide, .headPulse, .wallIn { animation: none; } }
 
 /* The main sheets (Figma 4529:12440, 4529:13075): L3 header as is; content 8 top, 16 sides, 16 (help) or 4 (language)
    bottom; L3 list cells, 12 above and below, a border/light line under each but the last; 32 icons in content/primary. */
@@ -16547,6 +16559,13 @@ export const isPlus = (s: GuideStyle): s is PlusStyle => (PLUS_STYLES as readonl
 type Place = 'out' | 'tucked' | 'closed'
 /** After his line ends: how long he stays out before folding to the edge. */
 const AUTO_FOLD_MS = 1500
+/** Stuck (29 Dec, the user): no tap or typing on a page for this long (while he isn't talking) → the need-help tip. */
+const IDLE_MS = 10000
+/** Need help · V2 (auto): how long "I'm asking someone to call you" shows before the call goes out (time to say "I'm fine"). */
+const CONNECT_MS = 4000
+/** The minimised tab's height (28 face, 4 round it, its stroke) and its face's centre from the screen's edge. */
+const TAB_H = 38
+const TAB_FACE_IN = 22
 /** The line he last folded himself after (null: he's out, or the user closed him — then he stays closed). */
 let autoFoldedFor: string | null = null
 let state = { place: 'out' as Place, paused: false, muted: false, open: false, lang: null as Lang | null }
@@ -16617,6 +16636,14 @@ type Props = {
   drag: { at: { x: number; y: number }; dragging: boolean; reset: () => void; moved: () => boolean; handlers: { onPointerUp: (e: PointerEvent<HTMLDivElement>) => void } & Record<string, unknown> }
   /** His "Stuck somewhere?" line (the flow's own copy), spoken when the tip pops. */
   stuckSay?: ReactNode
+  /** Which prototype switch pops "Stuck somewhere?" now (default KYC · live app's). A flow with its own switch passes it. */
+  stuckOption?: { flow: string; option: string }
+  /**
+   * Need help, A/B (29 Dec, the user): 'tap' = V1, the "Stuck somewhere?" tip with Get help (the user asks for the call);
+   * 'auto' = V2, he notices and says he's asking someone from the team to call, and the call goes out by itself (with
+   * "I'm fine" to stop it). Either way after IDLE_MS without a tap or typing.
+   */
+  needHelp?: 'tap' | 'auto'
   /** What he helps with, under his name on the strip (default: the KYC's "He can help you to complete KYC"). */
   about?: string
   /**
@@ -16638,7 +16665,7 @@ function closedSpot(page: HTMLElement, height: number, k: number): { right: numb
   return above ? { right: page.getBoundingClientRect().right, y: above.bottom + 16 * k + height / 2 } : null
 }
 
-export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, drag, stuckSay, about, onDismiss }: Props) {
+export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, drag, stuckSay, stuckOption = { flow: GUIDE_FLOW, option: GUIDE_STUCK_OPTION }, needHelp = 'tap', about, onDismiss }: Props) {
   const s = useGuideState()
   // Ring + name: the pause / play veil shows on a tap (see tapRing below). Up here: hooks before any early return.
   const [veil, setVeil] = useState(false)
@@ -16662,38 +16689,43 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   // the "Stuck somewhere" switch on (he pops back out, folded, first); ✕ or Get help ends it (and turns the switch off).
   const [hint, setHint] = useState(false)
   const [hintDone, setHintDone] = useState(false)
-  const stuck = useFlowOption(GUIDE_FLOW, GUIDE_STUCK_OPTION, 'off') === 'on'
+  const stuck = useFlowOption(stuckOption.flow, stuckOption.option, 'off') === 'on'
   useEffect(() => {
     if (!main || ghost || !stuck) return
     if (s.place !== 'out' || s.open) { holdVoice(false); set({ place: 'out', open: false, paused: false }); return }
     setHint(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [main, ghost, stuck, s.place, s.open])
-  const endHint = () => { setHint(false); setHintDone(true); setCallAt(null); if (stuck) setFlowOption(GUIDE_FLOW, GUIDE_STUCK_OPTION, 'off', 'off') }
+  const endHint = () => { setHint(false); setHintDone(true); setCallAt(null); setConnectAt(null); if (stuck) setFlowOption(stuckOption.flow, stuckOption.option, 'off', 'off') }
   // Get help (28 Dec, the user): the AI calling assistant rings the user at once, so the tip turns into "Ria is calling
   // you". If the call didn't come, "Call me now" asks again — held for the first 5 s (the auto call goes out then).
   const [callAt, setCallAt] = useState<number | null>(null)
+  // Need help · V2 (auto): when he said he's asking someone to call (the call goes out CONNECT_MS later).
+  const [connectAt, setConnectAt] = useState<number | null>(null)
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
-    if (callAt === null) return
+    if (callAt === null && connectAt === null) return
     const id = window.setInterval(() => setNow(Date.now()), 250)
     return () => window.clearInterval(id)
-  }, [callAt])
+  }, [callAt, connectAt])
   const callWait = callAt === null ? 0 : Math.max(0, Math.ceil((callAt + aiCaller.retryAfterMs - now) / 1000))
-  const startCall = () => { const at = Date.now(); setCallAt(at); setNow(at) }
+  const startCall = () => { const at = Date.now(); setConnectAt(null); setCallAt(at); setNow(at) }
+  const connectWait = connectAt === null ? 0 : Math.max(1, Math.ceil((connectAt + CONNECT_MS - now) / 1000))
+  // V2 (auto): the tip opens on "I'm asking someone to call you"; unless the user says they're fine, the call goes out.
   useEffect(() => {
-    if (stuck) return
-    setHint(false)
-    if (!V1_STYLES.includes(style) || ghost || talking || hintDone || s.place !== 'out' || s.open) { setHint(false); return }
-    const id = window.setTimeout(() => setHint(true), 8000)
+    if (!hint || needHelp !== 'auto' || callAt !== null) return
+    const at = Date.now()
+    setConnectAt(at); setNow(at)
+    const id = window.setTimeout(startCall, CONNECT_MS)
     return () => window.clearTimeout(id)
-  }, [style, ghost, talking, hintDone, s.place, s.open, stuck])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hint, needHelp, callAt])
   // Version 1: the language sheet. Picked but not yet confirmed (Continue).
   const voice = useFlowOption(GUIDE_FLOW, VOICE_OPTION, 'en')
   const transcript = useFlowOption(GUIDE_FLOW, GUIDE_TRANSCRIPT_OPTION, 'hide') === 'show'
   // Drag to close: Version 1.1 always; the other floating versions when the prototype switch is on (28 Dec, the user).
   // Version 4 lies on the dock and doesn't drag.
-  const dragCloseOn = useFlowOption(GUIDE_FLOW, GUIDE_DRAG_CLOSE_OPTION, 'off') === 'on'
+  const dragCloseOn = useFlowOption(GUIDE_FLOW, GUIDE_DRAG_CLOSE_OPTION, 'on') === 'on' // on by default (29 Dec, the user)
   const dragClose = style === 'v1Drag' || (dragCloseOn && MAIN_STYLES.includes(style) && style !== 'v4Dock')
   const lang: Lang = s.lang ?? (voice === 'hi' ? 'hi' : 'en')
   const [langOpen, setLangOpen] = useState(false)
@@ -16775,7 +16807,46 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
       window.setTimeout(() => setLanded(false), 1800)
     }, 460) // --app-guide-move
   }
+  // Minimise (29 Dec, the user: "it randomly disappears and goes to the top"): Version 1 · 2 slide straight to the
+  // nearest side wall at his own height, shrinking into the tab, and the tab waits right there. `auto` = he folded
+  // himself after his line (the next line brings him back); otherwise the user closed him (he stays closed).
+  const wallOrigin = useRef(0)
+  const homeAt = useRef<{ x: number; y: number } | null>(null)
+  const ringDrop = useRef<{ x: number; y: number } | null>(null)
+  const toWall = (auto: boolean) => {
+    const face = dockRef.current?.querySelector('[data-guide-target]')
+    const wrap = dockRef.current?.querySelector('[data-main]')
+    const page = dockRef.current?.offsetParent as HTMLElement | null
+    const done = () => {
+      setFly(null); setWall(false)
+      if (auto) { autoFoldedFor = lineKey; set({ place: 'closed', open: false }) } else { closeGuide(); set({ open: false }) }
+    }
+    if (!face || !wrap || !page) { done(); return }
+    const pr = page.getBoundingClientRect()
+    const k = pr.width / (page.offsetWidth || 1) || 1
+    const fr = face.getBoundingClientRect()
+    const cx = fr.left + fr.width / 2, cy = fr.top + fr.height / 2
+    const side: 'left' | 'right' = cx < pr.left + pr.width / 2 ? 'left' : 'right'
+    const tx = side === 'right' ? pr.right - TAB_FACE_IN * k : pr.left + TAB_FACE_IN * k
+    // The tab: at his height, clear of the header and of the dock / sheet under him.
+    const header = page.querySelector('header')?.getBoundingClientRect()
+    const minY = header ? (header.bottom - pr.top) / k + 8 : 8
+    const maxY = page.offsetHeight - bottom - TAB_H
+    const y = Math.max(minY, Math.min(maxY, (cy - pr.top) / k - TAB_H / 2))
+    tabSpot = { y, side }
+    setTab(tabSpot)
+    homeAt.current = { x: (cx - pr.left) / k, y: (cy - pr.top) / k }
+    wallOrigin.current = (cx - wrap.getBoundingClientRect().left) / k
+    const v = { x: (tx - cx) / k, y: (pr.top + (y + TAB_H / 2) * k - cy) / k }
+    lastFly.current = v
+    setWall(true)
+    setFly(v)
+    setHint(false)
+    window.setTimeout(done, 460) // --app-guide-move
+  }
+  const [wall, setWall] = useState(false)
   const flyToHeader = () => {
+    if (!onDismiss && !HELP_STYLES.includes(style)) { toWall(false); return }
     const wrap = dockRef.current?.querySelector('[data-main]')
     const page = dockRef.current?.offsetParent as HTMLElement | null
     const k = page ? page.getBoundingClientRect().width / (page.offsetWidth || 1) || 1 : 1
@@ -16800,6 +16871,18 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   // Back from the header: he grows out of it along the same line, as the floating video, playing.
   const bringBackMain = () => {
     autoFoldedFor = null
+    // From the tab, where it is now (it may have been dragged): the vector from his own spot to the tab.
+    const tabEl = helpBtn.current
+    const page = tabEl?.offsetParent as HTMLElement | null
+    if (tabEl && page && homeAt.current && !HELP_STYLES.includes(style)) {
+      const pr = page.getBoundingClientRect(), k = pr.width / (page.offsetWidth || 1) || 1
+      const r = tabEl.getBoundingClientRect()
+      const home = ringDrop.current ? { x: homeAt.current.x - ringDrop.current.x, y: homeAt.current.y - ringDrop.current.y } : homeAt.current
+      const tcx = (tab.side === 'right' ? r.right - TAB_FACE_IN * k : r.left + TAB_FACE_IN * k)
+      lastFly.current = { x: (tcx - pr.left) / k - home.x, y: (r.top + r.height / 2 - pr.top) / k - home.y }
+      ringDrop.current = null
+      setWall(true)
+    }
     setEnterFrom(lastFly.current)
     holdVoice(false)
     set({ place: 'out', paused: false, open: false })
@@ -16820,7 +16903,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   // his voice) keeps him closed.
   useEffect(() => {
     if (!main || ghost || !lineEnded || s.place !== 'out' || s.open || hint) return
-    const id = window.setTimeout(() => { autoFoldedFor = lineKey; set({ place: 'closed' }) }, AUTO_FOLD_MS)
+    const id = window.setTimeout(() => { if (HELP_STYLES.includes(style)) { autoFoldedFor = lineKey; set({ place: 'closed' }) } else toWall(true) }, AUTO_FOLD_MS)
     return () => window.clearTimeout(id)
   }, [main, ghost, lineEnded, s.place, s.open, hint, lineKey])
   // Folded, he isn't drawn and his line doesn't play, so a new line (the next step) is what brings him out.
@@ -16830,6 +16913,22 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     bringBackMain()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [main, ghost, s.place, lineKey])
+  // Stuck (29 Dec, the user): no tap or typing for IDLE_MS on a page while he isn't talking → he comes out (from his tab
+  // if he's folded or was closed: help beats the close) with the need-help tip. Once a page; any input restarts the wait.
+  useEffect(() => {
+    if (!main || ghost || stuck || hint || hintDone || voiceOn || s.open || style === 'v4Dock') return
+    let id = 0
+    const fire = () => {
+      if (s.place !== 'out') bringBackMain()
+      setHint(true)
+    }
+    const wait = () => { window.clearTimeout(id); id = window.setTimeout(fire, IDLE_MS) }
+    wait()
+    const events = ['pointerdown', 'keydown', 'input'] as const
+    events.forEach((e) => document.addEventListener(e, wait, true))
+    return () => { window.clearTimeout(id); events.forEach((e) => document.removeEventListener(e, wait, true)) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [main, ghost, stuck, hint, hintDone, voiceOn, s.open, s.place, style])
   const expandV1 = () => { if (drag.moved()) return; setHintDone(true); holdVoice(true); set({ open: true, paused: true }) }
   const collapseV1 = () => { if (drag.moved()) return; holdVoice(false); set({ open: false, paused: false }) }
   useEffect(() => {
@@ -17041,7 +17140,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
           // Version 1 · 2 (Figma 4529:12670, 4527:10997): a tab on the header's right edge, rounded on the left only, a
           // border/light hairline, his 28 face with a verified tick. V1: surface/primary → brand light, medium elevation;
           // V2: white, "Help", high elevation. A tap brings him straight back as the floating video.
-          <span ref={helpBtn} className={[styles.helpBtn, styles.helpBtnEdge, helpTop !== null && tab.y === null && styles.headSlide].filter(Boolean).join(' ')} data-side={tab.side} style={{ top: tab.y ?? helpTop ?? undefined, visibility: helpTop === null && tab.y === null ? 'hidden' : undefined }}>
+          <span ref={helpBtn} className={[styles.helpBtn, styles.helpBtnEdge, helpTop !== null && tab.y === null && styles.headSlide, tab.y !== null && styles.wallIn].filter(Boolean).join(' ')} data-side={tab.side} style={{ top: tab.y ?? helpTop ?? undefined, visibility: helpTop === null && tab.y === null ? 'hidden' : undefined }}>
             <button type="button" className={styles.headTab} data-style={style} aria-label={t('v2.plus.show', { name })}
               onPointerDown={onTabDown} onPointerMove={onTabMove} onPointerUp={onTabUp} onPointerCancel={onTabUp}
               onClick={() => { if (tabDragged.current) { tabDragged.current = false; return } bringBackMain() }}>
@@ -17168,6 +17267,22 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
         <button type="button" className={styles.hintCta} disabled={callWait > 0} onClick={startCall}>{t('v2.main.callAgain')}</button>
       </div>
     </div>
+  ) : needHelp === 'auto' ? (
+    // V2 (auto): like someone sitting beside you who noticed — he says it, in his words, and is already getting help;
+    // the user only has to say if they're fine.
+    <div className={styles.hint} data-style={style} data-calling="" role="status" data-no-drag="">
+      <div className={styles.callHead}>
+        <span className={styles.callIcon} aria-hidden><Icon icon={msSupportAgent} size={16} /></span>
+        <div className={styles.callText}>
+          <p className={styles.hintTitle}>{t('v2.main.autoTitle')}</p>
+          <p className={styles.callBody}>{t('v2.main.autoBody')}</p>
+        </div>
+      </div>
+      <div className={styles.callRow}>
+        <span className={styles.callNote} aria-live="polite">{t('v2.main.autoConnecting', { seconds: connectWait })}</span>
+        <button type="button" className={styles.hintCta} onClick={endHint}>{t('v2.main.autoFine')}</button>
+      </div>
+    </div>
   ) : (
     <div className={styles.hint} data-style={style} role="status" data-no-drag="">
       <div className={styles.hintHead}>
@@ -17270,6 +17385,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
       // as the × does (28 Dec, the user: "user should be able to see where it went"). His drag offset is cleared once
       // he has landed, so he comes back at his own spot.
       setNear(false); setHint(false)
+      ringDrop.current = { ...drag.at }
       leave()
       window.setTimeout(() => drag.reset(), 940) // after the fold (V1 open) and the flight
       return
@@ -17377,15 +17493,15 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
         <div className={styles.mainCol} data-style={style}>
           {/* His line, and any buttons he offers (Get help · I'm fine), only with Transcript on (21 Dec, the user: they
               shouldn't come up at the start — the "Stuck somewhere?" tip offers help instead). Read out either way. */}
-          {(talking || ghost) && transcript && (
+          {(talking || ghost) && transcript && !hint && (
             <div className={styles.bubble} role="status">
               <p className={styles.line}>{say}</p>
               {actions && <div className={styles.actions} data-no-drag="">{actions}</div>}
             </div>
           )}
-          {(talking || ghost) && !transcript && <span className={styles.srOnly} role="status">{say}</span>}
-          <div data-main="" className={styles.mainWrap} data-style={style} data-leaving={fly ? '' : undefined} data-enter={enterFrom ? '' : undefined}
-            style={{ '--fly-x': `${(fly ?? enterFrom)?.x ?? 0}px`, '--fly-y': `${(fly ?? enterFrom)?.y ?? 0}px` } as CSSProperties}>
+          {(talking || ghost) && !transcript && !hint && <span className={styles.srOnly} role="status">{say}</span>}
+          <div data-main="" className={styles.mainWrap} data-style={style} data-leaving={fly ? '' : undefined} data-enter={enterFrom ? '' : undefined} data-wall={wall || undefined}
+            style={{ '--fly-x': `${(fly ?? enterFrom)?.x ?? 0}px`, '--fly-y': `${(fly ?? enterFrom)?.y ?? 0}px`, '--fly-ox': `${wallOrigin.current}px` } as CSSProperties}>
             {mainWidget}
             {hintEl}
           </div>
@@ -17648,7 +17764,11 @@ export function holdVoice(on: boolean) { held = on; heldListeners.forEach((f) =>
   "v2.plus.supportSub": "A dedicated customer agent will speak to you",
   "v2.plus.unmute": "Unmute his voice",
   "v2.plus.videoHelp": "Get video help",
-  "v2.plus.videoHelpSub": "{name} will help you to complete KYC"
+  "v2.plus.videoHelpSub": "{name} will help you to complete KYC",
+  "v2.main.autoTitle": "Looks like you’re stuck",
+  "v2.main.autoBody": "Don’t worry. I’m asking someone from our team to call you and sort it out.",
+  "v2.main.autoConnecting": "Calling you in {seconds}s",
+  "v2.main.autoFine": "I’m fine"
 }
 ```
 
