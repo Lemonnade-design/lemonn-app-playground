@@ -5045,7 +5045,10 @@ export function DigioWeb({ flow = 'esign', start, onDone }: { flow?: 'esign' | '
       break
   }
   return (
-    <div role="status" aria-label={t('id.digio.label')} style={{ ...page, position: 'relative' }}>{body}</div>
+    // Fills the phone screen, as kyc-live's LivePage (height 100%): the pages lay out against the full height, and the
+    // photo tips sheet sits inside it absolutely (29 Dec: without it the page was only as tall as its content, and
+    // Capture Photo opened a white screen).
+    <div role="status" aria-label={t('id.digio.label')} style={{ ...page, height: '100%', position: 'relative' }}>{body}</div>
   )
 }
 ```
