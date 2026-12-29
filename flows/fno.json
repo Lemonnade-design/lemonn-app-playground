@@ -253,6 +253,19 @@
       "figmaUrl": "https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=11783-5569"
     },
     {
+      "id": "fno-141",
+      "name": "Chart tools · recent indicators",
+      "figma": "",
+      "note": "Coming back the next day: the indicators used last are at the top of the chart-tools sheet, one tap from the chart (setting “Indicators”: A Recent indicators then Other indicators, B the recent ones as chips, C first in one list). One used now is first the next time the sheet opens.",
+      "goesTo": [
+        "kyc-01",
+        "deposit-01",
+        "fno-17",
+        "dash-20"
+      ],
+      "figmaUrl": ""
+    },
+    {
       "id": "fno-37",
       "name": "Break Even · chart settings (breakeven line)",
       "figma": "11754:69563",

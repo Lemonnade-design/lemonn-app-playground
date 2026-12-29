@@ -37,6 +37,7 @@
     "src/flows/account/journey/GoogleSheet.tsx",
     "src/flows/account/journey/Guide.module.css",
     "src/flows/account/journey/Guide.tsx",
+    "src/flows/account/journey/Help.tsx",
     "src/flows/account/journey/Hub.module.css",
     "src/flows/account/journey/Hub.tsx",
     "src/flows/account/journey/Journey.tsx",

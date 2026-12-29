@@ -133,6 +133,10 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
 ### Changelog
 
 - 29 Dec (the user): **The step bar moves on every page.** Each step's pages are dots on the line after its circle, and the line fills to the current one (growing from the page before): 1 PAN · your details · nominee, 2 add bank · verifying, 3 declarations · review · e-sign, 4 F&O · bank statement. A small end mark after the last circle keeps the circles in place. L3 Stage bar 1.2 sub-steps, shipped and pinned (1d943fc).
+- 29 Dec (the user): **Every journey page has a heading in its body** (Intro, heading 24 + one line): Confirm your details, Add your bank account, Check before you sign, Add a nominee, Your nominees (PAN, Additional, Consent and the status pages already had one). New copy needs PM OK.
+- 29 Dec (the user): **Help is always top right** on every journey page (KycPage and StatusPage inside a stage): the Actionbar's Help opens "How can we help?" (journey/Help.tsx, the hub's sheet). The KYC summary's dock lost Contact support (it's in that sheet).
+- 29 Dec (the user): **The step-done toast goes after 3 s** (StepDoneToast; the board still shows it).
+- 29 Dec (the user): **Rohit folds to the edge once his line has played** (1.5 s after it ends, once per line); the next step's line brings him back out full size. A close by the user still keeps him closed (shared GuidePlus).
 - 29 Dec (the user): **Verifying bank account sheet** is one centred big header: the loader in the icon's place, then "Verifying bank account" and the text. No body under it (InfoSheet `art`).
 - 29 Dec (the user): **Rohit speaks on the email page** (200): "Hi Rohan, I'm Rohit. Add your email with Google first. It makes opening your account quicker." (EN + HI, AI stand-in voice like his other lines; new copy, needs PM / influencer OK).
 - 29 Dec (the user): **Skip-nominee OTP is a sheet** (account-100…103, journey 245/248/249). The step is in the dev code (`kyc_otp_verification_page.dart`, "Verify skip nominee"), so it stays, but as the login's OTP sheet (now `shared/ui/OtpSheet`) over the page it opened from: Confirm details in the journey, Bank verified in the bank flow. Six boxes on the number pad, the 6th digit verifies by itself (no Verify OTP button), Resend after 30 s, three wrong codes lock it, the check tile then the next step; a tap on the scrim goes back. Difference from the dev code: a sheet, not a page; the toasts are replaced by the sheet's own messages (copy from the login sheet; needs PM OK).
@@ -407,6 +411,7 @@ import { Screen } from '../../../shared/ui/Screen'
 import { useFieldKeyboard } from '../../../shared/ui/FieldKeyboard'
 import { TopBarAction } from '../../../shared/ui/TopBarAction'
 import { t } from '../copy'
+import { useJourneyHelp } from '../journey/Help'
 import { JourneyBar, useStage } from '../journey/Journey'
 
 export type Cta = { label: string; onClick?: () => void; disabled?: boolean; loading?: boolean; variant?: 'primary' | 'secondary' | 'tertiary' | 'brand' }
@@ -441,6 +446,8 @@ export function KycPage({ title, step, onBack, onHelp, ctas = [], ctasHorizontal
   // V2 (influencer onboarding): "Step 1/3 to your first trade with Rohit".
   // KYC · one journey (29 Dec): inside the journey the page shows the journey's step bar instead of its own step card.
   const stage = useStage()
+  // In the journey, Help is always top right (its sheet: "How can we help?").
+  const help = useJourneyHelp()
   // Any text field brings the drawn keyboard up (29 Dec, the user); a page with its own (`below`, e.g. PAN) keeps that.
   const { ref, keyboard } = useFieldKeyboard(!below)
   const bottomBelow = below ?? keyboard
@@ -451,7 +458,7 @@ export function KycPage({ title, step, onBack, onHelp, ctas = [], ctasHorizontal
         <Actionbar
           title={title}
           onBack={onBack}
-          actions={onHelp ? <TopBarAction icon={msHelp} label={t('page.help')} onClick={onHelp} /> : undefined}
+          actions={stage ? help.action : onHelp ? <TopBarAction icon={msHelp} label={t('page.help')} onClick={onHelp} /> : undefined}
           bottom={stage ? <JourneyBar stage={stage} /> : step ? <StageBar stages={3} current={step.n} stepText={t('page.step', { n: step.n, total: 3 })} stage={step.label} /> : undefined}
         />
       }
@@ -473,6 +480,7 @@ export function KycPage({ title, step, onBack, onHelp, ctas = [], ctasHorizontal
       }
     >
       {children}
+      {stage && help.sheet}
     </Screen>
     </div>
   )
@@ -494,6 +502,7 @@ import { Screen } from '../../../shared/ui/Screen'
 import { Spot, type SpotTone } from '../../../shared/ui/Spot'
 import { t } from '../copy'
 import type { Cta } from './KycPage'
+import { useJourneyHelp } from '../journey/Help'
 import { JourneyBar, useStage } from '../journey/Journey'
 import styles from './Account.module.css'
 
@@ -524,9 +533,10 @@ export function StatusPage({ icon, tone = 'brand', title, description, children,
   useAutoAdvance(next, nextAfter)
   // KYC · one journey (29 Dec): inside a step, the step bar stays on top of the status page too.
   const stage = useStage()
+  const help = useJourneyHelp()
   return (
     <Screen
-      top={barTitle || onBack || stage ? <Actionbar title={barTitle} onBack={onBack} bottom={stage ? <JourneyBar stage={stage} /> : undefined} /> : undefined}
+      top={barTitle || onBack || stage ? <Actionbar title={barTitle} onBack={onBack} actions={stage ? help.action : undefined} bottom={stage ? <JourneyBar stage={stage} /> : undefined} /> : undefined}
       toast={toast}
       sheet={sheet}
       bottom={ctas.length ? (
@@ -541,6 +551,7 @@ export function StatusPage({ icon, tone = 'brand', title, description, children,
           {children}
         </Section>
       </Stack>
+      {stage && help.sheet}
     </Screen>
   )
 }
@@ -922,7 +933,15 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.otp.resendLimit": "Resend limit reached. Try again after 30 minutes.",
   "bk.otp.wrongLeft": "Incorrect OTP. {n} attempts left",
   "bk.otp.wrongOne": "Incorrect OTP. 1 attempt left",
-  "bk.otp.locked": "Too many incorrect attempts. Try again after 30 minutes."
+  "bk.otp.locked": "Too many incorrect attempts. Try again after 30 minutes.",
+  "bk.bank.heading": "Add your bank account",
+  "bk.bank.sub": "You'll add money from this account and withdraw to it. It must be in your name.",
+  "bk.review.heading": "Check before you sign",
+  "bk.review.sub": "Everything you've shared, in one place. Next, you sign your account form with Aadhaar.",
+  "bk.nominee.heading": "Add a nominee",
+  "bk.nominee.sub": "The person who receives your holdings if something happens to you. You can add up to 10.",
+  "bk.list.heading": "Your nominees",
+  "bk.list.sub": "Set how much each nominee receives. The shares add up to 100%."
 }
 ```
 
@@ -1247,7 +1266,9 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "id.confirm.nomineeNone": "Not added yet",
   "id.confirm.viewAll": "View all",
   "id.confirm.viewLess": "Show less",
-  "id.noNominee.add": "Add nominee"
+  "id.noNominee.add": "Add nominee",
+  "id.confirm.heading": "Confirm your details",
+  "id.confirm.sub": "These came from your PAN. Check them once, then tick the declarations."
 }
 ```
 
@@ -2497,6 +2518,38 @@ function useBottomEdge(stageRef: { current: HTMLElement | null }, on: boolean) {
 }
 ```
 
+### `src/flows/account/journey/Help.tsx`
+
+```tsx
+import { useState } from 'react'
+import { msHelp } from '@l3/icons/material'
+import { HelpSheet, showGuidePlus } from '../../../shared/guide/GuidePlus'
+import { useSheetContainer } from '../../../shared/ui/Sheet'
+import { TopBarAction } from '../../../shared/ui/TopBarAction'
+import { t } from '../copy'
+import { useInfluencer } from './Guide'
+
+/**
+ * Help on every page of the journey (29 Dec, the user: "a constant help button on the top right in the action bar"):
+ * the Actionbar's Help opens "How can we help?" (Get video help with the influencer · Contact support · More help),
+ * the hub's sheet. Replaces Contact support buttons in the docks. `sheet` goes in the page's body (it opens over the
+ * screen, in its SheetHost).
+ */
+export function useJourneyHelp() {
+  const [open, setOpen] = useState(false)
+  return {
+    action: <TopBarAction icon={msHelp} label={t('page.help')} onClick={() => setOpen(true)} />,
+    sheet: <JourneyHelpSheet open={open} onClose={() => setOpen(false)} />,
+  }
+}
+
+function JourneyHelpSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const container = useSheetContainer()
+  const influencer = useInfluencer()
+  return <HelpSheet open={open} onClose={onClose} container={container} onVideoHelp={influencer ? () => { onClose(); showGuidePlus() } : undefined} />
+}
+```
+
 ### `src/flows/account/journey/Hub.module.css`
 
 ```css
@@ -2597,6 +2650,7 @@ export function Hub({ done = 0, back = false, onContinue, onBack, sheet, toast }
 // ("2 steps left"), and one hand-off sheet before every third-party page.
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { StageBar as Bar } from '@l3/components/StageBar'
+import { usePreview } from '../../../shared/prototype'
 import { msOpenInNew } from '@l3/icons/material'
 import { InfoSheet } from '../components/InfoSheet'
 import { Toast } from '../components/Toast'
@@ -2666,9 +2720,18 @@ export function JourneyBar({ stage }: { stage: Stage }) {
 
 /** Between steps (Instamart's "Just 1 step left"): a success toast on the next step's first page. */
 const DONE_TEXT: Record<1 | 2 | 3, string> = { 1: t('journey.done.1'), 2: t('journey.done.2'), 3: t('journey.done.3') }
+/** It goes by itself after 3 s (29 Dec, the user: "it's always there"), like the live app's toasts; the board keeps it. */
 export function StepDoneToast({ done }: { done: 1 | 2 | 3 }) {
-  return <Toast kind="success" text={DONE_TEXT[done]} />
+  const { interactive } = usePreview()
+  const [shown, setShown] = useState(true)
+  useEffect(() => {
+    if (!interactive) return
+    const id = window.setTimeout(() => setShown(false), TOAST_MS)
+    return () => window.clearTimeout(id)
+  }, [interactive])
+  return shown ? <Toast kind="success" text={DONE_TEXT[done]} /> : null
 }
+const TOAST_MS = 3000
 
 const HANDOFF = {
   digilocker: { title: t('journey.handoff.digilocker.title'), description: t('journey.handoff.digilocker.description') },
@@ -2773,6 +2836,7 @@ import { Tag } from '@l3/components/Tag'
 import { TextField } from '@l3/components/TextField'
 import { user } from '../../../../shared/data/user'
 import { KycPage } from '../../components/KycPage'
+import { Intro } from '../../../../shared/ui/Intro'
 import { t } from '../../copy'
 import {
   ACCOUNT_MAX, ACCOUNT_MIN, IFSC_LENGTH, IFSC_PATTERN, UPI_HANDLES, UPI_PATTERN, bankAccount,
@@ -2828,6 +2892,7 @@ export function AddBankDetails({ initial, showErrors, upiEnabled = true, fromBan
       sheet={sheet}
       ctas={[{ label: t('common.continue'), disabled: !valid, onClick: () => onContinue?.(f.mode) }]}
     >
+      {!fromBankDetails && <Intro title={t('bk.bank.heading')} description={t('bk.bank.sub')} />}
       <Section paddingBlock="24" paddingInline="16" gap="16">
         {showUpi && (
           <>
@@ -3458,6 +3523,7 @@ import { Tabs } from '@l3/components/Tabs'
 import { Tag } from '@l3/components/Tag'
 import { TextField } from '@l3/components/TextField'
 import { msCalendarMonth, msDelete } from '@l3/icons/material'
+import { Intro } from '../../../../shared/ui/Intro'
 import { OtpSheet } from '../../../../shared/ui/OtpSheet'
 import { Reveal } from '../../../../shared/ui/Reveal'
 import { Screen } from '../../../../shared/ui/Screen'
@@ -3543,6 +3609,7 @@ export function AddNominee({ initial, dobOpen = false, showErrors, sheet, onBack
       }
       ctas={[{ label: t('bk.nominee.add'), disabled: !valid, onClick: onAdd }, { label: t('bk.nominee.skip'), variant: 'secondary', onClick: onSkip }]}
     >
+      <Intro title={t('bk.nominee.heading')} description={t('bk.nominee.sub')} />
       <Section paddingBlock="24" paddingInline="16" gap="24">
         <Stack as="section" gap="16">
           <SectionHeader title={t('bk.nominee.is')} />
@@ -3697,6 +3764,7 @@ export function NomineeListing({ nominees, editing = false, readOnly, sheet, toa
         )
       }
     >
+      {!readOnly && <Intro title={t('bk.list.heading')} description={t('bk.list.sub')} />}
       <Section paddingBlock="24" paddingInline="16" gap="16">
         {list.length === 0 && <EmptyState title={t('bk.list.empty')} />}
         {list.map((n, i) => (
@@ -3767,6 +3835,7 @@ import { Section } from '@l3/components/Section'
 import { SectionHeader } from '@l3/components/SectionHeader'
 import { Stack } from '@l3/components/Stack'
 import { Actionbar } from '@l3/components/Actionbar'
+import { Intro } from '../../../../shared/ui/Intro'
 import { Screen } from '../../../../shared/ui/Screen'
 import { emailSupport } from '../../../../shared/support'
 import { KycPage } from '../../components/KycPage'
@@ -3836,12 +3905,13 @@ export function ReviewDetails({ state = 'ready', agreed = false, onBack, onProce
       onBack={onBack}
       toast={state === 'failed' ? <Toast kind="error" text={t('bk.review.failed')} /> : undefined}
       ctas={reached ? [
+        // Contact support moved to Help, top right (29 Dec, the user).
         { label: t('bk.review.proceed'), disabled: !agree, onClick: onProceed },
-        { label: t('common.contactSupport'), variant: 'secondary', onClick: () => emailSupport(t('bk.review.subject')) },
       ] : [
         { label: t('bk.review.next'), onClick: () => { setReached(true); setTimeout(() => agreeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), 60) } },
       ]}
     >
+      <Intro title={t('bk.review.heading')} description={t('bk.review.sub')} />
       <Section paddingBlock="24" paddingInline="16" gap="16">
         <Block title={t('bk.review.pan')}>
           <KeyValueRow label={t('bk.review.panName')} value={r.pan.name} />
@@ -4063,6 +4133,7 @@ import { msChevronRight, msFactCheck, msGroup, msPerson } from '@l3/icons/materi
 import { user } from '../../../../shared/data/user'
 import { CardHeader } from '../../components/CardHeader'
 import { KycPage } from '../../components/KycPage'
+import { Intro } from '../../../../shared/ui/Intro'
 import { t } from '../../copy'
 import { sample } from '../../data.identity'
 import { DdpiSheet, EnableFnoSheet, RiskSheet } from '../../sheets/identity/DeclarationSheets'
@@ -4124,6 +4195,7 @@ export function ConfirmDetails({ expanded: openAtStart = false, declOpen, nomine
       sheet={s.ddpiSheet ? <DdpiSheet onContinue={() => set({ ddpiSheet: false })} onCancel={() => set({ ddpi: false, ddpiOpen: false, ddpiSheet: false })} /> : localSheet ?? sheet}
       ctas={[{ label: processing ? t('id.confirm.processing') : t('common.confirm'), disabled: !ready, loading: processing, onClick: confirm }]}
     >
+      <Intro title={t('id.confirm.heading')} description={t('id.confirm.sub')} />
       <Section paddingBlock="16" paddingInline="16" gap="16">
         <Card>
           <Stack gap="16">
@@ -7642,6 +7714,12 @@ export const isPlus = (s: GuideStyle): s is PlusStyle => (PLUS_STYLES as readonl
 
 // ── Shared state: where he is (out, tucked at the edge, closed), paused, muted — kept across pages. ──
 type Place = 'out' | 'tucked' | 'closed'
+/** After his line ends: how long he stays out before folding to the edge. */
+const AUTO_FOLD_MS = 1500
+/** The line he last folded himself after (null: he's out, or the user closed him — then he stays closed). */
+let autoFoldedFor: string | null = null
+/** The last line he folded after, kept when he's brought back, so he folds once per line. */
+let foldedOnce: string | null = null
 let state = { place: 'out' as Place, paused: false, muted: false, open: false, lang: null as Lang | null }
 const subs = new Set<() => void>()
 const set = (next: Partial<typeof state>) => { state = { ...state, ...next }; subs.forEach((f) => f()) }
@@ -7693,7 +7771,7 @@ export function HelpSheet({ open, onClose, container, onVideoHelp, onMore }: {
  *  covers a button): kept across pages. y in page px from the top; null = its own spot (the header's middle). */
 let tabSpot: { y: number | null; side: 'right' | 'left' } = { y: null, side: 'right' }
 
-export function resetGuidePlus() { state = { place: 'out', paused: false, muted: false, open: false, lang: null } }
+export function resetGuidePlus() { autoFoldedFor = foldedOnce = null; state = { place: 'out', paused: false, muted: false, open: false, lang: null } }
 
 type Props = {
   style: PlusStyle
@@ -7802,6 +7880,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   const tuck = () => (style === 'edge' ? setEdgeOut(false) : set({ place: 'tucked' }))
   const closeGuide = () => {
     if (onDismiss) { pauseVoice(); onDismiss(); return }
+    autoFoldedFor = null
     holdVoice(true); set({ place: 'closed', paused: true })
   }
   const close = closeGuide
@@ -7891,6 +7970,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   }
   // Back from the header: he grows out of it along the same line, as the floating video, playing.
   const bringBackMain = () => {
+    autoFoldedFor = null
     setEnterFrom(lastFly.current)
     holdVoice(false)
     set({ place: 'out', paused: false, open: false })
@@ -7905,6 +7985,21 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   useEffect(() => { setSpoke(false) }, [lineKey])
   useEffect(() => { if (voiceOn) setSpoke(true) }, [voiceOn])
   const lineEnded = Boolean(say) && spoke && !voiceOn
+  // Once his line has played in full (29 Dec, the user: "it's always there"), he folds to the edge tab by himself, once
+  // per line; the next step's line, or his voice starting again, brings him back out full size. Not held: a close by the
+  // user (which holds his voice) still keeps him closed.
+  useEffect(() => {
+    if (!main || ghost || !lineEnded || s.place !== 'out' || s.open || hint || foldedOnce === lineKey) return
+    const id = window.setTimeout(() => { autoFoldedFor = foldedOnce = lineKey; set({ place: 'closed' }) }, AUTO_FOLD_MS)
+    return () => window.clearTimeout(id)
+  }, [main, ghost, lineEnded, s.place, s.open, hint, lineKey])
+  // Folded, he isn't drawn and his line doesn't play, so a new line (the next step) is what brings him out.
+  useEffect(() => {
+    if (!main || ghost || s.place !== 'closed' || autoFoldedFor === null || !lineKey || autoFoldedFor === lineKey) return
+    autoFoldedFor = null
+    bringBackMain()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [main, ghost, s.place, lineKey])
   const expandV1 = () => { if (drag.moved()) return; setHintDone(true); holdVoice(true); set({ open: true, paused: true }) }
   const collapseV1 = () => { if (drag.moved()) return; holdVoice(false); set({ open: false, paused: false }) }
   useEffect(() => {
@@ -16045,6 +16140,9 @@ export function SheetHost({ container, children }: { container: HTMLElement | nu
     </SheetHostContext.Provider>
   )
 }
+
+/** The element sheets open in (the Screen's SheetHost), for a sheet a page renders itself (e.g. a help sheet). */
+export const useSheetContainer = () => useContext(SheetContainerContext)
 
 type StackedSheetProps = Omit<SheetProps, 'placement' | 'utility' | 'onClose'> & { open: boolean; onClose: () => void }
 

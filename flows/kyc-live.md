@@ -16545,6 +16545,12 @@ export const isPlus = (s: GuideStyle): s is PlusStyle => (PLUS_STYLES as readonl
 
 // ── Shared state: where he is (out, tucked at the edge, closed), paused, muted — kept across pages. ──
 type Place = 'out' | 'tucked' | 'closed'
+/** After his line ends: how long he stays out before folding to the edge. */
+const AUTO_FOLD_MS = 1500
+/** The line he last folded himself after (null: he's out, or the user closed him — then he stays closed). */
+let autoFoldedFor: string | null = null
+/** The last line he folded after, kept when he's brought back, so he folds once per line. */
+let foldedOnce: string | null = null
 let state = { place: 'out' as Place, paused: false, muted: false, open: false, lang: null as Lang | null }
 const subs = new Set<() => void>()
 const set = (next: Partial<typeof state>) => { state = { ...state, ...next }; subs.forEach((f) => f()) }
@@ -16596,7 +16602,7 @@ export function HelpSheet({ open, onClose, container, onVideoHelp, onMore }: {
  *  covers a button): kept across pages. y in page px from the top; null = its own spot (the header's middle). */
 let tabSpot: { y: number | null; side: 'right' | 'left' } = { y: null, side: 'right' }
 
-export function resetGuidePlus() { state = { place: 'out', paused: false, muted: false, open: false, lang: null } }
+export function resetGuidePlus() { autoFoldedFor = foldedOnce = null; state = { place: 'out', paused: false, muted: false, open: false, lang: null } }
 
 type Props = {
   style: PlusStyle
@@ -16705,6 +16711,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   const tuck = () => (style === 'edge' ? setEdgeOut(false) : set({ place: 'tucked' }))
   const closeGuide = () => {
     if (onDismiss) { pauseVoice(); onDismiss(); return }
+    autoFoldedFor = null
     holdVoice(true); set({ place: 'closed', paused: true })
   }
   const close = closeGuide
@@ -16794,6 +16801,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   }
   // Back from the header: he grows out of it along the same line, as the floating video, playing.
   const bringBackMain = () => {
+    autoFoldedFor = null
     setEnterFrom(lastFly.current)
     holdVoice(false)
     set({ place: 'out', paused: false, open: false })
@@ -16808,6 +16816,21 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   useEffect(() => { setSpoke(false) }, [lineKey])
   useEffect(() => { if (voiceOn) setSpoke(true) }, [voiceOn])
   const lineEnded = Boolean(say) && spoke && !voiceOn
+  // Once his line has played in full (29 Dec, the user: "it's always there"), he folds to the edge tab by himself, once
+  // per line; the next step's line, or his voice starting again, brings him back out full size. Not held: a close by the
+  // user (which holds his voice) still keeps him closed.
+  useEffect(() => {
+    if (!main || ghost || !lineEnded || s.place !== 'out' || s.open || hint || foldedOnce === lineKey) return
+    const id = window.setTimeout(() => { autoFoldedFor = foldedOnce = lineKey; set({ place: 'closed' }) }, AUTO_FOLD_MS)
+    return () => window.clearTimeout(id)
+  }, [main, ghost, lineEnded, s.place, s.open, hint, lineKey])
+  // Folded, he isn't drawn and his line doesn't play, so a new line (the next step) is what brings him out.
+  useEffect(() => {
+    if (!main || ghost || s.place !== 'closed' || autoFoldedFor === null || !lineKey || autoFoldedFor === lineKey) return
+    autoFoldedFor = null
+    bringBackMain()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [main, ghost, s.place, lineKey])
   const expandV1 = () => { if (drag.moved()) return; setHintDone(true); holdVoice(true); set({ open: true, paused: true }) }
   const collapseV1 = () => { if (drag.moved()) return; holdVoice(false); set({ open: false, paused: false }) }
   useEffect(() => {
@@ -24202,6 +24225,9 @@ export function SheetHost({ container, children }: { container: HTMLElement | nu
     </SheetHostContext.Provider>
   )
 }
+
+/** The element sheets open in (the Screen's SheetHost), for a sheet a page renders itself (e.g. a help sheet). */
+export const useSheetContainer = () => useContext(SheetContainerContext)
 
 type StackedSheetProps = Omit<SheetProps, 'placement' | 'utility' | 'onClose'> & { open: boolean; onClose: () => void }
 

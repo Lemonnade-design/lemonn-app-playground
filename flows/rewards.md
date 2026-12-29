@@ -26641,6 +26641,9 @@ export function SheetHost({ container, children }: { container: HTMLElement | nu
   )
 }
 
+/** The element sheets open in (the Screen's SheetHost), for a sheet a page renders itself (e.g. a help sheet). */
+export const useSheetContainer = () => useContext(SheetContainerContext)
+
 type StackedSheetProps = Omit<SheetProps, 'placement' | 'utility' | 'onClose'> & { open: boolean; onClose: () => void }
 
 /**
