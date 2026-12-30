@@ -102,7 +102,7 @@ Components and layout deliberately aren't L3 (a pixel copy). Colours are all L3 
 
 - 29 Dec (the user's senior, then the user): **Influencer welcome as one reel (V4, the default)**: one 31 s motion-graphic video, full screen, not interactive. He says hello, then Zing, DASH AI and the Option chain are explained in motion graphics while he talks, then "Sign up, I'll walk you through KYC"; captions are in the video. Tap pauses, sound on / off, Play again at the end; the dock sits over the video's empty bottom. Made at the screen's 9:20 (1080 × 2400, `assets/influencer-reel.mp4`). The stories and the video stay under "His welcome" (now shown, no longer archived). CHECKLIST Change 9.
 - 30 Dec (the user): **The reel shows the real app**: Zing, DASH AI and the Option chain are now real prototype screens in a phone, the camera zooming into each part on his words (home → Zing card → an analyst's signal → the chart's TP / SL; DASH's rules chat → "Stop trading after 3 losses in a row" → rule created; the option chain's OI Support → OI Resistance → the whole chain). Fewer drawn elements, same 31 s and voice. The Lemonn logo in "Welcome to" now sits on the line.
-- 30 Dec (the user): **Influencer welcome V4 is the phone in focus, not a dark reel**: no black above and below; V3's look as one screen: the light Welcome page with the logo and his badge, the app's phone as the main part, him small in his circle. His hello plays over Zing's screen, then Zing, DASH AI and the Option chain on V3's short lines (Hindi too), 4 progress segments, Play again at the end. The rendered reel is archived as "V4 old · dark reel". CHECKLIST Change 13.
+- 30 Dec (the user): **Influencer welcome V4 is the phone in focus, not a dark reel**: no black above and below; V3's look as one screen: the light Welcome page with the logo and his badge, the app's phone as the main part, his hello full screen on the light page (light fades, dark words, light dock — never the dark tone), then he shrinks into his circle as the phone comes in for Zing, DASH AI and the Option chain on V3's short lines (Hindi too), 4 progress segments, Play again at the end. The rendered reel is archived as "V4 old · dark reel". CHECKLIST Change 13.
 - 30 Dec (the user): **Forgot PIN pages match the new mobile number page** (26–28): the Lemonn logo top left and Help top right, "Verify Mobile Number" / "Verify Email" with the line "Please enter the 6-digit OTP sent to 98765 43210 to proceed" centred, the code and Resend under it, no grid background, an outline Verify OTP that turns Primary at 6 digits, then the numpad. Same steps and copy as the live app.
 - 30 Dec (the user): **Enable biometrics is for existing users only** (56): a new user is asked with the checkbox card on Choose / Confirm PIN, so the "Biometrics · V1 Separate screen" option is archived. The screen stays where the live app shows it to someone who already has a PIN: after the OTP, before Enter PIN (and on app open when biometrics were never set); Skip and Allow go to Enter PIN. The heading is now primary, the line secondary, and Allow sits above Skip, stacked.
 - 29 Dec (the user): **Referral code chip centred** under the number (CHECKLIST Change 8).
@@ -759,8 +759,8 @@ from V3's parts, so build it as a screen, not a video.
 | Part | Before (V4 reel) | Now |
 |---|---|---|
 | Page | the video full screen, dark top and bottom, dock in the dark tone | the Welcome's light page in the feature's colour wash, Lemonn logo + "Invited by Rohit Nair · SEBI RA" badge on top, the light dock |
-| Him | talking head inside the video | his footage in V3's small circle at the phone's bottom right, the whole time (never full screen) |
-| Main part | motion graphics in the video | the app's phone (V3's `Device`): his hello plays over Zing's screen, then Zing (live signals card, his signal ringed), DASH AI (rules card), Option chain (scroll, OI support / resistance ringed) |
+| Him | talking head inside the video | his hello: his footage full screen on the **light** page (fades to the page's surface at top and bottom, dark logo, bars and words, the light dock; dark mode is the system's, never the story's). As he starts on Zing he shrinks into V3's small circle at the phone's bottom right and stays there |
+| Main part | motion graphics in the video | the app's phone (V3's `Device`), coming in as he shrinks: Zing (live signals card, his signal ringed), DASH AI (rules card), Option chain (scroll, OI support / resistance ringed) |
 | Text | captions in the video | V3's heading + line under the phone ("Welcome to Lemonn" / "Rohit shows you around the app", then each feature's) |
 | Voice | the reel's track | V3's short lines, one per part (`voice/<lang>/short.{welcome,zing,dash,optionChain}.1.m4a`), so Hindi works too |
 | Top | sound button only | 4 progress segments (one per part) + sound |
@@ -39384,6 +39384,15 @@ export function InfluencerOneScreen({ active, ended, onEnded, onReplay }: { acti
   .marks rect { animation: none; stroke-dashoffset: 0; }
   .tap { animation: none; opacity: 1; }
 }
+
+/* V4 · One screen (30 Dec, the user): him full screen on the light page — the fades go to the page's surface, the
+   logo, bars and words stay dark, the dock light. Dark mode comes from the system, never from the story. */
+.stories[data-tone='light'] .face::before { background: linear-gradient(var(--l3-surface-primary), transparent); }
+.stories[data-tone='light'] .face::after { background: linear-gradient(transparent, var(--l3-surface-primary) 70%); }
+.stories[data-tone='light'][data-face='full'] .headline { color: var(--l3-content-primary); }
+.stories[data-tone='light'][data-face='full'] .line { color: var(--l3-content-secondary); }
+.stories[data-tone='light'] .bars > div > span { background: color-mix(in srgb, var(--l3-content-primary) 16%, transparent); }
+.stories[data-tone='light'] .bars > div > span > span { background: var(--l3-content-primary); }
 ```
 
 ### `src/flows/login-live/components/InfluencerStories.tsx`
@@ -39567,14 +39576,15 @@ export function InfluencerStories({ active, ended, onEnded, onReplay, onFeature 
   // V3 · short: one line per feature, no title cards (28 Dec, the user).
   const mode = useStoryMode()
   const intros = mode === 'storiesIntro'
-  // V4 · One screen (30 Dec, the user): V3's lines and look as one piece — never his dark full-screen face; his hello
-  // plays over the phone already open on Zing, so nothing swaps until DASH AI.
+  // V4 · One screen (30 Dec, the user): V3's lines and look as one piece. His hello is him full screen but on the light
+  // page (light fades, dark words, the light dock: dark mode is the system's, never the story's); as he starts on Zing
+  // he shrinks into his circle and the phone comes in.
   const one = mode === 'oneScreen'
   const short = mode === 'storiesShort' || one
   const stories = one ? ONE_SCREEN_STORIES : short ? SHORT_STORIES : intros ? SCRIPT_STORIES : INFLUENCER_STORIES
   const count = stories.length
   const story = stories[at.story]
-  const onFace = story.id === 'welcome' && !one
+  const onFace = story.id === 'welcome'
   // The feature on the phone (V4's hello shows Zing's screen, which stays for Zing).
   const shown: ShowcaseFeature = story.id === 'welcome' ? 'zing' : story.id
   // His welcome and DASH's rules have a heading of their own; the rest use the Welcome's.
@@ -39585,7 +39595,8 @@ export function InfluencerStories({ active, ended, onEnded, onReplay, onFeature 
   const intro = useMemo(() => (lead ? introOf(story.id, STORY_INTRO_VOICE_MS[lang === 'hi' ? 'hi' : 'en'][story.id] ?? 0) : null), [lead, story.id, lang])
   const beat: StoryBeat = onIntro || ended ? {} : story.beats[at.beat - lead]
   const line = `${short ? 'short' : intros ? 'script' : 'story'}.${story.id}.${at.beat - lead + 1}`
-  useEffect(() => { if (active) onFeature(onFace ? null : shown) }, [active, onFace, shown, onFeature])
+  // null = the dark page around his face (V1–V3); V4's hello keeps the light page in Zing's wash.
+  useEffect(() => { if (active) onFeature(onFace && !one ? null : shown) }, [active, onFace, one, shown, onFeature])
 
   /** Next / previous story. Back on the first one starts it again. */
   const go = (by: 1 | -1) => {
@@ -39699,7 +39710,7 @@ export function InfluencerStories({ active, ended, onEnded, onReplay, onFeature 
     <div className={styles.stories} role="group" aria-label={t('influencer.story.label', { name: influencer.name, n: at.story + 1, count })}
       data-feature={onFace ? undefined : SHOWCASE_ALL.find((s) => s.feature === shown)?.wash}
       data-version={intros || short ? 'v2' : 'v1'}
-      data-face={onFace ? 'full' : onIntro ? 'away' : 'beside'} data-paused={still || undefined} onPointerDown={onPress}>
+      data-face={onFace ? 'full' : onIntro ? 'away' : 'beside'} data-tone={one ? 'light' : undefined} data-paused={still || undefined} onPointerDown={onPress}>
       {!onFace && (
         <div className={styles.phone} data-card={beat.card ? '' : undefined} data-out={beat.cardOut !== undefined || undefined} style={cardTimes} aria-hidden>
           <Device light>
