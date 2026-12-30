@@ -6,7 +6,7 @@
    "title": "Account opening (live)",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account",
-   "screens": 353
+   "screens": 356
   },
   {
    "id": "dash",
@@ -242,6 +242,28 @@
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
    "stateOf": "account-206"
   },
+  "account-215": {
+   "flow": "account",
+   "name": "Step 2 · Bank verified · bank statement next",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-215",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-212": {
+   "flow": "account",
+   "name": "Step 2 · Before Onemoney",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-212",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-215"
+  },
+  "account-213": {
+   "flow": "account",
+   "name": "Onemoney · bank statement (third party)",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-213",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
   "account-208": {
    "flow": "account",
    "name": "Step 3 · Review and sign",
@@ -311,26 +333,18 @@
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
    "stateOf": "account-210"
   },
-  "account-211": {
+  "account-217": {
    "flow": "account",
-   "name": "Step 4 · F&O (optional)",
+   "name": "Step 3 · Signed · F&O bank statement next (Digio flip)",
    "defined": "src/flows/account/index.tsx (built in code)",
-   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-211",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-217",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
   },
-  "account-212": {
+  "account-211": {
    "flow": "account",
-   "name": "Step 4 · Before Onemoney",
+   "name": "F&O offer page (archived)",
    "defined": "src/flows/account/index.tsx (built in code)",
-   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-212",
-   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
-   "stateOf": "account-211"
-  },
-  "account-213": {
-   "flow": "account",
-   "name": "Onemoney · bank statement (third party)",
-   "defined": "src/flows/account/index.tsx (built in code)",
-   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-213",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-211",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
   },
   "account-254": {
@@ -418,6 +432,13 @@
    "name": "Step 3 · Declarations",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-233",
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+  },
+  "account-216": {
+   "flow": "account",
+   "name": "Step 3 · Before Onemoney (DigiLocker route)",
+   "defined": "src/flows/account/index.tsx (built in code)",
+   "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-216",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
   },
   "account-300": {
@@ -1305,14 +1326,14 @@
   },
   "account-431": {
    "flow": "account",
-   "name": "Step 4 · Unable to fetch data · try again",
+   "name": "F&O · Unable to fetch data · try again",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-431",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
   },
   "account-432": {
    "flow": "account",
-   "name": "Step 4 · Unable to fetch data · customer support",
+   "name": "F&O · Unable to fetch data · customer support",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-432",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
@@ -1320,7 +1341,7 @@
   },
   "account-433": {
    "flow": "account",
-   "name": "Step 4 · Upload income proof",
+   "name": "F&O · Upload income proof",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-433",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
@@ -1383,7 +1404,7 @@
   },
   "account-441": {
    "flow": "account",
-   "name": "Step 4 · Income proof uploaded",
+   "name": "F&O · Income proof uploaded",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-441",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
@@ -1453,14 +1474,14 @@
   },
   "account-450": {
    "flow": "account",
-   "name": "Step 4 · Getting your statement",
+   "name": "F&O · Getting your statement",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-450",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
   },
   "account-451": {
    "flow": "account",
-   "name": "Step 4 · Submitting your statement",
+   "name": "F&O · Submitting your statement",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-451",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
@@ -1468,7 +1489,7 @@
   },
   "account-452": {
    "flow": "account",
-   "name": "Step 4 · Statement submitted",
+   "name": "F&O · Statement submitted",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-452",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
@@ -1483,7 +1504,7 @@
   },
   "account-454": {
    "flow": "account",
-   "name": "Step 4 · Couldn’t upload your statement",
+   "name": "F&O · Couldn’t upload your statement",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-454",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
@@ -1547,14 +1568,14 @@
   },
   "account-462": {
    "flow": "account",
-   "name": "Step 4 · Activate F&O (old user · CAMS)",
+   "name": "F&O · Activate F&O (old user · CAMS)",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-462",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
   },
   "account-463": {
    "flow": "account",
-   "name": "Step 4 · Activate F&O (old user · Holdings)",
+   "name": "F&O · Activate F&O (old user · Holdings)",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-463",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
@@ -1610,14 +1631,14 @@
   },
   "account-470": {
    "flow": "account",
-   "name": "Step 4 · Fetch still in progress",
+   "name": "F&O · Fetch still in progress",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-470",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
   },
   "account-471": {
    "flow": "account",
-   "name": "Step 4 · F&O request successful",
+   "name": "F&O · F&O request successful",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-471",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",

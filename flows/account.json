@@ -14,7 +14,6 @@
   "screens": [],
   "files": [
     "src/flows/account/README.md",
-    "src/flows/account/assets/illustrations/gmail-connect.svg",
     "src/flows/account/assets/upi-logo.svg",
     "src/flows/account/components/Account.module.css",
     "src/flows/account/components/CardHeader.module.css",
@@ -57,6 +56,7 @@
     "src/flows/account/journey/Hub.tsx",
     "src/flows/account/journey/Journey.module.css",
     "src/flows/account/journey/Journey.tsx",
+    "src/flows/account/journey/KycFinished.tsx",
     "src/flows/account/journey/Layout.module.css",
     "src/flows/account/journey/Layout.tsx",
     "src/flows/account/journey/bank/SheetToast.tsx",
@@ -108,8 +108,10 @@
   ],
   "shared": [
     "src/shared/copy.ts",
+    "src/shared/data/brokerageOffer.ts",
     "src/shared/data/format.ts",
     "src/shared/data/user.ts",
+    "src/shared/data/wallet.ts",
     "src/shared/guide/GuidePlus.module.css",
     "src/shared/guide/GuidePlus.tsx",
     "src/shared/guide/Voice.tsx",
@@ -121,6 +123,7 @@
     "src/shared/guide/guide-face.jpg",
     "src/shared/guide/guide-poster.jpg",
     "src/shared/guide/guide-video.mp4",
+    "src/shared/padMarket.ts",
     "src/shared/prototype.ts",
     "src/shared/support.ts",
     "src/shared/ui/AmountEntry.module.css",
@@ -150,6 +153,7 @@
     "src/shared/ui/TextKeyboard.tsx",
     "src/shared/ui/TopBarAction.module.css",
     "src/shared/ui/TopBarAction.tsx",
-    "src/shared/ui/assets/top-bar/wallet.svg"
+    "src/shared/ui/assets/top-bar/wallet.svg",
+    "src/shared/userStatus.ts"
   ]
 }

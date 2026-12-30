@@ -27959,6 +27959,18 @@ export const useBrokerageCredits = () => brokerageCreditsFor(useInrJourney(), us
 export const useReturningUser = () => useStatus('returning') === 'on'
 export const setReturningUser = (on: boolean) => { returnClaimed = false; setFlowOption(USER_STATUS, 'returning', option('returning').default, on ? 'on' : 'off') }
 
+/**
+ * The KYC journey has just finished (30 Dec, the user: at the end of KYC the first-deposit reward shows, and closing it
+ * lands on Home with the first-deposit banner). Puts the account where a real user is at that moment: KYC "Completed"
+ * (the green card), ₹0 never added, not a returning user, so Home and the takeover read 'noMoney'. Like stocks-53
+ * setting Returning user, the screen sets the status it shows; the User status settings can change it again after.
+ */
+export const finishKyc = () => {
+  setFlowOption(USER_STATUS, 'kycStep', option('kycStep').default, 'completed')
+  setFlowOption(USER_STATUS, 'inrMoney', option('inrMoney').default, 'none')
+  setReturningUser(false)
+}
+
 /** The welcome-back offer was claimed: money added after returning (the deposit's Money added). The Stocks home's
  *  takeover and the F&O home's offer card stop. Reset when Returning user goes off (or stocks-53 opens). */
 let returnClaimed = false

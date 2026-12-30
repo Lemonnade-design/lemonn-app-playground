@@ -139,6 +139,11 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
 - 30 Dec (the user): **Open-and-back pages become sheets over Review**: Something not right? (250, contact support) and the e-sign results (397 cancelled, 398 failed, 399 permission denied) are sheets over Review and sign, same copy and buttons (`sheets/identity/SignSheets.tsx`). Scanned the whole journey: the other pages with a back are third-party (Onemoney, broker login) or full-stop states (errors, on hold), so they stay pages. The standalone live screens (account-42, 43, 54) stay pages.
 - 30 Dec (the user): **Declarations sub-options** (DDPI, periodic statement radios) line up with the parent tick's text (24 control + 12 gap).
 - 30 Dec (the user): **Add nominee · Aadhaar field** label reads "Last 4 digits of Aadhaar (optional)"; its placeholder is "4 digits" (was "Optional").
+- 30 Dec (the user: "the illustration is not looking good"): **Gmail connect screen back to the mail icon** (L3 Spot, brand) in place of the illustration; the illustration files are removed.
+- 30 Dec (the user: "add the switch"): **F&O order setting** (KYC group, beside the phone on the F&O pages): *Before e-sign (control)*, the default — bank statement, then e-sign, as in the old recording; *After e-sign (Digio flip)* — the dev code's A/B arm (identity `digio_flip_enabled`): no bank-statement sheet after the bank check, Review and sign → Digio → "Account form signed" with the Onemoney hand-off (new, 217) → Onemoney → Done → the reward. F&O unticked skips Onemoney in both. Skip / Do it later on Onemoney goes to Review and sign (before) or Done (after).
+- 30 Dec (the user: check the whole KYC flow): **DigiLocker route fixed — the declarations were unreachable.** Nothing led to Declarations (233) or Zero maintenance fee (256), so a user without a KRA record went bank → Review and sign with no declarations and no F&O choice. Now, as live (consent_details after bank_added_successfully): A few details (232) → bank → the check → Declarations (233) → F&O ticked: the Onemoney hand-off over the declarations (new, 216) → Onemoney → Review and sign; unticked → Review and sign. 256 stays a return-visit page (live skips it right after the bank). Link audit of all 199 journey screens: no link points at a missing screen.
+- 30 Dec (the user: "match live"): **F&O moves before the e-sign, as in the live app.** F&O is picked on Confirm details (the Activate segments tick, or the Enable F&O sheet, as before). With F&O, the bank check (207 and the other verify sheets) is followed by a new sheet, *Bank account verified* (215, L3 Steps: bank done · share your bank statement · sign your form, Continue), then the Onemoney hand-off (212, now over the bank page) and Onemoney (213, Skip → exit sheet → Do it later); then Review and sign (208) and the e-sign. Without F&O, the bank check goes straight to Review and sign. The e-sign now ends on Done (214) → the reward. The journey has 3 steps (F&O's pages sit in step 2 as its 3rd page; the step-4 bar and the hub's 4th row are gone); the old step-4 page (211) is archived. In-journey F&O pages that went to Done now go to Review and sign; the request results for F&O started later (470/471) go to the F&O home.
+- 30 Dec (the user): **KYC ends on the first-deposit reward**: after F&O (activated or skipped), Congrats (214) moves on to the reward over Home (stocks-12) instead of Add money; closing it leaves Home with the first-deposit banner. Playing 214 sets User status to KYC completed · ₹0 never added (`finishKyc` in shared/userStatus), so Home matches.
 - 30 Dec (the user): **Add nominee field order**: Name, Nominee is your (relationship), Date of birth, Aadhaar.
 - 30 Dec (the user): **One sample nominee**: Confirm details now shows Meera Mehta (was Anita Mehta), the same nominee as the listing and Review.
 - 30 Dec (the user): **Confirm details · Nominee card with a nominee** reads like the Personal details card: Name, Relationship, Share rows and a full-width Edit nominees (edit icon) that opens the listing; no chevron. Without a nominee it stays one tappable row (Not added yet ›).
@@ -245,24 +250,6 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
 
 
 ## Source — this flow
-
-### `src/flows/account/assets/illustrations/gmail-connect.svg`
-
-```tsx
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <!-- Lemonn illustration system: envelope (your email) + green check badge (connected). Transparent background. -->
-  <!-- Envelope body: bold, slightly uneven outer contour -->
-  <path d="M196 352 C420 340 690 342 936 350 Q992 352 996 408 C1003 574 1001 790 993 946 Q990 1000 934 1003 C700 1012 430 1010 204 1002 Q146 1000 143 944 C136 770 138 566 141 410 Q143 354 196 352 Z" fill="#FFFFFF" stroke="#000000" stroke-width="38"/>
-  <!-- Flap: the V from the top corners, a little lopsided -->
-  <path d="M168 382 C292 486 420 590 540 676 Q570 698 600 677 C716 594 842 490 970 380" stroke="#000000" stroke-width="26"/>
-  <!-- Lower folds: thin internal lines, stopping short of the middle -->
-  <path d="M176 972 C262 900 346 832 424 772" stroke="#000000" stroke-width="18"/>
-  <path d="M964 968 C880 898 800 834 724 776" stroke="#000000" stroke-width="18"/>
-  <!-- Check badge over the top-right corner: the one green accent -->
-  <path d="M928 128 C1030 126 1104 204 1104 302 C1105 400 1028 478 930 477 C832 478 752 402 754 302 C752 206 828 130 928 128 Z" fill="#B1E50E" stroke="#000000" stroke-width="36"/>
-  <path d="M846 306 C872 330 892 352 910 376 C944 326 986 276 1022 240" stroke="#000000" stroke-width="42"/>
-</svg>
-```
 
 ### `src/flows/account/assets/upi-logo.svg`
 
@@ -1151,6 +1138,14 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.confirmSheet.useIn": "Use this bank in {seconds} s",
   "bk.confirmSheet.other": "Select another bank",
   "bk.verifying.title": "Verifying bank account",
+  "bk.fnoStatement.title": "Bank account verified",
+  "bk.fnoStatement.description": "To activate F&O, we need your bank statement. Then you sign your account form.",
+  "bk.fnoStatement.stepsLabel": "What's next",
+  "bk.fnoStatement.bank": "Bank account verified",
+  "bk.fnoStatement.statement": "Share your bank statement",
+  "bk.fnoStatement.statementDescription": "Needed for F&O · about 1 min",
+  "bk.fnoStatement.sign": "Sign your account form",
+  "bk.fnoStatement.continue": "Continue",
   "bk.verifying.v1": "We’re depositing ₹1 in your account to confirm bank details.",
   "bk.verifying.upi": "We’re fetching your bank details from your UPI ID.",
   "bk.verifying.v2": "We’re verifying your payment to confirm bank details.",
@@ -1949,7 +1944,7 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "journey.hub.identityDesc": "PAN and your details · about 1 min",
   "journey.hub.identityDone": "Identity verified",
   "journey.hub.bank": "Add your bank account",
-  "journey.hub.bankDesc": "To add and withdraw money · about 1 min",
+  "journey.hub.bankDesc": "To add money, and a bank statement for F&O · about 2 min",
   "journey.hub.bankDone": "Bank account added",
   "journey.hub.sign": "Sign with Aadhaar",
   "journey.hub.signDesc": "On Digio, our e-sign partner · about 1 min",
@@ -1972,6 +1967,8 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "journey.account.title": "Add your email",
   "journey.account.description": "Secure your account with Google. We send your contract notes and account updates here.",
   "journey.fno.title": "Trade F&O too?",
+  "journey.flip.title": "Account form signed",
+  "journey.flip.description": "One last step for F&O: share your bank statement.",
   "journey.fno.description": "Your account is ready for stocks. Add income proof to trade futures and options as well. You can do this later from your profile.",
   "journey.fno.activate": "Activate F&O",
   "journey.guide.about": "He can help you open your account",
@@ -2735,7 +2732,7 @@ import type { FlowScreen, Go } from '../types'
 import { Toast } from './components/Toast'
 import { t } from './copy'
 import { bankAccount } from './data.bank'
-import { j, inStage, screen } from './journey/defs'
+import { afterBank, j, inStage, screen } from './journey/defs'
 import { SheetToast } from './journey/bank/SheetToast'
 import { HandoffSheet } from './journey/Journey'
 import { AddBankDetails, type BankForm } from './screens/bank/AddBank'
@@ -2771,7 +2768,7 @@ export const bankExtraScreens: FlowScreen[] = [
   screen({
     n: 380, over: j(360), stateOf: j(206), name: 'Step 2 · Verifying bank · UPI off',
     note: 'The ₹1 deposit check over the UPI-off form. Can’t be dismissed. When it passes → step 3.',
-    render: (go) => under(go, <VerifyingSheet next={j(208)} />, { upiEnabled: false }),
+    render: (go) => under(go, <VerifyingSheet next={afterBank()} />, { upiEnabled: false }),
   }),
   screen({
     n: 361, stateOf: j(206), group: 'journey-bank-upi', name: 'Step 2 · Add bank account · manual',
@@ -2786,7 +2783,7 @@ export const bankExtraScreens: FlowScreen[] = [
   screen({
     n: 363, over: j(362), stateOf: j(206), name: 'Step 2 · Verifying bank · typed-in details',
     note: 'Continue on the typed-in form, or Use this bank (live KycBankVerifyingBottomsheet): the ₹1 deposit message. Can’t be dismissed. When it passes → step 3.',
-    render: (go) => under(go, <VerifyingSheet next={j(208)} />),
+    render: (go) => under(go, <VerifyingSheet next={afterBank()} />),
   }),
   // ── Bank already found ─────────────────────────────────────────────────────────────────────────────────────────────
   screen({
@@ -2813,7 +2810,7 @@ export const bankExtraScreens: FlowScreen[] = [
   screen({
     n: 368, over: j(206), stateOf: j(366), group: 'journey-bank-upi', name: 'Step 2 · Verifying payment',
     note: 'Task reverse_penny_drop_loading_screen_v2, a second after Send ₹1 opens the UPI app (live KycBankVerifyingV2Bottomsheet; websocket + a 5 s poll, both restarted on coming back to the app). Passed → step 3. 45 s without a result → 369; a failed payment → 374 / 375. Can’t be dismissed.',
-    render: (go) => under(go, <VerifyingSheet version="v2" next={j(208)} />, { initial: {} }),
+    render: (go) => under(go, <VerifyingSheet version="v2" next={afterBank()} />, { initial: {} }),
   }),
   screen({
     n: 369, over: j(206), stateOf: j(366), group: 'journey-bank-upi', name: 'Step 2 · Verifying payment · taking longer',
@@ -2823,7 +2820,7 @@ export const bankExtraScreens: FlowScreen[] = [
   screen({
     n: 370, over: j(206), stateOf: j(366), group: 'journey-bank-upi', name: 'Step 2 · Verifying payment · network error',
     note: 'The live penny-drop updates can’t be subscribed to: the network toast over the verifying sheet; the 5 s poll carries on. Passed → step 3.',
-    render: (go) => under(go, <VerifyingSheet version="v2" next={j(208)} notice={<SheetToast offline text={t('jx.bank.toast.network')} />} />, { initial: {} }),
+    render: (go) => under(go, <VerifyingSheet version="v2" next={afterBank()} notice={<SheetToast offline text={t('jx.bank.toast.network')} />} />, { initial: {} }),
   }),
   // ── Results ────────────────────────────────────────────────────────────────────────────────────────────────────────
   screen({
@@ -2879,9 +2876,9 @@ export const bankExtraScreens: FlowScreen[] = [
 
 ```tsx
 // KYC · one journey · fno: the live app's pages for this part that the main path didn't reach (30 Dec, the user).
-// Step 4 · F&O: leaving Onemoney, fetch failures, the income proof upload, the broker route, the old-user disclosure and
-// segment sheets, and the request result. Lemonn's own pages are inside step 4; third-party pages and the sheets over
-// them have no step bar and no guide. Live "F&O skip" goes where Skip goes in the journey: Done (214).
+// F&O (before the e-sign since 30 Dec, as live; its pages sit in step 2, the bank): leaving Onemoney, fetch failures, the income proof upload, the broker route, the old-user disclosure and
+// segment sheets, and the request result. Lemonn's own pages are inside step 2; third-party pages and the sheets over
+// them have no step bar and no guide. Live "F&O skip" goes where Skip goes in the journey: Review and sign (208), then the e-sign.
 import type { ReactNode } from 'react'
 import { Loader } from '@l3/components/Loader'
 import { Stack } from '@l3/components/Stack'
@@ -2891,7 +2888,7 @@ import { Toast } from './components/Toast'
 import { t } from './copy'
 import { brokers, type SegmentCase } from './data.bank'
 import { IDS } from './ids'
-import { inStage, j, screen } from './journey/defs'
+import { afterFno, inStage, j, screen } from './journey/defs'
 import { UploadGuard } from './journey/fno/UploadGuard'
 import { AaRetry, AaSdk, BrokerLogin, BrokerProgress, BrokerSubmitted, FnoSuccess, ManualUpload, RddPage, UploadSuccess, type SegmentLine, type UploadState } from './screens/bank/Fno'
 import { Guard } from './screens/identity/Guard'
@@ -2912,18 +2909,18 @@ const onemoney = (go: Go, sheet?: ReactNode, toast?: ReactNode) => (
 )
 
 const upload = (go: Go, state: UploadState = 'empty') => (
-  <Guard go={go}>{(g) => inStage(4, <ManualUpload state={state} onBack={g.onBack} sheet={g.sheet} onSubmit={() => go(j(441))} />, 2)}</Guard>
+  <Guard go={go}>{(g) => inStage(2, <ManualUpload state={state} onBack={g.onBack} sheet={g.sheet} onSubmit={() => go(j(441))} />, 3)}</Guard>
 )
 
 const taskUpload = (go: Go, open = false) => (
-  <UploadGuard go={go} open={open} onSkipFno={() => go(j(214))}>
-    {(g) => inStage(4, <ManualUpload skip onBack={g.onBack} sheet={g.sheet} onSubmit={() => go(j(441))} onSkip={() => go(j(214))} />, 2)}
+  <UploadGuard go={go} open={open} onSkipFno={() => go(afterFno())}>
+    {(g) => inStage(2, <ManualUpload skip onBack={g.onBack} sheet={g.sheet} onSubmit={() => go(j(441))} onSkip={() => go(afterFno())} />, 3)}
   </UploadGuard>
 )
 
 /** The broker's own login page. Back from its first page leaves the broker route: live counts that as skipping F&O. */
 const login = (go: Go, sheet?: ReactNode, brokerId?: string, next?: string) => (
-  <BrokerLogin brokerId={brokerId} sheet={sheet} next={next} onBack={() => go(j(214))} />
+  <BrokerLogin brokerId={brokerId} sheet={sheet} next={next} onBack={() => go(afterFno())} />
 )
 const emailBroker = brokers[1].id
 
@@ -2934,10 +2931,10 @@ const fetchingSheet = (go: Go) => (
 )
 
 const progress = (go: Go, phase: 'fetching' | 'uploading', next?: string, sheet?: ReactNode) =>
-  inStage(4, <BrokerProgress phase={phase} next={next} sheet={sheet} onClose={() => go(j(214))} />, 2)
+  inStage(2, <BrokerProgress phase={phase} next={next} sheet={sheet} onClose={() => go(afterFno())} />, 3)
 
 /** The trade-ready user's F&O page (live kycRddPage), CAMS or Holdings. */
-const rdd = (go: Go, source: 'cams' | 'holdings', sheet?: ReactNode) => inStage(4,
+const rdd = (go: Go, source: 'cams' | 'holdings', sheet?: ReactNode) => inStage(2,
   <RddPage
     source={source}
     sheet={sheet}
@@ -2959,28 +2956,28 @@ const segmentIntro = (go: Go, kase: SegmentCase, consent: string) =>
 const consentSheet = (go: Go, kase: SegmentCase) => rdd(go, 'cams', <RddConsentSheet kase={kase} onAccept={() => go(j(213))} />)
 
 const result = (source: 'cams' | 'holdings', onDone: () => void, lines?: SegmentLine[]) =>
-  inStage(4, <FnoSuccess source={source} lines={lines} onDone={onDone} />, 2)
+  inStage(2, <FnoSuccess source={source} lines={lines} onDone={onDone} />, 3)
 
 export const fnoExtraScreens: FlowScreen[] = [
   // ── Leaving Onemoney and fetch failures ────────────────────────────────────────────────────────────────────────────
   screen({
     n: 430, guide: null, over: j(213), stateOf: j(213), name: 'Onemoney · exit sheet with manual upload',
     note: 'Back, Skip or the system back on Onemoney (live aa_sdk_page, account-112). Manual upload → upload the income proof; Continue KYC → Onemoney; Do it later is the live F&O skip → Done.',
-    render: (go) => onemoney(go, <ExitSheet onManualUpload={() => go(j(433))} onStay={() => go(j(213))} onLater={() => go(j(214))} />),
+    render: (go) => onemoney(go, <ExitSheet onManualUpload={() => go(j(433))} onStay={() => go(j(213))} onLater={() => go(afterFno())} />),
   }),
   screen({
-    n: 431, name: 'Step 4 · Unable to fetch data · try again',
+    n: 431, name: 'F&O · Unable to fetch data · try again',
     note: 'Task aa_retry_screen: the bank statement fetch failed (account-113). Try again → Onemoney; Do it later → Home.',
-    render: (go) => inStage(4, <AaRetry retry onPrimary={() => go(j(213))} onLater={() => go(IDS.home)} />, 2),
+    render: (go) => inStage(2, <AaRetry retry onPrimary={() => go(j(213))} onLater={() => go(IDS.home)} />, 3),
   }),
   screen({
-    n: 432, stateOf: j(431), name: 'Step 4 · Unable to fetch data · customer support',
+    n: 432, stateOf: j(431), name: 'F&O · Unable to fetch data · customer support',
     note: 'Task aa_customer_support (account-114). Customer support emails support@lemonn.co; Back → the F&O home.',
-    render: (go) => inStage(4, <AaRetry retry={false} onBack={() => go(IDS.fnoHome)} />, 2),
+    render: (go) => inStage(2, <AaRetry retry={false} onBack={() => go(IDS.fnoHome)} />, 3),
   }),
   // ── Upload income proof ────────────────────────────────────────────────────────────────────────────────────────────
   screen({
-    n: 433, group: UPLOAD, name: 'Step 4 · Upload income proof',
+    n: 433, group: UPLOAD, name: 'F&O · Upload income proof',
     note: 'Manual upload on the exit sheet, or "upload" on the broker route (account-115). PDF only, max 10 MB; tap the card to walk empty → uploading → uploaded. Back → exit sheet; Submit → uploaded page.',
     render: (go) => upload(go),
   }),
@@ -3020,9 +3017,9 @@ export const fnoExtraScreens: FlowScreen[] = [
     render: (go) => upload(go, 'noFile'),
   }),
   screen({
-    n: 441, group: UPLOAD, name: 'Step 4 · Income proof uploaded',
+    n: 441, group: UPLOAD, name: 'F&O · Income proof uploaded',
     note: 'Upload submitted (live kyc_manual_bank_upload_success, account-121). Okay, got it → Done; an existing F&O user goes to the app instead.',
-    render: (go) => inStage(4, <UploadSuccess onNext={() => go(j(214))} />, 2),
+    render: (go) => inStage(2, <UploadSuccess onNext={() => go(afterFno())} />, 3),
   }),
   screen({
     n: 442, group: UPLOAD, stateOf: j(433), name: 'Upload income proof · asked by the server (Skip)',
@@ -3063,37 +3060,37 @@ export const fnoExtraScreens: FlowScreen[] = [
   screen({
     n: 449, group: BROKER, guide: null, stateOf: j(447), over: j(447), name: 'Broker · ready to download (consent)',
     note: 'File-delivery brokers ask before taking the statement (account-129); the button needs the tick. Download → getting your statement; dismiss = declined → Done.',
-    render: (go) => login(go, <BrokerReadySheet onDownload={() => go(j(450))} onClose={() => go(j(214))} />),
+    render: (go) => login(go, <BrokerReadySheet onDownload={() => go(j(450))} onClose={() => go(afterFno())} />),
   }),
   screen({
-    n: 450, group: BROKER, name: 'Step 4 · Getting your statement',
+    n: 450, group: BROKER, name: 'F&O · Getting your statement',
     note: 'After consent (live BrokerProgressScreen, account-127). Close leaves the route: the F&O skip → Done.',
     render: (go) => progress(go, 'fetching', j(451)),
   }),
   screen({
-    n: 451, group: BROKER, stateOf: j(450), name: 'Step 4 · Submitting your statement',
+    n: 451, group: BROKER, stateOf: j(450), name: 'F&O · Submitting your statement',
     note: 'The statement is downloaded and goes to Lemonn as the income proof (account-127, second half).',
     render: (go) => progress(go, 'uploading', j(452)),
   }),
   screen({
-    n: 452, group: BROKER, name: 'Step 4 · Statement submitted',
+    n: 452, group: BROKER, name: 'F&O · Statement submitted',
     note: 'Upload done (account-128). "Redirecting in 3" → the next task: Done.',
-    render: (go) => inStage(4, <BrokerSubmitted next={j(214)} onNext={() => go(j(214))} />, 2),
+    render: (go) => inStage(2, <BrokerSubmitted next={afterFno()} onNext={() => go(afterFno())} />, 3),
   }),
   screen({
     n: 453, group: BROKER, guide: null, stateOf: j(447), over: j(447), name: 'Broker · couldn’t get your statement',
     note: 'The report pages couldn’t be driven (account-130). Try again → broker login; Upload → manual upload; dismiss → Done.',
-    render: (go) => login(go, <BrokerFetchFailedSheet onRetry={() => go(j(447))} onUpload={() => go(j(433))} onClose={() => go(j(214))} />),
+    render: (go) => login(go, <BrokerFetchFailedSheet onRetry={() => go(j(447))} onUpload={() => go(j(433))} onClose={() => go(afterFno())} />),
   }),
   screen({
-    n: 454, group: BROKER, stateOf: j(451), over: j(451), name: 'Step 4 · Couldn’t upload your statement',
+    n: 454, group: BROKER, stateOf: j(451), over: j(451), name: 'F&O · Couldn’t upload your statement',
     note: 'The upload was rejected (account-131): the server’s message, can’t be dismissed. Try again → submitting; Leave → the F&O skip → Done.',
-    render: (go) => progress(go, 'uploading', undefined, <BrokerUploadFailedSheet onRetry={() => go(j(451))} onLeave={() => go(j(214))} />),
+    render: (go) => progress(go, 'uploading', undefined, <BrokerUploadFailedSheet onRetry={() => go(j(451))} onLeave={() => go(afterFno())} />),
   }),
   screen({
     n: 455, group: BROKER, guide: null, stateOf: j(447), over: j(447), name: 'Broker email · income proof found',
     note: 'Email-delivery brokers (Angel One), after the overlay (account-132). Continue sends the mail → forward it; dismiss → Done.',
-    render: (go) => login(go, <EmailFoundSheet onContinue={() => go(j(456))} onClose={() => go(j(214))} />, emailBroker),
+    render: (go) => login(go, <EmailFoundSheet onContinue={() => go(j(456))} onClose={() => go(afterFno())} />, emailBroker),
   }),
   screen({
     n: 456, group: BROKER, guide: null, stateOf: j(455), over: j(447), name: 'Broker email · forward it',
@@ -3103,17 +3100,17 @@ export const fnoExtraScreens: FlowScreen[] = [
   screen({
     n: 457, group: BROKER, guide: null, stateOf: j(455), over: j(447), name: 'Broker email · did you forward it',
     note: 'Back from the mail app (account-134). Yes and "I’ll do it later" both move on to Done.',
-    render: (go) => login(go, <EmailConfirmSheet onYes={() => go(j(214))} onLater={() => go(j(214))} />, emailBroker),
+    render: (go) => login(go, <EmailConfirmSheet onYes={() => go(afterFno())} onLater={() => go(afterFno())} />, emailBroker),
   }),
   screen({
     n: 458, group: BROKER, guide: null, stateOf: j(447), over: j(447), name: 'Broker · no income proof detected',
     note: 'Email path, signed in but no report to send (account-135). Goes on by itself after 5 s → Done.',
-    render: (go) => login(go, <NoIncomeProofSheet next={j(214)} onNext={() => go(j(214))} />, emailBroker),
+    render: (go) => login(go, <NoIncomeProofSheet next={afterFno()} onNext={() => go(afterFno())} />, emailBroker),
   }),
   screen({
     n: 459, group: BROKER, guide: null, stateOf: j(447), name: 'Broker login · their risk disclosure',
     note: 'The broker shows its own risk disclosure that Lemonn couldn’t close (account-153): a toast asks the user to tap it; Lemonn waits up to 3 min.',
-    render: (go) => <BrokerLogin disclosure onBack={() => go(j(214))} />,
+    render: (go) => <BrokerLogin disclosure onBack={() => go(afterFno())} />,
   }),
   screen({
     n: 460, group: BROKER, guide: null, stateOf: j(213), name: 'Onemoney · couldn’t open the broker',
@@ -3127,12 +3124,12 @@ export const fnoExtraScreens: FlowScreen[] = [
   }),
   // ── Old users: already trading stocks, F&O or Commodities not on ───────────────────────────────────────────────────
   screen({
-    n: 462, group: OLD, name: 'Step 4 · Activate F&O (old user · CAMS)',
+    n: 462, group: OLD, name: 'F&O · Activate F&O (old user · CAMS)',
     note: 'Task isTradeReady with F&O not started (live kycRddPage, account-136), for a user who opened the account earlier. Activate F&O → Onemoney; Back and Do it later → the F&O home.',
     render: (go) => rdd(go, 'cams'),
   }),
   screen({
-    n: 463, group: OLD, stateOf: j(462), name: 'Step 4 · Activate F&O (old user · Holdings)',
+    n: 463, group: OLD, stateOf: j(462), name: 'F&O · Activate F&O (old user · Holdings)',
     note: 'The same page when Lemonn holdings are the income proof (status HOLDINGS). Activate F&O → request successful.',
     render: (go) => rdd(go, 'holdings'),
   }),
@@ -3168,14 +3165,14 @@ export const fnoExtraScreens: FlowScreen[] = [
   }),
   // ── Request result ─────────────────────────────────────────────────────────────────────────────────────────────────
   screen({
-    n: 470, group: RESULT, name: 'Step 4 · Fetch still in progress',
-    note: 'Task kycFnoSuccessScreen after CAMS / Onemoney (account-143). Done → Done. Live shows it when the user started F&O themselves; straight after e-sign it goes to processing instead.',
-    render: (go) => result('cams', () => go(j(214))),
+    n: 470, group: RESULT, name: 'F&O · Fetch still in progress',
+    note: 'Task kycFnoSuccessScreen after CAMS / Onemoney (account-143). Done → the F&O home. Live shows it when the user started F&O themselves (from Home, later); in the KYC journey Onemoney goes straight on to Review and sign.',
+    render: (go) => result('cams', () => go(IDS.fnoHome)),
   }),
   screen({
-    n: 471, group: RESULT, stateOf: j(470), name: 'Step 4 · F&O request successful',
-    note: 'The same task with Holdings as income proof (account-144). Okay → Done (old user: the F&O home).',
-    render: (go) => result('holdings', () => go(j(214))),
+    n: 471, group: RESULT, stateOf: j(470), name: 'F&O · F&O request successful',
+    note: 'The same task with Holdings as income proof (account-144). Okay → the F&O home.',
+    render: (go) => result('holdings', () => go(IDS.fnoHome)),
   }),
   screen({
     n: 472, group: RESULT, stateOf: j(470), name: 'F&O request · a line per segment',
@@ -3480,7 +3477,7 @@ import type { ReactNode } from 'react'
 import type { FlowScreen, Go } from '../types'
 import { t } from './copy'
 import { nomineeAdult, nomineesMax, nomineesThree, type Nominee } from './data.bank'
-import { inStage, j, screen } from './journey/defs'
+import { inStage, j, screen, setFnoPicked } from './journey/defs'
 import { JourneyListing } from './journey/nominee/JourneyListing'
 import { TimedToast } from './journey/nominee/TimedToast'
 import { AddNominee } from './screens/bank/Nominee'
@@ -3613,6 +3610,7 @@ export const nomineeExtraScreens: FlowScreen[] = [
             onAddNominee={() => go(j(240))}
             onViewNominee={() => go(j(242))}
             onFnoOff={() => go(j(244))}
+            onFno={setFnoPicked}
             onNoNominee={() => go(j(246))}
             onEditDetails={() => go(j(331))}
             onSubmit={() => go(j(335))}
@@ -3865,16 +3863,17 @@ import { nomineeExtraScreens } from './flow.journey.nominee'
 import { bankExtraScreens } from './flow.journey.bank'
 import { signExtraScreens } from './flow.journey.sign'
 import { fnoExtraScreens } from './flow.journey.fno'
-import { msCandlestickChart } from '@l3/icons/material'
+import { msCandlestickChart, msCheckCircle } from '@l3/icons/material'
 import type { FlowScreen, Go } from '../types'
 import { StatusPage } from './components/StatusPage'
 import { t } from './copy'
 import { IDS } from './ids'
 import { GoogleSheet } from './journey/GoogleSheet'
-import { j, inStage, journeyUnframed, screen } from './journey/defs'
+import { afterBank, afterDeclarations, afterEsign, afterFno, j, inStage, journeyUnframed, screen, setFnoPicked, setViaDigilocker } from './journey/defs'
 import { Hub, type HubDone } from './journey/Hub'
 import { HandoffSheet } from './journey/Journey'
 import { JourneyListing } from './journey/nominee/JourneyListing'
+import { KycFinished } from './journey/KycFinished'
 import { nomineeAdult, sampleUpi } from './data.bank'
 import { sample } from './data.identity'
 import { AddBankDetails } from './screens/bank/AddBank'
@@ -3892,15 +3891,16 @@ import { OnboardingEmail } from './screens/identity/Onboarding'
 import { Pan } from './screens/identity/Pan'
 import { ProcessingKyc, Rewards } from './screens/identity/Status'
 import { ContactSupportSheet } from './sheets/identity/SignSheets'
-import { VerifyingSheet } from './sheets/bank/BankSheets'
+import { FnoStatementSheet, VerifyingSheet } from './sheets/bank/BankSheets'
 
 /**
  * KYC · one journey (29 Dec, the user): the same L3 pages as the rest of this flow, put in three steps and an optional
  * fourth, after the delivery-partner onboardings of Blinkit, Swiggy Instamart and Uber. Ids account-200…239.
  *
  * Express (found in the KRA): 200 email (account setup, no step bar) → 201 hub → 202 PAN → 204 fetching → 205 confirm
- * details → 206 bank → 207 verifying → 208 review →
- * 209 hand-off sheet → 210 Digio e-sign → 211 F&O, optional → 212 hand-off → 213 Onemoney → 214 done.
+ * details → 206 bank → 207 verifying → (F&O picked) 215 bank statement sheet → 212 hand-off → 213 Onemoney → 208 review →
+ * 209 hand-off sheet → 210 Digio e-sign → 214 done → the first-deposit reward. F&O comes before the e-sign, as live
+ * (30 Dec, the user: "match live"); without F&O, 207 goes straight to 208. The old step 4 page (211) is archived.
  * DigiLocker (not in the KRA): 204 fetching → 230 hand-off sheet → 231 DigiLocker on Digio → 232 a few details → 206
  * bank → … → 233 declarations (step 3) → 208 review → as above.
  * Rewards (the live KycRewardsPage, 30 Dec, the user): 255 Free AMC before a few details (232), 256 Zero maintenance fee
@@ -3916,6 +3916,7 @@ const confirm = (go: Go, extra: { nominee?: boolean; sheet?: ReactNode; onBack?:
     onAddNominee={() => go(j(240))}
     onViewNominee={() => go(j(242))}
     onFnoOff={() => go(j(244))}
+    onFno={(on) => { setViaDigilocker(false); setFnoPicked(on) }}
     onNoNominee={() => go(j(246))}
     onEditDetails={() => go(j(331))}
     onSubmit={() => go(j(335))}
@@ -3930,7 +3931,7 @@ const hub = (go: Go, done: HubDone, next: string, back = false) => (
 // exit sheet (Guard); back on a page with a sheet up closes the sheet (goes to the page alone).
 const review = (go: Go) => <Guard go={go}>{(g) => inStage(3, <ReviewDetails onBack={g.onBack} sheet={g.sheet} onProceed={() => go(j(209))} onDetailsWrong={() => go(j(250))} />, 2)}</Guard>
 
-const fnoOffer = (go: Go, sheet?: ReactNode, onBack?: () => void) => inStage(4,
+const fnoOffer = (go: Go, sheet?: ReactNode, onBack?: () => void) => inStage(2,
   <StatusPage
     onBack={onBack}
     icon={msCandlestickChart}
@@ -3940,10 +3941,10 @@ const fnoOffer = (go: Go, sheet?: ReactNode, onBack?: () => void) => inStage(4,
     sheet={sheet}
     ctas={[
       { label: t('journey.fno.activate'), onClick: () => go(j(212)) },
-      { label: t('journey.fno.skip'), variant: 'secondary', onClick: () => go(j(214)) },
+      { label: t('journey.fno.skip'), variant: 'secondary', onClick: () => go(afterFno()) },
     ]}
   />,
-  sheet ? 2 : 1, // the hand-off to Onemoney is its second page
+  3,
 )
 
 export { journeyUnframed }
@@ -4012,7 +4013,7 @@ const mainScreens: FlowScreen[] = [
   screen({
     n: 244, over: j(205), name: 'Step 1 · Enable F&O sheet',
     note: 'No nominee and F&O unticked: Activate F&O or Do it later, then the no-nominee sheet (account-24).',
-    render: (go) => inStage(1, confirm(go, { sheet: <EnableFnoSheet onActivate={() => go(j(246))} onLater={() => go(j(246))} onClose={() => go(j(205))} /> }), 2),
+    render: (go) => inStage(1, confirm(go, { sheet: <EnableFnoSheet onActivate={() => { setFnoPicked(true); go(j(246)) }} onLater={() => { setFnoPicked(false); go(j(246)) }} onClose={() => go(j(205))} /> }), 2),
   }),
   screen({
     n: 246, over: j(205), name: 'Step 1 · No nominee sheet',
@@ -4048,8 +4049,24 @@ const mainScreens: FlowScreen[] = [
   }),
   screen({
     n: 207, stateOf: j(206), name: 'Step 2 · Verifying bank',
-    note: 'The ₹1 / UPI check runs in a sheet over the bank page, still in step 2 (account-70). When it passes → step 3; the live Bank verified and "Redirecting" pages are gone.',
-    render: (go) => inStage(2, <AddBankDetails initial={{ mode: 'upi', upi: sampleUpi }} sheet={<VerifyingSheet upi next={j(208)} />} />, 2),
+    note: 'The ₹1 / UPI check runs in a sheet over the bank page, still in step 2 (account-70). When it passes: F&O picked on Confirm details → the bank-statement sheet (215); not picked → step 3 (Review and sign). The live Bank verified and "Redirecting" pages are gone.',
+    render: (go) => inStage(2, <AddBankDetails initial={{ mode: 'upi', upi: sampleUpi }} sheet={<VerifyingSheet upi next={afterBank()} />} />, 2),
+  }),
+  // F&O, before the e-sign as live (30 Dec, the user: "match live"): only for a user who picked F&O on Confirm details.
+  screen({
+    n: 215, guide: 'fno', over: j(206), name: 'Step 2 · Bank verified · bank statement next',
+    note: 'Live, after the ₹1 check: "Bank verification is successful · Bank statement required (to activate your F&O) · E-sign verification pending", Continue. As an L3 Steps list in a sheet over the bank page. Continue → the hand-off to Onemoney (212). F&O can still be skipped on Onemoney (Skip → exit sheet → Do it later → Review and sign).',
+    render: (go) => inStage(2, <AddBankDetails initial={{ mode: 'upi', upi: sampleUpi }} sheet={<FnoStatementSheet onContinue={() => go(j(212))} />} />, 3),
+  }),
+  screen({
+    n: 212, guide: 'fnoHandoff', over: j(206), stateOf: j(215), name: 'Step 2 · Before Onemoney',
+    note: 'The hand-off sheet before the account aggregator, over the bank page. Continue → Onemoney; close → back to the bank-statement sheet.',
+    render: (go) => inStage(2, <AddBankDetails initial={{ mode: 'upi', upi: sampleUpi }} sheet={<HandoffSheet to="fno" onContinue={() => go(j(213))} onClose={() => go(j(215))} />} />, 3),
+  }),
+  screen({
+    n: 213, guide: null, name: 'Onemoney · bank statement (third party)',
+    note: 'Third party — CAMSfinserv / Onemoney (account-111): mobile OTP, discover accounts, consent, "Accounts connected!". Done → Review and sign (208), then the e-sign. F&O then shows as under review (24–48 h, live). Back or Skip → the live exit sheet (430: Manual upload / Continue / Do it later → Review and sign).',
+    render: (go) => <AaSdk next={afterFno()} onSkip={() => go(j(430))} onBack={() => go(j(430))} />,
   }),
   // ── Step 3 · Sign ──────────────────────────────────────────────────────────────────────────────────────────────────
   screen({
@@ -4070,7 +4087,7 @@ const mainScreens: FlowScreen[] = [
   screen({
     n: 210, guide: null, group: 'journey-esign', name: 'Digio · e-sign (third party)',
     note: 'Third party — Digio\'s web view, the whole walk-through as in the recordings (29 Dec, the user: nothing missed, for real testing): loading → selfie → photo tips → draw the signature → initializing → the account form (Sign now) → finding the e-sign provider → Aadhaar number → OTP → verified. Unchanged: the app can\'t draw over it. Success → the F&O step.',
-    render: (go) => <DigioWeb flow="esign" onDone={() => go(j(211))} />,
+    render: (go) => <DigioWeb flow="esign" onDone={() => go(afterEsign())} />,
   }),
   // Each Digio page on its own, for the board and for testing a page directly.
   ...([
@@ -4081,23 +4098,30 @@ const mainScreens: FlowScreen[] = [
     [264, 'otp', 'Digio · Aadhaar OTP (eMudhra)'],
   ] as const).map(([n, start, name]) => screen({
     n, guide: null, group: 'journey-esign', stateOf: j(210), name,
-    render: (go) => <DigioWeb flow="esign" start={start} onDone={() => go(j(211))} />,
+    render: (go) => <DigioWeb flow="esign" start={start} onDone={() => go(afterEsign())} />,
   })),
-  // ── Step 4 · F&O (optional) ────────────────────────────────────────────────────────────────────────────────────────
+  // F&O order = After e-sign (the Digio flip): the e-sign first, then Onemoney starts by itself (live processing_kyc →
+  // autoStartCams, no congrats on this visit). The hand-off sheet keeps the journey's one rule: a sheet before every
+  // third-party page.
   screen({
-    n: 211, guide: 'fno', name: 'Step 4 · F&O (optional)',
-    note: 'The account is open for stocks; F&O is offered as the optional last step (no step-done toast since 29 Dec). Activate → hand-off → Onemoney; Skip for now → done.',
+    n: 217, guide: 'fnoHandoff', name: 'Step 3 · Signed · F&O bank statement next (Digio flip)',
+    note: 'F&O order "After e-sign" with F&O picked (30 Dec, the user: "add the switch"; live digio_flip_enabled). After Digio: "Account form signed", the Onemoney hand-off over it. Continue → Onemoney (213) → Done → the reward; closing the sheet is Do it later → Done; Skip on Onemoney → exit sheet → Do it later → Done. F&O unticked → straight to Done.',
+    render: (go) => inStage(3, (
+      <StatusPage
+        icon={msCheckCircle}
+        tone="success"
+        title={t('journey.flip.title')}
+        description={t('journey.flip.description')}
+        sheet={<HandoffSheet to="fno" onContinue={() => go(j(213))} onClose={() => go(j(214))} />}
+      />
+    ), 3),
+  }),
+  // ARCHIVED (30 Dec, the user: "match live"): F&O is no longer a 4th step after the e-sign; it comes between the bank and
+  // the e-sign (215 → 212 → 213 above). The old F&O offer page stays in code, hidden, with nothing leading to it.
+  screen({
+    n: 211, hidden: true, guide: 'fno', name: 'F&O offer page (archived)',
+    note: 'Archived 30 Dec: was step 4, after the e-sign. Activate → hand-off → Onemoney; Skip for now → Review and sign.',
     render: (go) => <Guard go={go}>{(g) => fnoOffer(go, g.sheet, g.onBack)}</Guard>,
-  }),
-  screen({
-    n: 212, guide: 'fnoHandoff', over: j(211), stateOf: j(211), name: 'Step 4 · Before Onemoney',
-    note: 'The hand-off sheet before the account aggregator. Continue → Onemoney.',
-    render: (go) => fnoOffer(go, <HandoffSheet to="fno" onContinue={() => go(j(213))} onClose={() => go(j(211))} />),
-  }),
-  screen({
-    n: 213, guide: null, name: 'Onemoney · bank statement (third party)',
-    note: 'Third party — CAMSfinserv / Onemoney (account-111). Done → done (as live after a fresh sign-up: the "Fetch still in progress" result, 470, only shows when F&O is started later from Home). Back or Skip → the live exit sheet (430: Manual upload / Continue / Do it later, 30 Dec).',
-    render: (go) => <AaSdk next={j(214)} onSkip={() => go(j(430))} onBack={() => go(j(430))} />,
   }),
   screen({
     n: 254, stateOf: j(213), guide: null, name: 'Onemoney · page failed to load',
@@ -4106,8 +4130,8 @@ const mainScreens: FlowScreen[] = [
   }),
   screen({
     n: 214, guide: 'done', name: 'Done',
-    note: 'Processing → Congrats (account-44), then the first deposit.',
-    render: () => <ProcessingKyc stage="congrats" next={IDS.deposit} />,
+    note: 'After the e-sign: Processing → Congrats (account-44), then the first-deposit reward over Home (stocks-12, 30 Dec, the user: the reward replaces the old "add money" ending). F&O (activated or skipped) came before the e-sign. Playing it sets User status to KYC completed · ₹0, so closing the reward lands on Home with the first-deposit banner.',
+    render: () => <KycFinished><ProcessingKyc stage="congrats" next={IDS.reward} /></KycFinished>,
   }),
   // Where Congrats goes next (live processing_kyc_page): deposit before trading (above), the F&O home, or the home with
   // Start investing (a KRA user whose income proof failed). The autopay setup (subscription opted in) is account-408…418 (30 Dec).
@@ -4150,8 +4174,8 @@ const mainScreens: FlowScreen[] = [
   }),
   screen({
     n: 232, guide: 'fewDetails', group: 'journey-few', name: 'Step 1 · A few details',
-    note: 'Additional details (account-34) as the last page of step 1 on the DigiLocker path. Confirm → step 2 (bank).',
-    render: (go) => <Guard go={go}>{(g) => inStage(1, <Additional onBack={g.onBack} sheet={g.sheet} onConfirm={() => go(j(206))} />, 2)}</Guard>,
+    note: 'Additional details (account-34) as the last page of step 1 on the DigiLocker path. Confirm → step 2 (bank); after the bank check this route goes to the declarations (233), as live.',
+    render: (go) => <Guard go={go}>{(g) => inStage(1, <Additional onBack={g.onBack} sheet={g.sheet} onConfirm={() => { setViaDigilocker(true); go(j(206)) }} />, 2)}</Guard>,
   }),
   screen({
     n: 256, guide: null, name: 'Step 3 · Zero maintenance fee unlocked',
@@ -4160,8 +4184,13 @@ const mainScreens: FlowScreen[] = [
   }),
   screen({
     n: 233, guide: 'declarations', name: 'Step 3 · Declarations',
-    note: 'DigiLocker path only: the declarations (account-38) open step 3, before Review and sign.',
-    render: (go) => <Guard go={go}>{(g) => inStage(3, <Consent onBack={g.onBack} sheet={g.sheet} onProceed={() => go(j(208))} />)}</Guard>,
+    note: 'DigiLocker path only: the declarations (account-38) open step 3, straight after the bank check (live: consent_details after bank_added_successfully; the Zero maintenance fee page, 256, is skipped right after the bank, as live). F&O ticked → the hand-off to Onemoney (216), then Review and sign; unticked → Review and sign. Was unreachable until 30 Dec (nothing led here).',
+    render: (go) => <Guard go={go}>{(g) => inStage(3, <Consent onBack={g.onBack} sheet={g.sheet} onFno={setFnoPicked} onProceed={() => go(afterDeclarations())} />)}</Guard>,
+  }),
+  screen({
+    n: 216, guide: 'fnoHandoff', over: j(233), name: 'Step 3 · Before Onemoney (DigiLocker route)',
+    note: 'The DigiLocker route picks F&O on the declarations, after the bank, so the bank statement is asked for here: the Onemoney hand-off over the declarations. Continue → Onemoney (213) → Review and sign; close → the declarations.',
+    render: (go) => inStage(3, <Consent sheet={<HandoffSheet to="fno" onContinue={() => go(j(213))} onClose={() => go(j(233))} />} />),
   }),
 ]
 
@@ -4210,6 +4239,8 @@ export const IDS = {
   home: 'stocks-01',
   fnoHome: 'fno-01',
   deposit: 'deposit-01',
+  /** Home with the first-deposit reward raised over it (stocks-12): where KYC ends (30 Dec). */
+  reward: 'stocks-12',
   welcome: 'login-live-01', // the login redesign (auth) is out of the list; the live copy is the login now
 } as const
 ```
@@ -4225,6 +4256,7 @@ import { JourneyLayout } from './journey/Layout'
 import { bankScreens } from './flow.bank'
 import { identityScreens } from './flow.identity'
 import { journeyScreens, journeyUnframed } from './flow.journey'
+import { JOURNEY_FNO_ORDER_OPTION, j } from './journey/defs'
 
 /**
  * Account opening (KYC) — the live app's KYC, every screen and case, restyled in L3 (prod parity with
@@ -4269,6 +4301,10 @@ export const account: Flow = {
     // KYC · one journey (29 Dec, the user): Swiggy Instamart's frame — a coloured band with the bar and the stepper, the
     // page in a rounded container. Grey (surface/secondary) or black (pure black, the band in L3 dark mode; the default, 29 Dec, the user).
     { id: 'journeyLayout', group: 'KYC', label: 'Journey layout', values: [{ value: 'plain', label: 'Plain' }, { value: 'grey', label: 'Container · grey' }, { value: 'black', label: 'Container · black' }], default: 'black', floatOn: SCREEN_IDS },
+    // F&O order (30 Dec, the user: "add the switch"): the dev code's A/B on identity's digio_flip_enabled. Before e-sign =
+    // control (bank statement, then e-sign; the old recording); After e-sign = the Digio flip (e-sign, then Onemoney by itself).
+    { id: JOURNEY_FNO_ORDER_OPTION, group: 'KYC', label: 'F&O order', values: [{ value: 'before', label: 'Before e-sign (control)' }, { value: 'after', label: 'After e-sign (Digio flip)' }], default: 'before',
+      floatOn: [205, 206, 207, 208, 209, 210, 212, 213, 214, 215, 216, 217, 233, 244].map(j) },
     // Input field V2 (29 Dec, the user: Swiggy Instamart's field): the label inside the box, floating onto its border.
     // One setting for every KYC flow on L3 fields (this one and KYC); read by shared/ui/FieldStyle.
     { id: 'fieldStyle', group: 'KYC', label: 'Input field', values: [{ value: 'stacked', label: 'V1 · Label above' }, { value: 'floating', label: 'V2 · Floating label' }], default: 'floating', floatOn: [...SCREEN_IDS, ...KYC_SCREEN_IDS] },
@@ -4605,7 +4641,7 @@ import { useInfluencer } from './Guide'
 import styles from './Hub.module.css'
 
 
-/** How many of the three required steps are done (F&O, the optional 4th, never blocks). */
+/** How many of the three steps are done (F&O's bank statement is part of the bank step since 30 Dec). */
 export type HubDone = 0 | 1 | 2 | 3
 
 /**
@@ -4634,7 +4670,6 @@ export function Hub({ done = 0, back = false, onContinue, onBack, sheet, toast }
     { label: done > 0 ? t('journey.hub.identityDone') : t('journey.hub.identity'), description: t('journey.hub.identityDesc'), state: state(0) },
     { label: done > 1 ? t('journey.hub.bankDone') : t('journey.hub.bank'), description: t('journey.hub.bankDesc'), state: state(1) },
     { label: t('journey.hub.sign'), description: t('journey.hub.signDesc'), state: state(2) },
-    { label: t('journey.hub.fno'), description: t('journey.hub.fnoDesc'), state: done === 3 ? 'current' : 'todo' },
   ]
   const title = done === 0 ? t('journey.hub.title', { name: first }) : done === 1 ? t('journey.hub.titleLeft2', { name: first }) : t('journey.hub.titleLeft1', { name: first })
   return (
@@ -4709,8 +4744,9 @@ import { Toast } from '../components/Toast'
 import styles from './Journey.module.css'
 import { t } from '../copy'
 
-/** 1 Identity · 2 Bank · 3 Sign · 4 F&O (optional). */
-export type Stage = 1 | 2 | 3 | 4
+/** 1 Identity · 2 Bank (with F&O's bank statement, when picked) · 3 Sign. F&O was an optional 4th step after the e-sign
+ *  until 30 Dec (the user: "match live": live asks for the bank statement right after the bank check, before the e-sign). */
+export type Stage = 1 | 2 | 3
 
 /** L3 Stage bar 1.3 adds `hideLabel` (in the L3 repo, not shipped yet). Drop this cast after `l3:update`. */
 
@@ -4718,19 +4754,18 @@ export type Stage = 1 | 2 | 3 | 4
  * The Actionbar title on every page of a step (29 Dec, the user): the step, the same on all its pages ("Step 2 of 3"),
  * since each page has its own heading in the body. The step bar under it shows only the bar.
  */
-export const stageTitle = (stage: Stage) => (stage === 4 ? t('journey.bar.optionalStep') : t('journey.bar.step', { n: stage, total: 3 }))
+export const stageTitle = (stage: Stage) => t('journey.bar.step', { n: stage, total: 3 })
 
 const STAGE_NAME: Record<Stage, string> = {
   1: t('journey.stage.identity'),
   2: t('journey.stage.bank'),
   3: t('journey.stage.sign'),
-  4: t('journey.stage.fno'),
 }
 
 /** How many pages (sub-steps) each step has, shown as dots on the step bar's line (29 Dec, the user: "it should be
  *  somewhere in the middle … if we have multiple substeps in a step, we should show them on the stepper"):
- *  1 PAN · your details · nominee, 2 add bank · verify, 3 declarations · review · e-sign, 4 F&O · bank statement. */
-const SUBSTEPS: Record<Stage, number> = { 1: 3, 2: 2, 3: 3, 4: 2 }
+ *  1 PAN · your details · nominee, 2 add bank · verify · bank statement (F&O), 3 declarations · review · e-sign. */
+const SUBSTEPS: Record<Stage, number> = { 1: 3, 2: 3, 3: 3 }
 
 const StageContext = createContext<Stage | null>(null)
 const SubstepContext = createContext(1)
@@ -4757,8 +4792,7 @@ export const useStage = () => useContext(StageContext)
 
 /**
  * The step bar, in the Actionbar's bottom slot: L3 Stage bar, "Step 2 of 3 · Add your bank account" over 3 segments.
- * F&O, the optional 4th, adds a 4th segment only on its own page ("Optional · Activate F&O"), so the three required steps
- * never read as four. Numbered circles as in the recordings (Blinkit): L3 Stage bar's numbered look (the user, 29 Dec).
+ * F&O's bank statement is the bank step's third page (30 Dec; it was an optional 4th segment after the e-sign). Numbered circles as in the recordings (Blinkit): L3 Stage bar's numbered look (the user, 29 Dec).
  */
 export function JourneyBar({ stage }: { stage: Stage }) {
   const sub = useContext(SubstepContext)
@@ -4768,14 +4802,14 @@ export function JourneyBar({ stage }: { stage: Stage }) {
   return (
     <StageBar
       look="numbered"
-      stages={stage === 4 ? 4 : 3}
+      stages={3}
       current={stage}
       substeps={SUBSTEPS[stage]}
       substep={sub}
       substepFrom={from}
       // Sub-steps as a plain fill, no dots (29 Dec, the user): 3 pages fill 25 %, 50 %, 75 % of the line.
       hideSubDots
-      stepText={stage === 4 ? t('journey.bar.optional') : t('journey.bar.step', { n: stage, total: 3 })}
+      stepText={t('journey.bar.step', { n: stage, total: 3 })}
       stage={STAGE_NAME[stage]}
       hideLabel
     />
@@ -4815,6 +4849,25 @@ const HANDOFF = {
 export function HandoffSheet({ to, onContinue, onClose }: { to: keyof typeof HANDOFF; onContinue?: () => void; onClose?: () => void }) {
   const { title, description } = HANDOFF[to]
   return <InfoSheet icon={msOpenInNew} tone="brand" title={title} description={description} ctas={[{ label: t('journey.handoff.continue'), onClick: onContinue, variant: 'primary' }]} onClose={onClose} />
+}
+```
+
+### `src/flows/account/journey/KycFinished.tsx`
+
+```tsx
+import { useEffect, type ReactNode } from 'react'
+import { usePreview } from '../../../shared/prototype'
+import { finishKyc } from '../../../shared/userStatus'
+
+/**
+ * Wraps the journey's last screen (Done, account-214): once it plays in the prototype, the account becomes "KYC just
+ * completed, ₹0", so the first-deposit reward it moves on to (stocks-12) and the Home under it (with the first-deposit
+ * banner) read that state (30 Dec, the user). The board renders every screen at once, so it only acts when interactive.
+ */
+export function KycFinished({ children }: { children: ReactNode }) {
+  const { interactive } = usePreview()
+  useEffect(() => { if (interactive) finishKyc() }, [interactive])
+  return <>{children}</>
 }
 ```
 
@@ -4920,12 +4973,45 @@ export function SheetToast({ offline, text }: { offline?: boolean; text: string 
 // way: the same id scheme, the influencer guide, the step bar.
 import type { ReactNode } from 'react'
 import type { FlowScreen, Go } from '../../types'
-import { markMove } from '../../../shared/prototype'
+import { markMove, optionValue } from '../../../shared/prototype'
 import { JourneyGuide, type GuideLine } from './Guide'
 import { InStage, type Stage } from './Journey'
 
 /** Journey screen id: account-<n>. */
 export const j = (n: number) => `account-${n}`
+
+/**
+ * F&O sits between the bank and the e-sign, as in the live app (30 Dec, the user: "match live"). Whether the user picked
+ * F&O on Confirm details (the "Activate segments" tick, or Activate on the Enable F&O sheet) decides where the bank check
+ * goes: with F&O, the bank-statement sheet (215) and Onemoney; without, straight to Review and sign. Prototype memory
+ * for this visit; F&O is ticked by default, as live.
+ */
+let fnoPicked = true
+export const setFnoPicked = (on: boolean) => { fnoPicked = on }
+/**
+ * The DigiLocker route (no KRA record): Confirm details never ran, so the declarations and the F&O pick come after the
+ * bank, as live (consent_details follows bank_added_successfully). Set by A few details (232); Confirm details clears it.
+ */
+let viaDigilocker = false
+export const setViaDigilocker = (on: boolean) => { viaDigilocker = on }
+/**
+ * F&O order (Account opening settings), the dev code's A/B (identity's digio_flip_enabled, 30 Dec, the user: "add the
+ * switch"): 'before' = the control arm, bank statement (Onemoney) before the e-sign, as in the old recording; 'after' =
+ * the Digio flip, the e-sign first, then Onemoney starts by itself (processing_kyc → autoStartCams), with no congrats
+ * until Onemoney is done.
+ */
+export const JOURNEY_FNO_ORDER_OPTION = 'fnoOrder'
+const fnoAfterEsign = () => optionValue('account', JOURNEY_FNO_ORDER_OPTION, 'before') === 'after'
+/** Where the bank check leads: DigiLocker route → the declarations (233); F&O picked (before the e-sign) → the
+ *  bank-statement sheet (215); else Review and sign. */
+export const afterBank = () => (viaDigilocker ? j(233) : fnoPicked && !fnoAfterEsign() ? j(215) : j(208))
+/** Where the declarations (DigiLocker route) lead: F&O picked (before the e-sign) → the Onemoney hand-off over them
+ *  (216); else Review and sign. */
+export const afterDeclarations = () => (fnoPicked && !fnoAfterEsign() ? j(216) : j(208))
+/** Where the e-sign leads: Digio flip with F&O picked → "Account form signed" with the Onemoney hand-off (217); else Done. */
+export const afterEsign = () => (fnoPicked && fnoAfterEsign() ? j(217) : j(214))
+/** Where F&O leads once it's done, skipped or left for later: before the e-sign → Review and sign; Digio flip → Done. */
+export const afterFno = () => (fnoAfterEsign() ? j(214) : j(208))
 
 /**
  * Go on to the next page, sliding in from the right, even when that page is listed earlier than this one (a state
@@ -6852,6 +6938,8 @@ type Props = {
   onViewNominee?: () => void
   /** No nominee: F&O unticked → account-24, otherwise → account-25 (then the risk sheet and the nominee-skip OTP). */
   onFnoOff?: () => void
+  /** Prototype: the F&O pick when Confirm is pressed (and again if the Enable F&O sheet changes it). */
+  onFno?: (on: boolean) => void
   onNoNominee?: () => void
   /** Everything confirmed: submit and move on. */
   onSubmit?: () => void
@@ -6865,7 +6953,7 @@ type Props = {
  * experience, source of wealth, address and "Edit details"), Declarations, Nominee details (Add, or the nominee). Confirm
  * checks F&O → no nominee → risk disclosure before it submits.
  */
-export function ConfirmDetails({ expanded: openAtStart = false, declOpen, nominee, mcx = false, processing, toast, sheet, onBack, onHelp, onEditDetails, onAddNominee, onViewNominee, onFnoOff, onNoNominee, onSubmit, autoNext }: Props) {
+export function ConfirmDetails({ expanded: openAtStart = false, declOpen, nominee, mcx = false, processing, toast, sheet, onBack, onHelp, onEditDetails, onAddNominee, onViewNominee, onFnoOff, onFno, onNoNominee, onSubmit, autoNext }: Props) {
   useLater(autoNext, 1600)
   const [open, setOpen] = useState(openAtStart)
   const [s, set] = useDecl(declOpen ? { ddpiOpen: true, noPast: false, pastText: 'Show cause notice' } : {})
@@ -6875,12 +6963,13 @@ export function ConfirmDetails({ expanded: openAtStart = false, declOpen, nomine
   const [local, setLocal] = useState<'fno' | 'risk' | null>(null)
   const derivatives = (v: DeclState) => v.fno || (mcx && v.mcx)
   const confirm = () => {
+    onFno?.(s.fno)
     if (!s.fno) return nominee ? setLocal('fno') : onFnoOff?.()
     if (!nominee) return onNoNominee?.()
     return derivatives(s) ? setLocal('risk') : onSubmit?.()
   }
   const localSheet = local === 'fno'
-    ? <EnableFnoSheet onActivate={() => { set({ fno: true }); setLocal('risk') }} onLater={() => { setLocal(null); onSubmit?.() }} onClose={() => setLocal(null)} />
+    ? <EnableFnoSheet onActivate={() => { set({ fno: true }); onFno?.(true); setLocal('risk') }} onLater={() => { setLocal(null); onFno?.(false); onSubmit?.() }} onClose={() => setLocal(null)} />
     : local === 'risk' ? <RiskSheet onUnderstand={() => onSubmit?.()} onClose={() => setLocal(null)} /> : null
   return (
     <KycPage
@@ -6982,6 +7071,8 @@ type Props = {
   onBack?: () => void
   onHelp?: () => void
   /** Everything confirmed: submit and move on (to the bank step). */
+  /** Prototype: the F&O pick when Proceed is pressed (and again if the Enable F&O sheet changes it). */
+  onFno?: (on: boolean) => void
   onProceed?: () => void
 }
 
@@ -6990,13 +7081,13 @@ type Props = {
  * details for kra_details_v2 users). "You're almost done!", Your trading segment (Cash/MF, F&O, Commodities when MCX is on),
  * then the same declarations. Proceed: F&O unticked → Enable F&O sheet, F&O / Commodities → Risk sheet, then submit.
  */
-export function Consent({ mcx = false, processing, toast, sheet, onBack, onHelp, onProceed }: Props) {
+export function Consent({ mcx = false, processing, toast, sheet, onBack, onHelp, onFno, onProceed }: Props) {
   const [s, set] = useDecl()
   const [local, setLocal] = useState<'fno' | 'risk' | null>(null)
   const derivatives = s.fno || (mcx && s.mcx)
-  const proceed = () => (!s.fno ? setLocal('fno') : derivatives ? setLocal('risk') : onProceed?.())
+  const proceed = () => { onFno?.(s.fno); return !s.fno ? setLocal('fno') : derivatives ? setLocal('risk') : onProceed?.() }
   const localSheet = local === 'fno'
-    ? <EnableFnoSheet onActivate={() => { set({ fno: true }); setLocal('risk') }} onLater={() => { setLocal(null); onProceed?.() }} onClose={() => setLocal(null)} />
+    ? <EnableFnoSheet onActivate={() => { set({ fno: true }); onFno?.(true); setLocal('risk') }} onLater={() => { setLocal(null); onFno?.(false); onProceed?.() }} onClose={() => setLocal(null)} />
     : local === 'risk' ? <RiskSheet onUnderstand={() => onProceed?.()} onClose={() => setLocal(null)} /> : null
   const ready = (s.cash || s.fno || (mcx && s.mcx)) && pastActionsValid(s)
   return (
@@ -7906,14 +7997,6 @@ Guard.previewUnwrap = (props: { go: Go; children: (p: { onBack: () => void; shee
 .noLine.noLine {
   box-shadow: none;
 }
-
-/* Onboarding email's illustration (Lemonn illustration system, 1200 canvas): 160 square above the heading. L3 gap:
-   no size-160 token, so two size-80s. */
-.obArt {
-  display: block;
-  width: calc(2 * var(--l3-size-80));
-  height: calc(2 * var(--l3-size-80));
-}
 ```
 
 ### `src/flows/account/screens/identity/Kra.tsx`
@@ -8122,11 +8205,11 @@ import { Stack } from '@l3/components/Stack'
 import { msMail } from '@l3/icons/material'
 import { Intro } from '../../../../shared/ui/Intro'
 import { Screen } from '../../../../shared/ui/Screen'
+import { Spot } from '../../../../shared/ui/Spot'
 import { t } from '../../copy'
 import { REDIRECT_S, SKIP_AFTER_S } from '../../data.identity'
 import { useCountdown, useLater } from './hooks'
 import styles from './Identity.module.css'
-import gmailConnectArt from '../../assets/illustrations/gmail-connect.svg'
 import acct from '../../components/Account.module.css'
 
 type OnboardingProps = {
@@ -8167,7 +8250,7 @@ export function OnboardingEmail({ skipShown, loading, toast, onBack, onGoogle, o
           full width with 24 at each side. The art is the Lemonn illustration system's doodle (envelope + green check), 30 Dec. No top padding (30 Dec, the user); the page brings the 24 at the end. */}
       <Stack justify="center" className={acct.fill}>
         <Section paddingBlock="00" paddingInline="24" gap="24" align="center">
-          <Intro align="center" art={<img className={styles.obArt} src={gmailConnectArt} alt="" />} title={t('id.ob.title')} />
+          <Intro align="center" art={<Spot icon={msMail} tone="brand" />} title={t('id.ob.title')} />
           <Button size="lg" fullWidth loading={loading} iconLeft={<Icon icon={msMail} />} onClick={onGoogle}>{t('id.ob.google')}</Button>
         </Section>
       </Stack>
@@ -8767,6 +8850,26 @@ export function VerifyingSheet({ version = 'v1', upi, slow, next, onManual, noti
     // One centred big header (29 Dec, the user): the loader in the icon's place, then the heading and the text. No body.
     <InfoSheet art={<Loader size="lg" label={t('bk.verifying.title')} />} title={t('bk.verifying.title')} description={description} next={next} nextAfter={2600}>
       {notice}
+    </InfoSheet>
+  )
+}
+
+/**
+ * account-215 · Bank verified, bank statement next (live: after the ₹1 check, for a user who picked F&O — "Bank
+ * verification is successful · Bank statement required · E-sign verification pending", Continue). L3 Steps shows where
+ * they are: bank done, the statement now, the e-sign after it. Continue → the hand-off to Onemoney.
+ */
+export function FnoStatementSheet({ onContinue, onClose }: { onContinue?: () => void; onClose?: () => void }) {
+  return (
+    <InfoSheet icon={msReceiptLong} title={t('bk.fnoStatement.title')} description={t('bk.fnoStatement.description')} onClose={onClose} ctas={[{ label: t('bk.fnoStatement.continue'), onClick: onContinue }]}>
+      <Steps
+        label={t('bk.fnoStatement.stepsLabel')}
+        steps={[
+          { label: t('bk.fnoStatement.bank'), state: 'done' },
+          { label: t('bk.fnoStatement.statement'), description: t('bk.fnoStatement.statementDescription'), state: 'current' },
+          { label: t('bk.fnoStatement.sign'), state: 'todo' },
+        ]}
+      />
     </InfoSheet>
   )
 }
@@ -9656,6 +9759,56 @@ export function makeCopy<Copy extends Record<string, string>>(flow: string, copy
 }
 ```
 
+### `src/shared/data/brokerageOffer.ts`
+
+```ts
+/**
+ * First-deposit offer (4 Dec, PM brief "deposit nudge"): once the Lemonn KYC is done, adding money to the wallet earns
+ * free brokerage worth the deposit, 100% (add ₹5,000 → ₹5,000 of brokerage you won't pay, 250 orders at ₹20; 8 Dec, the
+ * user: was 120%).
+ * It is not cash: it can't be withdrawn or invested, it only cancels brokerage fees. Shared by the Stocks home (the
+ * offer card) and Add money (the deposit), which keeps the picked amount and repeats the offer.
+ *
+ * Sample numbers — prod would read the tiers, ratio and the user's per-order brokerage from the offer API.
+ */
+
+/** The amounts the card offers (₹). */
+export const offerTiers = [2000, 5000, 10000, 25000] as const
+/** The one picked to start with. */
+export const offerDefault = 5000
+/** The smallest suggested amount. Not a minimum for the reward any more (7 Dec): Add money's offer panel and the
+ *  V2 / V3 banners still say "from ₹2,000". */
+export const offerMinimum = offerTiers[0]
+/** Free brokerage per ₹1 added. */
+export const OFFER_RATIO = 1 // 100% (8 Dec, the user; was 1.2)
+/** Brokerage per order (₹), to turn the free brokerage into a count of orders. */
+export const BROKERAGE_PER_ORDER = 20
+
+/** Free brokerage (₹) for adding `amount`: every deposit earns it, no minimum (7 Dec, the user). */
+export const freeBrokerageFor = (amount: number) => Math.round(Math.max(0, amount) * OFFER_RATIO)
+/** About how many orders it covers. */
+export const freeOrdersFor = (amount: number) => Math.floor(freeBrokerageFor(amount) / BROKERAGE_PER_ORDER)
+/** Brokerage credits left for a user who has been trading (sample): the ₹5,000 waiver less ₹1,740 saved (348 orders, 25% of ₹20 each). The wallet's
+ *  Brokerage credits row (prod wallet_card_balance_breakdown_section, 10 Dec). */
+export const CREDITS_LEFT_TRADING = 3260
+/** Credits take 25% off each order's brokerage (the reward ticket's "25% brokerage off on every order"; prod applies the
+ *  highest % discount first). */
+export const CREDITS_DISCOUNT = 25
+/** When the credits expire (sample: prod reads brokerageCreditsExpiryDate from the backend; it sets no fixed period). */
+export const CREDITS_VALID_TILL = '9 Mar 2027'
+/** Orders the welcome reward discounts (9 Dec, PM copy on the reward ticket: "1000 discounted orders"). */
+export const DISCOUNTED_ORDERS = 1000
+/** Free orders for every ₹1,000 added (50): the home banners say it this way, so no one is asked for a fixed amount. */
+export const ordersPerThousand = Math.floor((1000 * OFFER_RATIO) / BROKERAGE_PER_ORDER)
+
+// The amount picked on the card, handed to Add money (one screen to the next in the prototype).
+let picked: number | undefined
+/** No amount (the V2 / V3 banners' Add money): Add money starts empty. */
+export const pickOfferAmount = (amount?: number) => { picked = amount }
+/** The amount picked on the offer card (Add money starts at it), if the user came from the card. */
+export const offerAmount = () => picked
+```
+
 ### `src/shared/data/format.ts`
 
 ```ts
@@ -9732,6 +9885,20 @@ export const INSTANT_BALANCE = 149
 export const PLEDGED_BALANCE = 18_450.6
 /** Open MTF positions (User status → Open MTF positions): what Lemonn funds (prod totalLeverage, sample). */
 export const MTF_FUNDED = 1_24_500
+```
+
+### `src/shared/data/wallet.ts`
+
+```ts
+/**
+ * The ₹ wallet's sample balance for a user with money (9 Dec, the user: one balance for the whole app). Every screen that
+ * shows the balance — the INR wallet, Add money's "available", the Indian order pad's "Balance", F&O's "Avail." and
+ * option-chain "Balance", Profile — reads it through useInrBalance() (shared/userStatus), which gives ₹0 before the first
+ * deposit and the deposit itself right after it.
+ */
+export const INR_BALANCE = 52040
+/** Of it, what can be withdrawn today (the rest is from today's sells, which settle T+1). */
+export const INR_WITHDRAWABLE = 48210.75
 ```
 
 ### `src/shared/guide/GuidePlus.module.css`
@@ -17954,6 +18121,44 @@ i�.���Y-�h�bP&�нBG�$�;-4��s�;��W�LV���
 �dR �(�Չ�5�=��g�б�����Kŏ�lW���i1��X��?f�B<�'m��T������ǹ�������p���2�Ɗ���3gm-���رtEA�)L��?�#
 ```
 
+### `src/shared/padMarket.ts`
+
+```ts
+// Which market the order pad opens in (23 Nov, the user's call). One pad (us-stocks/screens/trade/OrderPadV2), two
+// markets: Indian (₹, NSE / BSE, leverage, TP / SL + trailing) and US ($, stop loss only). The page the user leaves from
+// decides: a US stock / ETF / order opens the US pad, an Indian stock page the Indian pad. The prototype's "Order pad"
+// setting (US Stocks flow, Trade) shows what was picked last and can still flip it; opened straight from the screen
+// list, the pad shows that setting (Indian by default).
+// In the app there is no setting: the pad takes the market of the instrument it was opened for.
+import { setFlowOption, useFlowOption } from './prototype'
+
+export type PadMarket = 'india' | 'us'
+
+/** The "Order pad" flow option this sets (read by usePadVersion in us-stocks/screens/trade/version.ts). */
+export const PAD_MARKET_OPTION = { flow: 'us-stocks', id: 'padVersion', default: 'india' as PadMarket }
+
+/** The preview's order pad screens (registered by the US Stocks flow), so shared settings can tell a pad from other screens. */
+export const ORDER_PAD_SCREENS = new Set<string>()
+export const registerOrderPadScreens = (ids: string[]) => ids.forEach((id) => ORDER_PAD_SCREENS.add(id))
+
+/** The market the order pad shows now. */
+export const usePadMarketPick = () => (useFlowOption(PAD_MARKET_OPTION.flow, PAD_MARKET_OPTION.id, PAD_MARKET_OPTION.default) === 'us' ? 'us' : 'india') as PadMarket
+
+/** Floating-card rule (useFloatShown): on an order pad, only while the pad is in this market; anywhere else, shown. */
+export const useShownOnPadIn = (market: PadMarket) => (screenId: string) => {
+  const pick = usePadMarketPick()
+  return !ORDER_PAD_SCREENS.has(screenId) || pick === market
+}
+
+/** Floating-card rule: never on an order pad (the pad doesn't read it); anywhere else, shown. */
+export const hiddenOnPads = (screenId: string) => !ORDER_PAD_SCREENS.has(screenId)
+
+/** Call just before opening the order pad: it opens in this market. */
+export function setPadMarket(market: PadMarket) {
+  setFlowOption(PAD_MARKET_OPTION.flow, PAD_MARKET_OPTION.id, PAD_MARKET_OPTION.default, market)
+}
+```
+
 ### `src/shared/prototype.ts`
 
 ```ts
@@ -20364,4 +20569,524 @@ export function SearchWalletActions({ searchLabel, walletLabel, onSearch, onWall
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M18.0006 13.5C18.0006 13.7967 17.9127 14.0867 17.7478 14.3334C17.583 14.58 17.3487 14.7723 17.0747 14.8858C16.8006 14.9994 16.499 15.0291 16.208 14.9712C15.917 14.9133 15.6497 14.7704 15.44 14.5607C15.2302 14.3509 15.0873 14.0836 15.0295 13.7926C14.9716 13.5017 15.0013 13.2001 15.1148 12.926C15.2283 12.6519 15.4206 12.4176 15.6673 12.2528C15.9139 12.088 16.204 12 16.5006 12C16.8985 12 17.28 12.158 17.5613 12.4393C17.8426 12.7206 18.0006 13.1022 18.0006 13.5ZM21.7506 10.125V17.625C21.7506 18.4206 21.4346 19.1837 20.872 19.7463C20.3093 20.3089 19.5463 20.625 18.7506 20.625H5.25063C4.45498 20.625 3.69192 20.3089 3.12931 19.7463C2.5667 19.1837 2.25063 18.4206 2.25063 17.625V6.46125C2.23909 6.06009 2.30816 5.66069 2.45375 5.2867C2.59934 4.9127 2.81849 4.57173 3.09822 4.28395C3.37796 3.99618 3.71259 3.76745 4.0823 3.61132C4.45202 3.45519 4.8493 3.37483 5.25063 3.375H17.6256C17.924 3.375 18.2101 3.49353 18.4211 3.70451C18.6321 3.91548 18.7506 4.20163 18.7506 4.5C18.7506 4.79837 18.6321 5.08452 18.4211 5.2955C18.2101 5.50647 17.924 5.625 17.6256 5.625H5.25063C5.15005 5.62495 5.05049 5.64512 4.95787 5.68433C4.86525 5.72354 4.78146 5.78097 4.71149 5.85322C4.64152 5.92546 4.58679 6.01104 4.55057 6.10487C4.51434 6.1987 4.49736 6.29885 4.50063 6.39938V6.40688C4.51638 6.60546 4.60752 6.79048 4.75534 6.92401C4.90316 7.05754 5.09648 7.12946 5.29563 7.125H18.7506C19.5463 7.125 20.3093 7.44107 20.872 8.00368C21.4346 8.56629 21.7506 9.32935 21.7506 10.125ZM19.5006 10.125C19.5006 9.92609 19.4216 9.73532 19.281 9.59467C19.1403 9.45402 18.9495 9.375 18.7506 9.375H5.29563C5.02741 9.37511 4.76026 9.34109 4.50063 9.27375V17.625C4.50063 17.8239 4.57965 18.0147 4.7203 18.1553C4.86095 18.296 5.05172 18.375 5.25063 18.375H18.7506C18.9495 18.375 19.1403 18.296 19.281 18.1553C19.4216 18.0147 19.5006 17.8239 19.5006 17.625V10.125Z" fill="black"/>
 </svg>
+```
+
+### `src/shared/userStatus.ts`
+
+```ts
+// Where the user is in the app — the prototype's app-level settings ("User status" in the preview panel, the phone's
+// settings sheet and a floating card beside the phone). Every screen that depends on it reads it here, so they all stay
+// in sync: pick "User account state: Active · money on the way" once and the Home's US tab, a US stock page and the wallet all
+// show that state. Picking never moves on by itself; taps in the prototype don't change it.
+// In a real app these come from the user's account (KYC status, US Stocks activation, wallet, holdings).
+import type { FlowOption } from '../flows/types'
+import { linkParams, optionValue, PAGE, setFlowOption, useFlowOption } from './prototype'
+import { hiddenOnPads, useShownOnPadIn } from './padMarket'
+import { linkedBanks, otherBank, type LinkedBank } from './data/user'
+import { INR_BALANCE, INR_WITHDRAWABLE } from './data/wallet'
+import { CREDITS_LEFT_TRADING, freeBrokerageFor, offerDefault as FIRST_DEPOSIT } from './data/brokerageOffer'
+
+/** The settings' owner in the preview (as a flow id: where the picks are remembered). */
+export const USER_STATUS = 'app'
+
+export type KycStatus = 'done' | 'pending'
+/** Where the Lemonn KYC is (prod's KycStatus), while the account state is "Not active · KYC pending". */
+export type KycStep = 'notStarted' | 'inProgress' | 'processing' | 'onHold' | 'rejected' | 'failed' | 'addressFailed' | 'completed'
+export type UsActivation = 'kyc' | 'off' | 'review' | 'support' | 'failed' | 'active'
+export type UsWallet = 'empty' | 'onTheWay' | 'funded'
+export type UsHoldings = 'none' | 'some'
+export type BankLinks = 'none' | 'one' | 'two' | 'three' | 'sbi'
+
+/**
+ * Screens that change with the user status: the settings float beside the phone on these (desktop preview). The Home,
+ * its US tab screens (each one sets the status to its own state on arrival, then follows a pick), a US stock page and
+ * the wallet's US tab.
+ */
+/** The add-money screens and the wallet: the bank row and its sheet change with the user's linked banks. */
+const BANK_SCREENS = ['deposit-01', 'deposit-06', 'deposit-07', 'deposit-08', 'deposit-09', 'us-stocks-21', 'us-stocks-22', 'us-stocks-23', 'us-stocks-24', 'us-stocks-53', 'us-stocks-54', 'us-stocks-95']
+
+/** F&O home, one per product tab: the KYC card in its hero changes with the KYC and F&O / Commodities statuses. */
+const FNO_HOME_SCREENS = ['fno-01', 'fno-08', 'fno-15', 'fno-16']
+
+const STATUS_SCREENS = ['stocks-01', 'stocks-09', 'stocks-10', 'stocks-13', 'stocks-14', 'stocks-15', 'stocks-16', 'stocks-17', 'stocks-19', 'stocks-20', 'stocks-21', 'us-stocks-13', 'us-stocks-53', 'us-stocks-54']
+
+/** Screens whose money, trades or buttons follow the Indian journey (useInrJourney): homes, wallet, add money, order pads,
+ *  F&O positions, Profile. The money and trades settings float beside the phone there. */
+const INR_SCREENS = ['stocks-01', 'stocks-12', 'fno-01', 'fno-08', 'fno-15', 'fno-16', 'fno-48', 'deposit-01', 'deposit-09', 'us-stocks-33', 'us-stocks-34', 'us-stocks-47', 'us-stocks-53', 'profile-01', 'market-11', 'dash-01']
+
+/** Every screen of the add-money flow (16 Dec, the user: "in the entire deposit flow, always show the prototype setting"). */
+const DEPOSIT_SCREENS = Array.from({ length: 40 }, (_, i) => `deposit-${String(i + 1).padStart(2, '0')}`)
+
+/** The app-level user status settings. */
+const STOCK_PAGE_SCREENS = ['stocks-32', 'stocks-33', 'stocks-34', 'stocks-50', 'stocks-51']
+
+export const userStatusOptions: FlowOption[] = [
+  {
+    // Which app the prototype plays as (29 Dec, the user): Zing is a new app, a copy of Lemonn end to end. In Zing every
+    // screen has a slim "Powered by Lemonn" strip under the status bar (shared/ui/AppStatusbar, drawn by the phone).
+    id: 'appBrand',
+    group: 'App',
+    label: 'App',
+    values: [{ value: 'lemonn', label: 'Lemonn' }, { value: 'zing', label: 'Zing' }],
+    default: 'lemonn',
+    floatOn: ['stocks-01', 'fno-01', 'us-stocks-53', 'us-stocks-54'],
+  },
+  {
+    // A/B (29 Dec, the user): which part gets the rounded corners in Zing. Screen = the screen under the strip has
+    // rounded top corners with the strip's lemon behind them; Strip = the strip's bottom corners are rounded instead.
+    id: 'zingCorners',
+    group: 'App',
+    label: 'Zing · rounded corners',
+    showIf: { appBrand: ['zing'] },
+    values: [{ value: 'body', label: 'Screen' }, { value: 'strip', label: 'Strip' }],
+    default: 'body',
+    floatOn: ['stocks-01', 'fno-01', 'us-stocks-53', 'us-stocks-54'],
+  },
+  {
+    // Where the Lemonn KYC is, under "Not active · KYC pending" (4 Dec, the user: every KYC case on the home). Prod's
+    // KycStatus. The Stocks home's card (both tabs) and F&O home's cash card follow it. "Completed" is the green card prod
+    // shows for the first few visits after KYC (the rest of the app then counts KYC as done).
+    id: 'kycStep',
+    group: 'Indian stocks',
+    label: 'KYC',
+    picker: 'dropdown',
+    floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
+    values: [
+      { value: 'notStarted', label: 'Not started' },
+      { value: 'inProgress', label: 'In progress' },
+      { value: 'processing', label: 'Under review' },
+      { value: 'onHold', label: 'On hold (KRA)' },
+      { value: 'rejected', label: 'Rejected' },
+      { value: 'failed', label: 'Failed' },
+      { value: 'addressFailed', label: 'Address check failed' },
+      { value: 'completed', label: 'Completed · success card' },
+      // Done and past it (10 Dec, the user: KYC was the first value of the US Stocks list, "Not active · KYC pending").
+      { value: 'done', label: 'Done' },
+    ],
+    default: 'done',
+    floatOn: [...STATUS_SCREENS, ...FNO_HOME_SCREENS],
+  },
+  {
+    // Money in the ₹ wallet (9 Dec, the user): ₹0 (never added) → the first deposit credited (the brokerage waiver lands;
+    // the home celebrates it once) → money in the wallet. Every balance in the app (wallet, Add money, the order pads'
+    // "Balance", F&O "Avail.", Profile) reads useInrBalance(), so they always agree. KYC pending reads as ₹0; a user who
+    // has just finished KYC has not added money yet, so "Has money" reads as ₹0 there too.
+    id: 'inrMoney',
+    group: 'Indian stocks',
+    label: '₹ wallet',
+    showIf: { kycStep: ['completed', 'done'] },
+    picker: 'dropdown',
+    floatPicker: 'dropdown',
+    values: [{ value: 'none', label: '₹0 · never added' }, { value: 'credited', label: 'First deposit · waiver credited' }, { value: 'funded', label: 'Has money' }],
+    default: 'funded',
+    floatOn: INR_SCREENS,
+    useFloatShown: useShownOnPadIn('india'), // the US pad pays from the $ wallet
+  },
+  {
+    // Indian stocks in Portfolio (26 Nov, user: developers need every empty state). Empty = no Indian holdings, no open
+    // orders, no SIPs and no order history: Holdings shows its empty state and ₹0 on the IN P&L card, and each Orders
+    // list (Open, SIP, History) its own. Positions are always empty in the prototype.
+    // 9 Dec, the user ("treat it like a real app"): one of the four steps every Indian screen follows (see useInrJourney):
+    // F&O positions and orders, Stocks holdings, a stock page's "Your holdings", watchlists, DASH. Only counts once there
+    // is money (a user with ₹0 has no trades).
+    id: 'inPortfolio',
+    group: 'Indian stocks',
+    label: 'Indian trades',
+    showIf: { kycStep: ['done'], inrMoney: ['funded'] },
+    values: [{ value: 'some', label: 'Holdings, positions & orders' }, { value: 'none', label: 'None yet' }],
+    default: 'some',
+    floatOn: [...INR_SCREENS, 'us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92', 'us-stocks-100'],
+    useFloatShown: hiddenOnPads, // the pads read only the balance, the same with or without trades
+  },
+  {
+    // How much of the welcome waiver has been used (10 Dec, the user: "add a state where some part of brokerage is used").
+    // Only once the first deposit has landed: before that there are no credits.
+    id: 'credits',
+    group: 'Indian stocks',
+    label: 'Brokerage credits',
+    picker: 'dropdown',
+    floatPicker: 'dropdown',
+    showIf: { inrMoney: ['credited', 'funded'] },
+    values: [{ value: 'unused', label: 'Not used yet' }, { value: 'partly', label: 'Partly used' }, { value: 'usedUp', label: 'Used up' }],
+    default: 'unused',
+    // Not on the F&O homes (24 Dec, the user: only F&O settings there): they don't show credits.
+    floatOn: [...INR_SCREENS.filter((id) => !FNO_HOME_SCREENS.includes(id)), ...BANK_SCREENS],
+    useFloatShown: hiddenOnPads, // the pads don't show credits
+  },
+  {
+    // A user back after a week or two away (16 Dec, the user): the free-brokerage offer welcomes them back. The home's
+    // reward takeover (stocks-53) and the waiver credited screen after the deposit use the welcome-back copy. On the
+    // whole add-money flow beside the phone, so the deposit's end can be seen both ways.
+    id: 'returning',
+    group: 'Indian stocks',
+    label: 'Returning user',
+    picker: 'toggle',
+    values: [{ value: 'off', label: 'No' }, { value: 'on', label: 'Back after a week or more' }],
+    default: 'off',
+    floatOn: [...DEPOSIT_SCREENS, 'stocks-01', 'stocks-12', 'stocks-53', 'fno-01', 'fno-08'],
+  },
+  {
+    // F&O and Commodities activation, after the Lemonn KYC (4 Dec, the user: prod's FnoKycStatus / McxKycStatus). F&O home
+    // shows a card per tab — Equity and Strategies: F&O; Commodities: MCX — until the segment is active. Prod has one
+    // status per segment; the prototype puts both on one pick. "Proof received" is MCX only (F&O reads it as in progress).
+    id: 'fnoKyc',
+    group: 'Indian stocks',
+    label: 'F&O & Commodities',
+    picker: 'dropdown',
+    floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
+    // Also under "KYC pending": once the stocks KYC is submitted, F&O home shows the segment's card with its own status
+    // (only Not started / In review / Proof received can happen then; the rest read as Not started).
+    values: [
+      { value: 'active', label: 'Active' },
+      { value: 'notStarted', label: 'Not started' },
+      { value: 'processing', label: 'In review' },
+      { value: 'proofReceived', label: 'Proof received (Commodities)' },
+      { value: 'failed', label: 'Failed' },
+      { value: 'reset', label: 'Reset · activate again' },
+    ],
+    default: 'active',
+    floatOn: FNO_HOME_SCREENS,
+  },
+  {
+    // MTF (Margin Trading) activation, after the Lemonn KYC (16 Dec, the user: missed cases; prod MtfKycStatus). Not
+    // active: the stock page shows prod's MTF card (AssetPageMtfActivationCard) — Not started asks to activate, In
+    // progress says it takes a working day. On hold reads as Active there (prod hides the card for both).
+    id: 'mtf',
+    group: 'Indian stocks',
+    label: 'MTF',
+    picker: 'dropdown',
+    values: [{ value: 'active', label: 'Active' }, { value: 'notStarted', label: 'Not started' }, { value: 'inProgress', label: 'In progress' }],
+    default: 'active',
+    floatOn: [...STOCK_PAGE_SCREENS, 'us-stocks-53'],
+  },
+  {
+    // Open MTF positions (prod MtfSummaryCardWidget, totalLeverage > 0): the INR wallet shows "MTF Summary · ₹X funded
+    // by Lemonn" under the instant-balance card.
+    id: 'mtfFunded',
+    group: 'Indian stocks',
+    label: 'Open MTF positions',
+    picker: 'toggle',
+    values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }],
+    default: 'off',
+    showIf: { mtf: ['active'] },
+    floatOn: ['us-stocks-53'],
+  },
+  {
+    // Stock pledge (prod PledgeEntryPoint on the wallet): stocks that can be pledged → "Get ₹X instant balance"; all
+    // pledged → "Pledge Balance : ₹X · Manage your pledged holdings"; none that can be (or no holdings) → no card.
+    id: 'pledge',
+    group: 'Indian stocks',
+    label: 'Stock pledge',
+    picker: 'dropdown',
+    values: [{ value: 'some', label: 'Stocks to pledge' }, { value: 'pledged', label: 'All pledged' }, { value: 'none', label: 'Nothing to pledge' }],
+    default: 'some',
+    floatOn: ['us-stocks-53'],
+  },
+  {
+    // Bank accounts linked to Lemonn (KYC adds the first). None = the add-money screens ask for one first.
+    id: 'banks',
+    group: 'Indian stocks',
+    label: 'Bank accounts',
+    picker: 'dropdown', // a dropdown like User account state (18 Nov: five choices didn't fit a segmented row)
+    // Three / SBI only: with an account at a bank US Stocks money can't go from (State Bank of India).
+    values: [{ value: 'none', label: 'None' }, { value: 'one', label: 'One' }, { value: 'two', label: 'Two' }, { value: 'three', label: 'Three (+ SBI)' }, { value: 'sbi', label: 'SBI only' }],
+    default: 'three',
+    floatOn: BANK_SCREENS,
+  },
+  {
+    // One list for the whole way in, in order — one row of states (18 Nov, the user's call; was three settings: US
+    // Stocks activation, then USD wallet and US holdings under "Active"): not active while the Lemonn KYC is pending
+    // (US Stocks can't be activated until it's done), not active, the activation steps, then active with $0, money on
+    // the way, money in the wallet, US holdings. The values are the UsJourney steps.
+    id: 'account',
+    group: 'US Stocks',
+    label: 'US Stocks',
+    // Only once KYC is done: before that US Stocks can't be activated (the app counts it as "kyc").
+    showIf: { kycStep: ['done'] },
+    picker: 'dropdown',
+    floatPicker: 'dropdown', // one select beside the phone too (4 Dec: the pill column ran off the screen)
+    values: [
+      { value: 'activate', label: 'Not active' },
+      { value: 'review', label: 'Under review' },
+      { value: 'support', label: 'Under review · contact support' },
+      { value: 'failed', label: 'Activation failed' },
+      { value: 'activated', label: 'Active · $0' },
+      { value: 'onTheWay', label: 'Active · money on the way' },
+      { value: 'ready', label: 'Active · has money' },
+      { value: 'holding', label: 'Active · US holdings' },
+      // Before US Stocks launches (7 Dec, the user: was a separate "US Stocks coming soon" toggle on Stocks → Home): the
+      // US tab is a coming-soon page; everywhere else the account counts as not active. Last in the list (8 Dec, the user).
+      { value: 'soon', label: 'US Stocks coming soon' },
+      // Activated ahead of launch (11 Dec, the user): the US tab stays coming soon, with where the user stands in place of
+      // the button. Activating from the coming-soon page lands here too (setUsJourney keeps the user before launch).
+      { value: 'soonReview', label: 'Coming soon · under review' },
+      { value: 'soonActive', label: 'Coming soon · activated' },
+    ],
+    // The prototype opens on a user who's all set: activated, money in the wallet, holding US stocks.
+    default: 'holding',
+    // Not on the F&O homes (24 Dec, the user: only F&O settings there), though their US banner reads it.
+    floatOn: STATUS_SCREENS,
+  },
+  {
+    // A toggle to see the US holdings empty state (28 Dec, the user): only with "Active · US holdings" picked; on, that
+    // user has no US holdings (the same as "Active · has money"), so Portfolio's US side shows its empty state and $0.
+    id: 'usHoldingsEmpty',
+    group: 'US Stocks',
+    label: 'US holdings empty',
+    picker: 'toggle',
+    showIf: { kycStep: ['done'], account: ['holding'] },
+    values: [{ value: 'off', label: 'No' }, { value: 'on', label: 'Empty state' }],
+    default: 'off',
+    floatOn: ['us-stocks-05', 'us-stocks-06', 'us-stocks-77', 'us-stocks-91', 'us-stocks-92', 'us-stocks-100'],
+  },
+  {
+    // Money on the way, more than once: a US deposit takes 1–2 working days, so adding money again before the first one
+    // lands means two or three on the way (20 Nov). The wallet's bar and Home's card add them up; their sheet shows each one.
+    id: 'deposits',
+    group: 'US Stocks',
+    label: 'US deposits on the way',
+    showIf: { account: ['onTheWay'] },
+    values: [{ value: 'one', label: 'One' }, { value: 'two', label: 'Two' }, { value: 'three', label: 'Three' }],
+    default: 'one',
+    floatOn: [...STATUS_SCREENS, 'us-stocks-28', 'us-stocks-93'],
+  },
+  {
+    // How the oldest deposit on the way is doing (20 Nov). Taking longer: past its day, still with the US bank — the
+    // sheet says it's taking longer than usual, the money is safe, and a failed one is refunded to the bank it came from.
+    // Failed: the US bank sent it back — where it stopped, the refund, Try again and Contact support. Home's card and the
+    // wallet's bar say so.
+    id: 'depositStatus',
+    group: 'US Stocks',
+    label: 'US deposit status',
+    showIf: { account: ['onTheWay'] },
+    values: [{ value: 'onTime', label: 'On time' }, { value: 'delayed', label: 'Taking longer' }, { value: 'failed', label: 'Failed' }],
+    default: 'onTime',
+    floatOn: [...STATUS_SCREENS, 'us-stocks-28'],
+  },
+]
+
+const option = (id: string) => userStatusOptions.find((o) => o.id === id)!
+const useStatus = (id: string) => useFlowOption(USER_STATUS, id, option(id).default)
+
+/** The prototype plays as the Zing app (App setting): every screen has the "Powered by Lemonn" strip on top. */
+export const useZingApp = () => useStatus('appBrand') === 'zing' && ZING_IN_LINK
+/** A one-page link (`?page=`) has no App setting in its filters, so a Zing picked elsewhere in this browser must not reach it (30 Dec, the user: no strip on
+ *  the CEO link). It plays as Zing only when the link itself carries the setting (`o=app.appBrand:zing` or `present=app.appBrand`). */
+const ZING_IN_LINK = !PAGE || /(^|,)app\.appBrand(:|,|$)/.test(`${linkParams.get('o') ?? ''},${linkParams.get('present') ?? ''}`)
+/** Zing A/B: which part has the rounded corners, the screen under the strip ('body') or the strip ('strip'). */
+export const useZingCorners = () => useStatus('zingCorners') as 'body' | 'strip'
+
+/** The account state as a US Stocks step: "US Stocks coming soon" counts as not active. */
+const SOON_JOURNEY: Record<string, UsJourney> = { soon: 'activate', soonReview: 'review', soonActive: 'activated' }
+const journeyOf = (account: string): UsJourney => SOON_JOURNEY[account] ?? (account as UsJourney)
+const isSoon = (account: string) => account in SOON_JOURNEY
+
+/** The US Stocks account as the app sees it: "kyc" until KYC is Done, then the pick under "US Stocks" (10 Dec: KYC is its
+ *  own setting now, first under Indian stocks; an old "kyc" pick counts as not active). */
+const accountOf = (account: string, kycStep: string) => (kycStep !== 'done' ? 'kyc' : account === 'kyc' ? 'activate' : account)
+const useAccount = () => accountOf(useStatus('account'), useStatus('kycStep'))
+
+/** US Stocks hasn't launched yet ("User account state: US Stocks coming soon"): the Home's US tab is a coming-soon page. */
+export const useUsComingSoon = () => isSoon(useAccount())
+
+/**
+ * The Indian side of the account as one step (9 Dec, the user: "treat it like a real app, the logic should work for all
+ * the things"). Every screen with the user's money or trades reads this (or the hooks below) instead of its own sample:
+ * - 'kyc'      KYC not done: ₹0 everywhere, no trades; trading and adding money lead to finishing KYC.
+ * - 'noMoney'  KYC done, never added money: ₹0, no trades; Buy / Deposit become Add money, the first-deposit offer shows.
+ * - 'credited' The first deposit has landed and the brokerage waiver is credited: the deposit in the wallet, no trades yet;
+ *              the home celebrates the waiver once.
+ * - 'funded'   Money in the wallet, no trades yet: empty positions / holdings / orders, ₹0 P&L.
+ * - 'trading'  Money and trades: the full sample data.
+ */
+export type InrJourney = 'kyc' | 'noMoney' | 'credited' | 'funded' | 'trading'
+
+export function inrJourneyOf(account: string, kycStep: string, money: string, trades: string): InrJourney {
+  if (account === 'kyc' && kycStep !== 'completed') return 'kyc'
+  // Just out of KYC ("Completed · success card"): no money yet unless the first deposit was credited.
+  if (account === 'kyc') return money === 'credited' ? 'credited' : 'noMoney'
+  if (money === 'none') return 'noMoney'
+  if (money === 'credited') return 'credited'
+  return trades === 'some' ? 'trading' : 'funded'
+}
+
+export function useInrJourney(): InrJourney {
+  const journey = inrJourneyOf(useAccount(), useStatus('kycStep'), useStatus('inrMoney'), useStatus('inPortfolio'))
+  // A returning user (16 Dec, the user: "he must have done the KYC and even have some trades") is a trading user: the
+  // home shows the P&L and holdings, never the first-deposit banner, whatever the ₹ wallet pick.
+  return useStatus('returning') === 'on' ? 'trading' : journey
+}
+
+/** KYC not done yet: trading, adding money and withdrawing lead to finishing KYC. */
+export const useKycPending = () => useInrJourney() === 'kyc'
+
+/** No money in the ₹ wallet yet (KYC pending or done): ₹0 balances, Add money in place of Buy, the first-deposit offer. */
+export const useNewUser = () => { const j = useInrJourney(); return j === 'kyc' || j === 'noMoney' }
+
+/** No Indian holdings, positions or orders yet (anything short of 'trading'). */
+export const useInPortfolioEmpty = () => useInrJourney() !== 'trading'
+
+/** The ₹ wallet's balance for this step: ₹0, the first deposit, or the sample balance. One number for the whole app. */
+export function inrBalanceFor(journey: InrJourney): number {
+  return journey === 'kyc' || journey === 'noMoney' ? 0 : journey === 'credited' ? FIRST_DEPOSIT : INR_BALANCE
+}
+export const useInrBalance = () => inrBalanceFor(useInrJourney())
+/** What can be withdrawn today: all of a fresh deposit; with the sample balance, what has settled (INR_WITHDRAWABLE). */
+export const useInrWithdrawable = () => { const j = useInrJourney(); return j === 'funded' || j === 'trading' ? INR_WITHDRAWABLE : inrBalanceFor(j) }
+
+export type CreditsUse = 'unused' | 'partly' | 'usedUp'
+/** Brokerage credits left (the welcome waiver, prod "Brokerage Credits"): null before the first deposit (no credits at
+ *  all); then the full waiver, part of it, or ₹0 when used up ("User status → Brokerage credits"). Not cash: it only
+ *  cancels brokerage, so it can't be withdrawn. */
+export function brokerageCreditsFor(journey: InrJourney, use: CreditsUse): number | null {
+  if (journey === 'kyc' || journey === 'noMoney') return null
+  return use === 'usedUp' ? 0 : use === 'partly' ? CREDITS_LEFT_TRADING : freeBrokerageFor(FIRST_DEPOSIT)
+}
+export const useBrokerageCredits = () => brokerageCreditsFor(useInrJourney(), useStatus('credits') as CreditsUse)
+
+/** A returning user (User status → Returning user): the welcome-back offer copy. */
+export const useReturningUser = () => useStatus('returning') === 'on'
+export const setReturningUser = (on: boolean) => { returnClaimed = false; setFlowOption(USER_STATUS, 'returning', option('returning').default, on ? 'on' : 'off') }
+
+/**
+ * The KYC journey has just finished (30 Dec, the user: at the end of KYC the first-deposit reward shows, and closing it
+ * lands on Home with the first-deposit banner). Puts the account where a real user is at that moment: KYC "Completed"
+ * (the green card), ₹0 never added, not a returning user, so Home and the takeover read 'noMoney'. Like stocks-53
+ * setting Returning user, the screen sets the status it shows; the User status settings can change it again after.
+ */
+export const finishKyc = () => {
+  setFlowOption(USER_STATUS, 'kycStep', option('kycStep').default, 'completed')
+  setFlowOption(USER_STATUS, 'inrMoney', option('inrMoney').default, 'none')
+  setReturningUser(false)
+}
+
+/** The welcome-back offer was claimed: money added after returning (the deposit's Money added). The Stocks home's
+ *  takeover and the F&O home's offer card stop. Reset when Returning user goes off (or stocks-53 opens). */
+let returnClaimed = false
+export const markReturnClaimed = () => { returnClaimed = true }
+/** A returning user who hasn't added money since coming back: the offer still stands (takeover, F&O offer card). */
+export function useReturnOffer() {
+  const on = useReturningUser()
+  if (!on) returnClaimed = false
+  return on && !returnClaimed
+}
+
+/** Marks the first deposit as landed (Money added, from the claim): the home then celebrates the credited waiver. */
+export const creditFirstDeposit = () => setFlowOption(USER_STATUS, 'inrMoney', option('inrMoney').default, 'credited')
+
+export type Mtf = 'active' | 'notStarted' | 'inProgress'
+/** MTF activation ("User status → MTF"); a user who hasn't finished the Lemonn KYC can't have it yet. */
+export const useMtf = () => useStatus('mtf') as Mtf
+/** Open MTF positions: the wallet's MTF Summary card. */
+export const useMtfFunded = () => { const mtf = useStatus('mtf'); const funded = useStatus('mtfFunded'); return mtf === 'active' && funded === 'on' }
+/** Stock pledge on the wallet: with no Indian holdings there is nothing to pledge. */
+export const usePledge = () => { const p = useStatus('pledge') as 'some' | 'pledged' | 'none'; const empty = useInPortfolioEmpty(); return empty ? 'none' : p }
+
+export type FnoKyc = 'active' | 'notStarted' | 'processing' | 'proofReceived' | 'failed' | 'reset'
+/** Where the user is with F&O / Commodities activation ("User status → F&O & Commodities"). */
+export const useFnoKyc = () => useStatus('fnoKyc') as FnoKyc
+
+export type UserStatus = { kycStep: KycStep; kyc: KycStatus; us: UsActivation; usWallet: UsWallet; usHoldings: UsHoldings; banks: BankLinks }
+
+/** The user status as picked (settings under one that's off keep their last pick). KYC comes from the activation list. */
+export function useUserStatus(): UserStatus {
+  const picked = journeyOf(useAccount())
+  // "US holdings empty" on: a holding user with none — the same as money in the wallet, no holdings.
+  const holdingsEmpty = useStatus('usHoldingsEmpty') === 'on'
+  const account: UsJourney = picked === 'holding' && holdingsEmpty ? 'ready' : picked
+  const step = useStatus('kycStep') as KycStep
+  const kycStep: KycStep = account === 'kyc' ? step : 'completed'
+  // Completed: the success card still shows (the Home stays on its KYC layout), but KYC counts as done everywhere else.
+  return { ...statusOf(account), ...(account === 'kyc' && step === 'completed' ? { kyc: 'done' as const } : {}), kycStep, banks: useStatus('banks') as BankLinks }
+}
+
+/** One account state as the activation, wallet and holdings it means. */
+function statusOf(step: UsJourney): Omit<UserStatus, 'banks' | 'kycStep'> {
+  const us: UsActivation = step === 'activate' ? 'off' : ['kyc', 'review', 'support', 'failed'].includes(step) ? (step as UsActivation) : 'active'
+  return {
+    kyc: us === 'kyc' ? 'pending' : 'done',
+    us,
+    usWallet: step === 'activated' ? 'empty' : step === 'onTheWay' ? 'onTheWay' : 'funded',
+    usHoldings: step === 'holding' ? 'some' : 'none',
+  }
+}
+
+/**
+ * The bank accounts the user has linked, as picked in "User status → Bank accounts" (primary first). Money in the USD
+ * wallet (on the way or landed) came from a bank, so then "None" counts as one — as in the real app, a user with money
+ * moving always has a bank.
+ */
+export function useLinkedBanks(): LinkedBank[] {
+  const picked = useStatus('banks') as BankLinks
+  const { us, usWallet } = statusOf(journeyOf(useAccount()))
+  const moneyMoved = us === 'active' && usWallet !== 'empty'
+  const banks = picked === 'none' && moneyMoved ? 'one' : picked
+  const linked = { none: [], one: linkedBanks.slice(0, 1), two: linkedBanks, three: [...linkedBanks, otherBank], sbi: [{ ...otherBank, primary: true }] }[banks]
+  return addedBank ? [...linked, addedBank] : linked
+}
+
+// A bank account added in the prototype ("Add bank account" → verified). Kept in memory, so a reload starts without it.
+let addedBank: LinkedBank | undefined
+let addBankOpener: string | undefined
+let addBankForUsStocks = false
+
+/**
+ * An add-money screen (₹ or US) or the US Stocks activation opens "Add bank account": remember which, so the verified
+ * account comes back to it. `usStocks`: the account is for US Stocks, so it must be at a bank that can send money abroad.
+ */
+export const startAddBank = (fromScreen?: string, { usStocks = false }: { usStocks?: boolean } = {}) => { addBankOpener = fromScreen; addBankForUsStocks = usStocks }
+/** "Add bank account" was opened from US Stocks: only the supported banks can be added. */
+export const addBankForUs = () => addBankForUsStocks
+/** The add-money screen that opened "Add bank account" (undefined when it was opened straight from the screen list). */
+export const addBankReturnScreen = () => addBankOpener
+/** The ₹1 check passed: the account joins the linked banks, and the add-money screens pick it. */
+export const linkBank = (bank: LinkedBank) => { addedBank = bank }
+/** The account added in this session, if any. */
+export const newlyLinkedBank = () => addedBank
+
+/**
+ * Where the user is with US Stocks, as one step: KYC pending → 'kyc'; not activated → 'activate'; under review /
+ * contact support / failed; activated → $0 'activated', 'onTheWay', or with money 'ready' / 'holding'.
+ * (The Stocks flow's UsState uses the same names.)
+ */
+export type UsJourney = 'kyc' | 'activate' | 'review' | 'support' | 'failed' | 'activated' | 'onTheWay' | 'ready' | 'holding'
+
+export function usJourney({ kyc, us, usWallet, usHoldings }: UserStatus): UsJourney {
+  if (kyc === 'pending' || us === 'kyc') return 'kyc'
+  if (us === 'off') return 'activate'
+  if (us !== 'active') return us
+  if (usWallet === 'empty') return 'activated'
+  if (usWallet === 'onTheWay') return 'onTheWay'
+  return usHoldings === 'some' ? 'holding' : 'ready'
+}
+
+export const useUsJourney = () => usJourney(useUserStatus())
+
+/** Sets the user status to one US Stocks step (a US tab screen showing its own state sets it on arrival). */
+export function setUsJourney(step: UsJourney) {
+  const kyc = option('kycStep')
+  if (step === 'kyc') {
+    // KYC pending: keep a KYC step already picked; from Done, back to the start.
+    if (optionValue(USER_STATUS, 'kycStep', kyc.default) === 'done') setFlowOption(USER_STATUS, 'kycStep', kyc.default, 'notStarted')
+    return
+  }
+  setFlowOption(USER_STATUS, 'kycStep', kyc.default, 'done')
+  // Before launch, a step stays coming soon (11 Dec, the user: activating from the coming-soon page must not open the live
+  // US tab): under review → "Coming soon · under review", activated (any money step) → "Coming soon · activated".
+  const now = optionValue(USER_STATUS, 'account', option('account').default)
+  if (isSoon(now)) {
+    const soon = step === 'activate' || step === 'failed' ? 'soon' : step === 'review' || step === 'support' ? 'soonReview' : 'soonActive'
+    setFlowOption(USER_STATUS, 'account', option('account').default, soon)
+    return
+  }
+  setFlowOption(USER_STATUS, 'account', option('account').default, step)
+}
+
+// An older pick (before 10 Dec) kept KYC inside the US Stocks list as "Not active · KYC pending" (account "kyc"). Moved
+// over once, on load: KYC pending (from the start unless a KYC step was picked), US Stocks not active.
+if (optionValue(USER_STATUS, 'account', option('account').default) === 'kyc') {
+  const kyc = option('kycStep')
+  if (optionValue(USER_STATUS, 'kycStep', kyc.default) === 'done') setFlowOption(USER_STATUS, 'kycStep', kyc.default, 'notStarted')
+  setFlowOption(USER_STATUS, 'account', option('account').default, 'activate')
+}
 ```
