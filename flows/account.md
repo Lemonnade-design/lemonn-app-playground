@@ -133,6 +133,18 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
 
 ### Changelog
 
+- 30 Dec (the user): **Influencer guide only where he speaks:** his floating video shows only on pages with a prepared line (voice + video); elsewhere he's not there unless asked (Help → Get video help, or the Stuck somewhere switch). His minimised tab drags to the close ring too. **Add nominee:** "Nominee is your" is a dropdown field opening a picker sheet (the pills were easy to miss); 20 between fields; the date wheels own the sheet body edge to edge, drag with mouse or finger without moving the sheet, and start on 1 January 2000; the tick line is "Same address, email and phone as mine" (one line). **Add bank:** 20 between the manual fields; prototype shortcut: the first key typed fills the whole UPI ID, or the account number, its confirmation and the IFSC. **Keyboard:** slides down as well as up; the page scrolls to the field after it's up, so the field stays above the dock; number fields (account number) get the digit keypad; a tap on the button dock keeps it up and the button still works. **Add bank options** carry a 40 tile before the label: the UPI logo (assets/upi-logo.svg) and a bank icon (L3 gap: ListCell's iconLeft is 24 only).
+- 30 Dec (the user): **Personal details (edit):** father's name and address are locked fields (the address in L3's multi-line field, as tall as the address) with an edit icon each that opens the Modify details sheet; the Modify details button and the info bar under the dock are gone. The dropdowns (occupation, income, experience, source of wealth; also on Additional details) are the L3 TextField with its floating label, read-only with a chevron, the whole box tappable — not a label over a card.
+- 30 Dec (the user): **Review details:** the "I hereby agree…" tick moved from a card at the end of the page into the dock, as text + checkbox above Proceed to e-sign (as on Add nominee), so it is always in view; the Next button that scrolled down to it is gone. A tap on Proceed before the tick still shakes the tick and shows the consent tooltip. **Add bank:** the UPI logo and bank icon lost their grey tile (24 wide, the row keeps its own height); the two option rows are 16 on every side.
+- 30 Dec (the user): **Header ✕ only exits; back moves into the body.** In a journey step the top bar's left button is a ✕ ("Exit KYC") that always opens the exit sheet; where a page can go back to the one before, a back button sits above the page's heading (shared `Intro`, `IntroBackContext`; `journey/Exit.tsx`). Pages whose back was the exit sheet (Guard, UploadGuard) show no body back. Audit: all 152 step pages have the ✕ and a body heading; added the missing headings on Personal details (edit) and Review's loading / failed / no-data states; the nominee listing (its own top bar) now follows too. L3 gap: Actionbar has no close icon (the arrow is swapped locally, `journey/Exit.module.css`).
+- 30 Dec (the user): **Add nominee:** one Date of birth field (the whole box taps) opens a wheel sheet (day · month · year, heading, Confirm in the dock; `shared/ui/DateWheelSheet`, L3 gap: no wheel picker in L3) instead of the three Day / Month / Year boxes; "Use address, email and phone number same as yours" is a plain tick line in the dock, 8 above Skip | Add, now side by side. Marital status pills fill the row. Double padding fixed: plain rows inside padded cards and pickers (`shared/ui/CardRow.module.css`, enforced by `check:flows`).
+- 30 Dec (the user: "build/redesign all the screens for onboarding/kyc flow that we missed"): **every missing KYC page is now in the journey**, 154 screens in five area files (`flow.journey.{identity,nominee,bank,sign,fno}.tsx`, shared helpers in `journey/defs.tsx`, copy in `copy.journey.<area>.json`). Each screen's note names the live trigger.
+  - **Step 1 (300–339):** Add your email saving / saved / failed; PAN submitting and its errors; email verification (only when the email isn't verified at PAN submit); Name + DOB (NAME_DOB_MISSING); PAN details (`pan_details`); fetch failed; Verify details KRA V1 (`kra_details`); Personal details edit (Confirm details → Edit details, 331); Confirm details processing (335) and its errors; A few details toasts. Google sign-in now goes 234 → saving (300) → toast → hub.
+  - **Nominee (340–354):** Skip → "Skip nominee details" sheet (340, as live in one-page KYC; 241 hidden); Add another nominee, several / max 3 / max 10, edit and delete, "No nominee found"; % share sheet and its errors; Continue → Confirm details with "Nominee details added successfully" (353).
+  - **Step 2 bank (360–380):** UPI off, manual form; typed-in details → the ₹1 deposit sheet (363); Confirm bank details sheet; Link via UPI and its toasts; Verifying "Taking longer than usual"; name mismatch, already exists, ₹1 errors, submit failed; bank statement asked for at the bank step → Onemoney → e-sign.
+  - **Step 3 sign, waits, autopay (390–424):** Review loading / failed / no data and submit failures; Declarations submitting / failed; e-sign cancelled / failed / permission denied; DigiLocker path (processing, PAN or selfie failed, PAN–Aadhaar not linked); account aggregator wait; **autopay** (Set Autopay → confirm → UPI app → setting up → done / mandate failed / status unknown; plan from the live mocks); error pages, KRA on hold, the server's failed-state sheet.
+  - **Step 4 F&O (430–473):** Back or Skip on Onemoney → the live exit sheet (430: Manual upload / Continue KYC / Do it later); fetch failed; income proof upload and its states; broker route when CAMS fails; old users' disclosure + segment sheets; request result. After a fresh sign-up Done comes straight after Onemoney, as live; "Fetch still in progress" (470) is for F&O started later.
+  - Not built: the V1 bank pages (old task keys only) and "Checking your details (V1)" (nothing opens it). Live-app bugs noticed and not copied are in each screen's note.
 - 29 Dec (the user): **The step bar moves on every page.** Each step's pages are dots on the line after its circle, and the line fills to the current one (growing from the page before): 1 PAN · your details · nominee, 2 add bank · verifying, 3 declarations · review · e-sign, 4 F&O · bank statement. A small end mark after the last circle keeps the circles in place. L3 Stage bar 1.2 sub-steps, shipped and pinned (1d943fc).
 - 29 Dec (the user): **The step bar's sub-steps have no dots**: the line after the current circle just fills a share per page (PAN · details · nominee: 25 %, 50 %, 75 %). L3 Stage bar `hideSubDots` (1.4, shipped bf82b9a); the pin moved to it.
 - 29 Dec (the user): **A tap anywhere on the keyboard keeps it up**: a key's edge, the gaps between keys or its padding no longer put it away; only the keys type (shared TextKeyboard).
@@ -145,6 +157,8 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
 - 30 Dec (the user): **The help card steps aside while a sheet is open** (shared guide): it hides over any open sheet and comes back when the sheet closes; he stays.
 - 30 Dec (the user): **"Stuck somewhere" arms the auto tip**: on → the need-help tip pops after 3 s with no tap or typing (once a page); off → never on its own. It no longer pops at once or turns itself off.
 - 30 Dec (the user): **Dragged down to close, he's gone completely**: no edge tab, no return on the next step, no stuck tip, until Help → Get video help brings him back.
+- 30 Dec (the user): **He starts with the point, no hello**: the email and hub lines drop "Hi Rohan, I'm Rohit." / "Hi Rohan!" (EN + HI), text and clips (the clips are trimmed, not remade). Only the login's welcome video still has his hello.
+- 30 Dec (the user): **The reward screens are in the journey** (live KycRewardsPage): 255 "Free AMC unlocked!" between DigiLocker and A few details, 256 "Zero maintenance fee unlocked!" before the Declarations (the live app skips it straight after "Bank added successfully", so it's for coming back to the declarations). Full screen, no step bar, no guide; on after 2.4 s or on Continue. Zero brokerage isn't a KYC screen: it's a Home pop-up after the account opens.
 - 30 Dec (the user): **His PAN line fits an auto-fetched PAN**: on Step 1 · PAN (auto-fetched) he says "Step one, your PAN. We found it on your account already. Just check it's yours and confirm." (line panFetched, EN + HI); the empty PAN page keeps "Type it in and we'll fetch your details".
 - 30 Dec (the user): **The hub's current step is green** like the done ones (was black), its halo too, pulsing behind the number; **to-do steps are an outline** (was a grey disc).
 - 29 Dec (the user): **The help call says our team is calling**: "Our team is calling you" · "Someone from our team is calling your phone now to sort out this step with you. Pick up to get help." It never says it's an AI assistant (shared guide copy).
@@ -158,7 +172,7 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
 - 29 Dec (the user): **Need help, A/B (setting "Need help")**: after 10 s with no tap or typing on a page (while the guide isn't talking), the need-help moment comes up. V2 · He calls for help (auto, the default): he comes out (from his tab, even if minimised) and says "Looks like you're stuck. Don't worry, I'm asking someone from our team to call you and sort it out", with "Calling you in 4s" and "I'm fine" to stop it; then the call card (Ria is calling you · Call me now). V1 · User taps Get help: the earlier "Stuck somewhere?" tip. His page line doesn't replay while the tip is up. Copy needs a PM's OK.
 - 29 Dec (the user): **The guide minimises to the side wall**: × (or a drop on the drag-to-close ring, now on by default) slides him straight to the nearest left / right wall at his own height, shrinking into the tab, which stays right there (it used to fade and reappear at the top right). After his line he folds the same way by himself, and the next step's line brings him back out of the tab along the same path; closed by the user, he stays closed (only the need-help moment brings him out).
 - 29 Dec (the user): **Stuck somewhere switch on the journey** (settings, group KYC, and the Stuck quick switch on the page): pops the guide's "Stuck somewhere?" need-help tip now, without waiting on the page. Turns itself off when the tip is closed or Get help is tapped. Needs the influencer on.
-- 29 Dec (the user): **Dev-code gaps built** (states the live Dart code has that no design had): Review · "Something not right?" row → Contact support (journey 250, account-54; live review_details_disagreed), Review · no data (account-156), Congrats → F&O home / Start investing (journey 251 / 252), F&O page failed to load (account-150, journey 254), broker couldn't open / login timed out toasts (account-151 / 152), broker risk-disclosure toast (account-153), upload no storage permission / no file (account-154 / 155). Contact support is now a KycPage (step bar in the journey, Contact support emails us). Not built: the autopay setup after Congrats (no subscription flow in the prototype).
+- 29 Dec (the user): **Dev-code gaps built** (states the live Dart code has that no design had): Review · "Something not right?" row → Contact support (journey 250, account-54; live review_details_disagreed), Review · no data (account-156), Congrats → F&O home / Start investing (journey 251 / 252), F&O page failed to load (account-150, journey 254), broker couldn't open / login timed out toasts (account-151 / 152), broker risk-disclosure toast (account-153), upload no storage permission / no file (account-154 / 155). Contact support is now a KycPage (step bar in the journey, Contact support emails us). The autopay setup after Congrats was added on 30 Dec (408–418).
 - 29 Dec (the user): **Same top bar on every step page**: back, "Step N of M", Help, also on Review and sign, F&O, Confirm details with a nominee, verifying the bank and the sheet states. Back opens the exit sheet; with a sheet up it closes the sheet.
 - 29 Dec (the user): **The whole agree card ticks the box**: a tap anywhere on the card (not only the box) ticks or unticks it.
 - 29 Dec (the user): **The review dock follows the tick**: Next (scrolls down to it) while the tick is off screen, Proceed to e-sign while it's on screen; scrolling back up brings Next back. Once ticked, Proceed stays.
@@ -211,6 +225,285 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
 
 
 ## Source — this flow
+
+### `src/flows/account/assets/upi-logo.svg`
+
+```tsx
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+  
+  
+  
+  
+   xmlns="http://www.w3.org/2000/svg"
+  
+  
+  
+  
+   id="svg347"
+   version="1.1"
+   viewBox="0 0 130.54 46.118"
+  
+  >
+  <defs
+     id="defs341">
+    <clipPath
+       id="clipPath28"
+       clipPathUnits="userSpaceOnUse">
+      <path
+         id="path26"
+         d="M 0,216 H 432 V 0 H 0 Z" />
+    </clipPath>
+  </defs>
+  
+  
+  <g
+     id="layer1"
+    
+    >
+    <g
+       id="g22"
+       transform="matrix(0.35277777,0,0,-0.35277777,-10.926321,61.158633)">
+      <g
+         id="g24"
+         clip-path="url(#clipPath28)">
+        <g
+           id="g30"
+           transform="translate(33.9766,61.0674)">
+          <path
+             d="M 0,0 H 2.77 L 0.196,-10.751 c -0.382,-1.595 -0.31,-2.796 0.218,-3.597 0.526,-0.802 1.505,-1.203 2.936,-1.203 1.422,0 2.588,0.401 3.499,1.203 0.912,0.801 1.559,2.002 1.941,3.597 L 11.363,0 h 2.806 l -2.637,-11.017 c -0.573,-2.394 -1.594,-4.186 -3.056,-5.374 -1.463,-1.19 -3.381,-1.784 -5.754,-1.784 -2.375,0 -4.004,0.593 -4.891,1.778 -0.888,1.184 -1.043,2.978 -0.468,5.38 z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path32" />
+        </g>
+        <g
+           id="g34"
+           transform="translate(47.7734,43.3633)">
+          <path
+             d="M 0,0 4.406,18.405 12.778,7.582 C 13.002,7.277 13.228,6.95 13.451,6.603 13.674,6.256 13.902,5.866 14.136,5.43 l 2.939,12.274 h 2.593 L 15.265,-0.687 6.717,10.329 C 6.488,10.626 6.275,10.94 6.076,11.271 5.875,11.602 5.694,11.949 5.528,12.311 L 2.581,0 Z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path36" />
+        </g>
+        <g
+           id="g38"
+           transform="translate(67.2119,43.3633)">
+          <path
+             d="M 0,0 4.238,17.704 H 7.042 L 2.805,0 Z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path40" />
+        </g>
+        <g
+           id="g42"
+           transform="translate(74.0488,43.3633)">
+          <path
+             d="m 0,0 4.238,17.704 h 9.63 L 13.283,15.262 H 6.458 L 5.401,10.848 h 6.825 L 11.622,8.321 H 4.796 L 2.805,0 Z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path44" />
+        </g>
+        <g
+           id="g46"
+           transform="translate(86.7686,43.3633)">
+          <path
+             d="M 0,0 4.238,17.704 H 7.042 L 2.805,0 Z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path48" />
+        </g>
+        <g
+           id="g50"
+           transform="translate(93.6055,43.3633)">
+          <path
+             d="m 0,0 4.238,17.704 h 9.63 L 13.283,15.262 H 6.458 L 5.395,10.824 H 12.22 L 11.616,8.296 H 4.791 l -1.37,-5.72 h 6.825 L 9.63,0 Z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path52" />
+        </g>
+        <g
+           id="g54"
+           transform="translate(109.8818,45.9639)">
+          <path
+             d="m 0,0 h 2.358 c 1.296,0 2.29,0.089 2.981,0.266 0.691,0.177 1.325,0.476 1.906,0.895 0.789,0.571 1.448,1.283 1.978,2.134 0.529,0.85 0.93,1.841 1.2,2.97 0.269,1.129 0.343,2.117 0.221,2.966 -0.123,0.852 -0.441,1.563 -0.956,2.136 -0.387,0.418 -0.898,0.718 -1.536,0.896 -0.639,0.176 -1.679,0.265 -3.125,0.265 H 4.013 2.999 Z m -3.427,-2.601 4.238,17.705 h 3.783 c 2.46,0 4.16,-0.126 5.102,-0.38 0.94,-0.255 1.717,-0.681 2.328,-1.277 0.811,-0.782 1.327,-1.786 1.549,-3.01 C 13.794,9.211 13.716,7.812 13.34,6.24 12.964,4.668 12.373,3.275 11.567,2.062 10.763,0.848 9.766,-0.153 8.58,-0.943 7.683,-1.54 6.721,-1.965 5.699,-2.22 4.674,-2.473 3.146,-2.601 1.11,-2.601 H 0.355 Z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path56" />
+        </g>
+        <g
+           id="g58"
+           transform="translate(136.8799,53.666)">
+          <path
+             d="M 0,0 H 0.72 C 2.275,0 3.354,0.175 3.956,0.521 4.559,0.867 4.964,1.48 5.174,2.359 5.4,3.302 5.283,3.968 4.821,4.354 4.359,4.741 3.387,4.936 1.902,4.936 h -0.72 z m -0.741,-2.356 -1.902,-7.947 H -5.271 L -1.032,7.401 H 3.211 C 4.468,7.401 5.377,7.331 5.937,7.19 6.495,7.05 6.956,6.817 7.32,6.494 7.763,6.083 8.054,5.529 8.194,4.832 8.333,4.134 8.303,3.366 8.103,2.529 7.901,1.69 7.563,0.916 7.087,0.206 6.611,-0.503 6.053,-1.06 5.415,-1.462 4.897,-1.785 4.326,-2.015 3.7,-2.151 3.073,-2.289 2.132,-2.356 0.875,-2.356 H 0.322 Z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path60" />
+        </g>
+        <g
+           id="g62"
+           transform="translate(148.4458,50.3164)">
+          <path
+             d="M 0,0 H 4.809 L 4.006,4.04 C 3.968,4.297 3.932,4.593 3.901,4.928 3.872,5.263 3.852,5.636 3.839,6.047 3.653,5.66 3.466,5.299 3.279,4.964 3.093,4.63 2.912,4.322 2.734,4.04 Z M 6.092,-6.953 5.225,-2.394 H -1.612 L -4.707,-6.953 H -7.652 L 5.109,11.452 9.05,-6.953 Z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path64" />
+        </g>
+        <g
+           id="g66"
+           transform="translate(161.5161,43.3633)">
+          <path
+             d="m 0,0 1.938,8.103 -3.512,9.601 h 2.947 l 2.18,-6.01 c 0.05,-0.154 0.11,-0.355 0.179,-0.605 0.07,-0.25 0.138,-0.519 0.202,-0.81 0.176,0.282 0.357,0.55 0.538,0.799 0.181,0.25 0.364,0.479 0.549,0.689 l 5.133,5.937 H 12.96 L 4.72,8.103 2.781,0 Z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path68" />
+        </g>
+        <g
+           id="g70"
+           transform="translate(188.2803,52.1074)">
+          <path
+             d="M 0,0 C 0.001,0.137 0.041,0.515 0.119,1.136 0.179,1.652 0.226,2.08 0.26,2.419 0.093,2.015 -0.104,1.611 -0.33,1.209 -0.557,0.806 -0.817,0.395 -1.114,-0.025 l -6.773,-9.433 -2.21,9.626 c -0.094,0.396 -0.166,0.779 -0.214,1.149 -0.048,0.371 -0.081,0.738 -0.097,1.102 -0.096,-0.372 -0.218,-0.76 -0.367,-1.168 -0.149,-0.407 -0.327,-0.833 -0.536,-1.276 l -3.938,-8.719 h -2.58 l 8.495,18.455 2.418,-11.175 c 0.035,-0.177 0.086,-0.472 0.148,-0.883 0.062,-0.411 0.135,-0.919 0.22,-1.523 0.286,0.508 0.698,1.152 1.24,1.934 0.144,0.21 0.254,0.371 0.328,0.484 L 2.667,9.711 2.422,-8.744 h -2.606 z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path72" />
+        </g>
+        <g
+           id="g74"
+           transform="translate(192.9419,43.3633)">
+          <path
+             d="m 0,0 4.239,17.704 h 9.63 L 13.284,15.262 H 6.458 L 5.396,10.824 h 6.825 L 11.617,8.296 H 4.791 L 3.422,2.576 h 6.825 L 9.629,0 Z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path76" />
+        </g>
+        <g
+           id="g78"
+           transform="translate(205.791,43.3633)">
+          <path
+             d="M 0,0 4.406,18.405 12.778,7.582 C 13.002,7.277 13.228,6.95 13.451,6.603 13.674,6.256 13.902,5.866 14.136,5.43 l 2.939,12.274 h 2.594 L 15.265,-0.687 6.717,10.329 C 6.488,10.626 6.275,10.94 6.076,11.271 5.875,11.602 5.694,11.949 5.528,12.311 L 2.581,0 Z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path80" />
+        </g>
+        <g
+           id="g82"
+           transform="translate(234.4102,58.625)">
+          <path
+             d="M 0,0 -3.653,-15.262 H -6.458 L -2.806,0 h -4.585 l 0.585,2.442 H 5.146 L 4.562,0 Z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path84" />
+        </g>
+        <g
+           id="g86"
+           transform="translate(237.3213,46.9072)">
+          <path
+             d="M 0,0 2.494,1.063 C 2.519,0.274 2.763,-0.329 3.229,-0.744 3.695,-1.16 4.368,-1.367 5.25,-1.367 c 0.832,0 1.552,0.238 2.156,0.714 0.605,0.475 1.004,1.112 1.195,1.91 C 8.85,2.298 8.229,3.225 6.744,4.038 6.536,4.159 6.376,4.248 6.266,4.305 4.591,5.256 3.529,6.117 3.081,6.887 2.634,7.657 2.542,8.598 2.808,9.71 c 0.345,1.443 1.103,2.612 2.272,3.507 1.169,0.895 2.527,1.343 4.076,1.343 1.273,0 2.278,-0.252 3.013,-0.756 0.736,-0.505 1.156,-1.228 1.26,-2.171 L 10.96,10.472 c -0.214,0.556 -0.496,0.963 -0.846,1.222 -0.351,0.258 -0.795,0.387 -1.328,0.387 -0.754,0 -1.402,-0.203 -1.943,-0.604 C 6.305,11.073 5.952,10.533 5.789,9.855 5.535,8.791 6.272,7.8 8.001,6.881 8.134,6.809 8.238,6.751 8.313,6.711 9.826,5.906 10.81,5.117 11.261,4.347 11.713,3.576 11.802,2.615 11.525,1.463 11.124,-0.215 10.291,-1.547 9.025,-2.534 7.759,-3.521 6.249,-4.015 4.498,-4.015 c -1.471,0 -2.592,0.346 -3.364,1.04 C 0.36,-2.282 -0.018,-1.291 0,0"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path88" />
+        </g>
+        <g
+           id="g90"
+           transform="translate(258.0459,43.3633)">
+          <path
+             d="M 0,0 4.238,17.704 H 7.043 L 2.805,0 Z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path92" />
+        </g>
+        <g
+           id="g94"
+           transform="translate(264.8828,43.3633)">
+          <path
+             d="M 0,0 4.406,18.405 12.778,7.582 C 13.002,7.277 13.228,6.95 13.451,6.603 13.674,6.256 13.902,5.866 14.136,5.43 l 2.939,12.274 h 2.593 L 15.265,-0.687 6.717,10.329 c -0.229,0.297 -0.443,0.611 -0.642,0.942 -0.2,0.331 -0.382,0.678 -0.548,1.04 L 2.581,0 Z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path96" />
+        </g>
+        <g
+           id="g98"
+           transform="translate(293.502,58.625)">
+          <path
+             d="M 0,0 -3.654,-15.262 H -6.458 L -2.806,0 h -4.585 l 0.585,2.442 H 5.146 L 4.562,0 Z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path100" />
+        </g>
+        <g
+           id="g102"
+           transform="translate(296.5557,43.3633)">
+          <path
+             d="m 0,0 4.238,17.704 h 9.63 L 13.284,15.262 H 6.459 L 5.396,10.824 h 6.825 L 11.616,8.296 H 4.791 L 3.422,2.576 h 6.825 L 9.63,0 Z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path104" />
+        </g>
+        <g
+           id="g106"
+           transform="translate(314.6416,53.5225)">
+          <path
+             d="M 0,0 H 0.508 C 1.992,0 3.021,0.176 3.593,0.531 4.165,0.886 4.561,1.514 4.775,2.418 5.009,3.393 4.913,4.081 4.484,4.479 4.059,4.88 3.138,5.079 1.724,5.079 H 1.216 Z m -0.712,-2.237 -1.897,-7.922 h -2.628 l 4.239,17.704 h 3.913 c 1.147,0 2.019,-0.076 2.614,-0.23 C 6.125,7.162 6.605,6.909 6.968,6.553 7.4,6.127 7.68,5.573 7.81,4.896 7.937,4.22 7.904,3.478 7.712,2.673 7.373,1.254 6.773,0.143 5.913,-0.66 5.053,-1.461 3.951,-1.944 2.608,-2.104 l 4.014,-8.055 H 3.45 l -3.844,7.922 z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path108" />
+        </g>
+        <g
+           id="g110"
+           transform="translate(322.9258,43.3633)">
+          <path
+             d="m 0,0 4.238,17.704 h 9.63 L 13.284,15.262 H 6.458 L 5.401,10.848 h 6.826 L 11.622,8.321 H 4.797 L 2.805,0 Z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path112" />
+        </g>
+        <g
+           id="g114"
+           transform="translate(340.0449,50.3164)">
+          <path
+             d="M 0,0 H 4.81 L 4.007,4.04 C 3.968,4.297 3.933,4.593 3.902,4.928 3.873,5.263 3.853,5.636 3.84,6.047 3.653,5.66 3.466,5.299 3.28,4.964 3.094,4.63 2.912,4.322 2.734,4.04 Z M 6.093,-6.953 5.226,-2.394 H -1.611 L -4.706,-6.953 H -7.652 L 5.109,11.452 9.051,-6.953 Z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path116" />
+        </g>
+        <g
+           id="g118"
+           transform="translate(367.3555,56.7627)">
+          <path
+             d="m 0,0 c -0.627,0.693 -1.341,1.213 -2.143,1.56 -0.8,0.345 -1.688,0.52 -2.663,0.52 -1.885,0 -3.569,-0.621 -5.048,-1.862 -1.481,-1.242 -2.457,-2.85 -2.93,-4.826 -0.457,-1.911 -0.258,-3.486 0.596,-4.727 0.854,-1.242 2.158,-1.864 3.909,-1.864 1.023,0 2.039,0.186 3.051,0.557 1.012,0.371 2.033,0.931 3.06,1.682 l -0.779,-3.254 c -0.887,-0.556 -1.808,-0.972 -2.761,-1.245 -0.954,-0.274 -1.949,-0.411 -2.986,-0.411 -1.32,0 -2.488,0.221 -3.501,0.665 -1.014,0.443 -1.843,1.095 -2.484,1.959 -0.638,0.846 -1.047,1.843 -1.222,2.993 -0.178,1.148 -0.111,2.372 0.199,3.671 0.311,1.297 0.83,2.516 1.555,3.657 0.724,1.141 1.619,2.143 2.681,3.005 1.066,0.871 2.206,1.529 3.42,1.978 1.215,0.446 2.468,0.671 3.757,0.671 1.014,0 1.944,-0.152 2.791,-0.455 C -0.651,3.973 0.131,3.516 0.85,2.901 Z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path120" />
+        </g>
+        <g
+           id="g122"
+           transform="translate(367.627,43.3633)">
+          <path
+             d="m 0,0 4.238,17.704 h 9.63 L 13.283,15.262 H 6.459 L 5.396,10.824 h 6.825 L 11.616,8.296 H 4.791 L 3.422,2.576 h 6.825 L 9.63,0 Z"
+             style="fill:#696a6a;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path124" />
+        </g>
+        <g
+           id="g126"
+           transform="translate(316.4629,76.4951)">
+          <path
+             d="M 0,0 H -19.283 L 7.535,96.855 h 19.284 z"
+             style="fill:#66686c;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path128" />
+        </g>
+        <g
+           id="g130"
+           transform="translate(306.4521,170.2881)">
+          <path
+             d="m 0,0 c -1.337,1.843 -3.399,2.773 -6.2,2.773 h -106.036 l -5.252,-18.97 h 19.294 v 0.011 h 77.169 l -5.614,-20.272 h -77.171 l 0.007,0.042 h -19.286 l -16.007,-57.787 h 19.296 l 10.742,38.786 h 86.746 c 2.709,0 5.259,0.924 7.657,2.772 2.393,1.85 3.968,4.131 4.723,6.855 L 0.809,-6.996 C 1.593,-4.181 1.322,-1.845 0,0"
+             style="fill:#66686c;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path132" />
+        </g>
+        <g
+           id="g134"
+           transform="translate(156.1196,82.541)">
+          <path
+             d="m 0,0 c -1.065,-3.835 -4.557,-6.488 -8.538,-6.488 h -99.491 c -2.711,0 -4.726,0.924 -6.051,2.77 -1.324,1.848 -1.608,4.134 -0.851,6.857 l 24.276,87.387 h 19.301 l -21.683,-78.05 h 77.206 l 21.683,78.05 h 19.297 z"
+             style="fill:#66686c;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path136" />
+        </g>
+        <g
+           id="g138"
+           transform="translate(376.5859,173.1689)">
+          <path
+             d="m 0,0 24.414,-48.553 -51.322,-48.54 z"
+             style="fill:#27803b;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path140" />
+        </g>
+        <g
+           id="g142"
+           transform="translate(359.4717,173.1689)">
+          <path
+             d="m 0,0 24.396,-48.553 -51.343,-48.54 z"
+             style="fill:#e9661c;fill-opacity:1;fill-rule:nonzero;stroke:none"
+             id="path144" />
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
+```
 
 ### `src/flows/account/components/Account.module.css`
 
@@ -265,6 +558,11 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
   display: block;
   cursor: pointer;
 }
+/* A check row that fills its padded Card edge to edge, so a tap anywhere on the card ticks it (Review's agree card). */
+.checkRowFill {
+  margin: calc(-1 * var(--l3-spacing-12));
+  padding: var(--l3-spacing-12);
+}
 
 /* "OR" between two ways (UPI / bank details; Google / email). */
 .or {
@@ -317,6 +615,25 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
 /* Nominee date of birth as Day · Month · Year (30 Dec, the user): the label over the three dropdowns, the age error under them. */
 .dobLabel { margin: 0; font: var(--l3-text-label-14); color: var(--l3-content-primary); }
 .dobError { margin: 0; font: var(--l3-text-description-12); color: var(--l3-content-accent-error-default); }
+
+/* A tick with its text as one line in the button dock (Add nominee's "same as yours", 30 Dec): no card, the whole line
+   takes the tap. */
+.dockCheck {
+  display: flex;
+  align-items: center;
+  gap: var(--l3-spacing-12);
+  font: var(--l3-text-label-14);
+  color: var(--l3-content-primary);
+  cursor: pointer;
+  /* 8 more than the dock's own gap above the buttons (30 Dec, the user: +8). */
+  margin-bottom: var(--l3-spacing-08);
+}
+
+/* A read-only field that opens a picker: the whole box takes the tap (Add nominee's date of birth, 30 Dec). */
+.pickWrap,
+.pickWrap * {
+  cursor: pointer;
+}
 ```
 
 ### `src/flows/account/components/CardHeader.module.css`
@@ -493,6 +810,8 @@ import { t } from '../copy'
 import acct from './Account.module.css'
 import { useJourneyHelp } from '../journey/Help'
 import { JourneyBar, stageTitle, useStage } from '../journey/Journey'
+import { useJourneyExit } from '../journey/Exit'
+import { IntroBackContext } from '../../../shared/ui/Intro'
 
 export type Cta = {
   label: string
@@ -520,6 +839,8 @@ type Props = {
   ctas?: Cta[]
   /** Horizontal dock (two short buttons side by side). */
   ctasHorizontal?: boolean
+  /** A line in the dock above the buttons, e.g. a tick with its text (L3 ButtonGroup: a non-button child takes its own line). */
+  dockNote?: ReactNode
   /** Anything else in the bottom (e.g. the keypad under the dock). */
   below?: ReactNode
   toast?: ReactNode
@@ -531,7 +852,7 @@ type Props = {
  * Every KYC form page: Actionbar (back, title, Help) with the step bar stuck under it, the scrolling body, and the
  * button dock (live KycFooter: one full-width button, "Submit" by default).
  */
-export function KycPage({ title, step, onBack, onHelp, ctas = [], ctasHorizontal, below, toast, sheet, children }: Props) {
+export function KycPage({ title, step, onBack, onHelp, ctas = [], ctasHorizontal, dockNote, below, toast, sheet, children }: Props) {
   // V2 (influencer onboarding): "Step 1/3 to your first trade with Rohit".
   // KYC · one journey (29 Dec): inside the journey the page shows the journey's step bar instead of its own step card.
   const stage = useStage()
@@ -540,24 +861,30 @@ export function KycPage({ title, step, onBack, onHelp, ctas = [], ctasHorizontal
   // Any text field brings the drawn keyboard up (29 Dec, the user); a page with its own (`below`, e.g. PAN) keeps that.
   const { ref, keyboard } = useFieldKeyboard(!below)
   const bottomBelow = below ?? keyboard
+  // In a journey step the header's left button is a ✕ that only exits; a back to the page before sits in front of the
+  // body heading (30 Dec, the user).
+  const exit = useJourneyExit(onBack)
   return (
-    <div ref={ref} style={{ display: 'contents' }}>
+    <div ref={ref} style={{ display: 'contents', ...(stage ? exit.barStyle : undefined) }}>
     <Screen
       top={
         <Actionbar
           title={stage ? stageTitle(stage) : title}
-          onBack={onBack}
+          onBack={stage ? exit.onExit : onBack}
+          backLabel={stage ? exit.exitLabel : undefined}
+          className={stage ? exit.barClass : undefined}
           actions={stage ? help.action : onHelp ? <TopBarAction icon={msHelp} label={t('page.help')} onClick={onHelp} /> : undefined}
           bottom={stage ? <JourneyBar stage={stage} /> : step ? <StageBar stages={3} current={step.n} stepText={t('page.step', { n: step.n, total: 3 })} stage={step.label} /> : undefined}
         />
       }
       toast={toast}
-      sheet={sheet}
+      sheet={sheet ?? (stage ? exit.sheet : undefined)}
       bottom={
         ctas.length || bottomBelow ? (
           <>
             {ctas.length > 0 && (
               <ButtonGroup direction={ctasHorizontal ? 'horizontal' : undefined} aria-label={t('common.actions')}>
+                {dockNote}
                 {ctas.map((c) => c.disabled && c.onBlocked ? (
                   <div key={c.label} className={acct.ctaWrap}>
                     <Button variant={c.variant} disabled fullWidth>{c.label}</Button>
@@ -573,7 +900,7 @@ export function KycPage({ title, step, onBack, onHelp, ctas = [], ctasHorizontal
         ) : undefined
       }
     >
-      {children}
+      <IntroBackContext.Provider value={stage ? exit.bodyBack : undefined}>{children}</IntroBackContext.Provider>
       {stage && help.sheet}
     </Screen>
     </div>
@@ -598,6 +925,8 @@ import { t } from '../copy'
 import type { Cta } from './KycPage'
 import { useJourneyHelp } from '../journey/Help'
 import { JourneyBar, stageTitle, useStage } from '../journey/Journey'
+import { useJourneyExit } from '../journey/Exit'
+import { IntroBackContext } from '../../../shared/ui/Intro'
 import styles from './Account.module.css'
 
 type Props = {
@@ -628,11 +957,14 @@ export function StatusPage({ icon, tone = 'brand', title, description, children,
   // KYC · one journey (29 Dec): inside a step, the step bar stays on top of the status page too.
   const stage = useStage()
   const help = useJourneyHelp()
+  // Journey step: ✕ only exits; a back to the page before goes in front of the heading (30 Dec, the user).
+  const exit = useJourneyExit(onBack)
   return (
+    <div style={{ display: 'contents', ...(stage ? exit.barStyle : undefined) }}>
     <Screen
-      top={barTitle || onBack || stage ? <Actionbar title={stage ? stageTitle(stage) : barTitle} onBack={onBack} actions={stage ? help.action : undefined} bottom={stage ? <JourneyBar stage={stage} /> : undefined} /> : undefined}
+      top={barTitle || onBack || stage ? <Actionbar title={stage ? stageTitle(stage) : barTitle} onBack={stage ? exit.onExit : onBack} backLabel={stage ? exit.exitLabel : undefined} className={stage ? exit.barClass : undefined} actions={stage ? help.action : undefined} bottom={stage ? <JourneyBar stage={stage} /> : undefined} /> : undefined}
       toast={toast}
-      sheet={sheet}
+      sheet={sheet ?? (stage ? exit.sheet : undefined)}
       bottom={ctas.length ? (
         <ButtonGroup direction={ctasHorizontal ? 'horizontal' : undefined} aria-label={t('common.actions')}>
           {ctas.map((c) => <Button key={c.label} variant={c.variant} disabled={c.disabled} loading={c.loading} onClick={c.onClick}>{c.label}</Button>)}
@@ -641,12 +973,13 @@ export function StatusPage({ icon, tone = 'brand', title, description, children,
     >
       <Stack justify="center" className={styles.fill}>
         <Section paddingBlock="24" paddingInline="16" gap="24">
-          <Intro align="center" art={<Spot icon={icon} tone={tone} />} title={title} description={description} />
+          <IntroBackContext.Provider value={stage ? exit.bodyBack : undefined}><Intro align="center" art={<Spot icon={icon} tone={tone} />} title={title} description={description} /></IntroBackContext.Provider>
           {children}
         </Section>
       </Stack>
       {stage && help.sheet}
     </Screen>
+    </div>
   )
 }
 ```
@@ -784,6 +1117,7 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.relationship.spouse": "Spouse",
   "bk.nominee.title": "Add nominee",
   "bk.nominee.is": "Nominee is your",
+  "bk.nominee.isPlaceholder": "Select relationship",
   "bk.nominee.name": "Name",
   "bk.nominee.namePlaceholder": "Nominee’s name",
   "bk.nominee.nameSame": "Nominee name cannot be same as your name",
@@ -805,7 +1139,7 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.nominee.guardianName": "Guardian name",
   "bk.nominee.guardianPlaceholder": "Full name",
   "bk.nominee.guardianIs": "Guardian is your",
-  "bk.nominee.same": "Use address, email and phone number same as yours",
+  "bk.nominee.same": "Same address, email and phone as mine",
   "bk.nominee.address": "Address",
   "bk.nominee.city": "City",
   "bk.nominee.pincode": "Pincode",
@@ -1223,6 +1557,7 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "id.edit.married": "Married",
   "id.edit.single": "Single",
   "id.edit.father": "Father's full name",
+  "id.edit.fatherEdit": "Edit father's name",
   "id.edit.occupation": "Occupation",
   "id.edit.occupationSelect": "Select occupation",
   "id.edit.income": "What is your gross annual income?",
@@ -1231,6 +1566,7 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "id.edit.experienceSelect": "Select trading experience",
   "id.edit.wealth": "Select source of wealth",
   "id.edit.address": "Address",
+  "id.edit.addressEdit": "Edit address",
   "id.edit.info": "To change your father's name or address click Modify details and verify with Aadhaar",
   "id.edit.modify": "Modify details",
   "id.edit.confirm": "Confirm",
@@ -1453,11 +1789,42 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
 }
 ```
 
+### `src/flows/account/copy.journey.bank.json`
+
+```json
+{
+  "jx.bank.toast.submitFailed": "Bank details submission failed, try again",
+  "jx.bank.toast.upiFailed": "Failed to open UPI app. Please try again.",
+  "jx.bank.toast.network": "Network error occurred. Please check your internet connection and try again."
+}
+```
+
+### `src/flows/account/copy.journey.fno.json`
+
+```json
+{
+  "jx.fno.rdd.title": "Let’s activate your F&O",
+  "jx.fno.rdd.cams": "We will fetch your 6 months’ bank statement automatically. You may choose any bank account. Please provide consent via OTP.",
+  "jx.fno.rdd.camsNote": "Lemonn works with CAMSFinserv, an RBI registered account aggregator, to securely fetch your data. You will be redirected to the CAMSFinserv website to provide consent.",
+  "jx.fno.rdd.holdings": "Please provide income proof for F&O activation with your holdings on Lemonn. Ready to get started?"
+}
+```
+
+### `src/flows/account/copy.journey.identity.json`
+
+```json
+{
+  "jx.identity.fetchFailed": "Fetching details failed, try again"
+}
+```
+
 ### `src/flows/account/copy.journey.json`
 
 ```json
 {
   "journey.bar.step": "Step {n} of {total}",
+  "journey.exit": "Exit KYC",
+  "journey.back": "Back",
   "journey.bar.optional": "Optional",
   "journey.stage.identity": "Verify your identity",
   "journey.stage.bank": "Add your bank account",
@@ -1509,8 +1876,8 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "journey.google.cancel": "Cancel",
   "journey.google.continue": "Continue",
   "journey.hub.close": "Close",
-  "journey.guide.email": "Hi Rohan, I'm Rohit. Add your email with Google first. It makes opening your account quicker.",
-  "journey.guide.hub": "Hi Rohan! Let's set up your trading account so you can start trading. Just three quick steps.",
+  "journey.guide.email": "Add your email with Google first. It makes opening your account quicker.",
+  "journey.guide.hub": "Let's set up your trading account so you can start trading. Just three quick steps.",
   "journey.guide.hubBack1": "Welcome back, Rohan. Your identity is done. Two steps to go.",
   "journey.guide.hubBack2": "Welcome back. Just one step left. Let's finish it.",
   "journey.guide.pan": "Step one, your PAN. Type it in and we'll fetch your details.",
@@ -1525,8 +1892,8 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "journey.guide.fno": "That's it, your account is on its way! Want to trade F&O like me? Add a bank statement now.",
   "journey.guide.fnoHandoff": "Onemoney shares your bank statement safely. It takes a minute.",
   "journey.guide.done": "Congrats, Rohan! We'll tell you the moment your account is ready.",
-  "journey.guide.hi.email": "नमस्ते Rohan, मैं Rohit हूँ। पहले Google से अपना email जोड़िए, इससे account जल्दी खुलेगा।",
-  "journey.guide.hi.hub": "नमस्ते Rohan! चलिए आपका trading account सेट करते हैं, ताकि आप आराम से trading शुरू कर सकें। बस तीन छोटे steps।",
+  "journey.guide.hi.email": "पहले Google से अपना email जोड़िए, इससे account जल्दी खुलेगा।",
+  "journey.guide.hi.hub": "चलिए आपका trading account सेट करते हैं, ताकि आप आराम से trading शुरू कर सकें। बस तीन छोटे steps।",
   "journey.guide.hi.hubBack1": "वापसी पर स्वागत है, Rohan। आपकी पहचान verify हो गई। बस दो steps बाकी हैं।",
   "journey.guide.hi.hubBack2": "वापसी पर स्वागत है। बस एक step बाकी है, चलिए पूरा करते हैं।",
   "journey.guide.hi.pan": "पहला step, आपका PAN। इसे लिखिए, बाकी डिटेल्स हम ले आएँगे।",
@@ -1546,6 +1913,73 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "journey.pan.confirm": "Confirm PAN",
   "journey.hub.greeting": "Hi {name},",
   "journey.bar.optionalStep": "Optional step"
+}
+```
+
+### `src/flows/account/copy.journey.nominee.json`
+
+```json
+{
+  "jx.nominee.added": "Nominee details added successfully",
+  "jx.nominee.shareUpdated": "Percentage allocation updated successfully",
+  "jx.nominee.error": "Something went wrong."
+}
+```
+
+### `src/flows/account/copy.journey.sign.json`
+
+```json
+{
+  "jx.sign.review.failedException": "KYC submission failed, try again",
+  "jx.sign.permission.title": "Allow access to continue",
+  "jx.sign.wait.failed": "Account fetch failed, try again",
+  "jx.sign.displayBank.badge": "KYC on hold",
+  "jx.sign.displayBank.title": "We couldn’t verify your bank account",
+  "jx.sign.displayBank.point1": "The name on the bank account doesn’t match your PAN.",
+  "jx.sign.displayBank.point2": "Add an account in your own name, or reach out to us and we’ll help.",
+  "jx.sign.displayBank.footer": "Live support available 9 AM to 8 PM",
+
+  "jx.sign.autopay.title": "Set Autopay",
+  "jx.sign.autopay.planLine": "₹{price} for {days} days trial",
+  "jx.sign.autopay.planBilled": "Then billed ₹{price} {cycle}",
+  "jx.sign.autopay.monthly": "monthly",
+  "jx.sign.autopay.selectUpi": "Select UPI",
+  "jx.sign.autopay.appLine": "{bank} ***{last4}",
+  "jx.sign.autopay.addUpi": "Add new UPI ID",
+  "jx.sign.autopay.upiLabel": "UPI ID",
+  "jx.sign.autopay.upiPlaceholder": "john@okhdfcbank",
+  "jx.sign.autopay.upiInvalid": "Please enter valid UPI ID",
+  "jx.sign.autopay.upiVerifyFailed": "UPI ID verification failed. Try again.",
+  "jx.sign.autopay.approve": "Approve Autopay",
+
+  "jx.sign.confirm.title": "Setup an autopay",
+  "jx.sign.confirm.description": "Autopay is a one-time setup. Your amount will be deducted directly into your plan.",
+  "jx.sign.confirm.amount": "Amount deducted",
+  "jx.sign.confirm.bank": "Bank name",
+  "jx.sign.confirm.validity": "Validity",
+  "jx.sign.confirm.untilCancelled": "Until cancelled",
+  "jx.sign.confirm.max": "Autopay is valid for amount up to ₹{amount}",
+
+  "jx.sign.upiApp.title": "Approve autopay in {app}",
+  "jx.sign.upiApp.yourApp": "your UPI app",
+  "jx.sign.upiApp.description": "Come back to Lemonn once you’ve approved it.",
+  "jx.sign.upiApp.step1": "Check the plan amount and the autopay limit",
+  "jx.sign.upiApp.step2": "Enter your UPI PIN to approve",
+  "jx.sign.upiApp.step3": "Return to Lemonn",
+
+  "jx.sign.setting.title": "We are setting up your autopay",
+  "jx.sign.setting.description": "Connecting with your bank, this might take few seconds",
+  "jx.sign.setting.progress": "Autopay setup progress",
+
+  "jx.sign.success.title": "Congratulations!",
+  "jx.sign.success.description": "{plan} membership will be active on next day",
+
+  "jx.sign.mandate.title": "Mandate failed due to bank failure",
+  "jx.sign.mandate.description": "Your mandate did not go through. Please try again later",
+  "jx.sign.mandate.retry": "Retry",
+
+  "jx.sign.verifyFail.title": "Something went wrong",
+  "jx.sign.verifyFail.description": "Failed to verify subscription status. Please try again."
 }
 ```
 
@@ -1599,12 +2033,17 @@ import shared from './copy.json'
 import identity from './copy.identity.json'
 import bank from './copy.bank.json'
 import journey from './copy.journey.json'
+import jIdentity from './copy.journey.identity.json'
+import jNominee from './copy.journey.nominee.json'
+import jBank from './copy.journey.bank.json'
+import jSign from './copy.journey.sign.json'
+import jFno from './copy.journey.fno.json'
 
 /**
  * Every user-facing string of this flow: copy.json (shared pieces), copy.identity.json (PAN → e-sign) and
- * copy.bank.json (bank, nominee, F&O, review) and copy.journey.json (KYC · one journey). Read with t('key') / t('key', { name }).
+ * copy.bank.json (bank, nominee, F&O, review) and copy.journey.json (KYC · one journey), copy.journey.<area>.json (its extra pages, 30 Dec). Read with t('key') / t('key', { name }).
  */
-export const t = makeCopy('account', { ...shared, ...identity, ...bank, ...journey })
+export const t = makeCopy('account', { ...shared, ...identity, ...bank, ...journey, ...jIdentity, ...jNominee, ...jBank, ...jSign, ...jFno })
 ```
 
 ### `src/flows/account/data.bank.ts`
@@ -2134,7 +2573,7 @@ export const identityScreens: FlowScreen[] = [
   { id: 'account-24', over: 'account-20', section: 'details', name: 'Enable F&O sheet', figma: '', note: 'F&O unticked on Confirm. Activate F&O or Do it later both carry on to the nominee check.', render: (go) => <ConfirmDetails sheet={<EnableFnoSheet onActivate={() => go('account-25')} onLater={() => go('account-25')} onClose={() => go('account-20')} />} /> },
   { id: 'account-25', over: 'account-20', section: 'details', name: 'No nominee sheet', figma: '', note: 'No nominee added: the user confirms they understand. Continue without nominee → risk disclosure → nominee-skip OTP.', render: (go) => <ConfirmDetails sheet={<NoNomineeSheet onContinue={() => go('account-26')} onClose={() => go('account-20')} />} /> },
   { id: 'account-26', over: 'account-20', section: 'details', name: 'Risk disclosure sheet', figma: '', note: 'F&O or Commodities ticked. With no nominee and the ten-nominee check passing, I understand goes to the nominee-skip OTP; otherwise it submits.', render: (go) => <ConfirmDetails sheet={<RiskSheet onUnderstand={() => go(IDS.nomineeOtp)} onClose={() => go('account-20')} />} /> },
-  { id: 'account-27', section: 'details', name: 'Personal details', figma: '', note: 'Edit what the user supplied; father’s name and address change only through Modify details. Option sheets open from each dropdown. Confirm saves here and goes back (no API call).', render: (go) => <Guard go={go}>{(g) => <PersonalEdit onBack={g.onBack} sheet={g.sheet} onModify={() => go('account-28')} onConfirm={() => go('account-20')} />}</Guard> },
+  { id: 'account-27', section: 'details', name: 'Personal details', figma: '', note: 'Edit what the user supplied; father’s name and address are locked fields; their edit icon opens the Modify details sheet (no Modify details button or info bar since 30 Dec). Option sheets open from each dropdown. Confirm saves here and goes back (no API call).', render: (go) => <Guard go={go}>{(g) => <PersonalEdit onBack={g.onBack} sheet={g.sheet} onModify={() => go('account-28')} onConfirm={() => go('account-20')} />}</Guard> },
   { id: 'account-28', over: 'account-27', stateOf: 'account-27', section: 'details', name: 'Personal details · delay alert', figma: '', render: (go) => <PersonalEdit sheet={<DelaySheet onContinue={() => go('account-27')} onModify={() => go('account-41')} onClose={() => go('account-27')} />} /> },
 
   { id: 'account-29', section: 'details', name: 'Fetching details', figma: '', note: 'Task fetching_kra_details: three steps tick over in 15 s (here faster); the server’s answer fast-forwards it. The next page depends on the task: Confirm details (here), KRA details, PAN details or an error page.', render: (go) => <Fetching onDone={() => go('account-20')} /> },
@@ -2175,24 +2614,1142 @@ export const identityScreens: FlowScreen[] = [
 ]
 ```
 
+### `src/flows/account/flow.journey.bank.tsx`
+
+```tsx
+// KYC · one journey · bank: the live app's pages for this part that the main path didn't reach (30 Dec, the user).
+// Step 2's add-bank page (206) in its other states, and the sheets and toasts the live add_bank_details_v2 page puts
+// over it. The pages and sheets are Account opening's own (account-60…87), inside the journey's step bar.
+// Screens in one `group` swap in place (no push): a sheet and the form it leads to are one page.
+// The live V1 penny-drop pages (account-77…82, 85) are left out: only the old task keys lead to them.
+import type { ReactNode } from 'react'
+import type { FlowScreen, Go } from '../types'
+import { Toast } from './components/Toast'
+import { t } from './copy'
+import { bankAccount } from './data.bank'
+import { j, inStage, screen } from './journey/defs'
+import { SheetToast } from './journey/bank/SheetToast'
+import { HandoffSheet } from './journey/Journey'
+import { AddBankDetails, type BankForm } from './screens/bank/AddBank'
+import { AaSdk } from './screens/bank/Fno'
+import { Guard } from './screens/identity/Guard'
+import { AaAutoFetchSheet, BankConfirmationSheet, BankErrorSheet, LinkViaUpiSheet, PennyErrorSheetV2, VerifyingSheet } from './sheets/bank/BankSheets'
+
+const manual: Partial<BankForm> = { mode: 'manual' }
+const manualFilled: Partial<BankForm> = { mode: 'manual', account: bankAccount.accountNumber, confirm: bankAccount.accountNumber, ifsc: bankAccount.ifsc, type: 'savings' }
+
+/** Where Continue on the add-bank form goes: the UPI ID check, or the ₹1 deposit for typed-in details. */
+const verify = (go: Go) => (mode: 'upi' | 'manual') => go(j(mode === 'upi' ? 207 : 363))
+
+/** The add-bank page on its own, in step 2: Back opens the exit sheet. */
+const bankPage = (go: Go, { initial, upiEnabled, toast, onContinue }: { initial?: Partial<BankForm>; upiEnabled?: boolean; toast?: ReactNode; onContinue?: (mode: 'upi' | 'manual') => void } = {}) => (
+  <Guard go={go}>
+    {(g) => inStage(2, <AddBankDetails initial={initial} upiEnabled={upiEnabled} toast={toast} onBack={g.onBack} sheet={g.sheet} onContinue={onContinue ?? verify(go)} />)}
+  </Guard>
+)
+
+/** The add-bank page under a sheet. `sub` 2: the sheet is the check or its result; Back leaves the sheet. */
+const under = (go: Go, sheet: ReactNode, { initial = manualFilled, sub = 2, back = 206, upiEnabled }: { initial?: Partial<BankForm>; sub?: 1 | 2; back?: number; upiEnabled?: boolean } = {}) =>
+  inStage(2, <AddBankDetails initial={initial} upiEnabled={upiEnabled} onBack={() => go(j(back))} sheet={sheet} onContinue={verify(go)} />, sub)
+
+export const bankExtraScreens: FlowScreen[] = [
+  // ── The page ───────────────────────────────────────────────────────────────────────────────────────────────────────
+  screen({
+    n: 360, stateOf: j(206), name: 'Step 2 · Add bank account · UPI off',
+    note: 'is_bank_upi_enabled off (the live default): the typed-in form only, no UPI panel. Continue → verifying (380).',
+    render: (go) => bankPage(go, { upiEnabled: false, onContinue: () => go(j(380)) }),
+  }),
+  screen({
+    n: 380, over: j(360), stateOf: j(206), name: 'Step 2 · Verifying bank · UPI off',
+    note: 'The ₹1 deposit check over the UPI-off form. Can’t be dismissed. When it passes → step 3.',
+    render: (go) => under(go, <VerifyingSheet next={j(208)} />, { upiEnabled: false, back: 360 }),
+  }),
+  screen({
+    n: 361, stateOf: j(206), group: 'journey-bank-upi', name: 'Step 2 · Add bank account · manual',
+    note: 'After "Link bank account manually" on the UPI sheets: the typed-in panel open. Continue → verifying (363).',
+    render: (go) => bankPage(go, { initial: manual }),
+  }),
+  screen({
+    n: 362, stateOf: j(206), group: 'journey-bank-edit', name: 'Step 2 · Add bank account · edit details',
+    note: 'After "Edit bank details" on the name mismatch or duplicate account sheet: the form as it was typed. Continue → verifying (363).',
+    render: (go) => bankPage(go, { initial: manualFilled }),
+  }),
+  screen({
+    n: 363, over: j(362), stateOf: j(206), name: 'Step 2 · Verifying bank · typed-in details',
+    note: 'Continue on the typed-in form, or Use this bank (live KycBankVerifyingBottomsheet): the ₹1 deposit message. Can’t be dismissed. When it passes → step 3.',
+    render: (go) => under(go, <VerifyingSheet next={j(208)} />, { back: 362 }),
+  }),
+  // ── Bank already found ─────────────────────────────────────────────────────────────────────────────────────────────
+  screen({
+    n: 364, over: j(206), stateOf: j(206), name: 'Step 2 · Confirm bank details sheet',
+    note: 'On arrival when the journey already has the account number, IFSC and account type (live KycBankConfirmationBottomsheet). Use this bank → verifying (363); Select another bank or a tap outside → the form (206).',
+    render: (go) => under(go, <BankConfirmationSheet onUse={() => go(j(363))} onOther={() => go(j(206))} />, { initial: {}, sub: 1 }),
+  }),
+  screen({
+    n: 365, over: j(206), stateOf: j(206), name: 'Step 2 · Confirm bank details sheet · countdown',
+    note: 'Auto bank select on (kycBankAutoSelectTimeout): "Use this bank in 5 s" counts down and fires by itself → verifying (363). Select another bank stops it → 206.',
+    render: (go) => under(go, <BankConfirmationSheet countdown onUse={() => go(j(363))} onOther={() => go(j(206))} />, { initial: {}, sub: 1 }),
+  }),
+  // ── ₹1 from a UPI app (reverse penny drop V2) ──────────────────────────────────────────────────────────────────────
+  screen({
+    n: 366, over: j(206), stateOf: j(206), group: 'journey-bank-upi', name: 'Step 2 · Link bank via UPI sheet',
+    note: 'Task reverse_penny_drop_upi_page_v2 (live KycLinkBankUpiBottomsheet): up to 3 installed UPI apps, the first picked. Send ₹1 and link account opens the app → verifying payment (368); Link bank account manually → 361. Can’t be dismissed. No UPI app found: no sheet, the form stays.',
+    render: (go) => under(go, <LinkViaUpiSheet onSend={() => go(j(368))} onManual={() => go(j(361))} />, { initial: {}, sub: 1 }),
+  }),
+  screen({
+    n: 367, over: j(206), stateOf: j(366), group: 'journey-bank-upi', name: 'Step 2 · Link bank via UPI · app didn’t open',
+    note: 'The UPI app link fails to launch: "Failed to open UPI app", the sheet stays. Send again → 368; manually → 361. (A failed submit shows "Something went wrong" the same way.)',
+    render: (go) => under(go, <LinkViaUpiSheet notice={<SheetToast text={t('jx.bank.toast.upiFailed')} />} onSend={() => go(j(368))} onManual={() => go(j(361))} />, { initial: {}, sub: 1 }),
+  }),
+  screen({
+    n: 368, over: j(206), stateOf: j(366), group: 'journey-bank-upi', name: 'Step 2 · Verifying payment',
+    note: 'Task reverse_penny_drop_loading_screen_v2, a second after Send ₹1 opens the UPI app (live KycBankVerifyingV2Bottomsheet; websocket + a 5 s poll, both restarted on coming back to the app). Passed → step 3. 45 s without a result → 369; a failed payment → 374 / 375. Can’t be dismissed.',
+    render: (go) => under(go, <VerifyingSheet version="v2" next={j(208)} />, { initial: {} }),
+  }),
+  screen({
+    n: 369, over: j(206), stateOf: j(366), group: 'journey-bank-upi', name: 'Step 2 · Verifying payment · taking longer',
+    note: 'The same sheet after 45 s: "Taking longer than usual" with Link bank account manually → 361. It keeps checking; after 5 minutes → Something went wrong (375).',
+    render: (go) => under(go, <VerifyingSheet version="v2" slow onManual={() => go(j(361))} />, { initial: {} }),
+  }),
+  screen({
+    n: 370, over: j(206), stateOf: j(366), group: 'journey-bank-upi', name: 'Step 2 · Verifying payment · network error',
+    note: 'The live penny-drop updates can’t be subscribed to: the network toast over the verifying sheet; the 5 s poll carries on. Passed → step 3.',
+    render: (go) => under(go, <VerifyingSheet version="v2" next={j(208)} notice={<SheetToast offline text={t('jx.bank.toast.network')} />} />, { initial: {} }),
+  }),
+  // ── Results ────────────────────────────────────────────────────────────────────────────────────────────────────────
+  screen({
+    n: 371, over: j(362), stateOf: j(206), group: 'journey-bank-edit', name: 'Step 2 · Name mismatch sheet',
+    note: 'The check returns BANK_DETAILS_DONT_MATCH with retries left (live KycBankDetailsErrorBottomsheet). Edit bank details or a tap outside → 362; Contact support emails us. A server display_error replaces this sheet.',
+    render: (go) => under(go, <BankErrorSheet kind="mismatch" onEdit={() => go(j(362))} />, { back: 362 }),
+  }),
+  screen({
+    n: 372, over: j(362), stateOf: j(371), group: 'journey-bank-edit', name: 'Step 2 · Name mismatch sheet · no retries',
+    note: 'retriesAvailable false: Contact support only. A tap outside closes it → 362.',
+    render: (go) => under(go, <BankErrorSheet kind="mismatch" retries={false} onEdit={() => go(j(362))} />, { back: 362 }),
+  }),
+  screen({
+    n: 373, over: j(362), stateOf: j(206), group: 'journey-bank-edit', name: 'Step 2 · Bank details already exist sheet',
+    note: 'The check returns DUPLICATE_BANK_ACCOUNT. Edit bank details (while retries are left, as above) → 362; Contact support emails us.',
+    render: (go) => under(go, <BankErrorSheet kind="duplicate" onEdit={() => go(j(362))} />, { back: 362 }),
+  }),
+  screen({
+    n: 374, over: j(206), stateOf: j(366), group: 'journey-bank-upi', name: 'Step 2 · ₹1 payment · name mismatch',
+    note: 'Task reverse_penny_drop_error_screen_v2 with REVERSE_PENNY_DROP_FUZZY_MATCH_FAIL (live KycPennyDropErrorV2Bottomsheet). Link bank account manually → 361; Contact support emails us. Can’t be dismissed.',
+    render: (go) => under(go, <PennyErrorSheetV2 fuzzy onManual={() => go(j(361))} />, { initial: {} }),
+  }),
+  screen({
+    n: 375, over: j(206), stateOf: j(366), group: 'journey-bank-upi', name: 'Step 2 · ₹1 payment · something went wrong',
+    note: 'Task reverse_penny_drop_error_screen_v2 with any other code, and the 5-minute timeout of the verifying sheet: any debited amount is refunded in 48 hours. Link bank account manually → 361. Can’t be dismissed.',
+    render: (go) => under(go, <PennyErrorSheetV2 onManual={() => go(j(361))} />, { initial: {} }),
+  }),
+  screen({
+    n: 376, stateOf: j(206), name: 'Step 2 · Bank details not submitted · toast',
+    note: 'Continue fails (server or network error): the toast over the form, the details kept. Continue again → verifying (363).',
+    render: (go) => bankPage(go, { initial: manualFilled, toast: <Toast kind="error" text={t('jx.bank.toast.submitFailed')} /> }),
+  }),
+  // ── Bank statement asked for right after the bank (task aa_auto_fetch) ─────────────────────────────────────────────
+  screen({
+    n: 377, over: j(362), stateOf: j(206), name: 'Step 2 · Bank statement required sheet',
+    note: 'The check passes and the next task is aa_auto_fetch, not e-sign (live KycAaAutoFetchBottomsheet): bank verified, statement required for F&O, e-sign pending. Continue, or by itself after 2 s → the hand-off (378). Can’t be dismissed.',
+    render: (go) => under(go, <AaAutoFetchSheet next={j(378)} onContinue={() => go(j(378))} />, { back: 362 }),
+  }),
+  screen({
+    n: 378, over: j(362), stateOf: j(377), name: 'Step 2 · Before Onemoney',
+    note: 'The journey’s hand-off sheet before the third party. Continue → Onemoney (379).',
+    render: (go) => under(go, <HandoffSheet to="fno" onContinue={() => go(j(379))} />, { back: 362 }),
+  }),
+  screen({
+    n: 379, guide: null, stateOf: j(213), name: 'Step 2 · Onemoney · bank statement (third party)',
+    note: 'Third party — CAMSfinserv / Onemoney (account-111), reached from the bank step. Done or Skip → Review and sign (208), not Done: e-sign is still to come. Back → the exit sheet.',
+    render: (go) => <Guard go={go}>{(g) => <AaSdk next={j(208)} onSkip={() => go(j(208))} onBack={g.onBack} sheet={g.sheet} />}</Guard>,
+  }),
+]
+```
+
+### `src/flows/account/flow.journey.fno.tsx`
+
+```tsx
+// KYC · one journey · fno: the live app's pages for this part that the main path didn't reach (30 Dec, the user).
+// Step 4 · F&O: leaving Onemoney, fetch failures, the income proof upload, the broker route, the old-user disclosure and
+// segment sheets, and the request result. Lemonn's own pages are inside step 4; third-party pages and the sheets over
+// them have no step bar and no guide. Live "F&O skip" goes where Skip goes in the journey: Done (214).
+import type { ReactNode } from 'react'
+import { Loader } from '@l3/components/Loader'
+import { Stack } from '@l3/components/Stack'
+import type { FlowScreen, Go } from '../types'
+import { InfoSheet } from './components/InfoSheet'
+import { Toast } from './components/Toast'
+import { t } from './copy'
+import { brokers, type SegmentCase } from './data.bank'
+import { IDS } from './ids'
+import { inStage, j, screen } from './journey/defs'
+import { UploadGuard } from './journey/fno/UploadGuard'
+import { AaRetry, AaSdk, BrokerLogin, BrokerProgress, BrokerSubmitted, FnoSuccess, ManualUpload, RddPage, UploadSuccess, type SegmentLine, type UploadState } from './screens/bank/Fno'
+import { Guard } from './screens/identity/Guard'
+import {
+  BrokerFallbackSheet, BrokerFetchFailedSheet, BrokerReadySheet, BrokerRedirectSheet, BrokerUploadFailedSheet, EmailConfirmSheet,
+  EmailFoundSheet, EmailForwardSheet, NoIncomeProofSheet, RddConsentSheet, SegmentIntroSheet,
+} from './sheets/bank/FnoSheets'
+import { ExitSheet } from './sheets/Common'
+
+const UPLOAD = 'journey-fno-upload'
+const BROKER = 'journey-fno-broker'
+const OLD = 'journey-fno-old-user'
+const RESULT = 'journey-fno-result'
+
+/** Onemoney / CAMSfinserv with something over it; Back and Skip open the exit sheet. */
+const onemoney = (go: Go, sheet?: ReactNode, toast?: ReactNode) => (
+  <AaSdk sheet={sheet} toast={toast} onSkip={() => go(j(430))} onBack={() => go(j(430))} />
+)
+
+const upload = (go: Go, state: UploadState = 'empty') => (
+  <Guard go={go}>{(g) => inStage(4, <ManualUpload state={state} onBack={g.onBack} sheet={g.sheet} onSubmit={() => go(j(441))} />, 2)}</Guard>
+)
+
+const taskUpload = (go: Go, open = false) => (
+  <UploadGuard go={go} open={open} onSkipFno={() => go(j(214))}>
+    {(g) => inStage(4, <ManualUpload skip onBack={g.onBack} sheet={g.sheet} onSubmit={() => go(j(441))} onSkip={() => go(j(214))} />, 2)}
+  </UploadGuard>
+)
+
+/** The broker's own login page. Back from its first page leaves the broker route: live counts that as skipping F&O. */
+const login = (go: Go, sheet?: ReactNode, brokerId?: string, next?: string) => (
+  <BrokerLogin brokerId={brokerId} sheet={sheet} next={next} onBack={() => go(j(214))} />
+)
+const emailBroker = brokers[1].id
+
+const fetchingSheet = (go: Go) => (
+  <InfoSheet title={t('bk.fetching.title')} description={t('bk.fetching.description')} onClose={() => go(j(447))} next={j(449)} nextAfter={3000}>
+    <Stack align="center"><Loader size="lg" label={t('bk.fetching.title')} /></Stack>
+  </InfoSheet>
+)
+
+const progress = (go: Go, phase: 'fetching' | 'uploading', next?: string, sheet?: ReactNode) =>
+  inStage(4, <BrokerProgress phase={phase} next={next} sheet={sheet} onClose={() => go(j(214))} />, 2)
+
+/** The trade-ready user's F&O page (live kycRddPage), CAMS or Holdings. */
+const rdd = (go: Go, source: 'cams' | 'holdings', sheet?: ReactNode) => inStage(4,
+  <RddPage
+    source={source}
+    sheet={sheet}
+    risks
+    intro={{
+      title: t('jx.fno.rdd.title'),
+      description: t(`jx.fno.rdd.${source}`),
+      note: source === 'cams' ? t('jx.fno.rdd.camsNote') : undefined,
+    }}
+    onBack={() => go(IDS.fnoHome)}
+    onActivate={() => go(source === 'cams' ? j(213) : j(471))}
+    onLater={() => go(IDS.fnoHome)}
+  />,
+)
+
+const segmentIntro = (go: Go, kase: SegmentCase, consent: string) =>
+  rdd(go, 'cams', <SegmentIntroSheet kase={kase} onActivate={() => go(consent)} onClose={() => go(j(462))} />)
+
+const consentSheet = (go: Go, kase: SegmentCase) => rdd(go, 'cams', <RddConsentSheet kase={kase} onAccept={() => go(j(213))} />)
+
+const result = (source: 'cams' | 'holdings', onDone: () => void, lines?: SegmentLine[]) =>
+  inStage(4, <FnoSuccess source={source} lines={lines} onDone={onDone} />, 2)
+
+export const fnoExtraScreens: FlowScreen[] = [
+  // ── Leaving Onemoney and fetch failures ────────────────────────────────────────────────────────────────────────────
+  screen({
+    n: 430, guide: null, over: j(213), stateOf: j(213), name: 'Onemoney · exit sheet with manual upload',
+    note: 'Back, Skip or the system back on Onemoney (live aa_sdk_page, account-112). Manual upload → upload the income proof; Continue KYC → Onemoney; Do it later is the live F&O skip → Done.',
+    render: (go) => onemoney(go, <ExitSheet onManualUpload={() => go(j(433))} onStay={() => go(j(213))} onLater={() => go(j(214))} />),
+  }),
+  screen({
+    n: 431, name: 'Step 4 · Unable to fetch data · try again',
+    note: 'Task aa_retry_screen: the bank statement fetch failed (account-113). Try again → Onemoney; Do it later → Home.',
+    render: (go) => inStage(4, <AaRetry retry onPrimary={() => go(j(213))} onLater={() => go(IDS.home)} />, 2),
+  }),
+  screen({
+    n: 432, stateOf: j(431), name: 'Step 4 · Unable to fetch data · customer support',
+    note: 'Task aa_customer_support (account-114). Customer support emails support@lemonn.co; Back → the F&O home.',
+    render: (go) => inStage(4, <AaRetry retry={false} onBack={() => go(IDS.fnoHome)} />, 2),
+  }),
+  // ── Upload income proof ────────────────────────────────────────────────────────────────────────────────────────────
+  screen({
+    n: 433, group: UPLOAD, name: 'Step 4 · Upload income proof',
+    note: 'Manual upload on the exit sheet, or "upload" on the broker route (account-115). PDF only, max 10 MB; tap the card to walk empty → uploading → uploaded. Back → exit sheet; Submit → uploaded page.',
+    render: (go) => upload(go),
+  }),
+  screen({
+    n: 434, group: UPLOAD, stateOf: j(433), name: 'Upload income proof · uploading',
+    note: 'While the picked file goes up (account-116).',
+    render: (go) => upload(go, 'uploading'),
+  }),
+  screen({
+    n: 435, group: UPLOAD, stateOf: j(433), name: 'Upload income proof · uploaded',
+    note: 'The file is up; Edit picks another (account-117). Live: when the server already knows the password, it submits by itself. Submit → uploaded page.',
+    render: (go) => upload(go, 'uploaded'),
+  }),
+  screen({
+    n: 436, group: UPLOAD, stateOf: j(433), name: 'Upload income proof · password protected',
+    note: '"Enter password as file is protected" (account-118): the server couldn’t open the PDF. Submit stays off until a password is typed.',
+    render: (go) => upload(go, 'password'),
+  }),
+  screen({
+    n: 437, group: UPLOAD, stateOf: j(433), name: 'Upload income proof · file too large',
+    note: 'Picked file over 10 MB (account-119): toast, nothing uploaded.',
+    render: (go) => upload(go, 'tooLarge'),
+  }),
+  screen({
+    n: 438, group: UPLOAD, stateOf: j(433), name: 'Upload income proof · server error',
+    note: 'The upload or submit failed (account-120): the server’s message under the password.',
+    render: (go) => upload(go, 'serverError'),
+  }),
+  screen({
+    n: 439, group: UPLOAD, stateOf: j(433), name: 'Upload income proof · no storage permission',
+    note: 'The file picker’s own error when storage access is refused (account-154).',
+    render: (go) => upload(go, 'noPermission'),
+  }),
+  screen({
+    n: 440, group: UPLOAD, stateOf: j(433), name: 'Upload income proof · no file selected',
+    note: 'The picker was closed without choosing a file (account-155).',
+    render: (go) => upload(go, 'noFile'),
+  }),
+  screen({
+    n: 441, group: UPLOAD, name: 'Step 4 · Income proof uploaded',
+    note: 'Upload submitted (live kyc_manual_bank_upload_success, account-121). Okay, got it → Done; an existing F&O user goes to the app instead.',
+    render: (go) => inStage(4, <UploadSuccess onNext={() => go(j(214))} />, 2),
+  }),
+  screen({
+    n: 442, group: UPLOAD, stateOf: j(433), name: 'Upload income proof · asked by the server (Skip)',
+    note: 'Task upload_bank_statement: the same page with Skip. Skip → Done; Back → exit sheet with Skip F&O.',
+    render: (go) => taskUpload(go),
+  }),
+  screen({
+    n: 443, group: UPLOAD, stateOf: j(442), over: j(442), name: 'Upload income proof · exit sheet with Skip F&O',
+    note: 'Back on the upload the server asked for. Continue KYC stays; Do it later → Home; Skip F&O → Done.',
+    render: (go) => taskUpload(go, true),
+  }),
+  // ── Broker fallback ────────────────────────────────────────────────────────────────────────────────────────────────
+  screen({
+    n: 444, group: BROKER, guide: null, over: j(213), stateOf: j(213), name: 'Onemoney · get it from your broker (one)',
+    note: 'CAMS found no account or hit a Onemoney dead end, and one supported broker app is installed (account-122). Broker → redirect notice; Upload → manual upload; dismiss stays on Onemoney.',
+    render: (go) => onemoney(go, <BrokerFallbackSheet count={1} onBroker={() => go(j(446))} onUpload={() => go(j(433))} onClose={() => go(j(213))} />),
+  }),
+  screen({
+    n: 445, group: BROKER, guide: null, over: j(213), stateOf: j(213), name: 'Onemoney · get it from your broker (several)',
+    note: 'The same, with two or more supported broker apps installed (account-123).',
+    render: (go) => onemoney(go, <BrokerFallbackSheet count={2} onBroker={() => go(j(446))} onUpload={() => go(j(433))} onClose={() => go(j(213))} />),
+  }),
+  screen({
+    n: 446, group: BROKER, guide: null, over: j(213), stateOf: j(213), name: 'Onemoney · connect your broker',
+    note: 'A broker picked (account-124). Open → the broker’s login; dismiss → Onemoney.',
+    render: (go) => onemoney(go, <BrokerRedirectSheet onOpen={() => go(j(447))} onClose={() => go(j(213))} />),
+  }),
+  screen({
+    n: 447, group: BROKER, guide: null, name: 'Broker login (third party)',
+    note: 'HANDOFF: the broker’s own login page, full screen; Lemonn never draws over the login (account-125). Back from its first page leaves the route: the F&O skip → Done.',
+    render: (go) => login(go, undefined, undefined, j(448)),
+  }),
+  screen({
+    n: 448, group: BROKER, guide: null, stateOf: j(447), over: j(447), name: 'Broker · fetching income proof',
+    note: 'Login is through and Lemonn drives the report pages under an overlay (account-126). One tap takes the overlay away. Then the consent sheet.',
+    render: (go) => login(go, fetchingSheet(go)),
+  }),
+  screen({
+    n: 449, group: BROKER, guide: null, stateOf: j(447), over: j(447), name: 'Broker · ready to download (consent)',
+    note: 'File-delivery brokers ask before taking the statement (account-129); the button needs the tick. Download → getting your statement; dismiss = declined → Done.',
+    render: (go) => login(go, <BrokerReadySheet onDownload={() => go(j(450))} onClose={() => go(j(214))} />),
+  }),
+  screen({
+    n: 450, group: BROKER, name: 'Step 4 · Getting your statement',
+    note: 'After consent (live BrokerProgressScreen, account-127). Close leaves the route: the F&O skip → Done.',
+    render: (go) => progress(go, 'fetching', j(451)),
+  }),
+  screen({
+    n: 451, group: BROKER, stateOf: j(450), name: 'Step 4 · Submitting your statement',
+    note: 'The statement is downloaded and goes to Lemonn as the income proof (account-127, second half).',
+    render: (go) => progress(go, 'uploading', j(452)),
+  }),
+  screen({
+    n: 452, group: BROKER, name: 'Step 4 · Statement submitted',
+    note: 'Upload done (account-128). "Redirecting in 3" → the next task: Done.',
+    render: (go) => inStage(4, <BrokerSubmitted next={j(214)} onNext={() => go(j(214))} />, 2),
+  }),
+  screen({
+    n: 453, group: BROKER, guide: null, stateOf: j(447), over: j(447), name: 'Broker · couldn’t get your statement',
+    note: 'The report pages couldn’t be driven (account-130). Try again → broker login; Upload → manual upload; dismiss → Done.',
+    render: (go) => login(go, <BrokerFetchFailedSheet onRetry={() => go(j(447))} onUpload={() => go(j(433))} onClose={() => go(j(214))} />),
+  }),
+  screen({
+    n: 454, group: BROKER, stateOf: j(451), over: j(451), name: 'Step 4 · Couldn’t upload your statement',
+    note: 'The upload was rejected (account-131): the server’s message, can’t be dismissed. Try again → submitting; Leave → the F&O skip → Done.',
+    render: (go) => progress(go, 'uploading', undefined, <BrokerUploadFailedSheet onRetry={() => go(j(451))} onLeave={() => go(j(214))} />),
+  }),
+  screen({
+    n: 455, group: BROKER, guide: null, stateOf: j(447), over: j(447), name: 'Broker email · income proof found',
+    note: 'Email-delivery brokers (Angel One), after the overlay (account-132). Continue sends the mail → forward it; dismiss → Done.',
+    render: (go) => login(go, <EmailFoundSheet onContinue={() => go(j(456))} onClose={() => go(j(214))} />, emailBroker),
+  }),
+  screen({
+    n: 456, group: BROKER, guide: null, stateOf: j(455), over: j(447), name: 'Broker email · forward it',
+    note: 'The address to forward the broker’s mail to, with Copy (account-133). Can’t be dismissed.',
+    render: (go) => login(go, <EmailForwardSheet onContinue={() => go(j(457))} />, emailBroker),
+  }),
+  screen({
+    n: 457, group: BROKER, guide: null, stateOf: j(455), over: j(447), name: 'Broker email · did you forward it',
+    note: 'Back from the mail app (account-134). Yes and "I’ll do it later" both move on to Done.',
+    render: (go) => login(go, <EmailConfirmSheet onYes={() => go(j(214))} onLater={() => go(j(214))} />, emailBroker),
+  }),
+  screen({
+    n: 458, group: BROKER, guide: null, stateOf: j(447), over: j(447), name: 'Broker · no income proof detected',
+    note: 'Email path, signed in but no report to send (account-135). Goes on by itself after 5 s → Done.',
+    render: (go) => login(go, <NoIncomeProofSheet next={j(214)} onNext={() => go(j(214))} />, emailBroker),
+  }),
+  screen({
+    n: 459, group: BROKER, guide: null, stateOf: j(447), name: 'Broker login · their risk disclosure',
+    note: 'The broker shows its own risk disclosure that Lemonn couldn’t close (account-153): a toast asks the user to tap it; Lemonn waits up to 3 min.',
+    render: (go) => <BrokerLogin disclosure onBack={() => go(j(214))} />,
+  }),
+  screen({
+    n: 460, group: BROKER, guide: null, stateOf: j(213), name: 'Onemoney · couldn’t open the broker',
+    note: 'Broker setup unusable, unknown broker or app not installed (account-151): this toast, back over Onemoney. Live also sends the F&O skip from here.',
+    render: (go) => onemoney(go, undefined, <Toast kind="error" text={t('bk.broker.missing')} />),
+  }),
+  screen({
+    n: 461, group: BROKER, guide: null, stateOf: j(213), name: 'Onemoney · broker login timed out',
+    note: 'No activity on the broker page for 5 min (account-152): the run ends with this toast. Live also sends the F&O skip.',
+    render: (go) => onemoney(go, undefined, <Toast kind="error" text={t('bk.broker.timedOut')} />),
+  }),
+  // ── Old users: already trading stocks, F&O or Commodities not on ───────────────────────────────────────────────────
+  screen({
+    n: 462, group: OLD, name: 'Step 4 · Activate F&O (old user · CAMS)',
+    note: 'Task isTradeReady with F&O not started (live kycRddPage, account-136), for a user who opened the account earlier. Activate F&O → Onemoney; Back and Do it later → the F&O home.',
+    render: (go) => rdd(go, 'cams'),
+  }),
+  screen({
+    n: 463, group: OLD, stateOf: j(462), name: 'Step 4 · Activate F&O (old user · Holdings)',
+    note: 'The same page when Lemonn holdings are the income proof (status HOLDINGS). Activate F&O → request successful.',
+    render: (go) => rdd(go, 'holdings'),
+  }),
+  screen({
+    n: 464, group: OLD, stateOf: j(462), over: j(462), name: 'Segments sheet · F&O and commodities',
+    note: 'A trade-ready user with both off taps an F&O or Commodities card (live segment_activation, account-137). Activate → consent sheet.',
+    render: (go) => segmentIntro(go, 'both', j(467)),
+  }),
+  screen({
+    n: 465, group: OLD, stateOf: j(462), over: j(462), name: 'Segments sheet · F&O only',
+    note: 'Commodities already on or requested (account-139). Activate → consent sheet.',
+    render: (go) => segmentIntro(go, 'fno', j(468)),
+  }),
+  screen({
+    n: 466, group: OLD, stateOf: j(462), over: j(462), name: 'Segments sheet · commodities only',
+    note: 'F&O already on (account-138): the commodity terms tick is on this sheet. Activate → consent sheet.',
+    render: (go) => segmentIntro(go, 'commodity', j(469)),
+  }),
+  screen({
+    n: 467, group: OLD, stateOf: j(464), over: j(462), name: 'Risk consent · F&O and commodities',
+    note: 'After the segments sheet (account-146): can’t be dismissed. Accept → Onemoney (live: or a toast when there is nothing left to do or it fails).',
+    render: (go) => consentSheet(go, 'both'),
+  }),
+  screen({
+    n: 468, group: OLD, stateOf: j(465), over: j(462), name: 'Risk consent · F&O only',
+    note: 'Same, for F&O alone. Understood → Onemoney.',
+    render: (go) => consentSheet(go, 'fno'),
+  }),
+  screen({
+    n: 469, group: OLD, stateOf: j(466), over: j(462), name: 'Risk consent · commodities only',
+    note: 'Same, for Commodities alone. Understood → Onemoney.',
+    render: (go) => consentSheet(go, 'commodity'),
+  }),
+  // ── Request result ─────────────────────────────────────────────────────────────────────────────────────────────────
+  screen({
+    n: 470, group: RESULT, name: 'Step 4 · Fetch still in progress',
+    note: 'Task kycFnoSuccessScreen after CAMS / Onemoney (account-143). Done → Done. Live shows it when the user started F&O themselves; straight after e-sign it goes to processing instead.',
+    render: (go) => result('cams', () => go(j(214))),
+  }),
+  screen({
+    n: 471, group: RESULT, stateOf: j(470), name: 'Step 4 · F&O request successful',
+    note: 'The same task with Holdings as income proof (account-144). Okay → Done (old user: the F&O home).',
+    render: (go) => result('holdings', () => go(j(214))),
+  }),
+  screen({
+    n: 472, group: RESULT, stateOf: j(470), name: 'F&O request · a line per segment',
+    note: 'Old user who asked for both (account-145): F&O processing, Commodities proof received. Done → the F&O home.',
+    render: (go) => result('cams', () => go(IDS.fnoHome), [{ segment: 'fno', status: 'processing' }, { segment: 'mcx', status: 'proofReceived' }]),
+  }),
+  screen({
+    n: 473, group: RESULT, stateOf: j(470), name: 'F&O request · one segment failed',
+    note: 'A failed segment’s line is in the error colour and it can be offered again. Okay → the F&O home.',
+    render: (go) => result('holdings', () => go(IDS.fnoHome), [{ segment: 'fno', status: 'processing' }, { segment: 'mcx', status: 'failed' }]),
+  }),
+]
+```
+
+### `src/flows/account/flow.journey.identity.tsx`
+
+```tsx
+// KYC · one journey · identity: the live app's pages for this part that the main path didn't reach (30 Dec, the user).
+// Account setup (Add your email states) and step 1: PAN submit and failures, email verification, name + date of birth,
+// PAN details, the fetch failure, KRA verify details, Personal details edit, Confirm details states, A few details toasts.
+// Every page is the existing Account opening page (account-01…104) inside the journey's step bar. Ids account-300…339.
+// A state that starts differently from the page before it (typed values, a timer) has a `key`, so it starts fresh.
+import type { ReactNode } from 'react'
+import { user } from '../../shared/data/user'
+import { emailSupport } from '../../shared/support'
+import type { FlowScreen, Go } from '../types'
+import { Toast } from './components/Toast'
+import { t } from './copy'
+import { nomineeAdult } from './data.bank'
+import { sample } from './data.identity'
+import { GoogleSheet } from './journey/GoogleSheet'
+import { j, inStage, screen } from './journey/defs'
+import { Additional } from './screens/identity/Additional'
+import { ConfirmDetails } from './screens/identity/Confirm'
+import { Email, sampleEmail } from './screens/identity/Email'
+import { Fetching } from './screens/identity/Fetching'
+import { Guard } from './screens/identity/Guard'
+import { KraDetails } from './screens/identity/Kra'
+import { Nsdl, PanDetails } from './screens/identity/Nsdl'
+import { OnboardingEmail } from './screens/identity/Onboarding'
+import { Pan } from './screens/identity/Pan'
+import { PersonalEdit } from './screens/identity/PersonalEdit'
+import { DisplayErrorSheet } from './sheets/Common'
+import { NomineeViewSheet } from './sheets/bank/NomineeSheets'
+import { AadhaarSheet, DelaySheet } from './sheets/identity/KraSheets'
+
+const PAN = sample.panPrefilled
+const support = () => emailSupport('KYC help')
+const errorToast = (text: string) => <Toast kind="error" text={text} />
+
+/** A page of step 1 with back → the exit sheet. `sub`: 1 PAN, 2 your details, 3 nominee. */
+const step1 = (go: Go, page: (g: { onBack: () => void; sheet?: ReactNode }) => ReactNode, sub = 1) => (
+  <Guard go={go}>{(g) => inStage(1, page(g), sub)}</Guard>
+)
+
+/** The nominee on the Confirm details card (sample.nomineeName), with the sample nominee's other details. */
+const viewed = { ...nomineeAdult, name: sample.nomineeName }
+
+export const identityExtraScreens: FlowScreen[] = [
+  // ── Account setup: Add your email (account-01) ─────────────────────────────────────────────────────────────────────
+  screen({
+    n: 300, guide: null, layout: false, stateOf: j(200), group: 'journey-email', name: 'Add your email · signing in',
+    note: 'After a Google account is picked: the button spins while the email is saved (save verified email). Saved → the toast (301).',
+    render: (go) => <OnboardingEmail key="loading" skipShown loading autoNext={() => go(j(301))} />,
+  }),
+  screen({
+    n: 301, guide: null, layout: false, stateOf: j(200), group: 'journey-email', name: 'Add your email · saved',
+    note: 'Toast once the email is verified (the server’s message), then the KYC hub (201).',
+    render: (go) => <OnboardingEmail key="saved" skipShown toast={<Toast kind="success" text={t('id.ob.verified')} />} autoNext={() => go(j(201))} />,
+  }),
+  screen({
+    n: 302, guide: null, layout: false, stateOf: j(200), group: 'journey-email', name: 'Add your email · Google failed',
+    note: 'Google sign-in failed, or the email came back not verified: an error toast. Continue with Google tries again (234); Skip → the hub.',
+    render: (go) => <OnboardingEmail key="failed" skipShown toast={errorToast(t('id.ob.googleFailed'))} onGoogle={() => go(j(234))} onSkip={() => go(j(201))} />,
+  }),
+
+  // ── Step 1 · PAN: submitting and save failed (account-08…10) ───────────────────────────────────────────────────────
+  screen({
+    n: 303, stateOf: j(202), group: 'journey-pan', name: 'Step 1 · PAN · submitting',
+    note: 'Confirm PAN with the email verified: the button spins while the profile is saved (save user profile, kycType googleSso), then the fetch (204).',
+    render: (go) => step1(go, (g) => <Pan key="submitting" fetched={PAN} loading onBack={g.onBack} sheet={g.sheet} autoNext={() => go(j(204))} />),
+  }),
+  screen({
+    n: 304, over: j(202), stateOf: j(202), name: 'Step 1 · PAN · save failed (server sheet)',
+    note: 'The save failed and the server sent a display_error (duplicate PAN, PAN not matched, government check failed): its sheet over the page. Chat with us emails support; Continue KYC and close → the PAN page.',
+    render: (go) => inStage(1, <Pan fetched={PAN} onBack={() => go(j(202))} sheet={<DisplayErrorSheet onClose={() => go(j(202))} onSupport={support} onResume={() => go(j(202))} />} />),
+  }),
+  screen({
+    n: 305, stateOf: j(202), group: 'journey-pan', name: 'Step 1 · PAN · save failed (toast)',
+    note: 'The save failed with no display_error, or basic KYC didn’t pass: "Couldn’t submit your PAN details". Confirm PAN tries again (303).',
+    render: (go) => step1(go, (g) => <Pan key="failed" fetched={PAN} onBack={g.onBack} sheet={g.sheet} toast={errorToast(t('id.pan.submitFailed'))} onSubmit={() => go(j(303))} />),
+  }),
+
+  // ── Step 1 · Email not verified yet (account-11…16) ────────────────────────────────────────────────────────────────
+  screen({
+    n: 306, stateOf: j(202), group: 'journey-email-verify', name: 'Step 1 · Verify your email',
+    note: 'Confirm PAN while the email isn’t verified (account setup was skipped). Continue with Google → Google’s sheet (307); Use a different mail → the email field (309).',
+    render: (go) => step1(go, (g) => <Email onBack={g.onBack} sheet={g.sheet} onGoogle={() => go(j(307))} onDifferent={() => go(j(309))} />),
+  }),
+  screen({
+    n: 307, guide: null, stateOf: j(306), group: 'journey-email-verify', name: 'Step 1 · Google · Sign in to lemonn',
+    note: 'Third party: Google’s own account sheet over the page. Continue fills the email and submits by itself → the fetch (204); Cancel → the page.',
+    render: (go) => <GoogleSheet page={inStage(1, <Email />)} onCancel={() => go(j(306))} onContinue={() => go(j(204))} />,
+  }),
+  screen({
+    n: 308, stateOf: j(306), group: 'journey-email-verify', name: 'Step 1 · Verify your email · Google failed',
+    note: 'Google sign-in failed: "We couldn’t verify your email". Both choices stay.',
+    render: (go) => step1(go, (g) => <Email key="google-failed" onBack={g.onBack} sheet={g.sheet} toast={errorToast(t('id.email.googleFailed'))} onGoogle={() => go(j(307))} onDifferent={() => go(j(309))} />),
+  }),
+  screen({
+    n: 309, stateOf: j(306), group: 'journey-email-verify', name: 'Step 1 · Email · different mail',
+    note: 'Type an email; Generate OTP turns on when it has the right shape → the OTP (311).',
+    render: (go) => step1(go, (g) => <Email mode="manual" onBack={g.onBack} sheet={g.sheet} onGenerate={() => go(j(311))} />),
+  }),
+  screen({
+    n: 310, stateOf: j(309), group: 'journey-email-verify', name: 'Step 1 · Email · invalid address',
+    note: '"Please enter a valid email address" under the field; Generate OTP stays off until it is fixed.',
+    render: (go) => step1(go, (g) => <Email key="invalid" mode="manual" email="rohan.mehta@" onBack={g.onBack} sheet={g.sheet} onGenerate={() => go(j(311))} />),
+  }),
+  screen({
+    n: 311, stateOf: j(309), group: 'journey-email-verify', name: 'Step 1 · Email · OTP',
+    note: 'Email locked with Edit (→ 309); a 6-digit OTP, resend after 60 s. Submit → verified (313); 000000 → wrong code (312).',
+    render: (go) => step1(go, (g) => <Email mode="manual" email={sampleEmail} otpSent onBack={g.onBack} sheet={g.sheet} onEdit={() => go(j(309))} onVerified={() => go(j(313))} onWrong={() => go(j(312))} />),
+  }),
+  screen({
+    n: 312, stateOf: j(311), group: 'journey-email-verify', name: 'Step 1 · Email · invalid OTP',
+    note: '"Please enter a valid 6-digit OTP". Retype and Submit → verified (313); Edit → the email field (309).',
+    render: (go) => step1(go, (g) => <Email key="wrong" mode="manual" email={sampleEmail} otpSent otp="000000" otpError onBack={g.onBack} sheet={g.sheet} onEdit={() => go(j(309))} onVerified={() => go(j(313))} onWrong={() => go(j(312))} />),
+  }),
+  screen({
+    n: 313, stateOf: j(311), group: 'journey-email-verify', name: 'Step 1 · Email · verified',
+    note: '"Email verified successfully", then the fetch (204).',
+    render: (go) => step1(go, (g) => <Email key="verified" mode="manual" email={sampleEmail} otpSent otp="482915" onBack={g.onBack} sheet={g.sheet} toast={<Toast kind="success" text={t('id.email.verified')} />} autoNext={() => go(j(204))} />),
+  }),
+  screen({
+    n: 314, stateOf: j(309), group: 'journey-email-verify', name: 'Step 1 · Email · OTP not sent',
+    note: 'Generate OTP failed: "Couldn’t save your email". The field keeps the address; Generate OTP tries again (311).',
+    render: (go) => step1(go, (g) => <Email key="not-sent" mode="manual" email={sampleEmail} onBack={g.onBack} sheet={g.sheet} toast={errorToast(t('id.email.saveFailed'))} onGenerate={() => go(j(311))} />),
+  }),
+  screen({
+    n: 315, stateOf: j(311), group: 'journey-email-verify', name: 'Step 1 · Email · couldn’t verify OTP',
+    note: 'The verify call itself failed: "Couldn’t verify OTP". Submit tries again.',
+    render: (go) => step1(go, (g) => <Email key="verify-failed" mode="manual" email={sampleEmail} otpSent otp="482915" onBack={g.onBack} sheet={g.sheet} toast={errorToast(t('id.email.verifyFailed'))} onEdit={() => go(j(309))} onVerified={() => go(j(313))} onWrong={() => go(j(312))} />),
+  }),
+
+  // ── Step 1 · Name and date of birth (account-17, 18) ───────────────────────────────────────────────────────────────
+  screen({
+    n: 316, stateOf: j(204), group: 'journey-nsdl', name: 'Step 1 · Name and date of birth',
+    note: 'NAME_DOB_MISSING after the PAN or email submit: the government record has no name or date of birth, so the user adds them as on the PAN card. Submit → the fetch (204).',
+    render: (go) => step1(go, (g) => <Nsdl pan={PAN} onBack={g.onBack} sheet={g.sheet} onSubmit={() => go(j(204))} />),
+  }),
+  screen({
+    n: 317, stateOf: j(316), group: 'journey-nsdl', name: 'Step 1 · Name and date of birth · date picker',
+    note: 'Tap Date of birth: the L3 date picker sheet (no future dates, nothing over 100 years old).',
+    render: (go) => step1(go, (g) => <Nsdl key="picker" pan={PAN} name="Rohan Mehta" dobSheet onBack={g.onBack} sheet={g.sheet} onSubmit={() => go(j(204))} />),
+  }),
+  screen({
+    n: 318, stateOf: j(316), group: 'journey-nsdl', name: 'Step 1 · Name and date of birth · save failed',
+    note: 'The save failed with no display_error: "Couldn’t save your details". Submit tries again.',
+    render: (go) => step1(go, (g) => <Nsdl key="failed" pan={PAN} name="Rohan Mehta" dob="14-08-1996" onBack={g.onBack} sheet={g.sheet} toast={errorToast(t('id.nsdl.saveFailed'))} onSubmit={() => go(j(204))} />),
+  }),
+
+  // ── Step 1 · PAN details from the government database (account-19, 39) ─────────────────────────────────────────────
+  screen({
+    n: 319, stateOf: j(204), group: 'journey-pan-details', name: 'Step 1 · PAN details',
+    note: 'Task pan_details: the PAN locked, name and date of birth prefilled from the government record. A match goes back to the fetch (204); a mismatch shows its toast (320–324).',
+    render: (go) => step1(go, (g) => <PanDetails onBack={g.onBack} sheet={g.sheet} onDone={() => go(j(204))} />),
+  }),
+  screen({
+    n: 320, stateOf: j(319), group: 'journey-pan-details', name: 'Step 1 · PAN details · name mismatch',
+    note: 'Status NAME_MISMATCH. Correct the name and Submit → the fetch (204).',
+    render: (go) => step1(go, (g) => <PanDetails key="name" status="NAME_MISMATCH" name="Rohan Mehat" onBack={g.onBack} sheet={g.sheet} onDone={() => go(j(204))} />),
+  }),
+  screen({
+    n: 321, stateOf: j(319), group: 'journey-pan-details', name: 'Step 1 · PAN details · date of birth mismatch',
+    note: 'Status DOB_MISMATCH.',
+    render: (go) => step1(go, (g) => <PanDetails key="dob" status="DOB_MISMATCH" dob="14-08-1995" onBack={g.onBack} sheet={g.sheet} onDone={() => go(j(204))} />),
+  }),
+  screen({
+    n: 322, stateOf: j(319), group: 'journey-pan-details', name: 'Step 1 · PAN details · name and date mismatch',
+    note: 'Status NAME_DOB_MISMATCH.',
+    render: (go) => step1(go, (g) => <PanDetails key="both" status="NAME_DOB_MISMATCH" name="Rohan Mehat" dob="14-08-1995" onBack={g.onBack} sheet={g.sheet} onDone={() => go(j(204))} />),
+  }),
+  screen({
+    n: 323, stateOf: j(319), group: 'journey-pan-details', name: 'Step 1 · PAN details · invalid details',
+    note: 'Status INVALID_DETAILS.',
+    render: (go) => step1(go, (g) => <PanDetails key="invalid" status="INVALID_DETAILS" name="Ro" onBack={g.onBack} sheet={g.sheet} onDone={() => go(j(204))} />),
+  }),
+  screen({
+    n: 324, stateOf: j(319), group: 'journey-pan-details', name: 'Step 1 · PAN details · something went wrong',
+    note: 'Status SOMETHING_WENT_WRONG (server error). Submit tries again.',
+    render: (go) => step1(go, (g) => <PanDetails key="wrong" status="SOMETHING_WENT_WRONG" onBack={g.onBack} sheet={g.sheet} onDone={() => go(j(204))} />),
+  }),
+
+  // ── Step 1 · Fetch failed ──────────────────────────────────────────────────────────────────────────────────────────
+  screen({
+    n: 325, stateOf: j(204), group: 'journey-pan', name: 'Step 1 · PAN · fetching failed',
+    note: 'The trigger-journey call failed on the fetch: "Fetching details failed, try again". The page stays and, as live, has no retry button; back → the exit sheet.',
+    render: (go) => step1(go, (g) => <Fetching key="failed" onBack={g.onBack} sheet={g.sheet} toast={errorToast(t('jx.identity.fetchFailed'))} />),
+  }),
+
+  // ── Step 1 · KRA verify details, the older confirm (account-30…32) ─────────────────────────────────────────────────
+  screen({
+    n: 326, stateOf: j(204), group: 'journey-kra', name: 'Step 1 · Verify details (KRA)',
+    note: 'Task kra_details: address and father’s name from the KRA, with the CVLKRA consent ticked. Continue without modifying → Free AMC (255), then A few details; Modify → the delay alert (327).',
+    render: (go) => step1(go, (g) => <KraDetails onBack={g.onBack} sheet={g.sheet} onContinue={() => go(j(255))} onModify={() => go(j(327))} />, 2),
+  }),
+  screen({
+    n: 327, over: j(326), stateOf: j(326), name: 'Step 1 · Verify details · KYC delay alert',
+    note: 'Changing KRA details takes up to 14 days. Continue without modifying → Free AMC (255); Modify → the DigiLocker hand-off (230); close → the page.',
+    render: (go) => inStage(1, <KraDetails onBack={() => go(j(326))} sheet={<DelaySheet onContinue={() => go(j(255))} onModify={() => go(j(230))} onClose={() => go(j(326))} />} />, 2),
+  }),
+  screen({
+    n: 328, stateOf: j(326), group: 'journey-kra', name: 'Step 1 · Verify details · submit failed',
+    note: 'The submit failed with no display_error: "Couldn’t submit your details". Both buttons try again.',
+    render: (go) => step1(go, (g) => <KraDetails key="failed" onBack={g.onBack} sheet={g.sheet} toast={errorToast(t('id.kra.submitFailed'))} onContinue={() => go(j(255))} onModify={() => go(j(327))} />, 2),
+  }),
+  screen({
+    n: 329, over: j(330), stateOf: j(326), name: 'Step 1 · Aadhaar verification required',
+    note: 'kra_details with CKYC not done: this sheet opens by itself over Verify details. Continue → the DigiLocker hand-off (230); close → the page with one Next (330).',
+    render: (go) => inStage(1, <KraDetails ckycDone={false} onBack={() => go(j(330))} sheet={<AadhaarSheet onContinue={() => go(j(230))} onClose={() => go(j(330))} />} />, 2),
+  }),
+  screen({
+    n: 330, stateOf: j(326), group: 'journey-kra', name: 'Step 1 · Verify details · CKYC not done',
+    note: 'The Aadhaar sheet closed: one Next button, which is the modify path → the DigiLocker hand-off (230).',
+    render: (go) => step1(go, (g) => <KraDetails key="ckyc" ckycDone={false} onBack={g.onBack} sheet={g.sheet} onModify={() => go(j(230))} />, 2),
+  }),
+
+  // ── Step 1 · Personal details, from Confirm details → Edit details (account-27, 28) ────────────────────────────────
+  // Back here goes to Confirm details (live: it pops), not the exit sheet.
+  screen({
+    n: 331, stateOf: j(205), group: 'journey-edit', name: 'Step 1 · Personal details (edit)',
+    note: 'Edit details on Confirm details (205 → View all). Confirm saves on the phone and goes back to 205 (no API call); Modify details → the delay alert (332); back → 205.',
+    render: (go) => inStage(1, <PersonalEdit onBack={() => go(j(205))} onConfirm={() => go(j(205))} onModify={() => go(j(332))} />, 2),
+  }),
+  screen({
+    n: 332, over: j(331), stateOf: j(331), name: 'Step 1 · Personal details · KYC delay alert',
+    note: 'Continue without modifying only closes the sheet (as the live app does); Modify → the DigiLocker hand-off (230).',
+    render: (go) => inStage(1, <PersonalEdit onBack={() => go(j(331))} sheet={<DelaySheet onContinue={() => go(j(331))} onModify={() => go(j(230))} onClose={() => go(j(331))} />} />, 2),
+  }),
+  screen({
+    n: 333, stateOf: j(331), group: 'journey-edit', name: 'Step 1 · Personal details · update failed',
+    note: 'Modify details failed to submit: "Couldn’t update your details".',
+    render: (go) => inStage(1, <PersonalEdit key="failed" toast={errorToast(t('id.edit.updateFailed'))} onBack={() => go(j(205))} onConfirm={() => go(j(205))} onModify={() => go(j(332))} />, 2),
+  }),
+
+  // ── Step 1 · Confirm details states (account-20, 104) ──────────────────────────────────────────────────────────────
+  screen({
+    n: 334, over: j(243), stateOf: j(243), name: 'Step 1 · Nominee details sheet',
+    note: 'Tap the nominee on Confirm details (live KycNomineeViewBottomsheet). Okay and close → 243; Add nominee (while under the maximum) → Add nominee (240).',
+    render: (go) => inStage(1, <ConfirmDetails nominee onBack={() => go(j(243))} sheet={<NomineeViewSheet nominee={viewed} count={1} onClose={() => go(j(243))} onAdd={() => go(j(240))} />} />, 3),
+  }),
+  screen({
+    n: 335, stateOf: j(205), group: 'journey-confirm', name: 'Step 1 · Confirm details · processing',
+    note: 'After Confirm (and its sheets): the button reads Processing while the details are submitted, then step 2 (206).',
+    render: (go) => step1(go, (g) => <ConfirmDetails key="processing" nominee processing onBack={g.onBack} sheet={g.sheet} autoNext={() => go(j(206))} />, 3),
+  }),
+  screen({
+    n: 336, over: j(205), stateOf: j(205), name: 'Step 1 · Confirm details · submit failed (server sheet)',
+    note: 'The submit failed and the server sent a display_error: its sheet over the page. Chat with us emails support; Continue KYC and close → 205.',
+    render: (go) => inStage(1, <ConfirmDetails nominee onBack={() => go(j(205))} sheet={<DisplayErrorSheet onClose={() => go(j(205))} onSupport={support} onResume={() => go(j(205))} />} />, 3),
+  }),
+  screen({
+    n: 337, stateOf: j(205), group: 'journey-confirm', name: 'Step 1 · Confirm details · submit failed (toast)',
+    note: 'The submit failed with no display_error: "Couldn’t submit your details". Confirm tries again (335).',
+    render: (go) => step1(go, (g) => (
+      <ConfirmDetails
+        key="failed" nominee onBack={g.onBack} sheet={g.sheet} toast={errorToast(t('id.confirm.submitFailed'))}
+        onEditDetails={() => go(j(331))} onViewNominee={() => go(j(334))} onSubmit={() => go(j(335))}
+      />
+    ), 3),
+  }),
+
+  // ── Step 1 · A few details: network toasts (account-34) ────────────────────────────────────────────────────────────
+  screen({
+    n: 338, stateOf: j(232), group: 'journey-few', name: 'Step 1 · A few details · timed out',
+    note: 'The submit timed out: a toast; the names stay. Confirm tries again → step 2 (206).',
+    render: (go) => step1(go, (g) => <Additional key="timeout" mother={sample.nomineeName} father={user.fatherName} onBack={g.onBack} sheet={g.sheet} toast={<Toast kind="slow" text={t('id.add.timeout')} />} onConfirm={() => go(j(206))} />, 2),
+  }),
+  screen({
+    n: 339, stateOf: j(232), group: 'journey-few', name: 'Step 1 · A few details · no internet',
+    note: 'No connection on submit: a toast. Confirm tries again → step 2 (206).',
+    render: (go) => step1(go, (g) => <Additional key="offline" mother={sample.nomineeName} father={user.fatherName} onBack={g.onBack} sheet={g.sheet} toast={<Toast kind="offline" text={t('id.add.offline')} />} onConfirm={() => go(j(206))} />, 2),
+  }),
+]
+```
+
+### `src/flows/account/flow.journey.nominee.tsx`
+
+```tsx
+// KYC · one journey · nominee: the live app's pages for this part that the main path didn't reach (30 Dec, the user).
+// All inside step 1. No OTP to skip the nominee (archived 29 Dec).
+import type { ReactNode } from 'react'
+import type { FlowScreen, Go } from '../types'
+import { t } from './copy'
+import { nomineeAdult, nomineesMax, nomineesThree, type Nominee } from './data.bank'
+import { inStage, j, screen } from './journey/defs'
+import { JourneyListing } from './journey/nominee/JourneyListing'
+import { TimedToast } from './journey/nominee/TimedToast'
+import { AddNominee } from './screens/bank/Nominee'
+import { ConfirmDetails } from './screens/identity/Confirm'
+import { Guard } from './screens/identity/Guard'
+import { LegacySkipSheet, ShareSheet } from './sheets/bank/NomineeSheets'
+
+/** The limit when the live ten-nominee flag is off. */
+const THREE = 3
+/** Shares after the user changes the even split. */
+const sharesSaved: Nominee[] = nomineesThree.map((n, i) => ({ ...n, share: [50, 30, 20][i] }))
+
+type ListingExtra = { editing?: boolean; max?: number; sheet?: ReactNode; toast?: ReactNode; onBack?: () => void }
+
+/** The listing in step 1. Back and Done → Confirm details (with nobody on the list, the one without a nominee). */
+const listing = (go: Go, nominees: Nominee[], { onBack, ...extra }: ListingExtra = {}) => {
+  const confirm = j(nominees.length ? 243 : 205)
+  return inStage(1, (
+    <JourneyListing
+      nominees={nominees}
+      {...extra}
+      onBack={onBack ?? (() => go(confirm))}
+      onAdd={() => go(j(nominees.length ? 341 : 240))}
+      onDone={() => go(confirm)}
+      onNone={() => go(j(205))}
+    />
+  ), 3)
+}
+
+/** The % share sheet over a listing; Continue → the listing with the saved shares and the toast. */
+const shareSheet = (go: Go, nominees: Nominee[], under: number, values?: string[]) =>
+  listing(go, nominees, {
+    onBack: () => go(j(under)),
+    sheet: <ShareSheet nominees={nominees} values={values} onClose={() => go(j(under))} onContinue={() => go(j(nominees.length > 1 ? 352 : under))} />,
+  })
+
+export const nomineeExtraScreens: FlowScreen[] = [
+  // ── Add nominee ────────────────────────────────────────────────────────────────────────────────────────────────────
+  screen({
+    n: 340, over: j(240), group: 'journey-nominee-add', name: 'Step 1 · Add nominee · Skip nominee details sheet',
+    note: 'Skip on Add nominee with no nominee, in the one-page KYC (live add_nominee_page, legacy confirm; account-89). Cancel / close → Add nominee. Skip → Confirm details, where the no-nominee declaration is acknowledged on Confirm (246). With a nominee already added, Skip leaves without any sheet.',
+    render: (go) => inStage(1, <AddNominee onBack={() => go(j(205))} sheet={<LegacySkipSheet onCancel={() => go(j(240))} onSkip={() => go(j(205))} />} />, 3),
+  }),
+  screen({
+    n: 341, stateOf: j(240), group: 'journey-nominee-add', name: 'Step 1 · Add another nominee',
+    note: 'Add another nominee from the listing: the same page, empty ("Meera Mehta" is already added). Add → the listing with several. Skip (no sheet, nominees exist) and back → Confirm details.',
+    render: (go) => inStage(1, <AddNominee onBack={() => go(j(243))} onSkip={() => go(j(243))} onAdd={() => go(j(343))} />, 3),
+  }),
+  // ── Listing ────────────────────────────────────────────────────────────────────────────────────────────────────────
+  screen({
+    n: 342, stateOf: j(242), group: 'journey-nominee-list', name: 'Step 1 · Nominee listing · nominee added',
+    note: 'After Add: the listing with "Nominee details added successfully" (3 s). Tap the card → % share sheet; Add another → 341; Done or back → Confirm details.',
+    render: (go) => listing(go, [nomineeAdult], { toast: <TimedToast kind="success" text={t('jx.nominee.added')} /> }),
+  }),
+  screen({
+    n: 343, stateOf: j(242), group: 'journey-nominee-list', name: 'Step 1 · Nominee listing · several',
+    note: 'Three of ten (live ten-nominee flag on): shares split evenly, the remainder to the last; a minor shows the guardian. Tap a card → % share sheet; Add another → 341; Done or back → Confirm details.',
+    render: (go) => listing(go, nomineesThree),
+  }),
+  screen({
+    n: 344, stateOf: j(242), group: 'journey-nominee-list', name: 'Step 1 · Nominee listing · at the maximum (3)',
+    note: 'Ten-nominee flag off: three is the most, so only Continue → Confirm details.',
+    render: (go) => listing(go, nomineesThree, { max: THREE }),
+  }),
+  screen({
+    n: 345, stateOf: j(242), group: 'journey-nominee-list', name: 'Step 1 · Nominee listing · at the maximum (10)',
+    note: 'Ten-nominee flag on, ten added: only Continue → Confirm details.',
+    render: (go) => listing(go, nomineesMax),
+  }),
+  screen({
+    n: 346, stateOf: j(242), group: 'journey-nominee-list', name: 'Step 1 · Nominee listing · edit mode',
+    note: 'Edit (top right): a delete button per nominee, shares re-split evenly on each delete. Save ends it. Deleting the last one shows "No nominee found".',
+    render: (go) => listing(go, nomineesThree, { editing: true }),
+  }),
+  screen({
+    n: 347, stateOf: j(242), group: 'journey-nominee-list', name: 'Step 1 · Nominee listing · no nominee found',
+    note: 'Every nominee deleted, or none came back from the server. Add another nominee → Add nominee; Continue or back → Confirm details without a nominee.',
+    render: (go) => listing(go, []),
+  }),
+  // ── % share ────────────────────────────────────────────────────────────────────────────────────────────────────────
+  screen({
+    n: 348, over: j(343), stateOf: j(343), group: 'journey-nominee-share', name: 'Step 1 · % share sheet',
+    note: 'Tap a nominee: one number each (shown with 50 / 30 / 20 just typed). Continue is on only when every share is 1 to 100 and the total is 100 → the listing with "Percentage allocation updated successfully".',
+    render: (go) => shareSheet(go, nomineesThree, 343, ['50', '30', '20']),
+  }),
+  screen({
+    n: 349, over: j(343), stateOf: j(348), group: 'journey-nominee-share', name: 'Step 1 · % share sheet · total over 100',
+    note: 'Total 120: "Please reduce share by 20%", Continue off. A total under 100 reads "Total percentage must equal 100%. Current total: …%".',
+    render: (go) => shareSheet(go, nomineesThree, 343, ['50', '40', '30']),
+  }),
+  screen({
+    n: 350, over: j(343), stateOf: j(348), group: 'journey-nominee-share', name: 'Step 1 · % share sheet · min 1%',
+    note: 'A share of 0: "Min allocation is 1%" under that field, the total line reads 90%, Continue off.',
+    render: (go) => shareSheet(go, nomineesThree, 343, ['0', '60', '30']),
+  }),
+  screen({
+    n: 351, over: j(242), stateOf: j(348), group: 'journey-nominee-share', name: 'Step 1 · % share sheet · one nominee',
+    note: 'Tap the only nominee on the listing: one field at 100. Continue → the listing.',
+    render: (go) => shareSheet(go, [nomineeAdult], 242),
+  }),
+  screen({
+    n: 352, stateOf: j(343), group: 'journey-nominee-share', name: 'Step 1 · Nominee listing · allocation updated',
+    note: 'After Continue on the share sheet: the new shares and "Percentage allocation updated successfully" (3 s).',
+    render: (go) => listing(go, sharesSaved, { toast: <TimedToast kind="success" text={t('jx.nominee.shareUpdated')} /> }),
+  }),
+  // ── Leaving the listing ────────────────────────────────────────────────────────────────────────────────────────────
+  screen({
+    n: 353, guide: 'details', stateOf: j(243), group: 'journey-nominee-list', name: 'Step 1 · Confirm details · nominee details added',
+    note: 'Live one-page KYC: Done on the listing validates the nominees, then lands here with "Nominee details added successfully" (3 s). Otherwise as Confirm details with a nominee (243).',
+    render: (go) => (
+      <Guard go={go}>
+        {(g) => inStage(1, (
+          <ConfirmDetails
+            nominee
+            onBack={g.onBack}
+            sheet={g.sheet}
+            toast={<TimedToast kind="success" text={t('jx.nominee.added')} />}
+            onAddNominee={() => go(j(240))}
+            onViewNominee={() => go(j(242))}
+            onFnoOff={() => go(j(244))}
+            onNoNominee={() => go(j(246))}
+            onEditDetails={() => go(j(331))}
+            onSubmit={() => go(j(335))}
+          />
+        ), 3)}
+      </Guard>
+    ),
+  }),
+  screen({
+    n: 354, stateOf: j(242), group: 'journey-nominee-list', name: 'Step 1 · Nominee listing · couldn’t save',
+    note: 'Done, and the nominee check fails (live validateNomineeDetails): "Something went wrong." toast, the user stays on the listing and taps Done again.',
+    render: (go) => listing(go, [nomineeAdult], { toast: <TimedToast kind="error" text={t('jx.nominee.error')} /> }),
+  }),
+]
+```
+
+### `src/flows/account/flow.journey.sign.tsx`
+
+```tsx
+// KYC · one journey · sign: the live app's pages for this part that the main path didn't reach (30 Dec, the user):
+// review and declarations states, Digio and DigiLocker failures, the waits, the status and error pages, and the plan's
+// UPI autopay after Done.
+import type { ReactNode } from 'react'
+import { emailSupport } from '../../shared/support'
+import type { FlowScreen, Go } from '../types'
+import { Toast } from './components/Toast'
+import { t } from './copy'
+import { sampleUpi, sampleInvalidUpi, upiApps } from './data.bank'
+import { sample } from './data.identity'
+import { IDS } from './ids'
+import { inStage, j, screen } from './journey/defs'
+import { AutoNext } from './journey/sign/AutoNext'
+import { AutopayConfirmSheet, AutopaySettingSheet, AutopaySetup, AutopaySuccess, MandateFailedSheet, UpiMandateApproval, VerifyFailedSheet } from './journey/sign/Autopay'
+import { AddBankDetails } from './screens/bank/AddBank'
+import { ReviewDetails } from './screens/bank/Review'
+import { Consent } from './screens/identity/Consent'
+import { Guard } from './screens/identity/Guard'
+import { Pan } from './screens/identity/Pan'
+import { DigioCancelled, DigioFailed, ErrorScreen, ExpressFailed, ExpressProcessing, OnHold, PanAadhaarNotLinked, ProcessingKyc, WaitScreen } from './screens/identity/Status'
+import { DisplayErrorSheet } from './sheets/Common'
+
+const support = () => emailSupport('KYC help')
+
+/** A page of step 3 with the exit sheet on back: 1 declarations, 2 review, 3 e-sign. */
+const review = (go: Go, props: Parameters<typeof ReviewDetails>[0]) => (
+  <Guard go={go}>{(g) => inStage(3, <ReviewDetails onBack={g.onBack} sheet={g.sheet} onDetailsWrong={() => go(j(250))} {...props} />, 2)}</Guard>
+)
+
+/** The autopay page under one of its sheets. */
+const autopayUnder = (go: Go, sheet: ReactNode, method: 'gpay' | 'custom' = 'gpay') => (
+  <AutopaySetup initialMethod={method} initialUpi={method === 'custom' ? sampleUpi : ''} sheet={sheet} onBack={() => go(IDS.home)} onApprove={(by) => go(j(by === 'custom' ? 415 : 412))} onLater={() => go(IDS.home)} />
+)
+
+const autopayPage = (go: Go, props: { initialMethod?: 'custom'; initialUpi?: string; verifyFailed?: boolean } = {}) => (
+  <AutopaySetup {...props} onBack={() => go(IDS.home)} onApprove={(by) => go(j(by === 'custom' ? 415 : 412))} onLater={() => go(IDS.home)} />
+)
+
+export const signExtraScreens: FlowScreen[] = [
+  // ── Review and sign: loading, errors, submit failed ────────────────────────────────────────────────────────────────
+  screen({
+    n: 390, stateOf: j(208), name: 'Step 3 · Review · loading',
+    note: 'Task review_details: the details are being read. → Review and sign (208). Back → exit sheet.',
+    render: (go) => <AutoNext next={j(208)} ms={1600}>{review(go, { state: 'loading' })}</AutoNext>,
+  }),
+  screen({
+    n: 391, stateOf: j(208), name: 'Step 3 · Review · failed to load',
+    note: 'The read failed (live GenericErrorPage). Refresh → loading (390).',
+    render: (go) => review(go, { state: 'error', onRefresh: () => go(j(390)) }),
+  }),
+  screen({
+    n: 392, stateOf: j(208), name: 'Step 3 · Review · no data',
+    note: 'The read came back with no review data (live "No data available"). Refresh → loading (390).',
+    render: (go) => review(go, { state: 'empty', onRefresh: () => go(j(390)) }),
+  }),
+  screen({
+    n: 393, stateOf: j(208), name: 'Step 3 · Review · submit failed',
+    note: 'Proceed, and the server refused: its message in a toast, else "Failed to submit KYC details, try again." Proceed again → 209.',
+    render: (go) => review(go, { state: 'failed', agreed: true, onProceed: () => go(j(209)) }),
+  }),
+  screen({
+    n: 394, stateOf: j(208), name: 'Step 3 · Review · submit error',
+    note: 'Proceed, and the request threw (no network, timeout): "KYC submission failed, try again". Proceed again → 209.',
+    render: (go) => review(go, { state: 'failed', failedText: t('jx.sign.review.failedException'), agreed: true, onProceed: () => go(j(209)) }),
+  }),
+  screen({
+    n: 395, stateOf: j(233), name: 'Step 3 · Declarations · submitting',
+    note: 'Proceed on Declarations: the button shows Processing until the server answers. → Review and sign (208).',
+    render: (go) => <AutoNext next={j(208)} ms={1600}><Guard go={go}>{(g) => inStage(3, <Consent processing onBack={g.onBack} sheet={g.sheet} />)}</Guard></AutoNext>,
+  }),
+  screen({
+    n: 396, stateOf: j(233), name: 'Step 3 · Declarations · submit failed',
+    note: 'The submit failed (task consent_details): the server’s message, else "Couldn’t submit your details", in a toast; its display_error sheet when it sends one. Proceed again → 208.',
+    render: (go) => <Guard go={go}>{(g) => inStage(3, <Consent onBack={g.onBack} sheet={g.sheet} toast={<Toast kind="error" text={t('id.consent.submitFailed')} />} onProceed={() => go(j(208))} />)}</Guard>,
+  }),
+  // ── Digio e-sign didn't finish ─────────────────────────────────────────────────────────────────────────────────────
+  screen({
+    n: 397, stateOf: j(210), name: 'Step 3 · E-sign cancelled',
+    note: 'Digio result -1000. The live app shows nothing and drops the user on Home; here Try again → Digio (210), Do it later → Home, back → Review (208).',
+    render: (go) => inStage(3, <DigioCancelled onRetry={() => go(j(210))} onLater={() => go(IDS.home)} onBack={() => go(j(208))} />, 3),
+  }),
+  screen({
+    n: 398, stateOf: j(210), name: 'Step 3 · E-sign failed',
+    note: 'Digio results 1002, 1003, 10017, 1004, 1009 (failed, web view or SDK crash, camera). Live: nothing, then Home. Try again → Digio (210), Contact support emails us, back → Review (208).',
+    render: (go) => inStage(3, <DigioFailed onRetry={() => go(j(210))} onBack={() => go(j(208))} />, 3),
+  }),
+  screen({
+    n: 399, stateOf: j(210), name: 'Step 3 · E-sign · permission denied',
+    note: 'Digio result 1008: camera, microphone or location refused (permanently denied: the app opens the phone’s settings). Live: a toast, then Home. Here Try again → Digio (210), back → Review (208).',
+    render: (go) => inStage(3, <DigioFailed permission onRetry={() => go(j(210))} onBack={() => go(j(208))} />, 3),
+  }),
+  // ── DigiLocker path: processing, failed, PAN–Aadhaar ───────────────────────────────────────────────────────────────
+  screen({
+    n: 400, stateOf: j(231), name: 'Step 1 · KYC verification in progress',
+    note: 'Task express_processing_kyc, after DigiLocker: no timer, no polling. Okay → Home; the Home card resumes it.',
+    render: (go) => inStage(1, <ExpressProcessing onOkay={() => go(IDS.home)} />, 2),
+  }),
+  screen({
+    n: 401, stateOf: j(400), name: 'Step 1 · PAN verification failed',
+    note: 'Task express_kyc_failed, kyc_failed_status PAN_MISMATCH (also the default), user_express_retries_enabled: Try again → DigiLocker (231). Close → Home.',
+    render: (go) => inStage(1, <ExpressFailed reason="pan" retries onRetry={() => go(j(231))} onClose={() => go(IDS.home)} />, 2),
+  }),
+  screen({
+    n: 402, stateOf: j(400), name: 'Step 1 · Selfie verification failed',
+    note: 'Task express_kyc_failed, any other status, retries on: Try again → DigiLocker (231). Close → Home.',
+    render: (go) => inStage(1, <ExpressFailed reason="selfie" retries onRetry={() => go(j(231))} onClose={() => go(IDS.home)} />, 2),
+  }),
+  screen({
+    n: 403, stateOf: j(400), name: 'Step 1 · PAN verification failed · no retry',
+    note: 'PAN mismatch with retries off: Contact support (email). Close → Home.',
+    render: (go) => inStage(1, <ExpressFailed reason="pan" retries={false} onClose={() => go(IDS.home)} />, 2),
+  }),
+  screen({
+    n: 404, stateOf: j(400), name: 'Step 1 · Selfie verification failed · no retry',
+    note: 'Selfie failure with retries off: Contact support (email). Close → Home.',
+    render: (go) => inStage(1, <ExpressFailed reason="selfie" retries={false} onClose={() => go(IDS.home)} />, 2),
+  }),
+  screen({
+    n: 405, stateOf: j(204), name: 'Step 1 · Link your Aadhaar with PAN',
+    note: 'Task pan_aadhaar_not_linked, after the PAN fetch: a dead end until they are linked on the government site. Okay → Home.',
+    render: (go) => <Guard go={go}>{(g) => inStage(1, <PanAadhaarNotLinked onBack={g.onBack} sheet={g.sheet} onOkay={() => go(IDS.home)} />)}</Guard>,
+  }),
+  // ── Checking your details (the account aggregator wait) ────────────────────────────────────────────────────────────
+  screen({
+    n: 406, name: 'Step 3 · Checking your details',
+    note: 'Task aa_wait_screen: waits the server’s aaWaitTime seconds, then submits. → Review and sign (208).',
+    render: () => inStage(3, <WaitScreen next={j(208)} />),
+  }),
+  screen({
+    n: 407, stateOf: j(406), name: 'Step 3 · Checking your details · fetch failed',
+    note: 'The submit after the wait failed: "Account fetch failed, try again" (or the server’s sheet). The live app leaves the user on the spinner; here Try again → 406.',
+    render: (go) => inStage(3, <WaitScreen failed onRetry={() => go(j(406))} />),
+  }),
+  // ── Autopay for the plan, after Done ───────────────────────────────────────────────────────────────────────────────
+  screen({
+    n: 408, stateOf: j(214), guide: 'done', name: 'Done · then autopay',
+    note: 'After e-sign with a plan picked but not yet paid (subscription OPTED_IN): Congrats for 2 s → Set Autopay (409), ahead of the first deposit.',
+    render: () => <ProcessingKyc stage="congrats" next={j(409)} />,
+  }),
+  screen({
+    n: 409, name: 'Set Autopay',
+    note: 'Live SubscriptionAutopayPage: the plan, the UPI apps that support autopay, or a new UPI ID. Approve Autopay turns on once one is picked → confirm sheet (412; a typed UPI ID → 415). Do it later and back → Home.',
+    render: (go) => autopayPage(go),
+  }),
+  screen({
+    n: 410, stateOf: j(409), name: 'Set Autopay · invalid UPI ID',
+    note: 'Add new UPI ID with the wrong shape, or one the bank doesn’t know: "Please enter valid UPI ID", button off.',
+    render: (go) => autopayPage(go, { initialMethod: 'custom', initialUpi: sampleInvalidUpi }),
+  }),
+  screen({
+    n: 411, stateOf: j(409), name: 'Set Autopay · UPI ID check failed',
+    note: 'The UPI ID check itself failed: "UPI ID verification failed. Try again." Approve stays off until the ID is edited, then → 415.',
+    render: (go) => autopayPage(go, { initialMethod: 'custom', initialUpi: sampleUpi, verifyFailed: true }),
+  }),
+  screen({
+    n: 412, over: j(409), stateOf: j(409), name: 'Set Autopay · confirm sheet',
+    note: 'Amount (the trial price when a trial applies), bank, validity and the mandate’s limit. Approve Autopay → the picked UPI app (413).',
+    render: (go) => autopayUnder(go, <AutopayConfirmSheet onApprove={() => go(j(413))} onClose={() => go(j(409))} />),
+  }),
+  screen({
+    n: 413, guide: null, name: 'UPI app · approve autopay (third party)',
+    note: 'EXTERNAL: the mandate is approved in the user’s UPI app (createSubscription’s intent). Back in Lemonn → setting up (414).',
+    render: () => <UpiMandateApproval app={upiApps[0].name} next={j(414)} />,
+  }),
+  screen({
+    n: 414, over: j(409), stateOf: j(409), name: 'Set Autopay · setting up',
+    note: 'Cannot be closed: the app asks every 2 s for up to about 90 s. Active → success (416); failed → mandate failed (417).',
+    render: (go) => autopayUnder(go, <AutopaySettingSheet next={j(416)} />),
+  }),
+  screen({
+    n: 415, over: j(409), stateOf: j(409), name: 'Set Autopay · confirm sheet (new UPI ID)',
+    note: 'A typed UPI ID gets the request in its own app, so there is no app hand-off: Approve Autopay → setting up (414).',
+    render: (go) => autopayUnder(go, <AutopayConfirmSheet onApprove={() => go(j(414))} onClose={() => go(j(409))} />, 'custom'),
+  }),
+  screen({
+    n: 416, stateOf: j(409), name: 'Set Autopay · done',
+    note: 'Mandate active (live SubscriptionSuccessPage): no buttons, no back; → Home after 4 s.',
+    render: () => <AutopaySuccess next={IDS.home} />,
+  }),
+  screen({
+    n: 417, over: j(409), stateOf: j(409), name: 'Set Autopay · mandate failed',
+    note: 'createSubscription returned nothing, or FAILED / AUTH_FAILED / DEBIT_FAILED. Retry → confirm sheet (412), Do it later → Home.',
+    render: (go) => autopayUnder(go, <MandateFailedSheet onRetry={() => go(j(412))} onLater={() => go(IDS.home)} onClose={() => go(j(409))} />),
+  }),
+  screen({
+    n: 418, over: j(409), stateOf: j(409), name: 'Set Autopay · status unknown',
+    note: 'The status check itself failed. Okay → Set Autopay (409).',
+    render: (go) => autopayUnder(go, <VerifyFailedSheet onOkay={() => go(j(409))} />),
+  }),
+  // ── Errors, KRA on hold, the server's failed-state sheet ───────────────────────────────────────────────────────────
+  screen({
+    n: 420, stateOf: j(204), name: 'Something went wrong',
+    note: 'Tasks context_setting, something_went_wrong, no_kra_data_found, consent_details_glossary, kyc_error_screen; can come at any step. Contact support emails us, back → Home.',
+    render: (go) => inStage(1, <ErrorScreen onBack={() => go(IDS.home)} />),
+  }),
+  screen({
+    n: 421, stateOf: j(420), name: 'Something went wrong · from the server',
+    note: 'Task firebase_error_screen: the server sends the image, title, message and button.',
+    render: (go) => inStage(1, <ErrorScreen server onBack={() => go(IDS.home)} />),
+  }),
+  screen({
+    n: 422, name: 'KRA verification · on hold',
+    note: 'From the Home KYC card in ON_HOLD: the user checks their KRA record on the agencies’ sites. No button; back → Home.',
+    render: (go) => <OnHold onBack={() => go(IDS.home)} />,
+  }),
+  screen({
+    n: 423, over: j(202), stateOf: j(202), name: 'Failed state sheet · PAN',
+    note: 'The server’s display_error over the page that failed (here PAN): badge, title, points, support hours. Chat with us emails support; Continue KYC (only when the server allows) and close → the page.',
+    render: (go) => inStage(1, <Pan fetched={sample.panPrefilled} sheet={<DisplayErrorSheet onClose={() => go(j(202))} onSupport={support} onResume={() => go(j(202))} />} />),
+  }),
+  screen({
+    n: 424, over: j(206), stateOf: j(206), name: 'Failed state sheet · bank, after hours',
+    note: 'The same sheet with the server’s words for another page. Outside 9 AM – 8 PM IST the button reads Reach out to us; no Continue KYC when the journey can’t be resumed.',
+    render: (go) => inStage(2, <AddBankDetails sheet={<DisplayErrorSheet
+      afterHours
+      content={{ badge: t('jx.sign.displayBank.badge'), title: t('jx.sign.displayBank.title'), points: [t('jx.sign.displayBank.point1'), t('jx.sign.displayBank.point2')], footer: t('jx.sign.displayBank.footer') }}
+      onClose={() => go(j(206))}
+      onSupport={support}
+    />} />),
+  }),
+]
+```
+
 ### `src/flows/account/flow.journey.tsx`
 
 ```tsx
 import type { ReactNode } from 'react'
+import { identityExtraScreens } from './flow.journey.identity'
+import { nomineeExtraScreens } from './flow.journey.nominee'
+import { bankExtraScreens } from './flow.journey.bank'
+import { signExtraScreens } from './flow.journey.sign'
+import { fnoExtraScreens } from './flow.journey.fno'
 import { msCandlestickChart } from '@l3/icons/material'
 import type { FlowScreen, Go } from '../types'
 import { StatusPage } from './components/StatusPage'
 import { t } from './copy'
 import { IDS } from './ids'
 import { GoogleSheet } from './journey/GoogleSheet'
-import { JourneyGuide, type GuideLine } from './journey/Guide'
+import { j, inStage, journeyUnframed, screen } from './journey/defs'
 import { Hub, type HubDone } from './journey/Hub'
-import { HandoffSheet, InStage, type Stage } from './journey/Journey'
+import { HandoffSheet } from './journey/Journey'
+import { JourneyListing } from './journey/nominee/JourneyListing'
 import { nomineeAdult, sampleUpi } from './data.bank'
 import { sample } from './data.identity'
 import { AddBankDetails } from './screens/bank/AddBank'
 import { AaSdk } from './screens/bank/Fno'
-import { AddNominee, NomineeListing, SkipNomineeOtpSheet } from './screens/bank/Nominee'
+import { AddNominee, SkipNomineeOtpSheet } from './screens/bank/Nominee'
 import { EnableFnoSheet, NoNomineeSheet, RiskSheet } from './sheets/identity/DeclarationSheets'
 import { ReviewDetails } from './screens/bank/Review'
 import { Additional } from './screens/identity/Additional'
@@ -2203,7 +3760,7 @@ import { Fetching } from './screens/identity/Fetching'
 import { Guard } from './screens/identity/Guard'
 import { OnboardingEmail } from './screens/identity/Onboarding'
 import { Pan } from './screens/identity/Pan'
-import { ContactSupportPage, ProcessingKyc } from './screens/identity/Status'
+import { ContactSupportPage, ProcessingKyc, Rewards } from './screens/identity/Status'
 import { VerifyingSheet } from './sheets/bank/BankSheets'
 
 /**
@@ -2215,31 +3772,11 @@ import { VerifyingSheet } from './sheets/bank/BankSheets'
  * 209 hand-off sheet → 210 Digio e-sign → 211 F&O, optional → 212 hand-off → 213 Onemoney → 214 done.
  * DigiLocker (not in the KRA): 204 fetching → 230 hand-off sheet → 231 DigiLocker on Digio → 232 a few details → 206
  * bank → … → 233 declarations (step 3) → 208 review → as above.
+ * Rewards (the live KycRewardsPage, 30 Dec, the user): 255 Free AMC before a few details (232), 256 Zero maintenance fee
+ * before the declarations (233). Full screen, no step bar, on to the next page after 2.4 s or on Continue.
  * Coming back: 220 / 221 hub with the steps done so far.
  */
-const j = (n: number) => `account-${n}`
 const PAN = sample.panPrefilled
-
-type Def = Omit<FlowScreen, 'id' | 'figma' | 'section'> & {
-  n: number
-  /** With the influencer: his line on this page (left out = he's there, quiet); null = a third-party page, no guide. */
-  guide?: GuideLine | null
-  /** false: not in the "Journey layout" frame (account setup and third-party pages). */
-  layout?: false
-}
-/** Journey pages the "Journey layout" setting leaves alone: account setup and third-party pages. */
-export const journeyUnframed: string[] = []
-const screen = ({ n, guide, layout, render, ...rest }: Def): FlowScreen => {
-  if (guide === null || layout === false) journeyUnframed.push(j(n))
-  return {
-    id: j(n), figma: '', section: 'journey', ...rest,
-    render: guide === null ? render : (go) => <JourneyGuide line={guide}>{render(go)}</JourneyGuide>,
-  }
-}
-
-/** A page inside a journey step: its step bar replaces the page's own step card. */
-/** `sub`: which page of the step it is (the dots on the step bar's line; Journey.tsx SUBSTEPS). */
-const inStage = (stage: Stage, page: ReactNode, sub = 1) => <InStage stage={stage} sub={sub}>{page}</InStage>
 
 /** Confirm details in the journey, with the live nominee, F&O and risk steps wired to the journey's own screens. */
 const confirm = (go: Go, extra: { nominee?: boolean; sheet?: ReactNode; onBack?: () => void } = {}) => (
@@ -2249,7 +3786,8 @@ const confirm = (go: Go, extra: { nominee?: boolean; sheet?: ReactNode; onBack?:
     onViewNominee={() => go(j(242))}
     onFnoOff={() => go(j(244))}
     onNoNominee={() => go(j(246))}
-    onSubmit={() => go(j(206))}
+    onEditDetails={() => go(j(331))}
+    onSubmit={() => go(j(335))}
   />
 )
 
@@ -2277,7 +3815,9 @@ const fnoOffer = (go: Go, sheet?: ReactNode, onBack?: () => void) => inStage(4,
   sheet ? 2 : 1, // the hand-off to Onemoney is its second page
 )
 
-export const journeyScreens: FlowScreen[] = [
+export { journeyUnframed }
+
+const mainScreens: FlowScreen[] = [
   // ── Account setup (no step bar): after Mobile → OTP → PIN ─────────────────────────────────────────────────────────
   screen({
     n: 200, layout: false, guide: 'email', group: 'journey-email', name: 'Add your email (account setup)',
@@ -2287,7 +3827,7 @@ export const journeyScreens: FlowScreen[] = [
   screen({
     n: 234, guide: null, stateOf: j(200), group: 'journey-email', name: 'Google · Sign in to lemonn',
     note: 'Third party — Google\'s own account sheet (an OS dialog) over Add your email, as in the login\'s first version (kyc-live-151; 29 Dec, the user). The page stays; the scrim fades in and the dialog rises. Continue saves the verified email → the hub; Cancel → back to the page.',
-    render: (go) => <GoogleSheet page={<OnboardingEmail skipShown />} onCancel={() => go(j(200))} onContinue={() => go(j(201))} />,
+    render: (go) => <GoogleSheet page={<OnboardingEmail skipShown />} onCancel={() => go(j(200))} onContinue={() => go(j(300))} />,
   }),
   // ── The hub ────────────────────────────────────────────────────────────────────────────────────────────────────────
   screen({
@@ -2312,28 +3852,28 @@ export const journeyScreens: FlowScreen[] = [
     render: (go) => <Guard go={go}>{(g) => inStage(1, <Fetching onBack={g.onBack} sheet={g.sheet} onDone={() => go(j(205))} />)}</Guard>,
   }),
   screen({
-    n: 205, guide: 'details', name: 'Step 1 · Confirm details',
+    n: 205, guide: 'details', group: 'journey-confirm', name: 'Step 1 · Confirm details',
     note: 'Confirm details (account-20) as the last page of step 1. Its F&O, nominee and risk sheets open here as today. Confirm → step 2.',
     render: (go) => <Guard go={go}>{(g) => inStage(1, confirm(go, { onBack: g.onBack, sheet: g.sheet }), 2)}</Guard>,
   }),
   // ── Step 1 · Nominee (29 Dec, the user: the nominee flow was missing here) — the live screens (account-90…103) ──────
   screen({
     n: 240, group: 'journey-nominee-add', name: 'Step 1 · Add nominee',
-    note: 'The nominee card on Confirm details opens the live Add nominee page (account-90, task nominee_details) inside step 1. Add → the listing; Skip → the no-nominee sheet; back → Confirm details.',
-    render: (go) => inStage(1, <AddNominee onBack={() => go(j(205))} onSkip={() => go(j(241))} onAdd={() => go(j(242))} />, 3),
+    note: 'The nominee card on Confirm details opens the live Add nominee page (account-90, task nominee_details) inside step 1. Add → the listing; Skip → the one-page KYC\'s "Skip nominee details" sheet (340, 30 Dec); back → Confirm details.',
+    render: (go) => inStage(1, <AddNominee onBack={() => go(j(205))} onSkip={() => go(j(340))} onAdd={() => go(j(242))} />, 3),
   }),
   screen({
-    n: 241, group: 'journey-nominee-add', over: j(240), name: 'Step 1 · Add nominee · skip sheet',
+    n: 241, hidden: true, group: 'journey-nominee-add', over: j(240), name: 'Step 1 · Add nominee · skip sheet',
     note: 'Skip with no nominee: the live no-nominee declaration (account-98). Continue without nominee → the risk disclosure, then the skip OTP.',
     render: (go) => inStage(1, <AddNominee onBack={() => go(j(205))} sheet={<NoNomineeSheet onClose={() => go(j(240))} onAdd={() => go(j(240))} onContinue={() => go(j(247))} />} />, 3),
   }),
   screen({
     n: 242, name: 'Step 1 · Nominee listing',
-    note: 'The live listing (account-99): one nominee, 100 %. Add another → Add nominee; Continue → Confirm details with the nominee.',
-    render: (go) => inStage(1, <NomineeListing nominees={[nomineeAdult]} onBack={() => go(j(240))} onAdd={() => go(j(240))} onDone={() => go(j(243))} />, 3),
+    note: 'The live listing (account-99): one nominee, 100 %. Add another → Add another nominee (341); Continue → Confirm details with the nominee and the live "Nominee details added successfully" toast (353).',
+    render: (go) => inStage(1, <JourneyListing nominees={[nomineeAdult]} onBack={() => go(j(240))} onAdd={() => go(j(341))} onDone={() => go(j(353))} />, 3),
   }),
   screen({
-    n: 243, guide: 'details', stateOf: j(205), name: 'Step 1 · Confirm details · nominee added',
+    n: 243, guide: 'details', group: 'journey-confirm', stateOf: j(205), name: 'Step 1 · Confirm details · nominee added',
     note: 'Back on Confirm details with the nominee in its card (tap → the listing). F&O unticked → Enable F&O sheet here; then the risk disclosure, then step 2.',
     render: (go) => <Guard go={go}>{(g) => inStage(1, confirm(go, { nominee: true, onBack: g.onBack, sheet: g.sheet }), 3)}</Guard>,
   }),
@@ -2372,7 +3912,7 @@ export const journeyScreens: FlowScreen[] = [
   screen({
     n: 206, guide: 'identity', name: 'Step 2 · Add bank account',
     note: 'Add bank (account-60) as step 2; the step-done toast is gone (29 Dec, the user: not needed) — was "Identity verified · 2 steps left" on arrival (Instamart\'s "Just 1 step left"). Replaces the separate verified page.',
-    render: (go) => <Guard go={go}>{(g) => inStage(2, <AddBankDetails onBack={g.onBack} sheet={g.sheet} onContinue={() => go(j(207))} />)}</Guard>,
+    render: (go) => <Guard go={go}>{(g) => inStage(2, <AddBankDetails onBack={g.onBack} sheet={g.sheet} onContinue={(mode) => go(j(mode === 'upi' ? 207 : 363))} />)}</Guard>,
   }),
   screen({
     n: 207, stateOf: j(206), name: 'Step 2 · Verifying bank',
@@ -2424,13 +3964,13 @@ export const journeyScreens: FlowScreen[] = [
   }),
   screen({
     n: 213, guide: null, name: 'Onemoney · bank statement (third party)',
-    note: 'Third party — CAMSfinserv / Onemoney (account-111). Unchanged. Done or Skip → done.',
-    render: (go) => <AaSdk next={j(214)} onSkip={() => go(j(214))} onBack={() => go(j(211))} />,
+    note: 'Third party — CAMSfinserv / Onemoney (account-111). Done → done (as live after a fresh sign-up: the "Fetch still in progress" result, 470, only shows when F&O is started later from Home). Back or Skip → the live exit sheet (430: Manual upload / Continue / Do it later, 30 Dec).',
+    render: (go) => <AaSdk next={j(214)} onSkip={() => go(j(430))} onBack={() => go(j(430))} />,
   }),
   screen({
     n: 254, stateOf: j(213), guide: null, name: 'Onemoney · page failed to load',
-    note: 'Live GenericErrorPage (account-150): retries by itself every 8 s for 40 s; Try again reloads, Skip goes on without F&O.',
-    render: (go) => <AaSdk error onRetry={() => go(j(213))} onSkip={() => go(j(214))} onBack={() => go(j(211))} />,
+    note: 'Live GenericErrorPage (account-150): retries by itself every 8 s for 40 s; Try again reloads. Skip or Back → the exit sheet (430).',
+    render: (go) => <AaSdk error onRetry={() => go(j(213))} onSkip={() => go(j(430))} onBack={() => go(j(430))} />,
   }),
   screen({
     n: 214, guide: 'done', name: 'Done',
@@ -2438,7 +3978,7 @@ export const journeyScreens: FlowScreen[] = [
     render: () => <ProcessingKyc stage="congrats" next={IDS.deposit} />,
   }),
   // Where Congrats goes next (live processing_kyc_page): deposit before trading (above), the F&O home, or the home with
-  // Start investing (a KRA user whose income proof failed). The autopay setup (subscription opted in) isn't in the prototype.
+  // Start investing (a KRA user whose income proof failed). The autopay setup (subscription opted in) is account-408…418 (30 Dec).
   screen({
     n: 251, stateOf: j(214), guide: 'done', name: 'Done · then the F&O home',
     note: 'No deposit before trading: Congrats → the F&O home.',
@@ -2469,18 +4009,40 @@ export const journeyScreens: FlowScreen[] = [
   screen({
     n: 231, guide: null, name: 'DigiLocker · Aadhaar and selfie (third party)',
     note: 'Third party — Digio / DigiLocker\'s web view, the whole walk-through (29 Dec, the user): DigiLocker steps → Meri Pehchaan (Aadhaar) → securing → loading → photo tips. Unchanged. Success → a few details.',
-    render: (go) => <DigioWeb flow="express" onDone={() => go(j(232))} />,
+    render: (go) => <DigioWeb flow="express" onDone={() => go(j(255))} />,
   }),
   screen({
-    n: 232, guide: 'fewDetails', name: 'Step 1 · A few details',
+    n: 255, guide: null, name: 'Step 1 · Free AMC unlocked',
+    note: 'Live KycRewardsPage before Additional details (task kra_additional_details when a task came before it, as after DigiLocker): "Free AMC unlocked!", confetti, then a few details after 2.4 s or on Continue. Full screen, no step bar, no guide (a 2 s moment).',
+    render: (go) => <Rewards kind="amc" next={j(232)} onContinue={() => go(j(232))} />,
+  }),
+  screen({
+    n: 232, guide: 'fewDetails', group: 'journey-few', name: 'Step 1 · A few details',
     note: 'Additional details (account-34) as the last page of step 1 on the DigiLocker path. Confirm → step 2 (bank).',
     render: (go) => <Guard go={go}>{(g) => inStage(1, <Additional onBack={g.onBack} sheet={g.sheet} onConfirm={() => go(j(206))} />, 2)}</Guard>,
+  }),
+  screen({
+    n: 256, guide: null, name: 'Step 3 · Zero maintenance fee unlocked',
+    note: 'Live KycRewardsPage before the declarations (task consent_details), except straight after "Bank added successfully" — so it shows when the user comes back to the declarations later. "Zero maintenance fee unlocked!", then the declarations after 2.4 s or on Continue. Full screen, no step bar, no guide.',
+    render: (go) => <Rewards kind="zero" next={j(233)} onContinue={() => go(j(233))} />,
   }),
   screen({
     n: 233, guide: 'declarations', name: 'Step 3 · Declarations',
     note: 'DigiLocker path only: the declarations (account-38) open step 3, before Review and sign.',
     render: (go) => <Guard go={go}>{(g) => inStage(3, <Consent onBack={g.onBack} sheet={g.sheet} onProceed={() => go(j(208))} />)}</Guard>,
   }),
+]
+
+/** The journey's pages: the main path above, then each step's failure, wait and extra pages (30 Dec, the user: every
+ *  KYC page the live app has, in the journey). Ids: identity 300–339, nominee 340–359, bank 360–389, sign / done /
+ *  failures / autopay 390–429, F&O 430–479. */
+export const journeyScreens: FlowScreen[] = [
+  ...mainScreens,
+  ...identityExtraScreens,
+  ...nomineeExtraScreens,
+  ...bankExtraScreens,
+  ...signExtraScreens,
+  ...fnoExtraScreens,
 ]
 ```
 
@@ -2594,6 +4156,67 @@ export const account: Flow = {
 }
 ```
 
+### `src/flows/account/journey/Exit.module.css`
+
+```css
+/*
+ * The journey's header ✕ (30 Dec, the user). L3 gap: the Actionbar's left button is always a back arrow (no close
+ * icon), so the arrow is hidden and the L3 close icon is drawn in its place, same size and colour. Remove once the
+ * Actionbar takes a close icon. The Actionbar's row is its first child, the left button that row's first button.
+ */
+.exitBar > :first-child > button:first-child > * {
+  visibility: hidden;
+}
+
+.exitBar > :first-child > button:first-child::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
+  mask: var(--journey-exit-icon) center / var(--l3-icon-size-24) no-repeat;
+}
+```
+
+### `src/flows/account/journey/Exit.tsx`
+
+```tsx
+// Header ✕ = exit the KYC, only (30 Dec, the user): "currently it acts as two types of buttons — sometimes back, sometimes
+// exit KYC with the bottom sheet". In a journey step the Actionbar's left button is a ✕ that always opens the exit sheet;
+// going back to the page before moves into the body, as a back button in front of the page's heading (shared Intro).
+import { useState, type CSSProperties } from 'react'
+import { msClose } from '@l3/icons/material'
+import { usePreview } from '../../../shared/prototype'
+import { ExitSheet } from '../sheets/Common'
+import { IDS } from '../ids'
+import { t } from '../copy'
+import styles from './Exit.module.css'
+
+/** A page's back that is the exit sheet (Guard / UploadGuard), not "the page before". */
+export type ExitBack = (() => void) & { exitsKyc?: true }
+export const asExit = (open: () => void): ExitBack => Object.assign(open, { exitsKyc: true as const })
+export const isExit = (onBack?: () => void) => !!(onBack as ExitBack | undefined)?.exitsKyc
+
+/**
+ * For a journey page's top: `onExit` for the ✕ (the page's own exit sheet when its back is one, else an exit sheet kept
+ * here), `bodyBack` when its back goes to the page before (shown in front of the body heading), and `sheet` to draw.
+ */
+export function useJourneyExit(onBack?: () => void) {
+  const { go } = usePreview()
+  const [open, setOpen] = useState(false)
+  const exits = isExit(onBack)
+  return {
+    onExit: exits && onBack ? onBack : () => setOpen(true),
+    bodyBack: onBack && !exits ? { onBack, label: t('journey.back') } : undefined,
+    sheet: open ? <ExitSheet onStay={() => setOpen(false)} onLater={() => go(IDS.home)} /> : undefined,
+    exitLabel: t('journey.exit'),
+    /** On the Actionbar: draws the ✕ in place of the back arrow (L3 gap: Actionbar has no close icon). */
+    barClass: styles.exitBar,
+    /** On a wrapper around the Actionbar: the ✕ icon. */
+    barStyle: { '--journey-exit-icon': `url("${msClose}")` } as CSSProperties,
+  }
+}
+```
+
 ### `src/flows/account/journey/GoogleSheet.module.css`
 
 ```css
@@ -2684,7 +4307,7 @@ export function GoogleSheet({ page, onCancel, onContinue }: { page: ReactNode; o
 ```tsx
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useFlowOption } from '../../../shared/prototype'
-import { GuidePlus } from '../../../shared/guide/GuidePlus'
+import { GuidePlus, useGuideSummons } from '../../../shared/guide/GuidePlus'
 import { useGuideDrag } from '../../../shared/guide/drag'
 import { SayLine, useVoiceLang } from '../../../shared/guide/Voice'
 import { GUIDE_FLOW, GUIDE_JOURNEY_OPTION, GUIDE_STYLE_OPTION, MAIN_GUIDE_STYLES, type GuideStyle } from '../../../shared/guide/data'
@@ -2705,8 +4328,8 @@ export type GuideLine = (typeof LINES)[number]
 
 /**
  * KYC · one journey with the influencer (29 Dec, the user: "with and without the influencer"): his floating head (the
- * shared guide, style from KYC · live app's "Guide style") takes the Help corner on every journey page, 12 above the
- * dock or the open sheet. He speaks only at the journey's turns — the hub, each step done, before Digio, the F&O offer —
+ * shared guide, style from KYC · live app's "Guide style") floats 12 above the dock or the open sheet, only on the pages
+ * where he has a prepared line (30 Dec). He speaks only at the journey's turns — the hub, each step done, before Digio, the F&O offer —
  * and is quiet otherwise. Without the influencer the page is unchanged (Help stays in the top bar). Not on third-party
  * pages (Digio, DigiLocker, Onemoney): the app can't draw over them.
  */
@@ -2727,7 +4350,12 @@ export function JourneyGuide({ line, children }: { line?: GuideLine; children: R
   const lang = useVoiceLang()
   const needHelp = useFlowOption('account', JOURNEY_NEED_HELP_OPTION, 'auto') === 'tap' ? 'tap' : 'auto'
   const callCard = useFlowOption('account', JOURNEY_CALL_CARD_OPTION, 'v2') === 'v1' ? 'v1' : 'v2'
-  if (!on) return <>{children}</>
+  // Only where he has a prepared line (voice + video), 30 Dec, the user: on other pages he isn't there at all, unless
+  // asked for — Help → Get video help on this page, or the Stuck somewhere switch. Help stays in the top bar on every page.
+  const summons = useGuideSummons()
+  const [summonsAtOpen] = useState(summons)
+  const stuck = useFlowOption('account', JOURNEY_STUCK_OPTION, 'off') === 'on'
+  if (!on || !(line || stuck || summons !== summonsAtOpen)) return <>{children}</>
   return (
     <div ref={stage} className={styles.stage}>
       <div className={styles.page}>{children}</div>
@@ -3133,10 +4761,403 @@ export function JourneyLayout({ children }: { children: ReactNode }) {
 JourneyLayout.previewPassThrough = true
 ```
 
+### `src/flows/account/journey/bank/SheetToast.tsx`
+
+```tsx
+import { Aerobar } from '@l3/components/Aerobar'
+import { Icon } from '@l3/components/Icon'
+import { msError, msWifiOff } from '@l3/icons/material'
+
+/**
+ * The live app's toast while a bank sheet is up (it shows over the sheet there). A toast under an L3 sheet is hidden by
+ * the scrim, so here it is the rounded Aerobar inside the sheet: danger for an error, warning for the network.
+ */
+export function SheetToast({ offline, text }: { offline?: boolean; text: string }) {
+  return <Aerobar floating placement="inline" type={offline ? 'warning' : 'danger'} emphasis="primary" icon={<Icon icon={offline ? msWifiOff : msError} />} heading={text} />
+}
+```
+
+### `src/flows/account/journey/defs.tsx`
+
+```tsx
+// Shared builders for KYC · one journey's screens (flow.journey.tsx and the flow.journey.<area>.tsx files that add the
+// failure, wait and extra pages to it). Moved out of flow.journey.tsx on 30 Dec so every area file builds pages the same
+// way: the same id scheme, the influencer guide, the step bar.
+import type { ReactNode } from 'react'
+import type { FlowScreen } from '../../types'
+import { JourneyGuide, type GuideLine } from './Guide'
+import { InStage, type Stage } from './Journey'
+
+/** Journey screen id: account-<n>. */
+export const j = (n: number) => `account-${n}`
+
+export type JourneyDef = Omit<FlowScreen, 'id' | 'figma' | 'section'> & {
+  n: number
+  /** With the influencer: his line on this page (left out = he's there, quiet); null = a third-party page, no guide. */
+  guide?: GuideLine | null
+  /** false: not in the "Journey layout" frame (account setup and third-party pages). */
+  layout?: false
+}
+
+/** Journey pages the "Journey layout" setting leaves alone: account setup and third-party pages. */
+export const journeyUnframed: string[] = []
+
+/** One journey screen: section 'journey', the guide around it unless `guide: null`. */
+export const screen = ({ n, guide, layout, render, ...rest }: JourneyDef): FlowScreen => {
+  if (guide === null || layout === false) journeyUnframed.push(j(n))
+  return {
+    id: j(n), figma: '', section: 'journey', ...rest,
+    render: guide === null ? render : (go) => <JourneyGuide line={guide}>{render(go)}</JourneyGuide>,
+  }
+}
+
+/** A page inside a journey step: its step bar replaces the page's own step card. `sub`: which page of the step it is
+ *  (the dots on the step bar's line; Journey.tsx SUBSTEPS). */
+export const inStage = (stage: Stage, page: ReactNode, sub = 1) => <InStage stage={stage} sub={sub}>{page}</InStage>
+```
+
+### `src/flows/account/journey/fno/UploadGuard.tsx`
+
+```tsx
+import { useState, type ReactElement, type ReactNode } from 'react'
+import type { Go } from '../../../types'
+import { IDS } from '../../ids'
+import { ExitSheet } from '../../sheets/Common'
+import { asExit } from '../Exit'
+
+type Parts = { onBack: () => void; sheet?: ReactNode }
+
+/**
+ * Back on the income proof upload when the server's task sent the user there (live kyc_manual_bank_upload with its Skip):
+ * the exit sheet has Skip F&O too. Every other entry uses the journey's plain Guard.
+ */
+export function UploadGuard({ go, open = false, onSkipFno, children }: {
+  go: Go
+  /** Board state: the sheet already open. */
+  open?: boolean
+  onSkipFno: () => void
+  children: (p: Parts) => ReactElement
+}) {
+  const [shown, setShown] = useState(open)
+  return children({
+    onBack: asExit(() => setShown(true)), // the header ✕ opens this sheet (30 Dec)
+    sheet: shown ? <ExitSheet onStay={() => setShown(false)} onLater={() => go(IDS.home)} onSkipFno={onSkipFno} /> : undefined,
+  })
+}
+
+// As Guard: the preview looks through it at the page it draws.
+UploadGuard.previewUnwrap = (props: { go: Go; children: (p: Parts) => ReactElement }) => props.children({ onBack: () => {} })
+```
+
+### `src/flows/account/journey/nominee/JourneyListing.tsx`
+
+```tsx
+import { useState, type ComponentProps, type ReactNode } from 'react'
+import { t } from '../../copy'
+import type { Nominee } from '../../data.bank'
+import { NomineeListing } from '../../screens/bank/Nominee'
+import { ShareSheet } from '../../sheets/bank/NomineeSheets'
+import { TimedToast } from './TimedToast'
+
+type Props = Omit<ComponentProps<typeof NomineeListing>, 'onShare' | 'onChange' | 'toast'> & {
+  toast?: ReactNode
+  /** Where Done and back go once every nominee is deleted. */
+  onNone?: () => void
+}
+
+/**
+ * The nominee listing as it behaves on every journey page: tapping a nominee opens the % share sheet for the nominees on
+ * screen; Continue there writes the shares into the cards and shows "Percentage allocation updated successfully"; delete
+ * re-splits them.
+ */
+export function JourneyListing({ nominees, sheet, toast, onBack, onDone, onNone, ...rest }: Props) {
+  const [list, setList] = useState<Nominee[]>(nominees)
+  const [sharing, setSharing] = useState(false)
+  /** How many times shares were saved: each save shows the toast again. */
+  const [saved, setSaved] = useState(0)
+  const save = (shares: number[]) => {
+    setList(list.map((n, i) => ({ ...n, share: shares[i] })))
+    setSharing(false)
+    setSaved((s) => s + 1)
+  }
+  return (
+    <NomineeListing
+      {...rest}
+      nominees={list}
+      onChange={setList}
+      onBack={sharing ? () => setSharing(false) : (!list.length && onNone) || onBack}
+      onDone={(!list.length && onNone) || onDone}
+      onShare={() => setSharing(true)}
+      sheet={sharing ? <ShareSheet nominees={list} onClose={() => setSharing(false)} onContinue={save} /> : sheet}
+      toast={saved ? <TimedToast key={saved} kind="success" text={t('jx.nominee.shareUpdated')} /> : toast}
+    />
+  )
+}
+```
+
+### `src/flows/account/journey/nominee/TimedToast.tsx`
+
+```tsx
+import { useEffect, useState } from 'react'
+import { usePreview } from '../../../../shared/prototype'
+import { Toast } from '../../components/Toast'
+import styles from '../Journey.module.css'
+
+const SHOWN_MS = 3000
+/** --l3-motion-duration-medium */
+const LEAVE_MS = 250
+
+/** The live app's 3 s toast: fades out by itself in the prototype; the board keeps it. */
+export function TimedToast({ kind, text }: { kind: 'success' | 'error'; text: string }) {
+  const { interactive } = usePreview()
+  const [phase, setPhase] = useState<'shown' | 'leaving' | 'gone'>('shown')
+  useEffect(() => {
+    if (!interactive) return
+    const leave = window.setTimeout(() => setPhase('leaving'), SHOWN_MS)
+    const gone = window.setTimeout(() => setPhase('gone'), SHOWN_MS + LEAVE_MS)
+    return () => { window.clearTimeout(leave); window.clearTimeout(gone) }
+  }, [interactive])
+  if (phase === 'gone') return null
+  return <div className={styles.toast} data-leaving={phase === 'leaving' || undefined}><Toast kind={kind} text={text} /></div>
+}
+```
+
+### `src/flows/account/journey/sign/AutoNext.tsx`
+
+```tsx
+import type { ReactNode } from 'react'
+import { useAutoAdvance } from '../../../../shared/prototype'
+
+/** Prototype: a page that moves on by itself (a loading state). */
+export function AutoNext({ next, ms, children }: { next: string; ms: number; children: ReactNode }) {
+  useAutoAdvance(next, ms)
+  return <>{children}</>
+}
+
+// Only a wrapper: the preview judges same page / sheet change on the page inside it.
+AutoNext.previewPassThrough = true
+```
+
+### `src/flows/account/journey/sign/Autopay.tsx`
+
+```tsx
+// UPI AutoPay for the plan picked before the KYC (live SubscriptionAutopayPage, after e-sign when the subscription is
+// OPTED_IN). Page, confirmation sheet, the UPI app hand-off, the wait, success and the two failures.
+import { useEffect, useState, type ReactNode } from 'react'
+import { Avatar } from '@l3/components/Avatar'
+import { Radio } from '@l3/components/Checkbox'
+import { Icon } from '@l3/components/Icon'
+import { KeyValueList, KeyValueRow } from '@l3/components/KeyValueList'
+import { ListCell } from '@l3/components/ListCell'
+import { Loader } from '@l3/components/Loader'
+import { ProgressBar } from '@l3/components/ProgressBar'
+import { Section } from '@l3/components/Section'
+import { SectionHeader } from '@l3/components/SectionHeader'
+import { Stack } from '@l3/components/Stack'
+import { TextField } from '@l3/components/TextField'
+import { msAdd, msCelebration, msError, msEventRepeat, msOpenInNew, msWorkspacePremium } from '@l3/icons/material'
+import { usePreview, useAutoAdvance } from '../../../../shared/prototype'
+import { External } from '../../../../shared/ui/External'
+import { Intro } from '../../../../shared/ui/Intro'
+import { Screen } from '../../../../shared/ui/Screen'
+import { Spot } from '../../../../shared/ui/Spot'
+import { InfoSheet } from '../../components/InfoSheet'
+import { KycPage } from '../../components/KycPage'
+import { StatusPage } from '../../components/StatusPage'
+import { t } from '../../copy'
+import { bankAccount, UPI_PATTERN, upiApps } from '../../data.bank'
+import acct from '../../components/Account.module.css'
+import { autopayPlan as plan, planAmount, type AutopayMethod } from './data'
+
+const bankLine = () => t('jx.sign.autopay.appLine', { bank: bankAccount.bank, last4: bankAccount.accountNumber.slice(-4) })
+
+type SetupProps = {
+  initialMethod?: AutopayMethod
+  initialUpi?: string
+  /** The UPI ID check threw (live verifyUPI exception). */
+  verifyFailed?: boolean
+  sheet?: ReactNode
+  onBack?: () => void
+  /** 'app': approve in a UPI app; 'custom': a collect request to the typed UPI ID. */
+  onApprove?: (by: 'app' | 'custom') => void
+  onLater?: () => void
+}
+
+/** The "Set Autopay" page: the plan, the UPI app (or a new UPI ID), Approve Autopay. Not a KYC step: no step bar. */
+export function AutopaySetup({ initialMethod, initialUpi = '', verifyFailed, sheet, onBack, onApprove, onLater }: SetupProps) {
+  const [method, setMethod] = useState<AutopayMethod | undefined>(initialMethod)
+  const [upi, setUpi] = useState(initialUpi)
+  const [left, setLeft] = useState(initialUpi !== '')
+  // Live: the check's error keeps the button off until the ID is edited.
+  const [failed, setFailed] = useState(verifyFailed)
+  const custom = method === 'custom'
+  const valid = UPI_PATTERN.test(upi)
+  const error = custom && left && upi !== '' && !valid ? t('jx.sign.autopay.upiInvalid') : custom && failed ? t('jx.sign.autopay.upiVerifyFailed') : undefined
+  const ready = custom ? valid && !failed : method !== undefined
+  const row = (id: AutopayMethod, label: string, icon: ReactNode, description?: string) => (
+    <ListCell
+      key={id}
+      as="label"
+      variant="card"
+      raised={false}
+      selected={method === id}
+      iconLeft={icon}
+      label={label}
+      description={description}
+      trailing={<Radio name="autopay-upi" checked={method === id} onChange={() => setMethod(id)} />}
+    />
+  )
+  return (
+    <KycPage
+      title={t('jx.sign.autopay.title')}
+      onBack={onBack}
+      sheet={sheet}
+      ctas={[
+        { label: t('jx.sign.autopay.approve'), variant: 'brand', disabled: !ready, onClick: () => onApprove?.(custom ? 'custom' : 'app') },
+        { label: t('common.doItLater'), variant: 'secondary', onClick: onLater },
+      ]}
+    >
+      <Section paddingBlock="24" paddingInline="16" gap="24">
+        <ListCell
+          variant="card"
+          multiline
+          iconLeft={<Icon icon={msWorkspacePremium} />}
+          label={plan.name}
+          description={`${t('jx.sign.autopay.planLine', { price: planAmount(plan.trialPrice), days: plan.trialDays })} · ${t('jx.sign.autopay.planBilled', { price: planAmount(plan.price), cycle: t('jx.sign.autopay.monthly') })}`}
+        />
+        <Stack gap="12">
+          <SectionHeader title={t('jx.sign.autopay.selectUpi')} />
+          <Stack gap="08">
+            {upiApps.map((a) => row(a.id as AutopayMethod, a.name, <Avatar initials={a.name} shape="rounded" size={32} label={a.name} />, bankLine()))}
+            {row('custom', t('jx.sign.autopay.addUpi'), <Avatar icon={<Icon icon={msAdd} />} shape="rounded" size={32} />)}
+          </Stack>
+          {custom && (
+            <TextField
+              label={t('jx.sign.autopay.upiLabel')}
+              placeholder={t('jx.sign.autopay.upiPlaceholder')}
+              value={upi}
+              autoFocus
+              inputMode="email"
+              autoCapitalize="none"
+              onChange={(e) => { setUpi(e.target.value.trim()); setFailed(false) }}
+              onBlur={() => setLeft(true)}
+              status={error ? 'error' : undefined}
+              helperText={error}
+            />
+          )}
+        </Stack>
+      </Section>
+    </KycPage>
+  )
+}
+
+/** "Setup an autopay": what will be taken, from which bank, for how long. */
+export function AutopayConfirmSheet({ onApprove, onClose }: { onApprove?: () => void; onClose?: () => void }) {
+  return (
+    <InfoSheet
+      icon={msEventRepeat}
+      title={t('jx.sign.confirm.title')}
+      description={t('jx.sign.confirm.description')}
+      onClose={onClose}
+      ctas={[{ label: t('jx.sign.autopay.approve'), variant: 'brand', onClick: onApprove }]}
+    >
+      <KeyValueList variant="card" aria-label={t('jx.sign.confirm.title')}>
+        <KeyValueRow label={t('jx.sign.confirm.amount')} value={`₹${planAmount(plan.trialPrice)}`} />
+        <KeyValueRow label={t('jx.sign.confirm.bank')} value={bankLine()} />
+        <KeyValueRow label={t('jx.sign.confirm.validity')} value={t('jx.sign.confirm.untilCancelled')} />
+      </KeyValueList>
+      <p className={`${acct.fine} ${acct.center}`}>{t('jx.sign.confirm.max', { amount: planAmount(plan.price) })}</p>
+    </InfoSheet>
+  )
+}
+
+/** Third party: the UPI app's own mandate approval. Lemonn only sends the user there. */
+export function UpiMandateApproval({ app, next }: { app?: string; next?: string }) {
+  useAutoAdvance(next, 3200)
+  const name = app ?? t('jx.sign.upiApp.yourApp')
+  return (
+    <Screen>
+      <Section paddingBlock="24" paddingInline="16" gap="24">
+        <Intro art={<Spot icon={msOpenInNew} tone="discover" />} title={t('jx.sign.upiApp.title', { app: name })} description={t('jx.sign.upiApp.description')} />
+        <External provider={name} steps={[t('jx.sign.upiApp.step1'), t('jx.sign.upiApp.step2'), t('jx.sign.upiApp.step3')]} />
+      </Section>
+    </Screen>
+  )
+}
+
+/** Live: polls every 2 s, up to about 90 s, and holds the bar at 90% until the bank answers. */
+function SetupProgress() {
+  const { interactive } = usePreview()
+  const [value, setValue] = useState(interactive ? 8 : 60)
+  useEffect(() => {
+    if (!interactive) return
+    const id = window.setInterval(() => setValue((v) => Math.min(90, v + 14)), 500)
+    return () => window.clearInterval(id)
+  }, [interactive])
+  return <ProgressBar value={value} label={t('jx.sign.setting.progress')} />
+}
+
+/** Non-dismissible while the mandate is being confirmed. */
+export function AutopaySettingSheet({ next }: { next?: string }) {
+  return (
+    <InfoSheet art={<Loader size="lg" label={null} />} title={t('jx.sign.setting.title')} description={t('jx.sign.setting.description')} next={next} nextAfter={3600}>
+      <SetupProgress />
+    </InfoSheet>
+  )
+}
+
+/** Mandate active: no buttons, back blocked, on to the app after 4 s. */
+export function AutopaySuccess({ next }: { next?: string }) {
+  return <StatusPage icon={msCelebration} tone="success" title={t('jx.sign.success.title')} description={t('jx.sign.success.description', { plan: plan.name })} next={next} nextAfter={4000} />
+}
+
+export function MandateFailedSheet({ onRetry, onLater, onClose }: { onRetry?: () => void; onLater?: () => void; onClose?: () => void }) {
+  return (
+    <InfoSheet
+      icon={msError}
+      tone="error"
+      title={t('jx.sign.mandate.title')}
+      description={t('jx.sign.mandate.description')}
+      onClose={onClose}
+      ctas={[{ label: t('jx.sign.mandate.retry'), onClick: onRetry }, { label: t('common.doItLater'), variant: 'secondary', onClick: onLater }]}
+    />
+  )
+}
+
+export function VerifyFailedSheet({ onOkay }: { onOkay?: () => void }) {
+  return <InfoSheet icon={msError} tone="error" title={t('jx.sign.verifyFail.title')} description={t('jx.sign.verifyFail.description')} onClose={onOkay} ctas={[{ label: t('common.okay'), onClick: onOkay }]} />
+}
+```
+
+### `src/flows/account/journey/sign/data.ts`
+
+```ts
+// Sample data for the autopay setup after the KYC (= the API contract). Live: the plan the user opted into
+// (activeSubscriptions, currSubState OPTED_IN) and createSubscription's UPI AutoPay mandate.
+
+export type AutopayPlan = {
+  name: string
+  /** Charged now, if the plan allows a trial. */
+  trialPrice: number
+  trialDays: number
+  /** The price every cycle after the trial; also the mandate's maximum amount. */
+  price: number
+  cycle: 'monthly'
+}
+
+export const autopayPlan: AutopayPlan = { name: 'Traders PRO', trialPrice: 99.9, trialDays: 7, price: 4999.99, cycle: 'monthly' }
+
+/** How the mandate is approved: one of the UPI apps on the phone, or a UPI ID typed in. */
+export type AutopayMethod = 'gpay' | 'phonepe' | 'paytm' | 'custom'
+
+/** Live formatting: thousands separators, up to 2 decimals. */
+export const planAmount = (value: number) => value.toLocaleString('en-IN', { maximumFractionDigits: 2 })
+```
+
 ### `src/flows/account/screens/bank/AddBank.tsx`
 
 ```tsx
-import { useState, type ReactNode } from 'react'
+import { useState, type ReactNode, type CSSProperties } from 'react'
 import { Radio } from '@l3/components/Checkbox'
 import { Section } from '@l3/components/Section'
 import { Stack } from '@l3/components/Stack'
@@ -3148,11 +5169,14 @@ import { KycPage } from '../../components/KycPage'
 import { Intro } from '../../../../shared/ui/Intro'
 import { t } from '../../copy'
 import {
-  ACCOUNT_MAX, ACCOUNT_MIN, IFSC_LENGTH, IFSC_PATTERN, UPI_HANDLES, UPI_PATTERN, bankAccount,
+  ACCOUNT_MAX, ACCOUNT_MIN, IFSC_LENGTH, IFSC_PATTERN, UPI_HANDLES, UPI_PATTERN, bankAccount, sampleUpi,
   type AccountType,
 } from '../../data.bank'
 import { AccountTypeRadios, OptionCard } from './parts'
 import styles from '../../components/Account.module.css'
+import { Icon } from '@l3/components/Icon'
+import { msAccountBalance } from '@l3/icons/material'
+import upiLogo from '../../assets/upi-logo.svg'
 
 export type BankForm = { mode: 'upi' | 'manual'; upi: string; account: string; confirm: string; ifsc: string; type: AccountType }
 const blank: BankForm = { mode: 'upi', upi: '', account: '', confirm: '', ifsc: '', type: 'savings' }
@@ -3180,6 +5204,9 @@ export function AddBankDetails({ initial, showErrors, upiEnabled = true, fromBan
   const [f, setF] = useState<BankForm>({ ...blank, ...initial, mode: upiEnabled && !fromBankDetails ? initial?.mode ?? 'upi' : 'manual' })
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const set = (patch: Partial<BankForm>) => setF((s) => ({ ...s, ...patch }))
+  // Prototype (30 Dec, the user): the first key typed in an empty bank field fills the account number, its confirmation
+  // and the IFSC with the sample bank, so nobody types them out.
+  const fillBank: Partial<BankForm> = { account: bankAccount.accountNumber, confirm: bankAccount.accountNumber, ifsc: bankAccount.ifsc }
   const touch = (k: string) => setTouched((s) => ({ ...s, [k]: true }))
   const show = (k: string) => showErrors || touched[k]
 
@@ -3207,6 +5234,7 @@ export function AddBankDetails({ initial, showErrors, upiEnabled = true, fromBan
           <>
             {/* 29 Dec (the user: the fields felt apart from their option): each option is one card, its fields inside it. */}
             <OptionCard
+              icon={<img src={upiLogo} alt="" />}
               label={<Stack direction="horizontal" gap="08" align="center">{t('bk.bank.upiPanel')}<Tag variant="primary" color="discover">{t('bk.bank.faster')}</Tag></Stack>}
               control={<Radio name="bank-mode" aria-label={t('bk.bank.upiPanel')} checked={f.mode === 'upi'} onChange={() => set({ mode: 'upi' })} />}
             >
@@ -3216,7 +5244,8 @@ export function AddBankDetails({ initial, showErrors, upiEnabled = true, fromBan
                   label={t('bk.bank.upiLabel')}
                   placeholder={t('bk.bank.upiPlaceholder')}
                   value={f.upi}
-                  onChange={(e) => set({ upi: e.target.value.trim() })}
+                  // Prototype: the first key typed fills the whole UPI ID (30 Dec, the user).
+                  onChange={(e) => { const v = e.target.value.trim(); set({ upi: f.upi === '' && v.length === 1 ? sampleUpi : v }) }}
                   onBlur={() => touch('upi')}
                   status={(show('upi') && (upiBad || (showErrors && f.upi === ''))) ? 'error' : undefined}
                   helperText={(show('upi') && (upiBad || (showErrors && f.upi === ''))) ? t('bk.bank.upiInvalid') : undefined}
@@ -3239,17 +5268,19 @@ export function AddBankDetails({ initial, showErrors, upiEnabled = true, fromBan
         )}
         <OptionCard
           bare={!showUpi}
+          icon={<Icon icon={msAccountBalance} size={24} />}
           label={t('bk.bank.manualPanel')}
           control={showUpi ? <Radio name="bank-mode" aria-label={t('bk.bank.manualPanel')} checked={f.mode === 'manual'} onChange={() => set({ mode: 'manual' })} /> : null}
         >
         {f.mode === 'manual' && (
-          <Stack gap="16">
+          // 20 between the fields (30 Dec, the user). L3 gap: Stack's gap steps skip 20, so the token goes in directly.
+          <Stack gap="16" style={{ '--stk-gap': 'var(--l3-spacing-20)' } as CSSProperties}>
             <TextField
               label={t('bk.bank.account')}
               placeholder={t('bk.bank.accountPlaceholder')}
               inputMode="numeric"
               value={f.account}
-              onChange={(e) => set({ account: digits(e.target.value) })}
+              onChange={(e) => { const v = digits(e.target.value); set(f.account === '' && v.length === 1 ? fillBank : { account: v }) }}
               onBlur={() => touch('account')}
               status={show('account') && !accountOk ? 'error' : undefined}
               helperText={show('account') && !accountOk ? t('bk.bank.accountInvalid') : undefined}
@@ -3259,7 +5290,7 @@ export function AddBankDetails({ initial, showErrors, upiEnabled = true, fromBan
               placeholder={t('bk.bank.confirmPlaceholder')}
               inputMode="numeric"
               value={f.confirm}
-              onChange={(e) => set({ confirm: digits(e.target.value) })}
+              onChange={(e) => { const v = digits(e.target.value); set(f.confirm === '' && v.length === 1 ? fillBank : { confirm: v }) }}
               onPaste={(e) => e.preventDefault()}
               onBlur={() => touch('confirm')}
               status={show('confirm') && !confirmOk ? 'error' : undefined}
@@ -3270,7 +5301,7 @@ export function AddBankDetails({ initial, showErrors, upiEnabled = true, fromBan
               placeholder={t('bk.bank.ifscPlaceholder')}
               value={f.ifsc}
               maxLength={IFSC_LENGTH}
-              onChange={(e) => set({ ifsc: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })}
+              onChange={(e) => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); set(f.ifsc === '' && v.length === 1 ? fillBank : { ifsc: v }) }}
               onBlur={() => touch('ifsc')}
               status={ifscOk ? 'success' : show('ifsc') ? 'error' : undefined}
               helperText={ifscOk ? t('bk.bank.ifscFound', { bank: bankAccount.bank, branch: bankAccount.branch }) : show('ifsc') ? t('bk.bank.ifscInvalid') : undefined}
@@ -3377,6 +5408,31 @@ export function AddBankDetails({ initial, showErrors, upiEnabled = true, fromBan
 .wrapLabel {
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+/* The mark before an option's label (Add bank: the UPI logo, a bank icon; 30 Dec). No grey tile (30 Dec, the user: the
+   40 tile made the row taller than the card's 16 inset): a 24 slot, so the row keeps its own height and both
+   labels start at the same x. 24 wide since 30 Dec (the user). */
+.optionIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--l3-size-24);
+  height: var(--l3-size-24);
+  color: var(--l3-content-primary);
+}
+
+/* 24 wide like the bank icon, its height from the logo's shape (30 Dec, the user). */
+.optionIcon > img {
+  width: var(--l3-size-24);
+  height: auto;
+}
+
+/* An option card's choice row: 16 above and below, like its 16 sides (30 Dec, the user; L3 ListCell md is 8 / 16).
+   Doubled class + attribute to beat ListCell's own [data-variant][data-size] padding. */
+.optionRow.optionRow[data-variant='plain'] {
+  padding-block: var(--l3-spacing-16);
 }
 ```
 
@@ -3558,6 +5614,7 @@ import { useCountdown } from './parts'
 import accountStyles from '../../components/Account.module.css'
 import styles from './Bank.module.css'
 import { Reveal } from '../../../../shared/ui/Reveal'
+import cardRow from '../../../../shared/ui/CardRow.module.css'
 
 /** A bar that fills over `seconds` with its percentage (prototype); half full on the board. */
 function RunBar({ seconds, label }: { seconds: number; label: string }) {
@@ -3644,11 +5701,12 @@ export function AaSdk({ next, sheet, toast, error, onSkip, onBack, onRetry }: {
  * account-113 / 114 · AA retry (task aa_retry_screen = Try again, aa_customer_support = Customer support): "Unable to fetch
  * data". Try again also offers Do it later (goes to the app).
  */
-export function AaRetry({ retry, onPrimary, onLater }: { retry: boolean; onPrimary?: () => void; onLater?: () => void }) {
+export function AaRetry({ retry, onPrimary, onLater, onBack }: { retry: boolean; onPrimary?: () => void; onLater?: () => void; onBack?: () => void }) {
   return (
     <StatusPage
       icon={msWarning}
       tone="warning"
+      onBack={onBack}
       title={t('bk.retry.title')}
       description={t('bk.retry.description')}
       ctas={[
@@ -3669,6 +5727,8 @@ type UploadProps = {
   onBack?: () => void
   onSubmit?: () => void
   onSkip?: () => void
+  /** The exit sheet over the page. */
+  sheet?: ReactNode
 }
 
 /**
@@ -3676,7 +5736,7 @@ type UploadProps = {
  * (empty / uploading / uploaded with Edit), a password field for a protected file, the valid documents, Submit. PDF only,
  * 10 MB. Tapping the card in the prototype walks empty → uploading → uploaded.
  */
-export function ManualUpload({ state = 'empty', skip, onBack, onSubmit, onSkip }: UploadProps) {
+export function ManualUpload({ state = 'empty', skip, onBack, onSubmit, onSkip, sheet }: UploadProps) {
   const { interactive } = usePreview()
   const [s, setS] = useState<UploadState>(state)
   const [password, setPassword] = useState(state === 'serverError' ? 'secret123' : '')
@@ -3698,6 +5758,7 @@ export function ManualUpload({ state = 'empty', skip, onBack, onSubmit, onSkip }
     <KycPage
       title={t('bk.fno.bar')}
       onBack={onBack}
+      sheet={sheet}
       toast={pickerError ? <Toast kind="error" text={pickerError} /> : undefined}
       ctas={[{ label: t('common.submit'), disabled: !ready, onClick: onSubmit }, ...(skip ? [{ label: t('bk.fno.skip'), variant: 'secondary' as const, onClick: onSkip }] : [])]}
     >
@@ -3776,7 +5837,7 @@ export function BrokerLogin({ brokerId = 'groww', sheet, disclosure, onBack, nex
  * account-127 · Broker progress (fetching, then uploading): close button, "Getting your statement" / "Submitting your
  * statement", a bar, and the file being submitted as the F&O income proof.
  */
-export function BrokerProgress({ phase = 'fetching', next, onClose }: { phase?: 'fetching' | 'uploading'; next?: string; onClose?: () => void }) {
+export function BrokerProgress({ phase = 'fetching', next, sheet, onClose }: { phase?: 'fetching' | 'uploading'; next?: string; sheet?: ReactNode; onClose?: () => void }) {
   return (
     <StatusPage
       icon={msFilePresent}
@@ -3787,10 +5848,11 @@ export function BrokerProgress({ phase = 'fetching', next, onClose }: { phase?: 
       description={t('bk.progress.wait')}
       next={next}
       nextAfter={3200}
+      sheet={sheet}
     >
       <RunBar seconds={3} label={t('bk.progress.label')} />
       <Card variant="filled">
-        <ListCell iconLeft={<Icon icon={msFilePresent} />} label={t('bk.ready.file')} description={t('bk.progress.fileNote')} />
+        <ListCell className={cardRow.flush} iconLeft={<Icon icon={msFilePresent} />} label={t('bk.ready.file')} description={t('bk.progress.fileNote')} />
       </Card>
     </StatusPage>
   )
@@ -3811,15 +5873,43 @@ export function BrokerSubmitted({ next, onNext }: { next?: string; onNext?: () =
   )
 }
 
-/** account-136 · RDD page (live kycRddPage: a trade-ready user with F&O not started): why the income proof is needed, then Activate F&O → consent sheet. */
-export function RddPage({ source = 'cams', sheet, onActivate, onLater }: { source?: 'cams' | 'holdings'; sheet?: ReactNode; onActivate?: () => void; onLater?: () => void }) {
+/**
+ * account-136 · RDD page (live kycRddPage: a trade-ready user with F&O not started): why the income proof is needed, then Activate F&O → consent sheet.
+ * `intro` replaces the placeholder headline and text (with the live CAMS / Holdings copy and its footnote); `risks` adds
+ * the live page's derivatives risk points under it.
+ */
+export function RddPage({ source = 'cams', sheet, intro, risks, onBack, onActivate, onLater }: {
+  source?: 'cams' | 'holdings'
+  sheet?: ReactNode
+  intro?: { title: string; description: string; note?: string }
+  risks?: boolean
+  onBack?: () => void
+  onActivate?: () => void
+  onLater?: () => void
+}) {
+  const art = <Spot icon={source === 'cams' ? msReceiptLong : msSchedule} tone="discover" size="md" />
   return (
     <KycPage
       title={t('bk.fno.bar')}
+      onBack={onBack}
       sheet={sheet}
       ctas={[{ label: t('bk.rdd.activate'), onClick: onActivate }, { label: t('common.doItLater'), variant: 'secondary', onClick: onLater }]}
     >
-      <Intro art={<Spot icon={source === 'cams' ? msReceiptLong : msSchedule} tone="discover" size="md" />} title={t(`bk.rdd.${source}.title`)} description={t(`bk.rdd.${source}.description`)} />
+      <Intro art={art} title={intro?.title ?? t(`bk.rdd.${source}.title`)} description={intro?.description ?? t(`bk.rdd.${source}.description`)} />
+      {(risks || intro?.note) && (
+        <Section paddingBlock="24" paddingInline="16" gap="24">
+          {risks && (
+            <Stack gap="12">
+              <SectionHeader title={t('bk.risk.title')} />
+              <ul className={accountStyles.bullets}>
+                {(['one', 'two', 'three', 'four'] as const).map((p) => <li key={p}>{t(`bk.risk.point.${p}`)}</li>)}
+              </ul>
+              <p className={accountStyles.fine}>{t('bk.risk.source')} <a className={accountStyles.link} href="https://www.sebi.gov.in" target="_blank" rel="noreferrer">{t('bk.risk.here')}</a></p>
+            </Stack>
+          )}
+          {intro?.note && <p className={accountStyles.fine}>{intro.note}</p>}
+        </Section>
+      )}
     </KycPage>
   )
 }
@@ -3859,7 +5949,7 @@ export function FnoSuccess({ source, lines, onDone }: { source: 'cams' | 'holdin
 ### `src/flows/account/screens/bank/Nominee.tsx`
 
 ```tsx
-import { useState, type ReactNode } from 'react'
+import { useState, type ReactNode, type CSSProperties } from 'react'
 import { Actionbar } from '@l3/components/Actionbar'
 import { Button } from '@l3/components/Button'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
@@ -3875,7 +5965,7 @@ import { Tabs } from '@l3/components/Tabs'
 import { Tag } from '@l3/components/Tag'
 import { TextField } from '@l3/components/TextField'
 import { msDelete, msKeyboardArrowDown } from '@l3/icons/material'
-import { Intro } from '../../../../shared/ui/Intro'
+import { Intro, IntroBackContext } from '../../../../shared/ui/Intro'
 import { OtpSheet } from '../../../../shared/ui/OtpSheet'
 import { Reveal } from '../../../../shared/ui/Reveal'
 import { Screen } from '../../../../shared/ui/Screen'
@@ -3885,9 +5975,13 @@ import {
   NOMINEE_MAX, NOMINEE_MIN_NAME, PHONE_PATTERN, WRONG_OTP, addedNomineeNames, dobError, isMinor, MONTHS, TODAY, relationships, user,
   type Nominee, type NomineeRelationship,
 } from '../../data.bank'
-import { DobPartSheet } from '../../sheets/bank/NomineeSheets'
 import { ChoiceRow } from './parts'
+import { JourneyBar, stageTitle, useStage } from '../../journey/Journey'
+import { useJourneyHelp } from '../../journey/Help'
 import styles from '../../components/Account.module.css'
+import { useJourneyExit } from '../../journey/Exit'
+import { DateWheelSheet } from '../../../../shared/ui/DateWheelSheet'
+import { DobPartSheet } from '../../sheets/bank/NomineeSheets'
 
 export type NomineeForm = {
   relationship: NomineeRelationship | ''
@@ -3926,23 +6020,12 @@ type AddProps = {
  */
 export function AddNominee({ initial, dobOpen = false, showErrors, sheet, onBack, onSkip, onAdd }: AddProps) {
   const [f, setF] = useState<NomineeForm>({ ...blank, ...initial })
-  // Date of birth as Day · Month · Year dropdowns (30 Dec, the user); f.dob is "DD Mon YYYY" once all three are picked.
-  const [dobPart, setDobPart] = useState<'day' | 'month' | 'year' | null>(dobOpen ? 'day' : null)
-  const [dobParts, setDobParts] = useState(() => { const [day = '', month = '', year = ''] = (initial?.dob ?? '').split(' '); return { day, month, year } })
-  const pickDob = (patch: Partial<typeof dobParts>) => {
-    const next = { ...dobParts, ...patch }
-    const max = next.month && next.year ? new Date(Number(next.year), MONTHS.indexOf(next.month) + 1, 0).getDate() : 31
-    if (Number(next.day) > max) next.day = String(max).padStart(2, '0')
-    setDobParts(next); setDobPart(null)
-    set({ dob: next.day && next.month && next.year ? `${next.day} ${next.month} ${next.year}` : '' })
-    if (next.day && next.month && next.year) touch('dob')
-  }
-  const daysIn = dobParts.month && dobParts.year ? new Date(Number(dobParts.year), MONTHS.indexOf(dobParts.month) + 1, 0).getDate() : 31
-  const dobOptions = {
-    day: Array.from({ length: daysIn }, (_, i) => { const v = String(i + 1).padStart(2, '0'); return { value: v, label: String(i + 1) } }),
-    month: MONTHS.map((m) => ({ value: m, label: m })),
-    year: Array.from({ length: 101 }, (_, i) => { const v = String(TODAY.getFullYear() - i); return { value: v, label: v } }),
-  }
+  // Date of birth: one field; a tap opens the wheel sheet (30 Dec, the user, replacing the Day · Month · Year boxes).
+  // f.dob stays "DD Mon YYYY".
+  const [dobSheet, setDobSheet] = useState(dobOpen)
+  const [relSheet, setRelSheet] = useState(false)
+  const dobDate = (() => { const [dd, mon, yyyy] = f.dob.split(' '); const i = MONTHS.indexOf(mon); return i >= 0 ? new Date(Number(yyyy), i, Number(dd)) : new Date(2000, 0, 1) /* nothing picked yet: the wheels start on 1 January 2000 (30 Dec, the user) */ })()
+  const pickDob = (d: Date) => { set({ dob: `${String(d.getDate()).padStart(2, '0')} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` }); touch('dob'); setDobSheet(false) }
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const set = (patch: Partial<NomineeForm>) => setF((s) => ({ ...s, ...patch }))
   const touch = (k: string) => setTouched((s) => ({ ...s, [k]: true }))
@@ -3967,33 +6050,54 @@ export function AddNominee({ initial, dobOpen = false, showErrors, sheet, onBack
       step={{ n: 3, label: t('stage.nominee') }}
       onBack={onBack}
       sheet={
-        sheet ?? (dobPart ? (
+        sheet ?? (dobSheet ? (
+          <DateWheelSheet
+            heading={t('bk.nominee.dob')}
+            confirmLabel={t('common.confirm')}
+            labels={{ day: t('bk.nominee.dob.day'), month: t('bk.nominee.dob.month'), year: t('bk.nominee.dob.year') }}
+            value={dobDate}
+            min={new Date(TODAY.getFullYear() - 100, TODAY.getMonth(), TODAY.getDate())}
+            max={TODAY}
+            onConfirm={pickDob}
+            onClose={() => setDobSheet(false)}
+          />
+        ) : relSheet ? (
           <DobPartSheet
-            heading={t(`bk.nominee.dob.${dobPart}`)}
-            options={dobOptions[dobPart]}
-            value={dobParts[dobPart]}
-            onPick={(v) => pickDob({ [dobPart]: v })}
-            onClose={() => setDobPart(null)}
+            heading={t('bk.nominee.is')}
+            options={relationships.map((r) => ({ value: r, label: t(`bk.relationship.${r}`) }))}
+            value={f.relationship}
+            onPick={(v) => { set({ relationship: v as NomineeRelationship }); setRelSheet(false) }}
+            onClose={() => setRelSheet(false)}
           />
         ) : undefined)
       }
-      ctas={[{ label: t('bk.nominee.add'), disabled: !valid, onClick: onAdd }, { label: t('bk.nominee.skip'), variant: 'secondary', onClick: onSkip }]}
+      // Skip | Add side by side, Add on the right; the "same as yours" tick sits in the dock above them, plain text and box
+      // (30 Dec, the user).
+      ctasHorizontal
+      ctas={[{ label: t('bk.nominee.skip'), variant: 'secondary', onClick: onSkip }, { label: t('bk.nominee.add'), disabled: !valid, onClick: onAdd }]}
+      dockNote={
+        <label className={styles.dockCheck}>
+          <Checkbox checked={f.same} onChange={(e) => set({ same: e.target.checked })} />
+          <span>{t('bk.nominee.same')}</span>
+        </label>
+      }
     >
       <Intro title={t('bk.nominee.heading')} description={t('bk.nominee.sub')} />
       <Section paddingBlock="24" paddingInline="16" gap="24">
-        <Stack as="section" gap="16">
-          <SectionHeader title={t('bk.nominee.is')} />
-          <Tabs
-            aria-label={t('bk.nominee.is')}
-            appearance="pill"
-            emphasis="secondary"
-            behavior="toggle"
-            items={relationships.map((r) => ({ value: r, label: t(`bk.relationship.${r}`) }))}
-            value={f.relationship}
-            onChange={(v) => set({ relationship: v as NomineeRelationship })}
-          />
-        </Stack>
-        <Stack gap="16">
+        {/* 20 between the fields (30 Dec, the user). L3 gap: Stack's gap steps skip 20, so the token goes in directly. */}
+        <Stack gap="16" style={{ '--stk-gap': 'var(--l3-spacing-20)' } as CSSProperties}>
+          {/* A dropdown field like the others (30 Dec, the user: as a row of pills it was easy to miss); the whole box
+              opens the picker sheet. */}
+          <div className={styles.pickWrap} onClick={() => setRelSheet(true)}>
+            <TextField
+              label={t('bk.nominee.is')}
+              placeholder={t('bk.nominee.isPlaceholder')}
+              value={f.relationship ? t(`bk.relationship.${f.relationship}`) : ''}
+              readOnly
+              iconRight={<Icon icon={msKeyboardArrowDown} />}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setRelSheet(true) } }}
+            />
+          </div>
           <TextField
             label={t('bk.nominee.name')}
             placeholder={t('bk.nominee.namePlaceholder')}
@@ -4003,23 +6107,19 @@ export function AddNominee({ initial, dobOpen = false, showErrors, sheet, onBack
             status={show('name') && nameError ? 'error' : undefined}
             helperText={show('name') && nameError ? t(nameError) : undefined}
           />
-          <Stack gap="08">
-            <p className={styles.dobLabel}>{t('bk.nominee.dob')}</p>
-            <Grid columns={3} gap="08">
-              {(['day', 'month', 'year'] as const).map((part) => (
-                <TextField
-                  key={part}
-                  label={t(`bk.nominee.dob.${part}`)}
-                  value={dobOptions[part].find((o) => o.value === dobParts[part])?.label ?? ''}
-                  readOnly
-                  iconRight={<Icon icon={msKeyboardArrowDown} />}
-                  onClick={() => setDobPart(part)}
-                  status={show('dob') && dobErr ? 'error' : undefined}
-                />
-              ))}
-            </Grid>
-            {show('dob') && dobErr && <p className={styles.dobError} role="alert">{t(dobMessage[dobErr])}</p>}
-          </Stack>
+          {/* The whole field opens the wheel sheet, not only the text (30 Dec, the user). */}
+          <div className={styles.pickWrap} onClick={() => setDobSheet(true)}>
+            <TextField
+              label={t('bk.nominee.dob')}
+              placeholder={t('bk.nominee.dobPlaceholder')}
+              value={f.dob}
+              readOnly
+              iconRight={<Icon icon={msKeyboardArrowDown} />}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDobSheet(true) } }}
+              status={show('dob') && dobErr ? 'error' : undefined}
+              helperText={show('dob') && dobErr ? t(dobMessage[dobErr]) : undefined}
+            />
+          </div>
           <TextField
             label={t('bk.nominee.aadhaar')}
             placeholder={t('bk.nominee.aadhaarPlaceholder')}
@@ -4046,7 +6146,6 @@ export function AddNominee({ initial, dobOpen = false, showErrors, sheet, onBack
           </Stack>
         </Reveal>
         <Stack gap="16">
-          <ChoiceRow label={t('bk.nominee.same')} control={<Checkbox aria-label={t('bk.nominee.same')} checked={f.same} onChange={(e) => set({ same: e.target.checked })} />} />
           <Reveal show={!f.same} space="16">
             <Stack gap="16">
               <TextField label={t('bk.nominee.address')} value={f.address} onChange={(e) => set({ address: e.target.value })} />
@@ -4099,33 +6198,49 @@ type ListProps = {
   onAdd?: () => void
   onDone?: () => void
   onShare?: () => void
+  /** The maximum: 10, or 3 when the live limit flag is off. */
+  max?: number
+  /** Given: the caller holds the list (delete writes back through this). */
+  onChange?: (nominees: Nominee[]) => void
 }
 
 /**
  * account-99 and 105…107 · Nominee listing (live add_nominee_listing): a card per nominee with name, relationship, guardian
  * and a share badge ("N%"), tap to set shares; Edit shows delete icons (shares re-split evenly). Under the maximum:
- * Add another nominee + Done; at the maximum: Continue.
+ * Add another nominee + Done; at the maximum: Continue. Inside a journey step its top bar is the journey's: "Step N of M",
+ * Help and the step bar.
  */
-export function NomineeListing({ nominees, editing = false, readOnly, sheet, toast, onBack, onAdd, onDone, onShare }: ListProps) {
+export function NomineeListing({ nominees, editing = false, readOnly, sheet, toast, onBack, onAdd, onDone, onShare, max = NOMINEE_MAX, onChange }: ListProps) {
   const [edit, setEdit] = useState(editing)
-  const [list, setList] = useState(nominees)
-  const atMax = list.length >= NOMINEE_MAX
+  const [own, setOwn] = useState(nominees)
+  const list = onChange ? nominees : own
+  const setList = onChange ?? setOwn
+  const atMax = list.length >= max
+  const stage = useStage()
+  const help = useJourneyHelp()
+  // Journey step: ✕ only exits, back to the page before sits above the heading (30 Dec, the user).
+  const exit = useJourneyExit(onBack)
+  const editAction = list.length > 0 && !readOnly ? <Button size="sm" variant="tertiary" onClick={() => setEdit((e) => !e)}>{edit ? t('bk.list.save') : t('common.edit')}</Button> : undefined
   const remove = (i: number) => {
     const rest = list.filter((_, j) => j !== i)
     const each = Math.floor(100 / Math.max(rest.length, 1))
     setList(rest.map((n, j) => ({ ...n, share: j === rest.length - 1 ? 100 - each * (rest.length - 1) : each })))
   }
   return (
+    <div style={{ display: 'contents', ...(stage ? exit.barStyle : undefined) }}>
     <Screen
       top={
         <Actionbar
-          title={readOnly ? t('bk.list.viewTitle') : t('bk.nominee.title')}
-          onBack={onBack}
-          actions={list.length > 0 && !readOnly ? <Button size="sm" variant="tertiary" onClick={() => setEdit((e) => !e)}>{edit ? t('bk.list.save') : t('common.edit')}</Button> : undefined}
+          title={stage ? stageTitle(stage) : readOnly ? t('bk.list.viewTitle') : t('bk.nominee.title')}
+          onBack={stage ? exit.onExit : onBack}
+          backLabel={stage ? exit.exitLabel : undefined}
+          className={stage ? exit.barClass : undefined}
+          actions={stage ? <>{editAction}{help.action}</> : editAction}
+          bottom={stage ? <JourneyBar stage={stage} /> : undefined}
         />
       }
       toast={toast}
-      sheet={sheet}
+      sheet={sheet ?? (stage ? exit.sheet : undefined)}
       bottom={
         readOnly ? undefined : (
           <ButtonGroup aria-label={t('common.actions')}>
@@ -4141,7 +6256,7 @@ export function NomineeListing({ nominees, editing = false, readOnly, sheet, toa
         )
       }
     >
-      {!readOnly && <Intro title={t('bk.list.heading')} description={t('bk.list.sub')} />}
+      {!readOnly && <IntroBackContext.Provider value={stage ? exit.bodyBack : undefined}><Intro title={t('bk.list.heading')} description={t('bk.list.sub')} /></IntroBackContext.Provider>}
       <Section paddingBlock="24" paddingInline="16" gap="16">
         {list.length === 0 && <EmptyState title={t('bk.list.empty')} />}
         {list.map((n, i) => (
@@ -4151,7 +6266,8 @@ export function NomineeListing({ nominees, editing = false, readOnly, sheet, toa
             multiline
             label={n.name}
             description={n.guardian ? t('bk.list.withGuardian', { relationship: t(`bk.relationship.${n.relationship}`), guardian: n.guardian.name, guardianRelationship: t(`bk.relationship.${n.guardian.relationship}`) }) : t(`bk.relationship.${n.relationship}`)}
-            onClick={readOnly ? undefined : onShare}
+            // No row tap while editing: the delete button can't sit inside a tappable row.
+            onClick={readOnly || edit ? undefined : onShare}
             trailing={
               edit ? <Button size="sm" variant="tertiary" iconLeft={<Icon icon={msDelete} />} aria-label={t('bk.list.delete', { name: n.name })} onClick={() => remove(i)} />
                 : <Tag variant="tertiary">{n.share > 0 ? `${n.share}%` : '-'}</Tag>
@@ -4160,7 +6276,9 @@ export function NomineeListing({ nominees, editing = false, readOnly, sheet, toa
         ))}
         {readOnly && <p className={styles.fine}>{t('bk.list.viewNote')}</p>}
       </Section>
+      {stage && help.sheet}
     </Screen>
+    </div>
   )
 }
 
@@ -4201,12 +6319,11 @@ export function SkipNomineeOtpSheet({ state = 'sending', onVerified, onClose }: 
 ### `src/flows/account/screens/bank/Review.tsx`
 
 ```tsx
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Button } from '@l3/components/Button'
 import { Card } from '@l3/components/Card'
 import { Checkbox } from '@l3/components/Checkbox'
 import { EmptyState } from '@l3/components/EmptyState'
-import { Inset } from '@l3/components/Inset'
 import { Icon } from '@l3/components/Icon'
 import { KeyValueList, KeyValueRow } from '@l3/components/KeyValueList'
 import { ListCell } from '@l3/components/ListCell'
@@ -4222,6 +6339,7 @@ import { Screen } from '../../../../shared/ui/Screen'
 import { emailSupport } from '../../../../shared/support'
 import { KycPage } from '../../components/KycPage'
 import { Toast } from '../../components/Toast'
+import { useStage } from '../../journey/Journey'
 import { t } from '../../copy'
 import { reviewSample as r } from '../../data.bank'
 import acct from '../../components/Account.module.css'
@@ -4239,23 +6357,8 @@ type Props = {
   onRefresh?: () => void
   /** A sheet over the page (KYC · one journey: the hand-off sheet before Digio). */
   sheet?: ReactNode
-}
-
-/** The longest a smooth scroll to the tick is waited for before shaking. */
-const SCROLL_FALLBACK_MS = 600
-
-/** The closest ancestor that scrolls (the page body). */
-function scrollParent(el: HTMLElement): HTMLElement | null {
-  let p = el.parentElement
-  while (p && !/(auto|scroll)/.test(getComputedStyle(p).overflowY)) p = p.parentElement
-  return p
-}
-
-/** Whether `el` is fully on screen inside `scroller`. */
-function inView(el: HTMLElement, scroller: HTMLElement) {
-  const r = el.getBoundingClientRect()
-  const s = scroller.getBoundingClientRect()
-  return r.top >= s.top && r.bottom <= s.bottom
+  /** The `failed` toast's words, when not the default (live: the submit threw). */
+  failedText?: string
 }
 
 /** One review card: a heading and its rows. */
@@ -4272,74 +6375,54 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 
 /**
  * account-140…142 · Review details (live review_detail_page, task review_details): every card open — PAN, personal, bank,
- * nominee, trading segments, declarations — then "I hereby agree that all information shared above is correct".
+ * nominee, trading segments, declarations. "I hereby agree that all information shared above is correct" is a tick in the
+ * dock, above the button (30 Dec).
  * Contact support (says the details are wrong) / Proceed to e-sign (needs the tick). Loading, error and submit-failed states.
  */
-export function ReviewDetails({ state = 'ready', agreed = false, onBack, onProceed, onRefresh, onDetailsWrong, sheet }: Props) {
+export function ReviewDetails({ state = 'ready', agreed = false, onBack, onProceed, onRefresh, onDetailsWrong, sheet, failedText }: Props) {
+  // KYC · one journey (30 Dec): inside a step, the loading and error states keep the step bar and Help.
+  const stage = useStage()
   const [agree, setAgree] = useState(agreed)
-  // 29 Dec (the user: the agree tick sat below the fold, so people never saw it): while the tick is off screen the dock
-  // has Next, which scrolls down to it.
-  const agreeRef = useRef<HTMLDivElement>(null)
-  // The dock follows the tick (29 Dec, the user: scrolling back to the top brings Next back): Proceed to e-sign while
-  // the tick is on screen, or once it's ticked; Next otherwise.
-  const [tickOnScreen, setTickOnScreen] = useState(false)
-  const reached = agree || tickOnScreen
-  // 29 Dec (the user): Proceed to e-sign looks disabled until the tick, but a tap still lands: it scrolls to the tick,
-  // shakes the card and points at the box with a blue tooltip, "Please give your consent to continue" (as Zing's
-  // community consent). The tooltip stays until the box is ticked or a tap lands elsewhere. The count keys the shake,
-  // so every tap replays it.
+  // 30 Dec (the user): the agree tick sits in the dock, above Proceed to e-sign, so it is always in view (no more Next
+  // that scrolled down to it). Proceed looks disabled until the tick, but a tap still lands: it shakes the tick and
+  // points at the box with a blue tooltip, "Please give your consent to continue" (as Zing's community consent). The
+  // tooltip stays until the box is ticked or a tap lands elsewhere. The count keys the shake, so every tap replays it.
   const [asked, setAsked] = useState(0)
   const [askShown, setAskShown] = useState(false)
   useEffect(() => { if (asked) setAskShown(true) }, [asked])
-  // Scroll first, then shake: Chrome stops a smooth scroll while something inside it animates its transform.
-  const [taps, setTaps] = useState(0)
-  const askConsent = () => setTaps((n) => n + 1)
-  useEffect(() => {
-    const el = agreeRef.current
-    if (!taps || !el) return
-    const scroller = scrollParent(el)
-    const shake = () => setAsked((n) => n + 1)
-    if (!scroller || inView(el, scroller)) { shake(); return }
-    let done = false
-    // If the smooth scroll didn't get there (stopped, or no smooth scrolling), jump, so the tick is always in view.
-    const finish = () => { if (done) return; done = true; if (!inView(el, scroller)) el.scrollIntoView({ block: 'end' }); shake() }
-    scroller.addEventListener('scrollend', finish, { once: true })
-    const id = window.setTimeout(finish, SCROLL_FALLBACK_MS) // browsers without scrollend
-    el.scrollIntoView({ behavior: 'smooth', block: 'end' })
-    return () => { scroller.removeEventListener('scrollend', finish); window.clearTimeout(id) }
-  }, [taps])
-  useEffect(() => {
-    const el = agreeRef.current
-    if (!el) return
-    const io = new IntersectionObserver(([e]) => setTickOnScreen(e.isIntersecting), { threshold: 0.9 })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [state])
+  const askConsent = () => setAsked((n) => n + 1)
   if (state === 'loading' || state === 'error' || state === 'empty') {
-    return (
-      <Screen top={<Actionbar title={t('bk.review.title')} onBack={onBack} />}>
-        <Stack justify="center" align="center" className={styles.fillBody}>
-          {state === 'loading'
-            ? <Loader size="lg" label={t('bk.review.loading')} />
-            : state === 'empty'
-              ? <EmptyState title={t('bk.review.emptyTitle')} description={t('bk.review.emptyDescription')} action={<Button size="sm" onClick={onRefresh}>{t('bk.review.refresh')}</Button>} />
-              : <EmptyState title={t('bk.review.errorTitle')} description={t('bk.review.errorDescription')} action={<Button size="sm" onClick={onRefresh}>{t('bk.review.refresh')}</Button>} />}
-        </Stack>
-      </Screen>
+    const body = (
+      <Stack justify="center" align="center" className={stage ? acct.fill : styles.fillBody}>
+        {state === 'loading'
+          ? <Loader size="lg" label={t('bk.review.loading')} />
+          : state === 'empty'
+            ? <EmptyState title={t('bk.review.emptyTitle')} description={t('bk.review.emptyDescription')} action={<Button size="sm" onClick={onRefresh}>{t('bk.review.refresh')}</Button>} />
+            : <EmptyState title={t('bk.review.errorTitle')} description={t('bk.review.errorDescription')} action={<Button size="sm" onClick={onRefresh}>{t('bk.review.refresh')}</Button>} />}
+      </Stack>
     )
+    // In the journey the top bar says "Step 3 of 3": the page keeps its heading in the body (30 Dec, the user).
+    if (stage) return <KycPage title={t('bk.review.title')} onBack={onBack} sheet={sheet}><Intro title={t('bk.review.heading')} />{body}</KycPage>
+    return <Screen top={<Actionbar title={t('bk.review.title')} onBack={onBack} />}>{body}</Screen>
   }
   return (
     <KycPage
       sheet={sheet}
       title={t('bk.review.title')}
       onBack={onBack}
-      toast={state === 'failed' ? <Toast kind="error" text={t('bk.review.failed')} /> : undefined}
-      ctas={reached ? [
+      toast={state === 'failed' ? <Toast kind="error" text={failedText ?? t('bk.review.failed')} /> : undefined}
+      ctas={[
         // Contact support moved to Help, top right (29 Dec, the user).
         { label: t('bk.review.proceed'), disabled: !agree, onBlocked: askConsent, onClick: onProceed },
-      ] : [
-        { label: t('bk.review.next'), onClick: () => agreeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) },
       ]}
+      dockNote={
+        <label key={asked} className={asked ? `${acct.dockCheck} ${acct.shake}` : acct.dockCheck}>
+          <Tooltip tone="discover" placement="top" open={askShown && !agree} onOpenChange={(v) => { if (!v) setAskShown(false) }} content={t('bk.review.consent')}>
+            <Checkbox checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+          </Tooltip>
+          <span>{t('bk.review.agree')}</span>
+        </label>
+      }
     >
       <Intro title={t('bk.review.heading')} description={t('bk.review.sub')} />
       <Section paddingBlock="24" paddingInline="16" gap="16">
@@ -4378,23 +6461,6 @@ export function ReviewDetails({ state = 'ready', agreed = false, onBack, onProce
         {onDetailsWrong && (
           <ListCell variant="card" as="button" label={t('bk.review.wrong')} description={t('bk.review.wrongSub')} iconRight={<Icon icon={msChevronRight} />} onClick={onDetailsWrong} />
         )}
-        {/* The whole line shows (a list cell cut it short): tick on the left, the text wrapping beside it. */}
-        <div ref={agreeRef}>
-          {/* The whole card is the tap target (29 Dec, the user): the label fills it (padding on the label, not the card),
-              so a tap anywhere on it ticks the box. Not an L3 clickable Card: that is a button and can't hold a checkbox. */}
-          <Card key={asked} padding="none" className={asked ? acct.shake : undefined}>
-            <label className={acct.checkRow}>
-              <Inset padding="12">
-                <Stack direction="horizontal" gap="12" align="center">
-                  <Tooltip tone="discover" placement="top" open={askShown && !agree} onOpenChange={(v) => { if (!v) setAskShown(false) }} content={t('bk.review.consent')}>
-                    <Checkbox checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-                  </Tooltip>
-                  <span className={acct.body}>{t('bk.review.agree')}</span>
-                </Stack>
-              </Inset>
-            </label>
-          </Card>
-        </div>
       </Section>
     </KycPage>
   )
@@ -4439,7 +6505,7 @@ export function AutoBar({ ms }: { ms: number }) {
  * One choice and what it opens, in one card (29 Dec, the user): the choice row on top, and when it's picked its fields
  * inside the same card, 16 in from its edge. `bare`: no choice row (only one way left), just the card around the fields.
  */
-export function OptionCard({ label, control, bare, children }: { label: ReactNode; control: ReactNode; bare?: boolean; children?: ReactNode }) {
+export function OptionCard({ label, icon, control, bare, children }: { label: ReactNode; /** A 40 tile before the label (UPI logo, bank icon). */ icon?: ReactNode; control: ReactNode; bare?: boolean; children?: ReactNode }) {
   const open = Children.toArray(children).some(Boolean)
   // Opening and closing slide (29 Dec, the user: "currently they're instant"), shared Reveal.
   if (bare) return open ? <Card>{children}</Card> : null
@@ -4448,7 +6514,11 @@ export function OptionCard({ label, control, bare, children }: { label: ReactNod
     // data-focus-anchor: a tap on one of its fields scrolls the whole card to the top (shared FieldKeyboard).
     <div data-focus-anchor="">
       <Card padding="none" className={`${styles.optionCard}${open ? ` ${styles.optionPicked}` : ''}`}>
-        <ListCell as="label" multiline label={<span className={styles.wrapLabel}>{label}</span>} trailing={control} />
+        {/* The mark sits in the label: L3 ListCell's iconLeft is a 24 square slot, too narrow for the UPI logo (30 Dec, the
+            user: "some visual element" before each option). L3 gap: no 40 leading tile in ListCell. */}
+        <ListCell as="label" multiline className={styles.optionRow} label={icon
+          ? <Stack direction="horizontal" gap="12" align="center"><span className={styles.optionIcon} aria-hidden="true">{icon}</span><span className={styles.wrapLabel}>{label}</span></Stack>
+          : <span className={styles.wrapLabel}>{label}</span>} trailing={control} />
         <Reveal show={open}><div className={styles.optionBody}>{children}</div></Reveal>
       </Card>
     </div>
@@ -4587,6 +6657,7 @@ import styles from './Identity.module.css'
 import { sample } from '../../data.identity'
 import { DdpiSheet, EnableFnoSheet, RiskSheet } from '../../sheets/identity/DeclarationSheets'
 import { Declarations, pastActionsValid, useDecl, type DeclState } from './Declarations'
+import { useLater } from './hooks'
 
 type Props = {
   /** The personal card shows every row (otherwise 4 rows and a chevron). */
@@ -4611,6 +6682,8 @@ type Props = {
   onNoNominee?: () => void
   /** Everything confirmed: submit and move on. */
   onSubmit?: () => void
+  /** Prototype: the processing state moves on by itself. */
+  autoNext?: () => void
 }
 
 /**
@@ -4619,7 +6692,8 @@ type Props = {
  * experience, source of wealth, address and "Edit details"), Declarations, Nominee details (Add, or the nominee). Confirm
  * checks F&O → no nominee → risk disclosure before it submits.
  */
-export function ConfirmDetails({ expanded: openAtStart = false, declOpen, nominee, mcx = false, processing, toast, sheet, onBack, onHelp, onEditDetails, onAddNominee, onViewNominee, onFnoOff, onNoNominee, onSubmit }: Props) {
+export function ConfirmDetails({ expanded: openAtStart = false, declOpen, nominee, mcx = false, processing, toast, sheet, onBack, onHelp, onEditDetails, onAddNominee, onViewNominee, onFnoOff, onNoNominee, onSubmit, autoNext }: Props) {
+  useLater(autoNext, 1600)
   const [open, setOpen] = useState(openAtStart)
   const [s, set] = useDecl(declOpen ? { ddpiOpen: true, noPast: false, pastText: 'Show cause notice' } : {})
   const ticked = s.cash || s.fno || (mcx && s.mcx)
@@ -5316,7 +7390,12 @@ export function Email({ mode = 'choose', email: initialEmail = '', otpSent, otp:
   const verify = () => {
     if (!interactive || busy) return
     setBusy(true)
-    window.setTimeout(() => (otp === WRONG_OTP ? onWrong : onVerified)?.(), 900)
+    window.setTimeout(() => {
+      // A wrong code leaves the button usable again (the page may stay: only its state changes).
+      if (otp !== WRONG_OTP) return onVerified?.()
+      setBusy(false)
+      onWrong?.()
+    }, 900)
   }
   const resendLabel = left > 0 ? t('id.email.resendIn', { n: left }) : t('id.email.resend')
 
@@ -5413,16 +7492,18 @@ import type { ReactNode } from 'react'
  * KYC · one journey (29 Dec, the user: a page of its own "feels like we jumped the user out of the flow"): the PAN page
  * stays — same top bar and step bar — and only its body turns into the fetch (no illustration), then step 1 goes on.
  */
-export function Fetching({ at = 0.45, onDone, onBack, sheet }: {
+export function Fetching({ at = 0.45, onDone, onBack, sheet, toast }: {
   /** Where the bar is (0–1); the board freezes here, the prototype runs from 0. */ at?: number
   onDone?: () => void
   /** In the journey: the PAN page's back (the exit sheet) and its sheet. */ onBack?: () => void
   sheet?: ReactNode
+  /** The fetch failed: the toast over the page, and the bar holds at `at`. */ toast?: ReactNode
 }) {
   const { interactive } = usePreview()
-  const [value, setValue] = useState(interactive ? 0 : at)
+  const running = interactive && !toast
+  const [value, setValue] = useState(running ? 0 : at)
   useEffect(() => {
-    if (!interactive) return
+    if (!running) return
     const start = Date.now()
     const id = window.setInterval(() => {
       const v = Math.min(1, (Date.now() - start) / FETCH_TOTAL_MS)
@@ -5431,7 +7512,7 @@ export function Fetching({ at = 0.45, onDone, onBack, sheet }: {
     }, 100)
     return () => window.clearInterval(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [interactive])
+  }, [running])
 
   const doneCount = value >= 1 ? 3 : value >= 0.66 ? 2 : value >= 0.33 ? 1 : 0
   const steps: StepItem[] = fetchSteps.map((s, i) => ({
@@ -5441,7 +7522,7 @@ export function Fetching({ at = 0.45, onDone, onBack, sheet }: {
   const stage = useStage()
   if (stage) {
     return (
-      <KycPage title={t('stage.basic')} onBack={onBack} sheet={sheet}>
+      <KycPage title={t('stage.basic')} onBack={onBack} sheet={sheet} toast={toast}>
         <Intro title={<>{t('id.fetch.title')} <strong>{t('id.fetch.source')}</strong></>} />
         <Section paddingBlock="24" paddingInline="16" gap="24">
           <ProgressBar value={Math.round(value * 100)} label={t('id.fetch.progress')} />
@@ -5451,7 +7532,7 @@ export function Fetching({ at = 0.45, onDone, onBack, sheet }: {
     )
   }
   return (
-    <Screen>
+    <Screen toast={toast}>
       <Section paddingBlock="24" paddingInline="16" gap="24">
         <Intro art={<Spot icon={msSearch} tone="discover" />} title={<>{t('id.fetch.title')} <strong>{t('id.fetch.source')}</strong></>} />
         <ProgressBar value={Math.round(value * 100)} label={t('id.fetch.progress')} />
@@ -5467,28 +7548,36 @@ export function Fetching({ at = 0.45, onDone, onBack, sheet }: {
 ```tsx
 import type { ReactNode } from 'react'
 import { Icon } from '@l3/components/Icon'
-import { ListCell } from '@l3/components/ListCell'
+import { TextField } from '@l3/components/TextField'
 import { Stack } from '@l3/components/Stack'
 import { Tabs } from '@l3/components/Tabs'
 import { msKeyboardArrowDown } from '@l3/icons/material'
 import styles from './Identity.module.css'
 
-/** A dropdown field: a small label, then a tappable card with the value (or the placeholder) and a chevron. Opens a pick sheet. */
+/** A dropdown field: L3 TextField with its floating label (30 Dec, the user: the same field as everywhere else, not a
+ *  label over a card), read-only with a chevron; the whole box opens the pick sheet. */
 export function PickField({ label, value, placeholder, onClick }: { label: ReactNode; value?: string; placeholder: string; onClick?: () => void }) {
   return (
-    <Stack gap="08">
-      <p className={styles.label}>{label}</p>
-      <ListCell variant="card" as="button" label={value || placeholder} iconRight={<Icon icon={msKeyboardArrowDown} />} onClick={onClick} />
-    </Stack>
+    <div className={styles.pickWrap} onClick={onClick}>
+      <TextField
+        label={String(label)}
+        placeholder={placeholder}
+        value={value ?? ''}
+        readOnly
+        iconRight={<Icon icon={msKeyboardArrowDown} />}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick?.() } }}
+      />
+    </div>
   )
 }
 
-/** A group of pills (pick one) under a small label. */
+/** A group of pills (pick one) under a small label. Full width (30 Dec, the user): equal pills across the row when they
+ *  fit (Married / Single); a long set hugs its labels and scrolls sideways (L3 Tabs width="auto"). */
 export function PillField({ label, options, value, onChange }: { label: ReactNode; options: string[]; value: string; onChange: (v: string) => void }) {
   return (
     <Stack gap="08">
       <p className={styles.label}>{label}</p>
-      <Tabs appearance="pill" aria-label={String(label)} value={value} onChange={onChange} items={options.map((o) => ({ value: o, label: o }))} />
+      <Tabs appearance="pill" width="auto" aria-label={String(label)} value={value} onChange={onChange} items={options.map((o) => ({ value: o, label: o }))} />
     </Stack>
   )
 }
@@ -5501,6 +7590,7 @@ import { useState, type ReactElement, type ReactNode } from 'react'
 import type { Go } from '../../../types'
 import { ExitSheet } from '../../sheets/Common'
 import { IDS } from '../../ids'
+import { asExit } from '../../journey/Exit'
 
 /**
  * Back on a KYC page (live KycWrapperPage: PopScope + KycBackConfirmationBottomsheet) opens the "Are you sure?" sheet over
@@ -5509,7 +7599,8 @@ import { IDS } from '../../ids'
 export function Guard({ go, open = false, children }: { go: Go; /** Board state: the sheet already open. */ open?: boolean; children: (p: { onBack: () => void; sheet?: ReactNode }) => ReactElement }) {
   const [shown, setShown] = useState(open)
   return children({
-    onBack: () => setShown(true),
+    // Marked as the exit, so the journey header's ✕ opens this same sheet and no body back is shown (30 Dec).
+    onBack: asExit(() => setShown(true)),
     sheet: shown ? <ExitSheet onStay={() => setShown(false)} onLater={() => go(IDS.home)} /> : undefined,
   })
 }
@@ -5586,6 +7677,49 @@ Guard.previewUnwrap = (props: { go: Go; children: (p: { onBack: () => void; shee
 /* Confirm details: the rows View all opens, one list gap (12) under the first four (shared Reveal slides them). */
 .moreRows {
   padding-top: var(--l3-spacing-12);
+}
+
+/* Locked fields on Personal details (father's name, address; 30 Dec): the field stays disabled, only its edit button
+   takes a tap (L3 TextField's icon slot ignores taps; this lets the button in it through). */
+.locked :where(span:has(> button)) {
+  pointer-events: auto;
+}
+
+.locked button {
+  color: var(--l3-content-primary);
+}
+
+/* The address box: as tall as the address (no 3-row minimum, no resize grip), room on the right for the edit button. */
+.lockedArea {
+  position: relative;
+}
+
+.locked.locked.locked textarea {
+  min-height: 0;
+  resize: none;
+  field-sizing: content;
+  padding-right: calc(var(--l3-spacing-16) + var(--l3-spacing-16) + var(--l3-spacing-12));
+}
+
+.locked textarea + span {
+  display: none;
+}
+
+/* Centred on the box (it starts under the label: 16 label + 8 gap = 24) and 16 in from its right edge, as the father's
+   name icon (30 Dec, the user). */
+.lockedAreaEdit {
+  position: absolute;
+  top: var(--l3-spacing-24);
+  bottom: 0;
+  right: var(--l3-spacing-16);
+  display: flex;
+  align-items: center;
+}
+
+/* A read-only field that opens a pick sheet: the whole box takes the tap (PickField, 30 Dec). */
+.pickWrap,
+.pickWrap * {
+  cursor: pointer;
 }
 ```
 
@@ -5766,7 +7900,7 @@ export const panDetailsToast = (s: PanDetailsStatus) =>
  * NAME_MISMATCH, a different date → DOB_MISMATCH, both → NAME_DOB_MISMATCH, a name under 4 letters → INVALID_DETAILS;
  * SOMETHING_WENT_WRONG is a server error. A match goes on to Fetching details.
  */
-export function PanDetails({ status, name = user.name, onBack, onDone }: { /** Board state: the toast already showing. */ status?: PanDetailsStatus; name?: string; onBack?: () => void; onDone?: () => void }) {
+export function PanDetails({ status, name = user.name, dob = '14-08-1996', sheet, onBack, onDone }: { /** Board state: the toast already showing. */ status?: PanDetailsStatus; name?: string; dob?: string; /** In the journey: the exit sheet. */ sheet?: ReactNode; onBack?: () => void; onDone?: () => void }) {
   const [shown, setShown] = useState<PanDetailsStatus | undefined>(status)
   const check = ({ name, dob }: { name: string; dob: string }) => {
     const nameOk = name.trim().toLowerCase() === user.name.toLowerCase()
@@ -5778,7 +7912,7 @@ export function PanDetails({ status, name = user.name, onBack, onDone }: { /** B
     setShown(undefined)
     onDone?.()
   }
-  return <Nsdl kind="panDetails" pan={user.pan} name={name} dob="14-08-1996" toast={shown ? <Toast kind="error" text={panDetailsToast(shown)} /> : undefined} onBack={onBack} onSubmit={check} />
+  return <Nsdl kind="panDetails" pan={user.pan} name={name} dob={dob} sheet={sheet} toast={shown ? <Toast kind="error" text={panDetailsToast(shown)} /> : undefined} onBack={onBack} onSubmit={check} />
 }
 ```
 
@@ -5811,6 +7945,8 @@ type OnboardingProps = {
   onBack?: () => void
   onGoogle?: () => void
   onSkip?: () => void
+  /** Prototype: a loading state or toast moves on by itself. */
+  autoNext?: () => void
 }
 
 /**
@@ -5818,7 +7954,8 @@ type OnboardingProps = {
  * email scrapper). "Continue with Google" saves the verified email; the top-right 5 s countdown turns into Skip (→ Home),
  * a Ghost Small button (the user, 29 Dec).
  */
-export function OnboardingEmail({ skipShown, loading, toast, onBack, onGoogle, onSkip }: OnboardingProps) {
+export function OnboardingEmail({ skipShown, loading, toast, onBack, onGoogle, onSkip, autoNext }: OnboardingProps) {
+  useLater(autoNext, 1600)
   const [left] = useCountdown(SKIP_AFTER_S, !skipShown)
   const showSkip = skipShown || left <= 0
   return (
@@ -5958,11 +8095,13 @@ export function Pan({ initial, fetched, loading, toast, sheet, onBack, onHelp, o
 
 ```tsx
 import { useState, type ReactNode } from 'react'
-import { Aerobar } from '@l3/components/Aerobar'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { msEdit } from '@l3/icons/material'
 import { Section } from '@l3/components/Section'
-import { Stack } from '@l3/components/Stack'
 import { TextField } from '@l3/components/TextField'
 import { user } from '../../../../shared/data/user'
+import { Intro } from '../../../../shared/ui/Intro'
 import { KycPage } from '../../components/KycPage'
 import { t } from '../../copy'
 import { sample, type PickerKind } from '../../data.identity'
@@ -5984,13 +8123,15 @@ type Props = {
 /**
  * account-27 / 28 · Personal details edit (live KycPersonalDetailsEditPage, opened from Confirm details "Edit details"):
  * marital status pills, father's name (read-only), occupation, gross annual income, trading experience, source of
- * wealth (pick sheets), address (read-only). Father's name and address change only through "Modify details" (Aadhaar
- * on DigiLocker, up to 14 days). Confirm saves here and goes back to Confirm details — no API call.
+ * wealth (pick sheets), address. Father's name and address are locked: each has an edit button that opens the Modify
+ * details sheet (Aadhaar on DigiLocker, up to 14 days) — 30 Dec, the user: no Modify details button or info bar any more. Confirm saves here and goes back to Confirm details — no API call.
  */
 export function PersonalEdit({ picker: pickerAtStart, toast, sheet, onBack, onHelp, onModify, onConfirm }: Props) {
   const [marital, setMarital] = useState(user.maritalStatus)
   const [vals, setVals] = useState<Record<PickerKind, string>>({ occupation: user.occupation, income: sample.income, experience: sample.experience, wealth: sample.wealth })
   const [picker, setPicker] = useState<PickerKind | undefined>(pickerAtStart)
+  // The only live part of a locked field: its edit button, which opens the Modify details sheet.
+  const edit = (label: string) => <Button variant="ghost" size="sm" iconLeft={<Icon icon={msEdit} size={20} />} aria-label={label} onClick={onModify} />
   const field = (k: PickerKind, label: string, placeholder: string) => <PickField label={label} value={vals[k]} placeholder={placeholder} onClick={() => setPicker(k)} />
   return (
     <KycPage
@@ -5999,17 +8140,24 @@ export function PersonalEdit({ picker: pickerAtStart, toast, sheet, onBack, onHe
       onHelp={onHelp}
       toast={toast}
       sheet={picker ? <PickerSheet kind={picker} value={vals[picker]} onPick={(v) => { setVals((o) => ({ ...o, [picker]: v })); setPicker(undefined) }} onClose={() => setPicker(undefined)} /> : sheet}
-      below={<Aerobar placement="inline" type="discover" heading={t('id.edit.info')} />}
-      ctas={[{ label: t('id.edit.confirm'), onClick: onConfirm }, { label: t('id.edit.modify'), variant: 'secondary', onClick: onModify }]}
+      ctas={[{ label: t('id.edit.confirm'), onClick: onConfirm }]}
     >
-      <Section paddingBlock="16" paddingInline="16" gap="24">
+      {/* Its own heading in the body (30 Dec, the user: in the journey the top bar says "Step 1 of 3", so every page needs
+          one; the back to Confirm details sits above it). */}
+      <Intro title={t('id.header.personal')} />
+      <Section paddingBlock="24" paddingInline="16" gap="24">
         <PillField label={t('id.edit.marital')} options={[t('id.edit.married'), t('id.edit.single')]} value={marital === 'Married' ? t('id.edit.married') : t('id.edit.single')} onChange={(v) => setMarital(v === t('id.edit.married') ? 'Married' : 'Single')} />
-        <TextField label={t('id.edit.father')} value={user.fatherName} disabled />
+        <TextField className={styles.locked} label={t('id.edit.father')} value={user.fatherName} disabled iconRight={edit(t('id.edit.fatherEdit'))} />
         {field('occupation', t('id.edit.occupation'), t('id.edit.occupationSelect'))}
         {field('income', t('id.edit.income'), t('id.edit.incomeSelect'))}
         {field('experience', t('id.edit.experience'), t('id.edit.experienceSelect'))}
         {field('wealth', t('id.edit.wealth'), t('id.pick.wealth'))}
-        <Stack gap="08"><p className={styles.label}>{t('id.edit.address')}</p><p className={styles.value}>{sample.address}</p></Stack>
+        {/* The address in a box like the other fields (L3's multi-line field: it wraps; its label sits above, multi-line
+            fields can't float it), locked, with its edit button in the corner. */}
+        <div className={styles.lockedArea}>
+          <TextField multiline rows={2} className={styles.locked} label={t('id.edit.address')} value={sample.address} disabled readOnly />
+          <span className={styles.lockedAreaEdit}>{edit(t('id.edit.addressEdit'))}</span>
+        </div>
       </Section>
     </KycPage>
   )
@@ -6033,6 +8181,7 @@ import { Intro } from '../../../../shared/ui/Intro'
 import { Screen } from '../../../../shared/ui/Screen'
 import { KycPage } from '../../components/KycPage'
 import { StatusPage } from '../../components/StatusPage'
+import { Toast } from '../../components/Toast'
 import { t } from '../../copy'
 import acct from '../../components/Account.module.css'
 import styles from './Identity.module.css'
@@ -6054,13 +8203,13 @@ export function Rewards({ kind, next, onContinue }: { kind: 'amc' | 'zero'; next
 }
 
 /** account-42 · Digio cancelled (-1000): the live app drops the user on Home silently; this state tells them and offers a way back. */
-export function DigioCancelled({ onRetry, onLater }: { onRetry?: () => void; onLater?: () => void }) {
-  return <StatusPage icon={msCancel} tone="warning" title={t('id.digio.cancelledTitle')} description={t('id.digio.cancelledDescription')} ctas={[{ label: t('common.tryAgain'), onClick: onRetry }, { label: t('common.doItLater'), variant: 'secondary', onClick: onLater }]} />
+export function DigioCancelled({ onRetry, onLater, onBack }: { onRetry?: () => void; onLater?: () => void; onBack?: () => void }) {
+  return <StatusPage onBack={onBack} icon={msCancel} tone="warning" title={t('id.digio.cancelledTitle')} description={t('id.digio.cancelledDescription')} ctas={[{ label: t('common.tryAgain'), onClick: onRetry }, { label: t('common.doItLater'), variant: 'secondary', onClick: onLater }]} />
 }
 
 /** account-43 · Digio failed (1002 failed, 1003 / 10017 web view, 1004 SDK crash, 1009 camera): same, with Contact support. */
-export function DigioFailed({ onRetry }: { onRetry?: () => void }) {
-  return <StatusPage icon={msSyncProblem} tone="error" title={t('id.digio.failedTitle')} description={t('id.digio.failedDescription')} ctas={[{ label: t('common.tryAgain'), onClick: onRetry }, { label: t('common.contactSupport'), variant: 'secondary', onClick: () => emailSupport(SUPPORT_SUBJECT) }]} />
+export function DigioFailed({ onRetry, onBack, permission }: { onRetry?: () => void; onBack?: () => void; /** 1008: camera, microphone or location refused. */ permission?: boolean }) {
+  return <StatusPage onBack={onBack} icon={msSyncProblem} tone="error" title={t(permission ? 'jx.sign.permission.title' : 'id.digio.failedTitle')} description={t(permission ? 'id.digio.permission' : 'id.digio.failedDescription')} ctas={[{ label: t('common.tryAgain'), onClick: onRetry }, { label: t('common.contactSupport'), variant: 'secondary', onClick: () => emailSupport(SUPPORT_SUBJECT) }]} />
 }
 
 /** account-46 · Express KYC processing (live KycExpressProcessingPage, task express_processing_kyc): no timer, no polling; Okay → Home, resume from the Home card. */
@@ -6094,9 +8243,9 @@ export function ExpressFailed({ reason, retries, onRetry, onClose }: { reason: '
 }
 
 /** account-49 · PAN–Aadhaar not linked (live PanAadharNotLinkPage): a dead end until the user links them on the government site. */
-export function PanAadhaarNotLinked({ onOkay, onBack }: { onOkay?: () => void; onBack?: () => void }) {
+export function PanAadhaarNotLinked({ onOkay, onBack, sheet }: { onOkay?: () => void; onBack?: () => void; sheet?: ReactNode }) {
   return (
-    <StatusPage icon={msLink} tone="warning" barTitle={t('id.header.aadhaarLinking')} onBack={onBack} title={t('id.panAadhaar.title')} description={t('id.panAadhaar.description')} ctas={[{ label: t('common.okay'), onClick: onOkay }]}>
+    <StatusPage sheet={sheet} icon={msLink} tone="warning" barTitle={t('id.header.aadhaarLinking')} onBack={onBack} title={t('id.panAadhaar.title')} description={t('id.panAadhaar.description')} ctas={[{ label: t('common.okay'), onClick: onOkay }]}>
       <Card variant="filled">
         <Stack gap="08" align="start">
           <p className={acct.body}>{t('id.panAadhaar.steps')}</p>
@@ -6128,9 +8277,9 @@ export function ProcessingKyc({ stage, next }: { stage: 'spinner' | 'congrats'; 
 }
 
 /** account-50 · Wait screen (live KycWaitScreenPage, task aa_wait_screen): "Checking your details", a "Did you know?" card; waits aaWaitTime seconds, then submits. */
-export function WaitScreen({ next }: { next?: string }) {
+export function WaitScreen({ next, failed, onRetry }: { next?: string; /** The submit after the wait failed: a toast, and Try again (the live app leaves the user on the spinner). */ failed?: boolean; onRetry?: () => void }) {
   return (
-    <StatusPage icon={msSearch} tone="discover" title={t('id.wait.title')} description={t('id.wait.description')} next={next} nextAfter={3200}>
+    <StatusPage icon={msSearch} tone="discover" title={t('id.wait.title')} description={t('id.wait.description')} next={failed ? undefined : next} nextAfter={3200} toast={failed ? <Toast kind="error" text={t('jx.sign.wait.failed')} /> : undefined} ctas={failed ? [{ label: t('common.tryAgain'), onClick: onRetry }] : undefined}>
       <Card variant="filled">
         <Stack gap="04"><p className={styles.label}>{t('id.wait.didYouKnow')}</p><p className={styles.fact}>{t('id.wait.fact')}</p></Stack>
       </Card>
@@ -6165,9 +8314,10 @@ export function OnHold({ onBack }: { onBack?: () => void }) {
 }
 
 /** account-52 / 53 · Error screen (live KycErrorScreenPage): generic (context_setting, something_went_wrong, no_kra_data_found …) or the server's own image / title / message (firebase_error_screen). Contact support emails support. */
-export function ErrorScreen({ server }: { server?: boolean }) {
+export function ErrorScreen({ server, onBack }: { server?: boolean; onBack?: () => void }) {
   return (
     <StatusPage
+      onBack={onBack}
       icon={msError}
       tone="error"
       title={t(server ? 'id.error.serverTitle' : 'id.error.title')}
@@ -6304,22 +8454,30 @@ export function ExitSheet({ onLater, onStay, onManualUpload, onSkipFno }: { onLa
  * The server's display_error over any KYC page (live KycDisplayErrorBottomsheet): badge, title, text or bullets, a
  * footer note; Chat with us (WhatsApp, 9–8 IST) or Contact support; Continue KYC when the server allows resuming.
  */
-export function DisplayErrorSheet({ onClose, onSupport, onResume }: { onClose?: () => void; onSupport?: () => void; onResume?: () => void }) {
+export function DisplayErrorSheet({ onClose, onSupport, onResume, content, afterHours }: {
+  onClose?: () => void
+  onSupport?: () => void
+  onResume?: () => void
+  /** The server's own words; left out, the PAN sample. */
+  content?: { badge: string; title: string; points: string[]; footer: string }
+  /** Outside 9 AM – 8 PM IST the button reads "Reach out to us". */
+  afterHours?: boolean
+}) {
+  const shown = content ?? { badge: t('displayError.badge'), title: t('displayError.title'), points: [t('displayError.point1'), t('displayError.point2')], footer: t('displayError.footer') }
   return (
     <InfoSheet
       icon={msError}
       tone="error"
-      title={t('displayError.title')}
+      title={shown.title}
       onClose={onClose}
-      ctas={[{ label: t('displayError.chat'), onClick: onSupport }, ...(onResume ? [{ label: t('displayError.continueKyc'), variant: 'secondary' as const, onClick: onResume }] : [])]}
+      ctas={[{ label: t(afterHours ? 'displayError.reach' : 'displayError.chat'), onClick: onSupport }, ...(onResume ? [{ label: t('displayError.continueKyc'), variant: 'secondary' as const, onClick: onResume }] : [])]}
     >
       <Stack gap="12" align="start">
-        <Tag variant="tertiary">{t('displayError.badge')}</Tag>
+        <Tag variant="tertiary">{shown.badge}</Tag>
         <ul className={styles.bullets}>
-          <li>{t('displayError.point1')}</li>
-          <li>{t('displayError.point2')}</li>
+          {shown.points.map((p) => <li key={p}>{p}</li>)}
         </ul>
-        <p className={styles.fine}>{t('displayError.footer')}</p>
+        <p className={styles.fine}>{shown.footer}</p>
       </Stack>
     </InfoSheet>
   )
@@ -6329,7 +8487,7 @@ export function DisplayErrorSheet({ onClose, onSupport, onResume }: { onClose?: 
 ### `src/flows/account/sheets/bank/BankSheets.tsx`
 
 ```tsx
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Radio } from '@l3/components/Checkbox'
 import { KeyValueList, KeyValueRow } from '@l3/components/KeyValueList'
 import { Loader } from '@l3/components/Loader'
@@ -6375,9 +8533,9 @@ export function BankConfirmationSheet({ countdown, onUse, onOther }: { countdown
 /**
  * account-69…72 · Verifying sheets (can't be dismissed). V1: "Verifying bank account" with the ₹1 deposit message, or the
  * "fetching bank details" copy for UPI. V2: verifying your payment; after 45 s "Taking longer than usual" with
- * Link bank account manually.
+ * Link bank account manually. `notice`: a toast inside the sheet (one below it would be hidden under the scrim).
  */
-export function VerifyingSheet({ version = 'v1', upi, slow, next, onManual }: { version?: 'v1' | 'v2'; upi?: boolean; slow?: boolean; next?: string; onManual?: () => void }) {
+export function VerifyingSheet({ version = 'v1', upi, slow, next, onManual, notice }: { version?: 'v1' | 'v2'; upi?: boolean; slow?: boolean; next?: string; onManual?: () => void; notice?: ReactNode }) {
   if (slow) {
     return (
       <InfoSheet icon={msWarning} tone="warning" title={t('bk.verifying.slowTitle')} description={t('bk.verifying.slowMessage')} ctas={[{ label: t('bk.common.linkManually'), onClick: onManual }]} />
@@ -6386,7 +8544,9 @@ export function VerifyingSheet({ version = 'v1', upi, slow, next, onManual }: { 
   const description = version === 'v2' ? t('bk.verifying.v2') : upi ? t('bk.verifying.upi') : t('bk.verifying.v1')
   return (
     // One centred big header (29 Dec, the user): the loader in the icon's place, then the heading and the text. No body.
-    <InfoSheet art={<Loader size="lg" label={t('bk.verifying.title')} />} title={t('bk.verifying.title')} description={description} next={next} nextAfter={2600} />
+    <InfoSheet art={<Loader size="lg" label={t('bk.verifying.title')} />} title={t('bk.verifying.title')} description={description} next={next} nextAfter={2600}>
+      {notice}
+    </InfoSheet>
   )
 }
 
@@ -6412,9 +8572,9 @@ export function BankErrorSheet({ kind, retries = true, onEdit }: { kind: 'mismat
 
 /**
  * account-76 · Link bank via UPI sheet V2 (can't be dismissed): up to 3 installed UPI apps (first picked), Send ₹1 and link
- * account (brand: it moves money), Link bank account manually.
+ * account (brand: it moves money), Link bank account manually. `notice`: a toast above the apps (the UPI app didn't open).
  */
-export function LinkViaUpiSheet({ onSend, onManual }: { onSend?: () => void; onManual?: () => void }) {
+export function LinkViaUpiSheet({ onSend, onManual, notice }: { onSend?: () => void; onManual?: () => void; notice?: ReactNode }) {
   const [app, setApp] = useState<string>(upiApps[0].id)
   return (
     <InfoSheet
@@ -6427,6 +8587,7 @@ export function LinkViaUpiSheet({ onSend, onManual }: { onSend?: () => void; onM
         { label: t('bk.common.linkManually'), variant: 'secondary', onClick: onManual },
       ]}
     >
+      {notice}
       <Stack gap="12">
         {upiApps.map((a) => (
           <ChoiceRow
@@ -6506,6 +8667,7 @@ import { brokerEmail, brokers, carousels, type Broker, type SegmentCase } from '
 import { ChoiceRow, useCountdown } from '../../screens/bank/parts'
 import accountStyles from '../../components/Account.module.css'
 import bankStyles from '../../screens/bank/Bank.module.css'
+import cardRow from '../../../../shared/ui/CardRow.module.css'
 
 const initialDisc = (b: Broker) => <span className={bankStyles.initial}>{b.initial}</span>
 
@@ -6519,7 +8681,7 @@ export function BrokerFallbackSheet({ count = 1, onBroker, onUpload, onClose }: 
     <InfoSheet icon={msError} tone="warning" title={t('bk.fallback.title')} description={t('bk.fallback.description')} onClose={onClose}>
       <Card variant="filled">
         <Stack gap="12">
-          <ListCell label={t('bk.fallback.auto')} />
+          <ListCell className={cardRow.flush} label={t('bk.fallback.auto')} />
           {count === 1 ? (
             <ListCell variant="card" iconLeft={initialDisc(list[0])} label={list[0].name} iconRight={<Icon icon={msChevronRight} />} onClick={onBroker} />
           ) : (
@@ -6536,7 +8698,7 @@ export function BrokerFallbackSheet({ count = 1, onBroker, onUpload, onClose }: 
       </Card>
       <p className={accountStyles.or}>{t('common.or')}</p>
       <Card onClick={onUpload}>
-        <ListCell iconLeft={<Icon icon={msUploadFile} />} label={t('bk.fallback.upload')} description={t('bk.fallback.uploadDescription')} />
+        <ListCell className={cardRow.flush} iconLeft={<Icon icon={msUploadFile} />} label={t('bk.fallback.upload')} description={t('bk.fallback.uploadDescription')} />
       </Card>
     </InfoSheet>
   )
@@ -6555,7 +8717,7 @@ export function BrokerRedirectSheet({ broker = brokers[0], onOpen, onClose }: { 
     >
       <Stack gap="12">
         {(['one', 'two', 'three', 'four'] as const).map((p) => (
-          <ListCell key={p} size="sm" iconLeft={<Icon icon={msCheck} />} label={t(`bk.redirect.promise.${p}`)} multiline />
+          <ListCell className={cardRow.flush} key={p} size="sm" iconLeft={<Icon icon={msCheck} />} label={t(`bk.redirect.promise.${p}`)} multiline />
         ))}
         <Stack direction="horizontal" gap="04" align="center"><Icon icon={msOpenInNew} size={16} /><p className={accountStyles.fine}>{t('bk.redirect.leaves')}</p></Stack>
       </Stack>
@@ -6576,7 +8738,7 @@ export function BrokerReadySheet({ broker = brokers[0], consent = false, onDownl
       onClose={onClose}
       ctas={[{ label: t('bk.ready.cta'), disabled: !ticked, onClick: onDownload }]}
     >
-      <Card variant="filled"><ListCell iconLeft={<Icon icon={msFilePresent} />} label={t('bk.ready.file')} /></Card>
+      <Card variant="filled"><ListCell className={cardRow.flush} iconLeft={<Icon icon={msFilePresent} />} label={t('bk.ready.file')} /></Card>
       <ChoiceRow
         label={t('bk.ready.consent')}
         description={more ? (
@@ -6722,8 +8884,8 @@ export function DdpiSheet({ onContinue, onCancel }: { onContinue?: () => void; o
   return (
     <InfoSheet icon={msShield} tone="brand" title={t('bk.ddpi.title')} onClose={onCancel} ctas={[{ label: t('bk.ddpi.continue'), onClick: onContinue }, { label: t('bk.ddpi.cancel'), variant: 'tertiary', onClick: onCancel }]}>
       <Stack gap="12">
-        <ListCell size="sm" iconLeft={<Icon icon={msCheck} />} label={t('bk.ddpi.one')} />
-        <ListCell size="sm" iconLeft={<Icon icon={msCheck} />} label={t('bk.ddpi.two')} />
+        <ListCell className={cardRow.flush} size="sm" iconLeft={<Icon icon={msCheck} />} label={t('bk.ddpi.one')} />
+        <ListCell className={cardRow.flush} size="sm" iconLeft={<Icon icon={msCheck} />} label={t('bk.ddpi.two')} />
       </Stack>
     </InfoSheet>
   )
@@ -6762,6 +8924,7 @@ import { NOMINEE_MAX, TODAY, type Nominee } from '../../data.bank'
 import { Reveal } from '../../../../shared/ui/Reveal'
 import { Sheet } from '../../../../shared/ui/Sheet'
 import styles from '../../components/Account.module.css'
+import cardRow from '../../../../shared/ui/CardRow.module.css'
 
 /** account-94 · Nominee's date of birth: the L3 DatePicker in a sheet (no future dates). */
 export function DobSheet({ initial, onConfirm, onClose }: { initial?: Date; onConfirm?: (d: Date) => void; onClose?: () => void }) {
@@ -6783,7 +8946,7 @@ export function DobPartSheet({ heading, options, value, onPick, onClose }: { hea
     <Sheet labelledBy={id} onClose={onClose} header={<BottomSheetHeader headingId={id} heading={heading} />}>
       <div role="radiogroup" aria-labelledby={id}>
         {options.map((o) => (
-          <ListCell key={o.value} as="label" label={o.label} trailing={<Radio name={`${id}-pick`} checked={value === o.value} onChange={() => onPick(o.value)} />} />
+          <ListCell className={cardRow.inSheet} key={o.value} as="label" label={o.label} trailing={<Radio name={`${id}-pick`} checked={value === o.value} onChange={() => onPick(o.value)} />} />
         ))}
       </div>
     </Sheet>
@@ -6853,7 +9016,8 @@ type ShareProps = {
   /** Starting values (text, so a blank or over-100 entry can be shown). */
   values?: string[]
   onClose?: () => void
-  onContinue?: () => void
+  /** Gets the confirmed shares, in the nominees' order. */
+  onContinue?: (shares: number[]) => void
 }
 
 /**
@@ -6869,7 +9033,7 @@ export function ShareSheet({ nominees, values, onClose, onContinue }: ShareProps
   const totalError = total === 100 ? undefined : total > 100 ? t('bk.share.reduce', { by: total - 100 }) : t('bk.share.total', { total })
   const ok = total === 100 && nums.every((n, i) => !rowError(n, v[i]))
   return (
-    <InfoSheet title={t('bk.share.title')} onClose={onClose} ctas={[{ label: t('common.continue'), disabled: !ok, onClick: onContinue }]}>
+    <InfoSheet title={t('bk.share.title')} onClose={onClose} ctas={[{ label: t('common.continue'), disabled: !ok, onClick: () => onContinue?.(nums) }]}>
       <Stack gap="16">
         {nominees.map((n, i) => (
           <TextField
@@ -7114,6 +9278,7 @@ import { ListCell } from '@l3/components/ListCell'
 import { Sheet } from '../../../../shared/ui/Sheet'
 import { t } from '../../copy'
 import { pickerOptions, type PickerKind } from '../../data.identity'
+import cardRow from '../../../../shared/ui/CardRow.module.css'
 
 /**
  * Option picker for the dropdowns on Personal details and Additional details (live DropdownTile selection sheet):
@@ -7125,7 +9290,7 @@ export function PickerSheet({ kind, value, onPick, onClose }: { kind: PickerKind
     <Sheet labelledBy={id} onClose={onClose} header={<BottomSheetHeader headingId={id} heading={t(`id.pick.${kind}`)} />}>
       <div role="radiogroup" aria-labelledby={id}>
         {pickerOptions[kind].map((o) => (
-          <ListCell key={o} as="label" label={o} trailing={<Radio name={`${id}-pick`} checked={value === o} onChange={() => onPick(o)} />} />
+          <ListCell className={cardRow.inSheet} key={o} as="label" label={o} trailing={<Radio name={`${id}-pick`} checked={value === o} onChange={() => onPick(o)} />} />
         ))}
       </div>
     </Sheet>
@@ -8557,14 +10722,16 @@ const TAB_FACE_IN = 22
 let autoFoldedFor: string | null = null
 // gone (30 Dec, the user): dragged down to close, he goes completely — no tab, no auto return, no stuck tip — until the
 // page's Help sheet → Get video help (showGuidePlus) brings him back.
-let state = { place: 'out' as Place, paused: false, muted: false, open: false, lang: null as Lang | null, gone: false }
+let state = { place: 'out' as Place, paused: false, muted: false, open: false, lang: null as Lang | null, gone: false, summons: 0 }
 const subs = new Set<() => void>()
 const set = (next: Partial<typeof state>) => { state = { ...state, ...next }; subs.forEach((f) => f()) }
 const useGuideState = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => state)
 /** "Restart from login" (18 Dec): back to the start — out, playing, sound on. Called while the overlay renders, before
  *  this reads the state, so it only swaps the value (no one to tell yet). */
 /** Brings him out as the floating video, playing (Get video help from a page's own How can we help? sheet). */
-export function showGuidePlus() { holdVoice(false); set({ place: 'out', paused: false, open: false, gone: false }) }
+export function showGuidePlus() { holdVoice(false); set({ place: 'out', paused: false, open: false, gone: false, summons: state.summons + 1 }) }
+/** Counts Get video help taps, so a page where he isn't shown (no line of his) can bring him out when asked (30 Dec). */
+export const useGuideSummons = () => useGuideState().summons
 
 /**
  * How can we help? (Figma 4529:12874) — the L3 sheet as drawn: L3 header, rows of L3 list cells (12 above and below, a
@@ -8608,7 +10775,7 @@ export function HelpSheet({ open, onClose, container, onVideoHelp, onMore }: {
  *  covers a button): kept across pages. y in page px from the top; null = its own spot (the header's middle). */
 let tabSpot: { y: number | null; side: 'right' | 'left' } = { y: null, side: 'right' }
 
-export function resetGuidePlus() { autoFoldedFor = null; state = { place: 'out', paused: false, muted: false, open: false, lang: null, gone: false } }
+export function resetGuidePlus() { autoFoldedFor = null; state = { place: 'out', paused: false, muted: false, open: false, lang: null, gone: false, summons: state.summons } }
 
 type Props = {
   style: PlusStyle
@@ -9022,14 +11189,34 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     const page = el?.offsetParent as HTMLElement | null
     if (!d || !el || !page) return
     if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return
+    if (!d.moved) setTabDragging(true)
     d.moved = true
+    const ring = tabRing.current?.getBoundingClientRect()
+    if (ring) setTabNear(Math.hypot(e.clientX - (ring.left + ring.width / 2), e.clientY - (ring.top + ring.height / 2)) < ring.width * 1.5)
     const pr = page.getBoundingClientRect()
     const k = pr.width / (page.offsetWidth || 1) || 1
     const y = Math.min(page.offsetHeight - el.offsetHeight - 8, Math.max(8, d.top + (e.clientY - d.y) / k))
     tabSpot = { y, side: e.clientX < pr.left + pr.width / 2 ? 'left' : 'right' }
     setTab(tabSpot)
   }
-  const onTabUp = () => { tabDragged.current = Boolean(tabDrag.current?.moved); tabDrag.current = null }
+  // Drag to close works on the tab too (30 Dec, the user: "I have to open it, then drag it to dismiss it"): while it's
+  // dragged the same shade and ring as the open video show; let go near the ring and he's gone (Get video help brings him back).
+  const [tabDragging, setTabDragging] = useState(false)
+  const [tabNear, setTabNear] = useState(false)
+  const tabRing = useRef<HTMLSpanElement>(null)
+  const onTabUp = () => {
+    const moved = Boolean(tabDrag.current?.moved)
+    tabDragged.current = moved
+    tabDrag.current = null
+    setTabDragging(false)
+    if (moved && tabNear && dragClose) {
+      setTabNear(false)
+      autoFoldedFor = null; endHint(); pauseVoice(); holdVoice(true)
+      set({ place: 'closed', paused: true, open: false, gone: true })
+      return
+    }
+    setTabNear(false)
+  }
   const [helpOpen, setHelpOpen] = useState(false)
   // Version 4: how tall the page's button dock (or bottom navbar, or open sheet) is, so the strip sits right on it.
   // On a sheet (28 Dec, the user) the sheet's top corners go square while the strip is out, so the two read as one.
@@ -9162,6 +11349,11 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
               {style === 'v2Box' && <span className={styles.headTabLabel}>{t('v2.plus.help')}</span>}
             </button>
           </span>
+        )}
+        {dragClose && tabDragging && (
+          <div className={styles.dragShade} data-os-nav="inverted" aria-hidden>
+            <span ref={tabRing} className={styles.dragRing} data-near={tabNear || undefined}><Icon icon={msClose} size={20} /></span>
+          </div>
         )}
         {mainSheet}
       </>
@@ -16005,6 +18197,243 @@ function groupDigits(value: string, currency: '₹' | '$') {
 }
 ```
 
+### `src/shared/ui/CardRow.module.css`
+
+```css
+/*
+ * Padding has one owner (30 Dec, the user: "padding in the child and in the parent, so it's double"). A plain L3
+ * ListCell brings its own 8 / 16 padding; inside something that is already padded, the two add up.
+ *
+ * - `flush`: the row drops all of its padding. For a row inside a padded Card (filled / static / clickable: the Card
+ *   brings the 12), or rows spaced by a Stack gap inside a padded sheet or section.
+ * - `inSheet`: the row drops only its 16 sides and keeps its 8 above / below. For a list of rows straight in a bottom
+ *   sheet's content (pickers: the sheet brings the 16 sides, the 8s space the rows).
+ *
+ * L3 gap: ListCell has no inset-off prop for a row inside a padded container; until it does, every such row takes one
+ * of these classes. `npm run check:flows` fails on a plain row in a padded Card without one. Doubled selector: it must
+ * beat ListCell's `.cell[data-variant='plain'][data-size=…]`.
+ */
+.flush.flush[data-variant='plain'] {
+  padding: 0;
+}
+
+.inSheet.inSheet[data-variant='plain'] {
+  padding-inline: 0;
+}
+```
+
+### `src/shared/ui/DateWheelSheet.module.css`
+
+```css
+/* The wheels own the sheet's body, edge to edge (30 Dec, the user: the padding round them dragged the sheet instead of
+   turning a wheel), so the sheet's content padding is off here; the band keeps the 16 page inset. */
+.sheet [data-sheet-content] {
+  padding: 0;
+}
+
+/* Three wheels side by side, six rows tall (6 × --l3-size-40, the old 5 rows plus the content padding), the middle row
+   under a rounded band. */
+.wheels {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 2fr 1.4fr;
+  height: calc(6 * var(--l3-size-40));
+  /* Rows fade out towards the top and bottom edges. */
+  mask-image: linear-gradient(transparent, currentColor 30%, currentColor 70%, transparent);
+}
+
+.band {
+  position: absolute;
+  inset: calc(2.5 * var(--l3-size-40)) var(--l3-spacing-16) auto;
+  height: var(--l3-size-40);
+  border-radius: var(--l3-radius-12);
+  background: var(--l3-surface-secondary);
+}
+
+.wheel {
+  position: relative;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  /* Room above the first and below the last row, so each can reach the band. */
+  padding-block: calc(2.5 * var(--l3-size-40));
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.wheel::-webkit-scrollbar {
+  display: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--l3-size-40);
+  scroll-snap-align: center;
+  font: var(--l3-text-description-16);
+  color: var(--l3-content-secondary);
+  cursor: pointer;
+}
+
+.row[aria-selected='true'] {
+  font: var(--l3-text-label-18);
+  color: var(--l3-content-primary);
+}
+```
+
+### `src/shared/ui/DateWheelSheet.tsx`
+
+```tsx
+import { useEffect, useId, useRef, useState } from 'react'
+import { BottomSheetHeader } from '@l3/components/BottomSheet'
+import { Button } from '@l3/components/Button'
+import { ButtonGroup } from '@l3/components/ButtonGroup'
+import { Sheet } from './Sheet'
+import styles from './DateWheelSheet.module.css'
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+/** One row of a wheel, in px — matches --l3-size-40 in the CSS (the scroll maths needs the number). */
+const ROW = 40
+
+/** One column: rows that snap to the centre band; the centred row is the pick. */
+function Wheel({ label, values, index, onIndex }: { label: string; values: string[]; index: number; onIndex: (i: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  // Start on the current pick; later, keep it in range when the list shortens (31 → 30 days).
+  useEffect(() => { if (ref.current) ref.current.scrollTop = index * ROW }, [values.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  // The wheel takes its own drags (30 Dec, the user: dragging a wheel moved the sheet instead). Its presses never reach
+  // the sheet's drag-to-close; a mouse drag scrolls it (a finger scrolls it natively) and lets go onto the nearest row,
+  // carried a few rows further by a quick flick.
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    let drag: { id: number; y: number; top: number; lastY: number; lastT: number; v: number; moved: boolean } | null = null
+    const snapTo = (top: number) => {
+      const i = Math.min(el.scrollHeight / ROW, Math.max(0, Math.round(top / ROW)))
+      el.scrollTo({ top: i * ROW, behavior: 'smooth' })
+      window.setTimeout(() => { el.style.scrollSnapType = '' }, 300)
+    }
+    const down = (e: PointerEvent) => {
+      e.stopPropagation()
+      if (e.pointerType !== 'mouse' || e.button !== 0) return
+      drag = { id: e.pointerId, y: e.clientY, top: el.scrollTop, lastY: e.clientY, lastT: e.timeStamp, v: 0, moved: false }
+    }
+    const move = (e: PointerEvent) => {
+      if (!drag || drag.id !== e.pointerId) return
+      const dy = e.clientY - drag.y
+      if (!drag.moved && Math.abs(dy) < 4) return
+      if (!drag.moved) { drag.moved = true; el.setPointerCapture(e.pointerId); el.style.scrollSnapType = 'none' }
+      drag.v = (e.clientY - drag.lastY) / Math.max(1, e.timeStamp - drag.lastT)
+      drag.lastY = e.clientY
+      drag.lastT = e.timeStamp
+      el.scrollTop = drag.top - dy
+    }
+    const up = (e: PointerEvent) => {
+      if (!drag || drag.id !== e.pointerId) return
+      const { moved, lastT } = drag
+      // A flick carries on; a drag that paused before letting go stops where it is.
+      const v = e.timeStamp - lastT > 80 ? 0 : drag.v
+      drag = null
+      if (moved) snapTo(el.scrollTop - v * 160)
+    }
+    // A tap on a row still picks it; a drag that ended on a row doesn't.
+    let suppress = false
+    const markDrag = () => { suppress = !!drag?.moved }
+    const click = (e: MouseEvent) => { if (suppress) { e.stopPropagation(); suppress = false } }
+    const stop = (e: Event) => e.stopPropagation()
+    el.addEventListener('pointerdown', down)
+    el.addEventListener('pointermove', move)
+    el.addEventListener('pointerup', markDrag, true)
+    el.addEventListener('pointerup', up)
+    el.addEventListener('pointercancel', up)
+    el.addEventListener('click', click, true)
+    el.addEventListener('touchstart', stop)
+    el.addEventListener('touchmove', stop)
+    return () => {
+      el.removeEventListener('pointerdown', down)
+      el.removeEventListener('pointermove', move)
+      el.removeEventListener('pointerup', markDrag, true)
+      el.removeEventListener('pointerup', up)
+      el.removeEventListener('pointercancel', up)
+      el.removeEventListener('click', click, true)
+      el.removeEventListener('touchstart', stop)
+      el.removeEventListener('touchmove', stop)
+    }
+  }, [])
+  return (
+    <div
+      ref={ref}
+      className={styles.wheel}
+      role="listbox"
+      aria-label={label}
+      tabIndex={0}
+      onScroll={(e) => {
+        const i = Math.min(values.length - 1, Math.max(0, Math.round(e.currentTarget.scrollTop / ROW)))
+        if (i !== index) onIndex(i)
+      }}
+    >
+      {values.map((v, i) => (
+        <div
+          key={v}
+          role="option"
+          aria-selected={i === index}
+          className={styles.row}
+          onClick={() => ref.current?.scrollTo({ top: i * ROW, behavior: 'smooth' })}
+        >
+          {v}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/**
+ * Date of birth as three wheels (day · month · year) in a bottom sheet, with a heading and Confirm in the dock (30 Dec,
+ * the user: "a single box for the date of birth; on click a sheet like the live app's wheel", restyled in L3: the live
+ * one had no header and loose spacing). The centre band marks the pick; Confirm hands the date back.
+ * L3 gap: L3 has a month calendar (DatePicker) but no wheel picker; this is built from L3 tokens until it has one.
+ */
+export function DateWheelSheet({ heading, confirmLabel, labels, value, min, max, onConfirm, onClose }: {
+  heading: string
+  confirmLabel: string
+  /** Accessible names of the three wheels. */
+  labels: { day: string; month: string; year: string }
+  value: Date
+  min: Date
+  max: Date
+  onConfirm: (d: Date) => void
+  onClose?: () => void
+}) {
+  const id = useId()
+  const years = Array.from({ length: max.getFullYear() - min.getFullYear() + 1 }, (_, i) => max.getFullYear() - i)
+  const [y, setY] = useState(Math.max(0, years.indexOf(value.getFullYear())))
+  const [m, setM] = useState(value.getMonth())
+  const [d, setD] = useState(value.getDate() - 1)
+  const daysIn = new Date(years[y], m + 1, 0).getDate()
+  const day = Math.min(d, daysIn - 1)
+  const picked = new Date(years[y], m, day + 1)
+  const out = picked > max || picked < min
+  return (
+    <Sheet
+      labelledBy={id}
+      onClose={onClose}
+      className={styles.sheet}
+      header={<BottomSheetHeader headingId={id} heading={heading} />}
+      footer={<ButtonGroup><Button disabled={out} onClick={() => onConfirm(picked)}>{confirmLabel}</Button></ButtonGroup>}
+    >
+      <div className={styles.wheels}>
+        <span className={styles.band} aria-hidden="true" />
+        <Wheel label={labels.day} values={Array.from({ length: daysIn }, (_, i) => String(i + 1))} index={day} onIndex={setD} />
+        <Wheel label={labels.month} values={MONTHS} index={m} onIndex={setM} />
+        <Wheel label={labels.year} values={years.map(String)} index={y} onIndex={setY} />
+      </div>
+    </Sheet>
+  )
+}
+```
+
 ### `src/shared/ui/External.module.css`
 
 ```css
@@ -16070,6 +18499,7 @@ export function External({ provider, steps }: { provider: string; steps: string[
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { usePreview } from '../prototype'
 import { TextKeyboard } from './TextKeyboard'
+import { Keyboard, KeypadSlide } from './Keyboard'
 
 type Field = HTMLInputElement | HTMLTextAreaElement
 const TEXT_TYPES = ['text', 'search', 'email', 'tel', 'number', 'url', '']
@@ -16093,8 +18523,9 @@ function typeInto(el: Field, key: string) {
   el.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
-/** Time for the keyboard to come up and the body to shrink before scrolling. */
-const KEYBOARD_SETTLE_MS = 80
+/** Time for the keyboard to come up and the body to shrink before scrolling: after KeypadSlide's 260 ms rise (30 Dec,
+ *  the user: scrolling earlier left the field behind the dock). */
+const KEYBOARD_SETTLE_MS = 300
 
 /**
  * Scrolls a focused field's block to the top of the page that scrolls it, 16 below the top (the Actionbar stays): the
@@ -16119,27 +18550,41 @@ export function useFieldKeyboard(enabled = true): { ref: (el: HTMLElement | null
   const { interactive } = usePreview()
   const [root, setRoot] = useState<HTMLElement | null>(null)
   const [field, setField] = useState<Field | null>(null)
+  const [digits, setDigits] = useState(false)
   const fieldRef = useRef<Field | null>(null)
   fieldRef.current = field
   useEffect(() => {
     if (!root || !enabled || !interactive) return
     const onIn = (e: FocusEvent, scroll = true) => {
       if (!isTextField(e.target) || e.target.readOnly || e.target.disabled) return
+      // The field's own inputMode picks the keyboard (30 Dec, the user: account numbers get digits only); kept on the
+      // field because the real keyboard is turned off with inputmode none.
+      const own = e.target.dataset.keyboard ?? e.target.getAttribute('inputmode') ?? ''
+      e.target.dataset.keyboard = own
+      setDigits(own === 'numeric' || own === 'tel')
       e.target.setAttribute('inputmode', 'none')
       setField(e.target)
       // Once the keyboard is up (the body is shorter), the field's card scrolls to the top of the page (29 Dec, the user).
-      if (scroll) { const el = e.target; window.setTimeout(() => scrollToTop(el), KEYBOARD_SETTLE_MS) }
+      // Not when focus only came back to the same field (after a press on the dock or its card).
+      if (scroll && e.target !== fieldRef.current) { const el = e.target; window.setTimeout(() => scrollToTop(el), KEYBOARD_SETTLE_MS) }
     }
     const onOut = (e: FocusEvent) => {
       const next = e.relatedTarget as Node | null
       if (next && isTextField(next) && root.contains(next)) return
       // Focus moved to something on the same card (its choice row is a label, which focuses its radio): back to the field.
       const left = e.target as Field
+      // A press on the button dock (its buttons, its tick line, its empty space) keeps the keyboard up (30 Dec, the
+      // user): focus goes straight back to the field; the button's tap still goes through. The press moves focus on
+      // pointerdown (no mousedown comes), so it's caught here, where focus leaves.
+      const onDock = (next instanceof Element && next.closest('[data-button-row]')) || performance.now() - dockPressAt < 400
+      if (onDock) { window.setTimeout(() => left.focus({ preventScroll: true })); return }
       if (next && left.closest('[data-focus-anchor]')?.contains(next)) { window.setTimeout(() => left.focus({ preventScroll: true })); return }
       setField(null)
     }
     // A press anywhere on the typing field's own card (its chips, labels, empty space) keeps the field focused, so the
     // keyboard stays up; only a press elsewhere on the page puts it away (29 Dec, the user). Taps still click.
+    let dockPressAt = -Infinity
+    const onDockPress = (e: PointerEvent) => { if ((e.target as Element | null)?.closest?.('[data-button-row]')) dockPressAt = performance.now() }
     const onPress = (e: MouseEvent) => {
       const typing = fieldRef.current
       const card = typing?.closest('[data-focus-anchor]')
@@ -16150,11 +18595,20 @@ export function useFieldKeyboard(enabled = true): { ref: (el: HTMLElement | null
     root.addEventListener('focusin', onIn)
     root.addEventListener('focusout', onOut)
     root.addEventListener('mousedown', onPress)
+    root.addEventListener('pointerdown', onDockPress, true)
     // A field focused before the listener was there (autoFocus).
     if (isTextField(document.activeElement) && root.contains(document.activeElement)) onIn({ target: document.activeElement } as unknown as FocusEvent, false)
-    return () => { root.removeEventListener('focusin', onIn); root.removeEventListener('focusout', onOut); root.removeEventListener('mousedown', onPress) }
+    return () => { root.removeEventListener('focusin', onIn); root.removeEventListener('focusout', onOut); root.removeEventListener('mousedown', onPress); root.removeEventListener('pointerdown', onDockPress, true) }
   }, [root, enabled, interactive])
-  const keyboard = field ? <TextKeyboard onKey={(k) => fieldRef.current && typeInto(fieldRef.current, k)} /> : null
+  // Slides up and back down with the page moving with it, both ways (30 Dec, the user: closing was instant). KeypadSlide
+  // keeps the keyboard drawn while it slides away; keys do nothing once the field has gone.
+  const keyboard = enabled && interactive ? (
+    <KeypadSlide open={!!field}>
+      {digits
+        ? <Keyboard onKey={(k) => fieldRef.current && typeInto(fieldRef.current, k)} />
+        : <TextKeyboard onKey={(k) => fieldRef.current && typeInto(fieldRef.current, k)} />}
+    </KeypadSlide>
+  ) : null
   return { ref: setRoot, keyboard }
 }
 ```
@@ -16217,13 +18671,30 @@ KycFieldStyle.previewPassThrough = true
   font: var(--l3-text-description-14);
   color: var(--l3-content-secondary);
 }
+
+/* Back above the heading (IntroBackContext): on its own line, at the start edge even on a centred page; 16 to the
+   heading (the intro's 8 gap + 8). */
+.back {
+  align-self: flex-start;
+  margin-bottom: var(--l3-spacing-08);
+}
 ```
 
 ### `src/shared/ui/Intro.tsx`
 
 ```tsx
-import type { ReactNode } from 'react'
+import { createContext, useContext, type ReactNode } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { msArrowBack } from '@l3/icons/material'
 import styles from './Intro.module.css'
+
+/**
+ * A back button in front of the page heading (30 Dec, the user: in the KYC journey the header's ✕ only exits; "whenever
+ * there is a possibility of going back in the flow, the back button goes in front of the body heading"). A page that
+ * wants it provides it here (KYC journey: KycPage / StatusPage); everywhere else it's absent and Intro is unchanged.
+ */
+export const IntroBackContext = createContext<{ onBack: () => void; label: string } | undefined>(undefined)
 
 /**
  * The top of an onboarding / result page: an optional illustration (<Spot>), the page's headline (Heading/24 — the
@@ -16236,10 +18707,18 @@ export function Intro({ title, description, art, align = 'start', children }: {
   align?: 'start' | 'center'
   children?: ReactNode
 }) {
+  const back = useContext(IntroBackContext)
+  const heading = <h1 className={styles.title}>{title}</h1>
   return (
     <header className={styles.intro} data-align={align}>
       {art && <div className={styles.art}>{art}</div>}
-      <h1 className={styles.title}>{title}</h1>
+      {/* Above the heading, on its own line (30 Dec, the user: beside it, it broke the heading's alignment). */}
+      {back && (
+        <div className={styles.back}>
+          <Button variant="tertiary" size="sm" iconLeft={<Icon icon={msArrowBack} size={16} />} aria-label={back.label} onClick={back.onBack} />
+        </div>
+      )}
+      {heading}
       {description && <p className={styles.description}>{description}</p>}
       {children}
     </header>

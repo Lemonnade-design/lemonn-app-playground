@@ -264,6 +264,7 @@
     "src/shared/data/format.ts",
     "src/shared/data/user.ts",
     "src/shared/prototype.ts",
+    "src/shared/ui/CardRow.module.css",
     "src/shared/ui/External.module.css",
     "src/shared/ui/External.tsx",
     "src/shared/ui/FieldStyle.tsx",

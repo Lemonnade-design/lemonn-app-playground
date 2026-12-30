@@ -27821,13 +27821,30 @@ export function External({ provider, steps }: { provider: string; steps: string[
   font: var(--l3-text-description-14);
   color: var(--l3-content-secondary);
 }
+
+/* Back above the heading (IntroBackContext): on its own line, at the start edge even on a centred page; 16 to the
+   heading (the intro's 8 gap + 8). */
+.back {
+  align-self: flex-start;
+  margin-bottom: var(--l3-spacing-08);
+}
 ```
 
 ### `src/shared/ui/Intro.tsx`
 
 ```tsx
-import type { ReactNode } from 'react'
+import { createContext, useContext, type ReactNode } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { msArrowBack } from '@l3/icons/material'
 import styles from './Intro.module.css'
+
+/**
+ * A back button in front of the page heading (30 Dec, the user: in the KYC journey the header's ✕ only exits; "whenever
+ * there is a possibility of going back in the flow, the back button goes in front of the body heading"). A page that
+ * wants it provides it here (KYC journey: KycPage / StatusPage); everywhere else it's absent and Intro is unchanged.
+ */
+export const IntroBackContext = createContext<{ onBack: () => void; label: string } | undefined>(undefined)
 
 /**
  * The top of an onboarding / result page: an optional illustration (<Spot>), the page's headline (Heading/24 — the
@@ -27840,10 +27857,18 @@ export function Intro({ title, description, art, align = 'start', children }: {
   align?: 'start' | 'center'
   children?: ReactNode
 }) {
+  const back = useContext(IntroBackContext)
+  const heading = <h1 className={styles.title}>{title}</h1>
   return (
     <header className={styles.intro} data-align={align}>
       {art && <div className={styles.art}>{art}</div>}
-      <h1 className={styles.title}>{title}</h1>
+      {/* Above the heading, on its own line (30 Dec, the user: beside it, it broke the heading's alignment). */}
+      {back && (
+        <div className={styles.back}>
+          <Button variant="tertiary" size="sm" iconLeft={<Icon icon={msArrowBack} size={16} />} aria-label={back.label} onClick={back.onBack} />
+        </div>
+      )}
+      {heading}
       {description && <p className={styles.description}>{description}</p>}
       {children}
     </header>
@@ -29447,7 +29472,7 @@ export function useCountUp(to: number, delay = 0) {
 // show that state. Picking never moves on by itself; taps in the prototype don't change it.
 // In a real app these come from the user's account (KYC status, US Stocks activation, wallet, holdings).
 import type { FlowOption } from '../flows/types'
-import { optionValue, setFlowOption, useFlowOption } from './prototype'
+import { linkParams, optionValue, PAGE, setFlowOption, useFlowOption } from './prototype'
 import { hiddenOnPads, useShownOnPadIn } from './padMarket'
 import { linkedBanks, otherBank, type LinkedBank } from './data/user'
 import { INR_BALANCE, INR_WITHDRAWABLE } from './data/wallet'
@@ -29736,7 +29761,10 @@ const option = (id: string) => userStatusOptions.find((o) => o.id === id)!
 const useStatus = (id: string) => useFlowOption(USER_STATUS, id, option(id).default)
 
 /** The prototype plays as the Zing app (App setting): every screen has the "Powered by Lemonn" strip on top. */
-export const useZingApp = () => useStatus('appBrand') === 'zing'
+export const useZingApp = () => useStatus('appBrand') === 'zing' && ZING_IN_LINK
+/** A one-page link (`?page=`) has no App setting in its filters, so a Zing picked elsewhere in this browser must not reach it (30 Dec, the user: no strip on
+ *  the CEO link). It plays as Zing only when the link itself carries the setting (`o=app.appBrand:zing` or `present=app.appBrand`). */
+const ZING_IN_LINK = !PAGE || /(^|,)app\.appBrand(:|,|$)/.test(`${linkParams.get('o') ?? ''},${linkParams.get('present') ?? ''}`)
 /** Zing A/B: which part has the rounded corners, the screen under the strip ('body') or the strip ('strip'). */
 export const useZingCorners = () => useStatus('zingCorners') as 'body' | 'strip'
 

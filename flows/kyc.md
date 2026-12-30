@@ -999,6 +999,7 @@ import { Spot } from '../../../shared/ui/Spot'
 import { StageBar } from '../components/StageBar'
 import { t } from '../copy'
 import styles from './Kyc.module.css'
+import cardRow from '../../../shared/ui/CardRow.module.css'
 
 const why = [
   { icon: msVerifiedUser, id: 'aggregator' },
@@ -1021,7 +1022,9 @@ export function FnoConsent({ onBack, onContinue, onLater }: { onBack?: () => voi
       <Intro art={<Spot icon={msReceiptLong} tone="discover" size="md" />} title={t('fno.title')} description={t('fno.description')} />
       <Section paddingBlock="24" paddingInline="16" gap="24">
         <Card variant="filled">
-          {why.map((w) => <ListCell key={w.id} iconLeft={<Icon icon={w.icon} />} label={t(`fno.why.${w.id}.label`)} description={t(`fno.why.${w.id}.description`)} multiline />)}
+          <Stack gap="16">
+            {why.map((w) => <ListCell className={cardRow.flush} key={w.id} iconLeft={<Icon icon={w.icon} />} label={t(`fno.why.${w.id}.label`)} description={t(`fno.why.${w.id}.description`)} multiline />)}
+          </Stack>
         </Card>
       </Section>
     </Screen>
@@ -1890,6 +1893,31 @@ export function useSystemKeyboard() {
 }
 ```
 
+### `src/shared/ui/CardRow.module.css`
+
+```css
+/*
+ * Padding has one owner (30 Dec, the user: "padding in the child and in the parent, so it's double"). A plain L3
+ * ListCell brings its own 8 / 16 padding; inside something that is already padded, the two add up.
+ *
+ * - `flush`: the row drops all of its padding. For a row inside a padded Card (filled / static / clickable: the Card
+ *   brings the 12), or rows spaced by a Stack gap inside a padded sheet or section.
+ * - `inSheet`: the row drops only its 16 sides and keeps its 8 above / below. For a list of rows straight in a bottom
+ *   sheet's content (pickers: the sheet brings the 16 sides, the 8s space the rows).
+ *
+ * L3 gap: ListCell has no inset-off prop for a row inside a padded container; until it does, every such row takes one
+ * of these classes. `npm run check:flows` fails on a plain row in a padded Card without one. Doubled selector: it must
+ * beat ListCell's `.cell[data-variant='plain'][data-size=…]`.
+ */
+.flush.flush[data-variant='plain'] {
+  padding: 0;
+}
+
+.inSheet.inSheet[data-variant='plain'] {
+  padding-inline: 0;
+}
+```
+
 ### `src/shared/ui/External.module.css`
 
 ```css
@@ -2007,13 +2035,30 @@ KycFieldStyle.previewPassThrough = true
   font: var(--l3-text-description-14);
   color: var(--l3-content-secondary);
 }
+
+/* Back above the heading (IntroBackContext): on its own line, at the start edge even on a centred page; 16 to the
+   heading (the intro's 8 gap + 8). */
+.back {
+  align-self: flex-start;
+  margin-bottom: var(--l3-spacing-08);
+}
 ```
 
 ### `src/shared/ui/Intro.tsx`
 
 ```tsx
-import type { ReactNode } from 'react'
+import { createContext, useContext, type ReactNode } from 'react'
+import { Button } from '@l3/components/Button'
+import { Icon } from '@l3/components/Icon'
+import { msArrowBack } from '@l3/icons/material'
 import styles from './Intro.module.css'
+
+/**
+ * A back button in front of the page heading (30 Dec, the user: in the KYC journey the header's ✕ only exits; "whenever
+ * there is a possibility of going back in the flow, the back button goes in front of the body heading"). A page that
+ * wants it provides it here (KYC journey: KycPage / StatusPage); everywhere else it's absent and Intro is unchanged.
+ */
+export const IntroBackContext = createContext<{ onBack: () => void; label: string } | undefined>(undefined)
 
 /**
  * The top of an onboarding / result page: an optional illustration (<Spot>), the page's headline (Heading/24 — the
@@ -2026,10 +2071,18 @@ export function Intro({ title, description, art, align = 'start', children }: {
   align?: 'start' | 'center'
   children?: ReactNode
 }) {
+  const back = useContext(IntroBackContext)
+  const heading = <h1 className={styles.title}>{title}</h1>
   return (
     <header className={styles.intro} data-align={align}>
       {art && <div className={styles.art}>{art}</div>}
-      <h1 className={styles.title}>{title}</h1>
+      {/* Above the heading, on its own line (30 Dec, the user: beside it, it broke the heading's alignment). */}
+      {back && (
+        <div className={styles.back}>
+          <Button variant="tertiary" size="sm" iconLeft={<Icon icon={msArrowBack} size={16} />} aria-label={back.label} onClick={back.onBack} />
+        </div>
+      )}
+      {heading}
       {description && <p className={styles.description}>{description}</p>}
       {children}
     </header>

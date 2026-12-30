@@ -102,6 +102,8 @@ Components and layout deliberately aren't L3 (a pixel copy). Colours are all L3 
 
 - 29 Dec (the user's senior, then the user): **Influencer welcome as one reel (V4, the default)**: one 31 s motion-graphic video, full screen, not interactive. He says hello, then Zing, DASH AI and the Option chain are explained in motion graphics while he talks, then "Sign up, I'll walk you through KYC"; captions are in the video. Tap pauses, sound on / off, Play again at the end; the dock sits over the video's empty bottom. Made at the screen's 9:20 (1080 × 2400, `assets/influencer-reel.mp4`). The stories and the video stay under "His welcome" (now shown, no longer archived). CHECKLIST Change 9.
 - 30 Dec (the user): **The reel shows the real app**: Zing, DASH AI and the Option chain are now real prototype screens in a phone, the camera zooming into each part on his words (home → Zing card → an analyst's signal → the chart's TP / SL; DASH's rules chat → "Stop trading after 3 losses in a row" → rule created; the option chain's OI Support → OI Resistance → the whole chain). Fewer drawn elements, same 31 s and voice. The Lemonn logo in "Welcome to" now sits on the line.
+- 30 Dec (the user): **Forgot PIN pages match the new mobile number page** (26–28): the Lemonn logo top left and Help top right, "Verify Mobile Number" / "Verify Email" with the line "Please enter the 6-digit OTP sent to 98765 43210 to proceed" centred, the code and Resend under it, no grid background, an outline Verify OTP that turns Primary at 6 digits, then the numpad. Same steps and copy as the live app.
+- 30 Dec (the user): **Enable biometrics is for existing users only** (56): a new user is asked with the checkbox card on Choose / Confirm PIN, so the "Biometrics · V1 Separate screen" option is archived. The screen stays where the live app shows it to someone who already has a PIN: after the OTP, before Enter PIN (and on app open when biometrics were never set); Skip and Allow go to Enter PIN. The heading is now primary, the line secondary, and Allow sits above Skip, stacked.
 - 29 Dec (the user): **Referral code chip centred** under the number (CHECKLIST Change 8).
 - 29 Dec (the user): **The PIN subtitle is one line**: "It keeps your account safe from others" (Choose and Confirm PIN), shortened from the live app's "This pin will be used as a security measure to prevent unauthorized access". New copy: needs a PM's OK.
 - 29 Dec (the user): **After the PIN, a new user goes to KYC · one journey** (Account opening, account-200: Add your email, then the KYC hub). Setting "KYC after the PIN": One journey (default) or Live KYC.
@@ -718,6 +720,34 @@ in the screen — swap the two assets.
 | Option chain beat | drawn OI bars and lines | the real option chain: OI Support row → OI Resistance row → the whole chain |
 | "Welcome to Lemonn" | the logo sat low, with a wide gap after "to" | on the words' baseline, one word-space after "to" |
 | Length, voice, captions | 31 s | unchanged |
+
+### Change 11 — Forgot PIN pages laid out like the mobile number page
+
+30 Dec (the user: "match the new design of the phone number screen"). `forgot_pin_phone_otp_page.dart` and
+`forgot_pin_email_otp_page.dart`; same steps, copy and API calls, only the layout changes. `ForgotPinHeader` is no longer
+used.
+
+| Part | Before (live) | Now (as `phone_number_page.dart`) |
+|---|---|---|
+| Top | 100 empty over a grid background | 16, then the Lemonn logo (24) left and Help (Tertiary Small) right; no grid |
+| Heading + line | left-aligned; "Verify Mobile Number" / "Verify Email", the line in grey with the number / email bold | centred in the space above the button; the line in secondary, the number (`98765 43210`) or email in primary |
+| Code | 6-digit display, left | the same display, centred, 24 under the line; "Didn't receive OTP? Resend OTP in 60s" 16 under it |
+| Button | lime, with a 2 s progress line while verifying | `Verify OTP` Large: outline (secondary) while disabled, Primary at 6 digits, loading state while verifying |
+| Keypad | unchanged | unchanged |
+
+### Change 12 — Enable biometrics: existing users only, restyled
+
+30 Dec (the user). New users already choose biometrics with the checkbox card on Choose / Confirm PIN, so
+`biometric_enable_page.dart` is only for someone who **already has a PIN**: after the OTP (`pin_exists` true →
+`Routes.biometricEnable`, unchanged) and on app open when `biometric` was never set (unchanged). Nothing new to route;
+only the page changes.
+
+| Part | Before (live) | Now |
+|---|---|---|
+| Heading "Enable Biometrics" | grey (`greyText`) | primary text |
+| Line "Secure your account with biometric access" | grey | secondary text |
+| Buttons | Skip (secondary) \| Allow (primary), side by side | stacked, 12 apart: **Allow** (primary, Large, full width) on top, **Skip** (secondary) under it |
+| After Skip / Allow | Enter PIN | Enter PIN (unchanged) |
 
 
 ## Source — this flow
@@ -38010,31 +38040,6 @@ export function Device({ children, light = false, dark = false }: { children: Re
 }
 ```
 
-### `src/flows/login-live/components/ForgotPinHeader.tsx`
-
-```tsx
-// ForgotPinHeader (widgets/forgot_pin_header.dart): title (headlineMedium w800, grey06), 5 gap, then a Wrap of
-// subtitle (labelLarge w500, disabled) + subtitle2 (w700, primaryText) + "to proceed" (w700, disabled).
-import { LiveText } from './Live'
-import type { ReactNode } from 'react'
-import { t } from '../copy'
-
-export function ForgotPinHeader({ title, subtitle, subtitle2, extra }: { title: string; subtitle: ReactNode; subtitle2: string; extra?: ReactNode }) {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-      <LiveText variant="headlineMedium" weight={800} color="grey06">{title}</LiveText>
-      <div style={{ height: 5 }} />
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', whiteSpace: 'pre-wrap' }}>
-        {subtitle}
-        {extra}
-        <LiveText variant="labelLarge" weight={700} as="span">{subtitle2}</LiveText>
-        <LiveText variant="labelLarge" weight={700} color="disabled" as="span">{t('forgot.toProceed')}</LiveText>
-      </div>
-    </div>
-  )
-}
-```
-
 ### `src/flows/login-live/components/Highlights.module.css`
 
 ```css
@@ -41516,10 +41521,11 @@ export const loginLive: Flow = {
     // Sign-up or login (15 Dec, the user): a new user gets the terms sheet, chooses a PIN and goes on to KYC; an existing
     // user goes from OTP to Enter PIN and Home. screens/route.tsx.
     // Biometrics (15 Dec, the user): V2 = "Also enable biometric access" checkbox card on Confirm PIN, no separate screen
-    // (default); V1 = the live Enable biometrics screen after the PIN. screens/route.tsx useBiometricCard.
+    // (default); V1 = the live Enable biometrics screen after the PIN. screens/route.tsx useBiometricCard. Archived 30 Dec
+    // (the user): new users get the checkbox; the screen stays for existing users after the OTP.
     // KYC · one journey (29 Dec, the user): which KYC follows the PIN for a new user.
     { id: 'kycNext', group: 'KYC', label: 'KYC after the PIN', values: [{ value: 'journey', label: 'One journey (stepped, L3)' }, { value: 'live', label: 'Live KYC' }], default: 'journey', floatOn: ['login-live-50', 'login-live-51', 'login-live-52', 'login-live-53', 'login-live-54', 'login-live-55', 'login-live-56'] },
-    { id: 'biometric', group: 'Biometrics', label: 'Biometrics', values: [{ value: 'v2', label: 'V2 · Checkbox on Confirm PIN' }, { value: 'v1', label: 'V1 · Separate screen' }], default: 'v2', floatOn: ['login-live-52', 'login-live-53', 'login-live-54', 'login-live-55'] },
+    { id: 'biometric', archived: true, group: 'Biometrics', label: 'Biometrics', values: [{ value: 'v2', label: 'V2 · Checkbox on Confirm PIN' }, { value: 'v1', label: 'V1 · Separate screen' }], default: 'v2', floatOn: ['login-live-52', 'login-live-53', 'login-live-54', 'login-live-55'] },
     { id: 'user', group: 'User', label: 'User', values: [{ value: 'new', label: 'New user · sign-up' }, { value: 'existing', label: 'Existing user · login' }], default: 'new', floatOn: ['login-live-01', 'login-live-07', 'login-live-10', 'login-live-11', 'login-live-18', 'login-live-19'] },
     // Influencer link (15 Dec): the user came from a creator's link. Welcome opens with his video and his badge, and after
     // the PIN the KYC goes on with him as the guide (KYC · live app, kyc-live-180). components/Influencer.tsx.
@@ -41564,8 +41570,8 @@ export const loginLive: Flow = {
 .sp2 { flex: 2 1 0; min-height: 0; }
 .imageBox { display: flex; justify-content: center; }
 .image { width: 200px; height: 200px; flex: none; }
-.buttons { display: flex; gap: 8px; }
-.buttons > * { flex: 1; min-width: 0; }
+/* Stacked like L3's vertical ButtonGroup: 12 apart, Allow on top (30 Dec, the user). */
+.buttons { display: flex; flex-direction: column; gap: var(--l3-spacing-12); }
 ```
 
 ### `src/flows/login-live/screens/Biometric.tsx`
@@ -41606,16 +41612,18 @@ export function BiometricEnable({ onSkip, onAllow }: { onSkip?: () => void; onAl
       <div className={styles.col}>
         <div style={{ height: 80, flex: 'none' }} /> {/* kToolbarHeight (56) + 24 */}
         <div className={styles.title}>
-          <LiveText variant="headlineLarge" weight={800} color="grey-text" align="center" as="h1">{t('enableBiometrics')}</LiveText>
+          {/* Heading in primary, the line in secondary (30 Dec, the user; live: both grey). */}
+          <LiveText variant="headlineLarge" weight={800} align="center" as="h1">{t('enableBiometrics')}</LiveText>
           <div style={{ height: 4 }} />
-          <LiveText variant="displaySmall" weight={400} color="grey-text" align="center">{t('secureYourAccountWithBiometricAccess')}</LiveText>
+          <LiveText variant="displaySmall" weight={400} align="center" style={{ color: 'var(--l3-content-secondary)' }}>{t('secureYourAccountWithBiometricAccess')}</LiveText>
         </div>
         <div className={styles.sp1} />
         <div className={styles.imageBox}><BiometricIllustration /></div>
         <div className={styles.sp2} />
+        {/* Stacked, Allow on top (30 Dec, the user; live: Skip | Allow side by side). */}
         <div className={styles.buttons}>
-          <LiveButton variant="secondary" onClick={onSkip}>{t('skip')}</LiveButton>
           <LiveButton variant="primary" onClick={onAllow}>{t('allow')}</LiveButton>
+          <LiveButton variant="secondary" onClick={onSkip}>{t('skip')}</LiveButton>
         </div>
         <div style={{ height: 16, flex: 'none' }} />
       </div>
@@ -41624,157 +41632,81 @@ export function BiometricEnable({ onSkip, onAllow }: { onSkip?: () => void; onAl
 }
 ```
 
-### `src/flows/login-live/screens/ForgotPinOtpPage.module.css`
-
-```css
-.column {
-  position: relative;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-}
-.padded16 { padding: 0 16px; }
-.padded24 { padding: 0 24px; }
-.phoneHeader {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-/* Wrap of TextWidgets, trailing / leading spaces kept (Flutter measures them) */
-.wrap {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  white-space: pre-wrap;
-}
-.spacer { flex: 1; }
-
-/* ElevatedButton: buttonPrimaryBg fill (disabled: disabledBgBorder), radius 12, no elevation, padding zero + a 16 padded
-   Row inside; the top is clipped to the radius so the 2-tall progress line follows the corners. */
-.button {
-  position: relative;
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 40px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 12px;
-  background: var(--live-green01);
-  font: inherit;
-  cursor: pointer;
-  overflow: hidden;
-  -webkit-tap-highlight-color: transparent;
-}
-.button:disabled { background: var(--live-disabled-bg-border); cursor: default; }
-.button:not(:disabled):active { filter: brightness(0.94); }
-.content {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px;
-}
-/* ButtonAnimatedProgressLine: LinearProgressIndicator 0 → 1 over 2 s, track = primaryText at 50 %. */
-.progress {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  border-radius: 16px;
-  overflow: hidden;
-  background: var(--l3-content-tertiary);
-}
-.progress::after {
-  content: '';
-  display: block;
-  height: 100%;
-  background: var(--live-primary-text);
-  animation: progressFill 2s linear forwards;
-}
-@keyframes progressFill { from { width: 0; } to { width: 100%; } }
-```
-
 ### `src/flows/login-live/screens/ForgotPinOtpPage.tsx`
 
 ```tsx
 // ForgotPinPhoneOtpPage / ForgotPinEmailOtpPage (lib/features/auth/presentation/views/forgot_pin_phone_otp_page.dart,
-// forgot_pin_email_otp_page.dart) with ForgotPinHeader and ResendOtpWidget, as they are in the live app on Android.
-// They differ only in the header (phone: 16 side padding, a WhatsApp link when enabled; email: 24) and the arrow.
+// forgot_pin_email_otp_page.dart) with ResendOtpWidget. Same steps and copy as the live app; since 30 Dec (the user) laid
+// out like the new mobile number page (PhonePage): the Lemonn logo top left and Help top right, the heading, the line and
+// the code centred in the space above the button, no grid background, an outline Verify OTP until all 6 digits are in.
 import { useState } from 'react'
+import { BrandLogo } from '@l3/components/BrandLogo'
 import { Button } from '@l3/components/Button'
-import { GridBackground, NumPad } from '../components/NumPad'
-import { LivePage, LiveText, LiveToast } from '../components/Live'
-import { ForgotPinHeader } from '../components/ForgotPinHeader'
+import { NumPad } from '../components/NumPad'
+import { LiveButton, LivePage, LiveText, LiveToast } from '../components/Live'
 import { NumberDisplay } from '../components/NumberDisplay'
 import { ResendOtp } from '../components/ResendOtp'
 import { t } from '../copy'
-import styles from './ForgotPinOtpPage.module.css'
+import styles from './PhonePage.module.css'
 
 const OTP_LENGTH = 6
+const formatPhone = (n: string) => `${n.slice(0, 5)} ${n.slice(5)}`
 
 export function ForgotPinOtpPage({
-  kind, initial = '', loading = false, whatsapp = false, toast, phone = '9876543210', email = 'rahul.sharma@example.com', onVerify,
+  kind, initial = '', loading = false, whatsapp = false, toast, phone = '9876543210', email = 'rahul.sharma@example.com', onVerify, onHelp,
 }: {
   kind: 'phone' | 'email'
   initial?: string
-  /** resetPinViewModel isLoading: verifying the code (the tertiary button shows its 2 s progress line). */
+  /** resetPinViewModel isLoading: verifying the code. */
   loading?: boolean
-  /** otpMetaData.isForgotPinWhatsAppEnabled (phone page only). */
+  /** otpMetaData.isForgotPinWhatsAppEnabled (phone page only): "sent on SMS or WhatsApp". */
   whatsapp?: boolean
   toast?: string
   phone?: string
   email?: string
   onVerify?: () => void
+  onHelp?: () => void
 }) {
   const [otp, setOtp] = useState(initial)
   const onKey = (key: string) =>
     setOtp((o) => (key === 'clear' ? o.slice(0, -1) : o.length < OTP_LENGTH ? o + key : o))
   const enabled = otp.length === OTP_LENGTH
-  const subtitle = whatsapp ? t('otp.subtitle').replace(/WhatsApp|Whatsapp/g, '').trim() : t('otp.subtitle')
+  const sentTo = kind === 'phone' ? formatPhone(phone) : email || t('forgot.emailNotAvailable')
+  const viaWhatsapp = kind === 'phone' && whatsapp
 
   return (
     <LivePage>
-      <GridBackground />
       <div className={styles.column}>
-        <div style={{ height: 100 }} />
-        {kind === 'phone' ? (
-          <div className={styles.padded16}>
-            <div className={styles.phoneHeader}>
-              <LiveText variant="headlineMedium" weight={800} color="grey06">{t('forgot.verifyMobile')}</LiveText>
-              <div style={{ height: 5 }} />
-              <div className={styles.wrap}>
-                <LiveText variant="labelLarge" weight={500} color="disabled" as="span">{subtitle}</LiveText>
-                {whatsapp && (
-                  <>
-                    <span style={{ width: 4, flex: 'none' }} />
-                    <LiveText variant="labelLarge" weight={700} color="blue" as="span">{t('otp.whatsapp')}</LiveText>
-                  </>
-                )}
-                <LiveText variant="labelLarge" weight={700} as="span">{` ${phone} `}</LiveText>
-                <LiveText variant="labelLarge" weight={700} color="disabled" as="span">{t('forgot.toProceed')}</LiveText>
-              </div>
-            </div>
+        <div className={styles.top}>
+          <div style={{ height: 'var(--l3-spacing-16)' }} />
+          <div className={styles.helpRow}>
+            <BrandLogo brand="lemonn" size={24} />
+            <Button size="sm" variant="tertiary" onClick={onHelp}>{t('phone.help')}</Button>
           </div>
-        ) : (
-          <div className={styles.padded24}>
-            <ForgotPinHeader title={t('forgot.verifyEmail')} subtitle={<LiveText variant="labelLarge" weight={500} color="disabled" as="span">{t('otp.subtitle')}</LiveText>} subtitle2={email || t('forgot.emailNotAvailable')} />
-          </div>
-        )}
-        <div style={{ height: 24 }} />
-        <div className={styles.padded16}>
-          <NumberDisplay number={otp} numberLength={OTP_LENGTH} />
         </div>
-        <div style={{ height: 24 }} />
-        <ResendOtp />
-        <div className={styles.spacer} />
-        <div className={styles.padded16}>
-          {/* live: TertiaryButton with a progress line; now an L3 Primary Large button (15 Dec) */}
-          <Button variant={enabled ? 'primary' : 'secondary'} size="lg" fullWidth disabled={!enabled} loading={loading} onClick={onVerify}>
+        <div className={styles.middle} data-push-content>
+          <LiveText variant="headlineMedium" weight={800} as="h1">{t(kind === 'phone' ? 'forgot.verifyMobile' : 'forgot.verifyEmail')}</LiveText>
+          <div style={{ height: 2 }} />
+          <LiveText variant="labelLarge" weight={600} style={{ color: 'var(--l3-content-secondary)' }}>
+            {viaWhatsapp ? <>{t('otp.subtitleWhatsapp')}<span style={{ color: 'var(--l3-content-accent-discover-default)' }}>{t('otp.whatsapp')}</span>{' '}</> : t('otp.subtitle')}
+            <span style={{ color: 'var(--l3-content-primary)' }}>{sentTo}</span>
+            {` ${t('forgot.toProceed')}`}
+          </LiveText>
+          <div style={{ height: 24 }} />
+          <NumberDisplay number={otp} numberLength={OTP_LENGTH} />
+          <div style={{ height: 16 }} />
+          <ResendOtp />
+        </div>
+        <div className={styles.button}>
+          {/* Outline while disabled, Primary once the 6 digits are in — as on the mobile number page. */}
+          <LiveButton
+            variant={enabled ? 'primary' : 'secondary'}
+            disabled={!enabled}
+            loading={loading}
+            onClick={enabled && !loading ? onVerify : undefined}
+          >
             {t('otp.verify')}
-          </Button>
+          </LiveButton>
         </div>
         <div style={{ height: 16 }} />
         <NumPad onKey={onKey} loading={loading} fill="482913" typed={otp} />
@@ -43566,12 +43498,13 @@ const GUIDED_KYC = 'kyc-live-180'
 /** KYC · one journey: Add your email (account setup), then the KYC hub. */
 const JOURNEY_KYC = 'account-200'
 
-/** Enable biometrics: either way on. A new user (sign-up) goes to KYC, the guided one from an influencer's link; an
- *  existing user (setting "User") to Home. */
+/** Enable biometrics: either way on. An existing user (setting "User"), who comes here straight after the OTP, goes to
+ *  Enter PIN (live: BiometricEnablingUseCase → loginPinEntry). A new user only reaches it with the archived option
+ *  Biometrics V1, and goes to KYC (the guided one from an influencer's link). */
 function Biometrics({ go }: { go: Go }) {
   const invited = useInvited()
   const journey = useKycJourney()
-  const next = !useSignup() ? HOME : journey ? JOURNEY_KYC : invited ? GUIDED_KYC : KYC
+  const next = !useSignup() ? ENTER : journey ? JOURNEY_KYC : invited ? GUIDED_KYC : KYC
   return <BiometricEnable onSkip={() => go(next)} onAllow={() => go(next)} />
 }
 
@@ -43663,7 +43596,7 @@ export const pinScreens: FlowScreen[] = [
   },
   {
     id: 'login-live-56', section: 'pin', name: 'Enable biometrics', figma: '',
-    note: 'Only with option Biometrics = V1 · Separate screen (V2, the default, asks with a checkbox card on Confirm PIN). Offered after the PIN is set (BiometricEnablePage). Skip and Allow both go on to the app (handleBiometricEnabling). The illustration is drawn here as a stand-in: the live app loads it from the CDN.',
+    note: 'For an existing user (who already has a PIN) logging in: after the OTP, before Enter PIN (live: pin_exists → biometricEnable; also on app open when biometrics were never set). Skip and Allow both go on to Enter PIN (handleBiometricEnabling → loginPinEntry). New users are asked with the checkbox card on Choose / Confirm PIN instead (the V1 option that sent them here is archived, 30 Dec). Heading in primary, Allow stacked above Skip (30 Dec, the user). The illustration is drawn here as a stand-in: the live app loads it from the CDN.',
     render: (go) => <Biometrics go={go} />,
   },
 
@@ -43785,7 +43718,8 @@ const FORGOT_EMAIL = 'forgot_pin_email_otp_page.dart'
 const TERMS = 'login-live-15'
 const OTP_PAGE = 'login-live-18'
 const CHOOSE_PIN = 'login-live-50'
-const ENTER_PIN = 'login-live-60'
+/** An existing user (has a PIN) after the OTP: Enable biometrics, then Enter PIN — as the live app (otp_verification_page.dart: pin_exists → biometricEnable). */
+const EXISTING_NEXT = 'login-live-56'
 
 const NUMBER = '9876543210'
 const CODE = '482915'
@@ -43835,46 +43769,46 @@ export const welcomeScreens: FlowScreen[] = [
   {
     id: 'login-live-18', group: otpSheetGroup, name: 'OTP', figma: '', section: 'welcome',
     note: `After the OTP was sent. The number shown is the one just entered, "Edit" goes back to change it. The resend link counts down from 60 s. The 6th digit does not submit by itself here; an SMS autofill code does. Dart: ${OTP} + widgets/resend_otp.dart.`,
-    render: (go) => <ByUser>{(signup) => <OtpVersion page={<OtpPage onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : ENTER_PIN)} />} sheet={<OtpSheet {...({} as OtpSheetState)} onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : ENTER_PIN)} />} />}</ByUser>,
+    render: (go) => <ByUser>{(signup) => <OtpVersion page={<OtpPage onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : EXISTING_NEXT)} />} sheet={<OtpSheet {...({} as OtpSheetState)} onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : EXISTING_NEXT)} />} />}</ByUser>,
   },
   {
     id: 'login-live-19', group: otpSheetGroup, name: 'OTP · typed', figma: '', section: 'welcome',
     note: `Digits typed, Verify OTP still disabled until all 6 are in. Dart: ${OTP}.`,
-    render: (go) => <ByUser>{(signup) => <OtpVersion page={<OtpPage initial="4829" onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : ENTER_PIN)} />} sheet={<OtpSheet {...({ initial: '4829' } as OtpSheetState)} onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : ENTER_PIN)} />} />}</ByUser>,
+    render: (go) => <ByUser>{(signup) => <OtpVersion page={<OtpPage initial="4829" onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : EXISTING_NEXT)} />} sheet={<OtpSheet {...({ initial: '4829' } as OtpSheetState)} onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : EXISTING_NEXT)} />} />}</ByUser>,
   },
   {
     id: 'login-live-20', group: otpSheetGroup, name: 'OTP · verifying', figma: '', section: 'welcome',
     note: `After Verify OTP: the arrow is a loader and the numpad is disabled until the API answers. A correct code goes to Choose PIN (new user) or Enter PIN / biometrics (existing PIN). Dart: ${OTP} (state.isLoading).`,
-    render: (go) => <ByUser>{(signup) => <OtpVersion page={<OtpPage initial={CODE} loading />} sheet={<OtpSheet {...({ initial: CODE, verified: true } as OtpSheetState)} onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : ENTER_PIN)} />} />}</ByUser>,
+    render: (go) => <ByUser>{(signup) => <OtpVersion page={<OtpPage initial={CODE} loading />} sheet={<OtpSheet {...({ initial: CODE, verified: true } as OtpSheetState)} onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : EXISTING_NEXT)} />} />}</ByUser>,
   },
   {
     id: 'login-live-21', group: otpSheetGroup, name: 'OTP · wrong code toast', figma: '', section: 'welcome',
     note: `A wrong code: a red toast with the API's message (sample text here, "Incorrect OTP"). Dart: ${OTP} (showApiErrorToast).`,
-    render: (go) => <ByUser>{(signup) => <OtpVersion page={<OtpPage initial="000000" toast={t('otp.incorrect')} onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : ENTER_PIN)} />} sheet={<OtpSheet {...({ initial: '000000', tries: 1, wrong: true } as OtpSheetState)} onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : ENTER_PIN)} />} />}</ByUser>,
+    render: (go) => <ByUser>{(signup) => <OtpVersion page={<OtpPage initial="000000" toast={t('otp.incorrect')} onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : EXISTING_NEXT)} />} sheet={<OtpSheet {...({ initial: '000000', tries: 1, wrong: true } as OtpSheetState)} onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : EXISTING_NEXT)} />} />}</ByUser>,
   },
   {
     id: 'login-live-22', group: otpSheetGroup, name: 'OTP · too many attempts toast', figma: '', section: 'welcome',
     note: `When the API answers CODE_MAX_RETRY_EXCEEDED. Dart: ${OTP} → app/utils/toast_utils.dart (showApiErrorToast).`,
-    render: (go) => <ByUser>{(signup) => <OtpVersion page={<OtpPage initial="000000" toast={t('common.maxRetries')} onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : ENTER_PIN)} />} sheet={<OtpSheet {...({ initial: '000000', tries: 3, wrong: true } as OtpSheetState)} onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : ENTER_PIN)} />} />}</ByUser>,
+    render: (go) => <ByUser>{(signup) => <OtpVersion page={<OtpPage initial="000000" toast={t('common.maxRetries')} onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : EXISTING_NEXT)} />} sheet={<OtpSheet {...({ initial: '000000', tries: 3, wrong: true } as OtpSheetState)} onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : EXISTING_NEXT)} />} />}</ByUser>,
   },
   {
     id: 'login-live-23', group: otpSheetGroup, name: 'OTP · resend available', figma: '', section: 'welcome',
     note: `After the 60 s countdown: "Resend OTP" turns blue and can be tapped (it then reads "Resending OTP...", and the countdown restarts). Dart: widgets/resend_otp.dart.`,
-    render: (go) => <ByUser>{(signup) => <OtpVersion page={<OtpPage initial="4829" resend="ready" onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : ENTER_PIN)} />} sheet={<OtpSheet {...({ initial: '4829', resendIn: 0 } as OtpSheetState)} onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : ENTER_PIN)} />} />}</ByUser>,
+    render: (go) => <ByUser>{(signup) => <OtpVersion page={<OtpPage initial="4829" resend="ready" onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : EXISTING_NEXT)} />} sheet={<OtpSheet {...({ initial: '4829', resendIn: 0 } as OtpSheetState)} onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : EXISTING_NEXT)} />} />}</ByUser>,
   },
   {
     id: 'login-live-24', group: otpSheetGroup, name: 'OTP · resent toast', figma: '', section: 'welcome',
     note: `After a successful resend: a blue "OTP sent successfully!" toast and the countdown starts again from 60 s. Dart: ${OTP} (_resendOtp).`,
-    render: (go) => <ByUser>{(signup) => <OtpVersion page={<OtpPage toast={t('otp.sent')} toastType="action" onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : ENTER_PIN)} />} sheet={<OtpSheet {...({ resends: 1 } as OtpSheetState)} onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : ENTER_PIN)} />} />}</ByUser>,
+    render: (go) => <ByUser>{(signup) => <OtpVersion page={<OtpPage toast={t('otp.sent')} toastType="action" onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : EXISTING_NEXT)} />} sheet={<OtpSheet {...({ resends: 1 } as OtpSheetState)} onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : EXISTING_NEXT)} />} />}</ByUser>,
   },
   {
     id: 'login-live-25', group: otpSheetGroup, name: 'OTP · WhatsApp', figma: '', section: 'welcome',
     note: `When the OTP config has WhatsApp enabled (otpMetaData.isWhatsAppEnabled): the subtitle reads "Please enter the OTP sent on SMS or" with a blue WhatsApp link that opens wa.me. Title and subtitle may be overridden by the remote config. Dart: ${OTP} (_buildWhatsAppSubtitle).`,
-    render: (go) => <ByUser>{(signup) => <OtpVersion page={<OtpPage whatsapp onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : ENTER_PIN)} />} sheet={<OtpSheet {...({} as OtpSheetState)} onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : ENTER_PIN)} />} />}</ByUser>,
+    render: (go) => <ByUser>{(signup) => <OtpVersion page={<OtpPage whatsapp onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : EXISTING_NEXT)} />} sheet={<OtpSheet {...({} as OtpSheetState)} onEdit={() => go('login-live-11')} onVerify={() => go(signup ? CHOOSE_PIN : EXISTING_NEXT)} />} />}</ByUser>,
   },
   {
     id: 'login-live-26', name: 'Forgot PIN · verify mobile number', figma: '', section: 'welcome',
-    note: `From Forgot PIN on the PIN page: an OTP to the registered number. Same numpad and resend as the login OTP, but a lime button with a progress line while verifying. The server decides whether an email check follows. Dart: ${FORGOT_PHONE}.`,
+    note: `From Forgot PIN on the PIN page: an OTP to the registered number. Laid out like the mobile number page (30 Dec, the user): logo and Help on top, heading, line and code centred, outline Verify OTP until 6 digits, the numpad. The server decides whether an email check follows. Dart: ${FORGOT_PHONE}.`,
     render: (go) => <ForgotPinOtpPage kind="phone" onVerify={() => go('login-live-28')} />,
   },
   {

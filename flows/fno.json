@@ -1216,6 +1216,8 @@
     "src/flows/fno/components/OrderDots.tsx",
     "src/flows/fno/components/OrderLanes.module.css",
     "src/flows/fno/components/OrderLanes.tsx",
+    "src/flows/fno/components/OrderTps.module.css",
+    "src/flows/fno/components/OrderTps.tsx",
     "src/flows/fno/components/Overview.tsx",
     "src/flows/fno/components/PositionOverlay.module.css",
     "src/flows/fno/components/PositionOverlay.tsx",

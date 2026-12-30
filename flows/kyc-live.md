@@ -16656,14 +16656,16 @@ const TAB_FACE_IN = 22
 let autoFoldedFor: string | null = null
 // gone (30 Dec, the user): dragged down to close, he goes completely — no tab, no auto return, no stuck tip — until the
 // page's Help sheet → Get video help (showGuidePlus) brings him back.
-let state = { place: 'out' as Place, paused: false, muted: false, open: false, lang: null as Lang | null, gone: false }
+let state = { place: 'out' as Place, paused: false, muted: false, open: false, lang: null as Lang | null, gone: false, summons: 0 }
 const subs = new Set<() => void>()
 const set = (next: Partial<typeof state>) => { state = { ...state, ...next }; subs.forEach((f) => f()) }
 const useGuideState = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => state)
 /** "Restart from login" (18 Dec): back to the start — out, playing, sound on. Called while the overlay renders, before
  *  this reads the state, so it only swaps the value (no one to tell yet). */
 /** Brings him out as the floating video, playing (Get video help from a page's own How can we help? sheet). */
-export function showGuidePlus() { holdVoice(false); set({ place: 'out', paused: false, open: false, gone: false }) }
+export function showGuidePlus() { holdVoice(false); set({ place: 'out', paused: false, open: false, gone: false, summons: state.summons + 1 }) }
+/** Counts Get video help taps, so a page where he isn't shown (no line of his) can bring him out when asked (30 Dec). */
+export const useGuideSummons = () => useGuideState().summons
 
 /**
  * How can we help? (Figma 4529:12874) — the L3 sheet as drawn: L3 header, rows of L3 list cells (12 above and below, a
@@ -16707,7 +16709,7 @@ export function HelpSheet({ open, onClose, container, onVideoHelp, onMore }: {
  *  covers a button): kept across pages. y in page px from the top; null = its own spot (the header's middle). */
 let tabSpot: { y: number | null; side: 'right' | 'left' } = { y: null, side: 'right' }
 
-export function resetGuidePlus() { autoFoldedFor = null; state = { place: 'out', paused: false, muted: false, open: false, lang: null, gone: false } }
+export function resetGuidePlus() { autoFoldedFor = null; state = { place: 'out', paused: false, muted: false, open: false, lang: null, gone: false, summons: state.summons } }
 
 type Props = {
   style: PlusStyle
@@ -17121,14 +17123,34 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     const page = el?.offsetParent as HTMLElement | null
     if (!d || !el || !page) return
     if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return
+    if (!d.moved) setTabDragging(true)
     d.moved = true
+    const ring = tabRing.current?.getBoundingClientRect()
+    if (ring) setTabNear(Math.hypot(e.clientX - (ring.left + ring.width / 2), e.clientY - (ring.top + ring.height / 2)) < ring.width * 1.5)
     const pr = page.getBoundingClientRect()
     const k = pr.width / (page.offsetWidth || 1) || 1
     const y = Math.min(page.offsetHeight - el.offsetHeight - 8, Math.max(8, d.top + (e.clientY - d.y) / k))
     tabSpot = { y, side: e.clientX < pr.left + pr.width / 2 ? 'left' : 'right' }
     setTab(tabSpot)
   }
-  const onTabUp = () => { tabDragged.current = Boolean(tabDrag.current?.moved); tabDrag.current = null }
+  // Drag to close works on the tab too (30 Dec, the user: "I have to open it, then drag it to dismiss it"): while it's
+  // dragged the same shade and ring as the open video show; let go near the ring and he's gone (Get video help brings him back).
+  const [tabDragging, setTabDragging] = useState(false)
+  const [tabNear, setTabNear] = useState(false)
+  const tabRing = useRef<HTMLSpanElement>(null)
+  const onTabUp = () => {
+    const moved = Boolean(tabDrag.current?.moved)
+    tabDragged.current = moved
+    tabDrag.current = null
+    setTabDragging(false)
+    if (moved && tabNear && dragClose) {
+      setTabNear(false)
+      autoFoldedFor = null; endHint(); pauseVoice(); holdVoice(true)
+      set({ place: 'closed', paused: true, open: false, gone: true })
+      return
+    }
+    setTabNear(false)
+  }
   const [helpOpen, setHelpOpen] = useState(false)
   // Version 4: how tall the page's button dock (or bottom navbar, or open sheet) is, so the strip sits right on it.
   // On a sheet (28 Dec, the user) the sheet's top corners go square while the strip is out, so the two read as one.
@@ -17261,6 +17283,11 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
               {style === 'v2Box' && <span className={styles.headTabLabel}>{t('v2.plus.help')}</span>}
             </button>
           </span>
+        )}
+        {dragClose && tabDragging && (
+          <div className={styles.dragShade} data-os-nav="inverted" aria-hidden>
+            <span ref={tabRing} className={styles.dragRing} data-near={tabNear || undefined}><Icon icon={msClose} size={20} /></span>
+          </div>
         )}
         {mainSheet}
       </>

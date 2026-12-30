@@ -13282,7 +13282,7 @@ function OrbArt({ className }: { className?: string }) {
 // show that state. Picking never moves on by itself; taps in the prototype don't change it.
 // In a real app these come from the user's account (KYC status, US Stocks activation, wallet, holdings).
 import type { FlowOption } from '../flows/types'
-import { optionValue, setFlowOption, useFlowOption } from './prototype'
+import { linkParams, optionValue, PAGE, setFlowOption, useFlowOption } from './prototype'
 import { hiddenOnPads, useShownOnPadIn } from './padMarket'
 import { linkedBanks, otherBank, type LinkedBank } from './data/user'
 import { INR_BALANCE, INR_WITHDRAWABLE } from './data/wallet'
@@ -13571,7 +13571,10 @@ const option = (id: string) => userStatusOptions.find((o) => o.id === id)!
 const useStatus = (id: string) => useFlowOption(USER_STATUS, id, option(id).default)
 
 /** The prototype plays as the Zing app (App setting): every screen has the "Powered by Lemonn" strip on top. */
-export const useZingApp = () => useStatus('appBrand') === 'zing'
+export const useZingApp = () => useStatus('appBrand') === 'zing' && ZING_IN_LINK
+/** A one-page link (`?page=`) has no App setting in its filters, so a Zing picked elsewhere in this browser must not reach it (30 Dec, the user: no strip on
+ *  the CEO link). It plays as Zing only when the link itself carries the setting (`o=app.appBrand:zing` or `present=app.appBrand`). */
+const ZING_IN_LINK = !PAGE || /(^|,)app\.appBrand(:|,|$)/.test(`${linkParams.get('o') ?? ''},${linkParams.get('present') ?? ''}`)
 /** Zing A/B: which part has the rounded corners, the screen under the strip ('body') or the strip ('strip'). */
 export const useZingCorners = () => useStatus('zingCorners') as 'body' | 'strip'
 
