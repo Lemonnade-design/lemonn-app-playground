@@ -28793,6 +28793,13 @@ type Publish = (id: string, sheet: SheetProps | null) => void
 const SheetHostContext = createContext<Publish | null>(null)
 /** Where the host draws its sheet (the phone screen), so a second sheet can stack over it there. */
 const SheetContainerContext = createContext<HTMLElement | null>(null)
+/** Inside a sheet that holds a form: a sheet opened from it (a picker) stacks over it instead of replacing it. */
+const SheetStackContext = createContext(false)
+
+/** Wrap a sheet's content in this so the sheets it opens (pickers, alerts) stack on top of it (L3 allows two). */
+export function SheetStack({ children }: { children: ReactNode }) {
+  return <SheetStackContext.Provider value>{children}</SheetStackContext.Provider>
+}
 
 /**
  * An L3 bottom sheet over the screen.
@@ -28804,8 +28811,9 @@ const SheetContainerContext = createContext<HTMLElement | null>(null)
 export function Sheet(props: SheetProps) {
   const { interactive } = usePreview()
   const publish = useContext(SheetHostContext)
+  const stacked = useContext(SheetStackContext)
   const id = useId()
-  const hosted = interactive && publish !== null
+  const hosted = interactive && publish !== null && !stacked
 
   // Hand the latest content to the host on every render; take it back when this sheet goes away.
   useLayoutEffect(() => { if (hosted) publish(id, props) })
@@ -28813,6 +28821,8 @@ export function Sheet(props: SheetProps) {
 
   if (hosted) return null
   const { header, children, footer, labelledBy, label, className, placement = 'bottom' } = props
+  // Opened from inside a form sheet: the second sheet, over the first (prototype only; the board shows the first alone).
+  if (stacked) return <StackedSheet open onClose={props.onClose ?? (() => {})} header={header} footer={footer} labelledBy={labelledBy} label={label} className={className}>{children}</StackedSheet>
   return (
     <>
       <Overlay open className={styles.scrim} />

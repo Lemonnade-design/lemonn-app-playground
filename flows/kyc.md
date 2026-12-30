@@ -1902,8 +1902,9 @@ export function useSystemKeyboard() {
  *
  * - `flush`: the row drops all of its padding. For a row inside a padded Card (filled / static / clickable: the Card
  *   brings the 12), or rows spaced by a Stack gap inside a padded sheet or section.
- * - `inSheet`: the row drops only its 16 sides and keeps its 8 above / below. For a list of rows straight in a bottom
- *   sheet's content (pickers: the sheet brings the 16 sides, the 8s space the rows).
+ * - `inSheet`: a list of rows straight in a bottom sheet's content (pickers, dropdown lists). The row keeps its own
+ *   8 / 16 padding and steps out over the sheet's 16 sides, so its hover / pressed fill runs edge to edge
+ *   (30 Dec, the user); the padding still has one owner, the row.
  *
  * L3 gap: ListCell has no inset-off prop for a row inside a padded container; until it does, every such row takes one
  * of these classes. `npm run check:flows` fails on a plain row in a padded Card without one. Doubled selector: it must
@@ -1914,7 +1915,9 @@ export function useSystemKeyboard() {
 }
 
 .inSheet.inSheet[data-variant='plain'] {
-  padding-inline: 0;
+  box-sizing: border-box;
+  width: calc(100% + 2 * var(--l3-spacing-16));
+  margin-inline: calc(-1 * var(--l3-spacing-16));
 }
 ```
 
@@ -2327,6 +2330,13 @@ type Publish = (id: string, sheet: SheetProps | null) => void
 const SheetHostContext = createContext<Publish | null>(null)
 /** Where the host draws its sheet (the phone screen), so a second sheet can stack over it there. */
 const SheetContainerContext = createContext<HTMLElement | null>(null)
+/** Inside a sheet that holds a form: a sheet opened from it (a picker) stacks over it instead of replacing it. */
+const SheetStackContext = createContext(false)
+
+/** Wrap a sheet's content in this so the sheets it opens (pickers, alerts) stack on top of it (L3 allows two). */
+export function SheetStack({ children }: { children: ReactNode }) {
+  return <SheetStackContext.Provider value>{children}</SheetStackContext.Provider>
+}
 
 /**
  * An L3 bottom sheet over the screen.
@@ -2338,8 +2348,9 @@ const SheetContainerContext = createContext<HTMLElement | null>(null)
 export function Sheet(props: SheetProps) {
   const { interactive } = usePreview()
   const publish = useContext(SheetHostContext)
+  const stacked = useContext(SheetStackContext)
   const id = useId()
-  const hosted = interactive && publish !== null
+  const hosted = interactive && publish !== null && !stacked
 
   // Hand the latest content to the host on every render; take it back when this sheet goes away.
   useLayoutEffect(() => { if (hosted) publish(id, props) })
@@ -2347,6 +2358,8 @@ export function Sheet(props: SheetProps) {
 
   if (hosted) return null
   const { header, children, footer, labelledBy, label, className, placement = 'bottom' } = props
+  // Opened from inside a form sheet: the second sheet, over the first (prototype only; the board shows the first alone).
+  if (stacked) return <StackedSheet open onClose={props.onClose ?? (() => {})} header={header} footer={footer} labelledBy={labelledBy} label={label} className={className}>{children}</StackedSheet>
   return (
     <>
       <Overlay open className={styles.scrim} />

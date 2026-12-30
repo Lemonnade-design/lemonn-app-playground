@@ -14,10 +14,12 @@
   "screens": [],
   "files": [
     "src/flows/account/README.md",
+    "src/flows/account/assets/illustrations/gmail-connect.svg",
     "src/flows/account/assets/upi-logo.svg",
     "src/flows/account/components/Account.module.css",
     "src/flows/account/components/CardHeader.module.css",
     "src/flows/account/components/CardHeader.tsx",
+    "src/flows/account/components/FormSheet.tsx",
     "src/flows/account/components/InfoSheet.tsx",
     "src/flows/account/components/KycPage.tsx",
     "src/flows/account/components/StatusPage.tsx",
@@ -101,6 +103,7 @@
     "src/flows/account/sheets/identity/KraSheets.tsx",
     "src/flows/account/sheets/identity/PanConfirmSheet.tsx",
     "src/flows/account/sheets/identity/PickerSheet.tsx",
+    "src/flows/account/sheets/identity/SignSheets.tsx",
     "src/flows/account/sheets/identity/StatusSheets.tsx"
   ],
   "shared": [

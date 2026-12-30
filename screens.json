@@ -158,7 +158,8 @@
    "name": "Step 1 · Add nominee",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-240",
-   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md"
+   "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
+   "stateOf": "account-205"
   },
   "account-241": {
    "flow": "account",
@@ -669,7 +670,7 @@
   },
   "account-331": {
    "flow": "account",
-   "name": "Step 1 · Personal details (edit)",
+   "name": "Step 1 · Personal details sheet (edit)",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-331",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
@@ -689,7 +690,7 @@
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-333",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
-   "stateOf": "account-331"
+   "stateOf": "account-205"
   },
   "account-334": {
    "flow": "account",
@@ -748,11 +749,11 @@
   },
   "account-341": {
    "flow": "account",
-   "name": "Step 1 · Add another nominee",
+   "name": "Step 1 · Add another nominee sheet",
    "defined": "src/flows/account/index.tsx (built in code)",
    "prototype": "https://lemonnade-design.github.io/lemonn-app-prototype/#/account-341",
    "doc": "https://lemonnade-design.github.io/lemonn-app-prototype/flows/account.md",
-   "stateOf": "account-240"
+   "stateOf": "account-242"
   },
   "account-342": {
    "flow": "account",
