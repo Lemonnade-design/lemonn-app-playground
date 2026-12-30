@@ -221,6 +221,7 @@ His video in every refined version is the shared `GuideClip` (it moves only whil
 - 23 Dec: Version 1 / 1.1's floating circle is 94 (was 80): an 88 photo in its 3 ring, the size of the onboarding's circle. Version 3's is 96 (was 82): the same 88 photo in its 4 ring.
 - 23 Dec: Pause then play: the dark overlay (and its icon) goes the moment he plays again, in every version; before, it stayed up to 2.5 s.
 - 28 Dec: Fixed the e-sign (Digio) stopping on “Initializing document…”: every loading step now moves on by itself (its timer only ran on the page's first step).
+- 30 Dec (the user): "Stuck somewhere" arms the auto tip (on → after 3 s idle, off → never); dragging him down to close removes him until Get video help.
 
 
 ## Source — this flow
@@ -5306,8 +5307,8 @@ export const kycLive: Flow = {
       floatOn: [...v2Screens.map((s) => s.id), ...ZING_GUIDE_SCREENS],
     },
     {
-      // Versions 1–4 (21 Dec, the user, Figma 4529:13583): pop "Stuck somewhere?" over him now, as if the user had been
-      // idle. It turns itself off when the tip is closed or Get help is tapped.
+      // Versions 1–4 (21 Dec, the user, Figma 4529:13583): arms "Stuck somewhere?" (30 Dec, the user): on → it pops after
+      // 3 s with no tap or typing, once a page; off → never on its own. Stays as set.
       id: GUIDE_STUCK_OPTION,
       label: 'Stuck somewhere',
       picker: 'toggle',
@@ -16653,14 +16654,16 @@ const TAB_H = 38
 const TAB_FACE_IN = 22
 /** The line he last folded himself after (null: he's out, or the user closed him — then he stays closed). */
 let autoFoldedFor: string | null = null
-let state = { place: 'out' as Place, paused: false, muted: false, open: false, lang: null as Lang | null }
+// gone (30 Dec, the user): dragged down to close, he goes completely — no tab, no auto return, no stuck tip — until the
+// page's Help sheet → Get video help (showGuidePlus) brings him back.
+let state = { place: 'out' as Place, paused: false, muted: false, open: false, lang: null as Lang | null, gone: false }
 const subs = new Set<() => void>()
 const set = (next: Partial<typeof state>) => { state = { ...state, ...next }; subs.forEach((f) => f()) }
 const useGuideState = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => state)
 /** "Restart from login" (18 Dec): back to the start — out, playing, sound on. Called while the overlay renders, before
  *  this reads the state, so it only swaps the value (no one to tell yet). */
 /** Brings him out as the floating video, playing (Get video help from a page's own How can we help? sheet). */
-export function showGuidePlus() { holdVoice(false); set({ place: 'out', paused: false, open: false }) }
+export function showGuidePlus() { holdVoice(false); set({ place: 'out', paused: false, open: false, gone: false }) }
 
 /**
  * How can we help? (Figma 4529:12874) — the L3 sheet as drawn: L3 header, rows of L3 list cells (12 above and below, a
@@ -16704,7 +16707,7 @@ export function HelpSheet({ open, onClose, container, onVideoHelp, onMore }: {
  *  covers a button): kept across pages. y in page px from the top; null = its own spot (the header's middle). */
 let tabSpot: { y: number | null; side: 'right' | 'left' } = { y: null, side: 'right' }
 
-export function resetGuidePlus() { autoFoldedFor = null; state = { place: 'out', paused: false, muted: false, open: false, lang: null } }
+export function resetGuidePlus() { autoFoldedFor = null; state = { place: 'out', paused: false, muted: false, open: false, lang: null, gone: false } }
 
 type Props = {
   style: PlusStyle
@@ -16776,18 +16779,13 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   const [pulse, setPulse] = useState(false)
   // Version 4: he has just landed in Help (his face in place of the headset, the stroke running).
   const [landed, setLanded] = useState(false)
-  // Version 1: "Stuck somewhere?" (Figma 4529:13583) after a while on a page with him folded and quiet, or at once with
-  // the "Stuck somewhere" switch on (he pops back out, folded, first); ✕ or Get help ends it (and turns the switch off).
+  // Version 1: "Stuck somewhere?" (Figma 4529:13583) after a while on a page with him quiet; ✕ or Get help ends it.
+  // The "Stuck somewhere" switch arms it (30 Dec, the user: "only when this toggle is enabled it will auto trigger"):
+  // off → never pops on its own; on → pops after IDLE_MS with no tap or typing, once a page. The switch stays as set.
   const [hint, setHint] = useState(false)
   const [hintDone, setHintDone] = useState(false)
   const stuck = useFlowOption(stuckOption.flow, stuckOption.option, 'off') === 'on'
-  useEffect(() => {
-    if (!main || ghost || !stuck) return
-    if (s.place !== 'out' || s.open) { holdVoice(false); set({ place: 'out', open: false, paused: false }); return }
-    setHint(true)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [main, ghost, stuck, s.place, s.open])
-  const endHint = () => { setHint(false); setHintDone(true); setCallAt(null); setConnectAt(null); if (stuck) setFlowOption(stuckOption.flow, stuckOption.option, 'off', 'off') }
+  const endHint = () => { setHint(false); setHintDone(true); setCallAt(null); setConnectAt(null) }
   // Get help (28 Dec, the user): a call goes out at once, so the tip turns into "Our team is calling you" (29 Dec, the
   // user: never say it's an AI assistant). If the call didn't come, "Call me now" asks again — held for the first 5 s (the auto call goes out then).
   const [callAt, setCallAt] = useState<number | null>(null)
@@ -17020,10 +17018,10 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     bringBackMain()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [main, ghost, s.place, lineKey])
-  // Stuck (29 Dec, the user): no tap or typing for IDLE_MS on a page while he isn't talking → he comes out (from his tab
+  // Stuck (29 Dec, the user; only with the switch on since 30 Dec): no tap or typing for IDLE_MS on a page while he isn't talking → he comes out (from his tab
   // if he's folded or was closed: help beats the close) with the need-help tip. Once a page; any input restarts the wait.
   useEffect(() => {
-    if (!main || ghost || stuck || hint || hintDone || voiceOn || s.open || style === 'v4Dock') return
+    if (!main || ghost || s.gone || !stuck || hint || hintDone || voiceOn || s.open || style === 'v4Dock') return
     let id = 0
     const fire = () => {
       if (s.place !== 'out') bringBackMain()
@@ -17035,7 +17033,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     events.forEach((e) => document.addEventListener(e, wait, true))
     return () => { window.clearTimeout(id); events.forEach((e) => document.removeEventListener(e, wait, true)) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [main, ghost, stuck, hint, hintDone, voiceOn, s.open, s.place, style])
+  }, [main, ghost, s.gone, stuck, hint, hintDone, voiceOn, s.open, s.place, style])
   const fine = () => {
     setQuiet(true); pauseVoice(); endHint()
     if (HELP_STYLES.includes(style)) { autoFoldedFor = lineKey; set({ place: 'closed', open: false }) } else toWall(true)
@@ -17241,6 +17239,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
 
   // Closed: a small chip at the right edge brings him back (Help in header: nothing — the header's Help does). Tucked: a
   // tab with his face, half off the edge.
+  if (!ghost && s.gone && main) return <>{mainSheet}</>
   if (!ghost && s.place === 'closed' && style === 'help') return <>{helpUi}</>
   // Main versions, closed: his header item (it springs in once measured). V1 his face → back, open; V2 a Help pill with
   // his face, V3 the L3 Help button → How can we help?
@@ -17455,7 +17454,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
       </div>
       <p className={styles.hintBody}>{t('v2.main.hintBody')}</p>
       {/* Popped by the Stuck somewhere switch, he says it too (21 Dec, the user: the stuck line only then). */}
-      {stuck && stuckSay && <span className={styles.srOnly}>{stuckSay}</span>}
+      {hint && stuck && stuckSay && <span className={styles.srOnly}>{stuckSay}</span>}
       <button type="button" className={styles.hintCta} onClick={startCall}>{t('v2.main.hintCta')}</button>
     </div>
   ))
@@ -17547,9 +17546,11 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
       // as the × does (28 Dec, the user: "user should be able to see where it went"). His drag offset is cleared once
       // he has landed, so he comes back at his own spot.
       setNear(false); setHint(false)
-      ringDrop.current = { ...drag.at }
-      leave()
-      window.setTimeout(() => drag.reset(), 940) // after the fold (V1 open) and the flight
+      if (onDismiss) { ringDrop.current = { ...drag.at }; leave(); window.setTimeout(() => drag.reset(), 940); return }
+      // Gone for good (30 Dec, the user): no flight to the tab, nothing left on screen; only Get video help brings him back.
+      autoFoldedFor = null; endHint(); pauseVoice(); holdVoice(true)
+      set({ place: 'closed', paused: true, open: false, gone: true })
+      drag.reset()
       return
     }
     if (shut) { drag.reset(); setNear(false); closeGuide() }
