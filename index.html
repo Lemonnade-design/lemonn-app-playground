@@ -18,8 +18,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="./assets/index-iP_41vrP.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CvEBUhIN.css">
+    <!-- Until the next full publish: the scalper's one-page links (?page=fno-142, the final version; fno-137 and 138, every version) run a newer build of the same app; every other
+         address runs the build published here. `npm run deploy:playground` replaces this file, and both are one again. -->
+    <script>
+      (function () {
+        var scalper = ['fno-137', 'fno-138', 'fno-142'].includes(new URLSearchParams(location.search).get('page'))
+        var js = scalper ? 'index-B_EUA-U-.js' : 'index-iP_41vrP.js', css = scalper ? 'index-DsZc2PC9.css' : 'index-CvEBUhIN.css'
+        document.write('<script type="module" crossorigin src="./assets/' + js + '"><\/script><link rel="stylesheet" crossorigin href="./assets/' + css + '">')
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>
