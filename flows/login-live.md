@@ -102,6 +102,7 @@ Components and layout deliberately aren't L3 (a pixel copy). Colours are all L3 
 
 - 29 Dec (the user's senior, then the user): **Influencer welcome as one reel (V4, the default)**: one 31 s motion-graphic video, full screen, not interactive. He says hello, then Zing, DASH AI and the Option chain are explained in motion graphics while he talks, then "Sign up, I'll walk you through KYC"; captions are in the video. Tap pauses, sound on / off, Play again at the end; the dock sits over the video's empty bottom. Made at the screen's 9:20 (1080 × 2400, `assets/influencer-reel.mp4`). The stories and the video stay under "His welcome" (now shown, no longer archived). CHECKLIST Change 9.
 - 30 Dec (the user): **The reel shows the real app**: Zing, DASH AI and the Option chain are now real prototype screens in a phone, the camera zooming into each part on his words (home → Zing card → an analyst's signal → the chart's TP / SL; DASH's rules chat → "Stop trading after 3 losses in a row" → rule created; the option chain's OI Support → OI Resistance → the whole chain). Fewer drawn elements, same 31 s and voice. The Lemonn logo in "Welcome to" now sits on the line.
+- 30 Dec (the user): **Influencer welcome V4 is the phone in focus, not a dark reel**: no black above and below; V3's look as one screen: the light Welcome page with the logo and his badge, the app's phone as the main part, him small in his circle. His hello plays over Zing's screen, then Zing, DASH AI and the Option chain on V3's short lines (Hindi too), 4 progress segments, Play again at the end. The rendered reel is archived as "V4 old · dark reel". CHECKLIST Change 13.
 - 30 Dec (the user): **Forgot PIN pages match the new mobile number page** (26–28): the Lemonn logo top left and Help top right, "Verify Mobile Number" / "Verify Email" with the line "Please enter the 6-digit OTP sent to 98765 43210 to proceed" centred, the code and Resend under it, no grid background, an outline Verify OTP that turns Primary at 6 digits, then the numpad. Same steps and copy as the live app.
 - 30 Dec (the user): **Enable biometrics is for existing users only** (56): a new user is asked with the checkbox card on Choose / Confirm PIN, so the "Biometrics · V1 Separate screen" option is archived. The screen stays where the live app shows it to someone who already has a PIN: after the OTP, before Enter PIN (and on app open when biometrics were never set); Skip and Allow go to Enter PIN. The heading is now primary, the line secondary, and Allow sits above Skip, stacked.
 - 29 Dec (the user): **Referral code chip centred** under the number (CHECKLIST Change 8).
@@ -748,6 +749,25 @@ only the page changes.
 | Line "Secure your account with biometric access" | grey | secondary text |
 | Buttons | Skip (secondary) \| Allow (primary), side by side | stacked, 12 apart: **Allow** (primary, Large, full width) on top, **Skip** (secondary) under it |
 | After Skip / Allow | Enter PIN | Enter PIN (unchanged) |
+
+### Change 13 — Influencer welcome V4: the phone in focus, no dark reel
+
+30 Dec (the user: the reel showed black above and below the phone; take V3's look — him small, the phone the main part —
+as one screen). The rendered reel (`assets/influencer-reel.mp4`) is no longer the default; V4 is now built in the app
+from V3's parts, so build it as a screen, not a video.
+
+| Part | Before (V4 reel) | Now |
+|---|---|---|
+| Page | the video full screen, dark top and bottom, dock in the dark tone | the Welcome's light page in the feature's colour wash, Lemonn logo + "Invited by Rohit Nair · SEBI RA" badge on top, the light dock |
+| Him | talking head inside the video | his footage in V3's small circle at the phone's bottom right, the whole time (never full screen) |
+| Main part | motion graphics in the video | the app's phone (V3's `Device`): his hello plays over Zing's screen, then Zing (live signals card, his signal ringed), DASH AI (rules card), Option chain (scroll, OI support / resistance ringed) |
+| Text | captions in the video | V3's heading + line under the phone ("Welcome to Lemonn" / "Rohit shows you around the app", then each feature's) |
+| Voice | the reel's track | V3's short lines, one per part (`voice/<lang>/short.{welcome,zing,dash,optionChain}.1.m4a`), so Hindi works too |
+| Top | sound button only | 4 progress segments (one per part) + sound |
+| Taps | tap = pause | as V3: middle pause / play, sides back / next, hold to pause |
+| End | Play again | Play again (unchanged) |
+
+The old reel stays as the archived setting "V4 old · dark reel".
 
 
 ## Source — this flow
@@ -39402,7 +39422,7 @@ import smartInvestArt from '../assets/feature-smart-invest.svg'
 import video from '../assets/influencer-video.mp4'
 import poster from '../assets/influencer-poster.jpg'
 import { t } from '../copy'
-import { INFLUENCER_STORIES, influencer, SCRIPT_STORIES, SHORT_STORIES, SHOWCASE_ALL, STORY_INTRO_VOICE_MS, type ShowcaseFeature, type StoryBeat } from '../data'
+import { INFLUENCER_STORIES, influencer, ONE_SCREEN_STORIES, SCRIPT_STORIES, SHORT_STORIES, SHOWCASE_ALL, STORY_INTRO_VOICE_MS, type ShowcaseFeature, type StoryBeat } from '../data'
 import { Device, SHOTS } from './Device'
 import { StoryCard } from './StoryCards'
 import { useVoiceLang } from './Influencer'
@@ -39411,8 +39431,8 @@ import styles from './InfluencerStories.module.css'
 
 /** Is his welcome played as stories (flow option `influencerWelcome`). */
 export const useInfluencerStories = () => useFlowOption('login-live', 'influencerWelcome', 'oneScreen') !== 'video'
-/** V4 · One screen: his reel, one motion-graphic video (components/InfluencerOneScreen), in place of the stories. */
-export const useInfluencerOneScreen = () => useFlowOption('login-live', 'influencerWelcome', 'oneScreen') === 'oneScreen'
+/** V4 old · the dark reel: one rendered motion-graphic video (components/InfluencerOneScreen), archived 30 Dec. */
+export const useInfluencerReel = () => useFlowOption('login-live', 'influencerWelcome', 'oneScreen') === 'reel'
 /** V2: a line of big text introduces each feature before he explains it. */
 const useStoryMode = () => useFlowOption('login-live', 'influencerWelcome', 'oneScreen')
 
@@ -39547,20 +39567,25 @@ export function InfluencerStories({ active, ended, onEnded, onReplay, onFeature 
   // V3 · short: one line per feature, no title cards (28 Dec, the user).
   const mode = useStoryMode()
   const intros = mode === 'storiesIntro'
-  const short = mode === 'storiesShort'
-  const stories = short ? SHORT_STORIES : intros ? SCRIPT_STORIES : INFLUENCER_STORIES
+  // V4 · One screen (30 Dec, the user): V3's lines and look as one piece — never his dark full-screen face; his hello
+  // plays over the phone already open on Zing, so nothing swaps until DASH AI.
+  const one = mode === 'oneScreen'
+  const short = mode === 'storiesShort' || one
+  const stories = one ? ONE_SCREEN_STORIES : short ? SHORT_STORIES : intros ? SCRIPT_STORIES : INFLUENCER_STORIES
   const count = stories.length
   const story = stories[at.story]
-  const onFace = story.id === 'welcome'
+  const onFace = story.id === 'welcome' && !one
+  // The feature on the phone (V4's hello shows Zing's screen, which stays for Zing).
+  const shown: ShowcaseFeature = story.id === 'welcome' ? 'zing' : story.id
   // His welcome and DASH's rules have a heading of their own; the rest use the Welcome's.
-  const ownCopy = onFace || story.id === 'dash'
+  const ownCopy = story.id === 'welcome' || story.id === 'dash'
   const lead = intros && !onFace ? 1 : 0
   const beats = story.beats.length + lead
   const onIntro = at.beat < lead
   const intro = useMemo(() => (lead ? introOf(story.id, STORY_INTRO_VOICE_MS[lang === 'hi' ? 'hi' : 'en'][story.id] ?? 0) : null), [lead, story.id, lang])
   const beat: StoryBeat = onIntro || ended ? {} : story.beats[at.beat - lead]
   const line = `${short ? 'short' : intros ? 'script' : 'story'}.${story.id}.${at.beat - lead + 1}`
-  useEffect(() => { if (active) onFeature(story.id === 'welcome' ? null : story.id) }, [active, story.id, onFeature])
+  useEffect(() => { if (active) onFeature(onFace ? null : shown) }, [active, onFace, shown, onFeature])
 
   /** Next / previous story. Back on the first one starts it again. */
   const go = (by: 1 | -1) => {
@@ -39672,16 +39697,16 @@ export function InfluencerStories({ active, ended, onEnded, onReplay, onFeature 
   if (!active) return <div className={styles.stories} />
   return (
     <div className={styles.stories} role="group" aria-label={t('influencer.story.label', { name: influencer.name, n: at.story + 1, count })}
-      data-feature={onFace ? undefined : SHOWCASE_ALL.find((s) => s.feature === story.id)?.wash}
+      data-feature={onFace ? undefined : SHOWCASE_ALL.find((s) => s.feature === shown)?.wash}
       data-version={intros || short ? 'v2' : 'v1'}
       data-face={onFace ? 'full' : onIntro ? 'away' : 'beside'} data-paused={still || undefined} onPointerDown={onPress}>
       {!onFace && (
         <div className={styles.phone} data-card={beat.card ? '' : undefined} data-out={beat.cardOut !== undefined || undefined} style={cardTimes} aria-hidden>
           <Device light>
             <div className={styles.backdrop} />
-            <StatusStrip feature={story.id} />
+            <StatusStrip feature={shown} />
             {/* The first feature arrives with the phone; the next ones swipe in inside it. */}
-            <div key={story.id} className={styles.screen} data-swipe={at.story > 1 || undefined}><StoryScreen feature={story.id} beat={beat} beatKey={`${at.story}-${at.beat}`} /></div>
+            <div key={shown} className={styles.screen} data-swipe={at.story > 1 || undefined}><StoryScreen feature={shown} beat={beat} beatKey={`${at.story}-${at.beat}`} /></div>
           </Device>
         </div>
       )}
@@ -41458,6 +41483,9 @@ export const SHORT_STORIES: InfluencerStory[] = [
   { id: 'smartInvest', beats: [{ scroll: 300, marks: [{ x: 37, y: 843, w: 826, h: 420, at: 300 }], card: 'basket', cardAt: 1600 }] },
   { id: 'commodities', beats: [{ marks: [{ x: 28, y: 636, w: 844, h: 264, at: 300 }], card: 'commodities', cardAt: 1400 }, {}] },
 ]
+/** V4 · One screen (30 Dec, the user: no dark reel; V3's look — the phone in focus, him small in his circle — as one
+ *  piece): his hello over the phone already open on Zing, then Zing, DASH AI and the Option chain, on V3's lines. */
+export const ONE_SCREEN_STORIES: InfluencerStory[] = SHORT_STORIES.filter((s) => ['welcome', 'zing', 'dash', 'optionChain'].includes(s.id))
 
 /** V2: how long his voice over each title card runs, ms (clips `script.<feature>.intro.m4a`): the card stays up at
  *  least that long. Change it when the clip is re-recorded. */
@@ -41543,7 +41571,9 @@ export const loginLive: Flow = {
     // V4 · One screen (29 Dec, the user's senior: the stories were too many steps; then the user: one motion-graphic reel,
     // not interactive): his reel full screen, Zing / DASH AI / Option chain explained inside it, the dock under it. The
     // default; the stories and the video stay. components/InfluencerOneScreen.tsx.
-    { id: 'influencerWelcome', group: 'Influencer', label: 'His welcome', showIf: { influencer: ['on'] }, values: [{ value: 'oneScreen', label: 'V4 · One screen · his reel' }, { value: 'video', label: 'Video' }, { value: 'stories', label: 'Stories V1 · he shows the app' }, { value: 'storiesIntro', label: 'Stories V2 · intro text first' }, { value: 'storiesShort', label: 'Stories V3 · short, the gist of each feature' }], default: 'oneScreen', floatOn: ['login-live-01', 'login-live-02', 'login-live-06', 'login-live-07'] },
+    // 30 Dec (the user): V4 drops the dark reel (black above and below the phone) for V3's look as one piece — the phone
+    // in focus, him small in his circle, his hello over Zing's screen. The reel stays as the archived "V4 old · dark reel".
+    { id: 'influencerWelcome', group: 'Influencer', label: 'His welcome', showIf: { influencer: ['on'] }, values: [{ value: 'oneScreen', label: 'V4 · One screen · phone in focus' }, { value: 'video', label: 'Video' }, { value: 'stories', label: 'Stories V1 · he shows the app' }, { value: 'storiesIntro', label: 'Stories V2 · intro text first' }, { value: 'storiesShort', label: 'Stories V3 · short, the gist of each feature' }, { value: 'reel', label: 'V4 old · dark reel' }], archivedValues: ['reel'], default: 'oneScreen', floatOn: ['login-live-01', 'login-live-02', 'login-live-06', 'login-live-07'] },
     { id: 'influencerFeatures', group: 'Influencer', label: 'Feature slides after his video', picker: 'toggle', showIf: { influencer: ['on'], influencerWelcome: ['video'] }, values: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], default: 'off', floatOn: ['login-live-01', 'login-live-02', 'login-live-06', 'login-live-07'] },
     { id: 'guideVoice', group: 'Influencer', label: 'His voice', showIf: { influencer: ['on'] }, values: [{ value: 'en', label: 'English' }, { value: 'hi', label: 'हिंदी' }, { value: 'off', label: 'Off' }], default: 'en', floatOn: ['login-live-01', 'login-live-02', 'login-live-06', 'login-live-07'] },
     // V6 is final (16 Dec, the user): the switch is archived, reads V6; "Show archived versions" brings every version back.
@@ -43074,7 +43104,7 @@ import { Device, DASH_SHOTS, SHOTS } from '../components/Device'
 import { Highlight } from '../components/Highlights'
 import { InfluencerSays, InfluencerSpeaks, InfluencerVideo, InviteBadge, useAnshulHeader, useInfluencerFeatures, useInvited } from '../components/Influencer'
 import { InfluencerOneScreen } from '../components/InfluencerOneScreen'
-import { InfluencerStories, useInfluencerOneScreen, useInfluencerStories } from '../components/InfluencerStories'
+import { InfluencerStories, useInfluencerReel, useInfluencerStories } from '../components/InfluencerStories'
 import { Moment } from '../components/Moments'
 import { t } from '../copy'
 import { SHOWCASE, SHOWCASE_ALL, WELCOME_FEATURES, type ShowcaseFeature, type WelcomeFeature } from '../data'
@@ -43377,7 +43407,7 @@ function WelcomeScreensMode({ showCoinswitch, onLogin, highlights = false, float
   // From his link, by default his video is the only slide (he explains the features); the option adds them back.
   // Stories (22 Dec): one slide too; his video and the features are stories inside it.
   const stories = useInfluencerStories()
-  const oneScreen = useInfluencerOneScreen()
+  const oneScreen = useInfluencerReel()
   const videoOnly = invited && (!withFeatures || stories)
   const [videoEnded, setVideoEnded] = useState(false)
   // V2 · Anshul: he's speaking on a feature slide (the carousel holds till he's done).
@@ -43385,8 +43415,8 @@ function WelcomeScreensMode({ showCoinswitch, onLogin, highlights = false, float
   const [index, setIndex] = useState(0)
   // The story in view: null while he's full screen (dark), else the feature — a light page in that feature's colour.
   const [storyFeature, setStoryFeature] = useState<ShowcaseFeature | null>(null)
-  // V4 · One screen is dark all the way down (29 Dec, the user: the dock in the dark tone, to blend with the page's
-  // gradient), whatever the carousel's index says.
+  // The archived dark reel is dark all the way down (29 Dec: the dock in the dark tone, to blend with the page's
+  // gradient), whatever the carousel's index says. V4 · One screen is light now (30 Dec): its stories report their feature.
   const onVideo = invited && ((index === 0 && !storyFeature) || oneScreen)
   const lead = invited ? 1 : 0
   const [dockH, setDockH] = useState(0)

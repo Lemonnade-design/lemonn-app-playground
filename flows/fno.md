@@ -552,6 +552,7 @@ V8 with its orders at the left (the user, 29 Dec): `ordersOnChart: tree`. As the
 - **Every order's TP at once** (the user, 30 Dec: see all the take-profits that are set, without clutter): the setting `allTps`, `components/OrderTps.tsx`. They show while the orders
   are open and **none is picked**; pick one and they leave, its own TP card has the chart as before. Blue is always the order's number, green its take-profit; lines are 1px, green,
   dotted, and nothing else on the chart moves. Orders without a TP show nothing.
+  In all of them **"TP" is black** (content primary) and only the percentage is green, red if it's under the buy price (the user, 30 Dec).
   - **A · Tags on one branch** (`tags`): one green branch leaves the ⧉ 6 box beside the blue one and rounds a corner to the right to a small tag at each take-profit: number and
     `TP +4.5%` (over the buy price); from the tag a fainter line goes to the price on the axis. Take-profits within 8 of each other share a tag, `6·2 | 2 TP` (within 12 once there are more than three);
     a tap splits it. Tap a single one → that order opens.
@@ -1686,6 +1687,7 @@ home; on the F&O home the influencer (Rohit Nair, SEBI RA, sample) gives a short
 - 2026-12-28 · Averaged orders on the option chart (the user: see one averaged position, or every order in it with its own TP): numbers at each buy price, tap to open, tap the position to fold; four versions (fno-137, 138, setting “Orders on chart”). TP / SL and order pills are masked to their own chart.
 - 2026-12-28 · Scalper look matched to the live app's code (the user: "The UI is not matching with the current live code"): sizes, corners, type, icons and colours of the main screen, Positions / Orders, chart tools, settings and DASH Signals; see "Live sizes". Rotate and ▲ / ▼ are back, Undo / Redo gone.
 - 2026-12-28 · Scalper brought up to the live app (snapshot of 28 Dec): the Positions / Orders sheet with the final average card in it (fno-133 … 135, 139, 140), Limit/Trigger orders on the chart (fno-136), the live pills, chart headers, tool-row counts, chart tools groups, DASH signals dock and chips. See "Scalper as the live app".
+- 30 Dec: Scalper V12: “TP” in the orders' boxes, chips and tags is black, only its percentage is in the up / down colour (the user).
 - 30 Dec: The CEO's page (fno-142): V12 has every order's TP in its box, in percent (D; the user).
 - 30 Dec: Scalper V12: the “3 more” box says only that, no “2 TP” (`allTps` inside and chip; the user).
 - 30 Dec: Scalper V12: an order's P&L is in ₹ again, as only its take-profit is in percent; the version is now called “Orders on the left” (the user).
@@ -12933,7 +12935,6 @@ path[data-leaves],
 .tpInside {
   padding-left: var(--l3-spacing-04);
   border-left: 1px solid var(--l3-border-light); /* 1px: Figma stroke weight has no variable */
-  color: var(--l3-base-hue-green-500);
 }
 
 .exit.exit {
@@ -13015,7 +13016,7 @@ import { AddArrows, Branch, BuyLine, LevelPill, Link, Profit, rupees } from './P
 import { LiveLine, offPlot, type PaneScale } from './TradingPane'
 import { springLeft } from './useSpring'
 import { faceWidth, placeIn, SoldFace, toneOf, soldClass, type Place, type Sold } from './SoldCard'
-import { OrderTps, type OrderTp, type OrderTpsView, type TpSource } from './OrderTps'
+import { OrderTps, TpGain, type OrderTp, type OrderTpsView, type TpSource } from './OrderTps'
 import { useOrderTp } from './useOrderTp'
 import overlayStyles from './PositionOverlay.module.css'
 import laneStyles from './OrderLanes.module.css'
@@ -13207,7 +13208,7 @@ export function OrderBoxes({ number, view, swapped = false, folds = false, figma
   /** An order's P&L as its box says it: always in rupees. V12's take-profits are in percent, and only one of the two is (the user, 30 Dec). */
   const amountText = (o: PositionOrder, at: number) => rupees(pnl(o, at))
   /** V12, `inside`: an order's take-profit in its box, how far over its buy price it is, with no plus, so it isn't read as a second P&L. A box of several orders says only how many (the user, 30 Dec). */
-  const tpInside = (o: PositionOrder) => (tree && allTps === 'inside' && tps[o.id] !== undefined && leaves(o) === undefined ? t('chartOrders.tpPoints', { points: percent(tps[o.id], o.price).replace('+', '') }) : null)
+  const tpInside = (o: PositionOrder) => (tree && allTps === 'inside' && tps[o.id] !== undefined && leaves(o) === undefined ? percent(tps[o.id], o.price).replace('+', '') : null)
   const focused = orders.find((o) => o.id === focus)
   /** View more was tapped: every order has its box, until the orders are closed. */
   const [unfolded, setUnfolded] = useState(false)
@@ -13593,12 +13594,12 @@ export function OrderBoxes({ number, view, swapped = false, folds = false, figma
           <div key={o.id} className={styles.row} data-figma={figma || undefined} data-compact={compact || undefined} data-tree={tree || undefined} data-focused={isFocus || undefined} data-sold={leaves(o)} data-faded={faded || undefined} data-away={(faded && alone) || isOff(o) || undefined} inert={(faded && alone) || isOff(o)} data-left={onLeft} style={{ top: at(o), ...(atLeft ? { left: isFocus ? start : TAB + 4 } : { right: axis + edge + (isFocus ? aloof : 0) }), opacity: open, translate: `${(atLeft ? -1 : 1) * (1 - open) * (boxW / 2)}px -50%` }}>
             {swapped ? tp : exit}
             <button type="button" className={`${overlayStyles.pill} ${styles.box} ${isSold ? soldClass : ''}`} data-tone={isSold ? toneOf(sold.amount) : undefined} data-faded={faded || undefined} aria-pressed={isFocus} data-box data-order={o.id} style={{ width: isFocus ? focusW : isSold ? Math.max(widthOf(o), soldW) : widthOf(o), '--quantity-width': `${quantityW}px`, '--number-pad': `${padW}px`, '--number-out': `${out + before}px`, ...(before ? { marginLeft: 0 } : {}), ...(settled && !isSold ? { transition: 'none' } : {}) } as CSSProperties} onClick={() => { if (!one) onFocus(isFocus ? null : o.id) }}
-              aria-label={[t(isFocus && !one ? 'chartOrders.boxClose' : 'chartOrders.box', { order: o.label, quantity, price: o.price.toFixed(2), amount: isSold ? rupees(now) : amountText(o, last) }), !isFocus && tpInside(o)].filter(Boolean).join(', ')}>
+              aria-label={[t(isFocus && !one ? 'chartOrders.boxClose' : 'chartOrders.box', { order: o.label, quantity, price: o.price.toFixed(2), amount: isSold ? rupees(now) : amountText(o, last) }), !isFocus && tpInside(o) && t('chartOrders.tpPoints', { points: tpInside(o)! })].filter(Boolean).join(', ')}>
               <>
                 <Tag variant="primary" color="discover" size="sm" className={figma ? undefined : overlayStyles.quantity}>{`+${quantity}`}</Tag>
                 <span className={styles.pnl} data-tone={now < 0 ? 'down' : 'up'}>{amountText(o, isSold ? soldAt(o) : last)}</span>
                 {/* The picked one's take-profit is on the chart. */}
-                {!isFocus && tpInside(o) && <span className={`${styles.pnl} ${styles.tpInside}`} data-tp>{tpInside(o)}</span>}
+                {!isFocus && tpInside(o) && <span className={`${styles.pnl} ${styles.tpInside}`} data-tone={tps[o.id] < o.price ? 'down' : 'up'} data-tp><TpGain gain={tpInside(o)!} /></span>}
                 {/* V9, as in the user's Figma. In V8 and V10 no ✕ (the user, 29 Dec): a tap on the box brings every order back. */}
                 {isFocus && figma && <Icon icon={msClose} size={12} />}
                 {/* The live app's: a tap opens the box, with its Exit and TP; open, it has none (the user, 29 Dec). V9 keeps its Figma. */}
@@ -14795,6 +14796,9 @@ const short = (v: number) => (Math.abs(v) < 1000 ? rupees(v) : `${v < 0 ? '-' : 
   background: var(--l3-surface-default);
 }
 
+/* "TP" before its percentage. */
+.name { color: var(--l3-content-primary); }
+
 /* A finger's room, up and down as far as the next one allows. */
 :is(.tag, .flag, .edge)::after {
   position: absolute;
@@ -14954,7 +14958,7 @@ export function OrderTps({ view, scale, tps, sources, box, last, levels, bar, on
         <button key={g.key} type="button" data-tag={g.key} data-kind="tp" className={`${overlayStyles.pill} ${styles.tag}`} style={{ left, top: places[g.key] }} aria-label={label(g)} onClick={tap(g)}>
           {/* Blue is the order, green its take-profit: "TP 2" would read as a second target. */}
           <Tag variant="primary" color="discover" size="sm" className={styles.of}>{numbers(g)}</Tag>
-          <span className={overlayStyles.pnl} data-tone="up">{g.list.length > 1 ? t('chartOrders.tpCount', { count: g.list.length }) : t('chartOrders.tpPoints', { points: g.list[0].gain })}</span>
+          <span className={overlayStyles.pnl} data-tone="up">{g.list.length > 1 ? t('chartOrders.tpCount', { count: g.list.length }) : <TpGain gain={g.list[0].gain} />}</span>
         </button>
       ))}
       {edges.map((e) => (
@@ -14999,12 +15003,15 @@ function Cards({ chip, root, sources, widths, box, scale: { y, plotW, plotH }, o
       {rows.map((s) => (
         <button key={s.key} type="button" data-tag={s.key} data-kind="tp" className={chip ? `${overlayStyles.pill} ${styles.flag} ${styles.chip}` : styles.flag} style={{ left: s.right + (chip ? FLAG.chip : FLAG.gap), top: s.at }} onClick={() => (s.tps.length > 1 ? s.onOpen() : onPick(s.tps[0].id))}
           aria-label={s.tps.length > 1 ? t('chartOrders.tpsTogether', { count: s.tps.length, orders: s.tps.map((o) => o.label).join(', ') }) : t('chartOrders.tpOf', { order: s.tps[0].label, price: s.tps[0].price.toFixed(2) })}>
-          {s.tps.length > 1 ? t('chartOrders.tpCount', { count: s.tps.length }) : t('chartOrders.tpPoints', { points: s.tps[0].gain })}
+          {s.tps.length > 1 ? t('chartOrders.tpCount', { count: s.tps.length }) : <span><TpGain gain={s.tps[0].gain} /></span>}
         </button>
       ))}
     </div>
   )
 }
+
+/** "TP +4.5%": the name in black, only the percentage in the colour around it, up or down (the user, 30 Dec). */
+export const TpGain = ({ gain }: { gain: string }) => <><span className={styles.name}>{t('position.tpShort')}</span> {gain}</>
 
 type Group = { key: string; price: number; list: OrderTp[] }
 
