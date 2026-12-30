@@ -109,6 +109,7 @@ His video in every refined version is the shared `GuideClip` (it moves only whil
 ### Changelog
 
 - 29 Dec (the user): **Guide: drag to close on by default; minimises to the side wall** (the shared guide, src/shared/guide/GuidePlus): × or the drag-to-close ring slides him to the nearest wall at his own height, where the tab stays; he folds there himself after his line and comes back out for the next one. The stuck tip now waits for 10 s without a tap or typing (was 8 s on screen), on every page, not only quiet ones.
+- 30 Dec (the user): **The stuck tip now waits 3 s** (was 10 s) without a tap or typing (shared guide, IDLE_MS).
 - 2026-12-28 · Removed the “being verified” wait page (kyc-live-206, 207; the user: not needed): Congrats (205) goes to Home. Prod has no such page either (its KycStatusBottomSheet and the Home “KYC under review” card stay).
 - 2026-12-28 · Activate F&O loading (kyc-live-110, CAMS) in L3: same content and order as the dev code (headline, description, bar with %, CAMSFinserv line), centred, a bank ⇢ Lemonn spot on top, L3 Progress bar, the CAMSFinserv line as a flat note with a lock; dotted background dropped.
 - 2026-12-28 · Being verified (kyc-live-206, 207) in L3, less text: the same order (title, the promise, While you wait, Go to home); the trade-ready time is the one big number (struck through, with a Running late tag, when it has passed); an L3 Steps tracker (KYC submitted → Verifying your account, live → Ready to trade: stocks, mutual funds and F&O) replaces the two sentences; While you wait is L3 card rows. His line is spoken from his floating guide, no longer printed in the card. Still a V2 concept: prod has no such page (its Home card and status sheet say 24-48 hours).
@@ -16129,6 +16130,89 @@ export const MTF_FUNDED = 1_24_500
 .hintCta:disabled { background: color-mix(in srgb, var(--l3-surface-secondary) 24%, transparent); color: var(--l3-content-inverted-secondary); cursor: default; }
 @media (prefers-reduced-motion: reduce) { .v1, .v1::before, .v1Face, .v1Veil, .v1Text, .v1End { transition: none; } .hint { animation: none; } .callIcon { animation: none; } }
 
+/* Help card · V2 live (30 Dec, the user: "make it feel good that something is happening"; white, not lime, the same day). One card that moves through
+   the steps: a 40 badge with two ripples (white while finding someone, green and ringing while calling), the title and a
+   short line, three steps that tick off (done = white check, on = a white dot that breathes, next = a hollow ring) joined
+   by a hairline, then the wait bar (the divider, filling white) above the note and the button. */
+.liveBadge {
+  position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--l3-size-40); height: var(--l3-size-40);
+  --live-tone: var(--l3-content-inverted);
+}
+.hint[data-live='calling'] .liveBadge { --live-tone: var(--l3-content-accent-success-default); }
+.liveIcon {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%; border-radius: var(--l3-radius-full);
+  background: var(--live-tone); color: var(--l3-surface-inverted);
+}
+.hint[data-live='calling'] .liveIcon { color: var(--l3-static-white); animation: liveShake 1.6s var(--l3-motion-easing-standard) infinite; }
+.liveRipple {
+  position: absolute; inset: 0; border-radius: var(--l3-radius-full);
+  border: 2px solid var(--live-tone);
+  animation: liveRipple 1.8s var(--l3-motion-easing-standard) infinite;
+}
+.liveRipple[data-late] { animation-delay: 0.9s; }
+@keyframes liveRipple { from { transform: scale(1); opacity: 0.7; } to { transform: scale(1.7); opacity: 0; } }
+@keyframes liveShake {
+  0%, 50%, 100% { transform: rotate(0); }
+  5%, 15%, 25% { transform: rotate(-14deg); }
+  10%, 20%, 30% { transform: rotate(14deg); }
+  35% { transform: rotate(0); }
+}
+.liveSteps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--l3-spacing-08); }
+.liveStep {
+  position: relative; display: flex; align-items: center; gap: var(--l3-spacing-08);
+  font: var(--l3-text-description-12); color: var(--l3-content-inverted-secondary);
+}
+.liveStep:not(:last-child)::after { /* the hairline down to the next step's dot */
+  content: ''; position: absolute;
+  left: calc(var(--l3-size-16) / 2 - 0.5px); top: var(--l3-size-16); height: var(--l3-spacing-08);
+  border-left: 1px solid color-mix(in srgb, var(--l3-content-inverted) 24%, transparent);
+}
+.liveStep[data-state='done']:not(:last-child)::after { border-color: var(--l3-content-inverted); }
+.liveStep[data-state='active'] { font: var(--l3-text-label-12); color: var(--l3-content-inverted); }
+.liveDot {
+  flex: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--l3-size-16); height: var(--l3-size-16); border-radius: var(--l3-radius-full);
+  border: 1px solid color-mix(in srgb, var(--l3-content-inverted) 32%, transparent);
+  color: var(--l3-surface-inverted);
+}
+.liveStep[data-state='done'] .liveDot { border: 0; background: var(--l3-content-inverted); animation: liveTick var(--app-guide-move) var(--app-ease-ios-spring) both; }
+.liveStep[data-state='active'] .liveDot { border-color: var(--l3-content-inverted); }
+.liveStep[data-state='active'] .liveDot::before {
+  content: ''; width: var(--l3-spacing-08); height: var(--l3-spacing-08); border-radius: var(--l3-radius-full);
+  background: var(--l3-content-inverted); animation: liveBreathe 1.2s var(--l3-motion-easing-standard) infinite alternate;
+}
+@keyframes liveTick { from { transform: scale(0.4); } }
+@keyframes liveBreathe { from { transform: scale(0.5); opacity: 0.5; } }
+.liveWave { display: inline-flex; align-items: center; gap: 2px; height: var(--l3-size-12); margin-left: var(--l3-spacing-02); }
+.liveWave i {
+  width: 2px; height: 100%; border-radius: var(--l3-radius-full); background: var(--l3-content-accent-success-default);
+  transform-origin: center; animation: liveWave 0.9s var(--l3-motion-easing-standard) infinite alternate;
+}
+.liveWave i:nth-child(2) { animation-delay: 0.15s; }
+.liveWave i:nth-child(3) { animation-delay: 0.3s; }
+.liveWave i:nth-child(4) { animation-delay: 0.45s; }
+@keyframes liveWave { from { transform: scaleY(0.25); } }
+.liveFoot { display: flex; flex-direction: column; gap: var(--l3-spacing-12); }
+.liveBar { /* the divider, and the wait: fills white until the call goes out / Call me now is ready */
+  position: relative; height: 2px; border-radius: var(--l3-radius-full); overflow: hidden;
+  background: color-mix(in srgb, var(--l3-content-inverted) 12%, transparent);
+}
+.liveBar span {
+  position: absolute; inset: 0; border-radius: inherit; background: var(--l3-content-inverted);
+  transform-origin: left; animation: liveFill var(--wait) linear both;
+}
+@keyframes liveFill { from { transform: scaleX(0); } }
+.liveRow { display: flex; align-items: center; justify-content: space-between; gap: var(--l3-spacing-12); }
+.liveRow .hintCta { align-self: auto; flex: none; }
+.hint[data-live] .hintCta:not(:disabled) { background: var(--l3-content-inverted); color: var(--l3-surface-inverted); }
+@media (prefers-reduced-motion: reduce) {
+  .liveRipple, .liveIcon, .liveWave i, .liveStep .liveDot, .liveStep .liveDot::before { animation: none !important; }
+  .liveRipple { opacity: 0; }
+}
+
+
 /* Version 2 · Box: 78 × 96, a 3 lime border, radius 12; his first name (Heading/10, white) on a fade to surface/inverted;
    a 16 dark × at the top right. */
 .v2Box {
@@ -16533,12 +16617,13 @@ import { ListCell } from '@l3/components/ListCell'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
 import { Radio } from '@l3/components/Checkbox'
 import { Tag } from '@l3/components/Tag'
-import { msCallFill, msClose, msChevronLeft, msChevronRight, msHelp, msKeyboardArrowDown, msSupportAgent, msPause, msPlayArrow, msReplay, msTranslateIndic, msVerifiedFill, msVolumeOff, msVolumeUp } from '@l3/icons/material'
+import { msCallFill, msCheck, msClose, msChevronLeft, msChevronRight, msHelp, msKeyboardArrowDown, msSupportAgent, msPause, msPlayArrow, msReplay, msTranslateIndic, msVerifiedFill, msVolumeOff, msVolumeUp } from '@l3/icons/material'
 import { setFlowOption, useFlowOption } from '../prototype'
 import { emailSupport } from '../support'
 import { t } from './copy'
 import { aiCaller, guide, GUIDE_DRAG_CLOSE_OPTION, GUIDE_FLOW, GUIDE_STUCK_OPTION, GUIDE_TRANSCRIPT_OPTION, type GuideStyle } from './data'
-import { GuideClip, holdVoice, pauseVoice, setVoiceMuted, VOICE_OPTION, useVoiceTalking } from './Voice'
+import { GuideClip, holdVoice, pauseVoice, SayLine, setVoiceMuted, VOICE_OPTION, useVoiceTalking } from './Voice'
+import { user } from '../data/user'
 import starGold from './assets/guide-star-gold.svg'
 import styles from './GuidePlus.module.css'
 
@@ -16559,8 +16644,8 @@ export const isPlus = (s: GuideStyle): s is PlusStyle => (PLUS_STYLES as readonl
 type Place = 'out' | 'tucked' | 'closed'
 /** After his line ends: how long he stays out before folding to the edge. */
 const AUTO_FOLD_MS = 1500
-/** Stuck (29 Dec, the user): no tap or typing on a page for this long (while he isn't talking) → the need-help tip. */
-const IDLE_MS = 10000
+/** Stuck (29 Dec, the user; 3 s since 30 Dec): no tap or typing on a page for this long (while he isn't talking) → the need-help tip. */
+const IDLE_MS = 3000
 /** Need help · V2 (auto): how long "I'm asking someone to call you" shows before the call goes out (time to say "I'm fine"). */
 const CONNECT_MS = 4000
 /** The minimised tab's height (28 face, 4 round it, its stroke) and its face's centre from the screen's edge. */
@@ -16644,6 +16729,12 @@ type Props = {
    * "I'm fine" to stop it). Either way after IDLE_MS without a tap or typing.
    */
   needHelp?: 'tap' | 'auto'
+  /**
+   * The help card's look, A/B (30 Dec, the user: "doesn't look very intuitive… make it feel good that something is
+   * happening"): 'v1' = the tip with a line and a button; 'v2' = a live card — a ringing badge, three steps that tick
+   * off (help requested → a team member found → calling your phone) and a wait bar that fills before "Call me now".
+   */
+  callCard?: 'v1' | 'v2'
   /** What he helps with, under his name on the strip (default: the KYC's "He can help you to complete KYC"). */
   about?: string
   /**
@@ -16665,7 +16756,7 @@ function closedSpot(page: HTMLElement, height: number, k: number): { right: numb
   return above ? { right: page.getBoundingClientRect().right, y: above.bottom + 16 * k + height / 2 } : null
 }
 
-export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, drag, stuckSay, stuckOption = { flow: GUIDE_FLOW, option: GUIDE_STUCK_OPTION }, needHelp = 'tap', about, onDismiss }: Props) {
+export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, drag, stuckSay, stuckOption = { flow: GUIDE_FLOW, option: GUIDE_STUCK_OPTION }, needHelp = 'tap', callCard = 'v1', about, onDismiss }: Props) {
   const s = useGuideState()
   // Ring + name: the pause / play veil shows on a tap (see tapRing below). Up here: hooks before any early return.
   const [veil, setVeil] = useState(false)
@@ -16747,6 +16838,18 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   const close = closeGuide
   // Bubble · drag to close: is the dragged circle over the close target?
   const dockRef = useRef<HTMLDivElement>(null)
+  // A sheet open on the page (30 Dec, the user: "hide it"): the help card steps aside until it closes, so it never sits
+  // over the sheet. Watched only while the card is up; his own sheets (language) don't count.
+  const [pageSheet, setPageSheet] = useState(false)
+  useEffect(() => {
+    const root = dockRef.current?.closest('figure') ?? dockRef.current?.offsetParent
+    if (!hint || !root) { setPageSheet(false); return }
+    const check = () => setPageSheet([...root.querySelectorAll('[role="dialog"]')].some((d) => !dockRef.current?.contains(d)))
+    check()
+    const watch = new MutationObserver(check)
+    watch.observe(root, { childList: true, subtree: true })
+    return () => watch.disconnect()
+  }, [hint])
   const target = useRef<HTMLSpanElement>(null)
   const [near, setNear] = useState(false)
   useEffect(() => {
@@ -16897,6 +17000,10 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   useEffect(() => { setSpoke(false) }, [lineKey])
   useEffect(() => { if (voiceOn) setSpoke(true) }, [voiceOn])
   const lineEnded = Boolean(say) && spoke && !voiceOn
+  // "I'm fine" (30 Dec, the user: "stop the video and minimise the popup"): his voice and video stop, the tip goes and he
+  // folds to the edge; his page line doesn't start again (quiet) until the next line.
+  const [quiet, setQuiet] = useState(false)
+  useEffect(() => { setQuiet(false) }, [lineKey])
   // The rule (29 Dec, the user): while his line plays he's out as the bubble; when it isn't playing he folds to the edge
   // tab (1.5 s after it ends). A tap on the tab brings him back and the line plays again from the start (folded, his
   // line isn't drawn, so it starts afresh); the next step's line brings him out too. A close by the user (which holds
@@ -16929,6 +17036,10 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     return () => { window.clearTimeout(id); events.forEach((e) => document.removeEventListener(e, wait, true)) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [main, ghost, stuck, hint, hintDone, voiceOn, s.open, s.place, style])
+  const fine = () => {
+    setQuiet(true); pauseVoice(); endHint()
+    if (HELP_STYLES.includes(style)) { autoFoldedFor = lineKey; set({ place: 'closed', open: false }) } else toWall(true)
+  }
   const expandV1 = () => { if (drag.moved()) return; setHintDone(true); holdVoice(true); set({ open: true, paused: true }) }
   const collapseV1 = () => { if (drag.moved()) return; holdVoice(false); set({ open: false, paused: false }) }
   useEffect(() => {
@@ -17249,7 +17360,58 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
 
   // ── Main versions (21 Dec, Figma 4522:10538). ──
   // The tip (Figma 4529:13583) sits over whichever version is out, its point at his photo (21 Dec: all four).
-  const hintEl = hint && (callAt !== null ? (
+  // V2 live card (30 Dec): one card that moves through the steps instead of swapping texts — finding someone (V2 auto,
+  // before the call goes out), then calling (the badge rings, step 3 shows a voice wave). The divider above the button
+  // is the wait: it fills lime until the call goes out / "Call me now" is ready.
+  const calling = callAt !== null
+  const liveWaitMs = calling ? aiCaller.retryAfterMs : CONNECT_MS
+  const liveReady = calling && callWait === 0
+  const liveEl = (
+    <div className={styles.hint} data-style={style} data-calling="" data-live={calling ? 'calling' : 'finding'} role="status" data-no-drag="">
+      <div className={styles.callHead}>
+        <span className={styles.liveBadge} aria-hidden>
+          <span className={styles.liveRipple} />
+          <span className={styles.liveRipple} data-late="" />
+          <span className={styles.liveIcon}><Icon icon={calling ? msCallFill : msSupportAgent} size={20} /></span>
+        </span>
+        <div className={styles.callText}>
+          <p className={styles.hintTitle}>{calling ? t('v2.main.callingTitle') : t('v2.main.autoTitle')}</p>
+          <p className={styles.callBody}>{calling ? t('v2.live.callingSub', { last4: user.mobile.slice(-4) }) : t('v2.live.findingSub')}</p>
+        </div>
+        {calling && (
+          <button type="button" className={styles.hintClose} onClick={endHint} aria-label={t('v2.main.hintClose')}>
+            <Icon icon={msClose} size={16} />
+          </button>
+        )}
+      </div>
+      <ol className={styles.liveSteps}>
+        <li className={styles.liveStep} data-state="done">
+          <span className={styles.liveDot}><Icon icon={msCheck} size={12} /></span>{t('v2.live.step1')}
+        </li>
+        <li className={styles.liveStep} data-state={calling ? 'done' : 'active'}>
+          <span className={styles.liveDot}>{calling && <Icon icon={msCheck} size={12} />}</span>{calling ? t('v2.live.step2Done') : t('v2.live.step2')}
+        </li>
+        <li className={styles.liveStep} data-state={calling ? 'active' : 'todo'}>
+          <span className={styles.liveDot} />{t('v2.live.step3')}
+          {calling && <span className={styles.liveWave} aria-hidden><i /><i /><i /><i /></span>}
+        </li>
+      </ol>
+      <div className={styles.liveFoot}>
+        <span className={styles.liveBar} aria-hidden>
+          <span key={`${callAt ?? connectAt}`} style={{ '--wait': `${liveWaitMs}ms` } as CSSProperties} />
+        </span>
+        <div className={styles.liveRow}>
+          <span className={styles.callNote} aria-live="polite">
+            {calling ? (liveReady ? t('v2.main.callMissed') : t('v2.main.callWait', { seconds: callWait })) : t('v2.main.autoConnecting', { seconds: connectWait })}
+          </span>
+          {calling
+            ? <button type="button" className={styles.hintCta} disabled={!liveReady} onClick={startCall}>{t('v2.main.callAgain')}</button>
+            : <button type="button" className={styles.hintCta} onClick={fine}>{t('v2.main.autoFine')}</button>}
+        </div>
+      </div>
+    </div>
+  )
+  const hintEl = hint && (callCard === 'v2' && (calling || needHelp === 'auto') ? liveEl : callAt !== null ? (
     // Calling: who is calling and what to do (pick up), then a way to ask again if the call didn't come.
     <div className={styles.hint} data-style={style} data-calling="" role="status" data-no-drag="">
       <div className={styles.callHead}>
@@ -17280,7 +17442,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
       </div>
       <div className={styles.callRow}>
         <span className={styles.callNote} aria-live="polite">{t('v2.main.autoConnecting', { seconds: connectWait })}</span>
-        <button type="button" className={styles.hintCta} onClick={endHint}>{t('v2.main.autoFine')}</button>
+        <button type="button" className={styles.hintCta} onClick={fine}>{t('v2.main.autoFine')}</button>
       </div>
     </div>
   ) : (
@@ -17499,11 +17661,13 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
               {actions && <div className={styles.actions} data-no-drag="">{actions}</div>}
             </div>
           )}
-          {(talking || ghost) && !transcript && !hint && <span className={styles.srOnly} role="status">{say}</span>}
+          {(talking || ghost) && !transcript && !hint && !quiet && <span className={styles.srOnly} role="status">{say}</span>}
           <div data-main="" className={styles.mainWrap} data-style={style} data-leaving={fly ? '' : undefined} data-enter={enterFrom ? '' : undefined} data-wall={wall || undefined}
             style={{ '--fly-x': `${(fly ?? enterFrom)?.x ?? 0}px`, '--fly-y': `${(fly ?? enterFrom)?.y ?? 0}px`, '--fly-ox': `${wallOrigin.current}px` } as CSSProperties}>
             {mainWidget}
-            {hintEl}
+            {!pageSheet && hintEl}
+            {/* Need help · V2 auto (30 Dec, the user): he says it out loud as the tip pops — stuck, someone from the team will call. */}
+            {hint && needHelp === 'auto' && <span className={styles.srOnly}><SayLine text={t(lang === 'hi' ? 'v2.main.stuckSayHi' : 'v2.main.stuckSay')} clip="journey.stuck" /></span>}
           </div>
         </div>
       )}
@@ -17768,7 +17932,15 @@ export function holdVoice(on: boolean) { held = on; heldListeners.forEach((f) =>
   "v2.main.autoTitle": "Looks like you’re stuck",
   "v2.main.autoBody": "Don’t worry. I’m asking someone from our team to call you and sort it out.",
   "v2.main.autoConnecting": "Calling you in {seconds}s",
-  "v2.main.autoFine": "I’m fine"
+  "v2.main.autoFine": "I’m fine",
+  "v2.main.stuckSay": "Looks like you’re stuck. Don’t worry, I’m connecting you with someone from our team. They’ll call you right now.",
+  "v2.main.stuckSayHi": "लगता है आप अटक गए हैं। चिंता मत कीजिए, मैं आपको हमारी टीम के किसी साथी से जोड़ रहा हूँ। वो अभी आपको कॉल करेंगे।",
+  "v2.live.findingSub": "Getting someone from our team to call you",
+  "v2.live.callingSub": "Pick up on your number ending {last4}",
+  "v2.live.step1": "Help requested",
+  "v2.live.step2": "Finding a team member",
+  "v2.live.step2Done": "Team member found",
+  "v2.live.step3": "Calling your phone"
 }
 ```
 
@@ -24536,7 +24708,9 @@ export function TextKeyboard({ onKey }: { onKey?: (key: string) => void }) {
   const [held, setHeld] = useState<string | null>(null)
   const release = () => setHeld(null)
   return (
-    <div className={styles.keyboard} role="group" aria-label="Keyboard" data-surface="secondary" data-keyboard="">
+    // A press anywhere on the keyboard (a key's edge, the gaps between keys, its padding) keeps the field focused, so the
+    // keyboard stays up (29 Dec, the user). Only the keys type.
+    <div className={styles.keyboard} role="group" aria-label="Keyboard" data-surface="secondary" data-keyboard="" onPointerDown={keepFocus}>
       {ROWS.map((row, i) => (
         <div key={i} className={styles.row} data-row={i}>
           {row.map((k, j) => (

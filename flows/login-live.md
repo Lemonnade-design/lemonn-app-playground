@@ -105,6 +105,9 @@ Components and layout deliberately aren't L3 (a pixel copy). Colours are all L3 
 - 29 Dec (the user): **The PIN subtitle is one line**: "It keeps your account safe from others" (Choose and Confirm PIN), shortened from the live app's "This pin will be used as a security measure to prevent unauthorized access". New copy: needs a PM's OK.
 - 29 Dec (the user): **After the PIN, a new user goes to KYC · one journey** (Account opening, account-200: Add your email, then the KYC hub). Setting "KYC after the PIN": One journey (default) or Live KYC.
 - 29 Dec (the user): **The biometric card is on Choose PIN too** ("it will stay in both screens… only the top part is changing"). With Biometrics V2, "Also enable biometric access" sits above the keypad from the first PIN step, and Confirm PIN keeps it in place (it no longer fades in). Unticking it on either step carries over. Screens login-live-50 / 51 / 52.
+- 30 Dec (the user): **Toasts are the L3 Aerobar** (floating, solid; error → danger, pending → warning, positive → success, action → discover, each with its icon), still near the top of the phone where the live toast was, and gone after 3 s. Mobile number, OTP, PIN and Forgot PIN.
+- 30 Dec (the user): **The referral code is an L3 Tag** (tertiary, success, Medium, a check-circle): "Referral code: RAHUL250", centred under the number. Was a copy of the live card.
+- 30 Dec (the user): **16 above the logo row** on Mobile number (was the live app's 30).
 - 28 Dec (the user): **Stories V3 · short is the default** ("minimise the script, just the gist of each feature"): one line per feature and no title cards, about 30 s against V2's 100 s. Welcome, Zing, DASH AI, Option chain, Smart Invest and Commodities each get one sentence, then "Sign up, and I'll walk you through KYC myself." Each line shows that feature's main place in the phone (and its card) early in the line. Copy `influencer.short.*` / `influencer.hi.short.*`; clips `short.*.m4a` made with `scripts/guide-voice/make.py` from `welcome-short-lines.json` (still the edge-tts stand-in voices). V2 and V1 stay under His welcome (archived). New copy, not from the influencer's script: needs his and a PM's OK.
 - 28 Dec (the user): **Anshul's influencer onboarding is the default.** From an influencer's link the welcome opens with V2 · Anshul · one row and plays Stories V2 (title cards first, his Part 1 script). The Welcome header and His welcome switches are archived: V1 · Logo over badge, Video (+ feature slides) and Stories V1 stay in the code, shown with "Show archived versions". The KYC guide already defaults to Anshul's Version 1 · Floating widget.
 - 23 Dec: Stories V2, title cards are short, about 3 seconds each (the user): his opening lines are cut to one or two short sentences, English and Hindi (they ran 3–14 s, up to 24 s in Hindi; the script's longer wording is dropped), and the card leaves on his last word.
@@ -39122,31 +39125,16 @@ export function L3Sheet({ header, footer, labelledBy, onClose, dismissible = tru
 }
 @keyframes liveSpin { to { transform: rotate(360deg); } }
 
-/* ── Toast: CustomToast — 8 from the sides, 50 from the top of the phone, 8 padding, radius 8 ───────────────── */
-/* The live app measures 50 from the very top of the phone (its overlay starts under the status bar); this page starts
-   below the preview's 24 status bar, so 26 here lands it in the same place. */
+/* ── Toast: the L3 Aerobar (floating, solid), where the live CustomToast was: near the top of the phone. The Aerobar
+   brings its own 16 inset and shadow; this only places it and slides it in (30 Dec, the user: "use L3 aerobar"). ── */
 .toast {
   position: absolute;
   z-index: 50;
-  top: 26px;
-  left: 8px;
-  right: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px;
-  border-radius: 8px;
-  box-shadow: var(--l3-shadow-elevation-medium);
-  color: var(--live-white);
+  top: 0;
+  left: 0;
+  right: 0;
   animation: liveToastIn 150ms ease-out;
 }
-.toast[data-type='error'] { background: var(--live-error); }
-.toast[data-type='pending'] { background: var(--live-pending); }
-.toast[data-type='positive'] { background: var(--live-market-up); }
-.toast[data-type='action'] { background: var(--live-action); }
-.toastText { flex: 1; min-width: 0; }
-.toastClose { flex: none; width: 16px; height: 16px; }
 @keyframes liveToastIn { from { transform: translateY(-100%); } }
 
 /* Added for the number-entry screens: primary / tertiary with the title left and the arrow right (Row spaceBetween). */
@@ -39161,8 +39149,11 @@ export function L3Sheet({ header, footer, labelledBy, onClose, dismissible = tru
 ```tsx
 // The live app's own building blocks, copied as they are so this flow looks like today's login, pixel for pixel
 // (lemonn-prod-source: TextWidget, BasicButton, CustomToast). Not L3 — this flow will be redesigned later.
+import { Aerobar, type AerobarType } from '@l3/components/Aerobar'
 import { Button } from '@l3/components/Button'
-import type { CSSProperties, ReactNode } from 'react'
+import { Icon } from '@l3/components/Icon'
+import { msCancel, msCheckCircle, msInfo, msSchedule } from '@l3/icons/material'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import styles from './Live.module.css'
 
 /** A live-app page: its colour tokens (light / dark) and the statusBar background. Fills the phone screen. */
@@ -39254,14 +39245,27 @@ export function LiveButton({
   )
 }
 
-/** CustomToast: a coloured bar 50 from the top of the phone, 8 from the sides, a close ✕ on the right. */
+/**
+ * CustomToast → L3 Aerobar (30 Dec, the user: "use L3 aerobar"): a floating toast, solid (emphasis primary; the light tint was tried and reverted, 30 Dec) — the live
+ * app's error / pending / positive / action map to danger / warning / success / discover, each with its icon. It stays
+ * where the live toast was, near the top of the phone (L3 puts toasts above the dock; here the number pad fills it).
+ */
+const TOAST: Record<'error' | 'pending' | 'positive' | 'action', { type: AerobarType; icon: string }> = {
+  error: { type: 'danger', icon: msCancel },
+  pending: { type: 'warning', icon: msSchedule },
+  positive: { type: 'success', icon: msCheckCircle },
+  action: { type: 'discover', icon: msInfo },
+}
 export function LiveToast({ type = 'error', children }: { type?: 'error' | 'pending' | 'positive' | 'action'; children: ReactNode }) {
+  const look = TOAST[type]
+  // Leaves after 3 s (30 Dec, the user); a new message (or type) shows it again.
+  const [shown, setShown] = useState(true)
+  const key = `${type}:${typeof children === 'string' ? children : ''}`
+  useEffect(() => { setShown(true) }, [key])
+  if (!shown) return null
   return (
-    <div className={styles.toast} data-type={type} role="status">
-      <p className={[styles.text, styles.labelLarge, styles.toastText].join(' ')}>{children}</p>
-      <svg className={styles.toastClose} viewBox="0 0 16 16" aria-label="Close">
-        <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
+    <div className={styles.toast}>
+      <Aerobar floating type={look.type} emphasis="primary" icon={<Icon icon={look.icon} />} heading={children} duration={3000} onDismiss={() => setShown(false)} />
     </div>
   )
 }
@@ -39799,44 +39803,27 @@ export function PinLogo() {
 ### `src/flows/login-live/components/ReferralCode.module.css`
 
 ```css
-.card {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  align-self: center; /* centred under the number (29 Dec, the user) */
-  box-sizing: border-box;
-  min-width: 120px;
-  height: 28px;
-  padding: 0 8px;
-  border: 1px solid var(--live-brand0526);
-  border-radius: 8px;
-  background: var(--live-search-card-bg);
-  white-space: nowrap;
-}
-.gap { width: 8px; flex: none; }
+.tag { align-self: center; } /* centred under the number (29 Dec, the user) */
 ```
 
 ### `src/flows/login-live/components/ReferralCode.tsx`
 
 ```tsx
 // ReferralCodeWidget (widgets/referral_code_widget.dart): shown only when a referral code was pre-filled.
-// IntrinsicWidth, min width 120, a 28-tall card (searchCardBg, 1px brand0526 border, radius 8), 8 side padding.
-import { LiveText } from './Live'
+// L3 Tag (30 Dec, the user: "use L3 tag"): tertiary, success, Medium, a check-circle on the left, centred under the
+// number. Was a hand-drawn copy of the live card (28 tall, grey with a light blue border, the code in blue).
+import { Tag } from '@l3/components/Tag'
+import { Icon } from '@l3/components/Icon'
+import { msCheckCircle } from '@l3/icons/material'
 import { t } from '../copy'
 import styles from './ReferralCode.module.css'
 
 export function ReferralCode({ code }: { code: string }) {
   if (!code) return null
   return (
-    <div className={styles.card}>
-      <LiveText variant="labelLarge" color="grey-text" as="span">{t('phone.referralCode') + ' : '}</LiveText>
-      <LiveText variant="labelLarge" color="blue" as="span">{code}</LiveText>
-      <span className={styles.gap} />
-      {/* Icons.check_circle, 16, marketUp */}
-      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden style={{ flex: 'none', color: 'var(--live-success-icon)' }}>
-        <path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
-      </svg>
-    </div>
+    <Tag className={styles.tag} variant="tertiary" color="success" size="md" iconLeft={<Icon icon={msCheckCircle} />}>
+      {`${t('phone.referralCode')}: ${code}`}
+    </Tag>
   )
 }
 ```
@@ -40355,7 +40342,7 @@ export const t = makeCopy('login-live', { ...welcome, ...pin, ...redesign, ...in
   "phone.subtitle": "We will send an SMS code to this number",
   "phone.numberPlaceholder": "10-digit number",
   "phone.verify": "Verify Number",
-  "phone.referralCode": "Referral Code",
+  "phone.referralCode": "Referral code",
   "phone.numberLabel": "Mobile number input field",
   "terms.title": "Please agree to our Terms & Conditions",
   "terms.agree": "I agree to the ",
@@ -41238,7 +41225,8 @@ export function PhonePage({
     <LivePage>
       <div className={styles.column}>
         <div className={styles.top}>
-          <div style={{ height: 30 }} />
+          {/* 16 above the logo row (30 Dec, the user; was the live app's 30). */}
+          <div style={{ height: 'var(--l3-spacing-16)' }} />
           {/* The Lemonn logo (L3 BrandLogo, 24 tall) top left, Help top right (15 Dec, the user). */}
           <div className={styles.helpRow}>
             <BrandLogo brand="lemonn" size={24} />

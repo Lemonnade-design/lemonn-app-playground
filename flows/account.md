@@ -123,6 +123,7 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
 
 ### L3 gaps
 
+- Steps lg: on the hub the current step is green and to-do steps are an outline (30 Dec, the user), restyled locally in Hub.module.css; L3 draws current as an inverted (black) disc and to do as a grey disc. Belongs in L3 (its pulsing halo is also drawn over the number there).
 - Figma still needs: Steps Size (Medium · Large), the input field's Label style (Stacked · Floating), the Stage bar's Look (Segments · Numbered). All three are in L3 code and pinned here (8d7688f).
 - Figma needs the Stage bar's sub-steps too (L3 1.2, in code and pinned here, 1d943fc).
 - ListCell `multiline` wraps only the description, never the label: a long choice ("Use address, email and phone number same as yours") ended in "…". The choice rows wrap their label locally (`.wrapLabel` in Bank.module.css) until L3 wraps it too.
@@ -134,6 +135,16 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
 
 - 29 Dec (the user): **The step bar moves on every page.** Each step's pages are dots on the line after its circle, and the line fills to the current one (growing from the page before): 1 PAN · your details · nominee, 2 add bank · verifying, 3 declarations · review · e-sign, 4 F&O · bank statement. A small end mark after the last circle keeps the circles in place. L3 Stage bar 1.2 sub-steps, shipped and pinned (1d943fc).
 - 29 Dec (the user): **The step bar's sub-steps have no dots**: the line after the current circle just fills a share per page (PAN · details · nominee: 25 %, 50 %, 75 %). L3 Stage bar `hideSubDots` (1.4, shipped bf82b9a); the pin moved to it.
+- 29 Dec (the user): **A tap anywhere on the keyboard keeps it up**: a key's edge, the gaps between keys or its padding no longer put it away; only the keys type (shared TextKeyboard).
+- 30 Dec (the user): **Need help comes up after 3 s** (was 10 s) with no tap or typing on a page, in both versions (shared guide, IDLE_MS).
+- 30 Dec (the user): **Help card V2 · Live steps (setting "Help card", V2 the default)**: one card that moves through the steps instead of swapping texts: a 40 badge with two ripples (white while finding someone, green and ringing while calling), the title and a short line ("Pick up on your number ending 3210"), three steps that tick off (Help requested → Finding a team member / Team member found → Calling your phone, with a voice wave), and the divider as a wait bar that fills white before the call goes out / Call me now is ready. V1 · Simple tip is the earlier card.
+- 30 Dec (the user): **He says the stuck line out loud** (Need help V2 · auto): "Looks like you're stuck. Don't worry, I'm connecting you with someone from our team. They'll call you right now." (EN + HI, clip journey.stuck, the same Prabhat / Madhur voice as his journey lines).
+- 30 Dec (the user): **"I'm fine" stops him and folds him away**: his voice and video stop, the card goes and he slides to the edge tab; his page line doesn't start again on that page.
+- 30 Dec (the user): **The live card is white, not lime** (badge, ticks, the active dot, the wait bar and I'm fine).
+- 30 Dec (the user): **Nominee date of birth is three dropdowns**: Day · Month · Year side by side under "Date of birth", each opening a sheet of radio rows (days follow the month and year; years from 2026 back 100). Was one field with a calendar sheet. The age error shows under the row.
+- 30 Dec (the user): **The help card steps aside while a sheet is open** (shared guide): it hides over any open sheet and comes back when the sheet closes; he stays.
+- 30 Dec (the user): **His PAN line fits an auto-fetched PAN**: on Step 1 · PAN (auto-fetched) he says "Step one, your PAN. We found it on your account already. Just check it's yours and confirm." (line panFetched, EN + HI); the empty PAN page keeps "Type it in and we'll fetch your details".
+- 30 Dec (the user): **The hub's current step is green** like the done ones (was black), its halo too, pulsing behind the number; **to-do steps are an outline** (was a grey disc).
 - 29 Dec (the user): **The help call says our team is calling**: "Our team is calling you" · "Someone from our team is calling your phone now to sort out this step with you. Pick up to get help." It never says it's an AI assistant (shared guide copy).
 - 29 Dec (the user): **Option card fields 8 from the top** (was 0), and **the UPI handle chips scroll to the card's edges** instead of stopping 16 short (the row takes back the card's side padding; the first chip still lines up with the field).
 - 29 Dec (the user): **The keyboard stays up for taps on the typing field's card** (its UPI handle chips, its choice row, empty space in it); a tap elsewhere on the page puts it away (shared FieldKeyboard).
@@ -300,6 +311,10 @@ pages as the rest of this flow; what's new is the frame. Listed in the menu as *
   padding-inline: var(--handles-bleed);
   scroll-padding-inline: var(--handles-bleed);
 }
+
+/* Nominee date of birth as Day · Month · Year (30 Dec, the user): the label over the three dropdowns, the age error under them. */
+.dobLabel { margin: 0; font: var(--l3-text-label-14); color: var(--l3-content-primary); }
+.dobError { margin: 0; font: var(--l3-text-description-12); color: var(--l3-content-accent-error-default); }
 ```
 
 ### `src/flows/account/components/CardHeader.module.css`
@@ -774,6 +789,9 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "bk.nominee.nameShort": "Please enter a valid name (minimum 4 characters)",
   "bk.nominee.dob": "Date of birth",
   "bk.nominee.dobPlaceholder": "DD MMM YYYY",
+  "bk.nominee.dob.day": "Day",
+  "bk.nominee.dob.month": "Month",
+  "bk.nominee.dob.year": "Year",
   "bk.nominee.dobParent": "Parents must be older than 15 years",
   "bk.nominee.dobChild": "Child must be older than 15 years",
   "bk.nominee.dobSpouse": "Spouse must be older than 30 years",
@@ -1494,6 +1512,7 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "journey.guide.hubBack1": "Welcome back, Rohan. Your identity is done. Two steps to go.",
   "journey.guide.hubBack2": "Welcome back. Just one step left. Let's finish it.",
   "journey.guide.pan": "Step one, your PAN. Type it in and we'll fetch your details.",
+  "journey.guide.panFetched": "Step one, your PAN. We found it on your account already. Just check it's yours and confirm.",
   "journey.guide.details": "These came from your PAN. Check them once and confirm.",
   "journey.guide.digilocker": "We need a few more details. DigiLocker will fetch them from your Aadhaar.",
   "journey.guide.fewDetails": "Almost done. Just a few details we couldn't fetch.",
@@ -1509,6 +1528,7 @@ export function Toast({ kind, text }: { kind: Kind; text: string }) {
   "journey.guide.hi.hubBack1": "वापसी पर स्वागत है, Rohan। आपकी पहचान verify हो गई। बस दो steps बाकी हैं।",
   "journey.guide.hi.hubBack2": "वापसी पर स्वागत है। बस एक step बाकी है, चलिए पूरा करते हैं।",
   "journey.guide.hi.pan": "पहला step, आपका PAN। इसे लिखिए, बाकी डिटेल्स हम ले आएँगे।",
+  "journey.guide.hi.panFetched": "पहला step, आपका PAN। ये हमें आपके account में पहले से मिल गया है। बस check कीजिए कि ये आपका है और confirm कीजिए।",
   "journey.guide.hi.details": "ये डिटेल्स आपके PAN से आई हैं। एक बार चेक करके confirm कीजिए।",
   "journey.guide.hi.digilocker": "कुछ और डिटेल्स चाहिए। DigiLocker इन्हें आपके Aadhaar से ले आएगा।",
   "journey.guide.hi.fewDetails": "बस होने वाला है। कुछ डिटेल्स जो हम नहीं ला पाए, वो भर दीजिए।",
@@ -1758,7 +1778,7 @@ export const reviewSample: {
 
 // ---- Nominee rules ---------------------------------------------------------------------------------------------------
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 /** "14 Aug 1996" → a Date (the prototype keeps dates as text, like the live form). */
 export function parseDate(text: string): Date | null {
@@ -2275,8 +2295,8 @@ export const journeyScreens: FlowScreen[] = [
   }),
   // ── Step 1 · Identity ──────────────────────────────────────────────────────────────────────────────────────────────
   screen({
-    n: 202, guide: 'pan', group: 'journey-pan', name: 'Step 1 · PAN (auto-fetched)',
-    note: 'The PAN page (account-04) in step 1, with the PAN already on the account (live: bkUserDetails.pan) in the field (29 Dec, the user): "Confirm your PAN", a green "Auto-fetched for Rohan Mehta" line and Confirm PAN, in place of the live app\'s confirm sheet over the page. Editing the PAN turns it back into Enter your PAN / Submit. → fetching (email was done in account setup).',
+    n: 202, guide: 'panFetched', group: 'journey-pan', name: 'Step 1 · PAN (auto-fetched)',
+    note: 'The PAN page (account-04) in step 1, with the PAN already on the account (live: bkUserDetails.pan) in the field (29 Dec, the user): "Confirm your PAN", a green "Auto-fetched for Rohan Mehta" line and Confirm PAN, in place of the live app\'s confirm sheet over the page. With the influencer he says it was found and asks to check and confirm (30 Dec, the user), not "type it in". Editing the PAN turns it back into Enter your PAN / Submit. → fetching (email was done in account setup).',
     render: (go) => <Guard go={go}>{(g) => inStage(1, <Pan fetched={PAN} onBack={g.onBack} sheet={g.sheet} onSubmit={() => go(j(204))} />)}</Guard>,
   }),
   screen({
@@ -2504,7 +2524,7 @@ export const IDS = {
 import type { Flow, FlowScreen } from '../types'
 import { KycFieldStyle } from '../../shared/ui/FieldStyle'
 import { PushContentPages } from '../../shared/ui/Screen'
-import { JOURNEY_NEED_HELP_OPTION, JOURNEY_STUCK_OPTION } from './journey/Guide'
+import { JOURNEY_CALL_CARD_OPTION, JOURNEY_NEED_HELP_OPTION, JOURNEY_STUCK_OPTION } from './journey/Guide'
 import { JourneyLayout } from './journey/Layout'
 import { bankScreens } from './flow.bank'
 import { identityScreens } from './flow.identity'
@@ -2556,10 +2576,13 @@ export const account: Flow = {
     // Input field V2 (29 Dec, the user: Swiggy Instamart's field): the label inside the box, floating onto its border.
     // One setting for every KYC flow on L3 fields (this one and KYC); read by shared/ui/FieldStyle.
     { id: 'fieldStyle', group: 'KYC', label: 'Input field', values: [{ value: 'stacked', label: 'V1 · Label above' }, { value: 'floating', label: 'V2 · Floating label' }], default: 'floating', floatOn: [...SCREEN_IDS, ...KYC_SCREEN_IDS] },
-    // Need help A/B (29 Dec, the user): after 10 s with no tap or typing on a page, V1 shows "Stuck somewhere?" and the user
+    // Need help A/B (29 Dec, the user): after 3 s with no tap or typing on a page, V1 shows "Stuck somewhere?" and the user
     // taps Get help for the call; V2 has him notice ("Looks like you're stuck… I'm asking someone from our team to call
     // you") and the call goes out by itself unless they say they're fine. The A/B keeps the one with the higher KYC success.
     { id: JOURNEY_NEED_HELP_OPTION, group: 'KYC', label: 'Need help', values: [{ value: 'auto', label: 'V2 · He calls for help (auto)' }, { value: 'tap', label: 'V1 · User taps Get help' }], default: 'auto', floatOn: GUIDE_SCREEN_IDS },
+    // Help card A/B (30 Dec, the user: "doesn't look very intuitive… feel good that something is happening"): V2 is one live
+    // card that ticks off Help requested → Team member found → Calling your phone, with a ringing badge and a wait bar.
+    { id: JOURNEY_CALL_CARD_OPTION, group: 'KYC', label: 'Help card', values: [{ value: 'v2', label: 'V2 · Live steps' }, { value: 'v1', label: 'V1 · Simple tip' }], default: 'v2', floatOn: GUIDE_SCREEN_IDS },
     // Need help (29 Dec, the user: "how to see the need help state"): pops the guide's "Stuck somewhere?" tip now, as if
     // the user had been quiet on the page. Turns itself off when the tip is closed or Get help is tapped. Shows only
     // with the influencer on (KYC · live app's "From the influencer", or the login's influencer link).
@@ -2675,7 +2698,7 @@ export function useInfluencer() {
 
 /** His lines (copy journey.guide.<line>, Hindi journey.guide.hi.<line>), one per turn of the journey; voice
  *  src/shared/guide/voice/<en|hi>/journey.<line>.m4a (scripts/guide-voice/journey-lines.json; AI stand-ins). */
-const LINES = ['email', 'hub', 'hubBack1', 'hubBack2', 'pan', 'details', 'digilocker', 'fewDetails', 'identity', 'bank', 'declarations', 'handoff', 'fno', 'fnoHandoff', 'done'] as const
+const LINES = ['email', 'hub', 'hubBack1', 'hubBack2', 'pan', 'panFetched', 'details', 'digilocker', 'fewDetails', 'identity', 'bank', 'declarations', 'handoff', 'fno', 'fnoHandoff', 'done'] as const
 export type GuideLine = (typeof LINES)[number]
 
 /**
@@ -2689,6 +2712,8 @@ export type GuideLine = (typeof LINES)[number]
 export const JOURNEY_STUCK_OPTION = 'guideStuck'
 /** Need help A/B (Account opening settings): V1 'tap' = the user taps Get help; V2 'auto' = he asks the team to call. */
 export const JOURNEY_NEED_HELP_OPTION = 'needHelp'
+/** Help card A/B (30 Dec, the user): V1 the tip with a line and a button; V2 the live card with steps that tick off. */
+export const JOURNEY_CALL_CARD_OPTION = 'callCard'
 
 export function JourneyGuide({ line, children }: { line?: GuideLine; children: ReactNode }) {
   const on = useInfluencer()
@@ -2699,6 +2724,7 @@ export function JourneyGuide({ line, children }: { line?: GuideLine; children: R
   const bottom = useBottomEdge(stage, on)
   const lang = useVoiceLang()
   const needHelp = useFlowOption('account', JOURNEY_NEED_HELP_OPTION, 'auto') === 'tap' ? 'tap' : 'auto'
+  const callCard = useFlowOption('account', JOURNEY_CALL_CARD_OPTION, 'v2') === 'v1' ? 'v1' : 'v2'
   if (!on) return <>{children}</>
   return (
     <div ref={stage} className={styles.stage}>
@@ -2712,6 +2738,7 @@ export function JourneyGuide({ line, children }: { line?: GuideLine; children: R
         about={t('journey.guide.about')}
         stuckOption={{ flow: 'account', option: JOURNEY_STUCK_OPTION }}
         needHelp={needHelp}
+        callCard={callCard}
       />
     </div>
   )
@@ -2786,6 +2813,14 @@ function JourneyHelpSheet({ open, onClose }: { open: boolean; onClose: () => voi
 /* The Actionbar's back arrow drawn as a × (L3 gap: the Actionbar has no close button). The wrapper adds no box. */
 .close { display: contents; }
 .close button[aria-label='Close'] > span { --mask-src: var(--hub-close-icon) !important; }
+
+/* The current step is green like the done ones, not black (30 Dec, the user: "green instead of black for in progress and
+   completed"); to-do steps are an outline, not a grey disc (30 Dec, the user: "use outline"). L3 gap: Steps lg draws
+   current as an inverted disc and to do as a filled tertiary one; recoloured here until L3 has these looks. The
+   selectors carry element names so they outrank L3's own (.steps[data-size] .step[data-state] .dot, 0·5·0). */
+.steps.steps[data-size='lg'] li[data-state='current'] span[class*='dot'] { position: relative; z-index: 1; /* above its pulsing halo (30 Dec, the user) */ background: var(--l3-surface-accent-success-default); color: var(--l3-static-white); }
+.steps.steps[data-size='lg'] li[data-state='current'] span[class*='marker']::after { background: var(--l3-surface-accent-success-default); }
+.steps.steps[data-size='lg'] li[data-state='todo'] span[class*='dot'] { background: var(--l3-surface-primary); box-shadow: inset 0 0 0 1px var(--l3-border-light); }
 ```
 
 ### `src/flows/account/journey/Hub.tsx`
@@ -2861,7 +2896,7 @@ export function Hub({ done = 0, back = false, onContinue, onBack, sheet, toast }
       {/* The greeting on its own line, the count under it (29 Dec, the user). */}
       <Intro title={<>{t('journey.hub.greeting', { name: first })}<br />{title}</>} description={back ? t('journey.hub.descriptionBack') : t('journey.hub.description')} />
       <Section paddingBlock="32" paddingInline="16">
-        <Steps size="lg" label={t('journey.hub.steps')} steps={steps} />
+        <Steps className={styles.steps} size="lg" label={t('journey.hub.steps')} steps={steps} />
       </Section>
     </Screen>
     <HelpSheet open={helpOpen} onClose={() => setHelpOpen(false)} container={frame}
@@ -3827,6 +3862,7 @@ import { Actionbar } from '@l3/components/Actionbar'
 import { Button } from '@l3/components/Button'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
 import { Checkbox } from '@l3/components/Checkbox'
+import { Grid } from '@l3/components/Grid'
 import { EmptyState } from '@l3/components/EmptyState'
 import { Icon } from '@l3/components/Icon'
 import { ListCell } from '@l3/components/ListCell'
@@ -3836,7 +3872,7 @@ import { Stack } from '@l3/components/Stack'
 import { Tabs } from '@l3/components/Tabs'
 import { Tag } from '@l3/components/Tag'
 import { TextField } from '@l3/components/TextField'
-import { msCalendarMonth, msDelete } from '@l3/icons/material'
+import { msDelete, msKeyboardArrowDown } from '@l3/icons/material'
 import { Intro } from '../../../../shared/ui/Intro'
 import { OtpSheet } from '../../../../shared/ui/OtpSheet'
 import { Reveal } from '../../../../shared/ui/Reveal'
@@ -3844,10 +3880,10 @@ import { Screen } from '../../../../shared/ui/Screen'
 import { KycPage } from '../../components/KycPage'
 import { t } from '../../copy'
 import {
-  NOMINEE_MAX, NOMINEE_MIN_NAME, PHONE_PATTERN, WRONG_OTP, addedNomineeNames, dobError, formatDate, isMinor, parseDate, relationships, user,
+  NOMINEE_MAX, NOMINEE_MIN_NAME, PHONE_PATTERN, WRONG_OTP, addedNomineeNames, dobError, isMinor, MONTHS, TODAY, relationships, user,
   type Nominee, type NomineeRelationship,
 } from '../../data.bank'
-import { DobSheet } from '../../sheets/bank/NomineeSheets'
+import { DobPartSheet } from '../../sheets/bank/NomineeSheets'
 import { ChoiceRow } from './parts'
 import styles from '../../components/Account.module.css'
 
@@ -3888,7 +3924,23 @@ type AddProps = {
  */
 export function AddNominee({ initial, dobOpen = false, showErrors, sheet, onBack, onSkip, onAdd }: AddProps) {
   const [f, setF] = useState<NomineeForm>({ ...blank, ...initial })
-  const [picking, setPicking] = useState(dobOpen)
+  // Date of birth as Day · Month · Year dropdowns (30 Dec, the user); f.dob is "DD Mon YYYY" once all three are picked.
+  const [dobPart, setDobPart] = useState<'day' | 'month' | 'year' | null>(dobOpen ? 'day' : null)
+  const [dobParts, setDobParts] = useState(() => { const [day = '', month = '', year = ''] = (initial?.dob ?? '').split(' '); return { day, month, year } })
+  const pickDob = (patch: Partial<typeof dobParts>) => {
+    const next = { ...dobParts, ...patch }
+    const max = next.month && next.year ? new Date(Number(next.year), MONTHS.indexOf(next.month) + 1, 0).getDate() : 31
+    if (Number(next.day) > max) next.day = String(max).padStart(2, '0')
+    setDobParts(next); setDobPart(null)
+    set({ dob: next.day && next.month && next.year ? `${next.day} ${next.month} ${next.year}` : '' })
+    if (next.day && next.month && next.year) touch('dob')
+  }
+  const daysIn = dobParts.month && dobParts.year ? new Date(Number(dobParts.year), MONTHS.indexOf(dobParts.month) + 1, 0).getDate() : 31
+  const dobOptions = {
+    day: Array.from({ length: daysIn }, (_, i) => { const v = String(i + 1).padStart(2, '0'); return { value: v, label: String(i + 1) } }),
+    month: MONTHS.map((m) => ({ value: m, label: m })),
+    year: Array.from({ length: 101 }, (_, i) => { const v = String(TODAY.getFullYear() - i); return { value: v, label: v } }),
+  }
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const set = (patch: Partial<NomineeForm>) => setF((s) => ({ ...s, ...patch }))
   const touch = (k: string) => setTouched((s) => ({ ...s, [k]: true }))
@@ -3913,11 +3965,13 @@ export function AddNominee({ initial, dobOpen = false, showErrors, sheet, onBack
       step={{ n: 3, label: t('stage.nominee') }}
       onBack={onBack}
       sheet={
-        sheet ?? (picking ? (
-          <DobSheet
-            onClose={() => setPicking(false)}
-            onConfirm={(d) => { set({ dob: formatDate(d) }); touch('dob'); setPicking(false) }}
-            initial={parseDate(f.dob) ?? undefined}
+        sheet ?? (dobPart ? (
+          <DobPartSheet
+            heading={t(`bk.nominee.dob.${dobPart}`)}
+            options={dobOptions[dobPart]}
+            value={dobParts[dobPart]}
+            onPick={(v) => pickDob({ [dobPart]: v })}
+            onClose={() => setDobPart(null)}
           />
         ) : undefined)
       }
@@ -3947,16 +4001,23 @@ export function AddNominee({ initial, dobOpen = false, showErrors, sheet, onBack
             status={show('name') && nameError ? 'error' : undefined}
             helperText={show('name') && nameError ? t(nameError) : undefined}
           />
-          <TextField
-            label={t('bk.nominee.dob')}
-            placeholder={t('bk.nominee.dobPlaceholder')}
-            value={f.dob}
-            readOnly
-            iconRight={<Icon icon={msCalendarMonth} />}
-            onClick={() => setPicking(true)}
-            status={show('dob') && dobErr ? 'error' : undefined}
-            helperText={show('dob') && dobErr ? t(dobMessage[dobErr]) : undefined}
-          />
+          <Stack gap="08">
+            <p className={styles.dobLabel}>{t('bk.nominee.dob')}</p>
+            <Grid columns={3} gap="08">
+              {(['day', 'month', 'year'] as const).map((part) => (
+                <TextField
+                  key={part}
+                  label={t(`bk.nominee.dob.${part}`)}
+                  value={dobOptions[part].find((o) => o.value === dobParts[part])?.label ?? ''}
+                  readOnly
+                  iconRight={<Icon icon={msKeyboardArrowDown} />}
+                  onClick={() => setDobPart(part)}
+                  status={show('dob') && dobErr ? 'error' : undefined}
+                />
+              ))}
+            </Grid>
+            {show('dob') && dobErr && <p className={styles.dobError} role="alert">{t(dobMessage[dobErr])}</p>}
+          </Stack>
           <TextField
             label={t('bk.nominee.aadhaar')}
             placeholder={t('bk.nominee.aadhaarPlaceholder')}
@@ -6684,8 +6745,11 @@ export function RiskDisclosureSheet({ onAccept, onClose }: { onAccept?: () => vo
 ### `src/flows/account/sheets/bank/NomineeSheets.tsx`
 
 ```tsx
-import { useState } from 'react'
+import { useId, useState } from 'react'
+import { BottomSheetHeader } from '@l3/components/BottomSheet'
+import { Radio } from '@l3/components/Checkbox'
 import { DatePicker } from '@l3/components/DatePicker'
+import { ListCell } from '@l3/components/ListCell'
 import { KeyValueList, KeyValueRow } from '@l3/components/KeyValueList'
 import { Stack } from '@l3/components/Stack'
 import { TextField } from '@l3/components/TextField'
@@ -6694,6 +6758,7 @@ import { InfoSheet } from '../../components/InfoSheet'
 import { t } from '../../copy'
 import { NOMINEE_MAX, TODAY, type Nominee } from '../../data.bank'
 import { Reveal } from '../../../../shared/ui/Reveal'
+import { Sheet } from '../../../../shared/ui/Sheet'
 import styles from '../../components/Account.module.css'
 
 /** account-94 · Nominee's date of birth: the L3 DatePicker in a sheet (no future dates). */
@@ -6703,6 +6768,23 @@ export function DobSheet({ initial, onConfirm, onClose }: { initial?: Date; onCo
     <InfoSheet title={t('bk.dob.title')} onClose={onClose} ctas={[{ label: t('common.confirm'), disabled: !date, onClick: () => date && onConfirm?.(date) }]}>
       <DatePicker label={t('bk.dob.label')} value={date} onChange={setDate} max={TODAY} initialMonth={initial ?? new Date(1970, 0, 1)} />
     </InfoSheet>
+  )
+}
+
+/**
+ * Date of birth, one part at a time (30 Dec, the user: "split the DOB into day, month and year… a dropdown"): the Day,
+ * Month or Year field opens this sheet of radio rows; picking one closes it (as the occupation picker).
+ */
+export function DobPartSheet({ heading, options, value, onPick, onClose }: { heading: string; options: { value: string; label: string }[]; value?: string; onPick: (v: string) => void; onClose?: () => void }) {
+  const id = useId()
+  return (
+    <Sheet labelledBy={id} onClose={onClose} header={<BottomSheetHeader headingId={id} heading={heading} />}>
+      <div role="radiogroup" aria-labelledby={id}>
+        {options.map((o) => (
+          <ListCell key={o.value} as="label" label={o.label} trailing={<Radio name={`${id}-pick`} checked={value === o.value} onChange={() => onPick(o.value)} />} />
+        ))}
+      </div>
+    </Sheet>
   )
 }
 
@@ -7948,6 +8030,89 @@ export const MTF_FUNDED = 1_24_500
 .hintCta:disabled { background: color-mix(in srgb, var(--l3-surface-secondary) 24%, transparent); color: var(--l3-content-inverted-secondary); cursor: default; }
 @media (prefers-reduced-motion: reduce) { .v1, .v1::before, .v1Face, .v1Veil, .v1Text, .v1End { transition: none; } .hint { animation: none; } .callIcon { animation: none; } }
 
+/* Help card · V2 live (30 Dec, the user: "make it feel good that something is happening"; white, not lime, the same day). One card that moves through
+   the steps: a 40 badge with two ripples (white while finding someone, green and ringing while calling), the title and a
+   short line, three steps that tick off (done = white check, on = a white dot that breathes, next = a hollow ring) joined
+   by a hairline, then the wait bar (the divider, filling white) above the note and the button. */
+.liveBadge {
+  position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--l3-size-40); height: var(--l3-size-40);
+  --live-tone: var(--l3-content-inverted);
+}
+.hint[data-live='calling'] .liveBadge { --live-tone: var(--l3-content-accent-success-default); }
+.liveIcon {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%; border-radius: var(--l3-radius-full);
+  background: var(--live-tone); color: var(--l3-surface-inverted);
+}
+.hint[data-live='calling'] .liveIcon { color: var(--l3-static-white); animation: liveShake 1.6s var(--l3-motion-easing-standard) infinite; }
+.liveRipple {
+  position: absolute; inset: 0; border-radius: var(--l3-radius-full);
+  border: 2px solid var(--live-tone);
+  animation: liveRipple 1.8s var(--l3-motion-easing-standard) infinite;
+}
+.liveRipple[data-late] { animation-delay: 0.9s; }
+@keyframes liveRipple { from { transform: scale(1); opacity: 0.7; } to { transform: scale(1.7); opacity: 0; } }
+@keyframes liveShake {
+  0%, 50%, 100% { transform: rotate(0); }
+  5%, 15%, 25% { transform: rotate(-14deg); }
+  10%, 20%, 30% { transform: rotate(14deg); }
+  35% { transform: rotate(0); }
+}
+.liveSteps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--l3-spacing-08); }
+.liveStep {
+  position: relative; display: flex; align-items: center; gap: var(--l3-spacing-08);
+  font: var(--l3-text-description-12); color: var(--l3-content-inverted-secondary);
+}
+.liveStep:not(:last-child)::after { /* the hairline down to the next step's dot */
+  content: ''; position: absolute;
+  left: calc(var(--l3-size-16) / 2 - 0.5px); top: var(--l3-size-16); height: var(--l3-spacing-08);
+  border-left: 1px solid color-mix(in srgb, var(--l3-content-inverted) 24%, transparent);
+}
+.liveStep[data-state='done']:not(:last-child)::after { border-color: var(--l3-content-inverted); }
+.liveStep[data-state='active'] { font: var(--l3-text-label-12); color: var(--l3-content-inverted); }
+.liveDot {
+  flex: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--l3-size-16); height: var(--l3-size-16); border-radius: var(--l3-radius-full);
+  border: 1px solid color-mix(in srgb, var(--l3-content-inverted) 32%, transparent);
+  color: var(--l3-surface-inverted);
+}
+.liveStep[data-state='done'] .liveDot { border: 0; background: var(--l3-content-inverted); animation: liveTick var(--app-guide-move) var(--app-ease-ios-spring) both; }
+.liveStep[data-state='active'] .liveDot { border-color: var(--l3-content-inverted); }
+.liveStep[data-state='active'] .liveDot::before {
+  content: ''; width: var(--l3-spacing-08); height: var(--l3-spacing-08); border-radius: var(--l3-radius-full);
+  background: var(--l3-content-inverted); animation: liveBreathe 1.2s var(--l3-motion-easing-standard) infinite alternate;
+}
+@keyframes liveTick { from { transform: scale(0.4); } }
+@keyframes liveBreathe { from { transform: scale(0.5); opacity: 0.5; } }
+.liveWave { display: inline-flex; align-items: center; gap: 2px; height: var(--l3-size-12); margin-left: var(--l3-spacing-02); }
+.liveWave i {
+  width: 2px; height: 100%; border-radius: var(--l3-radius-full); background: var(--l3-content-accent-success-default);
+  transform-origin: center; animation: liveWave 0.9s var(--l3-motion-easing-standard) infinite alternate;
+}
+.liveWave i:nth-child(2) { animation-delay: 0.15s; }
+.liveWave i:nth-child(3) { animation-delay: 0.3s; }
+.liveWave i:nth-child(4) { animation-delay: 0.45s; }
+@keyframes liveWave { from { transform: scaleY(0.25); } }
+.liveFoot { display: flex; flex-direction: column; gap: var(--l3-spacing-12); }
+.liveBar { /* the divider, and the wait: fills white until the call goes out / Call me now is ready */
+  position: relative; height: 2px; border-radius: var(--l3-radius-full); overflow: hidden;
+  background: color-mix(in srgb, var(--l3-content-inverted) 12%, transparent);
+}
+.liveBar span {
+  position: absolute; inset: 0; border-radius: inherit; background: var(--l3-content-inverted);
+  transform-origin: left; animation: liveFill var(--wait) linear both;
+}
+@keyframes liveFill { from { transform: scaleX(0); } }
+.liveRow { display: flex; align-items: center; justify-content: space-between; gap: var(--l3-spacing-12); }
+.liveRow .hintCta { align-self: auto; flex: none; }
+.hint[data-live] .hintCta:not(:disabled) { background: var(--l3-content-inverted); color: var(--l3-surface-inverted); }
+@media (prefers-reduced-motion: reduce) {
+  .liveRipple, .liveIcon, .liveWave i, .liveStep .liveDot, .liveStep .liveDot::before { animation: none !important; }
+  .liveRipple { opacity: 0; }
+}
+
+
 /* Version 2 · Box: 78 × 96, a 3 lime border, radius 12; his first name (Heading/10, white) on a fade to surface/inverted;
    a 16 dark × at the top right. */
 .v2Box {
@@ -8352,12 +8517,13 @@ import { ListCell } from '@l3/components/ListCell'
 import { ButtonGroup } from '@l3/components/ButtonGroup'
 import { Radio } from '@l3/components/Checkbox'
 import { Tag } from '@l3/components/Tag'
-import { msCallFill, msClose, msChevronLeft, msChevronRight, msHelp, msKeyboardArrowDown, msSupportAgent, msPause, msPlayArrow, msReplay, msTranslateIndic, msVerifiedFill, msVolumeOff, msVolumeUp } from '@l3/icons/material'
+import { msCallFill, msCheck, msClose, msChevronLeft, msChevronRight, msHelp, msKeyboardArrowDown, msSupportAgent, msPause, msPlayArrow, msReplay, msTranslateIndic, msVerifiedFill, msVolumeOff, msVolumeUp } from '@l3/icons/material'
 import { setFlowOption, useFlowOption } from '../prototype'
 import { emailSupport } from '../support'
 import { t } from './copy'
 import { aiCaller, guide, GUIDE_DRAG_CLOSE_OPTION, GUIDE_FLOW, GUIDE_STUCK_OPTION, GUIDE_TRANSCRIPT_OPTION, type GuideStyle } from './data'
-import { GuideClip, holdVoice, pauseVoice, setVoiceMuted, VOICE_OPTION, useVoiceTalking } from './Voice'
+import { GuideClip, holdVoice, pauseVoice, SayLine, setVoiceMuted, VOICE_OPTION, useVoiceTalking } from './Voice'
+import { user } from '../data/user'
 import starGold from './assets/guide-star-gold.svg'
 import styles from './GuidePlus.module.css'
 
@@ -8378,8 +8544,8 @@ export const isPlus = (s: GuideStyle): s is PlusStyle => (PLUS_STYLES as readonl
 type Place = 'out' | 'tucked' | 'closed'
 /** After his line ends: how long he stays out before folding to the edge. */
 const AUTO_FOLD_MS = 1500
-/** Stuck (29 Dec, the user): no tap or typing on a page for this long (while he isn't talking) → the need-help tip. */
-const IDLE_MS = 10000
+/** Stuck (29 Dec, the user; 3 s since 30 Dec): no tap or typing on a page for this long (while he isn't talking) → the need-help tip. */
+const IDLE_MS = 3000
 /** Need help · V2 (auto): how long "I'm asking someone to call you" shows before the call goes out (time to say "I'm fine"). */
 const CONNECT_MS = 4000
 /** The minimised tab's height (28 face, 4 round it, its stroke) and its face's centre from the screen's edge. */
@@ -8463,6 +8629,12 @@ type Props = {
    * "I'm fine" to stop it). Either way after IDLE_MS without a tap or typing.
    */
   needHelp?: 'tap' | 'auto'
+  /**
+   * The help card's look, A/B (30 Dec, the user: "doesn't look very intuitive… make it feel good that something is
+   * happening"): 'v1' = the tip with a line and a button; 'v2' = a live card — a ringing badge, three steps that tick
+   * off (help requested → a team member found → calling your phone) and a wait bar that fills before "Call me now".
+   */
+  callCard?: 'v1' | 'v2'
   /** What he helps with, under his name on the strip (default: the KYC's "He can help you to complete KYC"). */
   about?: string
   /**
@@ -8484,7 +8656,7 @@ function closedSpot(page: HTMLElement, height: number, k: number): { right: numb
   return above ? { right: page.getBoundingClientRect().right, y: above.bottom + 16 * k + height / 2 } : null
 }
 
-export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, drag, stuckSay, stuckOption = { flow: GUIDE_FLOW, option: GUIDE_STUCK_OPTION }, needHelp = 'tap', about, onDismiss }: Props) {
+export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, drag, stuckSay, stuckOption = { flow: GUIDE_FLOW, option: GUIDE_STUCK_OPTION }, needHelp = 'tap', callCard = 'v1', about, onDismiss }: Props) {
   const s = useGuideState()
   // Ring + name: the pause / play veil shows on a tap (see tapRing below). Up here: hooks before any early return.
   const [veil, setVeil] = useState(false)
@@ -8566,6 +8738,18 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   const close = closeGuide
   // Bubble · drag to close: is the dragged circle over the close target?
   const dockRef = useRef<HTMLDivElement>(null)
+  // A sheet open on the page (30 Dec, the user: "hide it"): the help card steps aside until it closes, so it never sits
+  // over the sheet. Watched only while the card is up; his own sheets (language) don't count.
+  const [pageSheet, setPageSheet] = useState(false)
+  useEffect(() => {
+    const root = dockRef.current?.closest('figure') ?? dockRef.current?.offsetParent
+    if (!hint || !root) { setPageSheet(false); return }
+    const check = () => setPageSheet([...root.querySelectorAll('[role="dialog"]')].some((d) => !dockRef.current?.contains(d)))
+    check()
+    const watch = new MutationObserver(check)
+    watch.observe(root, { childList: true, subtree: true })
+    return () => watch.disconnect()
+  }, [hint])
   const target = useRef<HTMLSpanElement>(null)
   const [near, setNear] = useState(false)
   useEffect(() => {
@@ -8716,6 +8900,10 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
   useEffect(() => { setSpoke(false) }, [lineKey])
   useEffect(() => { if (voiceOn) setSpoke(true) }, [voiceOn])
   const lineEnded = Boolean(say) && spoke && !voiceOn
+  // "I'm fine" (30 Dec, the user: "stop the video and minimise the popup"): his voice and video stop, the tip goes and he
+  // folds to the edge; his page line doesn't start again (quiet) until the next line.
+  const [quiet, setQuiet] = useState(false)
+  useEffect(() => { setQuiet(false) }, [lineKey])
   // The rule (29 Dec, the user): while his line plays he's out as the bubble; when it isn't playing he folds to the edge
   // tab (1.5 s after it ends). A tap on the tab brings him back and the line plays again from the start (folded, his
   // line isn't drawn, so it starts afresh); the next step's line brings him out too. A close by the user (which holds
@@ -8748,6 +8936,10 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
     return () => { window.clearTimeout(id); events.forEach((e) => document.removeEventListener(e, wait, true)) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [main, ghost, stuck, hint, hintDone, voiceOn, s.open, s.place, style])
+  const fine = () => {
+    setQuiet(true); pauseVoice(); endHint()
+    if (HELP_STYLES.includes(style)) { autoFoldedFor = lineKey; set({ place: 'closed', open: false }) } else toWall(true)
+  }
   const expandV1 = () => { if (drag.moved()) return; setHintDone(true); holdVoice(true); set({ open: true, paused: true }) }
   const collapseV1 = () => { if (drag.moved()) return; holdVoice(false); set({ open: false, paused: false }) }
   useEffect(() => {
@@ -9068,7 +9260,58 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
 
   // ── Main versions (21 Dec, Figma 4522:10538). ──
   // The tip (Figma 4529:13583) sits over whichever version is out, its point at his photo (21 Dec: all four).
-  const hintEl = hint && (callAt !== null ? (
+  // V2 live card (30 Dec): one card that moves through the steps instead of swapping texts — finding someone (V2 auto,
+  // before the call goes out), then calling (the badge rings, step 3 shows a voice wave). The divider above the button
+  // is the wait: it fills lime until the call goes out / "Call me now" is ready.
+  const calling = callAt !== null
+  const liveWaitMs = calling ? aiCaller.retryAfterMs : CONNECT_MS
+  const liveReady = calling && callWait === 0
+  const liveEl = (
+    <div className={styles.hint} data-style={style} data-calling="" data-live={calling ? 'calling' : 'finding'} role="status" data-no-drag="">
+      <div className={styles.callHead}>
+        <span className={styles.liveBadge} aria-hidden>
+          <span className={styles.liveRipple} />
+          <span className={styles.liveRipple} data-late="" />
+          <span className={styles.liveIcon}><Icon icon={calling ? msCallFill : msSupportAgent} size={20} /></span>
+        </span>
+        <div className={styles.callText}>
+          <p className={styles.hintTitle}>{calling ? t('v2.main.callingTitle') : t('v2.main.autoTitle')}</p>
+          <p className={styles.callBody}>{calling ? t('v2.live.callingSub', { last4: user.mobile.slice(-4) }) : t('v2.live.findingSub')}</p>
+        </div>
+        {calling && (
+          <button type="button" className={styles.hintClose} onClick={endHint} aria-label={t('v2.main.hintClose')}>
+            <Icon icon={msClose} size={16} />
+          </button>
+        )}
+      </div>
+      <ol className={styles.liveSteps}>
+        <li className={styles.liveStep} data-state="done">
+          <span className={styles.liveDot}><Icon icon={msCheck} size={12} /></span>{t('v2.live.step1')}
+        </li>
+        <li className={styles.liveStep} data-state={calling ? 'done' : 'active'}>
+          <span className={styles.liveDot}>{calling && <Icon icon={msCheck} size={12} />}</span>{calling ? t('v2.live.step2Done') : t('v2.live.step2')}
+        </li>
+        <li className={styles.liveStep} data-state={calling ? 'active' : 'todo'}>
+          <span className={styles.liveDot} />{t('v2.live.step3')}
+          {calling && <span className={styles.liveWave} aria-hidden><i /><i /><i /><i /></span>}
+        </li>
+      </ol>
+      <div className={styles.liveFoot}>
+        <span className={styles.liveBar} aria-hidden>
+          <span key={`${callAt ?? connectAt}`} style={{ '--wait': `${liveWaitMs}ms` } as CSSProperties} />
+        </span>
+        <div className={styles.liveRow}>
+          <span className={styles.callNote} aria-live="polite">
+            {calling ? (liveReady ? t('v2.main.callMissed') : t('v2.main.callWait', { seconds: callWait })) : t('v2.main.autoConnecting', { seconds: connectWait })}
+          </span>
+          {calling
+            ? <button type="button" className={styles.hintCta} disabled={!liveReady} onClick={startCall}>{t('v2.main.callAgain')}</button>
+            : <button type="button" className={styles.hintCta} onClick={fine}>{t('v2.main.autoFine')}</button>}
+        </div>
+      </div>
+    </div>
+  )
+  const hintEl = hint && (callCard === 'v2' && (calling || needHelp === 'auto') ? liveEl : callAt !== null ? (
     // Calling: who is calling and what to do (pick up), then a way to ask again if the call didn't come.
     <div className={styles.hint} data-style={style} data-calling="" role="status" data-no-drag="">
       <div className={styles.callHead}>
@@ -9099,7 +9342,7 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
       </div>
       <div className={styles.callRow}>
         <span className={styles.callNote} aria-live="polite">{t('v2.main.autoConnecting', { seconds: connectWait })}</span>
-        <button type="button" className={styles.hintCta} onClick={endHint}>{t('v2.main.autoFine')}</button>
+        <button type="button" className={styles.hintCta} onClick={fine}>{t('v2.main.autoFine')}</button>
       </div>
     </div>
   ) : (
@@ -9318,11 +9561,13 @@ export function GuidePlus({ style, say, actions, talking, onTap, ghost, bottom, 
               {actions && <div className={styles.actions} data-no-drag="">{actions}</div>}
             </div>
           )}
-          {(talking || ghost) && !transcript && !hint && <span className={styles.srOnly} role="status">{say}</span>}
+          {(talking || ghost) && !transcript && !hint && !quiet && <span className={styles.srOnly} role="status">{say}</span>}
           <div data-main="" className={styles.mainWrap} data-style={style} data-leaving={fly ? '' : undefined} data-enter={enterFrom ? '' : undefined} data-wall={wall || undefined}
             style={{ '--fly-x': `${(fly ?? enterFrom)?.x ?? 0}px`, '--fly-y': `${(fly ?? enterFrom)?.y ?? 0}px`, '--fly-ox': `${wallOrigin.current}px` } as CSSProperties}>
             {mainWidget}
-            {hintEl}
+            {!pageSheet && hintEl}
+            {/* Need help · V2 auto (30 Dec, the user): he says it out loud as the tip pops — stuck, someone from the team will call. */}
+            {hint && needHelp === 'auto' && <span className={styles.srOnly}><SayLine text={t(lang === 'hi' ? 'v2.main.stuckSayHi' : 'v2.main.stuckSay')} clip="journey.stuck" /></span>}
           </div>
         </div>
       )}
@@ -9587,7 +9832,15 @@ export function holdVoice(on: boolean) { held = on; heldListeners.forEach((f) =>
   "v2.main.autoTitle": "Looks like you’re stuck",
   "v2.main.autoBody": "Don’t worry. I’m asking someone from our team to call you and sort it out.",
   "v2.main.autoConnecting": "Calling you in {seconds}s",
-  "v2.main.autoFine": "I’m fine"
+  "v2.main.autoFine": "I’m fine",
+  "v2.main.stuckSay": "Looks like you’re stuck. Don’t worry, I’m connecting you with someone from our team. They’ll call you right now.",
+  "v2.main.stuckSayHi": "लगता है आप अटक गए हैं। चिंता मत कीजिए, मैं आपको हमारी टीम के किसी साथी से जोड़ रहा हूँ। वो अभी आपको कॉल करेंगे।",
+  "v2.live.findingSub": "Getting someone from our team to call you",
+  "v2.live.callingSub": "Pick up on your number ending {last4}",
+  "v2.live.step1": "Help requested",
+  "v2.live.step2": "Finding a team member",
+  "v2.live.step2Done": "Team member found",
+  "v2.live.step3": "Calling your phone"
 }
 ```
 
@@ -17210,7 +17463,9 @@ export function TextKeyboard({ onKey }: { onKey?: (key: string) => void }) {
   const [held, setHeld] = useState<string | null>(null)
   const release = () => setHeld(null)
   return (
-    <div className={styles.keyboard} role="group" aria-label="Keyboard" data-surface="secondary" data-keyboard="">
+    // A press anywhere on the keyboard (a key's edge, the gaps between keys, its padding) keeps the field focused, so the
+    // keyboard stays up (29 Dec, the user). Only the keys type.
+    <div className={styles.keyboard} role="group" aria-label="Keyboard" data-surface="secondary" data-keyboard="" onPointerDown={keepFocus}>
       {ROWS.map((row, i) => (
         <div key={i} className={styles.row} data-row={i}>
           {row.map((k, j) => (

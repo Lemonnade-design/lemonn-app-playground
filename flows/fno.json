@@ -175,7 +175,7 @@
       "id": "fno-137",
       "name": "Scalper · averaged position, orders on the chart",
       "figma": "",
-      "note": "An averaged position (6 buys) as it opens: the position’s row as in the live app, SL and TP not set, and a small box with the number of orders beside its pill. Each order is a number stuck to the price axis, with a faint blue dashed line at its buy price. Tap one, or the layers box → fno-138. Versions V11 (an icon by chart tools: on, the position leaves and its orders stand at the left, one open or all: setting “Average positions”), V9 (the user’s Figma: each order a circle above or below the candle it was bought in, setting “Order circles”; tap the position for SL and TP), V8 (default), V7 (opens lanes; setting “Order numbers”), V5 (a tab on the pill), V6 (an icon in the chart’s header turns the orders on and off; off = the averaged position alone), V1–V4: setting “Orders on chart”.",
+      "note": "An averaged position (6 buys) as it opens: the position’s row as in the live app, SL and TP not set, and a small box with the number of orders beside its pill. Each order is a number stuck to the price axis, with a faint blue dashed line at its buy price. Tap one, or the layers box → fno-138. Versions V12 (V8 with the orders at the left, branching out of the middle of the layers box, their P&L in percent), V11 (an icon by chart tools: on, the position leaves and its orders stand at the left, one open or all: setting “Average positions”), V9 (the user’s Figma: each order a circle above or below the candle it was bought in, setting “Order circles”; tap the position for SL and TP), V8 (default), V7 (opens lanes; setting “Order numbers”), V5 (a tab on the pill), V6 (an icon in the chart’s header turns the orders on and off; off = the averaged position alone), V1–V4: setting “Orders on chart”.",
       "goesTo": [],
       "figmaUrl": ""
     },
@@ -256,7 +256,7 @@
       "id": "fno-142",
       "name": "Scalper · averaged position, final",
       "figma": "",
-      "note": "The version the user made final (29 Dec), as fno-137 opens: V8 · orders in boxes, the latest three and View more, no order numbers on the open boxes, and the indicators used lately first in one list. Fixed here: only “Parent TP / SL” can be changed. The wallet always has ₹10,00,000, so after exiting an order or the whole position it can be bought and averaged again and again. The page of the CEO’s link: ?page=fno-142&present=fno.parentTpSl&o=fno.parentTpSl:stacked.",
+      "note": "The two versions the user shares (29 Dec), as fno-137 opens: V12 · orders on the left, the latest and the one it opens on, and V8 · orders in boxes, at the right (setting “Version”). Both with the latest three orders and the older ones in one box, no order numbers on the open boxes, and the indicators used lately first in one list. Fixed here: only “Version” and “Parent TP / SL” can be changed. The wallet always has ₹10,00,000, so after exiting an order or the whole position it can be bought and averaged again and again. The page of the CEO’s link: ?page=fno-142&present=fno.parentTpSl&o=fno.parentTpSl:stacked.",
       "goesTo": [],
       "figmaUrl": ""
     },
