@@ -1,0 +1,48 @@
+# Deploy site — puts this repo's files on GitHub Pages, one deploy at a time.
+# 30 Dec 2026: the site used to deploy straight from the branch (Settings → Pages → "Deploy from a branch"). Pushes close
+# together (our publishes, Anshul's, the market snapshots every 15 minutes) left Pages refusing every new deploy with
+# "in progress deployment, cancel … first". Here a deploy waits for the one before it instead (the `pages` concurrency
+# group, never cancelling a running one), and the waiting one always deploys the newest main, so nothing is lost.
+# Lives in the PUBLIC site repo as .github/workflows/deploy-pages.yml; the source copy is scripts/site-workflow-pages.yml
+# in the private app repo — edit it there. scripts/deploy-playground.sh copies it to the site.
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+  # The market-snapshot workflows commit with the Actions token, and those commits never start a push workflow: deploy
+  # when they finish instead.
+  workflow_run:
+    workflows: [Market snapshot, market snapshot]
+    types: [completed]
+  workflow_dispatch: # "Run workflow" button, for a manual redeploy
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # Always the newest main, whichever push or snapshot started this run.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      # The whole repo is the site (.git and .github are left out).
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
