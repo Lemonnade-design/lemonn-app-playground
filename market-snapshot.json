@@ -1,6 +1,6 @@
 {
  "source": "Yahoo Finance (public chart + search endpoints)",
- "fetchedAt": "2026-12-29T12:10:32.982Z",
+ "fetchedAt": "2026-12-30T11:17:29.412Z",
  "symbols": [
   "ADANIENT",
   "ADANIGREEN",
@@ -61,21 +61,17 @@
  ],
  "quotes": {
   "ADANIENT": {
-   "price": 2256,
-   "prevClose": 2263.5,
-   "change": -7.5,
-   "changePct": -0.33,
-   "dayHigh": 2275,
-   "dayLow": 2237.9,
+   "price": 2256.5,
+   "prevClose": 2256,
+   "change": 0.5,
+   "changePct": 0.02,
+   "dayHigh": 2278,
+   "dayLow": 2206.1,
    "high52": 3245,
    "low52": 1753,
-   "volume": 1010197,
+   "volume": 1355387,
    "longName": "Adani Enterprises Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 2972.9
-    },
     {
      "date": "2026-09-30",
      "close": 2903.4
@@ -315,27 +311,27 @@
     {
      "date": "2026-12-29",
      "close": 2256
+    },
+    {
+     "date": "2026-12-30",
+     "close": 2256.5
     }
    ],
    "sector": "Energy",
    "industry": "Thermal Coal"
   },
   "ADANIGREEN": {
-   "price": 1066,
-   "prevClose": 1065,
-   "change": 1,
-   "changePct": 0.09,
-   "dayHigh": 1066.7,
-   "dayLow": 1052,
+   "price": 1036,
+   "prevClose": 1066,
+   "change": -30,
+   "changePct": -2.81,
+   "dayHigh": 1081,
+   "dayLow": 1035.8,
    "high52": 1631.5,
    "low52": 765,
-   "volume": 2143635,
+   "volume": 2177347,
    "longName": "Adani Green Energy Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 1260
-    },
     {
      "date": "2026-09-30",
      "close": 1278
@@ -575,27 +571,27 @@
     {
      "date": "2026-12-29",
      "close": 1066
+    },
+    {
+     "date": "2026-12-30",
+     "close": 1036
     }
    ],
    "sector": "Utilities",
    "industry": "Utilities—Renewable"
   },
   "ADANIPORTS": {
-   "price": 1820,
-   "prevClose": 1835.8,
-   "change": -15.8,
-   "changePct": -0.86,
-   "dayHigh": 1831.2,
-   "dayLow": 1815.2,
+   "price": 1836,
+   "prevClose": 1820,
+   "change": 16,
+   "changePct": 0.88,
+   "dayHigh": 1854.8,
+   "dayLow": 1822.1,
    "high52": 1979,
    "low52": 1292,
-   "volume": 1024098,
+   "volume": 1002447,
    "longName": "Adani Ports and Special Economic Zone Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 1822
-    },
     {
      "date": "2026-09-30",
      "close": 1798.3
@@ -835,27 +831,27 @@
     {
      "date": "2026-12-29",
      "close": 1820
+    },
+    {
+     "date": "2026-12-30",
+     "close": 1836
     }
    ],
    "sector": "Industrials",
    "industry": "Marine Shipping"
   },
   "ADANIPOWER": {
-   "price": 186.9,
-   "prevClose": 188.17,
-   "change": -1.27,
-   "changePct": -0.67,
+   "price": 181.1,
+   "prevClose": 186.9,
+   "change": -5.8,
+   "changePct": -3.1,
    "dayHigh": 188.8,
-   "dayLow": 185.5,
+   "dayLow": 181.1,
    "high52": 254.2,
    "low52": 128.1,
-   "volume": 16321667,
+   "volume": 38303897,
    "longName": "Adani Power Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 196.3
-    },
     {
      "date": "2026-09-30",
      "close": 204
@@ -1095,27 +1091,27 @@
     {
      "date": "2026-12-29",
      "close": 186.9
+    },
+    {
+     "date": "2026-12-30",
+     "close": 181.1
     }
    ],
    "sector": "Utilities",
    "industry": "Utilities—Independent Power Producers"
   },
   "ASIANPAINT": {
-   "price": 2450,
-   "prevClose": 2477.9,
-   "change": -27.9,
-   "changePct": -1.13,
-   "dayHigh": 2477.8,
-   "dayLow": 2436.8,
+   "price": 2419.9,
+   "prevClose": 2450,
+   "change": -30.1,
+   "changePct": -1.23,
+   "dayHigh": 2480.5,
+   "dayLow": 2411.9,
    "high52": 2914.5,
    "low52": 2115,
-   "volume": 703404,
+   "volume": 1408913,
    "longName": "Asian Paints Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 2415
-    },
     {
      "date": "2026-09-30",
      "close": 2402.6
@@ -1355,27 +1351,27 @@
     {
      "date": "2026-12-29",
      "close": 2450
+    },
+    {
+     "date": "2026-12-30",
+     "close": 2419.9
     }
    ],
    "sector": "Basic Materials",
    "industry": "Specialty Chemicals"
   },
   "AXISBANK": {
-   "price": 1394.9,
-   "prevClose": 1394,
-   "change": 0.9,
-   "changePct": 0.06,
-   "dayHigh": 1410.5,
-   "dayLow": 1387.6,
+   "price": 1395.5,
+   "prevClose": 1394.9,
+   "change": 0.6,
+   "changePct": 0.04,
+   "dayHigh": 1413,
+   "dayLow": 1386.2,
    "high52": 1481,
    "low52": 1150.3,
-   "volume": 4638472,
+   "volume": 3106365,
    "longName": "Axis Bank Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 1212.1
-    },
     {
      "date": "2026-09-30",
      "close": 1226
@@ -1615,27 +1611,27 @@
     {
      "date": "2026-12-29",
      "close": 1394.9
+    },
+    {
+     "date": "2026-12-30",
+     "close": 1395.5
     }
    ],
    "sector": "Financial Services",
    "industry": "Banks—Regional"
   },
   "BAJAJ-AUTO": {
-   "price": 10437,
-   "prevClose": 10340,
-   "change": 97,
-   "changePct": 0.94,
-   "dayHigh": 10561,
-   "dayLow": 10371,
+   "price": 10400,
+   "prevClose": 10437,
+   "change": -37,
+   "changePct": -0.35,
+   "dayHigh": 10570,
+   "dayLow": 10372,
    "high52": 12470,
    "low52": 8624,
-   "volume": 318748,
+   "volume": 569693,
    "longName": "Bajaj Auto Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 10811
-    },
     {
      "date": "2026-09-30",
      "close": 10874
@@ -1875,27 +1871,27 @@
     {
      "date": "2026-12-29",
      "close": 10437
+    },
+    {
+     "date": "2026-12-30",
+     "close": 10400
     }
    ],
    "sector": "Consumer Cyclical",
    "industry": "Auto Manufacturers"
   },
   "BAJAJFINSV": {
-   "price": 1813.9,
-   "prevClose": 1825,
-   "change": -11.1,
-   "changePct": -0.61,
-   "dayHigh": 1830,
-   "dayLow": 1813.9,
+   "price": 1819.7,
+   "prevClose": 1813.9,
+   "change": 5.8,
+   "changePct": 0.32,
+   "dayHigh": 1871.2,
+   "dayLow": 1744.3,
    "high52": 2118.5,
    "low52": 1597,
-   "volume": 1371560,
+   "volume": 1480687,
    "longName": "Bajaj Finserv Ltd.",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 1742.4
-    },
     {
      "date": "2026-09-30",
      "close": 1731
@@ -2135,27 +2131,27 @@
     {
      "date": "2026-12-29",
      "close": 1813.9
+    },
+    {
+     "date": "2026-12-30",
+     "close": 1819.7
     }
    ],
    "sector": "Financial Services",
    "industry": "Financial Conglomerates"
   },
   "BAJFINANCE": {
-   "price": 1090.3,
-   "prevClose": 1089.7,
-   "change": 0.6,
-   "changePct": 0.06,
-   "dayHigh": 1092.2,
-   "dayLow": 1078.4,
+   "price": 1115.4,
+   "prevClose": 1090.3,
+   "change": 25.1,
+   "changePct": 2.3,
+   "dayHigh": 1115.4,
+   "dayLow": 1078,
    "high52": 1176.4,
    "low52": 787.9,
-   "volume": 3002870,
+   "volume": 13373166,
    "longName": "Bajaj Finance Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 973.8
-    },
     {
      "date": "2026-09-30",
      "close": 959.4
@@ -2395,27 +2391,27 @@
     {
      "date": "2026-12-29",
      "close": 1090.3
+    },
+    {
+     "date": "2026-12-30",
+     "close": 1115.4
     }
    ],
    "sector": "Financial Services",
    "industry": "Credit Services"
   },
   "BEL": {
-   "price": 400,
-   "prevClose": 413.8,
-   "change": -13.8,
-   "changePct": -3.33,
-   "dayHigh": 413,
-   "dayLow": 397.85,
+   "price": 401.2,
+   "prevClose": 400,
+   "change": 1.2,
+   "changePct": 0.3,
+   "dayHigh": 405.15,
+   "dayLow": 395.2,
    "high52": 473.45,
    "low52": 354.55,
-   "volume": 16318502,
+   "volume": 21127150,
    "longName": "Bharat Electronics Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 387.75
-    },
     {
      "date": "2026-09-30",
      "close": 388.3
@@ -2655,27 +2651,27 @@
     {
      "date": "2026-12-29",
      "close": 400
+    },
+    {
+     "date": "2026-12-30",
+     "close": 401.2
     }
    ],
    "sector": "Industrials",
    "industry": "Aerospace & Defense"
   },
   "BHARTIARTL": {
-   "price": 1954,
-   "prevClose": 1946.4,
-   "change": 7.6,
-   "changePct": 0.39,
-   "dayHigh": 1954,
-   "dayLow": 1929,
+   "price": 1957,
+   "prevClose": 1954,
+   "change": 3,
+   "changePct": 0.15,
+   "dayHigh": 1974.9,
+   "dayLow": 1932.7,
    "high52": 2172.9,
    "low52": 1726.3,
-   "volume": 4168023,
+   "volume": 4328571,
    "longName": "Bharti Airtel Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 1771.2
-    },
     {
      "date": "2026-09-30",
      "close": 1757
@@ -2915,27 +2911,27 @@
     {
      "date": "2026-12-29",
      "close": 1954
+    },
+    {
+     "date": "2026-12-30",
+     "close": 1957
     }
    ],
    "sector": "Communication Services",
    "industry": "Telecom Services"
   },
   "COALINDIA": {
-   "price": 382.2,
-   "prevClose": 384.75,
-   "change": -2.55,
-   "changePct": -0.66,
-   "dayHigh": 383.65,
-   "dayLow": 379.95,
+   "price": 385,
+   "prevClose": 382.2,
+   "change": 2.8,
+   "changePct": 0.73,
+   "dayHigh": 387.5,
+   "dayLow": 376,
    "high52": 491.25,
-   "low52": 379.95,
-   "volume": 6145855,
+   "low52": 376,
+   "volume": 10757321,
    "longName": "Coal India Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 425
-    },
     {
      "date": "2026-09-30",
      "close": 425
@@ -3175,27 +3171,27 @@
     {
      "date": "2026-12-29",
      "close": 382.2
+    },
+    {
+     "date": "2026-12-30",
+     "close": 385
     }
    ],
    "sector": "Energy",
    "industry": "Thermal Coal"
   },
   "DIVISLAB": {
-   "price": 13253,
-   "prevClose": 12954,
-   "change": 299,
-   "changePct": 2.31,
-   "dayHigh": 13280,
-   "dayLow": 12894,
-   "high52": 13280,
+   "price": 13290,
+   "prevClose": 13253,
+   "change": 37,
+   "changePct": 0.28,
+   "dayHigh": 13298,
+   "dayLow": 12914,
+   "high52": 13298,
    "low52": 5647.5,
-   "volume": 811905,
+   "volume": 2240392,
    "longName": "Divi's Laboratories Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 9431
-    },
     {
      "date": "2026-09-30",
      "close": 9291.5
@@ -3435,27 +3431,27 @@
     {
      "date": "2026-12-29",
      "close": 13253
+    },
+    {
+     "date": "2026-12-30",
+     "close": 13290
     }
    ],
    "sector": "Healthcare",
    "industry": "Drug Manufacturers—Specialty & Generic"
   },
   "DMART": {
-   "price": 3409.5,
-   "prevClose": 3432,
-   "change": -22.5,
-   "changePct": -0.66,
-   "dayHigh": 3444,
-   "dayLow": 3400,
+   "price": 3520,
+   "prevClose": 3409.5,
+   "change": 110.5,
+   "changePct": 3.24,
+   "dayHigh": 3520,
+   "dayLow": 3396,
    "high52": 4644,
    "low52": 3102.3,
-   "volume": 296404,
+   "volume": 625336,
    "longName": "Avenue Supermarts Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 3750
-    },
     {
      "date": "2026-09-30",
      "close": 3801.4
@@ -3695,27 +3691,27 @@
     {
      "date": "2026-12-29",
      "close": 3409.5
+    },
+    {
+     "date": "2026-12-30",
+     "close": 3520
     }
    ],
    "sector": "Consumer Defensive",
    "industry": "Discount Stores"
   },
   "EICHERMOT": {
-   "price": 8400,
-   "prevClose": 8439.5,
-   "change": -39.5,
-   "changePct": -0.47,
-   "dayHigh": 8510,
-   "dayLow": 8379.5,
+   "price": 8362.5,
+   "prevClose": 8400,
+   "change": -37.5,
+   "changePct": -0.45,
+   "dayHigh": 8524,
+   "dayLow": 8362.5,
    "high52": 8530,
    "low52": 6442,
-   "volume": 310317,
+   "volume": 290608,
    "longName": "Eicher Motors Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 7179
-    },
     {
      "date": "2026-09-30",
      "close": 7150
@@ -3955,27 +3951,27 @@
     {
      "date": "2026-12-29",
      "close": 8400
+    },
+    {
+     "date": "2026-12-30",
+     "close": 8362.5
     }
    ],
    "sector": "Consumer Cyclical",
    "industry": "Auto Manufacturers"
   },
   "ETERNAL": {
-   "price": 412.35,
-   "prevClose": 412.15,
-   "change": 0.2,
-   "changePct": 0.05,
-   "dayHigh": 413.8,
-   "dayLow": 407,
-   "high52": 414,
+   "price": 413.5,
+   "prevClose": 412.35,
+   "change": 1.15,
+   "changePct": 0.28,
+   "dayHigh": 415.5,
+   "dayLow": 410.2,
+   "high52": 415.5,
    "low52": 212.6,
-   "volume": 18192951,
+   "volume": 29931381,
    "longName": "Eternal Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 327.85
-    },
     {
      "date": "2026-09-30",
      "close": 320
@@ -4215,27 +4211,27 @@
     {
      "date": "2026-12-29",
      "close": 412.35
+    },
+    {
+     "date": "2026-12-30",
+     "close": 413.5
     }
    ],
    "sector": "Consumer Cyclical",
    "industry": "Internet Retail"
   },
   "GRASIM": {
-   "price": 3109.4,
-   "prevClose": 3126.9,
-   "change": -17.5,
-   "changePct": -0.56,
-   "dayHigh": 3127,
-   "dayLow": 3081.3,
+   "price": 3176,
+   "prevClose": 3109.4,
+   "change": 66.6,
+   "changePct": 2.14,
+   "dayHigh": 3176,
+   "dayLow": 3074.4,
    "high52": 3411.1,
    "low52": 2502.5,
-   "volume": 435052,
+   "volume": 1473064,
    "longName": "Grasim Industries Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 3100
-    },
     {
      "date": "2026-09-30",
      "close": 3061.9
@@ -4475,27 +4471,27 @@
     {
      "date": "2026-12-29",
      "close": 3109.4
+    },
+    {
+     "date": "2026-12-30",
+     "close": 3176
     }
    ],
    "sector": "Basic Materials",
    "industry": "Building Materials"
   },
   "HAL": {
-   "price": 5452,
-   "prevClose": 5645,
-   "change": -193,
-   "changePct": -3.42,
-   "dayHigh": 5598,
-   "dayLow": 5384.5,
+   "price": 5247.5,
+   "prevClose": 5452,
+   "change": -204.5,
+   "changePct": -3.75,
+   "dayHigh": 5485,
+   "dayLow": 5247.5,
    "high52": 5965,
    "low52": 3479.1,
-   "volume": 1551934,
+   "volume": 1228047,
    "longName": "Hindustan Aeronautics Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 4549.3
-    },
     {
      "date": "2026-09-30",
      "close": 4668
@@ -4735,27 +4731,27 @@
     {
      "date": "2026-12-29",
      "close": 5452
+    },
+    {
+     "date": "2026-12-30",
+     "close": 5247.5
     }
    ],
    "sector": "Industrials",
    "industry": "Aerospace & Defense"
   },
   "HCLTECH": {
-   "price": 1399.9,
-   "prevClose": 1410,
-   "change": -10.1,
-   "changePct": -0.72,
-   "dayHigh": 1410.2,
-   "dayLow": 1384.9,
+   "price": 1397,
+   "prevClose": 1399.9,
+   "change": -2.9,
+   "changePct": -0.21,
+   "dayHigh": 1422.8,
+   "dayLow": 1397,
    "high52": 1780.1,
    "low52": 1030,
-   "volume": 1534444,
+   "volume": 1977440,
    "longName": "HCL Technologies Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 1222
-    },
     {
      "date": "2026-09-30",
      "close": 1230
@@ -4995,27 +4991,27 @@
     {
      "date": "2026-12-29",
      "close": 1399.9
+    },
+    {
+     "date": "2026-12-30",
+     "close": 1397
     }
    ],
    "sector": "Technology",
    "industry": "Information Technology Services"
   },
   "HDFCBANK": {
-   "price": 850.75,
-   "prevClose": 857.55,
-   "change": -6.8,
-   "changePct": -0.79,
-   "dayHigh": 862.8,
-   "dayLow": 845.2,
+   "price": 831.8,
+   "prevClose": 850.75,
+   "change": -18.95,
+   "changePct": -2.23,
+   "dayHigh": 855.4,
+   "dayLow": 830.9,
    "high52": 1006.4,
    "low52": 669.2,
-   "volume": 46656930,
+   "volume": 23820428,
    "longName": "HDFC Bank Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 722.7
-    },
     {
      "date": "2026-09-30",
      "close": 708.7
@@ -5255,27 +5251,27 @@
     {
      "date": "2026-12-29",
      "close": 850.75
+    },
+    {
+     "date": "2026-12-30",
+     "close": 831.8
     }
    ],
    "sector": "Financial Services",
    "industry": "Banks—Regional"
   },
   "HINDALCO": {
-   "price": 901.7,
-   "prevClose": 918,
-   "change": -16.3,
-   "changePct": -1.78,
-   "dayHigh": 917.3,
-   "dayLow": 900,
+   "price": 875.05,
+   "prevClose": 901.7,
+   "change": -26.65,
+   "changePct": -2.96,
+   "dayHigh": 906.2,
+   "dayLow": 873.35,
    "high52": 1176,
    "low52": 835.95,
-   "volume": 5018244,
+   "volume": 10265235,
    "longName": "Hindalco Industries Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 955.2
-    },
     {
      "date": "2026-09-30",
      "close": 941.8
@@ -5515,27 +5511,27 @@
     {
      "date": "2026-12-29",
      "close": 901.7
+    },
+    {
+     "date": "2026-12-30",
+     "close": 875.05
     }
    ],
    "sector": "Basic Materials",
    "industry": "Aluminum"
   },
   "HINDUNILVR": {
-   "price": 2149.8,
-   "prevClose": 2149,
-   "change": 0.8,
-   "changePct": 0.04,
-   "dayHigh": 2152.9,
-   "dayLow": 2125.1,
+   "price": 2103.6,
+   "prevClose": 2149.8,
+   "change": -46.2,
+   "changePct": -2.15,
+   "dayHigh": 2166.6,
+   "dayLow": 2103.6,
    "high52": 2479.6,
    "low52": 1758.2,
-   "volume": 1475016,
+   "volume": 1194564,
    "longName": "Hindustan Unilever Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 1863.8
-    },
     {
      "date": "2026-09-30",
      "close": 1879.1
@@ -5775,27 +5771,27 @@
     {
      "date": "2026-12-29",
      "close": 2149.8
+    },
+    {
+     "date": "2026-12-30",
+     "close": 2103.6
     }
    ],
    "sector": "Consumer Defensive",
    "industry": "Household & Personal Products"
   },
   "HINDZINC": {
-   "price": 522.45,
-   "prevClose": 528.95,
-   "change": -6.5,
-   "changePct": -1.23,
-   "dayHigh": 531.35,
-   "dayLow": 522.45,
+   "price": 522,
+   "prevClose": 522.45,
+   "change": -0.45,
+   "changePct": -0.09,
+   "dayHigh": 526.9,
+   "dayLow": 512.5,
    "high52": 733,
    "low52": 484,
-   "volume": 1966848,
+   "volume": 1772070,
    "longName": "Hindustan Zinc Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 563.3
-    },
     {
      "date": "2026-09-30",
      "close": 566
@@ -6035,27 +6031,27 @@
     {
      "date": "2026-12-29",
      "close": 522.45
+    },
+    {
+     "date": "2026-12-30",
+     "close": 522
     }
    ],
    "sector": "Basic Materials",
    "industry": "Other Industrial Metals & Mining"
   },
   "ICICIBANK": {
-   "price": 1642.1,
-   "prevClose": 1646,
-   "change": -3.9,
-   "changePct": -0.24,
-   "dayHigh": 1658.8,
-   "dayLow": 1637.2,
+   "price": 1612,
+   "prevClose": 1642.1,
+   "change": -30.1,
+   "changePct": -1.83,
+   "dayHigh": 1659,
+   "dayLow": 1612,
    "high52": 1685.1,
    "low52": 1187.6,
-   "volume": 9724097,
+   "volume": 8988582,
    "longName": "ICICI Bank Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 1292.2
-    },
     {
      "date": "2026-09-30",
      "close": 1321.7
@@ -6295,27 +6291,27 @@
     {
      "date": "2026-12-29",
      "close": 1642.1
+    },
+    {
+     "date": "2026-12-30",
+     "close": 1612
     }
    ],
    "sector": "Financial Services",
    "industry": "Banks—Regional"
   },
   "IDEA": {
-   "price": 10.54,
-   "prevClose": 10.74,
-   "change": -0.2,
-   "changePct": -1.86,
-   "dayHigh": 10.8,
-   "dayLow": 10.47,
+   "price": 9.97,
+   "prevClose": 10.54,
+   "change": -0.57,
+   "changePct": -5.41,
+   "dayHigh": 10.64,
+   "dayLow": 9.73,
    "high52": 15.79,
    "low52": 8.13,
-   "volume": 280742968,
+   "volume": 1003573999,
    "longName": "Vodafone Idea Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 13.56
-    },
     {
      "date": "2026-09-30",
      "close": 12.95
@@ -6555,27 +6551,27 @@
     {
      "date": "2026-12-29",
      "close": 10.54
+    },
+    {
+     "date": "2026-12-30",
+     "close": 9.97
     }
    ],
    "sector": "Communication Services",
    "industry": "Telecom Services"
   },
   "INDIGO": {
-   "price": 5300,
-   "prevClose": 5293,
-   "change": 7,
-   "changePct": 0.13,
-   "dayHigh": 5380,
-   "dayLow": 5285,
+   "price": 5363,
+   "prevClose": 5300,
+   "change": 63,
+   "changePct": 1.19,
+   "dayHigh": 5444.5,
+   "dayLow": 5323.5,
    "high52": 5822,
    "low52": 3895.2,
-   "volume": 1164228,
+   "volume": 983621,
    "longName": "InterGlobe Aviation Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 4872
-    },
     {
      "date": "2026-09-30",
      "close": 4984
@@ -6815,27 +6811,27 @@
     {
      "date": "2026-12-29",
      "close": 5300
+    },
+    {
+     "date": "2026-12-30",
+     "close": 5363
     }
    ],
    "sector": "Industrials",
    "industry": "Airlines"
   },
   "INFY": {
-   "price": 1088.5,
-   "prevClose": 1093.3,
-   "change": -4.8,
-   "changePct": -0.44,
-   "dayHigh": 1092.5,
-   "dayLow": 1077.1,
+   "price": 1088,
+   "prevClose": 1088.5,
+   "change": -0.5,
+   "changePct": -0.05,
+   "dayHigh": 1104,
+   "dayLow": 1082.5,
    "high52": 1728,
    "low52": 980.4,
-   "volume": 4347113,
+   "volume": 4599992,
    "longName": "Infosys Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 1015.4
-    },
     {
      "date": "2026-09-30",
      "close": 994.1
@@ -7075,27 +7071,27 @@
     {
      "date": "2026-12-29",
      "close": 1088.5
+    },
+    {
+     "date": "2026-12-30",
+     "close": 1088
     }
    ],
    "sector": "Technology",
    "industry": "Information Technology Services"
   },
   "IOC": {
-   "price": 147,
-   "prevClose": 146.98,
-   "change": 0.02,
-   "changePct": 0.01,
-   "dayHigh": 147.58,
-   "dayLow": 146.45,
+   "price": 146.57,
+   "prevClose": 147,
+   "change": -0.43,
+   "changePct": -0.29,
+   "dayHigh": 147.17,
+   "dayLow": 144.1,
    "high52": 188.96,
    "low52": 124.92,
-   "volume": 24558297,
+   "volume": 12705373,
    "longName": "Indian Oil Corporation Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 131.33
-    },
     {
      "date": "2026-09-30",
      "close": 134.93
@@ -7335,27 +7331,27 @@
     {
      "date": "2026-12-29",
      "close": 147
+    },
+    {
+     "date": "2026-12-30",
+     "close": 146.57
     }
    ],
    "sector": "Energy",
    "industry": "Oil & Gas Refining & Marketing"
   },
   "IRFC": {
-   "price": 75.42,
-   "prevClose": 76.79,
-   "change": -1.37,
-   "changePct": -1.78,
-   "dayHigh": 76.75,
-   "dayLow": 75.1,
+   "price": 74.6,
+   "prevClose": 75.42,
+   "change": -0.82,
+   "changePct": -1.09,
+   "dayHigh": 77.8,
+   "dayLow": 73.86,
    "high52": 129.75,
    "low52": 73.05,
-   "volume": 12776700,
+   "volume": 18291216,
    "longName": "Indian Railway Finance Corporation Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 80.26
-    },
     {
      "date": "2026-09-30",
      "close": 79.28
@@ -7595,27 +7591,27 @@
     {
      "date": "2026-12-29",
      "close": 75.42
+    },
+    {
+     "date": "2026-12-30",
+     "close": 74.6
     }
    ],
    "sector": "Financial Services",
    "industry": "Credit Services"
   },
   "ITC": {
-   "price": 298.05,
-   "prevClose": 297.2,
-   "change": 0.85,
-   "changePct": 0.29,
-   "dayHigh": 298.9,
-   "dayLow": 294.55,
+   "price": 293.1,
+   "prevClose": 298.05,
+   "change": -4.95,
+   "changePct": -1.66,
+   "dayHigh": 301.6,
+   "dayLow": 293.1,
    "high52": 403.75,
    "low52": 252.8,
-   "volume": 13533351,
+   "volume": 10659313,
    "longName": "ITC Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 265.1
-    },
     {
      "date": "2026-09-30",
      "close": 262.75
@@ -7855,27 +7851,27 @@
     {
      "date": "2026-12-29",
      "close": 298.05
+    },
+    {
+     "date": "2026-12-30",
+     "close": 293.1
     }
    ],
    "sector": "Consumer Defensive",
    "industry": "Tobacco"
   },
   "JSWSTEEL": {
-   "price": 1318.9,
-   "prevClose": 1309.9,
-   "change": 9,
-   "changePct": 0.69,
-   "dayHigh": 1320,
-   "dayLow": 1298.9,
+   "price": 1286.8,
+   "prevClose": 1318.9,
+   "change": -32.1,
+   "changePct": -2.43,
+   "dayHigh": 1326.9,
+   "dayLow": 1286.8,
    "high52": 1370,
    "low52": 1089.5,
-   "volume": 1251453,
+   "volume": 1404486,
    "longName": "JSW Steel Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 1272.4
-    },
     {
      "date": "2026-09-30",
      "close": 1253.4
@@ -8115,27 +8111,27 @@
     {
      "date": "2026-12-29",
      "close": 1318.9
+    },
+    {
+     "date": "2026-12-30",
+     "close": 1286.8
     }
    ],
-   "sector": "Basic Materials",
-   "industry": "Steel"
+   "sector": null,
+   "industry": null
   },
   "KOTAKBANK": {
-   "price": 516,
-   "prevClose": 516.75,
-   "change": -0.75,
-   "changePct": -0.15,
-   "dayHigh": 520.6,
-   "dayLow": 512.1,
+   "price": 506.3,
+   "prevClose": 516,
+   "change": -9.7,
+   "changePct": -1.88,
+   "dayHigh": 525.2,
+   "dayLow": 506.3,
    "high52": 537.05,
    "low52": 345.5,
-   "volume": 8166384,
+   "volume": 24048786,
    "longName": "Kotak Mahindra Bank Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 406
-    },
     {
      "date": "2026-09-30",
      "close": 417
@@ -8375,27 +8371,27 @@
     {
      "date": "2026-12-29",
      "close": 516
+    },
+    {
+     "date": "2026-12-30",
+     "close": 506.3
     }
    ],
    "sector": "Financial Services",
    "industry": "Banks—Regional"
   },
   "LICI": {
-   "price": 403.6,
-   "prevClose": 402,
-   "change": 1.6,
-   "changePct": 0.4,
-   "dayHigh": 403.6,
-   "dayLow": 398.95,
+   "price": 388.5,
+   "prevClose": 403.6,
+   "change": -15.1,
+   "changePct": -3.74,
+   "dayHigh": 405.35,
+   "dayLow": 386.5,
    "high52": 454,
    "low52": 360.75,
-   "volume": 7401014,
+   "volume": 4419724,
    "longName": "Life Insurance Corporation of India",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 390
-    },
     {
      "date": "2026-09-30",
      "close": 395.2
@@ -8635,27 +8631,27 @@
     {
      "date": "2026-12-29",
      "close": 403.6
+    },
+    {
+     "date": "2026-12-30",
+     "close": 388.5
     }
    ],
    "sector": "Financial Services",
    "industry": "Insurance—Life"
   },
   "LT": {
-   "price": 4187,
-   "prevClose": 4220,
-   "change": -33,
-   "changePct": -0.78,
-   "dayHigh": 4228,
-   "dayLow": 4167,
+   "price": 4187.5,
+   "prevClose": 4187,
+   "change": 0.5,
+   "changePct": 0.01,
+   "dayHigh": 4246,
+   "dayLow": 4171.4,
    "high52": 4440,
    "low52": 3288.1,
-   "volume": 1264705,
+   "volume": 1467566,
    "longName": "Larsen & Toubro Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 3749.1
-    },
     {
      "date": "2026-09-30",
      "close": 3760
@@ -8895,27 +8891,27 @@
     {
      "date": "2026-12-29",
      "close": 4187
+    },
+    {
+     "date": "2026-12-30",
+     "close": 4187.5
     }
    ],
    "sector": "Industrials",
    "industry": "Engineering & Construction"
   },
   "M&M": {
-   "price": 3457.2,
-   "prevClose": 3452,
-   "change": 5.2,
-   "changePct": 0.15,
-   "dayHigh": 3482.5,
-   "dayLow": 3425.5,
+   "price": 3402.9,
+   "prevClose": 3457.2,
+   "change": -54.3,
+   "changePct": -1.57,
+   "dayHigh": 3514.9,
+   "dayLow": 3402.9,
    "high52": 3839.9,
    "low52": 2744.3,
-   "volume": 1221457,
+   "volume": 1749605,
    "longName": "Mahindra & Mahindra Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 2947.8
-    },
     {
      "date": "2026-09-30",
      "close": 2950
@@ -9155,27 +9151,27 @@
     {
      "date": "2026-12-29",
      "close": 3457.2
+    },
+    {
+     "date": "2026-12-30",
+     "close": 3402.9
     }
    ],
    "sector": "Consumer Cyclical",
    "industry": "Auto Manufacturers"
   },
   "MARUTI": {
-   "price": 12963,
-   "prevClose": 13150,
-   "change": -187,
-   "changePct": -1.42,
-   "dayHigh": 13263,
-   "dayLow": 12881,
+   "price": 12802,
+   "prevClose": 12963,
+   "change": -161,
+   "changePct": -1.24,
+   "dayHigh": 13262,
+   "dayLow": 12802,
    "high52": 17370,
    "low52": 10985,
-   "volume": 424022,
+   "volume": 304284,
    "longName": "Maruti Suzuki India Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 11877
-    },
     {
      "date": "2026-09-30",
      "close": 11967
@@ -9415,27 +9411,27 @@
     {
      "date": "2026-12-29",
      "close": 12963
+    },
+    {
+     "date": "2026-12-30",
+     "close": 12802
     }
    ],
    "sector": "Consumer Cyclical",
    "industry": "Auto Manufacturers"
   },
   "NESTLEIND": {
-   "price": 1288.9,
-   "prevClose": 1293.4,
-   "change": -4.5,
-   "changePct": -0.35,
-   "dayHigh": 1293.9,
-   "dayLow": 1277.1,
+   "price": 1290.1,
+   "prevClose": 1288.9,
+   "change": 1.2,
+   "changePct": 0.09,
+   "dayHigh": 1300.6,
+   "dayLow": 1282.1,
    "high52": 1553,
    "low52": 1147.4,
-   "volume": 858655,
+   "volume": 1273593,
    "longName": "Nestlé India Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 1345.7
-    },
     {
      "date": "2026-09-30",
      "close": 1310
@@ -9675,27 +9671,27 @@
     {
      "date": "2026-12-29",
      "close": 1288.9
+    },
+    {
+     "date": "2026-12-30",
+     "close": 1290.1
     }
    ],
    "sector": "Consumer Defensive",
    "industry": "Packaged Foods"
   },
   "NHPC": {
-   "price": 76.54,
-   "prevClose": 77.26,
-   "change": -0.72,
-   "changePct": -0.93,
-   "dayHigh": 77.19,
-   "dayLow": 75.75,
+   "price": 78.53,
+   "prevClose": 76.54,
+   "change": 1.99,
+   "changePct": 2.6,
+   "dayHigh": 78.53,
+   "dayLow": 75.96,
    "high52": 86.83,
    "low52": 68.79,
-   "volume": 4346805,
+   "volume": 10193437,
    "longName": "NHPC Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 73.32
-    },
     {
      "date": "2026-09-30",
      "close": 72.81
@@ -9935,27 +9931,27 @@
     {
      "date": "2026-12-29",
      "close": 76.54
+    },
+    {
+     "date": "2026-12-30",
+     "close": 78.53
     }
    ],
    "sector": "Utilities",
    "industry": "Utilities—Renewable"
   },
   "NTPC": {
-   "price": 317,
-   "prevClose": 319,
-   "change": -2,
-   "changePct": -0.63,
-   "dayHigh": 317.95,
-   "dayLow": 314.05,
+   "price": 312.3,
+   "prevClose": 317,
+   "change": -4.7,
+   "changePct": -1.48,
+   "dayHigh": 320.6,
+   "dayLow": 310,
    "high52": 414.4,
    "low52": 292.05,
-   "volume": 6121266,
+   "volume": 15893491,
    "longName": "NTPC Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 323.5
-    },
     {
      "date": "2026-09-30",
      "close": 322.75
@@ -10195,27 +10191,27 @@
     {
      "date": "2026-12-29",
      "close": 317
+    },
+    {
+     "date": "2026-12-30",
+     "close": 312.3
     }
    ],
    "sector": "Utilities",
    "industry": "Utilities—Regulated Electric"
   },
   "ONGC": {
-   "price": 216,
-   "prevClose": 217,
-   "change": -1,
-   "changePct": -0.46,
-   "dayHigh": 216.45,
-   "dayLow": 214.07,
+   "price": 219.55,
+   "prevClose": 216,
+   "change": 3.55,
+   "changePct": 1.64,
+   "dayHigh": 219.55,
+   "dayLow": 212.9,
    "high52": 307.5,
-   "low52": 213,
-   "volume": 6168914,
+   "low52": 212.9,
+   "volume": 9175994,
    "longName": "Oil and Natural Gas Corporation Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 230
-    },
     {
      "date": "2026-09-30",
      "close": 225.8
@@ -10455,27 +10451,27 @@
     {
      "date": "2026-12-29",
      "close": 216
+    },
+    {
+     "date": "2026-12-30",
+     "close": 219.55
     }
    ],
    "sector": "Energy",
    "industry": "Oil & Gas Integrated"
   },
   "POWERGRID": {
-   "price": 266.7,
-   "prevClose": 269.7,
-   "change": -3,
-   "changePct": -1.11,
-   "dayHigh": 268.75,
-   "dayLow": 266,
+   "price": 273.7,
+   "prevClose": 266.7,
+   "change": 7,
+   "changePct": 2.62,
+   "dayHigh": 273.7,
+   "dayLow": 264.55,
    "high52": 324.95,
    "low52": 242.3,
-   "volume": 5501313,
+   "volume": 13554376,
    "longName": "Power Grid Corporation of India Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 261.5
-    },
     {
      "date": "2026-09-30",
      "close": 260.5
@@ -10715,27 +10711,27 @@
     {
      "date": "2026-12-29",
      "close": 266.7
+    },
+    {
+     "date": "2026-12-30",
+     "close": 273.7
     }
    ],
    "sector": "Utilities",
    "industry": "Utilities—Regulated Electric"
   },
   "RELIANCE": {
-   "price": 1221,
-   "prevClose": 1230.4,
-   "change": -9.4,
-   "changePct": -0.76,
-   "dayHigh": 1231,
-   "dayLow": 1212.8,
+   "price": 1220.7,
+   "prevClose": 1221,
+   "change": -0.3,
+   "changePct": -0.02,
+   "dayHigh": 1231.9,
+   "dayLow": 1201,
    "high52": 1611.8,
    "low52": 1152.2,
-   "volume": 10427872,
+   "volume": 20753743,
    "longName": "Reliance Industries Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 1182
-    },
     {
      "date": "2026-09-30",
      "close": 1187
@@ -10975,27 +10971,27 @@
     {
      "date": "2026-12-29",
      "close": 1221
+    },
+    {
+     "date": "2026-12-30",
+     "close": 1220.7
     }
    ],
    "sector": "Energy",
    "industry": "Oil & Gas Refining & Marketing"
   },
   "SBIN": {
-   "price": 1085.1,
-   "prevClose": 1101.8,
-   "change": -16.7,
-   "changePct": -1.52,
-   "dayHigh": 1102.4,
-   "dayLow": 1078,
+   "price": 1071.7,
+   "prevClose": 1085.1,
+   "change": -13.4,
+   "changePct": -1.23,
+   "dayHigh": 1092.7,
+   "dayLow": 1071.7,
    "high52": 1234.7,
    "low52": 933.9,
-   "volume": 6893704,
+   "volume": 6919375,
    "longName": "State Bank of India",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 964.7
-    },
     {
      "date": "2026-09-30",
      "close": 959.5
@@ -11235,27 +11231,27 @@
     {
      "date": "2026-12-29",
      "close": 1085.1
+    },
+    {
+     "date": "2026-12-30",
+     "close": 1071.7
     }
    ],
    "sector": "Financial Services",
    "industry": "Banks—Regional"
   },
   "SHRIRAMFIN": {
-   "price": 852.6,
-   "prevClose": 862,
-   "change": -9.4,
-   "changePct": -1.09,
-   "dayHigh": 865,
-   "dayLow": 846.9,
+   "price": 818,
+   "prevClose": 852.6,
+   "change": -34.6,
+   "changePct": -4.06,
+   "dayHigh": 859,
+   "dayLow": 818,
    "high52": 1153.7,
    "low52": 810.1,
-   "volume": 4280575,
+   "volume": 10260958,
    "longName": "Shriram Finance Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 971.5
-    },
     {
      "date": "2026-09-30",
      "close": 982.7
@@ -11495,27 +11491,27 @@
     {
      "date": "2026-12-29",
      "close": 852.6
+    },
+    {
+     "date": "2026-12-30",
+     "close": 818
     }
    ],
    "sector": "Financial Services",
    "industry": "Credit Services"
   },
   "SOLARINDS": {
-   "price": 19880,
-   "prevClose": 19680,
-   "change": 200,
-   "changePct": 1.02,
-   "dayHigh": 19880,
-   "dayLow": 19460,
+   "price": 20400,
+   "prevClose": 19880,
+   "change": 520,
+   "changePct": 2.62,
+   "dayHigh": 20400,
+   "dayLow": 19565,
    "high52": 22700,
    "low52": 11824,
-   "volume": 69242,
+   "volume": 165800,
    "longName": "Solar Industries India Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 18650
-    },
     {
      "date": "2026-09-30",
      "close": 19700
@@ -11755,27 +11751,27 @@
     {
      "date": "2026-12-29",
      "close": 19880
+    },
+    {
+     "date": "2026-12-30",
+     "close": 20400
     }
    ],
    "sector": "Basic Materials",
    "industry": "Specialty Chemicals"
   },
   "SOUTHBANK": {
-   "price": 47.72,
-   "prevClose": 47.01,
-   "change": 0.71,
-   "changePct": 1.51,
-   "dayHigh": 48.08,
-   "dayLow": 46.8,
+   "price": 46.55,
+   "prevClose": 47.72,
+   "change": -1.17,
+   "changePct": -2.45,
+   "dayHigh": 49.24,
+   "dayLow": 46.28,
    "high52": 62.57,
    "low52": 33.38,
-   "volume": 12054300,
+   "volume": 12619035,
    "longName": "The South Indian Bank Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 48.71
-    },
     {
      "date": "2026-09-30",
      "close": 48.24
@@ -12015,27 +12011,27 @@
     {
      "date": "2026-12-29",
      "close": 47.72
+    },
+    {
+     "date": "2026-12-30",
+     "close": 46.55
     }
    ],
    "sector": "Financial Services",
    "industry": "Banks—Regional"
   },
   "SUNPHARMA": {
-   "price": 2167.5,
-   "prevClose": 2149,
-   "change": 18.5,
-   "changePct": 0.86,
-   "dayHigh": 2177,
-   "dayLow": 2149.1,
-   "high52": 2182.2,
+   "price": 2206.2,
+   "prevClose": 2167.5,
+   "change": 38.7,
+   "changePct": 1.79,
+   "dayHigh": 2206.2,
+   "dayLow": 2135.8,
+   "high52": 2206.2,
    "low52": 1583.7,
-   "volume": 2863671,
+   "volume": 4269343,
    "longName": "Sun Pharmaceutical Industries Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 1865
-    },
     {
      "date": "2026-09-30",
      "close": 1816.6
@@ -12275,27 +12271,27 @@
     {
      "date": "2026-12-29",
      "close": 2167.5
+    },
+    {
+     "date": "2026-12-30",
+     "close": 2206.2
     }
    ],
    "sector": "Healthcare",
    "industry": "Drug Manufacturers—Specialty & Generic"
   },
   "SUZLON": {
-   "price": 32,
-   "prevClose": 32.2,
-   "change": -0.2,
-   "changePct": -0.62,
-   "dayHigh": 32.08,
-   "dayLow": 31.44,
+   "price": 30.48,
+   "prevClose": 32,
+   "change": -1.52,
+   "changePct": -4.75,
+   "dayHigh": 32.24,
+   "dayLow": 30.14,
    "high52": 60.45,
-   "low52": 30.53,
-   "volume": 45068251,
+   "low52": 30.14,
+   "volume": 58827358,
    "longName": "Suzlon Energy Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 39.5
-    },
     {
      "date": "2026-09-30",
      "close": 39.49
@@ -12535,27 +12531,27 @@
     {
      "date": "2026-12-29",
      "close": 32
+    },
+    {
+     "date": "2026-12-30",
+     "close": 30.48
     }
    ],
    "sector": "Industrials",
    "industry": "Specialty Industrial Machinery"
   },
   "TATASTEEL": {
-   "price": 157.95,
-   "prevClose": 158.56,
-   "change": -0.61,
-   "changePct": -0.38,
-   "dayHigh": 159.06,
-   "dayLow": 156.85,
+   "price": 155.07,
+   "prevClose": 157.95,
+   "change": -2.88,
+   "changePct": -1.82,
+   "dayHigh": 159.98,
+   "dayLow": 152.22,
    "high52": 224.4,
-   "low52": 156.7,
-   "volume": 16917551,
+   "low52": 152.22,
+   "volume": 37499586,
    "longName": "Tata Steel Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 188
-    },
     {
      "date": "2026-09-30",
      "close": 184.3
@@ -12795,27 +12791,27 @@
     {
      "date": "2026-12-29",
      "close": 157.95
+    },
+    {
+     "date": "2026-12-30",
+     "close": 155.07
     }
    ],
    "sector": "Basic Materials",
    "industry": "Steel"
   },
   "TCS": {
-   "price": 2470.7,
-   "prevClose": 2492.4,
-   "change": -21.7,
-   "changePct": -0.87,
-   "dayHigh": 2496,
-   "dayLow": 2444.9,
+   "price": 2432.4,
+   "prevClose": 2470.7,
+   "change": -38.3,
+   "changePct": -1.55,
+   "dayHigh": 2512,
+   "dayLow": 2432.4,
    "high52": 3350,
    "low52": 1976.8,
-   "volume": 2295745,
+   "volume": 2119049,
    "longName": "Tata Consultancy Services Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 2032.4
-    },
     {
      "date": "2026-09-30",
      "close": 2050.6
@@ -13055,27 +13051,27 @@
     {
      "date": "2026-12-29",
      "close": 2470.7
+    },
+    {
+     "date": "2026-12-30",
+     "close": 2432.4
     }
    ],
    "sector": "Technology",
    "industry": "Information Technology Services"
   },
   "TITAN": {
-   "price": 4772,
-   "prevClose": 4791.9,
-   "change": -19.9,
-   "changePct": -0.42,
-   "dayHigh": 4785,
-   "dayLow": 4743,
+   "price": 4795.2,
+   "prevClose": 4772,
+   "change": 23.2,
+   "changePct": 0.49,
+   "dayHigh": 4819,
+   "dayLow": 4728.7,
    "high52": 5186.7,
    "low52": 3825,
-   "volume": 438250,
+   "volume": 805031,
    "longName": "Titan Company Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 4675
-    },
     {
      "date": "2026-09-30",
      "close": 4587
@@ -13315,27 +13311,27 @@
     {
      "date": "2026-12-29",
      "close": 4772
+    },
+    {
+     "date": "2026-12-30",
+     "close": 4795.2
     }
    ],
    "sector": "Consumer Cyclical",
    "industry": "Luxury Goods"
   },
   "TORNTPHARM": {
-   "price": 5150,
-   "prevClose": 5180,
-   "change": -30,
-   "changePct": -0.58,
-   "dayHigh": 5194.5,
-   "dayLow": 5075,
+   "price": 5187.5,
+   "prevClose": 5150,
+   "change": 37.5,
+   "changePct": 0.73,
+   "dayHigh": 5187.5,
+   "dayLow": 5067.5,
    "high52": 5319.5,
    "low52": 3695,
-   "volume": 484136,
+   "volume": 451805,
    "longName": "Torrent Pharmaceuticals Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 4894
-    },
     {
      "date": "2026-09-30",
      "close": 4800
@@ -13575,27 +13571,27 @@
     {
      "date": "2026-12-29",
      "close": 5150
+    },
+    {
+     "date": "2026-12-30",
+     "close": 5187.5
     }
    ],
    "sector": "Healthcare",
    "industry": "Drug Manufacturers—Specialty & Generic"
   },
   "TVSMOTOR": {
-   "price": 4307.6,
-   "prevClose": 4250,
-   "change": 57.6,
-   "changePct": 1.36,
-   "dayHigh": 4357.7,
-   "dayLow": 4234,
+   "price": 4349,
+   "prevClose": 4307.6,
+   "change": 41.4,
+   "changePct": 0.96,
+   "dayHigh": 4362.5,
+   "dayLow": 4266.3,
    "high52": 4636.1,
    "low52": 3228,
-   "volume": 641118,
+   "volume": 1794263,
    "longName": "TVS Motor Company Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 4091.1
-    },
     {
      "date": "2026-09-30",
      "close": 4106
@@ -13835,27 +13831,27 @@
     {
      "date": "2026-12-29",
      "close": 4307.6
+    },
+    {
+     "date": "2026-12-30",
+     "close": 4349
     }
    ],
-   "sector": "Consumer Cyclical",
-   "industry": "Auto Manufacturers"
+   "sector": null,
+   "industry": null
   },
   "ULTRACEMCO": {
-   "price": 11715,
-   "prevClose": 11823,
-   "change": -108,
-   "changePct": -0.91,
-   "dayHigh": 11797,
-   "dayLow": 11611,
+   "price": 11995,
+   "prevClose": 11715,
+   "change": 280,
+   "changePct": 2.39,
+   "dayHigh": 11995,
+   "dayLow": 11604,
    "high52": 13110,
    "low52": 10325,
-   "volume": 164939,
+   "volume": 359080,
    "longName": "UltraTech Cement Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 10829
-    },
     {
      "date": "2026-09-30",
      "close": 10956
@@ -14095,27 +14091,27 @@
     {
      "date": "2026-12-29",
      "close": 11715
+    },
+    {
+     "date": "2026-12-30",
+     "close": 11995
     }
    ],
    "sector": "Basic Materials",
    "industry": "Building Materials"
   },
   "WIPRO": {
-   "price": 183.18,
-   "prevClose": 183.24,
-   "change": -0.06,
-   "changePct": -0.03,
-   "dayHigh": 183.3,
-   "dayLow": 181.42,
+   "price": 187.94,
+   "prevClose": 183.18,
+   "change": 4.76,
+   "changePct": 2.6,
+   "dayHigh": 187.94,
+   "dayLow": 182.53,
    "high52": 272.5,
    "low52": 156.79,
-   "volume": 4763578,
+   "volume": 6512978,
    "longName": "Wipro Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 156.79
-    },
     {
      "date": "2026-09-30",
      "close": 158.5
@@ -14355,27 +14351,27 @@
     {
      "date": "2026-12-29",
      "close": 183.18
+    },
+    {
+     "date": "2026-12-30",
+     "close": 187.94
     }
    ],
    "sector": "Technology",
    "industry": "Information Technology Services"
   },
   "YESBANK": {
-   "price": 21.21,
-   "prevClose": 21.2,
-   "change": 0.01,
-   "changePct": 0.05,
-   "dayHigh": 21.38,
-   "dayLow": 20.82,
+   "price": 22.02,
+   "prevClose": 21.21,
+   "change": 0.81,
+   "changePct": 3.82,
+   "dayHigh": 22.02,
+   "dayLow": 20.65,
    "high52": 25.78,
    "low52": 15.1,
-   "volume": 304143853,
+   "volume": 336582109,
    "longName": "Yes Bank Limited",
    "closes": [
-    {
-     "date": "2026-09-29",
-     "close": 20.71
-    },
     {
      "date": "2026-09-30",
      "close": 20.95
@@ -14615,6 +14611,10 @@
     {
      "date": "2026-12-29",
      "close": 21.21
+    },
+    {
+     "date": "2026-12-30",
+     "close": 22.02
     }
    ],
    "sector": "Financial Services",
@@ -14624,34 +14624,34 @@
  "indices": {
   "nifty-50": {
    "symbol": "^NSEI",
-   "price": 25274.85,
-   "prevClose": 25390.65,
-   "change": -115.8,
-   "changePct": -0.46,
-   "dayHigh": 25428.95,
-   "dayLow": 25141.8,
+   "price": 25078.65,
+   "prevClose": 25274.85,
+   "change": -196.2,
+   "changePct": -0.78,
+   "dayHigh": 25496.3,
+   "dayLow": 25027.25,
    "high52": 26373.2,
    "low52": 22179.9
   },
   "sensex": {
    "symbol": "^BSESN",
-   "price": 81906.22,
-   "prevClose": 82519.08,
-   "change": -612.86,
-   "changePct": -0.74,
-   "dayHigh": 82747.95,
-   "dayLow": 81795.52,
+   "price": 81642.69,
+   "prevClose": 82181.98,
+   "change": -539.29,
+   "changePct": -0.66,
+   "dayHigh": 82940.27,
+   "dayLow": 81465.57,
    "high52": 85883.5,
    "low52": 71292.88
   },
   "nifty-bank": {
    "symbol": "^NSEBANK",
-   "price": 62849.75,
-   "prevClose": 63391.75,
-   "change": -542,
-   "changePct": -0.86,
-   "dayHigh": 63522.9,
-   "dayLow": 62541.5,
+   "price": 62653.45,
+   "prevClose": 62849.75,
+   "change": -196.3,
+   "changePct": -0.31,
+   "dayHigh": 63366.25,
+   "dayLow": 62397.25,
    "high52": 65193.4,
    "low52": 49954.85
   }
