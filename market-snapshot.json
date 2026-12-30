@@ -1,6 +1,6 @@
 {
  "source": "Yahoo Finance (public chart + search endpoints)",
- "fetchedAt": "2026-12-30T11:17:29.412Z",
+ "fetchedAt": "2026-12-30T11:40:41.636Z",
  "symbols": [
   "ADANIENT",
   "ADANIGREEN",
@@ -7868,7 +7868,7 @@
    "dayHigh": 1326.9,
    "dayLow": 1286.8,
    "high52": 1370,
-   "low52": 1089.5,
+   "low52": 1102.5,
    "volume": 1404486,
    "longName": "JSW Steel Limited",
    "closes": [
@@ -8117,8 +8117,8 @@
      "close": 1286.8
     }
    ],
-   "sector": null,
-   "industry": null
+   "sector": "Basic Materials",
+   "industry": "Steel"
   },
   "KOTAKBANK": {
    "price": 506.3,
@@ -11508,7 +11508,7 @@
    "dayHigh": 20400,
    "dayLow": 19565,
    "high52": 22700,
-   "low52": 11824,
+   "low52": 12000,
    "volume": 165800,
    "longName": "Solar Industries India Limited",
    "closes": [
@@ -13837,8 +13837,8 @@
      "close": 4349
     }
    ],
-   "sector": null,
-   "industry": null
+   "sector": "Consumer Cyclical",
+   "industry": "Auto Manufacturers"
   },
   "ULTRACEMCO": {
    "price": 11995,
@@ -14635,10 +14635,10 @@
   },
   "sensex": {
    "symbol": "^BSESN",
-   "price": 81642.69,
+   "price": 81546.42,
    "prevClose": 82181.98,
-   "change": -539.29,
-   "changePct": -0.66,
+   "change": -635.56,
+   "changePct": -0.77,
    "dayHigh": 82940.27,
    "dayLow": 81465.57,
    "high52": 85883.5,
