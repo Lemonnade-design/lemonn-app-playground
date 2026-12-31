@@ -1,6 +1,6 @@
 # Flow: F&O (`fno`)
 
-> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `bf82b9aa` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/lemonn-app-prototype/CONVERT.md first. Design system: Lemonnade V3 @ `bf82b9a` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
 
 Equity F&O home: P&L, indices, chart metrics, watchlists, Smart Options, Futures Heatmap and Smart Futures.
 
@@ -67,7 +67,7 @@ Prototype: https://lemonnade-design.github.io/lemonn-app-prototype/#/fno · mach
 | `fno-110` | Position details · any position | — | `fno-111` | Any position card’s name (›) opens Position details for that position, as in the live app (screen recording, 2 Dec): back · “Position details” · Help; the contract; Buy (Quantity, Avg. price, Total); Orders (an averaged position: each buy); TPSL when set; Returns. Dock: Buy More → the order pad for the same contract (fno-111) · Exit Position → the whole position at market, back to Positions. Opened directly: the residue sample, NIFTY 25600 Put, 150. |
 | `fno-111` | Position details · Buy More (order pad) | — | `kyc-01`, `deposit-01` | Buy More on Position details (fno-110): the F&O order pad as a Buy for the same contract at today’s price, in steps of its lot. Buy → back to Positions with the green “Your order for NIFTY 25600 Put has been executed successfully” banner, and the card is now the averaged card (Order 1 = what was held, Order 2 = this buy; Qty added up, Avg. price weighted). The first time a position is averaged, its card is introduced once with L3 coach marks (fno-112). Prototype: the buys live in memory (positions/buyMore.ts) until the page reloads. |
 | `fno-112` | Avg position · first-time coach marks | — | — | The first time a position is averaged (Buy More on Position details, or a second buy in the buy journey), Positions shows the green “order executed” banner and walks through the averaged card with coach marks as in Figma 7133:30071 (the screen dims, the target is lit in a lime ring, a dark tooltip with ✕): 1/3 the “orders in this position” strip (“Your buys are now one position”), 2/3 TP/SL (“One TP/SL for the whole position”), 3/3 Exit All (“Exit everything, or one order”) — Next, Next, Got it. Got it or ✕ ends it for good, until the prototype restarts (reload). Opened directly: NIFTY 25600 Put bought again (75 more at ₹131.85). Not in Figma. |
-| `fno-116` | Avg position · Exit options sheet | [7130:18935](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7130-18935) | — | Exit option on an order (not the order pad): the Exit options sheet over Positions — header “Exit options”, the order (“Order 1 : NIFTY 25600 Put” · its P&L; “150 Qty @₹133.10” · “LTP: ₹131.85”); a Limit Price card (the price, −/+ % over the LTP, 1.5% to start, 0.5% steps); “Exit when price reached +x%” (from what the order was bought at); Set Sell Limit → the sheet closes and the green toast at the top: “Sell limit has been set successfully”. |
+| `fno-116` | Avg position · Exit options sheet | [7130:18935](https://www.figma.com/design/nLs24dTJdPz9A5pu3AWMbe/?node-id=7130-18935) | — | Exit option on an order (not the order pad): the Exit options sheet over Positions — header “Exit options”, the order (“Order 1 : NIFTY 25600 Put” · its P&L; “150 Qty @₹133.10” · “LTP: ₹131.85”); a Limit Price card (the price, −/+ % over the LTP, 1.5% to start, 0.5% steps); “Exit when price reached +x%” (from what the order was bought at); Set Sell Limit → the sheet closes and the green toast at the top: “Sell limit has been set successfully”. The order’s button then reads “TP: +1.5%”; opened again, Clear (right of the “Exit when” line, as on the TPSL sheet) turns the price and the % into “--”, and Confirm removes the limit. |
 | `fno-67` | Order details | — | — | The page every order card opens, whatever its status (here the open NIFTY 25500 Put limit order, until a card sets another). Actionbar (back · Order details) → contract ("NIFTY 25500 Put", "Intraday | 02 Dec 26", Buy / Sell tag, logo) → status line (dot + Open, filled/qty in units, 0/75) → facts (Order type, Product, Lots "1 lot · 75 qty", Limit price, Avg. price "–", LTP moving, Validity, Placed at, Exchange, Order ID and Exchange order ID with copy) → Order status timeline → dock Cancel order + Modify. Back returns to Orders on the list the card was in. |
 | `fno-68` | Order details · Partly filled | — | — | BANKNIFTY 53400 Call, 35 of 70 filled: status Partly filled (warning), 35/70, Avg. price of the fills so far, LTP. Dock Cancel order + Modify. Cancelling it fails the first time in this prototype (fno-76), Try again works. |
 | `fno-69` | Order details · Executed (trade history) | — | — | NIFTY 25600 Put sell, Market, IOC, filled 300 of 300 in three fills: Avg. price, Take profit and Trailing stop loss rows (read only), Executed at, "View trade history · 3 fills" row (→ fno-77). Dock: Repeat order. |
@@ -997,8 +997,11 @@ one lot (75) at ₹133.10, ₹127.20 and ₹121.30 — so it is one parent card 
   +x%" (from the order's buy price); **Set Sell Limit** → the sheet closes and the green top toast: "Sell limit has
   been set successfully" (the order-executed toast's look). `components/ExitOptionsSheet.tsx`. The button that opens it
   reads **Set TP** (the user, 22 Dec; Figma: "Exit option"). **Once set** (the user,
-  22 Dec; not in Figma) the order's button shows the % picked on the stepper, in green: "Exit option: +4.5%" or, with
-  the setting `avgExitLabel` on TP, "TP: +4.5%". Tapping it reopens the sheet at that limit.
+  22 Dec; not in Figma) the order's button shows the % picked on the stepper, in green: "TP: +4.5%" (final, the user,
+  31 Dec; "Exit option: +4.5%" is archived in the setting `avgExitLabel`). Tapping it reopens the sheet at that limit,
+  now with **Clear** at the right of the "Exit when" line, as each leg of the TPSL sheet has: the price and the % read
+  "--", the dock says **Confirm**, and confirming takes the limit off ("Sell limit has been removed"; the button is Set
+  TP again). + after Clear starts a new limit at 0.5%.
 - **Header (Figma 7098:14955):** name Heading/14, "Put | 02 Dec 26 | Qty.225" Description/12 #868686, NSE SemiBold 12
   content/primary (the user, 22 Dec; Figma #393939) over Intraday Description/12 #868686.
 - **Coach marks (fno-112, Figma 7133:30071):** the screen dims (navbar too), the target is lit in a 2 lime ring
@@ -18584,7 +18587,7 @@ export function useSpring(asked: string, next: number[], ready: boolean): number
   "avg.exitOptionOf": "Set TP, {order}",
   "avg.exitOptionSet": "Exit option:",
   "avg.exitOptionTp": "TP:",
-  "avg.exitOptionSetOf": "Exit option, {order}: sell limit at +{pct}%, edit",
+  "avg.exitOptionSetOf": "TP, {order}: sell limit at +{pct}%, edit",
   "avg.tpslSet": "TP/SL : {qty}",
   "avg.tpslSetLabel": "TP/SL on {qty} of {total}, edit",
   "avg.exitAll": "Exit All",
@@ -18875,7 +18878,11 @@ export function useSpring(asked: string, next: number[], ready: boolean): number
   "exitOpt.pct": "Limit over LTP",
   "exitOpt.when": "Exit when price reached",
   "exitOpt.set": "Set Sell Limit",
+  "exitOpt.clear": "Clear",
+  "exitOpt.confirm": "Confirm",
+  "exitOpt.none": "-\u200c-",
   "exitOpt.toast": "Sell limit has been set successfully",
+  "exitOpt.toastCleared": "Sell limit has been removed",
   "sell.title": "Exit position",
   "sell.held": "{lots} · {qty} Qty held",
   "sell.lot": "{n} lot",
@@ -19741,7 +19748,7 @@ export const fno: Flow = {
     // "3 orders in this position" strip, the buttons and the strip stay put; three at most, then View more.
     { id: 'avgCard', archived: true, group: 'Positions', label: 'Avg position card', values: [{ value: 'inside', label: 'V1' }, { value: 'below', label: 'V2' }], default: 'below', floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-112', 'fno-116', 'fno-119', 'fno-127', 'fno-128', 'fno-129'] },
     // An order's Exit option button once its sell limit is set (22 Dec, the user): "Exit option: +4.5%" or "TP: +4.5%".
-    { id: 'avgExitLabel', group: 'Positions', label: 'Exit button', values: [{ value: 'option', label: 'Exit option: %' }, { value: 'tp', label: 'TP: %' }], default: 'option', floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-116', 'fno-119', 'fno-127', 'fno-128', 'fno-129'] },
+    { id: 'avgExitLabel', group: 'Positions', label: 'Exit button', values: [{ value: 'option', label: 'Exit option: %' }, { value: 'tp', label: 'TP: %' }], default: 'tp', archived: true, floatOn: ['fno-97', 'fno-98', 'fno-99', 'fno-116', 'fno-119', 'fno-127', 'fno-128', 'fno-129'] },
     // Realised · Unrealised P&L above the orders (22 Dec, the user; V5 is final, the rest archived): V1 = the two side by side on one strip; V2 = a statement with
     // each exit; V3 = one line; V4 = a subheading
     // under “4 orders in this position”, no box, then a separator; V5 = the same
@@ -19825,7 +19832,7 @@ export const fno: Flow = {
     { id: 'fno-110', section: 'avg', badge: 'new', name: 'Position details · any position', figma: '', note: 'Any position card’s name (›) opens Position details for that position, as in the live app (screen recording, 2 Dec): back · “Position details” · Help; the contract; Buy (Quantity, Avg. price, Total); Orders (an averaged position: each buy); TPSL when set; Returns. Dock: Buy More → the order pad for the same contract (fno-111) · Exit Position → the whole position at market, back to Positions. Opened directly: the residue sample, NIFTY 25600 Put, 150.', render: (go) => <PositionDetails position={detailOf} onBack={() => backOr(go, 'fno-119')} onBuyMore={() => go('fno-111')} onExit={() => backOr(go, 'fno-119')} /> },
     { id: 'fno-111', section: 'avg', badge: 'new', name: 'Position details · Buy More (order pad)', figma: '', note: 'Buy More on Position details (fno-110): the F&O order pad as a Buy for the same contract at today’s price, in steps of its lot. Buy → back to Positions with the green “Your order for NIFTY 25600 Put has been executed successfully” banner, and the card is now the averaged card (Order 1 = what was held, Order 2 = this buy; Qty added up, Avg. price weighted). The first time a position is averaged, its card is introduced once with L3 coach marks (fno-112). Prototype: the buys live in memory (positions/buyMore.ts) until the page reloads.', render: (go) => <OrderPad onKyc={() => go('kyc-01')} onAddMoney={() => go('deposit-01')} side="buy" product={detailOf.product === 'Intraday' ? 'intraday' : 'delivery'} contract={contractOf(detailOf)} onPlaced={(qty) => { buyMore(detailOf, qty); backTwice(go, 'fno-48') }} onBack={() => backOr(go, 'fno-110')} /> },
     { id: 'fno-112', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', name: 'Avg position · first-time coach marks', figma: '', note: 'The first time a position is averaged (Buy More on Position details, or a second buy in the buy journey), Positions shows the green “order executed” banner and walks through the averaged card with coach marks as in Figma 7133:30071 (the screen dims, the target is lit in a lime ring, a dark tooltip with ✕): 1/3 the “orders in this position” strip (“Your buys are now one position”), 2/3 TP/SL (“One TP/SL for the whole position”), 3/3 Exit All (“Exit everything, or one order”) — Next, Next, Got it. Got it or ✕ ends it for good, until the prototype restarts (reload). Opened directly: NIFTY 25600 Put bought again (75 more at ₹131.85). Not in Figma.', render: (go) => { const p = positionList[0]; if (!boughtMore(p.id)) buyMore(p, 75); introduceAvg(p.id); return positionsPage(go) } },
-    { id: 'fno-116', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', name: 'Avg position · Exit options sheet', figma: '7130:18935', note: 'Exit option on an order (not the order pad): the Exit options sheet over Positions — header “Exit options”, the order (“Order 1 : NIFTY 25600 Put” · its P&L; “150 Qty @₹133.10” · “LTP: ₹131.85”); a Limit Price card (the price, −/+ % over the LTP, 1.5% to start, 0.5% steps); “Exit when price reached +x%” (from what the order was bought at); Set Sell Limit → the sheet closes and the green toast at the top: “Sell limit has been set successfully”.', render: (go) => positionsPage(go, 'positions', { avg: true, avgExpanded: true, exitOption: true }) },
+    { id: 'fno-116', stateOf: 'fno-48', section: 'avg', group: 'avg', badge: 'new', name: 'Avg position · Exit options sheet', figma: '7130:18935', note: 'Exit option on an order (not the order pad): the Exit options sheet over Positions — header “Exit options”, the order (“Order 1 : NIFTY 25600 Put” · its P&L; “150 Qty @₹133.10” · “LTP: ₹131.85”); a Limit Price card (the price, −/+ % over the LTP, 1.5% to start, 0.5% steps); “Exit when price reached +x%” (from what the order was bought at); Set Sell Limit → the sheet closes and the green toast at the top: “Sell limit has been set successfully”. The order’s button then reads “TP: +1.5%”; opened again, Clear (right of the “Exit when” line, as on the TPSL sheet) turns the price and the % into “--”, and Confirm removes the limit.', render: (go) => positionsPage(go, 'positions', { avg: true, avgExpanded: true, exitOption: true }) },
     { id: 'fno-67', group: 'order-details', section: 'positions', name: 'Order details', figma: '', badge: 'new', badgeNote: 'F&O order details', note: 'The page every order card opens, whatever its status (here the open NIFTY 25500 Put limit order, until a card sets another). Actionbar (back · Order details) → contract ("NIFTY 25500 Put", "Intraday | 02 Dec 26", Buy / Sell tag, logo) → status line (dot + Open, filled/qty in units, 0/75) → facts (Order type, Product, Lots "1 lot · 75 qty", Limit price, Avg. price "–", LTP moving, Validity, Placed at, Exchange, Order ID and Exchange order ID with copy) → Order status timeline → dock Cancel order + Modify. Back returns to Orders on the list the card was in.', render: (go) => <OrderDetails go={go} /> },
     { id: 'fno-68', group: 'order-details', stateOf: 'fno-67', section: 'positions', name: 'Order details · Partly filled', figma: '', badge: 'new', badgeNote: 'Partly filled order', note: 'BANKNIFTY 53400 Call, 35 of 70 filled: status Partly filled (warning), 35/70, Avg. price of the fills so far, LTP. Dock Cancel order + Modify. Cancelling it fails the first time in this prototype (fno-76), Try again works.', render: (go) => <OrderDetailsFor go={go} id="o10" /> },
     { id: 'fno-69', group: 'order-details', stateOf: 'fno-67', section: 'positions', name: 'Order details · Executed (trade history)', figma: '', badge: 'new', badgeNote: 'Executed, 3 fills', note: 'NIFTY 25600 Put sell, Market, IOC, filled 300 of 300 in three fills: Avg. price, Take profit and Trailing stop loss rows (read only), Executed at, "View trade history · 3 fills" row (→ fno-77). Dock: Repeat order.', render: (go) => <OrderDetailsFor go={go} id="o2" /> },
@@ -23071,7 +23078,7 @@ function LeftoverB({ version, position: p, residue }: { version: BVersion; posit
   )
 }
 
-export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExitAll, onExitOption, onExitOrder, onOpen, residueVersion = 'note', onExitAllPress, sell, onSold, residueEnter = false, layout = 'below', exitLabel = 'option', pnl = 'divided', card, order: drawOrder }: Props) {
+export function AvgPositionCard({ position: p, expanded, onToggle, onTpsl, onExitAll, onExitOption, onExitOrder, onOpen, residueVersion = 'note', onExitAllPress, sell, onSold, residueEnter = false, layout = 'below', exitLabel = 'tp', pnl = 'divided', card, order: drawOrder }: Props) {
   const residue = p.residue
   const below = layout === 'below'
   // View more is open; closing the orders goes back to the first three.
@@ -23849,6 +23856,18 @@ export function CoachTip({ target, heading, body, step, primary, onPrimary, onBa
   font-variant-numeric: tabular-nums;
 }
 
+/* The "Exit when" line, Clear at its right end; one height with or without Clear, so the sheet doesn't jump. */
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--l3-spacing-08);
+  min-height: var(--l3-size-24);
+}
+
+/* Clear: a ghost Button in the discover blue, as on the TPSL sheet. L3 gap: no link-style Button. */
+.clear.clear { color: var(--l3-content-accent-discover-default); }
+
 /* "Exit when price reached" Label/12 #868686 · "+0.8% pts" Heading/12 in the gain / loss colour. */
 .when {
   margin: 0;
@@ -23879,6 +23898,9 @@ export function CoachTip({ target, heading, body, step, primary, onPrimary, onBa
 // "75 Qty @₹133.10" · "LTP: ₹131.85"); a Limit Price card (the price, and a −/+ % stepper on it from the LTP); "Exit when
 // price reached +x%" (from what the order was bought at); dock: Set Sell Limit → the sheet closes and the green
 // toast says the sell limit is set.
+// An order that already has a limit gets Clear on the right of the "Exit when" line, as each leg of the TPSL sheet has (the
+// user, 31 Dec; not in Figma): the price and the % read "--" and the dock's Confirm takes the limit off. + starts a new one.
+// exitOpt.none has a zero-width non-joiner between its dashes: Manrope draws "--" as one dash.
 import { useId, useState } from 'react'
 import { BottomSheetHeader } from '@l3/components/BottomSheet'
 import { Button } from '@l3/components/Button'
@@ -23895,17 +23917,18 @@ type Props = {
   position: FnoPosition
   order: PositionOrder
   onClose: () => void
-  /** Set Sell Limit: the limit chosen, in % over the LTP. */
-  onSet: (pct: number) => void
+  /** Set Sell Limit: the limit chosen, in % over the LTP. Confirm after Clear: null, the order has no limit any more. */
+  onSet: (pct: number | null) => void
 }
 
 export function ExitOptionsSheet({ position: p, order: o, onClose, onSet }: Props) {
   const id = useId()
   const ltp = p.ltp ?? o.price
   // The limit starts 1.5% over the LTP (Figma), or where it was set before, in 0.5% steps.
-  const [pct, setPct] = useState(o.limitPct ?? 1.5)
-  const limit = Math.round(ltp * (1 + pct / 100) * 20) / 20
-  const fromBuy = ((limit - o.price) / o.price) * 100
+  // null = cleared.
+  const [pct, setPct] = useState<number | null>(o.limitPct ?? 1.5)
+  const limit = pct === null ? null : Math.round(ltp * (1 + pct / 100) * 20) / 20
+  const fromBuy = limit === null ? null : ((limit - o.price) / o.price) * 100
   const pnl = orderReturns(p, o)
   const kind = (p.contract ?? '').split(' | ')[0]
 
@@ -23925,18 +23948,23 @@ export function ExitOptionsSheet({ position: p, order: o, onClose, onSet }: Prop
           </div>
         } />
       }
-      footer={<ButtonGroup aria-label={t('exitOpt.title')}><Button size="lg" fullWidth onClick={() => onSet(pct)}>{t('exitOpt.set')}</Button></ButtonGroup>}>
+      footer={<ButtonGroup aria-label={t('exitOpt.title')}><Button size="lg" fullWidth onClick={() => onSet(pct)}>{t(pct === null ? 'exitOpt.confirm' : 'exitOpt.set')}</Button></ButtonGroup>}>
       <div className={styles.body}>
         <div className={styles.card}>
           <span className={styles.price}>
             <span className={styles.label}>{t('exitOpt.limit')}</span>
-            <span className={styles.value}>{formatInr(limit)}</span>
+            <span className={styles.value}>{limit === null ? t('exitOpt.none') : formatInr(limit)}</span>
           </span>
-          <Stepper label={t('exitOpt.pct')} value={pct} onChange={setPct} min={0.5} max={20} step={0.5} format={(v) => `${v}%`} editable={false} />
+          <Stepper label={t('exitOpt.pct')} value={pct ?? 0} onChange={setPct} min={pct === null ? 0 : 0.5} max={20} step={0.5} format={(v) => (pct === null ? t('exitOpt.none') : `${v}%`)} editable={false} />
         </div>
-        <p className={styles.when}>
-          {t('exitOpt.when')} <strong data-tone={fromBuy >= 0 ? 'up' : 'down'}>{`${fromBuy >= 0 ? '+' : ''}${fromBuy.toFixed(1)}%`}</strong>
-        </p>
+        <div className={styles.foot}>
+          <p className={styles.when}>
+            {t('exitOpt.when')} {fromBuy === null
+              ? <strong>{t('exitOpt.none')}</strong>
+              : <strong data-tone={fromBuy >= 0 ? 'up' : 'down'}>{`${fromBuy >= 0 ? '+' : ''}${fromBuy.toFixed(1)}%`}</strong>}
+          </p>
+          {o.limitPct !== undefined && pct !== null && <Button variant="ghost" size="sm" className={styles.clear} onClick={() => setPct(null)}>{t('exitOpt.clear')}</Button>}
+        </div>
       </div>
     </Sheet>
   )
@@ -26038,7 +26066,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
   const layout = useFlowOption('fno', 'avgCard', 'below') as AvgLayout
   // Before the first paint, so the card doesn't flash in the other version.
   useLayoutEffect(() => { if (avgLayout) setFlowOption('fno', 'avgCard', 'below', avgLayout) }, [avgLayout])
-  const exitLabel = useFlowOption('fno', 'avgExitLabel', 'option') as ExitLabel
+  const exitLabel = useFlowOption('fno', 'avgExitLabel', 'tp') as ExitLabel
   const pnlVersion = useFlowOption('fno', 'avgPnl', 'divided') as PnlVersion
   // The floating Restart (22 Dec, the user): each tap stores a new value.
   const restarted = useFlowOption('fno', 'avgRestart', '0')
@@ -26164,8 +26192,8 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
   }, [restarted]) // eslint-disable-line react-hooks/exhaustive-deps
   // Exit in place: the card has already shown the green "exited" band; the data follows (the last order → Exited card).
   const exitOne = (p: FnoPosition, orderId: string) => setList((ps) => ps.map((x) => (x.id === p.id ? exitOrder(x, orderId) : x)))
-  // Set Sell Limit: the order remembers its limit, and its Exit option button shows it.
-  const setLimit = (id: string, orderId: string, limitPct: number) => setList((ps) => ps.map((x) => (x.id === id ? { ...x, orders: x.orders?.map((o) => (o.id === orderId ? { ...o, limitPct } : o)) } : x)))
+  // Set Sell Limit: the order remembers its limit, and its button shows it ("TP: +0.5%"). Cleared: back to Set TP.
+  const setLimit = (id: string, orderId: string, limitPct?: number) => setList((ps) => ps.map((x) => (x.id === id ? { ...x, orders: x.orders?.map((o) => (o.id === orderId ? { ...o, limitPct } : o)) } : x)))
   const exitWhole = (p: FnoPosition) => setList((ps) => ps.map((x) => (x.id === p.id ? exitAll(x) : x)))
   // The card has played the sale: the data follows; a residue it left gets the "Remaining positions" coach mark once,
   // after its line has slid in.
@@ -26270,7 +26298,7 @@ export function Positions({ tab: initialTab = 'positions', ordersView: initialVi
         ? <SellLotsSheet position={sellSheet} onClose={() => setSellSheet(null)}
             onSell={(lots) => { const p = sellSheet; setSellSheet(null); setSelling((s) => ({ id: p.id, lots, n: (s?.n ?? 0) + 1 })) }} />
         : exitOpt
-        ? <ExitOptionsSheet position={exitOpt.position} order={exitOpt.order} onClose={() => setExitOpt(null)} onSet={(pct) => { setLimit(exitOpt.position.id, exitOpt.order.id, pct); setExitOpt(null); setBanner(t('exitOpt.toast')) }} />
+        ? <ExitOptionsSheet position={exitOpt.position} order={exitOpt.order} onClose={() => setExitOpt(null)} onSet={(pct) => { setLimit(exitOpt.position.id, exitOpt.order.id, pct ?? undefined); setExitOpt(null); setBanner(t(pct === null ? 'exitOpt.toastCleared' : 'exitOpt.toast')) }} />
         : detail
         ? <DetailSheet title={detail} onClose={() => setDetail(null)} />
         : sharing
