@@ -1,6 +1,6 @@
 {
  "source": "Yahoo Finance (public chart + search endpoints)",
- "fetchedAt": "2026-12-31T12:01:48.783Z",
+ "fetchedAt": "2026-12-31T17:44:09.545Z",
  "symbols": [
   "ADANIENT",
   "ADANIGREEN",
@@ -14859,10 +14859,10 @@
   },
   "sensex": {
    "symbol": "^BSESN",
-   "price": 82249.19,
+   "price": 82115.24,
    "prevClose": 81546.42,
-   "change": 702.77,
-   "changePct": 0.86,
+   "change": 568.82,
+   "changePct": 0.7,
    "dayHigh": 82263.3,
    "dayLow": 81465.63,
    "high52": 85883.5,
