@@ -1,6 +1,6 @@
 {
  "source": "Yahoo Finance (public chart + search endpoints)",
- "fetchedAt": "2026-12-31T11:37:08.118Z",
+ "fetchedAt": "2026-12-31T12:01:48.783Z",
  "symbols": [
   "ADANIENT",
   "ADANIGREEN",
@@ -2972,7 +2972,7 @@
    "dayHigh": 387,
    "dayLow": 380,
    "high52": 491.25,
-   "low52": 379.95,
+   "low52": 376,
    "volume": 4608014,
    "longName": "Coal India Limited",
    "closes": [
@@ -3235,7 +3235,7 @@
    "changePct": -1.58,
    "dayHigh": 13235,
    "dayLow": 12794,
-   "high52": 13280,
+   "high52": 13298,
    "low52": 5647.5,
    "volume": 640618,
    "longName": "Divi's Laboratories Limited",
@@ -7723,7 +7723,7 @@
    "changePct": 1.09,
    "dayHigh": 296.65,
    "dayLow": 293.85,
-   "high52": 403.75,
+   "high52": 402.7,
    "low52": 252.8,
    "volume": 6213571,
    "longName": "ITC Limited",
@@ -10364,7 +10364,7 @@
    "dayHigh": 217.33,
    "dayLow": 214.29,
    "high52": 307.5,
-   "low52": 213,
+   "low52": 212.9,
    "volume": 5701969,
    "longName": "Oil and Natural Gas Corporation Limited",
    "closes": [
@@ -12211,7 +12211,7 @@
    "changePct": -3.18,
    "dayHigh": 2174.7,
    "dayLow": 2109,
-   "high52": 2182.2,
+   "high52": 2206.2,
    "low52": 1583.7,
    "volume": 2646616,
    "longName": "Sun Pharmaceutical Industries Limited",
@@ -12740,7 +12740,7 @@
    "dayHigh": 157.59,
    "dayLow": 154.25,
    "high52": 224.4,
-   "low52": 154.25,
+   "low52": 152.22,
    "volume": 18717919,
    "longName": "Tata Steel Limited",
    "closes": [
