@@ -1,6 +1,6 @@
 {
  "source": "Yahoo Finance (public chart + search endpoints)",
- "fetchedAt": "2027-01-01T11:52:23.796Z",
+ "fetchedAt": "2027-01-01T12:24:18.628Z",
  "symbols": [
   "ADANIENT",
   "ADANIGREEN",
@@ -321,8 +321,8 @@
      "close": 2237
     }
    ],
-   "sector": null,
-   "industry": null
+   "sector": "Energy",
+   "industry": "Thermal Coal"
   },
   "ADANIGREEN": {
    "price": 1063,
@@ -4281,8 +4281,8 @@
      "close": 417.95
     }
    ],
-   "sector": "Consumer Cyclical",
-   "industry": "Internet Retail"
+   "sector": null,
+   "industry": null
   },
   "GRASIM": {
    "price": 3132,
@@ -14859,10 +14859,10 @@
   },
   "sensex": {
    "symbol": "^BSESN",
-   "price": 82154.55,
+   "price": 82228.83,
    "prevClose": 82249.19,
-   "change": -94.64,
-   "changePct": -0.12,
+   "change": -20.36,
+   "changePct": -0.02,
    "dayHigh": 82373.7,
    "dayLow": 81782.66,
    "high52": 85883.5,
